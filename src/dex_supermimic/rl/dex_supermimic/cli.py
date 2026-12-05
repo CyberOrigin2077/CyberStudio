@@ -95,10 +95,12 @@ def play():
         raise ValueError("Unsupported checkpoint format")
     is_pen = task == "hand2-pen-spin"
     state = checkpoint["modules"]["actor"]
+    norm_key = "norm.mean" if "norm.mean" in state else "norm._mean"
+    obs_dim = state[norm_key].shape[-1]
     if is_ppo:
         actor = GaussianPPOActor(state["norm._mean"].shape[-1], state["net.6.bias"].numel() // 2)
     else:
-        actor = Actor(state["norm.mean"].numel())
+        actor = Actor(obs_dim)
     actor = actor.to(cfg.device)
     actor.load_state_dict(state)
     actor.eval()
@@ -108,7 +110,7 @@ def play():
         path.parent.mkdir(parents=True, exist_ok=True)
         torch.onnx.export(
             policy_actor,
-            torch.zeros(1, state["norm.mean"].numel(), device=cfg.device),
+            torch.zeros(1, obs_dim, device=cfg.device),
             str(path),
             input_names=["policy"],
             output_names=["action"],
