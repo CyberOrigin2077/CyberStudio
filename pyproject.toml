@@ -27,6 +27,7 @@ dependencies = [
 [project.scripts]
 dex-supermimic-train = "dex_supermimic.rl.dex_supermimic.cli:train"
 dex-supermimic-play = "dex_supermimic.rl.dex_supermimic.cli:play"
+dex-supermimic-eval = "dex_supermimic.rl.dex_supermimic.eval:main"
 
 [tool.uv]
 environments = [
