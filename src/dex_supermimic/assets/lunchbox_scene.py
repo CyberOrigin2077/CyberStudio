@@ -42,6 +42,10 @@ WRIST_HINGE_RANGE = {"wrist_rx": 0.8, "wrist_ry": 0.8, "wrist_rz": np.pi}
 WRIST_SLIDE_GAINS = dict(kp=600.0, kv=60.0, force=60.0)
 WRIST_HINGE_GAINS = dict(kp=40.0, kv=4.0, force=10.0)
 
+# Grasp point in the palm-link frame (palm normal +y, fingers -z): where the
+# box center sits during the validated scripted top-down power grasp.
+GRASP_SITE_POS = (0.0, 0.045, -0.05)
+
 
 def _set_position_actuator(spec, joint: str, kp: float, kv: float, force: float) -> None:
     act = spec.add_actuator(name=f"{joint}_actuator", target=joint)
@@ -56,6 +60,9 @@ def get_floating_hand2_spec() -> mujoco.MjSpec:
     from dex_supermimic.assets.wuji_hand2 import get_wuji_hand2_cfg
 
     hand = get_wuji_hand2_cfg("right").spec_fn()
+    hand.body("right_palm_link").add_site(
+        name="grasp_site", pos=GRASP_SITE_POS, size=[0.006] * 3, rgba=(0, 1, 0, 0.6), group=4
+    )
     for geom in hand.geoms:
         if geom.contype or geom.conaffinity:
             geom.friction = [HAND_FRICTION, 0.005, 0.0001]

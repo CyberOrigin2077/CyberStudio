@@ -1,0 +1,203 @@
+"""Wuji Hand 2 lunchbox task, M1 stage: grasp the lunchbox and lift/hold it.
+
+Scene: floating 6-DoF wrist (stand-in for the arm) + palm-down Wuji Hand 2,
+a static table (top at z = 0) and a 10 x 7 x 4.5 cm lunchbox.
+Template: mjlab's Mjlab-Lift-Cube-Yam (Apache-2.0) physics/PPO settings.
+"""
+
+from __future__ import annotations
+
+import math
+
+from mjlab.actuator import XmlActuatorCfg
+from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
+from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.envs import mdp as envs_mdp
+from mjlab.envs.mdp import dr
+from mjlab.envs.mdp.actions import JointPositionActionCfg, RelativeJointPositionActionCfg
+from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
+from mjlab.managers.reward_manager import RewardTermCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.managers.termination_manager import TerminationTermCfg
+from mjlab.scene import SceneCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
+from mjlab.sim import MujocoCfg, SimulationCfg
+from mjlab.tasks.velocity import mdp as vel_mdp
+from mjlab.utils.noise import UniformNoiseCfg as Unoise
+from mjlab.viewer import ViewerConfig
+
+from dex_supermimic.assets.lunchbox_scene import (
+    LUNCHBOX_HALF_SIZE,
+    get_floating_hand2_spec,
+    get_lunchbox_spec,
+    get_table_spec,
+)
+
+from . import mdp
+
+HAND_START_POS = (-0.05, 0.0, 0.20)
+BOX_START_POS = (0.0, 0.0, LUNCHBOX_HALF_SIZE[2] * 1.2)  # small drop so size DR never starts in penetration
+
+OPEN_HAND_POSE = {
+    ".*_finger[2-5]_joint.*": 0.0,
+    ".*_finger1_joint1": -0.3,
+    ".*_finger1_joint2": -1.2,
+    ".*_finger1_joint3": 0.0,
+    ".*_finger1_joint4": 0.0,
+    "wrist_.*": 0.0,
+}
+
+FINGER_JOINTS = (".*_finger.*",)
+WRIST_JOINTS = ("wrist_.*",)
+
+
+def _robot_cfg() -> EntityCfg:
+    return EntityCfg(
+        init_state=EntityCfg.InitialStateCfg(
+            pos=HAND_START_POS, rot=(1.0, 0.0, 0.0, 0.0), joint_pos=OPEN_HAND_POSE, joint_vel={".*": 0.0}
+        ),
+        spec_fn=get_floating_hand2_spec,
+        articulation=EntityArticulationInfoCfg(
+            actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
+            soft_joint_pos_limit_factor=0.95,
+        ),
+    )
+
+
+def _finger_sensor(k: int) -> ContactSensorCfg:
+    return ContactSensorCfg(
+        name=f"finger{k}_box",
+        primary=ContactMatch(mode="subtree", pattern=f"right_finger{k}_link1", entity="robot"),
+        secondary=ContactMatch(mode="body", pattern="lunchbox", entity="lunchbox"),
+        fields=("found",),
+        reduce="netforce",
+        num_slots=1,
+    )
+
+
+def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    sensors = tuple(_finger_sensor(k) for k in range(1, 6)) + (
+        ContactSensorCfg(
+            name="hand_table",
+            primary=ContactMatch(mode="subtree", pattern="wrist_base", entity="robot"),
+            secondary=ContactMatch(mode="body", pattern="table", entity="table"),
+            fields=("found",),
+            reduce="netforce",
+            num_slots=1,
+        ),
+    )
+
+    def noisy(func, n, **params):
+        return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
+
+    finger = SceneEntityCfg("robot", joint_names=FINGER_JOINTS)
+    wrist = SceneEntityCfg("robot", joint_names=WRIST_JOINTS)
+    actor_terms = {
+        "finger_pos": noisy(vel_mdp.joint_pos_rel, 0.01, asset_cfg=finger),
+        "finger_vel": noisy(vel_mdp.joint_vel_rel, 0.2, asset_cfg=finger),
+        "wrist_pos": noisy(vel_mdp.joint_pos_rel, 0.005, asset_cfg=wrist),
+        "wrist_vel": noisy(vel_mdp.joint_vel_rel, 0.05, asset_cfg=wrist),
+        "box_pos": noisy(mdp.box_pos_in_grasp_frame, 0.01),
+        "box_rot": noisy(mdp.box_rot6d_in_grasp_frame, 0.05),
+        "box_height": noisy(mdp.box_height_obs, 0.005),
+        "actions": ObservationTermCfg(func=vel_mdp.last_action),
+    }
+    critic_terms = {
+        **{k: ObservationTermCfg(func=v.func, params=v.params) for k, v in actor_terms.items()},
+        "box_lin_vel": ObservationTermCfg(func=mdp.box_lin_vel),
+        "finger_contacts": ObservationTermCfg(func=mdp.finger_contact_obs),
+    }
+    observations = {
+        "actor": ObservationGroupCfg(actor_terms, enable_corruption=not play),
+        "critic": ObservationGroupCfg(critic_terms, enable_corruption=False),
+    }
+
+    actions = {
+        "wrist": RelativeJointPositionActionCfg(
+            entity_name="robot",
+            actuator_names=WRIST_JOINTS,
+            scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03},  # per 20 ms step: 0.3 m/s, 1.5 rad/s max
+        ),
+        "fingers": JointPositionActionCfg(
+            entity_name="robot", actuator_names=FINGER_JOINTS, scale=0.6, use_default_offset=True
+        ),
+    }
+
+    events = {
+        "reset_robot": EventTermCfg(
+            func=envs_mdp.reset_joints_by_offset,
+            mode="reset",
+            params={"position_range": (0.0, 0.0), "velocity_range": (0.0, 0.0),
+                    "asset_cfg": SceneEntityCfg("robot", joint_names=(".*",))},
+        ),
+        "reset_box": EventTermCfg(
+            func=envs_mdp.reset_root_state_uniform,
+            mode="reset",
+            params={"pose_range": {"x": (-0.06, 0.08), "y": (-0.08, 0.08), "yaw": (-math.pi, math.pi)},
+                    "velocity_range": {}, "asset_cfg": SceneEntityCfg("lunchbox")},
+        ),
+    }
+    if not play:
+        box_geom = SceneEntityCfg("lunchbox", geom_names=("lunchbox_geom",))
+        box_body = SceneEntityCfg("lunchbox", body_names=("lunchbox",))
+        events |= {
+            "box_friction": EventTermCfg(func=dr.geom_friction, mode="startup",
+                params={"asset_cfg": box_geom, "operation": "abs", "axes": [0], "ranges": (0.5, 1.1)}),
+            # Mass and inertia scale together by exp(2*alpha): 0.4x-1.67x of 150 g = 60-250 g.
+            "box_mass": EventTermCfg(func=dr.pseudo_inertia, mode="startup",
+                params={"asset_cfg": box_body, "alpha_range": (math.log(0.4) / 2, math.log(250 / 150) / 2)}),
+            "box_size": EventTermCfg(func=dr.geom_size, mode="startup",
+                params={"asset_cfg": box_geom, "operation": "scale", "axes": [0, 1, 2], "ranges": (0.85, 1.15)}),
+            "box_com": EventTermCfg(func=dr.body_com_offset, mode="startup",
+                params={"asset_cfg": box_body, "operation": "add", "ranges": (-0.01, 0.01)}),
+            # TODO(M4): finger PD-gain DR (dr.pd_gains indexes actuator groups; needs a split XmlActuatorCfg).
+        }
+
+    rewards = {
+        "reach": RewardTermCfg(func=mdp.reach_box, weight=1.0, params={"std": 0.1}),
+        "finger_contact": RewardTermCfg(func=mdp.finger_contact_reward, weight=1.0),
+        "lift": RewardTermCfg(func=mdp.lift_reward, weight=5.0, params={"target_height": 0.10}),
+        "hold": RewardTermCfg(func=mdp.hold_reward, weight=5.0, params={"min_height": 0.08}),
+        "hand_table": RewardTermCfg(func=mdp.contact_found_penalty, weight=-1.0, params={"sensor_name": "hand_table"}),
+        "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.01),
+    }
+
+    terminations = {
+        "time_out": TerminationTermCfg(func=vel_mdp.time_out, time_out=True),
+        "box_out": TerminationTermCfg(func=mdp.box_out_of_bounds),
+    }
+
+    return ManagerBasedRlEnvCfg(
+        scene=SceneCfg(
+            terrain=None,
+            num_envs=1,
+            env_spacing=1.2,
+            entities={
+                "robot": _robot_cfg(),
+                "lunchbox": EntityCfg(init_state=EntityCfg.InitialStateCfg(pos=BOX_START_POS), spec_fn=get_lunchbox_spec),
+                "table": EntityCfg(spec_fn=get_table_spec),
+            },
+            sensors=sensors,
+        ),
+        observations=observations,
+        actions=actions,
+        events=events,
+        rewards=rewards,
+        terminations=terminations,
+        viewer=ViewerConfig(
+            origin_type=ViewerConfig.OriginType.ASSET_BODY,
+            entity_name="robot",
+            body_name="wrist_base",
+            distance=0.8,
+            elevation=-25.0,
+            azimuth=150.0,
+        ),
+        sim=SimulationCfg(
+            nconmax=80,
+            njmax=800,
+            mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic"),
+        ),
+        decimation=4,  # 50 Hz control
+        episode_length_s=8.0,
+    )
