@@ -90,6 +90,7 @@ def lunchbox_lift_env_cfg(
     finger_action: str = "joint",
     finger_reward: str = "contact",
     pregrasp_prob: float = 0.4,
+    inair_prob: float = 0.0,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -168,8 +169,9 @@ def lunchbox_lift_env_cfg(
     if not play:
         # v4: 40% of training episodes start with the hand already around the box
         # (ISSUE-018: v3 never discovered lifting). Evaluation pops this event.
-        if pregrasp_prob > 0:
-            events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset", params={"prob": pregrasp_prob, "open_blend": 0.5})
+        if pregrasp_prob > 0 or inair_prob > 0:
+            events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset",
+                params={"prob": pregrasp_prob, "open_blend": 0.5, "inair_prob": inair_prob})
         box_geom = SceneEntityCfg("lunchbox", geom_names=("lunchbox_geom",))
         box_body = SceneEntityCfg("lunchbox", body_names=("lunchbox",))
         events |= {

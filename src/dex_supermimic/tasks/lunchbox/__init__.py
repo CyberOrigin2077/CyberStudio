@@ -5,6 +5,8 @@ Task ids map to the experiment log (~/dexhand/EXPERIMENTS.md):
   Dex-Lunchbox-Lift-Wuji2-v5a   synergy finger action, v3 noise (0.5 / 0.001), no pre-grasp
   Dex-Lunchbox-Lift-Wuji2-v5b   v5a + continuous fingertip-distance reward instead of binary contact
   Dex-Lunchbox-Lift-Wuji2-v5c   v5a with v2 noise (1.0 / 0.005)
+  Dex-Lunchbox-Lift-Wuji2-v6a   v5b + 40% on-table pre-grasp starts, 4000 iterations
+  (v6b in-air starts were dropped: check_inair.py showed the box falls before the fingers can grip)
 """
 
 from mjlab.tasks.registry import register_mjlab_task
@@ -17,6 +19,7 @@ VARIANTS = {
     "-v5a": dict(env=dict(finger_action="synergy", pregrasp_prob=0.0), rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=1500)),
     "-v5b": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.0), rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=1500)),
     "-v5c": dict(env=dict(finger_action="synergy", pregrasp_prob=0.0), rl=dict(init_std=1.0, entropy_coef=0.005, max_iterations=1500)),
+    "-v6a": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4), rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=4000)),
 }
 
 for suffix, v in VARIANTS.items():

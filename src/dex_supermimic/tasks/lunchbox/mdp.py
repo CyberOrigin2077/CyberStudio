@@ -165,6 +165,9 @@ def reset_pregrasp(
     env_ids: torch.Tensor,
     prob: float = 0.4,
     open_blend: float = 0.5,
+    inair_prob: float = 0.0,
+    inair_height: float = 0.10,
+    inair_open_blend: float = 0.15,
     hand_start: tuple[float, float, float] = (-0.05, 0.0, 0.20),
     xy_range: tuple[tuple[float, float], tuple[float, float]] = ((-0.06, 0.08), (-0.08, 0.08)),
 ) -> None:
@@ -178,7 +181,12 @@ def reset_pregrasp(
     if env_ids is None or len(env_ids) == 0:
         return
     dev = env.device
-    sel = env_ids[torch.rand(len(env_ids), device=dev) < prob]
+    u = torch.rand(len(env_ids), device=dev)
+    # u < inair_prob: box already held in the air (reverse curriculum, v6b);
+    # inair_prob <= u < inair_prob + prob: hand around the box on the table.
+    pick = u < inair_prob + prob
+    sel = env_ids[pick]
+    inair = (u[pick] < inair_prob)
     n = len(sel)
     if n == 0:
         return
@@ -191,7 +199,7 @@ def reset_pregrasp(
     # Use each env's randomized box size: rest the box on the table and keep the
     # captured palm-to-box-top clearance (size DR otherwise causes penetration).
     half = env.sim.model.geom_size[sel, box.indexing.geom_ids[0]]  # (n, 3) half sizes
-    bz = half[:, 2] + 0.0005
+    bz = half[:, 2] + 0.0005 + inair.float() * inair_height
     theta = torch.empty(n, device=dev).uniform_(-math.pi, math.pi)
     box_state = torch.zeros(n, 13, device=dev)
     box_state[:, 0], box_state[:, 1], box_state[:, 2] = bx, by, bz
@@ -215,7 +223,8 @@ def reset_pregrasp(
     finger_ids, _ = robot.find_joints(names, preserve_order=True)
     grasp = torch.tensor([PREGRASP_FINGER_POS[k] for k in names], device=dev).expand(n, -1)
     open_pose = robot.data.default_joint_pos[sel][:, finger_ids]
-    finger_pos = grasp + open_blend * (open_pose - grasp)
+    blend = torch.where(inair, torch.full((n,), inair_open_blend, device=dev), torch.full((n,), open_blend, device=dev)).unsqueeze(-1)
+    finger_pos = grasp + blend * (open_pose - grasp)
     robot.write_joint_state_to_sim(finger_pos, torch.zeros_like(finger_pos), joint_ids=finger_ids, env_ids=sel)
 
 
