@@ -39,6 +39,7 @@ def build_cfg(args):
     cfg.scene.num_envs = args.num_envs
     cfg.seed = args.seed
     cfg.auto_reset = False
+    cfg.events.pop("reset_pregrasp", None)  # always evaluate from the standard start
     if args.episode_s is not None:
         cfg.episode_length_s = args.episode_s
     for item in args.set or []:

@@ -143,6 +143,9 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         ),
     }
     if not play:
+        # v4: 40% of training episodes start with the hand already around the box
+        # (ISSUE-018: v3 never discovered lifting). Evaluation pops this event.
+        events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset", params={"prob": 0.4, "open_blend": 0.5})
         box_geom = SceneEntityCfg("lunchbox", geom_names=("lunchbox_geom",))
         box_body = SceneEntityCfg("lunchbox", body_names=("lunchbox",))
         events |= {
