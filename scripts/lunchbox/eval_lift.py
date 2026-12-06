@@ -35,7 +35,8 @@ LIFT_H, DROP_FROM, DROP_TO = 0.08, 0.03, 0.01
 
 
 def build_cfg(args):
-    cfg = task.lunchbox_lift_env_cfg(play=(args.condition == "nominal"))
+    v = task.VARIANTS[args.variant]
+    cfg = task.lunchbox_lift_env_cfg(play=(args.condition == "nominal"), **v["env"])
     cfg.scene.num_envs = args.num_envs
     cfg.seed = args.seed
     cfg.auto_reset = False
@@ -60,6 +61,7 @@ def build_cfg(args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--checkpoint", required=True)
+    p.add_argument("--variant", default="", help="task variant suffix, e.g. -v5a (see tasks/lunchbox/__init__.py)")
     p.add_argument("--condition", choices=["nominal", "train_dr"], default="nominal")
     p.add_argument("--num-envs", type=int, default=1024)
     p.add_argument("--seed", type=int, default=0)
@@ -73,8 +75,9 @@ def main():
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
 
     env = ManagerBasedRlEnv(build_cfg(args), device="cuda:0")
-    venv = RslRlVecEnvWrapper(env, clip_actions=task.lunchbox_ppo_runner_cfg().clip_actions)
-    runner = MjlabOnPolicyRunner(venv, asdict(task.lunchbox_ppo_runner_cfg()), device="cuda:0")
+    rl_cfg = task.lunchbox_ppo_runner_cfg(**task.VARIANTS[args.variant]["rl"])
+    venv = RslRlVecEnvWrapper(env, clip_actions=rl_cfg.clip_actions)
+    runner = MjlabOnPolicyRunner(venv, asdict(rl_cfg), device="cuda:0")
     runner.load(args.checkpoint, load_cfg={"actor": True}, strict=True, map_location="cuda:0")
     policy = runner.get_inference_policy(device="cuda:0")
 

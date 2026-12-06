@@ -35,6 +35,15 @@ from dex_supermimic.assets.lunchbox_scene import (
 )
 
 from . import mdp
+from .actions import GraspSynergyActionCfg
+
+# Synergy endpoint: the M0 scripted-grasp "closed" targets (past the contact pose,
+# so closure ~= 1 keeps squeezing).
+SQUEEZE_POSE = {
+    **{f"right_finger{f}_joint1": 1.1 for f in range(2, 6)}, **{f"right_finger{f}_joint2": 0.0 for f in range(2, 6)},
+    **{f"right_finger{f}_joint3": 1.3 for f in range(2, 6)}, **{f"right_finger{f}_joint4": 0.9 for f in range(2, 6)},
+    "right_finger1_joint1": 1.0, "right_finger1_joint2": -0.4, "right_finger1_joint3": 0.9, "right_finger1_joint4": 0.8,
+}
 
 HAND_START_POS = (-0.05, 0.0, 0.20)
 BOX_START_POS = (0.0, 0.0, LUNCHBOX_HALF_SIZE[2] * 1.2)  # small drop so size DR never starts in penetration
@@ -76,7 +85,15 @@ def _finger_sensor(k: int) -> ContactSensorCfg:
     )
 
 
-def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+def lunchbox_lift_env_cfg(
+    play: bool = False,
+    finger_action: str = "joint",
+    finger_reward: str = "contact",
+    pregrasp_prob: float = 0.4,
+) -> ManagerBasedRlEnvCfg:
+    """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
+    or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
+    contact) or "tipdist" (continuous fingertip-to-box distance)."""
     sensors = tuple(_finger_sensor(k) for k in range(1, 6)) + (
         ContactSensorCfg(
             name="hand_table",
@@ -127,6 +144,12 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
             entity_name="robot", actuator_names=FINGER_JOINTS, scale=2.0, use_default_offset=True
         ),
     }
+    if finger_action == "synergy":
+        actions["fingers"] = GraspSynergyActionCfg(
+            entity_name="robot", actuator_names=FINGER_JOINTS, grasp_pose=SQUEEZE_POSE, residual_scale=0.3
+        )
+    elif finger_action != "joint":
+        raise ValueError(finger_action)
 
     events = {
         "reset_robot": EventTermCfg(
@@ -145,7 +168,8 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     if not play:
         # v4: 40% of training episodes start with the hand already around the box
         # (ISSUE-018: v3 never discovered lifting). Evaluation pops this event.
-        events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset", params={"prob": 0.4, "open_blend": 0.5})
+        if pregrasp_prob > 0:
+            events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset", params={"prob": pregrasp_prob, "open_blend": 0.5})
         box_geom = SceneEntityCfg("lunchbox", geom_names=("lunchbox_geom",))
         box_body = SceneEntityCfg("lunchbox", body_names=("lunchbox",))
         events |= {
@@ -163,7 +187,9 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
 
     rewards = {
         "reach": RewardTermCfg(func=mdp.reach_box, weight=1.0, params={"std": 0.1}),
-        "finger_contact": RewardTermCfg(func=mdp.finger_contact_reward, weight=1.0),
+        "finger_contact": RewardTermCfg(func=mdp.finger_contact_reward, weight=1.0)
+        if finger_reward == "contact"
+        else RewardTermCfg(func=mdp.fingertip_proximity_reward, weight=1.0, params={"std": 0.02}),
         "lift": RewardTermCfg(func=mdp.lift_reward, weight=5.0, params={"target_height": 0.10}),
         # v3: bonus for actually clearing the table while grasped (v2 sat in a
         # "lift one edge and drag" local optimum for ~1500 iterations).

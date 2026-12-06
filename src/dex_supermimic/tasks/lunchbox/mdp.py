@@ -217,3 +217,30 @@ def reset_pregrasp(
     open_pose = robot.data.default_joint_pos[sel][:, finger_ids]
     finger_pos = grasp + open_blend * (open_pose - grasp)
     robot.write_joint_state_to_sim(finger_pos, torch.zeros_like(finger_pos), joint_ids=finger_ids, env_ids=sel)
+
+
+# ----------------------------------------------------------------------------- v5 shaping
+
+TIP_SITES = tuple(f"right_finger{k}_tip" for k in range(1, 6))
+
+
+def fingertip_box_distance(env: ManagerBasedRlEnv) -> torch.Tensor:
+    """(N, 5) distance from each fingertip site to the (randomized-size) box surface."""
+    robot, box = env.scene["robot"], env.scene["lunchbox"]
+    cache = env.__dict__.setdefault("_lunchbox_tip_ids", {})
+    if "ids" not in cache:
+        ids, _ = robot.find_sites(TIP_SITES, preserve_order=True)
+        cache["ids"] = ids
+    tips = robot.data.site_pos_w[:, cache["ids"]]  # (N, 5, 3)
+    rel = tips - box.data.root_link_pos_w.unsqueeze(1)
+    q = box.data.root_link_quat_w.unsqueeze(1).expand(-1, rel.shape[1], -1)
+    local = quat_apply_inverse(q.reshape(-1, 4), rel.reshape(-1, 3)).reshape(rel.shape)
+    half = env.sim.model.geom_size[:, box.indexing.geom_ids[0]].unsqueeze(1)  # (N, 1, 3)
+    outside = (local.abs() - half).clamp(min=0.0)
+    return torch.linalg.norm(outside, dim=-1)
+
+
+def fingertip_proximity_reward(env: ManagerBasedRlEnv, std: float = 0.02) -> torch.Tensor:
+    """Continuous fingertip-to-box shaping (thumb counts double), in [0, 1]."""
+    prox = 1.0 - torch.tanh(fingertip_box_distance(env) / std)
+    return (2.0 * prox[:, 0] + prox[:, 1:].sum(dim=-1)) / 6.0
