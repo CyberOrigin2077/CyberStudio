@@ -26,6 +26,7 @@ def lunchbox_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
             desired_kl=0.01,
             max_grad_norm=1.0,
         ),
+        clip_actions=1.0,  # bounds wrist speed; unclipped actions let v1 slam the arm at >1 m/s
         experiment_name="wuji2_lunchbox_lift",
         save_interval=200,
         num_steps_per_env=24,

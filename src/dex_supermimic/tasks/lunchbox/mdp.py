@@ -108,8 +108,10 @@ def lift_reward(env: ManagerBasedRlEnv, target_height: float = 0.10) -> torch.Te
     return h * is_grasped(env).float()
 
 
-def hold_reward(env: ManagerBasedRlEnv, min_height: float = 0.08) -> torch.Tensor:
-    return ((box_height(env) > min_height) & is_grasped(env)).float()
+def hold_reward(env: ManagerBasedRlEnv, min_height: float = 0.08, max_height: float = 0.20) -> torch.Tensor:
+    """Grasped and held inside a height band (no reward for yanking it to the top)."""
+    h = box_height(env)
+    return ((h > min_height) & (h < max_height) & is_grasped(env)).float()
 
 
 def contact_found_penalty(env: ManagerBasedRlEnv, sensor_name: str) -> torch.Tensor:
@@ -130,5 +132,5 @@ def box_out_of_bounds(env: ManagerBasedRlEnv, max_xy: float = 0.35, min_z: float
 # ----------------------------------------------------------------------------- metrics helpers
 
 
-def lift_success(env: ManagerBasedRlEnv, min_height: float = 0.08) -> torch.Tensor:
-    return hold_reward(env, min_height)
+def lift_success(env: ManagerBasedRlEnv, min_height: float = 0.08, max_height: float = 0.20) -> torch.Tensor:
+    return hold_reward(env, min_height, max_height)

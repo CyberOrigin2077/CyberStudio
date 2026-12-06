@@ -117,10 +117,13 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         "wrist": RelativeJointPositionActionCfg(
             entity_name="robot",
             actuator_names=WRIST_JOINTS,
-            scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03},  # per 20 ms step: 0.3 m/s, 1.5 rad/s max
+            # Actions are clipped to [-1, 1] (rl_cfg.clip_actions), so per 20 ms step the
+            # wrist moves at most 6 mm / 0.03 rad: 0.3 m/s and 1.5 rad/s, arm-like speeds.
+            scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03},
         ),
         "fingers": JointPositionActionCfg(
-            entity_name="robot", actuator_names=FINGER_JOINTS, scale=0.6, use_default_offset=True
+            # With clipping, +-1.4 rad around the open pose reaches a full power grasp.
+            entity_name="robot", actuator_names=FINGER_JOINTS, scale=1.4, use_default_offset=True
         ),
     }
 
@@ -158,9 +161,10 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         "reach": RewardTermCfg(func=mdp.reach_box, weight=1.0, params={"std": 0.1}),
         "finger_contact": RewardTermCfg(func=mdp.finger_contact_reward, weight=1.0),
         "lift": RewardTermCfg(func=mdp.lift_reward, weight=5.0, params={"target_height": 0.10}),
-        "hold": RewardTermCfg(func=mdp.hold_reward, weight=5.0, params={"min_height": 0.08}),
+        "hold": RewardTermCfg(func=mdp.hold_reward, weight=5.0, params={"min_height": 0.08, "max_height": 0.20}),
         "hand_table": RewardTermCfg(func=mdp.contact_found_penalty, weight=-1.0, params={"sensor_name": "hand_table"}),
-        "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.01),
+        "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.03),
+        "wrist_vel": RewardTermCfg(func=vel_mdp.joint_vel_l2, weight=-0.1, params={"asset_cfg": SceneEntityCfg("robot", joint_names=WRIST_JOINTS)}),
     }
 
     terminations = {
