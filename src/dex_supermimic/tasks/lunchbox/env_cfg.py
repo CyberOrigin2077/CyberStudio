@@ -122,8 +122,9 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
             scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03},
         ),
         "fingers": JointPositionActionCfg(
-            # With clipping, +-1.4 rad around the open pose reaches a full power grasp.
-            entity_name="robot", actuator_names=FINGER_JOINTS, scale=1.4, use_default_offset=True
+            # +-2.0 rad around the open pose: targets can go past the contact angle so the
+            # position servos keep squeezing (v2's +-1.4 gave a weak grip, ~16% drops).
+            entity_name="robot", actuator_names=FINGER_JOINTS, scale=2.0, use_default_offset=True
         ),
     }
 
@@ -161,10 +162,13 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         "reach": RewardTermCfg(func=mdp.reach_box, weight=1.0, params={"std": 0.1}),
         "finger_contact": RewardTermCfg(func=mdp.finger_contact_reward, weight=1.0),
         "lift": RewardTermCfg(func=mdp.lift_reward, weight=5.0, params={"target_height": 0.10}),
+        # v3: bonus for actually clearing the table while grasped (v2 sat in a
+        # "lift one edge and drag" local optimum for ~1500 iterations).
+        "lift_off": RewardTermCfg(func=mdp.lift_off_reward, weight=3.0, params={"min_height": 0.03}),
         "hold": RewardTermCfg(func=mdp.hold_reward, weight=5.0, params={"min_height": 0.08, "max_height": 0.20}),
         "hand_table": RewardTermCfg(func=mdp.contact_found_penalty, weight=-1.0, params={"sensor_name": "hand_table"}),
         "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.03),
-        "wrist_vel": RewardTermCfg(func=vel_mdp.joint_vel_l2, weight=-0.1, params={"asset_cfg": SceneEntityCfg("robot", joint_names=WRIST_JOINTS)}),
+        "wrist_vel": RewardTermCfg(func=vel_mdp.joint_vel_l2, weight=-0.02, params={"asset_cfg": SceneEntityCfg("robot", joint_names=WRIST_JOINTS)}),
     }
 
     terminations = {
@@ -203,5 +207,5 @@ def lunchbox_lift_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
             mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic"),
         ),
         decimation=4,  # 50 Hz control
-        episode_length_s=8.0,
+        episode_length_s=12.0,  # v2 succeeded at a median 7-7.6 s of an 8 s episode
     )

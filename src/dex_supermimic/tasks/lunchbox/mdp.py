@@ -114,6 +114,11 @@ def hold_reward(env: ManagerBasedRlEnv, min_height: float = 0.08, max_height: fl
     return ((h > min_height) & (h < max_height) & is_grasped(env)).float()
 
 
+def lift_off_reward(env: ManagerBasedRlEnv, min_height: float = 0.03) -> torch.Tensor:
+    """Grasped and the whole box clear of the table by at least ``min_height``."""
+    return ((box_height(env) > min_height) & is_grasped(env)).float()
+
+
 def contact_found_penalty(env: ManagerBasedRlEnv, sensor_name: str) -> torch.Tensor:
     found = env.scene[sensor_name].data.found
     if found is None:

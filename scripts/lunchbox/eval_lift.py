@@ -39,6 +39,8 @@ def build_cfg(args):
     cfg.scene.num_envs = args.num_envs
     cfg.seed = args.seed
     cfg.auto_reset = False
+    if args.episode_s is not None:
+        cfg.episode_length_s = args.episode_s
     for item in args.set or []:
         key, val = item.split("=")
         val = float(val)
@@ -63,6 +65,7 @@ def main():
     p.add_argument("--out-root", default="eval/lunchbox_m1")
     p.add_argument("--name", default=None)
     p.add_argument("--set", action="append", help="pin a DR factor (train_dr only)")
+    p.add_argument("--episode-s", type=float, default=None, help="override episode length (s) for comparisons")
     args = p.parse_args()
     if args.set and args.condition != "train_dr":
         raise SystemExit("--set requires --condition train_dr")
