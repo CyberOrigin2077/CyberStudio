@@ -49,6 +49,11 @@ PLACE_VARIANTS = {
                       rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_a")),
     "-gentle-b": dict(env={**_PLACE_ENV, "gentle": True, "gentle_ramp_iters": 1500},
                       rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_b")),
+    # M3d (phaseG_M3d_plan.md): monotone place reward; "-m3d-a" warm-starts from m3c2-b, "-m3d-b" from scratch
+    "-m3d-a": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3d_a")),
+    "-m3d-b": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "gentle_ramp_iters": 1500},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3d_b")),
 }
 
 for suffix, v in PLACE_VARIANTS.items():

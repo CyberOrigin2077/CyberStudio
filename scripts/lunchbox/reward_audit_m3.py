@@ -37,6 +37,8 @@ GENTLE = {
     "g_lift12_slow": (0.12, 7.0, 0.0),
     "g_lift4_slow":  (0.04, 7.0, 0.0),
     "g_hover30":     (0.30, 1e9, 0.0),   # lift 30 cm, carry over the target, never lower
+    "g_beside30":    (0.30, 1e9, 0.0, False),  # M3d: lift 30 cm, stay beside the start, never go over the target
+    "g_hover4":      (0.04, 1e9, 0.0),   # M3d: lift 4 cm, hover over the target (m3c2-a behaviour)
 }  # like place_hold but the wrist rolls 25 deg while carrying: must score below place_hold
 
 
@@ -75,7 +77,7 @@ def run(behavior, num_envs, dr, variant, seed=0):
         T = torch.zeros(n, 6, device=dev); T[:, 0], T[:, 1], T[:, 5] = gx, gy, psi
         close = min(max((time - 3.0) / 1.0, 0.0), 1.0)
         if g is not None:  # lift (4-8 s), carry (8-10 s), lower from 10.5 s, open, back off; z closed-loop on box height
-            lift, lower_s, rel = g
+            lift, lower_s, rel = g[:3]; move = g[3] if len(g) > 3 else True
             h = mdp.box_height(env); qz = q[:, 2]
             if time < 2.0:
                 T[:, 2] = gz + 0.06
@@ -86,7 +88,7 @@ def run(behavior, num_envs, dr, variant, seed=0):
                     g_hold = torch.full((n,), float("nan"), device=dev)
                 g_hold = torch.where(torch.isnan(g_hold) & (h >= lift), qz, g_hold)
                 T[:, 2] = torch.where(torch.isnan(g_hold), qz + 0.03, g_hold)
-            if time >= 9.0 and tgt_xy is not None:
+            if move and time >= 9.0 and tgt_xy is not None:
                 frac = min((time - 9.0) / 2.0, 1.0)
                 T[:, 0] = gx + frac * dxy[:, 0]; T[:, 1] = gy + frac * dxy[:, 1]
             t_open = 11.5 + lower_s + 0.5
@@ -159,11 +161,16 @@ def main():
     print(f"hover_target is {gap:.0%} below full (need >= 20%): {'OK' if gap >= 0.2 else 'TOO SMALL'}")
     if p_g:
         G = lambda k: rows[k]["total"]
-        ok1 = G("g_lift30_slow") > G("g_lift30_fast") > G("g_rel_1cm") > G("g_rel_5cm")
-        ok2 = G("g_lift30_slow") > G("g_lift12_slow") > G("g_lift4_slow")
-        gap30 = 1 - G("g_hover30") / G("g_lift30_slow")
+        ok1 = G('g_lift30_slow') > G("g_lift30_fast") > G("g_rel_1cm") > G("g_rel_5cm")
+        ok2 = G('g_lift30_slow') > G("g_lift12_slow") > G('g_lift4_slow')
+        gap30 = 1 - G('g_hover30') / G('g_lift30_slow')
         print(f"gentle: hover at 30 cm is {gap30:.0%} below the slow place (need >= 20%): {'OK' if gap30 >= 0.2 else 'TOO SMALL'}")
         print(f"gentle: slow > fast > release 1 cm > release 5 cm: {'OK' if ok1 else 'VIOLATED'}; lift 30 > 12 > 4: {'OK' if ok2 else 'VIOLATED'}")
+    if p_g and "g_beside30" in rows:  # M3d (phaseG_M3d_plan.md 3.2): every step forward pays more
+        G = lambda k: rows[k]["total"]
+        ok3 = G('g_lift30_slow') > G('g_hover30') > G('g_beside30') > max(G('g_lift4_slow'), G('g_hover4'))
+        print(f"m3d: place {G('g_lift30_slow'):.1f} > hover30 {G('g_hover30'):.1f} > beside30 {G('g_beside30'):.1f} > "
+              f"lift4 place {G('g_lift4_slow'):.1f} / hover4 {G('g_hover4'):.1f}: {'OK' if ok3 else 'VIOLATED'}")
     lt, ph = rows["lower_tilted"]["total"], rows["place_hold"]["total"]
     print(f"lower_tilted {lt:.1f} vs place_hold {ph:.1f}: {'OK (tilted lower scores less)' if lt < ph else 'VIOLATED'}")
 
