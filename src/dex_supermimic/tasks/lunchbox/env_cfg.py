@@ -97,6 +97,7 @@ def lunchbox_lift_env_cfg(
     place: bool = False,
     place_level_std_deg: float | None = None,
     gentle: bool = False,
+    gentle_ramp_iters: int | None = None,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -256,6 +257,11 @@ def lunchbox_lift_env_cfg(
             rewards["drop_impact"].params["max_vz"] = 0.15  # ~1 mm free fall (audit: a 1 cm drop must lose to a slow place)
             rewards["air_release"] = RewardTermCfg(func=mdp.air_release_penalty, weight=-5.0)
             rewards["box_speed"] = RewardTermCfg(func=mdp.box_speed_penalty, weight=-2.0)
+            if gentle_ramp_iters:  # M3c-b: phase the new penalties in (24 env steps per PPO iteration)
+                for k in ("grasp_push", "soft_touchdown", "air_release", "box_speed", "drop_impact"):
+                    t = rewards[k]
+                    rewards[k] = RewardTermCfg(func=mdp.ramped, weight=t.weight,
+                                               params={"func": t.func, "ramp_steps": gentle_ramp_iters * 24, **(t.params or {})})
 
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(

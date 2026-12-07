@@ -459,7 +459,9 @@ def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, l
     r = torch.where(st == 3, 4.0 + 0.5 * off + 0.5 * (s["away"] / 0.05).clamp(0.0, 1.0), r)
     r = torch.where(st == 4, torch.full_like(r, 6.0), r)
     if require_height is not None:  # M3c: a place only pays once the box has been carried that high
-        r = torch.where((st >= 3) & (env._max_lift < require_height), torch.full_like(r, 2.0), r)
+        # proportional, not a cliff: a place after a low lift pays between stage 2 (2) and the full value
+        frac = (env._max_lift / require_height).clamp(0.0, 1.0)
+        r = torch.where(st >= 3, 2.0 + (r - 2.0) * frac, r)
     return r
 
 
@@ -539,3 +541,12 @@ def box_speed_penalty(env: ManagerBasedRlEnv, max_speed: float = 0.15, scale: fl
     """Box moving faster than max_speed (slow, careful tempo): graded, max 5."""
     s = place_state(env)
     return ((s["speed"] - max_speed) / scale).clamp(0.0, 5.0)
+
+
+def ramped(env: ManagerBasedRlEnv, func, ramp_steps: int | None = None, **params) -> torch.Tensor:
+    """M3c-b curriculum: penalty `func` scaled from 0 to 1 over the first ramp_steps env steps
+    (so a from-scratch policy learns to grasp before the gentleness penalties bite)."""
+    v = func(env, **params)
+    if ramp_steps:
+        v = v * min(env.common_step_counter / ramp_steps, 1.0)
+    return v

@@ -45,9 +45,9 @@ PLACE_VARIANTS = {
     "-c": dict(env={**_PLACE_ENV, "place_level_std_deg": 10.0},
                rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_c")),
     # M3c gentle (phaseG_M3c_gentle_plan.md): "-gentle-a" warm-starts from lb-m3-a, "-gentle-b" from scratch
-    "-gentle-a": dict(env={**_PLACE_ENV, "gentle": True},
+    "-gentle-a": dict(env={**_PLACE_ENV, "gentle": True, "gentle_ramp_iters": 1500},
                       rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_a")),
-    "-gentle-b": dict(env={**_PLACE_ENV, "gentle": True},
+    "-gentle-b": dict(env={**_PLACE_ENV, "gentle": True, "gentle_ramp_iters": 1500},
                       rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_b")),
 }
 
