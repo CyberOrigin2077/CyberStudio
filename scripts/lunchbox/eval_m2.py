@@ -65,6 +65,7 @@ def main():
     p.add_argument("--release-lift-mm", type=float, default=0.0, help="raise the wrist this much while opening")
     p.add_argument("--land-gap-mm", type=float, default=10.0,
                    help="release once the box bottom (per-env randomized size) is within this gap of the table")
+    p.add_argument("--trace", type=int, default=0, help="dump per-step descend/release traces for the first N envs")
     a = p.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
 
@@ -175,6 +176,31 @@ def main():
             A[o_, nw] = -1.0  # keep the hand open and still after the sequence
             A[phase == RETREAT, 2] = (0.08 / (RETREAT_STEPS * dt)) / (WRIST_STEP / dt)
             obs, _, _, _ = venv.step(A)
+            if a.trace:
+                if t == 0:
+                    wj = robot.find_joints(["wrist_.*"])[0]; wnames = [robot.joint_names[j] for j in wj]
+                    lim = robot.data.soft_joint_pos_limits[0, wj].cpu().numpy() if hasattr(robot.data, "soft_joint_pos_limits") else None
+                    gnames = robot.geom_names; trace_rows = []
+                    print("TRACE wrist joints", wnames, "limits", None if lim is None else lim.round(3).tolist())
+                k = a.trace
+                gz = robot.data.geom_pose_w[:k, :, 2]; gmin, gi = gz.min(dim=-1)
+                fcs = mdp.finger_contacts(env)[:k]
+                # true lowest box corner (box can be tilted in the hand)
+                hs = env.sim.model.geom_size[:k, box.indexing.geom_ids[0]]
+                sg = torch.tensor([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], device=dev, dtype=hs.dtype)
+                cw = quat_apply(box.data.root_link_quat_w[:k, None].expand(k, 8, 4), sg[None] * hs[:, None]) + box.data.root_link_pos_w[:k, None]
+                corner_z = cw[..., 2].min(dim=-1).values
+                zax_ = quat_apply(box.data.root_link_quat_w[:k], torch.tensor([0.0, 0.0, 1.0], device=dev).expand(k, 3))
+                tilt_now = torch.rad2deg(torch.acos(zax_[:, 2].clamp(-1, 1)))
+                for e in range(k):
+                    if phase[e] in (DESCEND, RELEASE):
+                        trace_rows.append([e, t, int(phase[e]), round(float(bottom_gap()[e]) * 1000, 2),
+                                           int(hand_table[e]), round(float(A[e, 2]), 3)]
+                                          + [round(float(x), 4) for x in robot.data.joint_pos[e, wj]]
+                                          + [round(float(gmin[e]) * 1000, 1), gnames[int(gi[e])],
+                                             "".join(str(int(x)) for x in fcs[e]),
+                                             round(float(box.data.root_link_lin_vel_w[e, 2]) * 1000, 1),
+                                             round(float(tilt_now[e]), 1), round(float(corner_z[e]) * 1000, 2)])
             env._manual_reset_pending.zero_()
             fc_rel += (mdp.finger_contacts(env) & (phase == RELEASE).unsqueeze(-1)).float()
             pcount += 1
@@ -250,6 +276,11 @@ def main():
                     "rel_site_dz_mm", "rel_box_dz_mm"])
         for i in range(n):
             w.writerow([i, int(S[i]), round(float(err[i]) * 100, 2)] + [round(float(x), 2) for x in D[i]])
+    if a.trace:
+        with open(outd / "trace.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["env", "t", "phase", "gap_mm", "hand_table", "cmd_z"] + wnames + ["lowest_geom_z_mm", "lowest_geom", "fingers", "box_vz_mm_s", "box_tilt_deg", "box_corner_z_mm"])
+            w.writerows(trace_rows)
     print(json.dumps(dict(out=str(outd), **summary), indent=2))
 
 
