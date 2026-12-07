@@ -3,7 +3,8 @@
 from mjlab.rl import RslRlModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
 
-def lunchbox_ppo_runner_cfg(init_std: float = 0.7, entropy_coef: float = 0.003, max_iterations: int = 5_000) -> RslRlOnPolicyRunnerCfg:
+def lunchbox_ppo_runner_cfg(init_std: float = 0.7, entropy_coef: float = 0.003, max_iterations: int = 5_000,
+                            experiment_name: str = "wuji2_lunchbox_lift") -> RslRlOnPolicyRunnerCfg:
     """Defaults reproduce lb-m1-v4."""
     return RslRlOnPolicyRunnerCfg(
         actor=RslRlModelCfg(
@@ -28,7 +29,7 @@ def lunchbox_ppo_runner_cfg(init_std: float = 0.7, entropy_coef: float = 0.003, 
             max_grad_norm=1.0,
         ),
         clip_actions=1.0,  # bounds wrist speed; unclipped actions let v1 slam the arm at >1 m/s
-        experiment_name="wuji2_lunchbox_lift",
+        experiment_name=experiment_name,
         save_interval=200,
         num_steps_per_env=24,
         max_iterations=max_iterations,

@@ -253,3 +253,90 @@ def fingertip_proximity_reward(env: ManagerBasedRlEnv, std: float = 0.02) -> tor
     """Continuous fingertip-to-box shaping (thumb counts double), in [0, 1]."""
     prox = 1.0 - torch.tanh(fingertip_box_distance(env) / std)
     return (2.0 * prox[:, 0] + prox[:, 1:].sum(dim=-1)) / 6.0
+
+
+# ----------------------------------------------------------------------------- M2: place target + transport
+
+def mark_place_target_stale(env: ManagerBasedRlEnv, env_ids: torch.Tensor | None) -> None:
+    """Reset event: the target is re-sampled lazily from the post-reset box pose.
+
+    Reading the box pose inside a reset event can return pre-forward values, so
+    sampling happens on first use after the next physics step (get_place_target).
+    """
+    n = env.num_envs
+    if "_place_target" not in env.__dict__:
+        env._place_target = torch.zeros(n, 3, device=env.device)
+        env._place_target_stale = torch.ones(n, dtype=torch.bool, device=env.device)
+    if env_ids is None:
+        env._place_target_stale[:] = True
+    else:
+        env._place_target_stale[env_ids] = True
+
+
+def get_place_target(env: ManagerBasedRlEnv, dist_range=(0.10, 0.25), bound: float = 0.28) -> torch.Tensor:
+    """(N, 3) world-frame place target on the table (z = box rest height)."""
+    if "_place_target" not in env.__dict__:
+        mark_place_target_stale(env, None)
+    stale = env._place_target_stale
+    if stale.any():
+        ids = stale.nonzero(as_tuple=False).squeeze(-1)
+        m = len(ids)
+        origins = env.scene.env_origins[ids]
+        box_xy = env.scene["lunchbox"].data.root_link_pos_w[ids, :2]
+        rel_box = box_xy - origins[:, :2]
+        target = torch.zeros(m, 2, device=env.device)
+        todo = torch.ones(m, dtype=torch.bool, device=env.device)
+        for _ in range(16):  # rejection sampling: keep targets reachable and on the table
+            d = torch.empty(m, device=env.device).uniform_(*dist_range)
+            a = torch.empty(m, device=env.device).uniform_(-math.pi, math.pi)
+            cand = rel_box + torch.stack([d * torch.cos(a), d * torch.sin(a)], dim=-1)
+            ok = (cand.abs() <= bound).all(dim=-1) & todo
+            target[ok] = cand[ok]
+            todo &= ~ok
+            if not todo.any():
+                break
+        if todo.any():  # fallback: point toward the env centre at the minimum distance
+            back = -rel_box[todo] / rel_box[todo].norm(dim=-1, keepdim=True).clamp_min(1e-6)
+            target[todo] = rel_box[todo] + dist_range[0] * back
+        env._place_target[ids, :2] = target + origins[:, :2]
+        env._place_target[ids, 2] = REST_HEIGHT
+        stale[ids] = False
+    return env._place_target
+
+
+def box_to_target_xy(env: ManagerBasedRlEnv) -> torch.Tensor:
+    return get_place_target(env)[:, :2] - env.scene["lunchbox"].data.root_link_pos_w[:, :2]
+
+
+def target_pos_in_grasp_frame(env: ManagerBasedRlEnv, robot_cfg: SceneEntityCfg = _ROBOT) -> torch.Tensor:
+    pos, quat = _grasp_site(env, robot_cfg)
+    above = get_place_target(env).clone()
+    above[:, 2] += 0.10  # carry height
+    return quat_apply_inverse(quat, above - pos)
+
+
+def box_to_target_obs(env: ManagerBasedRlEnv) -> torch.Tensor:
+    return box_to_target_xy(env)
+
+
+def _carrying(env: ManagerBasedRlEnv, min_height: float = 0.03) -> torch.Tensor:
+    return (box_height(env) > min_height) & is_grasped(env)
+
+
+def transport_reward(env: ManagerBasedRlEnv, std: float = 0.10) -> torch.Tensor:
+    """Grasped and lifted: closer to the target (horizontally) is better."""
+    d = torch.linalg.norm(box_to_target_xy(env), dim=-1)
+    return (1.0 - torch.tanh(d / std)) * _carrying(env).float()
+
+
+def arrive_reward(env: ManagerBasedRlEnv, tol: float = 0.02, max_speed: float = 0.05) -> torch.Tensor:
+    """Held in the carry band, within ``tol`` of the target, and nearly still."""
+    h = box_height(env)
+    d = torch.linalg.norm(box_to_target_xy(env), dim=-1)
+    v = torch.linalg.norm(env.scene["lunchbox"].data.root_link_lin_vel_w, dim=-1)
+    return ((h > 0.08) & (h < 0.20) & is_grasped(env) & (d < tol) & (v < max_speed)).float()
+
+
+def box_ang_vel_penalty(env: ManagerBasedRlEnv) -> torch.Tensor:
+    w = env.scene["lunchbox"].data.root_link_ang_vel_w
+    return w.pow(2).sum(dim=-1) * _carrying(env).float()

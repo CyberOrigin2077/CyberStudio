@@ -91,6 +91,7 @@ def lunchbox_lift_env_cfg(
     finger_reward: str = "contact",
     pregrasp_prob: float = 0.4,
     inair_prob: float = 0.0,
+    transport: bool = False,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -207,6 +208,18 @@ def lunchbox_lift_env_cfg(
         "box_out": TerminationTermCfg(func=mdp.box_out_of_bounds),
     }
 
+    if transport:
+        # M2: carry the lifted box to a place target 10-25 cm away and hold it above.
+        events["reset_place_target"] = EventTermCfg(func=mdp.mark_place_target_stale, mode="reset")
+        for group in (actor_terms, critic_terms):
+            noise = group is actor_terms
+            group["target_pos"] = noisy(mdp.target_pos_in_grasp_frame, 0.01) if noise else ObservationTermCfg(func=mdp.target_pos_in_grasp_frame)
+            group["box_to_target"] = noisy(mdp.box_to_target_obs, 0.01) if noise else ObservationTermCfg(func=mdp.box_to_target_obs)
+        rewards["hold"].weight = 2.0  # lifting in place must not beat carrying
+        rewards["transport"] = RewardTermCfg(func=mdp.transport_reward, weight=5.0, params={"std": 0.10})
+        rewards["arrive"] = RewardTermCfg(func=mdp.arrive_reward, weight=5.0, params={"tol": 0.02, "max_speed": 0.05})
+        rewards["box_ang_vel"] = RewardTermCfg(func=mdp.box_ang_vel_penalty, weight=-0.05)
+
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(
             terrain=None,
@@ -238,5 +251,5 @@ def lunchbox_lift_env_cfg(
             mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic"),
         ),
         decimation=4,  # 50 Hz control
-        episode_length_s=12.0,  # v2 succeeded at a median 7-7.6 s of an 8 s episode
+        episode_length_s=15.0 if transport else 12.0,  # v2 succeeded at a median 7-7.6 s of an 8 s episode; M2 adds carrying
     )

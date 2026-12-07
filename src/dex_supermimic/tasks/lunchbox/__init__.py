@@ -8,6 +8,7 @@ Task ids map to the experiment log (~/dexhand/EXPERIMENTS.md):
   Dex-Lunchbox-Lift-Wuji2-v6a   v5b + 40% on-table pre-grasp starts, 4000 iterations
   Dex-Lunchbox-Lift-Wuji2-v6b   v6a with 70% pre-grasp starts (the in-air-start design was dropped:
                                 check_inair.py showed the box falls before the fingers can grip)
+  Dex-Lunchbox-Transport-Wuji2  M2: v6a recipe + place target 10-25 cm away, carry and hold above it
 """
 
 from mjlab.tasks.registry import register_mjlab_task
@@ -23,6 +24,18 @@ VARIANTS = {
     "-v6a": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4), rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=4000)),
     "-v6b": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.7), rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=4000)),
 }
+TRANSPORT_VARIANTS = {
+    "": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4, transport=True),
+             rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_transport")),
+}
+
+for suffix, v in TRANSPORT_VARIANTS.items():
+    register_mjlab_task(
+        task_id=f"Dex-Lunchbox-Transport-Wuji2{suffix}",
+        env_cfg=lunchbox_lift_env_cfg(**v["env"]),
+        play_env_cfg=lunchbox_lift_env_cfg(play=True, **v["env"]),
+        rl_cfg=lunchbox_ppo_runner_cfg(**v["rl"]),
+    )
 
 for suffix, v in VARIANTS.items():
     register_mjlab_task(
