@@ -63,6 +63,13 @@ def main():
     dropped = torch.zeros(n, dtype=torch.bool, device=dev)           # box back on the table away from the target while carrying
     tilt_lower = torch.full((n,), float("nan"), device=dev)          # tilt when first over the target
     out = torch.zeros(n, dtype=torch.bool, device=dev)
+    # M3c metrics
+    box0 = None
+    push_mm = torch.zeros(n, device=dev)                              # box xy travel on the table before the lift
+    push_v = torch.zeros(n, device=dev)                               # max box xy speed before the lift
+    max_h = torch.zeros(n, device=dev)
+    max_speed = torch.zeros(n, device=dev)
+    rel_gap = torch.full((n,), float("nan"), device=dev)              # box bottom height when first let go after lifting
 
     obs, _ = venv.reset()
     t0 = time.time()
@@ -81,6 +88,17 @@ def main():
             touch_vz = torch.where(landing, -s["vz"], touch_vz)
             dropped |= env._ever_lifted & (s["gap"] < 0.003) & (s["d"] >= mdp.PLACE_TOL) & ~env._ever_placed
             out |= mdp.box_out_of_bounds(env)
+            bp = env.scene["lunchbox"].data.root_link_pos_w
+            if box0 is None:
+                box0 = bp[:, :2].clone()
+            pre = ~env._ever_lifted
+            push_mm = torch.where(pre, torch.linalg.norm(bp[:, :2] - box0, dim=-1) * 1000, push_mm)
+            vxy = torch.linalg.norm(env.scene["lunchbox"].data.root_link_lin_vel_w[:, :2], dim=-1)
+            push_v = torch.where(pre, torch.maximum(push_v, vxy), push_v)
+            max_h = torch.maximum(max_h, s["h"])
+            max_speed = torch.maximum(max_speed, s["speed"])
+            let_go = env._ever_lifted & ~mdp.is_grasped(env) & torch.isnan(rel_gap)
+            rel_gap = torch.where(let_go, s["gap"], rel_gap)
             done_run = torch.where(st == 4, done_run + 1, torch.zeros_like(done_run))
             hit = (done_run >= HOLD_STEPS) & (success_t < 0)
             success_t = torch.where(hit, torch.full_like(success_t, t), success_t)
@@ -109,6 +127,13 @@ def main():
         tilt_over_target_gt10=float((tl[tl_ok] > 10).mean()) if tl_ok.any() else None,
         place_err_cm_median_success=float(np.median(f(s["d"])[S > 0]) * 100) if S.any() else None,
         time_to_success_s_median=float(np.median(ts[S > 0]) * dt) if S.any() else None,
+        grasp_push_mm_median=float(np.median(f(push_mm))), grasp_push_mm_p90=float(np.percentile(f(push_mm), 90)),
+        grasp_push_vmax_median=float(np.median(f(push_v))),
+        max_height_cm_median=float(np.median(f(max_h)) * 100),
+        max_box_speed_median=float(np.median(f(max_speed))),
+        release_gap_mm_median=float(np.nanmedian(f(rel_gap)) * 1000) if np.isfinite(f(rel_gap)).any() else None,
+        release_gap_gt5mm=float((f(rel_gap)[np.isfinite(f(rel_gap))] > 0.005).mean()) if np.isfinite(f(rel_gap)).any() else None,
+        touch_vz_gt_0p15=float((vz[vz_ok] > 0.15).mean()) if vz_ok.any() else None,
         fail_max_stage={int(k): int(c) for k, c in zip(*np.unique(f(max_stage)[f(fail) > 0], return_counts=True))},
         episode_s=float(env.cfg.episode_length_s), wall_s=round(wall, 1),
     )

@@ -27,6 +27,17 @@ from dex_supermimic.tasks.lunchbox import mdp
 
 HAND_START = (-0.05, 0.0, 0.20)
 BEHAVIORS = ("full", "place_hold", "hover_target", "drop_high", "lift_only", "drag", "hover")
+EXTRA = ("lower_tilted",)
+# M3c gentle checks, closed-loop on the box: name -> (box lift height [m], lowering time [s], box height when released [m])
+GENTLE = {
+    "g_lift30_slow": (0.30, 7.0, 0.0),
+    "g_lift30_fast": (0.30, 0.5, 0.0),
+    "g_rel_1cm":     (0.30, 7.0, 0.01),
+    "g_rel_5cm":     (0.30, 7.0, 0.05),
+    "g_lift12_slow": (0.12, 7.0, 0.0),
+    "g_lift4_slow":  (0.04, 7.0, 0.0),
+    "g_hover30":     (0.30, 1e9, 0.0),   # lift 30 cm, carry over the target, never lower
+}  # like place_hold but the wrist rolls 25 deg while carrying: must score below place_hold
 
 
 def run(behavior, num_envs, dr, variant, seed=0):
@@ -51,8 +62,11 @@ def run(behavior, num_envs, dr, variant, seed=0):
     gz = bpos[:, 2] - cz - HAND_START[2]
     tgt_xy = None
     carry_n = torch.zeros(n, device=dev)
-    carry_moves = behavior in ("full", "place_hold", "hover_target", "drop_high", "drag")
-    lifts = behavior in ("full", "place_hold", "hover_target", "drop_high", "lift_only")
+    g = GENTLE.get(behavior)
+    carry_moves = g is not None or behavior in ("full", "place_hold", "hover_target", "drop_high", "drag", "lower_tilted")
+    lifts = g is not None or behavior in ("full", "place_hold", "hover_target", "drop_high", "lift_only", "lower_tilted")
+    max_h = torch.zeros(n, device=dev)
+    g_hold = g_low = None
     for t in range(int(env.max_episode_length)):
         time = t * env.step_dt
         if tgt_xy is None and t >= 1:
@@ -60,7 +74,34 @@ def run(behavior, num_envs, dr, variant, seed=0):
         q = robot.data.joint_pos[:, wids]
         T = torch.zeros(n, 6, device=dev); T[:, 0], T[:, 1], T[:, 5] = gx, gy, psi
         close = min(max((time - 3.0) / 1.0, 0.0), 1.0)
-        if behavior == "hover":
+        if g is not None:  # lift (4-8 s), carry (8-10 s), lower from 10.5 s, open, back off; z closed-loop on box height
+            lift, lower_s, rel = g
+            h = mdp.box_height(env); qz = q[:, 2]
+            if time < 2.0:
+                T[:, 2] = gz + 0.06
+            elif time < 4.0:
+                T[:, 2] = gz
+            elif time < 11.5:  # raise the wrist until the box is `lift` up, then hold that wrist height
+                if g_hold is None:
+                    g_hold = torch.full((n,), float("nan"), device=dev)
+                g_hold = torch.where(torch.isnan(g_hold) & (h >= lift), qz, g_hold)
+                T[:, 2] = torch.where(torch.isnan(g_hold), qz + 0.03, g_hold)
+            if time >= 9.0 and tgt_xy is not None:
+                frac = min((time - 9.0) / 2.0, 1.0)
+                T[:, 0] = gx + frac * dxy[:, 0]; T[:, 1] = gy + frac * dxy[:, 1]
+            t_open = 11.5 + lower_s + 0.5
+            if time >= 11.5:  # box-height reference ramps from lift to rel; wrist follows the error
+                if g_low is None:
+                    g_low = torch.full((n,), float("nan"), device=dev)
+                ref = rel + (lift - rel) * max(1.0 - (time - 11.5) / lower_s, 0.0)
+                stop = h <= rel + 0.002
+                g_low = torch.where(torch.isnan(g_low) & stop & (time >= 11.5 + lower_s), qz, g_low)
+                T[:, 2] = torch.where(torch.isnan(g_low), qz + (ref - h).clamp(-0.03, 0.03), g_low)
+            if time >= t_open:
+                close = max(1.0 - (time - t_open) / 1.0, 0.0)
+            if time >= t_open + 1.5:
+                T[:, 2] = torch.nan_to_num(g_low, nan=0.0) + 0.10 * min((time - t_open - 1.5) / 1.5, 1.0)
+        elif behavior == "hover":
             T[:, 2] = gz + 0.08; close = 0.0
         else:
             T[:, 2] = gz + 0.06 if time < 2.0 else gz
@@ -69,7 +110,9 @@ def run(behavior, num_envs, dr, variant, seed=0):
             if carry_moves and time >= 5.5 and tgt_xy is not None:
                 frac = min((time - 5.5) / 2.0, 1.0)
                 T[:, 0] = gx + frac * dxy[:, 0]; T[:, 1] = gy + frac * dxy[:, 1]
-            if behavior in ("full", "place_hold") and time >= 8.5:
+            if behavior == "lower_tilted" and time >= 4.5:
+                T[:, 3] = math.radians(25.0) * min((time - 4.5) / 1.0, 1.0)
+            if behavior in ("full", "place_hold", "lower_tilted") and time >= 8.5:
                 T[:, 2] = gz + 0.14 * max(1.0 - (time - 8.5) / 2.5, 0.0)   # lower over 2.5 s
             if behavior == "full" and time >= 11.5:
                 close = max(1.0 - (time - 11.5) / 1.0, 0.0)                 # open over 1 s
@@ -85,11 +128,13 @@ def run(behavior, num_envs, dr, variant, seed=0):
         a_f = torch.zeros(n, fterm.action_dim, device=dev); a_f[:, 0] = 2.0 * close - 1.0
         env.step(torch.cat([a_w, a_f], dim=-1)); env._manual_reset_pending.zero_()
         carry_n += mdp._carrying(env).float()
+        max_h = torch.maximum(max_h, mdp.box_height(env))
     sums = env.reward_manager._episode_sums
     tot = sum(v for v in sums.values())
     sel = carry_n >= 100 if lifts else torch.ones(n, dtype=torch.bool, device=dev)
     st = mdp.place_state(env)
     res = dict(n=int(sel.sum()), total=float(tot[sel].mean()) if sel.any() else float("nan"),
+               max_h=float(max_h[sel].median()) if sel.any() else float("nan"),
                done_end=float((st["stage"][sel] == 4).float().mean()) if sel.any() else float("nan"),
                terms={k: float(v[sel].mean()) for k, v in sums.items()} if sel.any() else {})
     env.close()
@@ -101,16 +146,26 @@ def main():
     p.add_argument("--variant", default="-a"); p.add_argument("--dr", action="store_true")
     p.add_argument("--num-envs", type=int, default=1024)
     a = p.parse_args()
-    rows = {b: run(b, a.num_envs, a.dr, a.variant) for b in BEHAVIORS}
+    p_g = os.environ.get("AUDIT_GENTLE")
+    rows = {b: run(b, a.num_envs, a.dr, a.variant) for b in BEHAVIORS + EXTRA + (tuple(GENTLE) if p_g else ())}
     terms = list(rows["full"]["terms"])
     print("behavior      n     TOTAL  done@end  " + " ".join(f"{t[:12]:>12}" for t in terms))
     for b, r in rows.items():
-        print(f"{b:12} {r['n']:5d} {r['total']:9.2f}  {r['done_end']:7.0%}  " + " ".join(f"{r['terms'].get(t, float('nan')):12.2f}" for t in terms))
+        print(f"{b:14} h{r['max_h']*100:4.0f}cm {r['n']:5d} {r['total']:9.2f}  {r['done_end']:7.0%}  " + " ".join(f"{r['terms'].get(t, float('nan')):12.2f}" for t in terms))
     tot = [rows[b]["total"] for b in BEHAVIORS]
     order_ok = all(x > y for x, y in zip(tot, tot[1:]) if not (math.isnan(x) or math.isnan(y)))
     gap = 1 - rows["hover_target"]["total"] / rows["full"]["total"]
     print(f"\norder full > place_hold > hover_target > drop_high > lift_only > drag > hover: {'OK' if order_ok else 'VIOLATED'}")
     print(f"hover_target is {gap:.0%} below full (need >= 20%): {'OK' if gap >= 0.2 else 'TOO SMALL'}")
+    if p_g:
+        G = lambda k: rows[k]["total"]
+        ok1 = G("g_lift30_slow") > G("g_lift30_fast") > G("g_rel_1cm") > G("g_rel_5cm")
+        ok2 = G("g_lift30_slow") > G("g_lift12_slow") > G("g_lift4_slow")
+        gap30 = 1 - G("g_hover30") / G("g_lift30_slow")
+        print(f"gentle: hover at 30 cm is {gap30:.0%} below the slow place (need >= 20%): {'OK' if gap30 >= 0.2 else 'TOO SMALL'}")
+        print(f"gentle: slow > fast > release 1 cm > release 5 cm: {'OK' if ok1 else 'VIOLATED'}; lift 30 > 12 > 4: {'OK' if ok2 else 'VIOLATED'}")
+    lt, ph = rows["lower_tilted"]["total"], rows["place_hold"]["total"]
+    print(f"lower_tilted {lt:.1f} vs place_hold {ph:.1f}: {'OK (tilted lower scores less)' if lt < ph else 'VIOLATED'}")
 
 
 if __name__ == "__main__":

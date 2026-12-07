@@ -41,6 +41,14 @@ _PLACE_ENV = dict(finger_action="synergy", finger_reward="tipdist", pregrasp_pro
 PLACE_VARIANTS = {
     "-a": dict(env=_PLACE_ENV, rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_a")),
     "-b": dict(env=_PLACE_ENV, rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_b")),
+    # -c: stage-2 "lowered" reward multiplied by levelness (lb-m3 1000-iter check: boxes lowered at 24-46 deg)
+    "-c": dict(env={**_PLACE_ENV, "place_level_std_deg": 10.0},
+               rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_c")),
+    # M3c gentle (phaseG_M3c_gentle_plan.md): "-gentle-a" warm-starts from lb-m3-a, "-gentle-b" from scratch
+    "-gentle-a": dict(env={**_PLACE_ENV, "gentle": True},
+                      rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_a")),
+    "-gentle-b": dict(env={**_PLACE_ENV, "gentle": True},
+                      rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_gentle_b")),
 }
 
 for suffix, v in PLACE_VARIANTS.items():

@@ -410,6 +410,10 @@ def place_state(env: ManagerBasedRlEnv) -> dict:
     away = torch.linalg.norm(gp - box.data.root_link_pos_w, dim=-1)
     speed = torch.linalg.norm(box.data.root_link_lin_vel_w, dim=-1)
     env._ever_lifted |= grasped & (h > 0.03)
+    if "_max_lift" not in env.__dict__:
+        env._max_lift = torch.zeros(n, device=dev)
+    env._max_lift = torch.where(new_ep, torch.zeros_like(h), env._max_lift)
+    env._max_lift = torch.maximum(env._max_lift, torch.where(grasped, h, torch.zeros_like(h)))
     carrying = grasped & (h > 0.03)
     over = env._ever_lifted & grasped & (d < OVER_TOL)
     placed = env._ever_lifted & (gap < PLACE_GAP) & (d < PLACE_TOL) & (tilt < PLACE_TILT)
@@ -430,7 +434,9 @@ def place_stage(env: ManagerBasedRlEnv) -> torch.Tensor:
     return place_state(env)["stage"]
 
 
-def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, lower_from: float = 0.10) -> torch.Tensor:
+def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, lower_from: float = 0.10,
+                          level_std_deg: float | None = None, carry_height: float | None = None,
+                          require_height: float | None = None) -> torch.Tensor:
     """Staged, monotone progress: every later stage pays more than any earlier one.
     1 carrying: 1 + closeness to the target            in [1, 2]
     2 over target: 2 + how far it has been lowered     in [2, 3]
@@ -439,11 +445,21 @@ def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, l
     s = place_state(env)
     st = s["stage"]
     r = torch.zeros(env.num_envs, device=env.device)
-    r = torch.where(st == 1, 1.0 + (1.0 - torch.tanh(s["d"] / transport_std)), r)
-    r = torch.where(st == 2, 2.0 + (1.0 - (s["h"] / lower_from).clamp(0.0, 1.0)), r)
+    close = 1.0 - torch.tanh(s["d"] / transport_std)
+    if carry_height is None:
+        r = torch.where(st == 1, 1.0 + close, r)
+    else:  # M3c: full carry reward only once the box is carry_height above the table
+        hf = (s["h"] / carry_height).clamp(0.0, 1.0)
+        r = torch.where(st == 1, 1.0 + 0.5 * hf + 0.5 * hf * close, r)
+    lowered = 1.0 - (s["h"] / lower_from).clamp(0.0, 1.0)
+    if level_std_deg is not None:  # M3-c: lowering only pays if the box is level (lb-m3 1000-iter check)
+        lowered = lowered * torch.exp(-(s["tilt"] / level_std_deg) ** 2)
+    r = torch.where(st == 2, 2.0 + lowered, r)
     off = 1.0 - s["contacts"].float().mean(dim=-1)
     r = torch.where(st == 3, 4.0 + 0.5 * off + 0.5 * (s["away"] / 0.05).clamp(0.0, 1.0), r)
     r = torch.where(st == 4, torch.full_like(r, 6.0), r)
+    if require_height is not None:  # M3c: a place only pays once the box has been carried that high
+        r = torch.where((st >= 3) & (env._max_lift < require_height), torch.full_like(r, 2.0), r)
     return r
 
 
@@ -484,3 +500,42 @@ def post_place_disturb_penalty(env: ManagerBasedRlEnv, max_speed: float = 0.05) 
     """After the box was placed, any knock that moves it (or lifts it again)."""
     s = place_state(env)
     return (env._ever_placed & ((s["speed"] > max_speed) | (s["gap"] > 0.01))).float()
+
+
+
+# ----------------------------------------------------------------------------- M3c: gentle (phaseG_M3c_gentle_plan.md)
+
+def gentle_fingertip_proximity(env: ManagerBasedRlEnv, std: float = 0.02) -> torch.Tensor:
+    """Half mean-of-tips, half worst tip: fingers arrive together instead of one poking first."""
+    dist = fingertip_box_distance(env)
+    worst = 1.0 - torch.tanh(dist.max(dim=-1).values / std)
+    return (0.5 * fingertip_proximity_reward(env, std) + 0.5 * worst) * pre_place_gate(env)
+
+
+def grasp_push_penalty(env: ManagerBasedRlEnv, ang_scale: float = 0.05) -> torch.Tensor:
+    """Box sliding / turning on the table before it has been lifted (fingers pushing it)."""
+    s = place_state(env)
+    box = env.scene["lunchbox"]
+    v = torch.linalg.norm(box.data.root_link_lin_vel_w[:, :2], dim=-1)
+    w = torch.linalg.norm(box.data.root_link_ang_vel_w, dim=-1)
+    on_table = (s["gap"] < 0.01) & ~env._ever_lifted
+    return (v + ang_scale * w) * on_table.float()
+
+
+def soft_touchdown_penalty(env: ManagerBasedRlEnv, free_vz: float = 0.05, scale: float = 0.05) -> torch.Tensor:
+    """Box within 1 cm of the table moving down faster than free_vz: graded, (vz-free)/scale, max 5."""
+    s = place_state(env)
+    over = ((-s["vz"] - free_vz) / scale).clamp(0.0, 5.0)
+    return over * ((s["gap"] < 0.01) & env._ever_lifted).float()
+
+
+def air_release_penalty(env: ManagerBasedRlEnv, min_gap: float = 0.005) -> torch.Tensor:
+    """Box off the table (> min_gap) after a lift but no longer held: it was let go in the air."""
+    s = place_state(env)
+    return ((s["gap"] > min_gap) & env._ever_lifted & ~is_grasped(env)).float()
+
+
+def box_speed_penalty(env: ManagerBasedRlEnv, max_speed: float = 0.15, scale: float = 0.05) -> torch.Tensor:
+    """Box moving faster than max_speed (slow, careful tempo): graded, max 5."""
+    s = place_state(env)
+    return ((s["speed"] - max_speed) / scale).clamp(0.0, 5.0)

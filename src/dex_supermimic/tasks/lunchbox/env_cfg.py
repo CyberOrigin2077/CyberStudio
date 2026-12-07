@@ -95,6 +95,8 @@ def lunchbox_lift_env_cfg(
     upright_weight: float = 0.0,
     arrive_max_tilt_deg: float | None = None,
     place: bool = False,
+    place_level_std_deg: float | None = None,
+    gentle: bool = False,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -236,7 +238,8 @@ def lunchbox_lift_env_cfg(
             "reach": RewardTermCfg(func=mdp.gated_reach_box, weight=1.0, params={"std": 0.1}),
             "finger_proximity": RewardTermCfg(func=mdp.gated_fingertip_proximity, weight=1.0, params={"std": 0.02}),
             "lift_off": RewardTermCfg(func=mdp.gated_lift_off, weight=3.0, params={"min_height": 0.03}),
-            "place_progress": RewardTermCfg(func=mdp.place_progress_reward, weight=5.0),
+            "place_progress": RewardTermCfg(func=mdp.place_progress_reward, weight=5.0,
+                                            params={"level_std_deg": place_level_std_deg}),
             "box_upright": RewardTermCfg(func=mdp.place_upright_reward, weight=4.0, params={"std_deg": 10.0}),
             "drop_impact": RewardTermCfg(func=mdp.drop_impact_penalty, weight=-20.0, params={"max_vz": 0.3}),
             "post_place_disturb": RewardTermCfg(func=mdp.post_place_disturb_penalty, weight=-5.0),
@@ -245,6 +248,14 @@ def lunchbox_lift_env_cfg(
             "wrist_vel": RewardTermCfg(func=vel_mdp.joint_vel_l2, weight=-0.02, params={"asset_cfg": SceneEntityCfg("robot", joint_names=WRIST_JOINTS)}),
             "box_ang_vel": RewardTermCfg(func=mdp.box_ang_vel_penalty, weight=-0.05),
         }
+        if gentle:  # M3c (phaseG_M3c_gentle_plan.md): steady grasp, lift 30 cm, soft placement, slow tempo
+            rewards["place_progress"].params.update(carry_height=0.30, lower_from=0.30, require_height=0.25)
+            rewards["finger_proximity"] = RewardTermCfg(func=mdp.gentle_fingertip_proximity, weight=1.0, params={"std": 0.02})
+            rewards["grasp_push"] = RewardTermCfg(func=mdp.grasp_push_penalty, weight=-10.0)
+            rewards["soft_touchdown"] = RewardTermCfg(func=mdp.soft_touchdown_penalty, weight=-10.0)
+            rewards["drop_impact"].params["max_vz"] = 0.15  # ~1 mm free fall (audit: a 1 cm drop must lose to a slow place)
+            rewards["air_release"] = RewardTermCfg(func=mdp.air_release_penalty, weight=-5.0)
+            rewards["box_speed"] = RewardTermCfg(func=mdp.box_speed_penalty, weight=-2.0)
 
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(
@@ -277,5 +288,5 @@ def lunchbox_lift_env_cfg(
             mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic"),
         ),
         decimation=4,  # 50 Hz control
-        episode_length_s=18.0 if place else (15.0 if transport else 12.0),  # v2 succeeded at a median 7-7.6 s of an 8 s episode; M2 adds carrying
+        episode_length_s=(25.0 if gentle else 18.0) if place else (15.0 if transport else 12.0),  # v2 succeeded at a median 7-7.6 s of an 8 s episode; M2 adds carrying
     )
