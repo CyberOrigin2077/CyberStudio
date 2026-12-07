@@ -65,6 +65,8 @@ def main():
     p.add_argument("--release-lift-mm", type=float, default=0.0, help="raise the wrist this much while opening")
     p.add_argument("--land-gap-mm", type=float, default=10.0,
                    help="release once the box bottom (per-env randomized size) is within this gap of the table")
+    p.add_argument("--land-by", choices=["center", "corner"], default="center",
+                   help="center: box centre minus half height (assumes upright); corner: lowest box corner (handles tilt)")
     p.add_argument("--trace", type=int, default=0, help="dump per-step descend/release traces for the first N envs")
     a = p.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
@@ -116,8 +118,14 @@ def main():
     RELEASE_N = max(1, int(round(a.release_s / dt)))
     half_z = env.sim.model.geom_size[:, box.indexing.geom_ids[0], 2]  # per-env randomized half height
 
-    def bottom_gap():  # box bottom above the table (box assumed near upright while carried)
-        return box.data.root_link_pos_w[:, 2] - half_z
+    half_all = env.sim.model.geom_size[:, box.indexing.geom_ids[0]]  # (n, 3) per-env half sizes
+    signs = torch.tensor([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], device=dev, dtype=half_all.dtype)
+
+    def bottom_gap():  # box bottom above the table
+        if a.land_by == "corner":
+            cw = quat_apply(box.data.root_link_quat_w[:, None].expand(-1, 8, 4), signs[None] * half_all[:, None])
+            return box.data.root_link_pos_w[:, 2] + cw[..., 2].min(dim=-1).values
+        return box.data.root_link_pos_w[:, 2] - half_z  # assumes the box is upright
     obs, _ = venv.reset()
     t0 = time.time()
     with torch.no_grad():
