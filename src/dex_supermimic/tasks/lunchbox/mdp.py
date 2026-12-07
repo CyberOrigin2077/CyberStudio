@@ -357,3 +357,130 @@ def arrive_reward(env: ManagerBasedRlEnv, tol: float = 0.02, max_speed: float = 
 def box_ang_vel_penalty(env: ManagerBasedRlEnv) -> torch.Tensor:
     w = env.scene["lunchbox"].data.root_link_ang_vel_w
     return w.pow(2).sum(dim=-1) * _carrying(env).float()
+
+
+# ----------------------------------------------------------------------------- M3: full pick-and-place by RL
+# phaseG_M3_plan.md. Stages (per step, with two per-episode latches):
+#   0 none
+#   1 carrying: grasped, box > 3 cm above the table                 -> transport shaping
+#   2 over target: ever lifted, grasped, box within 3 cm of target   -> lower the box
+#   3 placed: ever lifted, lowest corner < 3 mm, < 3 cm, tilt < 10  -> open the hand / move away
+#   4 done: placed, no finger contact, grasp site >= 5 cm, box still -> top reward every step
+# "ever lifted" stops drag-to-target from counting as a place.
+
+PLACE_TOL = 0.03
+OVER_TOL = 0.03  # = PLACE_TOL: no reward cliff while lowering 2-3 cm off (audit 2026-12-07)
+PLACE_GAP = 0.003
+PLACE_TILT = 10.0
+
+
+def box_lowest_corner_z(env: ManagerBasedRlEnv, box_cfg: SceneEntityCfg = _BOX) -> torch.Tensor:
+    """Height of the lowest box corner above the table top (handles tilted boxes)."""
+    box = env.scene[box_cfg.name]
+    half = env.sim.model.geom_size[:, box.indexing.geom_ids[0]]  # (N, 3)
+    cache = env.__dict__.setdefault("_lunchbox_corner_signs", {})
+    if "s" not in cache:
+        cache["s"] = torch.tensor([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)],
+                                  device=env.device, dtype=half.dtype)
+    q = box.data.root_link_quat_w[:, None].expand(-1, 8, 4)
+    cw = quat_apply(q.reshape(-1, 4), (cache["s"][None] * half[:, None]).reshape(-1, 3)).reshape(-1, 8, 3)
+    return box.data.root_link_pos_w[:, 2] + cw[..., 2].min(dim=-1).values
+
+
+def place_state(env: ManagerBasedRlEnv) -> dict:
+    """Stage and helper quantities, computed once per env step and cached."""
+    st = env.__dict__.get("_place_state")
+    if st is not None and st["step"] == env.common_step_counter:
+        return st
+    n, dev = env.num_envs, env.device
+    if "_ever_lifted" not in env.__dict__:
+        env._ever_lifted = torch.zeros(n, dtype=torch.bool, device=dev)
+        env._ever_placed = torch.zeros(n, dtype=torch.bool, device=dev)
+    new_ep = env.episode_length_buf <= 1
+    env._ever_lifted &= ~new_ep
+    env._ever_placed &= ~new_ep
+    box = env.scene["lunchbox"]
+    grasped = is_grasped(env)
+    h = box_height(env)
+    d = torch.linalg.norm(box_to_target_xy(env), dim=-1)
+    tilt = box_tilt_deg(env)
+    gap = box_lowest_corner_z(env)
+    contacts = finger_contacts(env)
+    gp, _ = _grasp_site(env, _ROBOT)
+    away = torch.linalg.norm(gp - box.data.root_link_pos_w, dim=-1)
+    speed = torch.linalg.norm(box.data.root_link_lin_vel_w, dim=-1)
+    env._ever_lifted |= grasped & (h > 0.03)
+    carrying = grasped & (h > 0.03)
+    over = env._ever_lifted & grasped & (d < OVER_TOL)
+    placed = env._ever_lifted & (gap < PLACE_GAP) & (d < PLACE_TOL) & (tilt < PLACE_TILT)
+    env._ever_placed |= placed
+    done = placed & ~contacts.any(dim=-1) & (away >= 0.05) & (speed < 0.02)
+    stage = torch.zeros(n, dtype=torch.long, device=dev)
+    stage[carrying] = 1
+    stage[over] = 2
+    stage[placed] = 3
+    stage[done] = 4
+    st = dict(step=env.common_step_counter, stage=stage, h=h, d=d, tilt=tilt, gap=gap, contacts=contacts,
+              away=away, speed=speed, vz=box.data.root_link_lin_vel_w[:, 2])
+    env._place_state = st
+    return st
+
+
+def place_stage(env: ManagerBasedRlEnv) -> torch.Tensor:
+    return place_state(env)["stage"]
+
+
+def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, lower_from: float = 0.10) -> torch.Tensor:
+    """Staged, monotone progress: every later stage pays more than any earlier one.
+    1 carrying: 1 + closeness to the target            in [1, 2]
+    2 over target: 2 + how far it has been lowered     in [2, 3]
+    3 placed: 4 + fingers off (0.5) + hand away (0.5)  in [4, 5]
+    4 done: 6"""
+    s = place_state(env)
+    st = s["stage"]
+    r = torch.zeros(env.num_envs, device=env.device)
+    r = torch.where(st == 1, 1.0 + (1.0 - torch.tanh(s["d"] / transport_std)), r)
+    r = torch.where(st == 2, 2.0 + (1.0 - (s["h"] / lower_from).clamp(0.0, 1.0)), r)
+    off = 1.0 - s["contacts"].float().mean(dim=-1)
+    r = torch.where(st == 3, 4.0 + 0.5 * off + 0.5 * (s["away"] / 0.05).clamp(0.0, 1.0), r)
+    r = torch.where(st == 4, torch.full_like(r, 6.0), r)
+    return r
+
+
+def pre_place_gate(env: ManagerBasedRlEnv) -> torch.Tensor:
+    """1 until the box has been placed this episode: grasp-shaping terms stop there."""
+    place_state(env)
+    return (~env._ever_placed).float()
+
+
+def gated_reach_box(env: ManagerBasedRlEnv, std: float = 0.1) -> torch.Tensor:
+    return reach_box(env, std=std) * pre_place_gate(env)
+
+
+def gated_fingertip_proximity(env: ManagerBasedRlEnv, std: float = 0.02) -> torch.Tensor:
+    return fingertip_proximity_reward(env, std=std) * pre_place_gate(env)
+
+
+def gated_lift_off(env: ManagerBasedRlEnv, min_height: float = 0.03) -> torch.Tensor:
+    """lift_off only before the box is over the target (it must not resist lowering)."""
+    s = place_state(env)
+    return lift_off_reward(env, min_height) * (s["d"] >= OVER_TOL).float() * pre_place_gate(env)
+
+
+def place_upright_reward(env: ManagerBasedRlEnv, std_deg: float = 10.0) -> torch.Tensor:
+    """Level box while held in the air (carrying or lowering)."""
+    s = place_state(env)
+    held = is_grasped(env) & (s["gap"] > PLACE_GAP)
+    return torch.exp(-(s["tilt"] / std_deg) ** 2) * (held & env._ever_lifted).float()
+
+
+def drop_impact_penalty(env: ManagerBasedRlEnv, max_vz: float = 0.3) -> torch.Tensor:
+    """Box arriving at the table faster than max_vz (dropped from > ~5 mm)."""
+    s = place_state(env)
+    return ((s["gap"] < 0.01) & (s["vz"] < -max_vz)).float()
+
+
+def post_place_disturb_penalty(env: ManagerBasedRlEnv, max_speed: float = 0.05) -> torch.Tensor:
+    """After the box was placed, any knock that moves it (or lifts it again)."""
+    s = place_state(env)
+    return (env._ever_placed & ((s["speed"] > max_speed) | (s["gap"] > 0.01))).float()

@@ -40,7 +40,7 @@ def report(cid, name, status, detail, **values):
 
 
 def make_env(variant, n, pregrasp_prob=None):
-    v = task.TRANSPORT_VARIANTS[variant]
+    v = {**task.TRANSPORT_VARIANTS, **{f"place{k}": x for k, x in task.PLACE_VARIANTS.items()}}[variant]  # e.g. --variant=place-a
     cfg = task.lunchbox_lift_env_cfg(**v["env"])  # training config: all DR on
     cfg.scene.num_envs = n
     cfg.auto_reset = False

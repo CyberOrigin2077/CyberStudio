@@ -35,6 +35,22 @@ TRANSPORT_VARIANTS = {
                  rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_transport_v3b")),
 }
 
+# M3 (phaseG_M3_plan.md): RL does the whole pick-and-place. "-a" trains from scratch;
+# "-b" is the same task, warm-started from the lb-m2-v3a actor (DEX_INIT_ACTOR, see scripts/lunchbox/train.py).
+_PLACE_ENV = dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4, transport=True, place=True)
+PLACE_VARIANTS = {
+    "-a": dict(env=_PLACE_ENV, rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_a")),
+    "-b": dict(env=_PLACE_ENV, rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_place_b")),
+}
+
+for suffix, v in PLACE_VARIANTS.items():
+    register_mjlab_task(
+        task_id=f"Dex-Lunchbox-Place-Wuji2{suffix}",
+        env_cfg=lunchbox_lift_env_cfg(**v["env"]),
+        play_env_cfg=lunchbox_lift_env_cfg(play=True, **v["env"]),
+        rl_cfg=lunchbox_ppo_runner_cfg(**v["rl"]),
+    )
+
 for suffix, v in TRANSPORT_VARIANTS.items():
     register_mjlab_task(
         task_id=f"Dex-Lunchbox-Transport-Wuji2{suffix}",
