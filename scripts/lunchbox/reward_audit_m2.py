@@ -51,7 +51,7 @@ def run(behavior, num_envs, dr, seed=0, variant=""):
         else:
             T[:, 2] = gz + 0.06 if time < 2.0 else gz
             if time >= 4.0 and behavior in ("carry", "lift_only", "carry_tilt"):
-                T[:, 2] = gz + 0.10
+                T[:, 2] = gz + 0.14  # box well inside the 8-20 cm hold band (servo lag; tilting must not change band membership)
             if behavior == "carry_tilt" and time >= 4.0:
                 T[:, 3] = math.radians(15.0) * min((time - 4.0) / 1.0, 1.0)
             if time >= 5.5 and behavior in ("carry", "drag", "carry_tilt") and tgt_xy is not None:
@@ -66,11 +66,19 @@ def run(behavior, num_envs, dr, seed=0, variant=""):
         if t % 50 == 0 and __import__("os").environ.get("AUDIT_DEBUG"):
             print(behavior, f"t={time:.1f}s h_med={float(mdp.box_height(env).median())*100:.1f}cm carrying={float(cm.mean()):.2f} grasped={float(mdp.is_grasped(env).float().mean()):.2f} tilt_med={float(mdp.box_tilt_deg(env).median()):.1f} rx_med={float(robot.data.joint_pos[:, wids[3]].median()):.3f}")
     sums = {k: float(v.mean()) for k, v in env.reward_manager._episode_sums.items()}
+    # scripted grasps only sometimes succeed (and differently per behavior): also report the
+    # total over envs that actually carried the box for >= 2 s, the fair per-behavior comparison
+    tot = sum(v for v in env.reward_manager._episode_sums.values())
+    carried = carry_n >= 100
+    cond = (float(tot[carried].mean()) if carried.any() else float("nan"), int(carried.sum()))
+    if carried.any() and __import__("os").environ.get("AUDIT_TERMS"):
+        print("TERMS", behavior, " ".join(f"{k}={float(v[carried].mean()):.2f}" for k, v in env.reward_manager._episode_sums.items()))
+    tilt_c = float((tilt_sum / carry_n.clamp(min=1))[carried].median()) if carried.any() else float("nan")
     d = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
     arrived = float((mdp.arrive_reward(env) > 0).float().mean())
     tilt = float((tilt_sum / carry_n.clamp(min=1)).median())  # mean tilt while carrying
     env.close()
-    return sums, arrived, float(d.median()), tilt
+    return sums, arrived, float(d.median()), tilt_c, cond
 
 
 def main():
@@ -79,9 +87,9 @@ def main():
     a = p.parse_args()
     rows = {b: run(b, a.num_envs, a.dr, variant=a.variant) for b in ("carry", "carry_tilt", "lift_only", "drag", "hover")}
     terms = list(rows["carry"][0])
-    print("behavior  " + " ".join(f"{t[:10]:>10}" for t in terms) + "      TOTAL  arrived  dist_med_cm  tilt_med_deg")
-    for b, (s, arr, dm, tl) in rows.items():
-        print(f"{b:10} " + " ".join(f"{s[t]:10.3f}" for t in terms) + f" {sum(s.values()):10.3f}  {arr:6.0%}  {dm*100:6.1f}  {tl:6.1f}")
+    print("behavior  " + " ".join(f"{t[:10]:>10}" for t in terms) + "      TOTAL  arrived  dist_med_cm  | carried>=2s: n  TOTAL  tilt_med_deg")
+    for b, (s, arr, dm, tl, (ct, cn)) in rows.items():
+        print(f"{b:10} " + " ".join(f"{s[t]:10.3f}" for t in terms) + f" {sum(s.values()):10.3f}  {arr:6.0%}  {dm*100:6.1f}  | {cn:5d} {ct:8.3f} {tl:6.1f}")
 
 
 if __name__ == "__main__":
