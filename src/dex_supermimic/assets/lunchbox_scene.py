@@ -116,14 +116,18 @@ def get_lunchbox_spec(
 
 
 def get_table_spec() -> mujoco.MjSpec:
-    """Static table whose top surface is at z = 0 in the entity frame."""
+    """Static table whose top surface is at z = 0 in the entity frame.
+
+    A plane, not a box: with box-box collision MuJoCo Warp generates too few
+    contacts, and any off-centre box COM (DR) makes a resting box rock and walk
+    ~11 cm in 10 s (ISSUE-026). Box-on-plane is stable.
+    """
     spec = mujoco.MjSpec()
     body = spec.worldbody.add_body(name="table")
     body.add_geom(
         name="table_top",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        size=TABLE_HALF_SIZE,
-        pos=(0.0, 0.0, -TABLE_HALF_SIZE[2]),
+        type=mujoco.mjtGeom.mjGEOM_PLANE,
+        size=(TABLE_HALF_SIZE[0], TABLE_HALF_SIZE[1], 0.01),
         friction=[TABLE_FRICTION, 0.005, 0.0001],
         priority=TABLE_PRIORITY,
         rgba=(0.62, 0.5, 0.38, 1.0),
