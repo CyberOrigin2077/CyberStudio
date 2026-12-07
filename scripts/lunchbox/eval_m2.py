@@ -96,6 +96,12 @@ def main():
     success = torch.zeros_like(ever_lifted)
     err_land = torch.full((n,), float("nan"), device=dev); h_land = torch.full_like(err_land, float("nan"))
     err_rel = torch.full_like(err_land, float("nan")); err_ret = torch.full_like(err_land, float("nan"))
+    # release diagnostics: box xy at landing / end of release, grasp-site pose at landing,
+    # per-finger contact steps during release
+    p_land = torch.full((n, 2), float("nan"), device=dev); p_rel = torch.full_like(p_land, float("nan"))
+    q_land = torch.zeros(n, 4, device=dev); q_land[:, 0] = 1.0
+    g_land = torch.full((n, 3), float("nan"), device=dev)
+    fc_rel = torch.zeros(n, 5, device=dev)
     t_out = torch.full((n,), -1, dtype=torch.long, device=dev); phase_out = torch.full((n,), -1, dtype=torch.long, device=dev)
 
     obs, _ = venv.reset()
@@ -116,10 +122,15 @@ def main():
             touched_down |= land & ((h < 0.01) | hand_table)
             e_now = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
             err_land = torch.where(land, e_now, err_land); h_land = torch.where(land, h, h_land)
+            if land.any():
+                gp_, gq_ = mdp._grasp_site(env, mdp._ROBOT)
+                p_land[land] = box.data.root_link_pos_w[land, :2]; q_land[land] = gq_[land]
+                g_land[land] = gp_[land] - box.data.root_link_pos_w[land]
             phase = torch.where(land, torch.full_like(phase, RELEASE), phase); pcount[land] = 0
             rel_done = (phase == RELEASE) & (pcount >= RELEASE_STEPS)
             e_now2 = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
             err_rel = torch.where(rel_done, e_now2, err_rel)
+            p_rel[rel_done] = box.data.root_link_pos_w[rel_done, :2]
             phase = torch.where(rel_done, torch.full_like(phase, RETREAT), phase); pcount[rel_done] = 0
             ret_done = (phase == RETREAT) & (pcount >= RETREAT_STEPS)
             err_ret = torch.where(ret_done, e_now2, err_ret)
@@ -145,6 +156,7 @@ def main():
             A[phase == RETREAT, 2] = (0.08 / (RETREAT_STEPS * dt)) / (WRIST_STEP / dt)
             obs, _, _, _ = venv.step(A)
             env._manual_reset_pending.zero_()
+            fc_rel += (mdp.finger_contacts(env) & (phase == RELEASE).unsqueeze(-1)).float()
             pcount += 1
             # -------- bookkeeping --------
             h = mdp.box_height(env)
@@ -204,6 +216,18 @@ def main():
         for i in range(n):
             w.writerow([i, int(S[i]), int(f(ever_lifted)[i]), int(arrived[i]), int(f(touched_down)[i]), int(f(dropped)[i]),
                         int(f(carried_off)[i]), round(float(err[i]) * 100, 2), round(float(tilt[i]), 1)])
+    # release push in world frame and in the grasp-site frame at landing
+    dw = torch.zeros(n, 3, device=dev); dw[:, :2] = p_rel - p_land
+    qc = q_land.clone(); qc[:, 1:] *= -1
+    dh = quat_apply(qc, torch.nan_to_num(dw)); gh = quat_apply(qc, torch.nan_to_num(g_land))
+    D = np.concatenate([f(dw[:, :2]) * 100, f(dh) * 100, f(gh) * 100, f(fc_rel)], axis=1)
+    with open(outd / "release_diag.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["env", "success", "err_cm", "push_wx_cm", "push_wy_cm", "push_hx_cm", "push_hy_cm", "push_hz_cm",
+                    "site_minus_box_hx_cm", "site_minus_box_hy_cm", "site_minus_box_hz_cm",
+                    "rel_contact_steps_thumb", "rel_contact_steps_f2", "rel_contact_steps_f3", "rel_contact_steps_f4", "rel_contact_steps_f5"])
+        for i in range(n):
+            w.writerow([i, int(S[i]), round(float(err[i]) * 100, 2)] + [round(float(x), 2) for x in D[i]])
     print(json.dumps(dict(out=str(outd), **summary), indent=2))
 
 
