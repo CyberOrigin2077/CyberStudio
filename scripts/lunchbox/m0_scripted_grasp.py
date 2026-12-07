@@ -10,6 +10,7 @@ BOX_MU = float(sys.argv[1]) if len(sys.argv) > 1 else 0.8
 BOX_MASS = float(sys.argv[2]) if len(sys.argv) > 2 else 0.15
 WX, WZ = float(os.environ.get("WX", -0.05)), float(os.environ.get("WZ", 0.07))
 RENDER = os.environ.get("RENDER", "1") == "1"
+YAW = float(os.environ.get("YAW", 0.0))  # rotate box AND wrist yaw together by YAW (rad) about the wrist axis
 
 world = mujoco.MjSpec()
 world.option.timestep = 0.005
@@ -23,8 +24,11 @@ HAND0 = np.array([WX, 0.0, 0.20])
 world.attach(get_floating_hand2_spec(), frame=world.worldbody.add_frame(pos=HAND0), prefix="robot/")
 box = get_lunchbox_spec(mass=BOX_MASS)
 box.geom("lunchbox_geom").friction = [BOX_MU, 0.005, 0.0001]
-yaw90 = [np.cos(np.pi / 4), 0, 0, np.sin(np.pi / 4)]
-world.attach(box, frame=world.worldbody.add_frame(pos=[0, 0, LUNCHBOX_HALF_SIZE[2] + 0.001], quat=yaw90), prefix="box/")
+byaw = np.pi / 2 + YAW
+yawq = [np.cos(byaw / 2), 0, 0, np.sin(byaw / 2)]
+rel = -HAND0[:2]; c_, s_ = np.cos(YAW), np.sin(YAW)
+bxy = HAND0[:2] + np.array([c_ * rel[0] - s_ * rel[1], s_ * rel[0] + c_ * rel[1]])
+world.attach(box, frame=world.worldbody.add_frame(pos=[bxy[0], bxy[1], LUNCHBOX_HALF_SIZE[2] + 0.001], quat=yawq), prefix="box/")
 m = world.compile(); d = mujoco.MjData(m)
 
 act = {mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_ACTUATOR, i).split("/")[-1].replace("_actuator", ""): i for i in range(m.nu)}
@@ -46,6 +50,7 @@ bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "box/lunchbox")
 box_geom = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "box/lunchbox_geom")
 table_geom = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "table/table_top")
 for k, v in OPEN.items(): d.qpos[m.jnt_qposadr[m.actuator_trnid[act[k], 0]]] = v
+d.qpos[m.jnt_qposadr[m.actuator_trnid[act["wrist_rz"], 0]]] = YAW
 mujoco.mj_forward(m, d)
 r = mujoco.Renderer(m, 360, 480) if RENDER else None
 cam = mujoco.MjvCamera(); cam.lookat[:] = [0, 0, 0.08]; cam.distance = 0.5; cam.azimuth = 150; cam.elevation = -20
@@ -55,6 +60,7 @@ for step in range(int(T / m.opt.timestep)):
     t = step * m.opt.timestep
     z, fing = targets(t)
     d.ctrl[act["wrist_tz"]] = z - HAND0[2]
+    d.ctrl[act["wrist_rz"]] = YAW
     for k, v in fing.items(): d.ctrl[act[k]] = v
     mujoco.mj_step(m, d)
     for c in d.contact[: d.ncon]:
@@ -68,7 +74,7 @@ h0 = LUNCHBOX_HALF_SIZE[2]
 z_end = float(d.xpos[bid][2]); z_lift = max(z for tt, z in log if 4.5 <= tt <= 6.5)
 ok = z_end - h0 > 0.07
 print(json.dumps(dict(box_mu=BOX_MU, mass=BOX_MASS, WX=WX, WZ=WZ, box_height_end_cm=round((z_end - h0) * 100, 2),
-                      lifted=ok, hand_box_contact_mu=sorted(hand_box_mu), table_box_contact_mu=sorted(table_box_mu),
-                      box_xy_end=d.xpos[bid][:2].round(3).tolist())))
+                      yaw=YAW, lifted=ok, hand_box_contact_mu=sorted(hand_box_mu), table_box_contact_mu=sorted(table_box_mu),
+                      box_xy_end=d.xpos[bid][:2].round(3).tolist(), box_xy_start=bxy.round(3).tolist())))
 if frames:
     Image.fromarray(np.concatenate(frames, axis=1)).save(f"/tmp/m0_grasp_mu{BOX_MU}.png")

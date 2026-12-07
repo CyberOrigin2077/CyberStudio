@@ -69,6 +69,9 @@ def get_floating_hand2_spec() -> mujoco.MjSpec:
             geom.priority = CONTACT_PRIORITY
 
     spec = mujoco.MjSpec()
+    # ISSUE-027: MjSpec defaults to degree=True, which turned the radian hinge
+    # ranges below into +-0.8 deg / +-3.1 deg. All angles in this file are radians.
+    spec.compiler.degree = False
     spec.meshdir = hand.meshdir
     spec.assets = dict(hand.assets)
     wrist = spec.worldbody.add_body(name="wrist_base", mass=0.05, inertia=[1e-4, 1e-4, 1e-4])
