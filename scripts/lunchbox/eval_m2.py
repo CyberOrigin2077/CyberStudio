@@ -108,6 +108,8 @@ def main():
     q_land = torch.zeros(n, 4, device=dev); q_land[:, 0] = 1.0
     g_land = torch.full((n, 3), float("nan"), device=dev)
     fc_rel = torch.zeros(n, 5, device=dev)
+    gz_land = torch.full((n,), float("nan"), device=dev); gz_rel = torch.full_like(gz_land, float("nan"))
+    bz_land = torch.full_like(gz_land, float("nan")); bz_rel = torch.full_like(gz_land, float("nan"))
     t_out = torch.full((n,), -1, dtype=torch.long, device=dev); phase_out = torch.full((n,), -1, dtype=torch.long, device=dev)
 
     RELEASE_N = max(1, int(round(a.release_s / dt)))
@@ -139,11 +141,14 @@ def main():
                 gp_, gq_ = mdp._grasp_site(env, mdp._ROBOT)
                 p_land[land] = box.data.root_link_pos_w[land, :2]; q_land[land] = gq_[land]
                 g_land[land] = gp_[land] - box.data.root_link_pos_w[land]
+                gz_land[land] = gp_[land, 2]; bz_land[land] = box.data.root_link_pos_w[land, 2]
             phase = torch.where(land, torch.full_like(phase, RELEASE), phase); pcount[land] = 0
             rel_done = (phase == RELEASE) & (pcount >= RELEASE_N)
             e_now2 = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
             err_rel = torch.where(rel_done, e_now2, err_rel)
             p_rel[rel_done] = box.data.root_link_pos_w[rel_done, :2]
+            if rel_done.any():
+                gz_rel[rel_done] = mdp._grasp_site(env, mdp._ROBOT)[0][rel_done, 2]; bz_rel[rel_done] = box.data.root_link_pos_w[rel_done, 2]
             phase = torch.where(rel_done, torch.full_like(phase, RETREAT), phase); pcount[rel_done] = 0
             ret_done = (phase == RETREAT) & (pcount >= RETREAT_STEPS)
             err_ret = torch.where(ret_done, e_now2, err_ret)
@@ -235,12 +240,14 @@ def main():
     dw = torch.zeros(n, 3, device=dev); dw[:, :2] = p_rel - p_land
     qc = q_land.clone(); qc[:, 1:] *= -1
     dh = quat_apply(qc, torch.nan_to_num(dw)); gh = quat_apply(qc, torch.nan_to_num(g_land))
-    D = np.concatenate([f(dw[:, :2]) * 100, f(dh) * 100, f(gh) * 100, f(fc_rel)], axis=1)
+    D = np.concatenate([f(dw[:, :2]) * 100, f(dh) * 100, f(gh) * 100, f(fc_rel),
+                        f(gz_rel - gz_land)[:, None] * 1000, f(bz_rel - bz_land)[:, None] * 1000], axis=1)
     with open(outd / "release_diag.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["env", "success", "err_cm", "push_wx_cm", "push_wy_cm", "push_hx_cm", "push_hy_cm", "push_hz_cm",
                     "site_minus_box_hx_cm", "site_minus_box_hy_cm", "site_minus_box_hz_cm",
-                    "rel_contact_steps_thumb", "rel_contact_steps_f2", "rel_contact_steps_f3", "rel_contact_steps_f4", "rel_contact_steps_f5"])
+                    "rel_contact_steps_thumb", "rel_contact_steps_f2", "rel_contact_steps_f3", "rel_contact_steps_f4", "rel_contact_steps_f5",
+                    "rel_site_dz_mm", "rel_box_dz_mm"])
         for i in range(n):
             w.writerow([i, int(S[i]), round(float(err[i]) * 100, 2)] + [round(float(x), 2) for x in D[i]])
     print(json.dumps(dict(out=str(outd), **summary), indent=2))
