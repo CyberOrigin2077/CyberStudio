@@ -3,9 +3,11 @@
 Phases per env:
   0 RL       policy grasps, lifts and carries the box above the place target
   1 DESCEND  triggered once the "arrive" condition holds for 1 s: wrist down
-             (closed loop on box height, slowing within 3 cm of the table) while a P-controller on the box-to-target xy error steers the
+             (closed loop on the box-bottom gap using the per-env box size, slowing
+             within 3 cm of the table) while a P-controller on the box-to-target xy error steers the
              wrist (box pose and target are available on hardware too); fingers
-             frozen at the last RL command; ends when the box is within 1 cm of the
+             frozen at the last RL command; ends when the box bottom is within
+             --land-gap-mm (10 mm; 3 mm made 25-40% of descents time out) of the
              table, the hand touches the table, or 4 s pass
   2 RELEASE  closure ramps to fully open over 0.5 s, residuals to 0
   3 RETREAT  wrist straight up 8 cm over 1 s
@@ -59,6 +61,10 @@ def main():
     p.add_argument("--set", action="append")
     p.add_argument("--release-mode", choices=["ramp_all", "closure_only"], default="closure_only",
                    help="ramp_all: closure -> open AND residuals -> 0; closure_only: keep residuals frozen")
+    p.add_argument("--release-s", type=float, default=0.5, help="duration of the finger opening")
+    p.add_argument("--release-lift-mm", type=float, default=0.0, help="raise the wrist this much while opening")
+    p.add_argument("--land-gap-mm", type=float, default=10.0,
+                   help="release once the box bottom (per-env randomized size) is within this gap of the table")
     a = p.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
 
@@ -96,14 +102,13 @@ def main():
     success = torch.zeros_like(ever_lifted)
     err_land = torch.full((n,), float("nan"), device=dev); h_land = torch.full_like(err_land, float("nan"))
     err_rel = torch.full_like(err_land, float("nan")); err_ret = torch.full_like(err_land, float("nan"))
-    # release diagnostics: box xy at landing / end of release, grasp-site pose at landing,
-    # per-finger contact steps during release
-    p_land = torch.full((n, 2), float("nan"), device=dev); p_rel = torch.full_like(p_land, float("nan"))
-    q_land = torch.zeros(n, 4, device=dev); q_land[:, 0] = 1.0
-    g_land = torch.full((n, 3), float("nan"), device=dev)
-    fc_rel = torch.zeros(n, 5, device=dev)
     t_out = torch.full((n,), -1, dtype=torch.long, device=dev); phase_out = torch.full((n,), -1, dtype=torch.long, device=dev)
 
+    RELEASE_N = max(1, int(round(a.release_s / dt)))
+    half_z = env.sim.model.geom_size[:, box.indexing.geom_ids[0], 2]  # per-env randomized half height
+
+    def bottom_gap():  # box bottom above the table (box assumed near upright while carried)
+        return box.data.root_link_pos_w[:, 2] - half_z
     obs, _ = venv.reset()
     t0 = time.time()
     with torch.no_grad():
@@ -118,19 +123,16 @@ def main():
             t_arrive = torch.where(go, torch.full_like(t_arrive, t), t_arrive)
             phase = torch.where(go, torch.full_like(phase, DESCEND), phase); pcount[go] = 0
             hand_table = mdp.contact_found_penalty(env, "hand_table") > 0
-            land = (phase == DESCEND) & ((h < 0.01) | hand_table | (pcount >= DESCEND_MAX))
-            touched_down |= land & ((h < 0.01) | hand_table)
+            gap = bottom_gap()
+            near = gap < a.land_gap_mm / 1000.0
+            land = (phase == DESCEND) & (near | hand_table | (pcount >= DESCEND_MAX))
+            touched_down |= land & (near | hand_table)
             e_now = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
-            err_land = torch.where(land, e_now, err_land); h_land = torch.where(land, h, h_land)
-            if land.any():
-                gp_, gq_ = mdp._grasp_site(env, mdp._ROBOT)
-                p_land[land] = box.data.root_link_pos_w[land, :2]; q_land[land] = gq_[land]
-                g_land[land] = gp_[land] - box.data.root_link_pos_w[land]
+            err_land = torch.where(land, e_now, err_land); h_land = torch.where(land, gap, h_land)
             phase = torch.where(land, torch.full_like(phase, RELEASE), phase); pcount[land] = 0
-            rel_done = (phase == RELEASE) & (pcount >= RELEASE_STEPS)
+            rel_done = (phase == RELEASE) & (pcount >= RELEASE_N)
             e_now2 = torch.linalg.norm(mdp.box_to_target_xy(env), dim=-1)
             err_rel = torch.where(rel_done, e_now2, err_rel)
-            p_rel[rel_done] = box.data.root_link_pos_w[rel_done, :2]
             phase = torch.where(rel_done, torch.full_like(phase, RETREAT), phase); pcount[rel_done] = 0
             ret_done = (phase == RETREAT) & (pcount >= RETREAT_STEPS)
             err_ret = torch.where(ret_done, e_now2, err_ret)
@@ -142,21 +144,22 @@ def main():
             A[d_, nw:] = frozen[d_, nw:]
             # closed loop on box height: full speed when high, slow near the table
             # (the relative-position wrist servo only achieves ~40% of the commanded speed)
-            A[d_, 2] = -(mdp.box_height(env)[d_] / 0.03).clamp(0.3, 1.0)
+            A[d_, 2] = -(bottom_gap()[d_] / 0.03).clamp(0.3, 1.0)
             exy = mdp.box_to_target_xy(env)  # world frame; wrist slides are world-aligned
             A[d_, 0:2] = (exy[d_] * 0.5 / WRIST_STEP).clamp(-0.3, 0.3)  # P gain 0.5/step, <= 0.09 m/s
             r_ = phase == RELEASE
-            frac = (pcount.float() / RELEASE_STEPS).clamp(0, 1).unsqueeze(-1)
+            frac = (pcount.float() / RELEASE_N).clamp(0, 1).unsqueeze(-1)
             rel = frozen[:, nw:] * (1 - frac) if a.release_mode == "ramp_all" else frozen[:, nw:].clone()
             rel[:, 0] = frozen[:, nw] + (-1.0 - frozen[:, nw]) * frac.squeeze(-1)
             A[r_, nw:] = rel[r_]
+            if a.release_lift_mm > 0:
+                A[r_, 2] = (a.release_lift_mm / 1000.0 / (RELEASE_N * dt)) / (WRIST_STEP / dt) / 0.4  # /0.4: servo reaches ~40% of command
             o_ = (phase == RETREAT) | (phase == SETTLE) | (phase == DONE)
             A[o_, nw:] = frozen[o_, nw:] if a.release_mode == "closure_only" else 0.0
             A[o_, nw] = -1.0  # keep the hand open and still after the sequence
             A[phase == RETREAT, 2] = (0.08 / (RETREAT_STEPS * dt)) / (WRIST_STEP / dt)
             obs, _, _, _ = venv.step(A)
             env._manual_reset_pending.zero_()
-            fc_rel += (mdp.finger_contacts(env) & (phase == RELEASE).unsqueeze(-1)).float()
             pcount += 1
             # -------- bookkeeping --------
             h = mdp.box_height(env)
@@ -216,18 +219,6 @@ def main():
         for i in range(n):
             w.writerow([i, int(S[i]), int(f(ever_lifted)[i]), int(arrived[i]), int(f(touched_down)[i]), int(f(dropped)[i]),
                         int(f(carried_off)[i]), round(float(err[i]) * 100, 2), round(float(tilt[i]), 1)])
-    # release push in world frame and in the grasp-site frame at landing
-    dw = torch.zeros(n, 3, device=dev); dw[:, :2] = p_rel - p_land
-    qc = q_land.clone(); qc[:, 1:] *= -1
-    dh = quat_apply(qc, torch.nan_to_num(dw)); gh = quat_apply(qc, torch.nan_to_num(g_land))
-    D = np.concatenate([f(dw[:, :2]) * 100, f(dh) * 100, f(gh) * 100, f(fc_rel)], axis=1)
-    with open(outd / "release_diag.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["env", "success", "err_cm", "push_wx_cm", "push_wy_cm", "push_hx_cm", "push_hy_cm", "push_hz_cm",
-                    "site_minus_box_hx_cm", "site_minus_box_hy_cm", "site_minus_box_hz_cm",
-                    "rel_contact_steps_thumb", "rel_contact_steps_f2", "rel_contact_steps_f3", "rel_contact_steps_f4", "rel_contact_steps_f5"])
-        for i in range(n):
-            w.writerow([i, int(S[i]), round(float(err[i]) * 100, 2)] + [round(float(x), 2) for x in D[i]])
     print(json.dumps(dict(out=str(outd), **summary), indent=2))
 
 
