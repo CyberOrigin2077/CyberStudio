@@ -15,7 +15,7 @@ import torch
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 import math
 
-from mjlab.utils.lab_api.math import matrix_from_quat, quat_apply_inverse, quat_inv, quat_mul
+from mjlab.utils.lab_api.math import matrix_from_quat, quat_apply, quat_apply_inverse, quat_inv, quat_mul
 
 from dex_supermimic.assets.lunchbox_scene import LUNCHBOX_HALF_SIZE
 
@@ -329,12 +329,29 @@ def transport_reward(env: ManagerBasedRlEnv, std: float = 0.10) -> torch.Tensor:
     return (1.0 - torch.tanh(d / std)) * _carrying(env).float()
 
 
-def arrive_reward(env: ManagerBasedRlEnv, tol: float = 0.02, max_speed: float = 0.05) -> torch.Tensor:
-    """Held in the carry band, within ``tol`` of the target, and nearly still."""
+def box_tilt_deg(env: ManagerBasedRlEnv, box_cfg: SceneEntityCfg = _BOX) -> torch.Tensor:
+    """Angle between the box's own z axis and world vertical, in degrees."""
+    q = env.scene[box_cfg.name].data.root_link_quat_w
+    zax = quat_apply(q, torch.tensor([0.0, 0.0, 1.0], device=q.device).expand(q.shape[0], 3))
+    return torch.rad2deg(torch.acos(zax[:, 2].clamp(-1.0, 1.0)))
+
+
+def box_upright_reward(env: ManagerBasedRlEnv, std_deg: float = 10.0) -> torch.Tensor:
+    """M2b: while carrying, keep the box level: exp(-(tilt/std)^2)."""
+    return torch.exp(-(box_tilt_deg(env) / std_deg) ** 2) * _carrying(env).float()
+
+
+def arrive_reward(env: ManagerBasedRlEnv, tol: float = 0.02, max_speed: float = 0.05,
+                  max_tilt_deg: float | None = None) -> torch.Tensor:
+    """Held in the carry band, within ``tol`` of the target, and nearly still
+    (and, if ``max_tilt_deg`` is set, nearly level)."""
     h = box_height(env)
     d = torch.linalg.norm(box_to_target_xy(env), dim=-1)
     v = torch.linalg.norm(env.scene["lunchbox"].data.root_link_lin_vel_w, dim=-1)
-    return ((h > 0.08) & (h < 0.20) & is_grasped(env) & (d < tol) & (v < max_speed)).float()
+    ok = (h > 0.08) & (h < 0.20) & is_grasped(env) & (d < tol) & (v < max_speed)
+    if max_tilt_deg is not None:
+        ok &= box_tilt_deg(env) < max_tilt_deg
+    return ok.float()
 
 
 def box_ang_vel_penalty(env: ManagerBasedRlEnv) -> torch.Tensor:

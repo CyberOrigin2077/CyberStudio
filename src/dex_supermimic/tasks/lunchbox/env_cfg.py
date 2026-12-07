@@ -92,6 +92,8 @@ def lunchbox_lift_env_cfg(
     pregrasp_prob: float = 0.4,
     inair_prob: float = 0.0,
     transport: bool = False,
+    upright_weight: float = 0.0,
+    arrive_max_tilt_deg: float | None = None,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -219,6 +221,10 @@ def lunchbox_lift_env_cfg(
         rewards["transport"] = RewardTermCfg(func=mdp.transport_reward, weight=5.0, params={"std": 0.10})
         rewards["arrive"] = RewardTermCfg(func=mdp.arrive_reward, weight=5.0, params={"tol": 0.02, "max_speed": 0.05})
         rewards["box_ang_vel"] = RewardTermCfg(func=mdp.box_ang_vel_penalty, weight=-0.05)
+        if upright_weight > 0:  # M2b: keep the box level while carrying
+            rewards["box_upright"] = RewardTermCfg(func=mdp.box_upright_reward, weight=upright_weight, params={"std_deg": 10.0})
+        if arrive_max_tilt_deg is not None:
+            rewards["arrive"].params["max_tilt_deg"] = arrive_max_tilt_deg
 
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(

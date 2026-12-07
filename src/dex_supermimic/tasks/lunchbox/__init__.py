@@ -27,6 +27,12 @@ VARIANTS = {
 TRANSPORT_VARIANTS = {
     "": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4, transport=True),
              rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_transport")),
+    # M2b (phaseG_M2b_level_plan.md): keep the box level while carrying
+    "-v3a": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4, transport=True, upright_weight=2.0),
+                 rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_transport_v3a")),
+    "-v3b": dict(env=dict(finger_action="synergy", finger_reward="tipdist", pregrasp_prob=0.4, transport=True, upright_weight=2.0,
+                          arrive_max_tilt_deg=8.0),
+                 rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_transport_v3b")),
 }
 
 for suffix, v in TRANSPORT_VARIANTS.items():
