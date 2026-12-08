@@ -39,6 +39,8 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out-root", default="eval/lunchbox_m3")
     p.add_argument("--name", default=None)
+    p.add_argument("--stochastic", type=int, default=0)  # sample actions like training rollouts (mean + std * noise)
+    p.add_argument("--std", type=float, default=None)  # M3g: override the checkpoint's action std (stochastic runs)
     p.add_argument("--start", choices=["standard", "over_target"], default="standard")  # M3f: episodes start held over the target
     a = p.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
@@ -60,6 +62,11 @@ def main():
     runner = MjlabOnPolicyRunner(venv, asdict(rl_cfg), device="cuda:0")
     runner.load(a.checkpoint, load_cfg={"actor": True}, strict=True, map_location="cuda:0")
     policy = runner.get_inference_policy(device="cuda:0")
+    spar = runner.alg.actor.distribution.std_param
+    if a.std is not None:
+        with torch.no_grad(): spar.fill_(a.std)
+    std_info = dict(std_wrist=[round(float(x), 3) for x in spar.flatten()[:6]], std_fingers_min=round(float(spar.flatten()[6:].min()), 3),
+                    std_fingers_max=round(float(spar.flatten()[6:].max()), 3), stochastic=a.stochastic, start=a.start)
 
     n, dev, dt = env.num_envs, env.device, float(env.step_dt)
     horizon = int(env.max_episode_length)
@@ -83,7 +90,10 @@ def main():
     t0 = time.time()
     with torch.no_grad():
         for t in range(horizon):
-            obs, _, _, _ = venv.step(policy(obs).clamp(-1, 1))
+            act = policy(obs)
+            if a.stochastic:
+                act = act + spar * torch.randn_like(act)
+            obs, _, _, _ = venv.step(act.clamp(-1, 1))
             env._manual_reset_pending.zero_()
             s = mdp.place_state(env)
             st = s["stage"]
@@ -143,7 +153,7 @@ def main():
         release_gap_gt5mm=float((f(rel_gap)[np.isfinite(f(rel_gap))] > 0.005).mean()) if np.isfinite(f(rel_gap)).any() else None,
         touch_vz_gt_0p15=float((vz[vz_ok] > 0.15).mean()) if vz_ok.any() else None,
         fail_max_stage={int(k): int(c) for k, c in zip(*np.unique(f(max_stage)[f(fail) > 0], return_counts=True))},
-        episode_s=float(env.cfg.episode_length_s), wall_s=round(wall, 1),
+        episode_s=float(env.cfg.episode_length_s), wall_s=round(wall, 1), **std_info,
     )
     name = a.name or f"{Path(a.checkpoint).parent.name}_{Path(a.checkpoint).stem}__{a.condition}__s{a.seed}"
     outd = Path(a.out_root) / name; outd.mkdir(parents=True, exist_ok=True)

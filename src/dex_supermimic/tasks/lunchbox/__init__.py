@@ -66,6 +66,12 @@ PLACE_VARIANTS = {
     "-m3f-b": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "m3e": True, "pregrasp_prob": 0.2, "inair_prob": 0.6,
                         "inair_height_range": (0.25, 0.32), "inair_over_target": True},
                    rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3f_b")),
+    # M3g (phaseG_M3g_plan.md): std reset to 0.5 and capped at 0.8 (train.py env vars); a = M3f starts, b = M3e starts (no held start)
+    "-m3g-a": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "m3e": True, "pregrasp_prob": 0.3, "inair_prob": 0.3,
+                        "inair_height_range": (0.25, 0.32), "inair_over_target": True},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3g_a")),
+    "-m3g-b": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "m3e": True},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3g_b")),
 }
 
 for suffix, v in PLACE_VARIANTS.items():
