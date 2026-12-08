@@ -160,6 +160,31 @@ PREGRASP_FINGER_POS = {
 PREGRASP_BOX_IN_WRIST = (0.053, -0.0073, -0.0551)
 
 
+# M3f: finger pose of a real held grasp (reward_audit_m3 g_hover30 at 10 s, nominal, 36 held envs, mean; 2026-12-08)
+HELD_FINGER_POS = {
+    "right_finger1_joint1": 0.199,
+    "right_finger1_joint2": -0.539,
+    "right_finger1_joint3": 0.513,
+    "right_finger1_joint4": 0.792,
+    "right_finger2_joint1": 0.878,
+    "right_finger2_joint2": 0.011,
+    "right_finger2_joint3": 1.053,
+    "right_finger2_joint4": 0.766,
+    "right_finger3_joint1": 0.906,
+    "right_finger3_joint2": 0.005,
+    "right_finger3_joint3": 1.06,
+    "right_finger3_joint4": 0.786,
+    "right_finger4_joint1": 0.834,
+    "right_finger4_joint2": 0.132,
+    "right_finger4_joint3": 0.982,
+    "right_finger4_joint4": 0.766,
+    "right_finger5_joint1": 0.951,
+    "right_finger5_joint2": 0.389,
+    "right_finger5_joint3": 0.914,
+    "right_finger5_joint4": 0.719,
+}
+
+
 def reset_pregrasp(
     env: ManagerBasedRlEnv,
     env_ids: torch.Tensor,
@@ -170,6 +195,10 @@ def reset_pregrasp(
     inair_open_blend: float = 0.15,
     hand_start: tuple[float, float, float] = (-0.05, 0.0, 0.20),
     xy_range: tuple[tuple[float, float], tuple[float, float]] = ((-0.06, 0.08), (-0.08, 0.08)),
+    inair_height_range: tuple[float, float] | None = None,
+    inair_over_target: bool = False,
+    over_target_offset: float = 0.02,
+    held_squeeze: float = 0.35,  # M3f check: 0 -> 85% held under DR, 0.25 -> 94.5%, 0.35 -> 97.3% (tilt 8 deg), 0.5 -> tilt 11-15 deg
 ) -> None:
     """Start a fraction of episodes with the hand already around the box.
 
@@ -181,6 +210,11 @@ def reset_pregrasp(
     if env_ids is None or len(env_ids) == 0:
         return
     dev = env.device
+    if inair_over_target:  # M3f: clear last episode's target override for the envs being reset
+        if "_target_override_on" not in env.__dict__:
+            env._target_override_on = torch.zeros(env.num_envs, dtype=torch.bool, device=dev)
+            env._target_override_xy = torch.zeros(env.num_envs, 2, device=dev)
+        env._target_override_on[env_ids] = False
     u = torch.rand(len(env_ids), device=dev)
     # u < inair_prob: box already held in the air (reverse curriculum, v6b);
     # inair_prob <= u < inair_prob + prob: hand around the box on the table.
@@ -199,7 +233,17 @@ def reset_pregrasp(
     # Use each env's randomized box size: rest the box on the table and keep the
     # captured palm-to-box-top clearance (size DR otherwise causes penetration).
     half = env.sim.model.geom_size[sel, box.indexing.geom_ids[0]]  # (n, 3) half sizes
-    bz = half[:, 2] + 0.0005 + inair.float() * inair_height
+    if inair_height_range is not None:  # M3f: random held height
+        hgt = torch.empty(n, device=dev).uniform_(*inair_height_range)
+    else:
+        hgt = torch.full((n,), inair_height, device=dev)
+    bz = half[:, 2] + 0.0005 + inair.float() * hgt
+    if inair_over_target and inair.any():  # M3f: place target right below the held box (0..offset away)
+        ids_o = sel[inair]; m = len(ids_o)
+        r = torch.rand(m, device=dev).sqrt() * over_target_offset; ang = torch.rand(m, device=dev) * 2 * math.pi
+        env._target_override_xy[ids_o, 0] = bx[inair] + r * torch.cos(ang)
+        env._target_override_xy[ids_o, 1] = by[inair] + r * torch.sin(ang)
+        env._target_override_on[ids_o] = True
     theta = torch.empty(n, device=dev).uniform_(-math.pi, math.pi)
     box_state = torch.zeros(n, 13, device=dev)
     box_state[:, 0], box_state[:, 1], box_state[:, 2] = bx, by, bz
@@ -225,6 +269,10 @@ def reset_pregrasp(
     open_pose = robot.data.default_joint_pos[sel][:, finger_ids]
     blend = torch.where(inair, torch.full((n,), inair_open_blend, device=dev), torch.full((n,), open_blend, device=dev)).unsqueeze(-1)
     finger_pos = grasp + blend * (open_pose - grasp)
+    if inair_over_target:  # M3f: held starts use the captured held pose (the pregrasp pose let the box fall at once)
+        held = torch.tensor([HELD_FINGER_POS[k] for k in names], device=dev).expand(n, -1)
+        held = held + held_squeeze * (held - grasp)  # squeeze past the held pose (narrow / slippery boxes under DR)
+        finger_pos = torch.where(inair.unsqueeze(-1), held, finger_pos)
     robot.write_joint_state_to_sim(finger_pos, torch.zeros_like(finger_pos), joint_ids=finger_ids, env_ids=sel)
 
 
@@ -299,6 +347,9 @@ def get_place_target(env: ManagerBasedRlEnv, dist_range=(0.10, 0.25), bound: flo
             back = -rel_box[todo] / rel_box[todo].norm(dim=-1, keepdim=True).clamp_min(1e-6)
             target[todo] = rel_box[todo] + dist_range[0] * back
         env._place_target[ids, :2] = target + origins[:, :2]
+        if "_target_override_on" in env.__dict__:  # M3f: episodes that start held over the target
+            on = env._target_override_on[ids]
+            env._place_target[ids[on], :2] = env._target_override_xy[ids[on]]
         env._place_target[ids, 2] = REST_HEIGHT
         stale[ids] = False
     return env._place_target

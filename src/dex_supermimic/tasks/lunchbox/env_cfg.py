@@ -91,6 +91,8 @@ def lunchbox_lift_env_cfg(
     finger_reward: str = "contact",
     pregrasp_prob: float = 0.4,
     inair_prob: float = 0.0,
+    inair_height_range: tuple[float, float] | None = None,
+    inair_over_target: bool = False,
     transport: bool = False,
     upright_weight: float = 0.0,
     arrive_max_tilt_deg: float | None = None,
@@ -180,7 +182,8 @@ def lunchbox_lift_env_cfg(
         # (ISSUE-018: v3 never discovered lifting). Evaluation pops this event.
         if pregrasp_prob > 0 or inair_prob > 0:
             events["reset_pregrasp"] = EventTermCfg(func=mdp.reset_pregrasp, mode="reset",
-                params={"prob": pregrasp_prob, "open_blend": 0.5, "inair_prob": inair_prob})
+                params={"prob": pregrasp_prob, "open_blend": 0.5, "inair_prob": inair_prob,
+                        "inair_height_range": inair_height_range, "inair_over_target": inair_over_target})
         box_geom = SceneEntityCfg("lunchbox", geom_names=("lunchbox_geom",))
         box_body = SceneEntityCfg("lunchbox", body_names=("lunchbox",))
         events |= {

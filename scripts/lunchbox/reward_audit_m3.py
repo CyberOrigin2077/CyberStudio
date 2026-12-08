@@ -130,6 +130,10 @@ def run(behavior, num_envs, dr, variant, seed=0):
         a_w = ((T - q) / wscale).clamp(-1, 1)
         a_f = torch.zeros(n, fterm.action_dim, device=dev); a_f[:, 0] = 2.0 * close - 1.0
         env.step(torch.cat([a_w, a_f], dim=-1)); env._manual_reset_pending.zero_()
+        if os.environ.get("AUDIT_DUMP_T") and abs(time - float(os.environ["AUDIT_DUMP_T"])) < 1e-6:  # M3f: capture a real held finger pose
+            fids, fnames = robot.find_joints(tuple(mdp.PREGRASP_FINGER_POS), preserve_order=True)
+            gg = mdp.is_grasped(env); torch.save(dict(names=list(mdp.PREGRASP_FINGER_POS), q=robot.data.joint_pos[gg][:, fids].cpu(),
+                                                      h=mdp.box_height(env)[gg].cpu(), n_grasped=int(gg.sum()), n=n), os.environ.get("AUDIT_DUMP_OUT", "held_pose.pt"))
         carry_n += mdp._carrying(env).float()
         max_h = torch.maximum(max_h, mdp.box_height(env))
     sums = env.reward_manager._episode_sums
