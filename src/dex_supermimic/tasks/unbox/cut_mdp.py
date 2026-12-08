@@ -25,7 +25,9 @@ CELL = (TAPE_X_MAX - TAPE_X_MIN) / N_CELLS
 # lie one board below the majors for |x| > 4.5 cm, so a real cut is shallow: blade 0-3 mm below the tape surface.
 TAPE_Z = CARTON_H + 2 * BOARD
 Y_TOL, Z_LO, Z_HI = 0.003, -0.003, 0.001
-MIN_SPEED = 0.02  # m/s along the seam (1 cm/s let a settling knife, 0.2 mm per step, "cut" its start cell)
+# No speed threshold (2026-12-08, user-approved): a 2 cm/s threshold made a policy that pushes slowly against the
+# resistance pay the resistance without cutting, and it learned to stop after ~10%. A cell is cut when the tip,
+# in the slot, advances along -x across it; settling right after a reset is handled by the 3-step _tape_fresh.
 LEFT_SAFE = 0.03
 
 
@@ -83,7 +85,7 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     p = knife_tip_carton(env)
     prev = env._tip_prev
     v = (p - prev) / env.step_dt
-    moving = (v[:, 0] < -MIN_SPEED)  # cutting direction -x
+    moving = (v[:, 0] < 0)  # advancing in the cutting direction -x
     # cutting is off for the first 3 steps after a reset: stale kinematics on step 0, and a staged start settles
     # ~2.5 mm along -x in the first steps (2026-12-08: every knife start 'cut' its first cell)
     in_slot = _in_slot(p) & _in_slot(prev) & (env._tape_fresh == 0)
@@ -92,14 +94,17 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     idx = torch.arange(N_CELLS, device=env.device).unsqueeze(0)
     swept = (idx >= lo.unsqueeze(1)) & (idx <= hi.unsqueeze(1)) & (in_slot & moving).unsqueeze(1)
     cur = _cell_of(p[:, 0]).clamp(0, N_CELLS - 1)
-    resisting = _in_slot(p) & ~env._tape.gather(1, cur.unsqueeze(1)).squeeze(1) & (v[:, 0].abs() > MIN_SPEED / 2)
+    resisting = _in_slot(p) & ~env._tape.gather(1, cur.unsqueeze(1)).squeeze(1) & moving
     env._tape |= swept
     env._tip_prev = p.clone()
     env._tape_fresh = (env._tape_fresh - 1).clamp(min=0)
     # resistance along the knife motion (carton x axis), on the carton; reaction on the right palm
     c = env.scene["carton"]
     xax = matrix_from_quat(c.data.root_link_quat_w)[..., :, 0]
-    f = (env._cut_force * torch.sign(v[:, 0]) * resisting.float()).unsqueeze(1) * xax
+    # force ramps 0 -> full over 0..1 cm/s: a constant force on every tiny -x jitter (no speed threshold any more)
+    # pushed a held carton 5.5 mm, and 94 mm at 3 N, before any cutting (2026-12-08)
+    ramp = (-v[:, 0] / 0.01).clamp(0.0, 1.0)
+    f = (-env._cut_force * ramp * resisting.float()).unsqueeze(1) * xax  # along the knife motion (-x) on the carton
     zero = torch.zeros(env.num_envs, 1, 3, device=env.device)
     c.write_external_wrench_to_sim(f.unsqueeze(1), zero, body_ids=env._carton_body)
     env.scene["right"].write_external_wrench_to_sim(-f.unsqueeze(1), zero, body_ids=env._rpalm)

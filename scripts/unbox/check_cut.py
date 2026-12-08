@@ -36,11 +36,12 @@ def right_plan(t):  # knife tip target, carton frame (origin on the tape surface
     if t < 6.0: return lerp([SX, 0.0, 0.075], b, (t - 5.0) / 1.0)
     if t < T_CUT: return b
     if os.environ.get("KNIFE_AT_LEFT") and t > T_CUT: return lerp(b, [0.13, -0.01, 0.03], (t - T_CUT) / 2.0)
-    if t < T_CUT + 6.0: return lerp(b, [CUT_TO, 0.0, -0.0025], (t - T_CUT) / 6.0)
+    if t < T_CUT + CUT_DUR: return lerp(b, [CUT_TO, 0.0, -0.0025], (t - T_CUT) / CUT_DUR)
     return lerp([-0.0995, 0.0, -0.0025], [-0.13, 0.0, 0.06], (t - T_CUT - 6.5) / 1.0) if t > T_CUT + 6.5 else [-0.0995, 0.0, -0.0025]
 
 
 SX = float(os.environ.get("START_X", 0.0595))  # tape now ends at x = 6 cm  # knife entry point along the seam
+CUT_DUR = float(os.environ.get("CUT_DUR", 6.0))
 CUT_TO = float(os.environ.get("CUT_TO", -0.0995))
 T_CUT = float(os.environ.get("T_CUT", 8.5))
 

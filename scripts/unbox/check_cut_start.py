@@ -33,3 +33,6 @@ print(f"after 2 s: still gripped {g[grip0].float().mean():.1%}; carton disp (gri
       f"still in slot {cm._in_slot(tip)[knife0].float().mean():.1%}")
 print(f"tape: envs with cut cells {int(env._tape.any(1).sum())}, cells per such env max {int(env._tape.sum(1).max())}, knife-start tip drift x mean {(tip-tip0)[knife0][:,0].mean()*1000:.2f} mm; terminations {int(term.sum())}; "
       f"min knife-left (gripped) {cm.left_knife_dist(env)[grip0].min()*100:.1f} cm")
+d = (tip - tip0)[knife0]
+print("knife starts: tip0 median mm", [round(float(x)*1000,2) for x in tip0[knife0].median(0).values], "end median", [round(float(x)*1000,2) for x in tip[knife0].median(0).values],
+      "end p5/p95 z", round(float(tip[knife0][:,2].quantile(0.05))*1000,2), round(float(tip[knife0][:,2].quantile(0.95))*1000,2))
