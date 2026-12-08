@@ -39,7 +39,7 @@ def _hand(side: str) -> EntityCfg:
     )
 
 
-def cut_env_cfg(play: bool = False, episode_s: float = 12.0) -> ManagerBasedRlEnvCfg:
+def cut_env_cfg(play: bool = False, episode_s: float = 16.0) -> ManagerBasedRlEnvCfg:
     def noisy(func, n, **params):
         return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
 

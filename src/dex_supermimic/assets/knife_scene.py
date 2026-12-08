@@ -31,7 +31,11 @@ KNIFE_HANDLE_HALF = (0.008, 0.050, 0.012)
 KNIFE_HANDLE_POS = _along(0.05)
 KNIFE_BLADE_HALF = (0.00025, 0.020, 0.010)  # 0.5 mm thick, 4 cm along the axis, 2 cm tall
 KNIFE_BLADE_POS = _along(0.12)
-KNIFE_TIP_POS = _along(0.14)  # front-lowest blade point
+# Lowest blade point = the blade's front-lower CORNER, not the axis end: with the blade tilted 45 deg the corner
+# (+half_len along u, +half_height along w) sits 7 mm below the axis end. Using the axis end let the hidden corner
+# dig 7 mm deeper than the tip said and jam on the minor flap under the seam (cut stalled at x=-3.7 cm, 2026-12-08).
+_W = (0.0, math.sqrt(0.5), math.sqrt(0.5))  # blade local z after the -45 deg rotation (hand frame)
+KNIFE_TIP_POS = tuple(c + 0.020 * u + 0.010 * w for c, u, w in zip(_along(0.12), _U, _W))
 RIGHT_GRIP_POSE = {
     **{f"right_finger{f}_joint1": 1.1 for f in range(2, 6)}, **{f"right_finger{f}_joint2": 0.0 for f in range(2, 6)},
     **{f"right_finger{f}_joint3": 1.3 for f in range(2, 6)}, **{f"right_finger{f}_joint4": 0.9 for f in range(2, 6)},

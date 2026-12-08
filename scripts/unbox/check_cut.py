@@ -30,15 +30,18 @@ def right_plan(t):  # knife tip target, carton frame (origin on the tape surface
     # The wrist servo tops out at ~6 cm/s (kp 600 / kv 60 with the 6 mm per-step action), so every leg is timed
     # below that. 1) over the top to the +x end, 2) down into the slot, 3) wait for the left grip, 4) cut along -x
     # at 4 cm/s, 5) lift. -1.5 mm = inside the 3 mm cut window.
-    a, b = [SX, 0.0, 0.04], [SX, 0.0, -0.0015]
+    a, b = [SX, 0.0, 0.04], [SX, 0.0, -0.0025]
     if t < 5.0: return lerp([-0.16, 0.0, 0.075], [SX, 0.0, 0.075], t / 5.0)
     if t < 6.0: return lerp([SX, 0.0, 0.075], b, (t - 5.0) / 1.0)
     if t < T_CUT: return b
-    if t < T_CUT + 5.0: return lerp(b, [-0.0995, 0.0, -0.0015], (t - T_CUT) / 5.0)
-    return lerp([-0.0995, 0.0, -0.0015], [-0.13, 0.0, 0.06], (t - T_CUT - 5.0) / 1.0)
+    if os.environ.get("KNIFE_IDLE"): return [-0.16, 0.0, 0.075]
+    if os.environ.get("KNIFE_AT_LEFT") and t > T_CUT: return lerp(b, [0.13, -0.01, 0.03], (t - T_CUT) / 2.0)
+    if t < T_CUT + 6.0: return lerp(b, [CUT_TO, 0.0, -0.0025], (t - T_CUT) / 6.0)
+    return lerp([-0.0995, 0.0, -0.0025], [-0.13, 0.0, 0.06], (t - T_CUT - 6.5) / 1.0) if t > T_CUT + 6.5 else [-0.0995, 0.0, -0.0025]
 
 
-SX = float(os.environ.get("START_X", 0.0995))  # knife entry point along the seam
+SX = float(os.environ.get("START_X", 0.0595))  # tape now ends at x = 6 cm  # knife entry point along the seam
+CUT_TO = float(os.environ.get("CUT_TO", -0.0995))
 T_CUT = float(os.environ.get("T_CUT", 8.5))
 
 
@@ -111,6 +114,8 @@ for i in range(int(cfg.episode_length_s / dt)):
         tips = _um.tips_rel_carton(env, "left")[0].reshape(5, 3) * 100
         print("  left tips carton frame cm (thumb,index,middle,ring,pinky):", [[round(v, 1) for v in p] for p in tips.tolist()],
               " palm", [round(v * 100, 1) for v in (L.data.body_link_pos_w[0, lpalm] - env.scene.env_origins[0]).tolist()])
+    if os.environ.get("TAPEDBG") and i % 25 == 0 and t > 7.5:
+        print(f"  TD t {t:5.2f} tip {[round(v*1000, 1) for v in cm.knife_tip_carton(env)[0].tolist()]} mm  tape " + "".join("x" if c else "." for c in env._tape[0].tolist()))
     if i % 50 == 0:
         print(f"t {t:4.1f} tip {[round(v, 3) for v in tip.tolist()]} cut {cm.cut_fraction(env)[0].item():.2f} "
               f"disp {um.carton_disp_penalty(env)[0].item()*1000:.1f}mm grip {int(cm.left_grip(env)[0].item())} dLK {cm.left_knife_dist(env)[0].item()*100:.1f}cm")

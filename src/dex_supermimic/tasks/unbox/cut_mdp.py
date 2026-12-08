@@ -16,8 +16,11 @@ from dex_supermimic.tasks.unbox.mdp import carton_disp_penalty, carton_pos, cart
 if TYPE_CHECKING:
     from mjlab.envs import ManagerBasedRlEnv
 
-N_CELLS = 40
-CELL = CARTON_L / N_CELLS
+# Tape cells cover x in [-L/2, TAPE_X_MAX]: the 4 cm next to the left hand's end are not required (user decision
+# 2026-12-08: a hand holding the end cannot keep 3 cm from a knife entering at the very end). 32 cells x 5 mm.
+TAPE_X_MIN, TAPE_X_MAX = -CARTON_L / 2, CARTON_L / 2 - 0.04
+N_CELLS = 32
+CELL = (TAPE_X_MAX - TAPE_X_MIN) / N_CELLS
 # z is measured from the TAPE surface = top of the closed majors (rim + 2 boards). Under the seam, the minor flaps
 # lie one board below the majors for |x| > 4.5 cm, so a real cut is shallow: blade 0-3 mm below the tape surface.
 TAPE_Z = CARTON_H + 2 * BOARD
@@ -31,6 +34,10 @@ def _init(env):
         n, dev = env.num_envs, env.device
         env._tape = torch.zeros(n, N_CELLS, dtype=torch.bool, device=dev)
         env._tip_prev = torch.zeros(n, 3, device=dev)
+        # reset events write joint states but site positions only refresh at the next forward, so the tip read in
+        # reset_tape is the PREVIOUS episode's: skip the sweep on the first step after a reset (2026-12-08: an idle
+        # knife 'cut' a cell at reset)
+        env._tape_fresh = torch.ones(n, dtype=torch.bool, device=dev)
         env._cut_force = torch.full((n,), 5.0, device=dev)
         r = env.scene["right"]
         env._knife_sites = r.find_sites(["knife_tip", "knife_mid"], preserve_order=True)[0]
@@ -63,11 +70,11 @@ def knife_axes_carton(env) -> torch.Tensor:
 
 
 def _cell_of(x: torch.Tensor) -> torch.Tensor:
-    return ((x + CARTON_L / 2) / CELL).floor().long()
+    return ((x - TAPE_X_MIN) / CELL).floor().long()
 
 
 def _in_slot(p: torch.Tensor) -> torch.Tensor:
-    return (p[:, 1].abs() <= Y_TOL) & (p[:, 2] >= Z_LO) & (p[:, 2] <= Z_HI) & (p[:, 0].abs() < CARTON_L / 2)
+    return (p[:, 1].abs() <= Y_TOL) & (p[:, 2] >= Z_LO) & (p[:, 2] <= Z_HI) & (p[:, 0] >= TAPE_X_MIN) & (p[:, 0] <= TAPE_X_MAX)
 
 
 def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
@@ -77,7 +84,7 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     prev = env._tip_prev
     v = (p - prev) / env.step_dt
     moving = (v[:, 0] < -MIN_SPEED)  # cutting direction -x
-    in_slot = _in_slot(p) & _in_slot(prev)
+    in_slot = _in_slot(p) & _in_slot(prev) & ~env._tape_fresh
     lo = _cell_of(torch.minimum(p[:, 0], prev[:, 0])).clamp(0, N_CELLS - 1)
     hi = _cell_of(torch.maximum(p[:, 0], prev[:, 0])).clamp(0, N_CELLS - 1)
     idx = torch.arange(N_CELLS, device=env.device).unsqueeze(0)
@@ -86,6 +93,7 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     resisting = _in_slot(p) & ~env._tape.gather(1, cur.unsqueeze(1)).squeeze(1) & (v[:, 0].abs() > MIN_SPEED / 2)
     env._tape |= swept
     env._tip_prev = p.clone()
+    env._tape_fresh[:] = False
     # resistance along the knife motion (carton x axis), on the carton; reaction on the right palm
     c = env.scene["carton"]
     xax = matrix_from_quat(c.data.root_link_quat_w)[..., :, 0]
@@ -100,7 +108,7 @@ def reset_tape(env: ManagerBasedRlEnv, env_ids: torch.Tensor, force_range: tuple
     _init(env)
     env._tape[env_ids] = False
     env._cut_force[env_ids] = torch.empty(len(env_ids), device=env.device).uniform_(*force_range)
-    env._tip_prev[env_ids] = knife_tip_carton(env)[env_ids]
+    env._tape_fresh[env_ids] = True
 
 
 def tape_obs(env: ManagerBasedRlEnv) -> torch.Tensor:
@@ -119,7 +127,7 @@ def next_cell_pos(env: ManagerBasedRlEnv) -> torch.Tensor:
     uncut = ~env._tape
     # highest-index uncut cell (we cut from +x toward -x)
     idx = torch.where(uncut.any(1), N_CELLS - 1 - uncut.flip(1).float().argmax(1), torch.zeros_like(uncut[:, 0], dtype=torch.long))
-    x = -CARTON_L / 2 + (idx.float() + 0.5) * CELL
+    x = TAPE_X_MIN + (idx.float() + 0.5) * CELL
     return torch.stack([x, torch.zeros_like(x), torch.full_like(x, -0.0015)], dim=-1)
 
 
