@@ -39,13 +39,21 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out-root", default="eval/lunchbox_m3")
     p.add_argument("--name", default=None)
+    p.add_argument("--start", choices=["standard", "over_target"], default="standard")  # M3f: episodes start held over the target
     a = p.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
 
     v = task.PLACE_VARIANTS[a.variant]
-    cfg = task.lunchbox_lift_env_cfg(play=(a.condition == "nominal"), **v["env"])
-    cfg.scene.num_envs = a.num_envs; cfg.seed = a.seed; cfg.auto_reset = False
-    cfg.events.pop("reset_pregrasp", None)  # evaluate from the standard start only
+    if a.start == "over_target":  # training config (only it has the held start); nominal drops the non-reset DR
+        cfg = task.lunchbox_lift_env_cfg(play=False, **v["env"])
+        if a.condition == "nominal":
+            for k in [k for k, e in cfg.events.items() if e.mode != "reset"]: cfg.events.pop(k)
+        cfg.events["reset_pregrasp"].params.update(prob=0.0, inair_prob=1.0)
+        cfg.scene.num_envs = a.num_envs; cfg.seed = a.seed; cfg.auto_reset = False
+    else:
+        cfg = task.lunchbox_lift_env_cfg(play=(a.condition == "nominal"), **v["env"])
+        cfg.scene.num_envs = a.num_envs; cfg.seed = a.seed; cfg.auto_reset = False
+        cfg.events.pop("reset_pregrasp", None)  # evaluate from the standard start only
     env = ManagerBasedRlEnv(cfg, device="cuda:0")
     rl_cfg = task.lunchbox_ppo_runner_cfg(**v["rl"])
     venv = RslRlVecEnvWrapper(env, clip_actions=rl_cfg.clip_actions)
