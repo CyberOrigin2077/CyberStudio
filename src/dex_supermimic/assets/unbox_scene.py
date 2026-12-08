@@ -22,6 +22,11 @@ CARTON_MASS = 0.30  # kg, empty-ish placeholder (plan U section 6, item 3)
 FLAP_MASS = 0.012
 FLAP_STIFFNESS = 0.0  # N m / rad toward closed. Linear spring to 0 closes the flap from any angle even at 0.002 (sweep 2026-12-08); default off until spring-back is measured
 FLAP_DAMPING = 0.002
+# Crease = dry friction, no spring (user measurement 2026-12-08: almost no spring-back, a flap left at 90 deg stays).
+# 0.005 N m (= 0.1 N at the 5 cm edge) > flap gravity torque 0.003 N m; stiff friction impedance, otherwise the
+# soft constraint lets the flap creep (30 -> 7 deg in 3 s with default solimp, hold_test.py).
+FLAP_FRICTIONLOSS = 0.005
+FLAP_REST_MAJOR = 0.5236  # rad, 30 deg: majors spring up this far once the tape is cut (user measurement)
 FLAP_RANGE = (0.0, 4.6)
 CARTON_FRICTION = 0.6
 FLAP_NAMES = ("flap_major_py", "flap_major_ny", "flap_minor_px", "flap_minor_nx")
@@ -45,7 +50,8 @@ def get_carton_spec(prefix: str = "") -> mujoco.MjSpec:
     body.add_site(name=f"{prefix}carton_top", pos=[0, 0, H], size=[0.004] * 3, rgba=(1, 0, 0, 0.5), group=4)
     fcol = dict(friction=[CARTON_FRICTION, 0.005, 0.0001], condim=4, rgba=(0.85, 0.7, 0.5, 1), mass=FLAP_MASS)
     jnt = dict(type=mujoco.mjtJoint.mjJNT_HINGE, range=list(FLAP_RANGE), stiffness=FLAP_STIFFNESS,
-               springref=0.0, damping=FLAP_DAMPING, armature=1e-5)
+               springref=0.0, damping=FLAP_DAMPING, armature=1e-5,
+               frictionloss=FLAP_FRICTIONLOSS, solref_friction=[0.005, 1.0], solimp_friction=[0.99, 0.999, 0.001, 0.5, 2])
     gap = 0.001  # seam / clearance so closed flaps do not start in contact with each other
     # majors: hinge at top of the long walls, flap extends toward the centre seam, on top of the minors
     for s, name in ((1, "flap_major_py"), (-1, "flap_major_ny")):

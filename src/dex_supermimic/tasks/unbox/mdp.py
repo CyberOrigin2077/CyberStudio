@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import torch
 from mjlab.utils.lab_api.math import matrix_from_quat, quat_apply_inverse, quat_from_euler_xyz
 
-from dex_supermimic.assets.unbox_scene import CARTON_H, FLAP_NAMES
+from dex_supermimic.assets.unbox_scene import CARTON_H, FLAP_NAMES, FLAP_REST_MAJOR
 
 if TYPE_CHECKING:
     from mjlab.envs import ManagerBasedRlEnv
@@ -137,7 +137,8 @@ def carton_out(env: ManagerBasedRlEnv, max_xy: float = 0.15) -> torch.Tensor:
 # ----------------------------------------------------------------------------- events
 
 
-def reset_carton(env: ManagerBasedRlEnv, env_ids: torch.Tensor, xy_range: float = 0.02, yaw_range: float = 0.15):
+def reset_carton(env: ManagerBasedRlEnv, env_ids: torch.Tensor, xy_range: float = 0.02, yaw_range: float = 0.15,
+                 major_rest: float = FLAP_REST_MAJOR, major_rest_jitter: float = 0.1):
     """Carton on the table near the origin with small xy / yaw noise, flaps closed, at rest. Records start pos."""
     c = env.scene["carton"]
     n = len(env_ids)
@@ -152,7 +153,9 @@ def reset_carton(env: ManagerBasedRlEnv, env_ids: torch.Tensor, xy_range: float 
     root[:, 3:7] = quat
     c.write_root_state_to_sim(root, env_ids=env_ids)
     ids = _flap_ids(env)
-    c.write_joint_state_to_sim(torch.zeros(n, len(ids), device=dev), torch.zeros(n, len(ids), device=dev),
+    q = torch.zeros(n, len(ids), device=dev)
+    q[:, list(MAJORS)] = major_rest + (torch.rand(n, 2, device=dev) * 2 - 1) * major_rest_jitter
+    c.write_joint_state_to_sim(q, torch.zeros(n, len(ids), device=dev),
                                joint_ids=ids, env_ids=env_ids)
     if not hasattr(env, "_carton_start"):
         env._carton_start = torch.zeros(env.num_envs, 3, device=dev)
