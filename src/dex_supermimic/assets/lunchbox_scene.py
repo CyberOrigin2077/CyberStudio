@@ -55,12 +55,20 @@ def _set_position_actuator(spec, joint: str, kp: float, kv: float, force: float)
     act.forcerange = [-force, force]
 
 
-def get_floating_hand2_spec() -> mujoco.MjSpec:
-    """Wuji Hand 2 (right) on a 6-DoF floating wrist, palm down."""
+def mirror_quat(q) -> np.ndarray:
+    """Quaternion of M R M for the world mirror M = diag(-1, 1, 1) (left/right mirror across x = 0)."""
+    w, x, y, z = q
+    return np.array([w, x, -y, -z])
+
+
+def get_floating_hand2_spec(side: str = "right", prefix: str = "") -> mujoco.MjSpec:
+    """Wuji Hand 2 on a 6-DoF floating wrist, palm down. side="left" uses the mirrored hand and the mirrored
+    attach rotation, so a left floating hand is the exact x-mirror of a right one; prefix renames the wrist
+    joints / base body (two hands in one scene)."""
     from dex_supermimic.assets.wuji_hand2 import get_wuji_hand2_cfg
 
-    hand = get_wuji_hand2_cfg("right").spec_fn()
-    hand.body("right_palm_link").add_site(
+    hand = get_wuji_hand2_cfg(side).spec_fn()
+    hand.body(f"{side}_palm_link").add_site(
         name="grasp_site", pos=GRASP_SITE_POS, size=[0.006] * 3, rgba=(0, 1, 0, 0.6), group=4
     )
     for geom in hand.geoms:
@@ -74,24 +82,24 @@ def get_floating_hand2_spec() -> mujoco.MjSpec:
     spec.compiler.degree = False
     spec.meshdir = hand.meshdir
     spec.assets = dict(hand.assets)
-    wrist = spec.worldbody.add_body(name="wrist_base", mass=0.05, inertia=[1e-4, 1e-4, 1e-4])
+    wrist = spec.worldbody.add_body(name=f"{prefix}wrist_base", mass=0.05, inertia=[1e-4, 1e-4, 1e-4])
     for name, axis in zip(WRIST_SLIDE_JOINTS, np.eye(3)):
         wrist.add_joint(
-            name=name, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=axis,
+            name=prefix + name, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=axis,
             range=[-WRIST_SLIDE_RANGE, WRIST_SLIDE_RANGE], damping=5.0, armature=0.1,
         )
     for name, axis in zip(WRIST_HINGE_JOINTS, np.eye(3)):
         r = WRIST_HINGE_RANGE[name]
         wrist.add_joint(
-            name=name, type=mujoco.mjtJoint.mjJNT_HINGE, axis=axis,
+            name=prefix + name, type=mujoco.mjtJoint.mjJNT_HINGE, axis=axis,
             range=[-r, r], damping=0.5, armature=0.01,
         )
-    frame = wrist.add_frame(quat=PALM_DOWN_QUAT)
+    frame = wrist.add_frame(quat=PALM_DOWN_QUAT if side == "right" else mirror_quat(PALM_DOWN_QUAT))
     spec.attach(hand, frame=frame, prefix="")
     for name in WRIST_SLIDE_JOINTS:
-        _set_position_actuator(spec, name, **{k: WRIST_SLIDE_GAINS[k] for k in ("kp", "kv", "force")})
+        _set_position_actuator(spec, prefix + name, **{k: WRIST_SLIDE_GAINS[k] for k in ("kp", "kv", "force")})
     for name in WRIST_HINGE_JOINTS:
-        _set_position_actuator(spec, name, **{k: WRIST_HINGE_GAINS[k] for k in ("kp", "kv", "force")})
+        _set_position_actuator(spec, prefix + name, **{k: WRIST_HINGE_GAINS[k] for k in ("kp", "kv", "force")})
     for body in spec.bodies:
         body.gravcomp = 1.0
     return spec
