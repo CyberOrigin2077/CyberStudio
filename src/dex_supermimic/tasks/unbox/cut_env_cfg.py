@@ -1,0 +1,130 @@
+"""Tape cut (phaseK_cut_plan.md): left hand holds the carton, right hand (knife fixed in the palm) cuts the tape
+along the top seam from +x to -x. Floating wrists; carton closed (flaps taped shut at 0)."""
+from __future__ import annotations
+
+from mjlab.actuator import XmlActuatorCfg
+from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
+from mjlab.envs import ManagerBasedRlEnvCfg
+from mjlab.envs import mdp as envs_mdp
+from mjlab.envs.mdp import dr
+from mjlab.envs.mdp.actions import JointPositionActionCfg, RelativeJointPositionActionCfg
+from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
+from mjlab.managers.reward_manager import RewardTermCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.managers.termination_manager import TerminationTermCfg
+from mjlab.scene import SceneCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
+from mjlab.sim import MujocoCfg, SimulationCfg
+from mjlab.tasks.velocity import mdp as vel_mdp
+from mjlab.utils.noise import UniformNoiseCfg as Unoise
+from mjlab.viewer import ViewerConfig
+
+from dex_supermimic.assets.knife_scene import RIGHT_GRIP_POSE, get_right_knife_hand_spec, get_taped_carton_spec
+from dex_supermimic.assets.lunchbox_scene import get_table_spec
+from dex_supermimic.assets.unbox_scene import get_left_hand_spec
+
+from . import cut_mdp as cm
+from . import mdp as um
+from .env_cfg import HAND_START, _contact_pen, _open_pose
+
+
+def _hand(side: str) -> EntityCfg:
+    pose = _open_pose(side) if side == "left" else {**RIGHT_GRIP_POSE, "wrist_.*": 0.0}
+    return EntityCfg(
+        init_state=EntityCfg.InitialStateCfg(pos=HAND_START[side], rot=(1.0, 0.0, 0.0, 0.0), joint_pos=pose, joint_vel={".*": 0.0}),
+        spec_fn=get_right_knife_hand_spec if side == "right" else get_left_hand_spec,
+        articulation=EntityArticulationInfoCfg(actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
+                                               soft_joint_pos_limit_factor=0.95),
+    )
+
+
+def cut_env_cfg(play: bool = False, episode_s: float = 12.0) -> ManagerBasedRlEnvCfg:
+    def noisy(func, n, **params):
+        return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
+
+    sensors = (
+        ContactSensorCfg(name="left_carton", primary=ContactMatch(mode="subtree", pattern="wrist_base", entity="left"),
+                         secondary=ContactMatch(mode="subtree", pattern="carton", entity="carton"),
+                         fields=("found",), reduce="netforce", num_slots=1),
+        *(ContactSensorCfg(name=f"{s}_table", primary=ContactMatch(mode="subtree", pattern="wrist_base", entity=s),
+                           secondary=ContactMatch(mode="body", pattern="table", entity="table"),
+                           fields=("found",), reduce="netforce", num_slots=1) for s in ("right", "left")),
+    )
+    lf = SceneEntityCfg("left", joint_names=(".*_finger.*",))
+    lw = SceneEntityCfg("left", joint_names=("wrist_.*",))
+    rw = SceneEntityCfg("right", joint_names=("wrist_.*",))
+    actor = {
+        "left_finger_pos": noisy(vel_mdp.joint_pos_rel, 0.01, asset_cfg=lf),
+        "left_finger_vel": noisy(vel_mdp.joint_vel_rel, 0.2, asset_cfg=lf),
+        "left_wrist_pos": noisy(vel_mdp.joint_pos_rel, 0.005, asset_cfg=lw),
+        "left_wrist_vel": noisy(vel_mdp.joint_vel_rel, 0.05, asset_cfg=lw),
+        "left_tips": noisy(um.tips_rel_carton, 0.005, side="left"),
+        "right_wrist_pos": noisy(vel_mdp.joint_pos_rel, 0.005, asset_cfg=rw),
+        "right_wrist_vel": noisy(vel_mdp.joint_vel_rel, 0.05, asset_cfg=rw),
+        "knife_tip": noisy(cm.knife_tip_carton, 0.003),
+        "knife_axes": noisy(cm.knife_axes_carton, 0.02),
+        "next_cell": ObservationTermCfg(func=cm.next_cell_pos),
+        "tape": ObservationTermCfg(func=cm.tape_obs),
+        "carton_pos": noisy(um.carton_pos, 0.005),
+        "carton_rot": noisy(um.carton_rot6d, 0.02),
+        "actions": ObservationTermCfg(func=vel_mdp.last_action),
+    }
+    critic = {k: ObservationTermCfg(func=v.func, params=v.params) for k, v in actor.items()}
+    critic["left_knife_dist"] = ObservationTermCfg(func=lambda env: cm.left_knife_dist(env).unsqueeze(-1))
+    observations = {"actor": ObservationGroupCfg(actor, enable_corruption=not play),
+                    "critic": ObservationGroupCfg(critic, enable_corruption=False)}
+    actions = {
+        "left_wrist": RelativeJointPositionActionCfg(entity_name="left", actuator_names=("wrist_.*",),
+                                                     scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03}),
+        "left_fingers": JointPositionActionCfg(entity_name="left", actuator_names=(".*_finger.*",), scale=1.5, use_default_offset=True),
+        "right_wrist": RelativeJointPositionActionCfg(entity_name="right", actuator_names=("wrist_.*",),
+                                                      scale={"wrist_t.*": 0.006, "wrist_r.*": 0.03}),
+    }
+    events = {
+        **{f"reset_{s}": EventTermCfg(func=envs_mdp.reset_joints_by_offset, mode="reset",
+                                      params={"position_range": (0.0, 0.0), "velocity_range": (0.0, 0.0),
+                                              "asset_cfg": SceneEntityCfg(s, joint_names=(".*",))}) for s in ("right", "left")},
+        "reset_carton": EventTermCfg(func=um.reset_carton, mode="reset", params={"major_rest": 0.0, "major_rest_jitter": 0.0}),
+        "reset_tape": EventTermCfg(func=cm.reset_tape, mode="reset",
+                                   params={"force_range": (5.0, 5.0) if play else (2.0, 10.0)}),
+        "tape_step": EventTermCfg(func=cm.tape_step, mode="step"),
+    }
+    if not play:
+        events["carton_friction"] = EventTermCfg(func=dr.geom_friction, mode="startup",
+            params={"asset_cfg": SceneEntityCfg("carton", geom_names=(".*",)), "operation": "abs", "axes": [0], "ranges": (0.4, 0.9)})
+    rewards = {
+        "left_grip": RewardTermCfg(func=cm.left_grip, weight=1.0),
+        "knife_reach": RewardTermCfg(func=cm.knife_reach, weight=1.0, params={"std": 0.10}),
+        "cut_progress": RewardTermCfg(func=cm.cut_progress, weight=6.0),
+        "all_cut": RewardTermCfg(func=cm.all_cut, weight=6.0),
+        "carton_disp": RewardTermCfg(func=um.carton_disp_cost, weight=-20.0),
+        "carton_tilt": RewardTermCfg(func=um.carton_tilt, weight=-2.0),
+        "carton_tip_event": RewardTermCfg(func=um.carton_tipped_event, weight=-500.0),
+        "knife_near_left": RewardTermCfg(func=cm.knife_near_left, weight=-10.0),
+        "knife_hit_left_event": RewardTermCfg(func=lambda env: cm.knife_hit_left(env).float(), weight=-500.0),
+        "knife_too_deep": RewardTermCfg(func=cm.knife_too_deep, weight=-2.0),
+        "knife_below_table": RewardTermCfg(func=cm.knife_below_table, weight=-1.0),
+        "right_table": RewardTermCfg(func=_contact_pen, weight=-1.0, params={"sensor_name": "right_table"}),
+        "left_table": RewardTermCfg(func=_contact_pen, weight=-1.0, params={"sensor_name": "left_table"}),
+        "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.02),
+    }
+    terminations = {
+        "time_out": TerminationTermCfg(func=vel_mdp.time_out, time_out=True),
+        "carton_tipped": TerminationTermCfg(func=um.carton_tipped),
+        "carton_out": TerminationTermCfg(func=um.carton_out),
+        "knife_hit_left": TerminationTermCfg(func=cm.knife_hit_left),
+    }
+    return ManagerBasedRlEnvCfg(
+        scene=SceneCfg(terrain=None, num_envs=1, env_spacing=1.2,
+                       entities={"right": _hand("right"), "left": _hand("left"),
+                                 "carton": EntityCfg(spec_fn=get_taped_carton_spec), "table": EntityCfg(spec_fn=get_table_spec)},
+                       sensors=sensors),
+        observations=observations, actions=actions, events=events, rewards=rewards, terminations=terminations,
+        viewer=ViewerConfig(origin_type=ViewerConfig.OriginType.ASSET_BODY, entity_name="carton", body_name="carton",
+                            distance=0.9, elevation=-30.0, azimuth=135.0),
+        sim=SimulationCfg(nconmax=200, njmax=1500,
+                          mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic")),
+        decimation=4,
+        episode_length_s=episode_s,
+    )
