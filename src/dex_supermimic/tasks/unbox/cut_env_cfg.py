@@ -87,7 +87,7 @@ def cut_env_cfg(play: bool = False, episode_s: float = 12.0) -> ManagerBasedRlEn
                                               "asset_cfg": SceneEntityCfg(s, joint_names=(".*",))}) for s in ("right", "left")},
         "reset_carton": EventTermCfg(func=um.reset_carton, mode="reset", params={"major_rest": 0.0, "major_rest_jitter": 0.0}),
         "reset_tape": EventTermCfg(func=cm.reset_tape, mode="reset",
-                                   params={"force_range": (5.0, 5.0) if play else (2.0, 10.0)}),
+                                   params={"force_range": (2.0, 2.0) if play else (1.0, 3.0)}),
         "tape_step": EventTermCfg(func=cm.tape_step, mode="step"),
     }
     if not play:

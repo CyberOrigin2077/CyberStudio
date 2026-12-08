@@ -100,7 +100,7 @@ for i in range(int(cfg.episode_length_s / dt)):
     ret += r.item(); mind = min(mind, cm.left_knife_dist(env)[0].item())
     maxdisp = max(maxdisp, um.carton_disp_penalty(env)[0].item()); maxtilt = max(maxtilt, math.degrees(um.carton_tilt(env)[0].item()))
     for j, k in enumerate(env.reward_manager.active_terms): terms[k] += env.reward_manager._step_reward[0, j].item() * dt
-    if os.environ.get("DBG") and i in (100, 150, 170):
+    if os.environ.get("DBG") and i in (250, 290, 320):
         pts = torch.cat([L.data.body_link_pos_w[0], L.data.site_pos_w[0]], 0) - env.scene.env_origins[0]
         names = list(L.body_names) + list(L.site_names)
         j = int(torch.cdist(R.data.site_pos_w[0, env._knife_sites] - env.scene.env_origins[0], pts).amin(0).argmin())
