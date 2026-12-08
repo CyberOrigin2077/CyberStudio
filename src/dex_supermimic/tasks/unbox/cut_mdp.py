@@ -24,7 +24,9 @@ CELL = (TAPE_X_MAX - TAPE_X_MIN) / N_CELLS
 # z is measured from the TAPE surface = top of the closed majors (rim + 2 boards). Under the seam, the minor flaps
 # lie one board below the majors for |x| > 4.5 cm, so a real cut is shallow: blade 0-3 mm below the tape surface.
 TAPE_Z = CARTON_H + 2 * BOARD
-Y_TOL, Z_LO, Z_HI = 0.003, -0.003, 0.001
+# Z_LO -6 mm (was -3 mm until cut3): policies cut at 4-5 mm depth, which cuts real tape too, but cells below -3 mm
+# did not count, so they skipped cells and then stalled (2026-12-08). -6 mm = the knife_too_deep threshold.
+Y_TOL, Z_LO, Z_HI = 0.003, -0.006, 0.001
 # No speed threshold (2026-12-08, user-approved): a 2 cm/s threshold made a policy that pushes slowly against the
 # resistance pay the resistance without cutting, and it learned to stop after ~10%. A cell is cut when the tip,
 # in the slot, advances along -x across it; settling right after a reset is handled by the 3-step _tape_fresh.
@@ -129,11 +131,19 @@ def cut_fraction(env: ManagerBasedRlEnv) -> torch.Tensor:
 
 
 def next_cell_pos(env: ManagerBasedRlEnv) -> torch.Tensor:
-    """Carton-frame position of the first uncut cell from the +x end (cut direction -x), at the slot centre."""
+    """Carton-frame position of the nearest uncut cell AHEAD of the tip (cut direction -x), at the slot centre; if
+    none is ahead, the highest-index uncut cell. (Until cut3 it was always the highest-index uncut cell, so a skipped
+    cell behind the knife pulled it backwards, where moving does not cut -> policies stalled, 2026-12-08.)"""
     _init(env)
     uncut = ~env._tape
-    # highest-index uncut cell (we cut from +x toward -x)
-    idx = torch.where(uncut.any(1), N_CELLS - 1 - uncut.flip(1).float().argmax(1), torch.zeros_like(uncut[:, 0], dtype=torch.long))
+    ar = torch.arange(N_CELLS, device=env.device).unsqueeze(0)
+    cur = _cell_of(knife_tip_carton(env)[:, 0]).clamp(0, N_CELLS - 1).unsqueeze(1)
+    # 'ahead' only once cutting has started: before that the target is the tape start (an idle knife at x=-7.6 cm
+    # otherwise had 'ahead' cells right next to it and earned reach reward, 2026-12-08)
+    ahead = uncut & (ar <= cur) & env._tape.any(1, keepdim=True)
+    pick = torch.where(ahead.any(1, keepdim=True), ahead, uncut)
+    # highest-index cell in pick (we cut from +x toward -x)
+    idx = torch.where(pick.any(1), N_CELLS - 1 - pick.flip(1).float().argmax(1), torch.zeros_like(uncut[:, 0], dtype=torch.long))
     x = TAPE_X_MIN + (idx.float() + 0.5) * CELL
     return torch.stack([x, torch.zeros_like(x), torch.full_like(x, -0.0015)], dim=-1)
 

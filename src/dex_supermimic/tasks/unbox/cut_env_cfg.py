@@ -125,6 +125,8 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
         "carton_tipped": TerminationTermCfg(func=um.carton_tipped),
         "carton_out": TerminationTermCfg(func=um.carton_out),
         "knife_hit_left": TerminationTermCfg(func=cm.knife_hit_left),
+        # physics NaN guard (2026-12-08: cut3-ka-s7 crashed at it 970 and cut-kb-s42 at it 2310 with NaN in actor obs)
+        "nan_guard": TerminationTermCfg(func=envs_mdp.nan_detection),
     }
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(terrain=None, num_envs=1, env_spacing=1.2,
