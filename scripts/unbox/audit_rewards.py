@@ -56,6 +56,6 @@ checks = [
     ("B one > A none", R["one_major"] > R["none"]), ("F early > G late", R["all"] > R["all_late"]),
     ("F > H push5 > I push12", R["all"] > R["all_push5"] > R["all_push12"]),
     ("H push5 > D majors (5 cm push still worth finishing)", R["all_push5"] > R["majors"]),
-    ("A none > J tip", R["none"] > R["tip_none"]), ("D majors > K majors+tip", R["majors"] > R["tip_after_majors"]),
+    ("A none > J tip by >= 5", R["none"] - R["tip_none"] >= 5), ("D majors > K majors+tip", R["majors"] > R["tip_after_majors"]),
 ]
 for n, ok in checks: print(("PASS " if ok else "FAIL ") + n)

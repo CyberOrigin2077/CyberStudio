@@ -105,12 +105,14 @@ def unbox_env_cfg(play: bool = False, episode_s: float = 15.0) -> ManagerBasedRl
         }
 
     rewards = {
-        "reach_r": RewardTermCfg(func=mdp.reach_flap_edge, weight=0.5, params={"side": "right", "flap": "flap_major_ny"}),
-        "reach_l": RewardTermCfg(func=mdp.reach_flap_edge, weight=0.5, params={"side": "left", "flap": "flap_major_py"}),
+        "reach_r": RewardTermCfg(func=mdp.reach_flap_edge, weight=0.5, params={"side": "right", "flap": "flap_major_ny", "std": 0.15}),
+        "reach_l": RewardTermCfg(func=mdp.reach_flap_edge, weight=0.5, params={"side": "left", "flap": "flap_major_py", "std": 0.15}),
         "majors": RewardTermCfg(func=mdp.majors_open_progress, weight=4.0),
         "minors": RewardTermCfg(func=mdp.minors_open_progress, weight=4.0),
         "all_open": RewardTermCfg(func=mdp.all_open, weight=6.0),
-        "carton_disp": RewardTermCfg(func=mdp.carton_disp_penalty, weight=-20.0),
+        "carton_disp": RewardTermCfg(func=mdp.carton_disp_cost, weight=-20.0),
+        # audit fix 3: one-off -10 when the carton tips (rewards are scaled by step_dt = 0.02 s)
+        "carton_tip_event": RewardTermCfg(func=mdp.carton_tipped_event, weight=-500.0),
         "carton_tilt": RewardTermCfg(func=mdp.carton_tilt, weight=-2.0),
         "right_table": RewardTermCfg(func=_contact_pen, weight=-1.0, params={"sensor_name": "right_table"}),
         "left_table": RewardTermCfg(func=_contact_pen, weight=-1.0, params={"sensor_name": "left_table"}),

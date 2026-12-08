@@ -109,6 +109,17 @@ def carton_disp_penalty(env: ManagerBasedRlEnv) -> torch.Tensor:
     return torch.linalg.norm((carton_pos(env) - env._carton_start)[:, :2], dim=-1)
 
 
+def carton_disp_cost(env: ManagerBasedRlEnv, free: float = 0.03, extra: float = 4.0) -> torch.Tensor:
+    """Audit fix 1 (2026-12-08): displacement d plus extra * (d - free) beyond 3 cm."""
+    d = carton_disp_penalty(env)
+    return d + extra * (d - free).clamp(min=0)
+
+
+def carton_tipped_event(env: ManagerBasedRlEnv, max_tilt: float = 0.5) -> torch.Tensor:
+    """Audit fix 3: 1 on the step the carton tips (that step terminates)."""
+    return carton_tipped(env, max_tilt).float()
+
+
 def carton_tilt(env: ManagerBasedRlEnv) -> torch.Tensor:
     """Tilt of the carton's z axis from vertical (rad)."""
     z = matrix_from_quat(env.scene["carton"].data.root_link_quat_w)[..., 2, 2]
