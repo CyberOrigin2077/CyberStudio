@@ -150,6 +150,14 @@ def get_right_pullknife_cyberdex_spec(pass_point=KNIFE2_PASS, demo_orient: bool 
     body.add_site(name="knife_mid", pos=blade_c, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
     return spec
 
-# grip on the pull knife: middle/ring/little closed on the handle in simulation, index straight (demo: index along
-# the knife back; here it does not reach the back yet), thumb at 0 (flex direction unconfirmed). check_pullknife.py
-RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 0.0, 'right_finger1_joint2': 0.0, 'right_finger1_joint3': 0.0, 'right_finger1_joint4': 0.0, 'right_finger1_joint5': 0.0, 'right_finger2_joint1': 0.0, 'right_finger2_joint2': 0.0, 'right_finger2_joint3': 0.0, 'right_finger2_joint4': 0.0, 'right_finger3_joint1': 1.202, 'right_finger3_joint2': 0.403, 'right_finger3_joint3': 0.824, 'right_finger3_joint4': 1.118, 'right_finger4_joint1': 1.43, 'right_finger4_joint2': 0.283, 'right_finger4_joint3': -1.187, 'right_finger4_joint4': 1.193, 'right_finger5_joint1': 1.123, 'right_finger5_joint2': 0.167, 'right_finger5_joint3': 1.439, 'right_finger5_joint4': 1.414}
+# grip on the pull knife: middle/ring/little closed on the handle in simulation; index half curled (0.8 rad, index_fold.py):
+# straight it stuck 4-5 cm out past the knife tip and hit the left hand in the D2 replay (demo: index on the knife back), thumb at 0 (flex direction unconfirmed). check_pullknife.py
+RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 0.0, 'right_finger1_joint2': 0.0, 'right_finger1_joint3': 0.0, 'right_finger1_joint4': 0.0, 'right_finger1_joint5': 0.0, 'right_finger2_joint1': 0.8, 'right_finger2_joint2': 0.0, 'right_finger2_joint3': -0.8, 'right_finger2_joint4': 0.8, 'right_finger3_joint1': 1.202, 'right_finger3_joint2': 0.403, 'right_finger3_joint3': 0.824, 'right_finger3_joint4': 1.118, 'right_finger4_joint1': 1.43, 'right_finger4_joint2': 0.283, 'right_finger4_joint3': -1.187, 'right_finger4_joint4': 1.193, 'right_finger5_joint1': 1.123, 'right_finger5_joint2': 0.167, 'right_finger5_joint3': 1.439, 'right_finger5_joint4': 1.414}
+
+# left hand orientation during the demo hold (rows = cyberdex LEFT hand x / y / z in the carton frame; z = -thumb
+# side for the mirrored hand), from left_grip_ik.py (D2). Wrist hinges 0 = this orientation.
+DEMO_LEFT_HOLD_ROWS = [[-0.5379, -0.7887, 0.2976], [-0.7304, 0.2598, -0.6316], [0.4208, -0.5572, -0.7159]]
+
+
+def get_left_demo_cyberdex_spec() -> mujoco.MjSpec:
+    return get_floating_cyberdex_spec("left", attach_quat=_quat(np.array(DEMO_LEFT_HOLD_ROWS).T))
