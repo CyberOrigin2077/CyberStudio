@@ -23,6 +23,7 @@ from mjlab.viewer import ViewerConfig
 from dex_supermimic.assets.knife_scene import RIGHT_GRIP_POSE, get_right_knife_hand_spec, get_taped_carton_spec
 from dex_supermimic.assets.lunchbox_scene import get_table_spec
 from dex_supermimic.assets.unbox_scene import get_left_hand_spec
+from dex_supermimic.assets import cyberdex as cdx
 
 from . import cut_mdp as cm
 from . import mdp as um
@@ -34,17 +35,27 @@ from .env_cfg import HAND_START, _contact_pen, _open_pose
 _START = {"left": HAND_START["left"], "right": (HAND_START["right"][0], HAND_START["right"][1], HAND_START["right"][2] + 0.06)}
 
 
-def _hand(side: str) -> EntityCfg:
-    pose = _open_pose(side) if side == "left" else {**RIGHT_GRIP_POSE, "wrist_.*": 0.0}
+def _hand(side: str, hand: str = "wuji") -> EntityCfg:
+    """hand="wuji": Wuji Hand 2 (mirrored left); hand="cyberdex": company tendon hand cyberDexV1 (phaseK2 D0: joint
+    position servos, no tendon transmission; right = URDF, left = mirror; vertical knife in a hammer grip)."""
+    if hand == "cyberdex":
+        if side == "right":
+            pose, fn = {**cdx.RIGHT_GRIP_POSE, "wrist_.*": 0.0}, cdx.get_right_knife_cyberdex_spec
+        else:
+            pose, fn = {"left_finger.*": 0.0, "wrist_.*": 0.0}, (lambda: cdx.get_floating_cyberdex_spec("left"))
+    else:
+        pose = _open_pose(side) if side == "left" else {**RIGHT_GRIP_POSE, "wrist_.*": 0.0}
+        fn = get_right_knife_hand_spec if side == "right" else get_left_hand_spec
     return EntityCfg(
         init_state=EntityCfg.InitialStateCfg(pos=_START[side], rot=(1.0, 0.0, 0.0, 0.0), joint_pos=pose, joint_vel={".*": 0.0}),
-        spec_fn=get_right_knife_hand_spec if side == "right" else get_left_hand_spec,
+        spec_fn=fn,
         articulation=EntityArticulationInfoCfg(actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
                                                soft_joint_pos_limit_factor=0.95),
     )
 
 
-def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 0.0, knife_prob: float = 0.0) -> ManagerBasedRlEnvCfg:
+def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 0.0, knife_prob: float = 0.0,
+                hand: str = "wuji") -> ManagerBasedRlEnvCfg:
     def noisy(func, n, **params):
         return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
 
@@ -130,7 +141,7 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
     }
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(terrain=None, num_envs=1, env_spacing=1.2,
-                       entities={"right": _hand("right"), "left": _hand("left"),
+                       entities={"right": _hand("right", hand), "left": _hand("left", hand),
                                  "carton": EntityCfg(spec_fn=get_taped_carton_spec), "table": EntityCfg(spec_fn=get_table_spec)},
                        sensors=sensors),
         observations=observations, actions=actions, events=events, rewards=rewards, terminations=terminations,
