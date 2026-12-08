@@ -16,7 +16,7 @@ cfg.scene.num_envs = 1
 cfg.episode_length_s = float(os.environ.get("EP", 15.0))
 for k in [k for k in cfg.events if k.startswith("carton_")]: cfg.events.pop(k)
 cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0)
-cfg.events["reset_tape"].params["force_range"] = (float(os.environ.get("FORCE", 5.0)),) * 2
+cfg.events["reset_tape"].params["force_range"] = (float(os.environ.get("FORCE", 2.0)),) * 2
 cfg.observations["actor"].enable_corruption = False
 env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device; dt = env.step_dt
 L, R = env.scene["left"], env.scene["right"]
@@ -30,14 +30,15 @@ def right_plan(t):  # knife tip target, carton frame (origin on the tape surface
     # The wrist servo tops out at ~6 cm/s (kp 600 / kv 60 with the 6 mm per-step action), so every leg is timed
     # below that. 1) over the top to the +x end, 2) down into the slot, 3) wait for the left grip, 4) cut along -x
     # at 4 cm/s, 5) lift. -1.5 mm = inside the 3 mm cut window.
-    a, b = [0.0995, 0.0, 0.04], [0.0995, 0.0, -0.0015]
-    if t < 5.0: return lerp([-0.16, 0.0, 0.075], [0.0995, 0.0, 0.075], t / 5.0)
-    if t < 6.0: return lerp([0.0995, 0.0, 0.075], b, (t - 5.0) / 1.0)
+    a, b = [SX, 0.0, 0.04], [SX, 0.0, -0.0015]
+    if t < 5.0: return lerp([-0.16, 0.0, 0.075], [SX, 0.0, 0.075], t / 5.0)
+    if t < 6.0: return lerp([SX, 0.0, 0.075], b, (t - 5.0) / 1.0)
     if t < T_CUT: return b
     if t < T_CUT + 5.0: return lerp(b, [-0.0995, 0.0, -0.0015], (t - T_CUT) / 5.0)
     return lerp([-0.0995, 0.0, -0.0015], [-0.13, 0.0, 0.06], (t - T_CUT - 5.0) / 1.0)
 
 
+SX = float(os.environ.get("START_X", 0.0995))  # knife entry point along the seam
 T_CUT = float(os.environ.get("T_CUT", 8.5))
 
 
@@ -48,7 +49,10 @@ LYAW = float(os.environ.get("LYAW", 0.0))  # +pi/2: the mirrored left hand point
 PX, PY, PZ = float(os.environ.get("PX", 0.075)), float(os.environ.get("PY", 0.0)), float(os.environ.get("PZ", 0.05))
 lpalm = L.find_bodies(["left_palm_link"])[0][0]
 lf = L.find_joints([".*_finger.*"], preserve_order=True)
-PINCH_POSE = {"finger1_joint1": 1.0, "finger1_joint2": -0.2, "finger1_joint3": 0.8, "finger1_joint4": 0.6,
+# thumb on the +y wall (thumb_search.py: q=(0.05,-1.48,-0.61,0.26) puts the tip 6.4 cm to +y, 3-4 cm below the
+# palm, 7-8 cm toward -x); THUMB_FLEX > 0.05 pushes it further in (-y) so the position servo squeezes.
+_TF = float(os.environ.get("THUMB_FLEX", 0.45))
+PINCH_POSE = {"finger1_joint1": _TF, "finger1_joint2": -1.48, "finger1_joint3": -0.61, "finger1_joint4": 0.26,
               **{f"finger{f}_joint1": 1.2 for f in range(2, 6)}, **{f"finger{f}_joint2": 0.0 for f in range(2, 6)},
               **{f"finger{f}_joint3": 1.0 for f in range(2, 6)}, **{f"finger{f}_joint4": 0.6 for f in range(2, 6)}}
 pinch_q = torch.tensor([PINCH_POSE[n.split("_", 1)[1]] for n in lf[1]], device=dev)
