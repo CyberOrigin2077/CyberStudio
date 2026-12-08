@@ -25,7 +25,7 @@ CELL = (TAPE_X_MAX - TAPE_X_MIN) / N_CELLS
 # lie one board below the majors for |x| > 4.5 cm, so a real cut is shallow: blade 0-3 mm below the tape surface.
 TAPE_Z = CARTON_H + 2 * BOARD
 Y_TOL, Z_LO, Z_HI = 0.003, -0.003, 0.001
-MIN_SPEED = 0.01  # m/s along the seam
+MIN_SPEED = 0.02  # m/s along the seam (1 cm/s let a settling knife, 0.2 mm per step, "cut" its start cell)
 LEFT_SAFE = 0.03
 
 
@@ -37,7 +37,7 @@ def _init(env):
         # reset events write joint states but site positions only refresh at the next forward, so the tip read in
         # reset_tape is the PREVIOUS episode's: skip the sweep on the first step after a reset (2026-12-08: an idle
         # knife 'cut' a cell at reset)
-        env._tape_fresh = torch.ones(n, dtype=torch.bool, device=dev)
+        env._tape_fresh = torch.full((n,), 3, dtype=torch.long, device=dev)  # steps left with cutting disabled
         env._cut_force = torch.full((n,), 5.0, device=dev)
         r = env.scene["right"]
         env._knife_sites = r.find_sites(["knife_tip", "knife_mid"], preserve_order=True)[0]
@@ -84,7 +84,9 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     prev = env._tip_prev
     v = (p - prev) / env.step_dt
     moving = (v[:, 0] < -MIN_SPEED)  # cutting direction -x
-    in_slot = _in_slot(p) & _in_slot(prev) & ~env._tape_fresh
+    # cutting is off for the first 3 steps after a reset: stale kinematics on step 0, and a staged start settles
+    # ~2.5 mm along -x in the first steps (2026-12-08: every knife start 'cut' its first cell)
+    in_slot = _in_slot(p) & _in_slot(prev) & (env._tape_fresh == 0)
     lo = _cell_of(torch.minimum(p[:, 0], prev[:, 0])).clamp(0, N_CELLS - 1)
     hi = _cell_of(torch.maximum(p[:, 0], prev[:, 0])).clamp(0, N_CELLS - 1)
     idx = torch.arange(N_CELLS, device=env.device).unsqueeze(0)
@@ -93,7 +95,7 @@ def tape_step(env: ManagerBasedRlEnv, env_ids=None, force: float | None = None):
     resisting = _in_slot(p) & ~env._tape.gather(1, cur.unsqueeze(1)).squeeze(1) & (v[:, 0].abs() > MIN_SPEED / 2)
     env._tape |= swept
     env._tip_prev = p.clone()
-    env._tape_fresh[:] = False
+    env._tape_fresh = (env._tape_fresh - 1).clamp(min=0)
     # resistance along the knife motion (carton x axis), on the carton; reaction on the right palm
     c = env.scene["carton"]
     xax = matrix_from_quat(c.data.root_link_quat_w)[..., :, 0]
@@ -108,7 +110,7 @@ def reset_tape(env: ManagerBasedRlEnv, env_ids: torch.Tensor, force_range: tuple
     _init(env)
     env._tape[env_ids] = False
     env._cut_force[env_ids] = torch.empty(len(env_ids), device=env.device).uniform_(*force_range)
-    env._tape_fresh[env_ids] = True
+    env._tape_fresh[env_ids] = 3
 
 
 def tape_obs(env: ManagerBasedRlEnv) -> torch.Tensor:
@@ -178,3 +180,47 @@ def knife_below_table(env: ManagerBasedRlEnv) -> torch.Tensor:
 
 def knife_hit_left(env: ManagerBasedRlEnv, dist: float = 0.01) -> torch.Tensor:
     return left_knife_dist(env) < dist
+
+
+# ----------------------------------------------------------------------------- staged starts (K3)
+# Captured from the passing K0 scripted run (check_cut.py, carton at the origin, yaw 0, t = 8.4 s): left hand
+# gripping the +x end (yaw 1.0, palm on the end of the top, fingers on the -y wall), knife tip in the slot at the
+# start of the tape (x = +5.95 cm, 2.5 mm below the tape surface). Joint order = entity joint order.
+GRIP_LEFT_Q = [-0.0921, -0.0072, -0.1015, 0.0081, 0.0076, 0.9999, 0.0919, -1.4262, -0.7428, 0.238, 1.0703, 0.0247, 0.8714, 0.5298, 1.1271, 0.0229, 0.9471, 0.5682, 1.1334, -0.0038, 0.9554, 0.5728, 1.1346, 0.0064, 0.9587, 0.5713]
+GRIP_LEFT_TARGET = [0.9, -1.48, -0.61, 0.26, 1.2, 0.0, 1.0, 0.6, 1.2, 0.0, 1.0, 0.6, 1.2, 0.0, 1.0, 0.6, 1.2, 0.0, 1.0, 0.6]  # finger servo targets that keep squeezing
+KNIFE_RIGHT_WRIST_Q = [0.1377, -0.0, -0.0705, -0.0, 0.0, -0.0]
+
+
+def reset_cut_start(env: ManagerBasedRlEnv, env_ids: torch.Tensor, grip_prob: float = 0.0, knife_prob: float = 0.0):
+    """After reset_carton: with grip_prob the left hand starts gripping (carton yaw forced to 0, wrist shifted by the
+    carton's xy offset); with knife_prob (only within the gripped ones) the knife also starts in the slot."""
+    if grip_prob <= 0:
+        return
+    dev = env.device
+    u = torch.rand(len(env_ids), device=dev)
+    g = env_ids[u < grip_prob]
+    if len(g) == 0:
+        return
+    k = env_ids[u < grip_prob * knife_prob]
+    # Positions come from env._carton_start (written by reset_carton), NOT from c.data: body poses are only
+    # refreshed at the next forward, so c.data still held the previous episode's carton (2026-12-08: gripped starts
+    # "moved" 16 mm in a static check and knife starts cut cells).
+    c = env.scene["carton"]
+    start = env._carton_start
+    root = torch.zeros(len(g), 13, device=dev)
+    root[:, :3] = start[g] + env.scene.env_origins[g]
+    root[:, 3] = 1.0
+    c.write_root_state_to_sim(root, env_ids=g)
+    off = start[g, :2]
+    L = env.scene["left"]
+    q = torch.tensor(GRIP_LEFT_Q, device=dev).repeat(len(g), 1)
+    q[:, :2] += off
+    L.write_joint_state_to_sim(q, torch.zeros_like(q), env_ids=g)
+    tgt = q.clone(); tgt[:, 6:] = torch.tensor(GRIP_LEFT_TARGET, device=dev)
+    L.set_joint_position_target(tgt, env_ids=g)
+    if len(k):
+        R = env.scene["right"]
+        wid = R.find_joints(["wrist_tx", "wrist_ty", "wrist_tz", "wrist_rx", "wrist_ry", "wrist_rz"], preserve_order=True)[0]
+        qr = torch.tensor(KNIFE_RIGHT_WRIST_Q, device=dev).repeat(len(k), 1)
+        qr[:, :2] += start[k, :2]
+        R.write_joint_state_to_sim(qr, torch.zeros_like(qr), joint_ids=wid, env_ids=k)

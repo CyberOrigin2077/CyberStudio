@@ -44,7 +44,7 @@ def _hand(side: str) -> EntityCfg:
     )
 
 
-def cut_env_cfg(play: bool = False, episode_s: float = 16.0) -> ManagerBasedRlEnvCfg:
+def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 0.0, knife_prob: float = 0.0) -> ManagerBasedRlEnvCfg:
     def noisy(func, n, **params):
         return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
 
@@ -95,6 +95,9 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0) -> ManagerBasedRlEn
                                    params={"force_range": (2.0, 2.0) if play else (1.0, 3.0)}),
         "tape_step": EventTermCfg(func=cm.tape_step, mode="step"),
     }
+    if not play and grip_prob > 0:  # staged starts (K3); evaluation always starts from scratch
+        events["reset_cut_start"] = EventTermCfg(func=cm.reset_cut_start, mode="reset",
+            params={"grip_prob": grip_prob, "knife_prob": knife_prob})
     if not play:
         events["carton_friction"] = EventTermCfg(func=dr.geom_friction, mode="startup",
             params={"asset_cfg": SceneEntityCfg("carton", geom_names=(".*",)), "operation": "abs", "axes": [0], "ranges": (0.4, 0.9)})

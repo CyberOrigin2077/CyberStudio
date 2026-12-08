@@ -19,6 +19,7 @@ import os
 import torch
 
 import dex_supermimic.tasks.lunchbox  # noqa: F401  (registers the tasks)
+import dex_supermimic.tasks.unbox  # noqa: F401  (unbox / tape-cut tasks)
 import mjlab.scripts.train as mjtrain
 from mjlab.rl import MjlabOnPolicyRunner
 

@@ -116,6 +116,12 @@ for i in range(int(cfg.episode_length_s / dt)):
               " palm", [round(v * 100, 1) for v in (L.data.body_link_pos_w[0, lpalm] - env.scene.env_origins[0]).tolist()])
     if os.environ.get("TAPEDBG") and i % 25 == 0 and t > float(os.environ.get("TDT", 7.5)):
         print(f"  TD t {t:5.2f} tip {[round(v*1000, 1) for v in cm.knife_tip_carton(env)[0].tolist()]} mm  tape " + "".join("x" if c else "." for c in env._tape[0].tolist()))
+    if os.environ.get("DUMP_T") and abs(t - float(os.environ["DUMP_T"])) < 1e-6:
+        import json
+        print("DUMP " + json.dumps({"left_q": L.data.joint_pos[0].tolist(), "left_names": list(L.joint_names),
+                                    "right_q": R.data.joint_pos[0].tolist(), "right_names": list(R.joint_names),
+                                    "carton_pos": um.carton_pos(env)[0].tolist(), "flaps": um.flap_angles(env)[0].tolist(),
+                                    "tip": cm.knife_tip_carton(env)[0].tolist(), "left_finger_target": pinch_q.tolist()}))
     if i % 50 == 0:
         print(f"t {t:4.1f} tip {[round(v, 3) for v in tip.tolist()]} cut {cm.cut_fraction(env)[0].item():.2f} "
               f"disp {um.carton_disp_penalty(env)[0].item()*1000:.1f}mm grip {int(cm.left_grip(env)[0].item())} dLK {cm.left_knife_dist(env)[0].item()*100:.1f}cm")
