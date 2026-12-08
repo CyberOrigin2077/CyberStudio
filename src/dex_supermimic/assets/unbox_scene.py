@@ -14,11 +14,13 @@ from __future__ import annotations
 import mujoco
 import numpy as np
 
-CARTON_L, CARTON_W, CARTON_H = 0.20, 0.11, 0.15
+# Measured from the demo video (phaseK2 D1, stereo box fit 2026-12-09, user: use it): 18.7 x 11.0 x 13.0 cm.
+# Before 2026-12-09 (all Wuji runs up to cut4): 0.20 x 0.11 x 0.15.
+CARTON_L, CARTON_W, CARTON_H = 0.187, 0.110, 0.130
 BOARD = 0.003
 SEAM = 0.005  # gap between the closed majors (user measurement 2026-12-08: 5 mm)
 FLAP_MAJOR_W = (CARTON_W - SEAM) / 2  # 5.25 cm
-FLAP_MINOR_W = 0.055
+FLAP_MINOR_W = CARTON_W / 2  # was 0.055 = 11/2 cm
 CARTON_MASS = 0.30  # kg, empty-ish placeholder (plan U section 6, item 3)
 FLAP_MASS = 0.012
 FLAP_STIFFNESS = 0.0  # N m / rad toward closed. Linear spring to 0 closes the flap from any angle even at 0.002 (sweep 2026-12-08); default off until spring-back is measured

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import torch
 from mjlab.utils.lab_api.math import matrix_from_quat, quat_apply, quat_apply_inverse
 
-from dex_supermimic.assets.unbox_scene import BOARD, CARTON_H, CARTON_L
+from dex_supermimic.assets.unbox_scene import BOARD, CARTON_H, CARTON_L, CARTON_W
 from dex_supermimic.tasks.unbox.mdp import carton_disp_penalty, carton_pos, carton_rot6d, carton_tilt  # noqa: F401
 
 if TYPE_CHECKING:
@@ -184,7 +184,7 @@ def knife_near_left(env: ManagerBasedRlEnv) -> torch.Tensor:
 
 def knife_too_deep(env: ManagerBasedRlEnv, max_depth: float = 0.006) -> torch.Tensor:
     p = knife_tip_carton(env)
-    inside = (p[:, 0].abs() < CARTON_L / 2) & (p[:, 1].abs() < 0.055)
+    inside = (p[:, 0].abs() < CARTON_L / 2) & (p[:, 1].abs() < CARTON_W / 2)
     return ((-p[:, 2] - max_depth).clamp(min=0) / 0.01) * inside
 
 

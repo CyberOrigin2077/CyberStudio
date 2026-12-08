@@ -113,3 +113,43 @@ def get_right_knife_cyberdex_spec(fist=FIST_CENTER) -> mujoco.MjSpec:
     root.add_site(name="knife_tip", pos=tip, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
     root.add_site(name="knife_mid", pos=blade, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
     return spec
+
+
+# ----------------------------------------------------------------------------- knife v2: demo pull-cut grip (D2)
+# phaseK2 D1 (2026-12-09): the demo holds the utility knife overhand, diagonally across the palm (index side front),
+# blade pointing forward-down 35 deg (user decision), and PULLS it (blade toward the left hand, hand moves away).
+# Measured in the human right-hand frame (x wrist->middle MCP, y palm normal, z thumb side), median over the cut:
+DEMO_KNIFE_AXIS_HAND = (0.61, 0.56, 0.55)    # handle -> tip
+DEMO_DOWN_HAND = (-0.082, 0.99, 0.111)       # world down during the cut (blade plane = axis + down)
+KNIFE2_HANDLE_HALF = (0.060, 0.009, 0.0065)  # along / in-plane / thin (real knife ~12 x 1.8 x 1.3 cm)
+KNIFE2_BLADE_LEN, KNIFE2_BLADE_HALF_B = 0.034, 0.009   # exposed blade 3.4 cm along the axis (D1: collar->tip 3.9 cm at 30 deg)
+KNIFE2_PASS = (0.090, 0.050, -0.010)         # handle centre (hand frame): fist_sweep2.py best (middle/ring/little wrap)
+# right hand orientation during the demo cut (rows = hand x/y/z in the carton frame, median 6.6-10 s, D1)
+DEMO_RIGHT_CUT_ROWS = [[0.8045, -0.5883, 0.0816], [-0.0002, -0.1377, -0.9905], [0.5939, 0.7968, -0.1109]]
+
+
+def knife2_frame():
+    a = np.array(DEMO_KNIFE_AXIS_HAND, float); a /= np.linalg.norm(a)
+    b = np.array(DEMO_DOWN_HAND, float); b -= (b @ a) * a; b /= np.linalg.norm(b)
+    return np.stack([a, b, np.cross(a, b)], 1)   # columns: along, in-plane down, thin
+
+
+def get_right_pullknife_cyberdex_spec(pass_point=KNIFE2_PASS, demo_orient: bool = True) -> mujoco.MjSpec:
+    # demo_orient: wrist hinges at 0 = the demo's cutting orientation (knife 35 deg down along +x)
+    spec = get_floating_cyberdex_spec("right", attach_quat=_quat(np.array(DEMO_RIGHT_CUT_ROWS).T) if demo_orient else None)
+    K = knife2_frame(); q = _quat(K); P = np.array(pass_point, float); a, b = K[:, 0], K[:, 1]
+    body = spec.body("right_forearm").add_body(name="right_knife")   # own body: see get_right_knife_cyberdex_spec
+    Bx = mujoco.mjtGeom.mjGEOM_BOX
+    kc = dict(contype=KNIFE_BIT, conaffinity=KNIFE_BIT, friction=[0.3, 0.005, 0.0001], density=0)
+    body.add_geom(name="knife_handle", type=Bx, size=KNIFE2_HANDLE_HALF, pos=P, quat=q, rgba=(0.95, 0.8, 0.1, 1), **kc)
+    blade_c = P + (KNIFE2_HANDLE_HALF[0] + KNIFE2_BLADE_LEN / 2) * a + 0.004 * b
+    body.add_geom(name="knife_blade", type=Bx, size=(KNIFE2_BLADE_LEN / 2, KNIFE2_BLADE_HALF_B, 0.00025), pos=blade_c, quat=q,
+                  rgba=(0.8, 0.8, 0.85, 1), **kc)
+    tip = P + (KNIFE2_HANDLE_HALF[0] + KNIFE2_BLADE_LEN) * a + (0.004 + KNIFE2_BLADE_HALF_B) * b
+    body.add_site(name="knife_tip", pos=tip, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
+    body.add_site(name="knife_mid", pos=blade_c, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
+    return spec
+
+# grip on the pull knife: middle/ring/little closed on the handle in simulation, index straight (demo: index along
+# the knife back; here it does not reach the back yet), thumb at 0 (flex direction unconfirmed). check_pullknife.py
+RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 0.0, 'right_finger1_joint2': 0.0, 'right_finger1_joint3': 0.0, 'right_finger1_joint4': 0.0, 'right_finger1_joint5': 0.0, 'right_finger2_joint1': 0.0, 'right_finger2_joint2': 0.0, 'right_finger2_joint3': 0.0, 'right_finger2_joint4': 0.0, 'right_finger3_joint1': 1.202, 'right_finger3_joint2': 0.403, 'right_finger3_joint3': 0.824, 'right_finger3_joint4': 1.118, 'right_finger4_joint1': 1.43, 'right_finger4_joint2': 0.283, 'right_finger4_joint3': -1.187, 'right_finger4_joint4': 1.193, 'right_finger5_joint1': 1.123, 'right_finger5_joint2': 0.167, 'right_finger5_joint3': 1.439, 'right_finger5_joint4': 1.414}

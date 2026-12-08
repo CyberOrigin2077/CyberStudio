@@ -39,7 +39,7 @@ res["C4 left thumb-index/middle max span (cm)"] = round(span * 100, 1)
 
 
 def make(n, ep=17.0):
-    cfg = load_env_cfg("Dex-Cut-Cyberdex", play=True); cfg.scene.num_envs = n; cfg.episode_length_s = ep
+    cfg = load_env_cfg(os.environ.get("TASK", "Dex-Cut-Cyberdex"), play=True); cfg.scene.num_envs = n; cfg.episode_length_s = ep
     for k in [k for k in cfg.events if k.startswith("carton_")]: cfg.events.pop(k)
     cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0)
     cfg.events["reset_tape"].params["force_range"] = (2.0, 2.0)

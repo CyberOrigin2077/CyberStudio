@@ -40,3 +40,11 @@ register_mjlab_task(
     play_env_cfg=cut_env_cfg(play=True, hand="cyberdex"),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="cyberdex_cut"),
 )
+
+# phaseK2 D2 (2026-12-09): cyberdex, demo pull-cut knife grip (35 deg), measured carton 18.7 x 11.0 x 13.0 cm.
+register_mjlab_task(
+    task_id="Dex-Cut-Cyberdex2",
+    env_cfg=cut_env_cfg(hand="cyberdex_pull"),
+    play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_pull"),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="cyberdex_cut2"),
+)
