@@ -24,7 +24,8 @@ register_mjlab_task(
 
 # K3 (phaseK_cut_plan.md): K-a 40% of training episodes start with the left hand gripping; K-b additionally half
 # of those (20% overall) start with the knife in the slot at the tape start.
-for _sfx, _kw in {"-ka": dict(grip_prob=0.4), "-kb": dict(grip_prob=0.4, knife_prob=0.5)}.items():
+# 2026-12-08 (cut3): K-b raised to 60% gripped, 40% overall with the knife in the slot.
+for _sfx, _kw in {"-ka": dict(grip_prob=0.4), "-kb": dict(grip_prob=0.6, knife_prob=2 / 3)}.items():
     register_mjlab_task(
         task_id=f"Dex-Cut-Wuji2{_sfx}",
         env_cfg=cut_env_cfg(**_kw),

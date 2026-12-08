@@ -104,6 +104,9 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
     rewards = {
         "left_grip": RewardTermCfg(func=cm.left_grip, weight=1.0),
         "knife_reach": RewardTermCfg(func=cm.knife_reach, weight=1.0, params={"std": 0.10}),
+        # fine guidance into the 3 mm slot (2026-12-08): with only the 10 cm-scale term, a tip in the slot and one
+        # 1 cm beside it on the flap differed by 0.4 per episode, and policies parked beside the seam
+        "knife_reach_fine": RewardTermCfg(func=cm.knife_reach, weight=2.0, params={"std": 0.01}),
         "cut_progress": RewardTermCfg(func=cm.cut_progress, weight=6.0),
         "all_cut": RewardTermCfg(func=cm.all_cut, weight=6.0),
         "carton_disp": RewardTermCfg(func=um.carton_disp_cost, weight=-20.0),
