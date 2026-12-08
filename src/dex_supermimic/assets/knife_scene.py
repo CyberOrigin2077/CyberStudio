@@ -10,11 +10,13 @@ from dex_supermimic.assets.unbox_scene import get_carton_spec
 KNIFE_BIT = 2
 # Knife in the right palm-link frame (palm normal +y, fingers -z). Attached palm-down with fingers along world +x:
 # hand +y = world -z (down), hand -z = world +x, hand +x = world +y. Blade plane = world x-z (along the seam).
-KNIFE_HANDLE_POS = (0.0, 0.030, -0.050)
-KNIFE_HANDLE_HALF = (0.008, 0.020, 0.050)
-KNIFE_BLADE_POS = (0.0, 0.062, -0.080)
+KNIFE_HANDLE_POS = (0.0, 0.075, -0.060)  # long handle hanging below the fist: the right palm stays ~14 cm above the
+# tip, clear of the left hand holding the same end of the carton (2026-12-08: with the tip 7 cm below the palm the
+# two hands collided over the +x end)
+KNIFE_HANDLE_HALF = (0.008, 0.050, 0.012)
+KNIFE_BLADE_POS = (0.0, 0.137, -0.060)
 KNIFE_BLADE_HALF = (0.00025, 0.012, 0.015)  # 0.5 mm thick, 2.4 cm out of the handle, 3 cm long
-KNIFE_TIP_POS = (0.0, 0.074, -0.080)  # lowest blade point (world -z)
+KNIFE_TIP_POS = (0.0, 0.149, -0.060)  # lowest blade point (world -z)
 RIGHT_GRIP_POSE = {
     **{f"right_finger{f}_joint1": 1.1 for f in range(2, 6)}, **{f"right_finger{f}_joint2": 0.0 for f in range(2, 6)},
     **{f"right_finger{f}_joint3": 1.3 for f in range(2, 6)}, **{f"right_finger{f}_joint4": 0.9 for f in range(2, 6)},

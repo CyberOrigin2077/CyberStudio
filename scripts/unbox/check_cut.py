@@ -13,6 +13,7 @@ HOLD = os.environ.get("HOLD", "1") == "1"
 LX, LY, LPRESS = float(os.environ.get("LX", 0.06)), float(os.environ.get("LY", 0.035)), float(os.environ.get("LPRESS", 0.01))
 cfg = load_env_cfg("Dex-Cut-Wuji2", play=True) if "play" in load_env_cfg.__code__.co_varnames else load_env_cfg("Dex-Cut-Wuji2")
 cfg.scene.num_envs = 1
+cfg.episode_length_s = float(os.environ.get("EP", 15.0))
 for k in [k for k in cfg.events if k.startswith("carton_")]: cfg.events.pop(k)
 cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0)
 cfg.events["reset_tape"].params["force_range"] = (float(os.environ.get("FORCE", 5.0)),) * 2
@@ -25,16 +26,45 @@ ltips = L.find_sites([f"left_finger{k}_tip" for k in (2, 3, 4, 5)], preserve_ord
 
 def lerp(a, b, u): u = min(1.0, max(0.0, u)); return [x + (y - x) * u for x, y in zip(a, b)]
 
-def right_plan(t):  # knife tip target, carton frame (origin top of seam)
-    # tip z relative to the tape surface; -1.5 mm = inside the 3 mm cut window
-    # go over the top (not through the slot) to the +x end, dwell, descend, dwell, then cut along -x
-    a, b = [0.096, 0.0, 0.04], [0.096, 0.0, -0.0015]
-    if t < 2.0: return lerp([-0.12, 0.0, 0.075], [0.096, 0.0, 0.075], t / 2.0)
-    if t < 2.6: return lerp([0.096, 0.0, 0.075], a, (t - 2.0) / 0.6)
-    if t < 3.4: return lerp(a, b, (t - 2.6) / 0.6)
-    if t < 3.7: return b
-    if t < 8.7: return lerp(b, [-0.099, 0.0, -0.0015], (t - 3.7) / 5.0)
-    return lerp([-0.099, 0.0, -0.0015], [-0.13, 0.0, 0.06], (t - 8.7) / 1.0)
+def right_plan(t):  # knife tip target, carton frame (origin on the tape surface at the seam centre)
+    # The wrist servo tops out at ~6 cm/s (kp 600 / kv 60 with the 6 mm per-step action), so every leg is timed
+    # below that. 1) over the top to the +x end, 2) down into the slot, 3) wait for the left grip, 4) cut along -x
+    # at 4 cm/s, 5) lift. -1.5 mm = inside the 3 mm cut window.
+    a, b = [0.0995, 0.0, 0.04], [0.0995, 0.0, -0.0015]
+    if t < 5.0: return lerp([-0.16, 0.0, 0.075], [0.0995, 0.0, 0.075], t / 5.0)
+    if t < 6.0: return lerp([0.0995, 0.0, 0.075], b, (t - 5.0) / 1.0)
+    if t < T_CUT: return b
+    if t < T_CUT + 5.0: return lerp(b, [-0.0995, 0.0, -0.0015], (t - T_CUT) / 5.0)
+    return lerp([-0.0995, 0.0, -0.0015], [-0.13, 0.0, 0.06], (t - T_CUT - 5.0) / 1.0)
+
+
+T_CUT = float(os.environ.get("T_CUT", 8.5))
+
+
+# Demo (mcap 7-10.3 s, seam frame): left thumb tip y=+6 cm, finger tips y=-6 cm, 4-8 cm below the top, at the
+# +x end; wrist beyond the end. -> PINCH mode: palm servo target above the end, fingers wrap the -y wall, thumb the +y wall.
+PINCH = os.environ.get("PINCH", "0") == "1"
+LYAW = float(os.environ.get("LYAW", 0.0))  # +pi/2: the mirrored left hand points its fingers -y
+PX, PY, PZ = float(os.environ.get("PX", 0.075)), float(os.environ.get("PY", 0.0)), float(os.environ.get("PZ", 0.05))
+lpalm = L.find_bodies(["left_palm_link"])[0][0]
+lf = L.find_joints([".*_finger.*"], preserve_order=True)
+PINCH_POSE = {"finger1_joint1": 1.0, "finger1_joint2": -0.2, "finger1_joint3": 0.8, "finger1_joint4": 0.6,
+              **{f"finger{f}_joint1": 1.2 for f in range(2, 6)}, **{f"finger{f}_joint2": 0.0 for f in range(2, 6)},
+              **{f"finger{f}_joint3": 1.0 for f in range(2, 6)}, **{f"finger{f}_joint4": 0.6 for f in range(2, 6)}}
+pinch_q = torch.tensor([PINCH_POSE[n.split("_", 1)[1]] for n in lf[1]], device=dev)
+ldef = L.data.default_joint_pos[0, lf[0]]
+
+
+def left_palm_plan(t):
+    # beside the +x end early (out of the knife's way), come over the end once the knife is in the slot, go down,
+    # then close (fingers wrap the walls)
+    hi, side, over = [0.22, PY, 0.30], [0.17, PY, H + PZ + 0.03], [PX, PY, H + PZ + 0.03]
+    if t < 1.5: return hi  # turn first (fingers -y): at yaw 0 the mirrored fingers point -x, into the knife path
+    if t < 4.0: return lerp(hi, side, (t - 1.5) / 2.5)
+    if t < 6.0: return side
+    if t < 7.2: return lerp(side, over, (t - 6.0) / 1.2)
+    return lerp(over, [PX, PY, H + PZ], (t - 7.2) / 0.5)
+
 
 def left_plan(t):  # mean fingertip target (world - env origin)
     a = [LX, LY, H + 0.05]
@@ -48,11 +78,17 @@ for i in range(int(cfg.episode_length_s / dt)):
     t = i * dt
     a = torch.zeros(1, env.action_manager.total_action_dim, device=dev)
     ql, qr = L.data.joint_pos[0, lw], R.data.joint_pos[0, rw]
-    tgt = left_plan(t) if HOLD else None
+    tgt = left_plan(t) if (HOLD and not PINCH) else None
     if tgt is not None:
         cur = L.data.site_pos_w[0, ltips].mean(0) - env.scene.env_origins[0]
         a[0, :3] = ((torch.tensor(tgt, device=dev) - cur) / 0.006).clamp(-1, 1)
+    if HOLD and PINCH:
+        cur = L.data.body_link_pos_w[0, lpalm] - env.scene.env_origins[0]
+        a[0, :3] = ((torch.tensor(left_palm_plan(t), device=dev) - cur) / 0.006).clamp(-1, 1)
+        close = min(1.0, max(0.0, (t - 7.7) / 0.7))
+        a[0, 6:26] = ((ldef + close * (pinch_q - ldef) - ldef) / 1.5).clamp(-1, 1)
     a[0, 3:6] = (-ql[3:6] / 0.03).clamp(-1, 1)
+    a[0, 5] = ((LYAW - ql[5]) / 0.03).clamp(-1, 1)
     tip = cm.knife_tip_carton(env)[0]
     a[0, 26:29] = ((torch.tensor(right_plan(t), device=dev) - tip) / 0.006).clamp(-1, 1)
     a[0, 29:32] = (-qr[3:6] / 0.03).clamp(-1, 1)
@@ -60,6 +96,17 @@ for i in range(int(cfg.episode_length_s / dt)):
     ret += r.item(); mind = min(mind, cm.left_knife_dist(env)[0].item())
     maxdisp = max(maxdisp, um.carton_disp_penalty(env)[0].item()); maxtilt = max(maxtilt, math.degrees(um.carton_tilt(env)[0].item()))
     for j, k in enumerate(env.reward_manager.active_terms): terms[k] += env.reward_manager._step_reward[0, j].item() * dt
+    if os.environ.get("DBG") and i in (100, 150, 170):
+        pts = torch.cat([L.data.body_link_pos_w[0], L.data.site_pos_w[0]], 0) - env.scene.env_origins[0]
+        names = list(L.body_names) + list(L.site_names)
+        j = int(torch.cdist(R.data.site_pos_w[0, env._knife_sites] - env.scene.env_origins[0], pts).amin(0).argmin())
+        print("  DBG t", round(t, 2), "closest left point", names[j], [round(v, 3) for v in pts[j].tolist()],
+              "left x-range", round(pts[:, 0].min().item(), 3), round(pts[:, 0].max().item(), 3), "wrist q", [round(v, 2) for v in ql.tolist()])
+    if PINCH and i in (420, 600):
+        from dex_supermimic.tasks.unbox import mdp as _um
+        tips = _um.tips_rel_carton(env, "left")[0].reshape(5, 3) * 100
+        print("  left tips carton frame cm (thumb,index,middle,ring,pinky):", [[round(v, 1) for v in p] for p in tips.tolist()],
+              " palm", [round(v * 100, 1) for v in (L.data.body_link_pos_w[0, lpalm] - env.scene.env_origins[0]).tolist()])
     if i % 50 == 0:
         print(f"t {t:4.1f} tip {[round(v, 3) for v in tip.tolist()]} cut {cm.cut_fraction(env)[0].item():.2f} "
               f"disp {um.carton_disp_penalty(env)[0].item()*1000:.1f}mm grip {int(cm.left_grip(env)[0].item())} dLK {cm.left_knife_dist(env)[0].item()*100:.1f}cm")
