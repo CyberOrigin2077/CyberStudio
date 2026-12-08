@@ -16,7 +16,8 @@ import numpy as np
 
 CARTON_L, CARTON_W, CARTON_H = 0.20, 0.11, 0.15
 BOARD = 0.003
-FLAP_MAJOR_W = CARTON_W / 2  # 5.5 cm, two majors meet at the seam
+SEAM = 0.005  # gap between the closed majors (user measurement 2026-12-08: 5 mm)
+FLAP_MAJOR_W = (CARTON_W - SEAM) / 2  # 5.25 cm
 FLAP_MINOR_W = 0.055
 CARTON_MASS = 0.30  # kg, empty-ish placeholder (plan U section 6, item 3)
 FLAP_MASS = 0.012
@@ -57,7 +58,7 @@ def get_carton_spec(prefix: str = "") -> mujoco.MjSpec:
     for s, name in ((1, "flap_major_py"), (-1, "flap_major_ny")):
         fb = body.add_body(name=prefix + name, pos=[0, s * W / 2, H + t + t / 2])
         fb.add_joint(name=prefix + name + "_hinge", axis=[-s, 0, 0], **jnt)
-        fw = FLAP_MAJOR_W - gap
+        fw = FLAP_MAJOR_W
         fb.add_geom(name=prefix + name + "_geom", type=B, size=[L / 2, fw / 2, t / 2], pos=[0, -s * fw / 2, 0], **fcol)
         fb.add_site(name=prefix + name + "_edge", pos=[0, -s * fw, 0], size=[0.003] * 3, group=4)
     # minors: hinge at top of the short walls, one board below the majors
