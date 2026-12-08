@@ -29,10 +29,15 @@ from . import mdp as um
 from .env_cfg import HAND_START, _contact_pen, _open_pose
 
 
+# Right hand starts 6 cm higher: with the 45 deg knife the tip began 1.4 cm above the tape at x=-7 cm and an idle
+# knife sagged into the slot and "cut" a cell (2026-12-08).
+_START = {"left": HAND_START["left"], "right": (HAND_START["right"][0], HAND_START["right"][1], HAND_START["right"][2] + 0.06)}
+
+
 def _hand(side: str) -> EntityCfg:
     pose = _open_pose(side) if side == "left" else {**RIGHT_GRIP_POSE, "wrist_.*": 0.0}
     return EntityCfg(
-        init_state=EntityCfg.InitialStateCfg(pos=HAND_START[side], rot=(1.0, 0.0, 0.0, 0.0), joint_pos=pose, joint_vel={".*": 0.0}),
+        init_state=EntityCfg.InitialStateCfg(pos=_START[side], rot=(1.0, 0.0, 0.0, 0.0), joint_pos=pose, joint_vel={".*": 0.0}),
         spec_fn=get_right_knife_hand_spec if side == "right" else get_left_hand_spec,
         articulation=EntityArticulationInfoCfg(actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
                                                soft_joint_pos_limit_factor=0.95),
