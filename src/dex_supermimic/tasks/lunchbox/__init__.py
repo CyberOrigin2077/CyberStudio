@@ -54,6 +54,11 @@ PLACE_VARIANTS = {
                    rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3d_a")),
     "-m3d-b": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "gentle_ramp_iters": 1500},
                    rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3d_b")),
+    # M3e (phaseG_M3e_plan.md): "-m3e-a" warm-starts from m3d-a, "-m3e-b" from scratch
+    "-m3e-a": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "m3e": True},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3e_a")),
+    "-m3e-b": dict(env={**_PLACE_ENV, "gentle": True, "m3d": True, "m3e": True, "gentle_ramp_iters": 1500},
+                   rl=dict(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="wuji2_lunchbox_m3e_b")),
 }
 
 for suffix, v in PLACE_VARIANTS.items():

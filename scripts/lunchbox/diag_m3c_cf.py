@@ -6,7 +6,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 import dex_supermimic.tasks.lunchbox as task
 from dex_supermimic.tasks.lunchbox import mdp
-p = argparse.ArgumentParser(); p.add_argument("--checkpoint"); p.add_argument("--variant"); p.add_argument("--t0", type=float, default=10.0); p.add_argument("--sign", type=float, default=1.0); p.add_argument("--reward-variant", default=None)
+p = argparse.ArgumentParser(); p.add_argument("--checkpoint"); p.add_argument("--variant"); p.add_argument("--t0", type=float, default=10.0); p.add_argument("--sign", type=float, default=1.0); p.add_argument("--reward-variant", default=None); p.add_argument("--mode", default="steer")
 a = p.parse_args()
 v = task.PLACE_VARIANTS[a.variant]
 def run(steer):
@@ -20,8 +20,12 @@ def run(steer):
         for t in range(int(env.max_episode_length)):
             act = pol(obs).clamp(-1, 1)
             if steer and t * dt >= a.t0:
-                b2t = mdp.box_to_target_xy(env)  # target - box? sign checked via --sign
-                act[:, 0:2] = (a.sign * b2t / 0.02).clamp(-1, 1)
+                if a.mode == "steer":
+                    b2t = mdp.box_to_target_xy(env)  # target - box? sign checked via --sign
+                    act[:, 0:2] = (a.sign * b2t / 0.02).clamp(-1, 1)
+                else:  # lower: wrist z down (slower near the table) until the box touches, keep the policy otherwise
+                    gap = mdp.box_lowest_corner_z(env)
+                    act[:, 2] = torch.where(gap > 0.003, -(gap / 0.05).clamp(0.2, 1.0), torch.zeros_like(gap))
             obs, _, _, _ = venv.step(act); env._manual_reset_pending.zero_()
             ret += env.reward_manager._step_reward * dt
     s = mdp.place_state(env)

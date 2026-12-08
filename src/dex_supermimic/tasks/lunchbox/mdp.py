@@ -437,7 +437,8 @@ def place_stage(env: ManagerBasedRlEnv) -> torch.Tensor:
 def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, lower_from: float = 0.10,
                           level_std_deg: float | None = None, carry_height: float | None = None,
                           require_height: float | None = None, gate_height: float | None = None,
-                          over_base: float = 2.0) -> torch.Tensor:
+                          over_base: float = 2.0, over_top: float = 3.0, lower_rel: bool = False,
+                          over_max_tilt: float | None = None) -> torch.Tensor:
     """Staged, monotone progress: every later stage pays more than any earlier one.
     1 carrying: 1 + closeness to the target            in [1, 2]
     2 over target: 2 + how far it has been lowered     in [2, 3]
@@ -447,6 +448,8 @@ def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, l
     st = s["stage"]
     if gate_height is not None:  # M3d: stages 2-4 only count once the box has been lifted gate_height this episode
         st = torch.where((st >= 2) & (env._max_lift < gate_height), torch.ones_like(st), st)
+    if over_max_tilt is not None:  # M3e: a tilted box over the target only pays as carrying
+        st = torch.where((st == 2) & (s["tilt"] > over_max_tilt), torch.ones_like(st), st)
     r = torch.zeros(env.num_envs, device=env.device)
     close = 1.0 - torch.tanh(s["d"] / transport_std)
     if carry_height is None:
@@ -454,10 +457,14 @@ def place_progress_reward(env: ManagerBasedRlEnv, transport_std: float = 0.10, l
     else:  # M3c: full carry reward only once the box is carry_height above the table
         hf = (s["h"] / carry_height).clamp(0.0, 1.0)
         r = torch.where(st == 1, 1.0 + 0.5 * hf + 0.5 * hf * close, r)
-    lowered = 1.0 - (s["h"] / lower_from).clamp(0.0, 1.0)
+    if lower_rel:  # M3e: lowering measured from the highest lift of this episode (pays from any height)
+        top = torch.clamp(env._max_lift, min=gate_height or lower_from)
+        lowered = 1.0 - (s["h"] / top).clamp(0.0, 1.0)
+    else:
+        lowered = 1.0 - (s["h"] / lower_from).clamp(0.0, 1.0)
     if level_std_deg is not None:  # M3-c: lowering only pays if the box is level (lb-m3 1000-iter check)
         lowered = lowered * torch.exp(-(s["tilt"] / level_std_deg) ** 2)
-    r = torch.where(st == 2, over_base + (3.0 - over_base) * lowered, r)  # M3d: over_base 2.2 > carry max 2
+    r = torch.where(st == 2, over_base + (over_top - over_base) * lowered, r)  # M3d: over_base 2.2 > carry max 2
     off = 1.0 - s["contacts"].float().mean(dim=-1)
     r = torch.where(st == 3, 4.0 + 0.5 * off + 0.5 * (s["away"] / 0.05).clamp(0.0, 1.0), r)
     r = torch.where(st == 4, torch.full_like(r, 6.0), r)
@@ -486,6 +493,11 @@ def gated_lift_off(env: ManagerBasedRlEnv, min_height: float = 0.03) -> torch.Te
     """lift_off only before the box is over the target (it must not resist lowering)."""
     s = place_state(env)
     return lift_off_reward(env, min_height) * (s["d"] >= OVER_TOL).float() * pre_place_gate(env)
+
+
+def height_cap_penalty(env: ManagerBasedRlEnv, cap: float = 0.35, per: float = 0.05) -> torch.Tensor:
+    """M3e: a held box above cap costs (h - cap) / per (m3d-a kept lifting to the wrist limit)."""
+    return ((box_height(env) - cap) / per).clamp(min=0.0) * is_grasped(env).float()
 
 
 def held_lift_off(env: ManagerBasedRlEnv, min_height: float = 0.03) -> torch.Tensor:

@@ -38,7 +38,8 @@ GENTLE = {
     "g_lift4_slow":  (0.04, 7.0, 0.0),
     "g_hover30":     (0.30, 1e9, 0.0),   # lift 30 cm, carry over the target, never lower
     "g_beside30":    (0.30, 1e9, 0.0, False),  # M3d: lift 30 cm, stay beside the start, never go over the target
-    "g_hover4":      (0.04, 1e9, 0.0),   # M3d: lift 4 cm, hover over the target (m3c2-a behaviour)
+    "g_hover4":      (0.04, 1e9, 0.0),
+    "g_hover45":     (0.45, 1e9, 0.0),   # M3e: lift too high then hover over the target: must score below g_hover30   # M3d: lift 4 cm, hover over the target (m3c2-a behaviour)
 }  # like place_hold but the wrist rolls 25 deg while carrying: must score below place_hold
 
 
@@ -171,6 +172,8 @@ def main():
         ok3 = G('g_lift30_slow') > G('g_hover30') > G('g_beside30') > max(G('g_lift4_slow'), G('g_hover4'))
         print(f"m3d: place {G('g_lift30_slow'):.1f} > hover30 {G('g_hover30'):.1f} > beside30 {G('g_beside30'):.1f} > "
               f"lift4 place {G('g_lift4_slow'):.1f} / hover4 {G('g_hover4'):.1f}: {'OK' if ok3 else 'VIOLATED'}")
+    if p_g and "g_hover45" in rows:
+        print(f"m3e: hover45 {rows['g_hover45']['total']:.1f} (h {rows['g_hover45']['max_h']*100:.0f} cm) < hover30 {rows['g_hover30']['total']:.1f}: {'OK' if rows['g_hover45']['total'] < rows['g_hover30']['total'] else 'VIOLATED'}")
     lt, ph = rows["lower_tilted"]["total"], rows["place_hold"]["total"]
     print(f"lower_tilted {lt:.1f} vs place_hold {ph:.1f}: {'OK (tilted lower scores less)' if lt < ph else 'VIOLATED'}")
 

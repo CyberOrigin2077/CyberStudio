@@ -99,6 +99,7 @@ def lunchbox_lift_env_cfg(
     gentle: bool = False,
     gentle_ramp_iters: int | None = None,
     m3d: bool = False,
+    m3e: bool = False,
 ) -> ManagerBasedRlEnvCfg:
     """Defaults reproduce lb-m1-v4. finger_action: "joint" (absolute joint targets)
     or "synergy" (closure + residuals); finger_reward: "contact" (per-finger binary
@@ -261,6 +262,9 @@ def lunchbox_lift_env_cfg(
             if m3d:  # M3d (phaseG_M3d_plan.md): every later stage pays more; lift height gates stages 2-4
                 rewards["place_progress"].params.update(require_height=None, gate_height=0.25, over_base=2.2)
                 rewards["lift_off"] = RewardTermCfg(func=mdp.held_lift_off, weight=3.0, params={"min_height": 0.03})
+            if m3e:  # M3e (phaseG_M3e_plan.md): cap the lift, lowering pays from any height and more, level box over target
+                rewards["place_progress"].params.update(over_top=3.8, lower_rel=True, over_max_tilt=15.0)
+                rewards["height_cap"] = RewardTermCfg(func=mdp.height_cap_penalty, weight=-4.0, params={"cap": 0.35, "per": 0.05})
             if gentle_ramp_iters:  # M3c-b: phase the new penalties in (24 env steps per PPO iteration)
                 for k in ("grasp_push", "soft_touchdown", "air_release", "box_speed", "drop_impact"):
                     t = rewards[k]
@@ -298,5 +302,5 @@ def lunchbox_lift_env_cfg(
             mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20, impratio=10, cone="elliptic"),
         ),
         decimation=4,  # 50 Hz control
-        episode_length_s=(25.0 if gentle else 18.0) if place else (15.0 if transport else 12.0),  # v2 succeeded at a median 7-7.6 s of an 8 s episode; M2 adds carrying
+        episode_length_s=(30.0 if m3e else 25.0 if gentle else 18.0) if place else (15.0 if transport else 12.0),  # v2 succeeded at a median 7-7.6 s of an 8 s episode; M2 adds carrying
     )
