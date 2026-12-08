@@ -123,7 +123,8 @@ DEMO_KNIFE_AXIS_HAND = (0.61, 0.56, 0.55)    # handle -> tip
 DEMO_DOWN_HAND = (-0.082, 0.99, 0.111)       # world down during the cut (blade plane = axis + down)
 KNIFE2_HANDLE_HALF = (0.060, 0.009, 0.0065)  # along / in-plane / thin (real knife ~12 x 1.8 x 1.3 cm)
 KNIFE2_BLADE_LEN, KNIFE2_BLADE_HALF_B = 0.034, 0.009   # exposed blade 3.4 cm along the axis (D1: collar->tip 3.9 cm at 30 deg)
-KNIFE2_PASS = (0.090, 0.050, -0.010)         # handle centre (hand frame): fist_sweep2.py best (middle/ring/little wrap)
+KNIFE2_PASS = (0.090, 0.060, 0.020)          # handle centre (hand frame): grip_search3.py best, thumb+index+middle+ring on the
+# handle (D3, user option 1 2026-12-09; was (0.09, 0.05, -0.01) from fist_sweep2.py where the thumb could not reach)
 # right hand orientation during the demo cut (rows = hand x/y/z in the carton frame, median 6.6-10 s, D1)
 DEMO_RIGHT_CUT_ROWS = [[0.8045, -0.5883, 0.0816], [-0.0002, -0.1377, -0.9905], [0.5939, 0.7968, -0.1109]]
 
@@ -150,9 +151,10 @@ def get_right_pullknife_cyberdex_spec(pass_point=KNIFE2_PASS, demo_orient: bool 
     body.add_site(name="knife_mid", pos=blade_c, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
     return spec
 
-# grip on the pull knife: middle/ring/little closed on the handle in simulation; index half curled (0.8 rad, index_fold.py):
-# straight it stuck 4-5 cm out past the knife tip and hit the left hand in the D2 replay (demo: index on the knife back), thumb at 0 (flex direction unconfirmed). check_pullknife.py
-RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 0.0, 'right_finger1_joint2': 0.0, 'right_finger1_joint3': 0.0, 'right_finger1_joint4': 0.0, 'right_finger1_joint5': 0.0, 'right_finger2_joint1': 0.8, 'right_finger2_joint2': 0.0, 'right_finger2_joint3': -0.8, 'right_finger2_joint4': 0.8, 'right_finger3_joint1': 1.202, 'right_finger3_joint2': 0.403, 'right_finger3_joint3': 0.824, 'right_finger3_joint4': 1.118, 'right_finger4_joint1': 1.43, 'right_finger4_joint2': 0.283, 'right_finger4_joint3': -1.187, 'right_finger4_joint4': 1.193, 'right_finger5_joint1': 1.123, 'right_finger5_joint2': 0.167, 'right_finger5_joint3': 1.439, 'right_finger5_joint4': 1.414}
+# grip on the pull knife (D3, user option 1: knife stays WELDED to the forearm, grip made real-looking): fingers closed on
+# the handle in simulation with the knife colliding, thumb pattern (+,-,+,-,+) of grip_search3.py -> thumb, index, middle,
+# ring touch the handle (little closes past it).
+RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 1.158, 'right_finger1_joint2': -1.359, 'right_finger1_joint3': 0.781, 'right_finger1_joint4': -0.053, 'right_finger1_joint5': 1.084, 'right_finger2_joint1': 1.572, 'right_finger2_joint2': -0.02, 'right_finger2_joint3': -1.746, 'right_finger2_joint4': 1.396, 'right_finger3_joint1': 1.56, 'right_finger3_joint2': 0.229, 'right_finger3_joint3': 1.133, 'right_finger3_joint4': 1.14, 'right_finger4_joint1': 1.53, 'right_finger4_joint2': 0.032, 'right_finger4_joint3': -1.747, 'right_finger4_joint4': 1.399, 'right_finger5_joint1': 1.571, 'right_finger5_joint2': -0.0, 'right_finger5_joint3': 1.745, 'right_finger5_joint4': 1.396}
 
 # left hand orientation during the demo hold (rows = cyberdex LEFT hand x / y / z in the carton frame; z = -thumb
 # side for the mirrored hand), from left_grip_ik.py (D2). Wrist hinges 0 = this orientation.

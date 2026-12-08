@@ -42,7 +42,16 @@ pen = min(mujoco.mj_geomDistance(m, d, g, box, 0.05, None) for g in hand)
 wp = d.xpos[m.body("left_forearm").id]
 print("tip errors (cm)", err, "| deepest penetration %.1f mm" % (min(pen, 0) * 1000), "| wrist (forearm root) carton frame cm", (wp * 100).round(1),
       "| wrist rot (deg)", np.degrees(q[3:6]).round(0), "| demo wrist", (Lt["wrist"] * 100).round(1))
-np.savez("demo/left_grip_cyberdex.npz", q=q, names=[m.joint(j).name for j in wj + fj], tip_err_cm=list(err.values()), wrist_rows=rows_c)
+# squeeze targets (D3): same wrist, finger joints re-solved with the tip targets 2 cm INSIDE the carton and no
+# penetration term; the position servos then push the pads into the walls = grip force.
+q_hold = q.copy(); tgt_in = {k: [v[0], v[1] - np.sign(v[1]) * (PAD + 0.02), v[2]] for k, v in tgt.items()}
+def res_in(qf):
+    qq = q_hold.copy(); qq[6:] = qf; d.qpos[qa] = qq; mujoco.mj_kinematics(m, d)
+    return np.r_[np.concatenate([(d.site_xpos[sites[k]] - tgt_in[k]) for k in tgt_in]), 0.003 * qf]
+q_sq = q_hold.copy(); q_sq[6:] = least_squares(res_in, q_hold[6:], bounds=(lo[6:], hi[6:]), diff_step=1e-3, max_nfev=400).x
+print("squeeze: joint change (rad) max %.2f, mean %.2f" % (np.abs(q_sq - q_hold).max(), np.abs(q_sq - q_hold).mean()))
+d.qpos[qa] = q_hold; mujoco.mj_kinematics(m, d)
+np.savez("demo/left_grip_cyberdex.npz", q=q, q_squeeze=q_sq, names=[m.joint(j).name for j in wj + fj], tip_err_cm=list(err.values()), wrist_rows=rows_c)
 r_ = mujoco.Renderer(m, 480, 640); imgs = []
 for az, el in [(0, -30), (90, -30), (180, -80)]:
     cam = mujoco.MjvCamera(); cam.lookat[:] = [0.07, 0, -0.02]; cam.distance = 0.45; cam.azimuth = az; cam.elevation = el

@@ -18,7 +18,7 @@ XMAX = float(os.environ.get("XMAX", 0.0585)); TIP[:, 0] = np.minimum(TIP[:, 0], 
 grip = np.load("demo/left_grip_cyberdex.npz"); gq = grip["q"]; gnames = list(grip["names"]); LT = np.load("demo/left_targets.npz")
 cfg = load_env_cfg("Dex-Cut-Cyberdex2", play=True); cfg.scene.num_envs = 1; cfg.episode_length_s = EP + 1
 for k in [k for k in cfg.events if k.startswith("carton_")]: cfg.events.pop(k)
-cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0); cfg.events["reset_tape"].params["force_range"] = (2.0, 2.0)
+cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0); F = float(os.environ.get("FORCE", 2.0)); cfg.events["reset_tape"].params["force_range"] = (F, F)
 cfg.observations["actor"].enable_corruption = False
 env = ManagerBasedRlEnv(cfg, device="cuda:0", render_mode="rgb_array"); env.reset(); dev = env.device; dt = env.step_dt; A = env.action_manager.total_action_dim
 L, R, C = env.scene["left"], env.scene["right"], env.scene["carton"]
@@ -29,39 +29,65 @@ w0 = env.scene.env_origins[0] + torch.tensor(_START["left"], device=dev)        
 hold_t = top + torch.tensor(LT["wrist"], device=dev, dtype=torch.float32) + torch.tensor(gq[:3], device=dev, dtype=torch.float32) - w0
 hold_q = torch.cat([hold_t, torch.tensor(gq[3:6], device=dev, dtype=torch.float32)])
 fing_q = torch.tensor([gq[gnames.index(n)] for n in lf_names], device=dev, dtype=torch.float32)
+# D3: SQ=1 -> after closing to the contact pose, move the finger servo targets to the squeeze pose (tips 2 cm inside
+# the walls) = grip force; NOHOLD=1 -> the left hand stays at its start (control: the carton must move)
+SQ, NOHOLD = os.environ.get("SQ", "1") == "1", os.environ.get("NOHOLD", "0") == "1"
+gsq = grip["q_squeeze"]; sq_q = torch.tensor([gsq[gnames.index(n)] for n in lf_names], device=dev, dtype=torch.float32)
 def lerp(a, b, u): u = min(1.0, max(0.0, u)); return a + (b - a) * u
 def left_target(t):
     up = hold_q.clone(); up[2] += 0.05; start = torch.zeros(6, device=dev)
     if t < 1.0: return start, ldef
     if t < 6.0: return lerp(start, up, (t - 1.0) / 5.0), ldef
     if t < 7.5: return lerp(up, hold_q, (t - 6.0) / 1.5), ldef
-    return hold_q, lerp(ldef, fing_q, (t - 7.5) / 1.0)
+    if t < 8.5: return hold_q, lerp(ldef, fing_q, (t - 7.5) / 1.0)
+    return hold_q, (lerp(fing_q, sq_q, (t - 8.5) / 0.5) if SQ else fing_q)
 t_first = TD[ok][0] + SHIFT; tip_first = torch.tensor(TIP[ok][0], device=dev, dtype=torch.float32)
 def tip_target(t, tip0):
-    above = tip_first.clone(); above[2] = 0.06
+    # approach from the cut side: 3 cm toward -x and 3 cm up from the entry, then diagonally in (straight down from
+    # 6 cm above the entry passed 2.8 cm from the left index link3, which stands above the top, 2026-12-09)
+    above = tip_first.clone(); above[0] -= 0.03; above[2] = 0.03; above[1] = 0.0
     if t < t_first - 2.0: return lerp(tip0, above, t / (t_first - 2.0))
     if t < t_first: return lerp(above, tip_first, (t - (t_first - 2.0)) / 2.0)
     td = TDEMO[0]
     if td > TD[ok][-1]: return torch.tensor(TIP[ok][-1], device=dev, dtype=torch.float32) + torch.tensor([0, 0, 0.05], device=dev)
-    return torch.tensor([np.interp(td, TD[ok], TIP[ok, k]) for k in range(3)], device=dev, dtype=torch.float32)
+    p = [np.interp(td, TD[ok], TIP[ok, k]) for k in range(3)]
+    # D3: from the demo cut start on, keep the tip at least 2.5 mm into the slot (the demo lowers the knife while
+    # already moving; at the entry the tip was 1 mm above the slot window over the +x end cell, cut 31/32, 2026-12-09)
+    if td >= demo["cut_t"][0] and td <= demo["cut_t"][1]: p[2] = min(p[2], -0.0025)
+    # seam centre: the demo tip is at y = +3 mm (median, within its measurement error) but the seam is 5 mm wide,
+    # so the blade sat on the flap (no-hold control never entered the slot, 2026-12-09)
+    if td <= demo["cut_t"][1]: p[1] = 0.0
+    return torch.tensor(p, device=dev, dtype=torch.float32)
+ENTERED = [False]
 TDEMO = [t_first - SHIFT]  # demo clock: advances only while the tip tracks within 1 cm (servo ~6 cm/s, 2026-12-09)
 frames, log = [], []; tip0 = cm.knife_tip_carton(env)[0].clone(); t = 0.0; minkl = 9.0; maxdisp = 0.0; terr = []
 while t < EP:
     a = torch.zeros(1, A, device=dev)
     lq, fq = left_target(t)
+    if NOHOLD: lq, fq = torch.zeros(6, device=dev), ldef
     a[0, 0:6] = ((lq - L.data.joint_pos[0, lw]) / torch.tensor([0.006] * 3 + [0.03] * 3, device=dev)).clamp(-1, 1)
     a[0, 6:27] = (fq - ldef) / 1.5
     tip = cm.knife_tip_carton(env)[0]; tg = tip_target(t, tip0); a[0, 27:30] = ((tg - tip) / 0.006).clamp(-1, 1)
     _, _, te, _, _ = env.step(a); t += dt
     if t > t_first:
         terr.append(float((tg - tip).norm()))
-        if float((tg - tip).norm()) < 0.01: TDEMO[0] += dt
+        # D3: at the demo cut start, hold the demo clock until the tip is in the slot (z < -1.5 mm): with only the
+        # 1 cm error gate the clock ran on while the tip was still a few mm above the slot -> the +x end cells were
+        # passed above the tape (1 N: cells 26-30 missed, 2 N: cell 31; 2026-12-09)
+        entering = TDEMO[0] >= demo["cut_t"][0] and not ENTERED[0]
+        if entering and float(tip[2]) < -0.0015: ENTERED[0] = True
+        if float((tg - tip).norm()) < 0.01 and not (entering and not ENTERED[0]): TDEMO[0] += dt
     kl = float(cm.left_knife_dist(env)[0])
-    if kl < minkl: minkl, t_minkl, tip_minkl = kl, t, [round(float(v)*100, 1) for v in tip]
+    if kl < minkl:
+        minkl, t_minkl, tip_minkl = kl, t, [round(float(v)*100, 1) for v in tip]
+        kp = torch.stack([R.data.site_pos_w[0, R.find_sites(["knife_tip"])[0][0]], R.data.site_pos_w[0, R.find_sites(["knife_mid"])[0][0]]])
+        lp = torch.cat([L.data.body_link_pos_w[0], L.data.site_pos_w[0]]); names_l = list(L.body_names) + list(L.site_names)
+        dd = torch.cdist(kp, lp); j = int(dd.min(0).values.argmin()); near_part = (names_l[j], ["tip", "blade mid"][int(dd[:, j].argmin())])
     maxdisp = max(maxdisp, float(um.carton_disp_penalty(env)[0]))  # was on the line above (only ran on a new minimum)
     if bool(te[0]): print("TERMINATED at", round(t, 2)); break
     if int(round(t / dt)) % 2 == 0: frames.append(env.render())
     if abs(t * 2 - round(t * 2)) < dt / 2: print(f"t {t:5.2f} tip {[round(float(v)*100,1) for v in tip]} cm  cut {float(cm.cut_fraction(env)[0]):.2f}  disp {float(um.carton_disp_penalty(env)[0])*1000:.1f} mm  knife-left {float(cm.left_knife_dist(env)[0])*100:.1f} cm", flush=True)
-print("closest knife-left at t", round(t_minkl, 2), "tip", tip_minkl)
-print(f"RES cut {float(cm.cut_fraction(env)[0]):.3f} | carton max disp {maxdisp*1000:.1f} mm | knife-left min {minkl*100:.1f} cm | tip tracking err median {np.median(terr)*1000:.1f} mm, p90 {np.percentile(terr,90)*1000:.1f} mm")
+print("closest knife-left at t", round(t_minkl, 2), "tip", tip_minkl, "nearest", near_part)
+print("TAPE (cell 0 = -x end ... 31 = +x end, x = cut):", "".join("x" if v else "." for v in env._tape[0].tolist()), "| cell x range cm", round(cm.TAPE_X_MIN*100, 2), round(cm.TAPE_X_MAX*100, 2))
+print(f"RES force {F} SQ {SQ} NOHOLD {NOHOLD} | cut {float(cm.cut_fraction(env)[0]):.3f} | carton max disp {maxdisp*1000:.1f} mm | knife-left min {minkl*100:.1f} cm | tip tracking err median {np.median(terr)*1000:.1f} mm, p90 {np.percentile(terr,90)*1000:.1f} mm")
 imageio.mimsave(os.environ.get("OUT", "/tmp/d2_replay.mp4"), frames, fps=int(round(1 / dt / 2)))
