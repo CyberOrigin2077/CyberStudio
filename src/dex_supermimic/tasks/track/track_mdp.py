@@ -243,7 +243,7 @@ def track_step(env, env_ids=None):
     _ensure(env)
     R = env._tr
     err = tool_err(env) if R["tool"] is not None else torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
-    adv = (err < P.gate) | (env._tr_k < R["k_free"])
+    adv = ((err < P.gate) | (env._tr_k < R["k_free"])) & (env._tr_k < R["K"] - 1)  # no progress past the end (U3 audit N)
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
     env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
@@ -312,19 +312,33 @@ def wrist_track(env):
     for h in env._tr["hands"]:
         ep, er = wrist_err(env, h)
         out = out + torch.exp(-ep / P.s_wrist_pos) * torch.exp(-er / P.s_wrist_rot)
-    return out / len(env._tr["hands"])
+    return out  # summed per hand (2026-12-09 U4: the mean halved the gripping hand, the tool hand scores ~1 for free)
 
 
 def finger_track(env):
     _ensure(env)
     R = env._tr
-    return sum(torch.exp(-tip_err(env, h) / P.s_tip) for h in R["hands"]) / len(R["hands"])
+    return sum(torch.exp(-tip_err(env, h) / P.s_tip) for h in R["hands"])  # summed per hand (see wrist_track)
+
+
+def contact_gate(env):
+    """Fraction of the reference's in-contact fingers (contact hands) that touch the object now; 1 when the reference
+    has none. Object progress counts only while the object is held as in the reference (DexMimic contact gating;
+    2026-12-09 U4: without it releasing the grip cost ~1/step and the mean policy let the little finger go)."""
+    _ensure(env)
+    R = env._tr; k = env._tr_k
+    if not R["contact_hands"]:
+        return torch.ones(env.num_envs, device=env.device)
+    ref = torch.cat([R[f"contact_{h}"][k] for h in R["contact_hands"]], 1)
+    act = torch.cat([contact(env, h) for h in R["contact_hands"]], 1)
+    n = ref.float().sum(1)
+    return torch.where(n > 0, (ref & act).float().sum(1) / n.clamp(min=1), torch.ones_like(n))
 
 
 def obj_pose_track(env):
     _ensure(env)
     ep, er = obj_err(env)
-    return torch.exp(-ep / P.s_obj_pos) * torch.exp(-er / P.s_obj_rot)
+    return torch.exp(-ep / P.s_obj_pos) * torch.exp(-er / P.s_obj_rot) * contact_gate(env)
 
 
 def tool_track(env):
@@ -336,7 +350,7 @@ def tool_track(env):
 
 def obj_state_track(env):
     _ensure(env)
-    return torch.exp(-state_err(env) / P.s_state)
+    return torch.exp(-state_err(env) / P.s_state) * contact_gate(env)
 
 
 def contact_track(env):

@@ -55,6 +55,10 @@ if not os.environ.get("NOSENS"):
 def one(term, jn, val):
     v = torch.zeros(1, A, device=dev); v[0, jidx(term, jn)] = val; return v
 lf = sl["left_fingers"]
+def fing(i):  # action indices of left finger i's joints
+    t = am.get_term("left_fingers"); jn = env.scene["left"].joint_names
+    ids = list(range(len(jn))) if isinstance(t._target_ids, slice) else t._target_ids.tolist()
+    return [lf.start + j for j, q in enumerate(ids) if f"finger{i}_" in jn[q] or f"J{i}" == jn[q]]
 audits = {
     "A reference": const(torch.zeros(1, A, device=dev)),
     "B press: left wrist down 1.5 cm": const(one("left_wrist", "wrist_tz", -1.0)),
@@ -64,6 +68,10 @@ audits = {
     "F left fingers +1 (all)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.arange(lf.start, lf.stop, device=dev), 1.0)),
     "G left fingers -1 (all)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.arange(lf.start, lf.stop, device=dev), -1.0)),
     "H left wrist drift -0.5 (old exploit)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.arange(sl["left_wrist"].start, sl["left_wrist"].stop, device=dev), -0.5)),
+    "K release little finger (+1)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.tensor(fing(5), device=dev), 1.0)),
+    "L release little finger (-1)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.tensor(fing(5), device=dev), -1.0)),
+    "M release thumb (+1)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.tensor(fing(1), device=dev), 1.0)),
+    "N release thumb (-1)": const(torch.zeros(1, A, device=dev).index_fill_(1, torch.tensor(fing(1), device=dev), -1.0)),
     "I jitter +-0.5": lambda step: (torch.rand(N, A, device=dev) * 2 - 1) * 0.5,
     "J random +-1": lambda step: torch.rand(N, A, device=dev) * 2 - 1,
 }
