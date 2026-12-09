@@ -12,7 +12,7 @@ from dex_supermimic.tasks.unbox import cut_mdp as cm, mdp as um, demo_mdp as dm
 
 torch.manual_seed(int(os.environ.get("SEED", 0)))
 from dex_supermimic.tasks.unbox.k3_cfg import k3_env_cfg
-cfg = k3_env_cfg(play=True) if os.environ.get("K3") else cut_env_cfg(play=True, hand="cyberdex_pull", k2=os.environ.get("K2", "b"), episode_s=20.0)
+cfg = k3_env_cfg(play=True, variant=os.environ.get("K3V", "b" if "K3b" in os.environ.get("TASK", "") else "")) if os.environ.get("K3") else cut_env_cfg(play=True, hand="cyberdex_pull", k2=os.environ.get("K2", "b"), episode_s=20.0)
 cfg.events.pop("reset_demo_start", None); cfg.scene.num_envs = 1
 # camera higher and farther than D4 so the right hand holding the knife stays in view
 cfg.viewer.elevation, cfg.viewer.distance = -40.0, 1.1
