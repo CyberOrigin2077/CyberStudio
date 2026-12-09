@@ -30,7 +30,7 @@ hold_t = top + torch.tensor(LT["wrist"], device=dev, dtype=torch.float32) + torc
 # D4 audit behaviours: HOLD_DX shifts the whole left hold along x (another hold place); STOP_CUT lifts the knife
 # once that cut fraction is reached; KNIFE_IDLE keeps the knife at its start; NEAR detours the tip 1.5 cm past the
 # left thumb before the entry
-HOLD_DX = float(os.environ.get("HOLD_DX", 0.0)); hold_t[0] += HOLD_DX
+HOLD_DX = float(os.environ.get("HOLD_DX", 0.0)); hold_t[0] += HOLD_DX; hold_t[2] += float(os.environ.get("HOLD_DZ", 0.015))  # HOLD_DZ: left wrist up (rebuilt hand: forearm rested on the table)
 STOP_CUT = float(os.environ.get("STOP_CUT", 2.0)); KNIFE_IDLE = os.environ.get("KNIFE_IDLE") == "1"; NEAR = os.environ.get("NEAR") == "1"
 STOPPED = [False]
 REFS = []
@@ -92,6 +92,22 @@ while t < EP:
     if NEAR and NEAR_T[0] is None and float(cm.cut_fraction(env)[0]) >= 1.0: NEAR_T[0] = t
     tg = tip_target(t, tip0); a[0, 27:30] = ((tg - tip) / 0.006).clamp(-1, 1)
     if os.environ.get("JITTER") == "1" and float(cm.cut_fraction(env)[0]) >= 1.0: a = torch.randint(0, 2, a.shape, device=dev).float() * 2 - 1
+    if os.environ.get("CDBG") and abs(t - round(t)) < dt / 2 and t > 7:
+        # left-hand contact forces, env 0: copy the GPU state into a CPU MjData and run mj_forward
+        import mujoco as _mj
+        md = env.sim.mj_model
+        if "CD" not in globals(): globals()["CD"] = _mj.MjData(md)
+        dd = CD; dd.qpos[:] = env.sim.data.qpos[0].cpu().numpy(); dd.qvel[:] = env.sim.data.qvel[0].cpu().numpy()
+        dd.ctrl[:] = env.sim.data.ctrl[0].cpu().numpy(); _mj.mj_forward(md, dd)
+        F = {}; f6 = np.zeros(6)
+        for i in range(dd.ncon):
+            c = dd.contact[i]; b1, b2 = md.body(md.geom_bodyid[c.geom1]).name, md.body(md.geom_bodyid[c.geom2]).name
+            for x, y in ((b1, b2), (b2, b1)):
+                if x.startswith("left/") or x.startswith("left_") or "left_" in x:
+                    other = "carton" if "carton" in y or "flap" in y else ("table" if "table" in y else None)
+                    if other:
+                        _mj.mj_contactForce(md, dd, i, f6); key = f"{x.split('/')[-1].replace('left_', '')}->{other}"; F[key] = round(F.get(key, 0) + abs(f6[0]), 1)
+        print("CDBG", round(t, 1), "cut", round(float(cm.cut_fraction(env)[0]), 2), "disp mm", round(float(um.carton_disp_penalty(env)[0]) * 1000, 1), F)
     if os.environ.get("GDBG") and abs(t - round(t)) < dt / 2:
         from dex_supermimic.tasks.unbox import demo_mdp as _dm2
         g = float(_dm2.sides_grip(env)[0]); _tp = _dm2._to_carton(env, L.data.site_pos_w[:, env._ltip_ids])[0] * 100

@@ -44,7 +44,8 @@ print("tip errors (cm)", err, "| deepest penetration %.1f mm" % (min(pen, 0) * 1
       "| wrist rot (deg)", np.degrees(q[3:6]).round(0), "| demo wrist", (Lt["wrist"] * 100).round(1))
 # squeeze targets (D3): same wrist, finger joints re-solved with the tip targets 2 cm INSIDE the carton and no
 # penetration term; the position servos then push the pads into the walls = grip force.
-q_hold = q.copy(); tgt_in = {k: [v[0], v[1] - np.sign(v[1]) * (PAD + 0.02), v[2]] for k, v in tgt.items()}
+q_hold = q.copy(); SQ_IN = float(os.environ.get("SQ_IN", 0.02))  # squeeze depth inside the wall (2026-12-09 rebuilt hand: 2 cm gave ~6 N total, carton slipped at 3 N)
+tgt_in = {k: [v[0], v[1] - np.sign(v[1]) * (PAD + SQ_IN), v[2]] for k, v in tgt.items()}
 def res_in(qf):
     qq = q_hold.copy(); qq[6:] = qf; d.qpos[qa] = qq; mujoco.mj_kinematics(m, d)
     return np.r_[np.concatenate([(d.site_xpos[sites[k]] - tgt_in[k]) for k in tgt_in]), 0.003 * qf]

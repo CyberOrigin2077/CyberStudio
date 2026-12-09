@@ -14,7 +14,7 @@ hand = [g for g in range(m.ngeom) if m.geom_contype[g] & 1 and m.body(m.geom_bod
 palmish = [g for g in hand if any(k in m.body(m.geom_bodyid[g]).name for k in ("palm", "link1"))]
 cand = []
 for x, y, z in itertools.product(np.arange(0.04, 0.12, 0.01), np.arange(0.0, 0.07, 0.01), np.arange(-0.04, 0.061, 0.01)):
-    m.geom_pos[h] = [x, y, z]; mujoco.mj_forward(m, d)
+    m.geom_pos[h] = cd.ANAT @ np.array([x, y, z]); mujoco.mj_forward(m, d)  # candidates in the old convention (palm +y)
     if min(mujoco.mj_geomDistance(m, d, h, g, 0.1, None) for g in hand) >= 0 and min(mujoco.mj_geomDistance(m, d, h, g, 0.1, None) for g in palmish) < 0.008:
         cand.append((round(x, 3), round(y, 3), round(z, 3)))
 print("clear candidates", len(cand), flush=True)

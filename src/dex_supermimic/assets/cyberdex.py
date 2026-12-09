@@ -38,6 +38,17 @@ def _quat(R):
 
 PALM_DOWN_QUAT, PALM_SIDE_QUAT = _quat(_PALM_DOWN), _quat(_PALM_SIDE)
 
+# 2026-12-09 handedness fix: the hands were rebuilt (URDF = LEFT hand; left = URDF, right = mirror; finger flexion -q).
+# All hand-frame constants in this file (attach orientations, knife pose, demo vectors) are kept in the OLD anatomical
+# convention: forearm frame x = fingers, +y = palm side, +z = thumb side for the right hand (-z for the left). In the
+# rebuilt models the palm side is -y and the thumb side -z (right) / +z (left), i.e. the old frame rotated 180 deg
+# about x. ANAT maps old-convention vectors into the model frame; attach rotations are right-multiplied by it.
+ANAT = np.diag([1.0, -1.0, -1.0])
+
+
+def _to_model_quat(q_old):
+    R = np.zeros(9); mujoco.mju_quat2Mat(R, np.asarray(q_old, float)); return _quat(R.reshape(3, 3) @ ANAT)
+
 
 def get_cyberdex_spec(side: str) -> mujoco.MjSpec:
     xml = CYBERDEX_DIR / "mjcf" / f"{side}.xml"
@@ -65,7 +76,7 @@ def get_floating_cyberdex_spec(side: str, attach_quat=None) -> mujoco.MjSpec:
     for name, axis in zip(WRIST_HINGE_JOINTS, np.eye(3)):
         r = WRIST_HINGE_RANGE[name]
         wrist.add_joint(name=name, type=mujoco.mjtJoint.mjJNT_HINGE, axis=axis, range=[-r, r], damping=0.5, armature=0.01)
-    frame = wrist.add_frame(quat=PALM_DOWN_QUAT if attach_quat is None else attach_quat)
+    frame = wrist.add_frame(quat=_to_model_quat(PALM_DOWN_QUAT if attach_quat is None else attach_quat))
     spec.attach(hand, frame=frame, prefix="")
     for name in WRIST_SLIDE_JOINTS:
         _set_position_actuator(spec, name, **{k: WRIST_SLIDE_GAINS[k] for k in ("kp", "kv", "force")})
@@ -123,7 +134,7 @@ DEMO_KNIFE_AXIS_HAND = (0.61, 0.56, 0.55)    # handle -> tip
 DEMO_DOWN_HAND = (-0.082, 0.99, 0.111)       # world down during the cut (blade plane = axis + down)
 KNIFE2_HANDLE_HALF = (0.060, 0.009, 0.0065)  # along / in-plane / thin (real knife ~12 x 1.8 x 1.3 cm)
 KNIFE2_BLADE_LEN, KNIFE2_BLADE_HALF_B = 0.034, 0.009   # exposed blade 3.4 cm along the axis (D1: collar->tip 3.9 cm at 30 deg)
-KNIFE2_PASS = (0.090, 0.060, 0.020)          # handle centre (hand frame): grip_search3.py best, thumb+index+middle+ring on the
+KNIFE2_PASS = (0.110, 0.060, 0.010)          # handle centre (old-convention hand frame, see ANAT): grip_search3.py best on the REBUILT hand 2026-12-09 (five fingers on the handle; thumb only grazes it, 1.15 N, user: ignore the thumb for now); before the rebuild (0.09, 0.06, 0.02),, thumb+index+middle+ring on the
 # handle (D3, user option 1 2026-12-09; was (0.09, 0.05, -0.01) from fist_sweep2.py where the thumb could not reach)
 # right hand orientation during the demo cut (rows = hand x/y/z in the carton frame, median 6.6-10 s, D1)
 DEMO_RIGHT_CUT_ROWS = [[0.8045, -0.5883, 0.0816], [-0.0002, -0.1377, -0.9905], [0.5939, 0.7968, -0.1109]]
@@ -138,7 +149,7 @@ def knife2_frame():
 def get_right_pullknife_cyberdex_spec(pass_point=KNIFE2_PASS, demo_orient: bool = True) -> mujoco.MjSpec:
     # demo_orient: wrist hinges at 0 = the demo's cutting orientation (knife 35 deg down along +x)
     spec = get_floating_cyberdex_spec("right", attach_quat=_quat(np.array(DEMO_RIGHT_CUT_ROWS).T) if demo_orient else None)
-    K = knife2_frame(); q = _quat(K); P = np.array(pass_point, float); a, b = K[:, 0], K[:, 1]
+    K = ANAT @ knife2_frame(); q = _quat(K); P = ANAT @ np.array(pass_point, float); a, b = K[:, 0], K[:, 1]  # old convention -> model
     body = spec.body("right_forearm").add_body(name="right_knife")   # own body: see get_right_knife_cyberdex_spec
     Bx = mujoco.mjtGeom.mjGEOM_BOX
     kc = dict(contype=KNIFE_BIT, conaffinity=KNIFE_BIT, friction=[0.3, 0.005, 0.0001], density=0)
@@ -154,7 +165,9 @@ def get_right_pullknife_cyberdex_spec(pass_point=KNIFE2_PASS, demo_orient: bool 
 # grip on the pull knife (D3, user option 1: knife stays WELDED to the forearm, grip made real-looking): fingers closed on
 # the handle in simulation with the knife colliding, thumb pattern (+,-,+,-,+) of grip_search3.py -> thumb, index, middle,
 # ring touch the handle (little closes past it).
-RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 1.158, 'right_finger1_joint2': -1.359, 'right_finger1_joint3': 0.781, 'right_finger1_joint4': -0.053, 'right_finger1_joint5': 1.084, 'right_finger2_joint1': 1.572, 'right_finger2_joint2': -0.02, 'right_finger2_joint3': -1.746, 'right_finger2_joint4': 1.396, 'right_finger3_joint1': 1.56, 'right_finger3_joint2': 0.229, 'right_finger3_joint3': 1.133, 'right_finger3_joint4': 1.14, 'right_finger4_joint1': 1.53, 'right_finger4_joint2': 0.032, 'right_finger4_joint3': -1.747, 'right_finger4_joint4': 1.399, 'right_finger5_joint1': 1.571, 'right_finger5_joint2': -0.0, 'right_finger5_joint3': 1.745, 'right_finger5_joint4': 1.396}
+RIGHT_PULL_GRIP_POSE = {'right_finger1_joint1': 1.263, 'right_finger1_joint2': 1.188, 'right_finger1_joint3': -0.849, 'right_finger1_joint4': -0.166, 'right_finger1_joint5': 1.123, 'right_finger2_joint1': -0.817, 'right_finger2_joint2': 0.391, 'right_finger2_joint3': 0.478, 'right_finger2_joint4': -1.168, 'right_finger3_joint1': -1.079, 'right_finger3_joint2': 0.384, 'right_finger3_joint3': -0.933, 'right_finger3_joint4': -1.223, 'right_finger4_joint1': -0.929, 'right_finger4_joint2': 0.229, 'right_finger4_joint3': 1.458, 'right_finger4_joint4': -1.215, 'right_finger5_joint1': -1.571, 'right_finger5_joint2': 0.104, 'right_finger5_joint3': -1.745, 'right_finger5_joint4': -1.396}  # rebuilt hand, grip_search3.py best (thumb signs 1,1,0,0,1)
+# INVALID since the 2026-12-09 hand rebuild (old wrong-handed hand, flexion +q); redo with grip_search3.py
+RIGHT_PULL_GRIP_POSE_V1 = {'right_finger1_joint1': 1.158, 'right_finger1_joint2': -1.359, 'right_finger1_joint3': 0.781, 'right_finger1_joint4': -0.053, 'right_finger1_joint5': 1.084, 'right_finger2_joint1': 1.572, 'right_finger2_joint2': -0.02, 'right_finger2_joint3': -1.746, 'right_finger2_joint4': 1.396, 'right_finger3_joint1': 1.56, 'right_finger3_joint2': 0.229, 'right_finger3_joint3': 1.133, 'right_finger3_joint4': 1.14, 'right_finger4_joint1': 1.53, 'right_finger4_joint2': 0.032, 'right_finger4_joint3': -1.747, 'right_finger4_joint4': 1.399, 'right_finger5_joint1': 1.571, 'right_finger5_joint2': -0.0, 'right_finger5_joint3': 1.745, 'right_finger5_joint4': 1.396}
 
 # left hand orientation during the demo hold (rows = cyberdex LEFT hand x / y / z in the carton frame; z = -thumb
 # side for the mirrored hand), from left_grip_ik.py (D2). Wrist hinges 0 = this orientation.
