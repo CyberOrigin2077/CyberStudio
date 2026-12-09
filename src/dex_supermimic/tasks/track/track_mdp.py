@@ -30,7 +30,7 @@ HANDS = ("left", "right")
 @dataclass
 class TrackParams:
     # sigma of exp(-e / sigma), per quantity (plan section 2)
-    s_wrist_pos: float = 0.02
+    s_wrist_pos: float = 0.01  # was 0.02 (2026-12-09: 1.5 cm off still scored 47 %)
     s_wrist_rot: float = 0.2
     s_tip: float = 0.015
     s_obj_pos: float = 0.01
@@ -42,6 +42,7 @@ class TrackParams:
     # clock
     gate: float = 0.01
     stall: int = 75
+    stall_frac: float = 0.5  # also stalled if the clock advanced < this fraction of the last `stall` steps (gate hovering)
     # terminations (plan section 3)
     obj_pos_max: float = 0.02
     obj_rot_max: float = np.deg2rad(15.0)
@@ -99,6 +100,9 @@ def load_ref(env, env_ids=None, file: str = ""):
     env._tr = tr
     env._tr_k = torch.zeros(n, dtype=torch.long, device=dev)
     env._tr_stall = torch.zeros(n, dtype=torch.long, device=dev)
+    env._tr_hist = torch.zeros(n, P.stall, dtype=torch.long, device=dev)  # clock k over the last `stall` steps (ring)
+    env._tr_t = torch.zeros(n, dtype=torch.long, device=dev)  # steps since reset
+    env._tr_prog = torch.zeros(n, dtype=torch.long, device=dev)
     env._tr_dk = torch.zeros(n, device=dev)
     env._tr_dxy = torch.zeros(n, 2, device=dev)
     obj = objects.get(meta["object"]); env._tr_obj = obj
@@ -255,6 +259,9 @@ def track_step(env, env_ids=None):
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
     env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
+    slot = env._tr_t % P.stall; ar = torch.arange(env.num_envs, device=env.device)
+    env._tr_prog = env._tr_k - env._tr_hist[ar, slot]  # progress over the last `stall` steps
+    env._tr_hist[ar, slot] = env._tr_k; env._tr_t = env._tr_t + 1
     _set_offsets(env)
 
 
@@ -269,6 +276,7 @@ def reset_track(env, env_ids, p_start: float = 0.3, tail: int = 30):
     start = obj.start_pos(env)[env_ids]
     dxy = start[:, :2] - R["op"][0, :2]
     env._tr_dxy[env_ids] = dxy; env._tr_k[env_ids] = k0; env._tr_stall[env_ids] = 0; env._tr_dk[env_ids] = 0
+    env._tr_hist[env_ids] = k0.unsqueeze(1); env._tr_t[env_ids] = 0
     pos = R["op"][k0].clone(); pos[:, :2] += dxy
     root = torch.zeros(n, 13, device=dev); root[:, :3] = pos + env.scene.env_origins[env_ids]; root[:, 3:7] = R["oq"][k0]
     obj.set_pose(env, env_ids, root, pos)
@@ -457,4 +465,7 @@ def term_tool(env):
 
 def term_stall(env):
     _ensure(env)
-    return env._tr_stall >= P.stall
+    # (2026-12-09) a clock that ticks now and then (tracking error hovering at the gate) never reached the in-a-row
+    # count: also stalled when the last `stall` steps advanced it less than stall_frac of the way (not at the end)
+    slow = (env._tr_t > P.stall) & (env._tr_prog < int(P.stall * P.stall_frac)) & (env._tr_k < env._tr['K'] - 1)
+    return (env._tr_stall >= P.stall) | slow

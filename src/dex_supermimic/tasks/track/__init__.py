@@ -14,7 +14,8 @@ register_mjlab_task(
 # v2 (2026-12-09, user): left hand clamps the carton end and presses down (hand=cyberdex_clamp, left servos x10),
 # tape 2 N nominal / 1.5-2 N training, reference ref_cut2.npz; hand velocity tracking (left hand still where the
 # reference is still)
-_kw2 = dict(ref_file="ref_cut2.npz", hand="cyberdex_clamp", force_play=2.0, force_train=(1.5, 2.0), still=2.0)
+_kw2 = dict(ref_file="ref_cut2.npz", hand="cyberdex_clamp", force_play=2.0, force_train=(1.5, 2.0), still=2.0,
+            left_wrist_scale=(("wrist_t.*", 0.005), ("wrist_r.*", 0.03)))  # 2026-12-09: was 1.5 cm / 0.1, policy saturated -x
 register_mjlab_task(
     task_id="Dex-Track-Cut2",
     env_cfg=track_cut_cfg(**_kw2),

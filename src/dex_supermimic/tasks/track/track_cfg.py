@@ -16,7 +16,8 @@ PROPRIO = ("left_finger_pos", "left_finger_vel", "left_wrist_pos", "left_wrist_v
 
 
 def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "ref_cut.npz", contact_hands=("left",),
-                  hand: str = "cyberdex_pull", force_play: float = 1.0, force_train=(0.5, 1.5), still: float = 0.0):
+                  hand: str = "cyberdex_pull", force_play: float = 1.0, force_train=(0.5, 1.5), still: float = 0.0,
+                  left_wrist_scale=(("wrist_t.*", 0.015), ("wrist_r.*", 0.1))):
     """still > 0 adds hand_vel_track with that weight (v2, 2026-12-09)."""
     cfg = cut_env_cfg(play=play, hand=hand, k2="c", episode_s=episode_s)
     # per-finger contact with the object (contact_track, term_hand)
@@ -27,7 +28,7 @@ def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "
         for h in contact_hands for i in range(1, 6))
     cfg.actions = {
         "left_wrist": tm.ResidualJointPositionActionCfg(entity_name="left", actuator_names=("wrist_.*",), use_default_offset=False,
-                                                         scale={"wrist_t.*": 0.015, "wrist_r.*": 0.1}),
+                                                         scale=dict(left_wrist_scale)),
         "left_fingers": tm.ResidualJointPositionActionCfg(entity_name="left", actuator_names=(".*_finger.*",), use_default_offset=False, scale=0.3),
         "right_wrist": tm.ResidualJointPositionActionCfg(entity_name="right", actuator_names=("wrist_.*",), use_default_offset=False,
                                                           scale={"wrist_t.*": 0.003, "wrist_r.*": 0.02}),
