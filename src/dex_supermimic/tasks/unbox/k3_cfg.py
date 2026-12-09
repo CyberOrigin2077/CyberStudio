@@ -27,6 +27,9 @@ def k3_env_cfg(play: bool = False, episode_s: float = 20.0, variant: str = ""):
     ev = cfg.events
     ev.pop("reset_demo_start", None); k2c = ev.pop("reset_k2c")
     ev["reset_carton"].params["yaw_range"] = 0.0  # the reference is only shifted in xy
+    # tape resistance (user 2026-12-09): nominal 1 N, training 0.5-1.5 N; 2 N only as an extra eval (rebuilt hand: the
+    # scripted hold slips at 3 N, passes 2 N with 6 mm)
+    ev["reset_tape"].params["force_range"] = (1.0, 1.0) if play else (0.5, 1.5)
     ev["reset_k3"] = EventTermCfg(func=k3.reset_k3, mode="reset", params={"p_start": 1.0 if play else 0.3})
     ev["reset_k2c"] = k2c  # after reset_k3: trackers start from the restored tape
     ev["k3_step"] = EventTermCfg(func=k3.k3_step, mode="step")
