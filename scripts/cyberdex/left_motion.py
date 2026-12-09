@@ -10,7 +10,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import RslRlVecEnvWrapper, MjlabOnPolicyRunner
 from dex_supermimic.tasks.track import track_mdp as tm
 
-TASK = "Dex-Track-Cut"
+TASK = os.environ.get("TASK", "Dex-Track-Cut")
 cfg = load_env_cfg(TASK, play=True); cfg.scene.num_envs = 1
 env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device; A = env.action_manager.total_action_dim
 rl = load_rl_cfg(TASK); venv = RslRlVecEnvWrapper(env, clip_actions=rl.clip_actions)
