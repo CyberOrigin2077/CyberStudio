@@ -1,7 +1,7 @@
 # Joint ranges for cyberDexV1 (deg). PLACEHOLDERS (2026-12-08, user: use these until the real ranges are given).
 # Source: deck / cyberdex_gen.py placeholder ranges. "flex" = curling toward the palm.
-# V1 sign convention (checked in urdf_check/out_v1): flexion is +q for most finger joints but -q for J9 and J17,
-# so their ranges are mirrored. Thumb flex direction cannot be told from the model -> symmetric, TO CONFIRM.
+# LEFT hand, palm (volar) = palm-frame +z (2026-12-09; before that I had -z = a right hand, wrong).
+# Flexion is -q for most finger joints and +q for J9 and J17; ranges below are raw URDF joint angles. Thumb flex direction cannot be told from the model -> symmetric, TO CONFIRM.
 source: placeholder
 wrist:
   J0: [-60, 60]     # wrist flex/ext (axis ~ palm y)
@@ -13,7 +13,7 @@ thumb:              # roles by axis: J2 ~ palm x (CMC rotation), J3 ~ palm norma
   J5: [-15, 15]
   J6: [-80, 80]
 fingers:            # per finger: mcp flex, mcp abd, pip, dip
-  index:  {J7: [-10, 90], J8: [-20, 20], J9: [-100, 0], J10: [0, 80]}
-  middle: {J11: [-10, 90], J12: [-20, 20], J13: [0, 100], J14: [0, 80]}
-  ring:   {J15: [-10, 90], J16: [-20, 20], J17: [-100, 0], J18: [0, 80]}
-  little: {J19: [-10, 90], J20: [-20, 20], J21: [0, 100], J22: [0, 80]}
+  index:  {J7: [-90, 10], J8: [-20, 20], J9: [0, 100], J10: [-80, 0]}
+  middle: {J11: [-90, 10], J12: [-20, 20], J13: [-100, 0], J14: [-80, 0]}
+  ring:   {J15: [-90, 10], J16: [-20, 20], J17: [0, 100], J18: [-80, 0]}
+  little: {J19: [-90, 10], J20: [-20, 20], J21: [-100, 0], J22: [-80, 0]}

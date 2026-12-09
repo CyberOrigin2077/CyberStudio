@@ -3,9 +3,13 @@
 Source: resources/cyberdex_v1/src/{cyberDexV1.urdf, meshes/*.STL, limits.yaml} (copied from ~/桌面/cyberDexV1 and
 ~/research/tendon_hand/alignment/hand_v1/limits.yaml; the user confirmed the V1 URDF, limits are PLACEHOLDERS).
 
-Hand frame (root body = forearm P0): fingers +x, fingers flex toward +y (palm normal +y), thumb / index side +z.
-fingers x palm-normal = +z = thumb side -> by the right-hand rule this URDF is a RIGHT hand (checked numerically and
-in renders, 2026-12-08), so: right = URDF, left = mirror across the hand-frame z = 0 plane.
+HANDEDNESS (corrected 2026-12-09, user via the alignment work, ~/research/tendon_hand/alignment/LOG.md): the URDF is
+a LEFT hand, palm (volar) = P2-frame +z, thumb at +y; finger flexion is -q (J9 / J17: +q). So: left = URDF,
+right = mirror across the hand-frame z = 0 plane. limits.yaml is the alignment hand_v1 file (finger ranges mirrored
+w.r.t. the 2026-12-08 copy) and zero_offsets.yaml the user's thumb zero (URDF J2 -0.157, J3 -1.51, J4 -2.8 rad),
+baked into the body frames like alignment/hand_v1/build.py rezero() (q_new = q_urdf - offset).
+MY MISTAKE (D0, 2026-12-08): I had called the URDF a right hand from "fingers bend toward +y, thumb at +z" with the
+old ranges, whose +q finger flexion bends toward the real hand's BACK; the memory already said the hand is a left hand.
 
 What the RL model changes w.r.t. the URDF (kinematics, masses, inertias unchanged):
 - the hand's own wrist joints J0/J1 are removed (locked at 0): the floating 6-DoF wrist replaces them for now;
@@ -55,13 +59,32 @@ def limits():
     return out
 
 
-def build_right() -> str:
+def rezero(spec):
+    """alignment/hand_v1/build.py rezero(): rotate each offset joint's body about the joint axis (through the joint
+    position) by the offset, so q_new = q_urdf - offset."""
+    Z = yaml.safe_load((SRC / "zero_offsets.yaml").read_text()) or {}
+    for b in spec.bodies:
+        for j in b.joints:
+            th = float(Z.get(j.name, 0.0))
+            if th == 0.0:
+                continue
+            a = np.asarray(j.axis, float); a /= np.linalg.norm(a); p = np.asarray(j.pos, float)
+            qr = np.zeros(4); mujoco.mju_axisAngle2Quat(qr, a, th)
+            Rr = np.zeros(9); mujoco.mju_quat2Mat(Rr, qr); Rr = Rr.reshape(3, 3)
+            q0 = np.asarray(b.quat, float); R0 = np.zeros(9); mujoco.mju_quat2Mat(R0, q0); R0 = R0.reshape(3, 3)
+            qn = np.zeros(4); mujoco.mju_mulQuat(qn, q0, qr)
+            b.pos = np.asarray(b.pos, float) + R0 @ (p - Rr @ p)
+            b.quat = qn
+
+
+def build_urdf_side(side: str = "left") -> str:
     s = (SRC / "cyberDexV1.urdf").read_text()
     s = re.sub(r'package://[^/"]+/meshes/', "", s)
     s = re.sub(r"(<robot[^>]*>)", r'\1<mujoco><compiler meshdir="%s/" balanceinertia="true" discardvisual="false" fusestatic="false"/></mujoco>'
                % (SRC / "meshes"), s, count=1)
     spec = mujoco.MjSpec.from_string(s)
-    spec.modelname = "cyberdex_v1-right"
+    spec.modelname = f"cyberdex_v1-{side}"
+    rezero(spec)
     L = limits()
     for j in list(spec.joints):
         if j.name in ("J0", "J1"):
@@ -75,14 +98,14 @@ def build_right() -> str:
     for f, js in FINGERS.items():
         for k, jn in enumerate(js, 1):
             jmap[jn] = (f, k)
-    bmap = {"P0": "right_forearm", "P1": "right_wrist_link", "P2": "right_palm_link"}
+    bmap = {"P0": f"{side}_forearm", "P1": f"{side}_wrist_link", "P2": f"{side}_palm_link"}
     for b in spec.bodies:
         if b.name in bmap or b.name == "world":
             continue
         jn = [j.name for j in b.joints]
         assert len(jn) == 1 and jn[0] in jmap, (b.name, jn)
         f, k = jmap[jn[0]]
-        bmap[b.name] = f"right_finger{f}_link{k}"
+        bmap[b.name] = f"{side}_finger{f}_link{k}"
     for b in spec.bodies:
         if b.name == "world":
             continue
@@ -98,15 +121,15 @@ def build_right() -> str:
             g.name = b.name + "_col"
     for j in spec.joints:
         f, k = jmap[j.name]
-        j.name = f"right_finger{f}_joint{k}"
+        j.name = f"{side}_finger{f}_joint{k}"
     for f, p in TIPS.items():
         n = len(FINGERS[f])
-        spec.body(f"right_finger{f}_link{n}").add_site(name=f"right_finger{f}_tip", pos=p, size=[0.004] * 3,
+        spec.body(f"{side}_finger{f}_link{n}").add_site(name=f"{side}_finger{f}_tip", pos=p, size=[0.004] * 3,
                                                        rgba=(1, 0, 0, 0.6), group=4)
     for f, js in FINGERS.items():
         for k in range(1, len(js) + 1):
             kp, kv, fr = SERVO[servo_class(f, k)]
-            jn = f"right_finger{f}_joint{k}"
+            jn = f"{side}_finger{f}_joint{k}"
             a = spec.add_actuator(name=jn + "_actuator", target=jn, trntype=mujoco.mjtTrn.mjTRN_JOINT)
             a.set_to_position(kp=kp, kv=kv)
             a.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
@@ -119,7 +142,7 @@ def build_right() -> str:
             spec.add_exclude(bodyname1=names[i], bodyname2=names[j])
     spec.compile()
     xml = spec.to_xml()
-    return xml.replace(str(SRC / "meshes") + "/", "../meshes/right/")
+    return xml.replace(str(SRC / "meshes") + "/", f"../meshes/{side}/")
 
 
 def f(v):
@@ -129,15 +152,15 @@ def f(v):
 M = np.diag([1.0, 1.0, -1.0])  # mirror across the hand-frame z = 0 plane (z = across the palm)
 
 
-def mirror(xml: str) -> str:
+def mirror(xml: str, src: str = "left", dst: str = "right") -> str:
     root = ET.fromstring(xml)
-    root.set("model", "cyberdex_v1-left")
+    root.set("model", f"cyberdex_v1-{dst}")
     for el in root.iter():
         for k, v in list(el.attrib.items()):
-            if k in ("name", "joint", "body1", "body2", "site", "target", "bodyname1", "bodyname2") and "right_" in v:
-                el.set(k, v.replace("right_", "left_"))
+            if k in ("name", "joint", "body1", "body2", "site", "target", "bodyname1", "bodyname2") and f"{src}_" in v:
+                el.set(k, v.replace(f"{src}_", f"{dst}_"))
         if el.tag == "compiler" and "meshdir" in el.attrib:
-            el.set("meshdir", "../meshes/left/")
+            el.set("meshdir", f"../meshes/{dst}/")
         if "pos" in el.attrib:
             el.set("pos", f(M @ np.array(el.get("pos").split(), float)))
         if "quat" in el.attrib:
@@ -156,12 +179,12 @@ def main():
         (ROOT / "meshes" / side).mkdir(parents=True, exist_ok=True)
     (ROOT / "mjcf").mkdir(parents=True, exist_ok=True)
     for p in sorted((SRC / "meshes").glob("*.STL")):
-        shutil.copy(p, ROOT / "meshes" / "right" / p.name)
+        shutil.copy(p, ROOT / "meshes" / "left" / p.name)  # the URDF is a LEFT hand (2026-12-09)
         m = trimesh.load(p, force="mesh", process=False)
-        trimesh.Trimesh(vertices=m.vertices @ M.T, faces=m.faces[:, ::-1], process=False).export(ROOT / "meshes" / "left" / p.name)
-    xr = build_right()
-    (ROOT / "mjcf" / "right.xml").write_text(xr)
-    (ROOT / "mjcf" / "left.xml").write_text(mirror(xr))
+        trimesh.Trimesh(vertices=m.vertices @ M.T, faces=m.faces[:, ::-1], process=False).export(ROOT / "meshes" / "right" / p.name)
+    xl = build_urdf_side("left")
+    (ROOT / "mjcf" / "left.xml").write_text(xl)
+    (ROOT / "mjcf" / "right.xml").write_text(mirror(xl, "left", "right"))
     for side in ("right", "left"):
         m = mujoco.MjModel.from_xml_path(str(ROOT / "mjcf" / f"{side}.xml"))
         print(side, "nbody", m.nbody, "njnt", m.njnt, "nu", m.nu, "ngeom", m.ngeom, "mass %.3f kg" % m.body_subtreemass[1])
