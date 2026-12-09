@@ -15,6 +15,8 @@ for mode in os.environ.get("MODES", "nominal,train").split(","):
     cfg = load_env_cfg(TASK, play=(mode == "nominal")); cfg.scene.num_envs = N; cfg.auto_reset = False
     if mode == "train" and os.environ.get("PSTART"):
         cfg.events["reset_track"].params["p_start"] = float(os.environ["PSTART"])
+    if os.environ.get("FORCE") and "reset_tape" in cfg.events:  # tape tasks: evaluate at this tape force (trk5 evals)
+        cfg.events["reset_tape"].params["force_range"] = (float(os.environ["FORCE"]),) * 2
     env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device; A = env.action_manager.total_action_dim
     venv = RslRlVecEnvWrapper(env, clip_actions=load_rl_cfg(TASK).clip_actions)  # as in training (2026-12-09: was unclipped)
     pol = None
