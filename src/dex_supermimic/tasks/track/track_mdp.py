@@ -37,6 +37,8 @@ class TrackParams:
     s_obj_rot: float = 0.1
     s_tool: float = 0.003
     s_state: float = 0.05
+    s_wrist_vel: float = 0.02    # m/s
+    s_joint_vel: float = 0.2     # rad/s (mean over joints)
     # clock
     gate: float = 0.01
     stall: int = 75
@@ -81,6 +83,12 @@ def load_ref(env, env_ids=None, file: str = ""):
         w = T(R[f"wrist_{c}"]); tr[f"wpos_{h}"] = of(w[:, None, :3])[:, 0]; tr[f"wquat_{h}"] = quat_mul(quat_inv(oq), w[:, 3:])
         tr[f"contact_{h}"] = torch.tensor(R[f"contact_{c}"], dtype=torch.bool, device=dev)
     tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
+    # reference velocities (object frame palm, joint states) for velocity tracking: where the reference hand is still,
+    # the hand must be still (2026-12-09: the trained left hand wandered 2 cm during the interaction while the reference stood)
+    dt_ = float(env.step_dt)
+    for h in tr["hands"]:
+        wp = tr[f"wpos_{h}"]; tr[f"wvel_{h}"] = torch.cat([(wp[1:] - wp[:-1]) / dt_, torch.zeros_like(wp[:1])])
+        qs = tr[f"qs_{h}"]; tr[f"qvel_{h}"] = torch.cat([(qs[1:] - qs[:-1]) / dt_, torch.zeros_like(qs[:1])])
     # first reference interaction: any contact flag or any change of the object state
     inter = np.zeros(K, bool)
     for h in tr["hands"]:
@@ -313,6 +321,24 @@ def wrist_track(env):
         ep, er = wrist_err(env, h)
         out = out + torch.exp(-ep / P.s_wrist_pos) * torch.exp(-er / P.s_wrist_rot)
     return out  # summed per hand (2026-12-09 U4: the mean halved the gripping hand, the tool hand scores ~1 for free)
+
+
+def hand_vel_track(env):
+    """Per hand: palm linear velocity (object frame, finite difference of the palm position) and joint velocities vs
+    the reference's, summed over hands; 1 per hand when matching."""
+    R = env._tr; k = env._tr_k; out = 0
+    for h in R["hands"]:
+        E = env.scene[h]; i = env._tr_ids[h]["palm"]
+        p = _of(env, E.data.body_link_pos_w[:, i:i + 1])[:, 0]
+        prev = getattr(env, f"_tr_pprev_{h}", None)
+        v = torch.zeros_like(p) if prev is None else (p - prev) / env.step_dt
+        fresh = env.episode_length_buf <= 1
+        v = torch.where(fresh.unsqueeze(1), R[f"wvel_{h}"][k], v)
+        setattr(env, f"_tr_pprev_{h}", p.clone())
+        ev = torch.linalg.norm(v - R[f"wvel_{h}"][k], dim=-1)
+        ej = (E.data.joint_vel - R[f"qvel_{h}"][k]).abs().mean(-1)
+        out = out + torch.exp(-ev / P.s_wrist_vel) * torch.exp(-ej / P.s_joint_vel)
+    return out
 
 
 def finger_track(env):

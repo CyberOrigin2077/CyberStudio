@@ -75,3 +75,11 @@ register_mjlab_task(
     play_env_cfg=k3_env_cfg(play=True, variant="b"),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=3000, experiment_name="cyberdex_k3b"),
 )
+
+# 2026-12-09: K2c scene with the demo-like open-hand clamp (left_grip_ik2.py), for the D3 scripted replay / reference
+register_mjlab_task(
+    task_id="Dex-Cut-Cyberdex2-K2c-Clamp",
+    env_cfg=cut_env_cfg(hand="cyberdex_clamp", k2="c", episode_s=20.0),
+    play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_clamp", k2="c", episode_s=20.0),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="cyberdex_k2c_clamp"),
+)

@@ -39,11 +39,12 @@ _START = {"left": HAND_START["left"], "right": (HAND_START["right"][0], HAND_STA
 def _hand(side: str, hand: str = "wuji") -> EntityCfg:
     """hand="wuji": Wuji Hand 2 (mirrored left); hand="cyberdex": company tendon hand cyberDexV1 (phaseK2 D0: joint
     position servos, no tendon transmission; right = URDF, left = mirror; vertical knife in a hammer grip)."""
-    if hand == "cyberdex_pull":  # phaseK2 D2: demo pull-cut grip, knife 35 deg (user 2026-12-09)
+    if hand in ("cyberdex_pull", "cyberdex_clamp"):  # phaseK2 D2: demo pull-cut grip, knife 35 deg (user 2026-12-09)
         if side == "right":
             pose, fn = {**cdx.RIGHT_PULL_GRIP_POSE, "wrist_.*": 0.0}, cdx.get_right_pullknife_cyberdex_spec
-        else:  # wrist hinges 0 = the demo hold orientation (D2)
-            pose, fn = {"left_finger.*": 0.0, "wrist_.*": 0.0}, cdx.get_left_demo_cyberdex_spec
+        else:  # wrist hinges 0 = the demo hold orientation (D2); clamp = open-hand clamp from outside the end (2026-12-09)
+            pose = {"left_finger.*": 0.0, "wrist_.*": 0.0}
+            fn = cdx.get_left_clamp_cyberdex_spec if hand == "cyberdex_clamp" else cdx.get_left_demo_cyberdex_spec
     elif hand == "cyberdex":
         if side == "right":
             pose, fn = {**cdx.RIGHT_GRIP_POSE, "wrist_.*": 0.0}, cdx.get_right_knife_cyberdex_spec

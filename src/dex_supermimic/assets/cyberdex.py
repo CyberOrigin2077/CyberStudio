@@ -174,5 +174,30 @@ RIGHT_PULL_GRIP_POSE_V1 = {'right_finger1_joint1': 1.158, 'right_finger1_joint2'
 DEMO_LEFT_HOLD_ROWS = [[-0.5379, -0.7887, 0.2976], [-0.7304, 0.2598, -0.6316], [0.4208, -0.5572, -0.7159]]
 
 
+# 2026-12-09 (user): demo-like open-hand clamp of the +x end from outside (palm facing the end face, thumb on the +y
+# wall, fingers stacked down the -y wall); rows as passed to get_floating_cyberdex_spec, from left_grip_ik2.py (baked)
+DEMO_LEFT_CLAMP_ROWS = [[-0.2698, -0.9328, -0.2388], [-0.9163, 0.325, -0.234], [0.2959, 0.1557, -0.9424]]
+
+
+# finger servo gains of the clamp hand (user 2026-12-09: the real hand is strong, holding the carton is not force
+# limited; the generated MJCF has placeholder servos kp 0.8-1.5 N m/rad, force 0.5-1.5 N m). Env override for tests.
+import os as _os
+LEFT_CLAMP_KP_SCALE = float(_os.environ.get("LEFT_KP_SCALE", 10.0))
+LEFT_CLAMP_FORCE_SCALE = float(_os.environ.get("LEFT_FORCE_SCALE", 10.0))
+
+
+def _scale_finger_servos(spec, kp_s: float, f_s: float) -> None:
+    for a in spec.actuators:
+        if "finger" in a.name:
+            a.gainprm[0] *= kp_s; a.biasprm[1] *= kp_s; a.biasprm[2] *= kp_s ** 0.5  # keep the damping ratio
+            a.forcerange = [a.forcerange[0] * f_s, a.forcerange[1] * f_s]
+
+
+def get_left_clamp_cyberdex_spec() -> mujoco.MjSpec:
+    spec = get_floating_cyberdex_spec("left", attach_quat=_quat(np.array(DEMO_LEFT_CLAMP_ROWS).T))
+    _scale_finger_servos(spec, LEFT_CLAMP_KP_SCALE, LEFT_CLAMP_FORCE_SCALE)
+    return spec
+
+
 def get_left_demo_cyberdex_spec() -> mujoco.MjSpec:
     return get_floating_cyberdex_spec("left", attach_quat=_quat(np.array(DEMO_LEFT_HOLD_ROWS).T))

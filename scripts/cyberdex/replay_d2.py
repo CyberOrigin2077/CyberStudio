@@ -15,7 +15,8 @@ demo = np.load("demo/demo_cut_v1.npz"); TD, TIP = demo["T"], demo["knife_tip"].c
 # the demo enters at the very +x end (x = 9.7 cm), where the bigger robot left hand sits (knife-left 1 cm -> knife_hit
 # termination, 2026-12-09); the sim tape ends at TAPE_X_MAX (4 cm exemption), so clamp the entry to XMAX
 XMAX = float(os.environ.get("XMAX", 0.0585)); TIP[:, 0] = np.minimum(TIP[:, 0], XMAX)
-grip = np.load("demo/left_grip_cyberdex.npz"); gq = grip["q"]; gnames = list(grip["names"]); LT = np.load("demo/left_targets.npz")
+grip = np.load(os.environ.get("GRIP", "demo/left_grip_cyberdex.npz")); gq = grip["q"]; gnames = list(grip["names"]); LT = np.load("demo/left_targets.npz")
+GRIP_WRIST = grip["wrist"] if "wrist" in grip else LT["wrist"]  # v2 (clamp) solves around its own wrist base point
 TASK = os.environ.get("TASK", "Dex-Cut-Cyberdex2"); cfg = load_env_cfg(TASK, play=True); cfg.scene.num_envs = 1; cfg.episode_length_s = EP + 1
 for k in [k for k in cfg.events if k.startswith("carton_")]: cfg.events.pop(k)
 cfg.events["reset_carton"].params.update(xy_range=0.0, yaw_range=0.0); F = float(os.environ.get("FORCE", 2.0)); cfg.events["reset_tape"].params["force_range"] = (F, F)
@@ -26,7 +27,7 @@ wn = ["wrist_tx", "wrist_ty", "wrist_tz", "wrist_rx", "wrist_ry", "wrist_rz"]; l
 lf_ids, lf_names = L.find_joints([".*_finger.*"], preserve_order=True); ldef = L.data.default_joint_pos[0, lf_ids]
 top = C.data.root_link_pos_w[0].clone(); top[2] += CARTON_H + 2 * BOARD                     # carton frame origin (yaw 0)
 w0 = env.scene.env_origins[0] + torch.tensor(_START["left"], device=dev)                    # left wrist_base at q = 0
-hold_t = top + torch.tensor(LT["wrist"], device=dev, dtype=torch.float32) + torch.tensor(gq[:3], device=dev, dtype=torch.float32) - w0
+hold_t = top + torch.tensor(GRIP_WRIST, device=dev, dtype=torch.float32) + torch.tensor(gq[:3], device=dev, dtype=torch.float32) - w0
 # D4 audit behaviours: HOLD_DX shifts the whole left hold along x (another hold place); STOP_CUT lifts the knife
 # once that cut fraction is reached; KNIFE_IDLE keeps the knife at its start; NEAR detours the tip 1.5 cm past the
 # left thumb before the entry
@@ -129,7 +130,8 @@ while t < EP:
     if NEAR and NEAR_T[0] is None and float(cm.cut_fraction(env)[0]) >= 1.0: NEAR_T[0] = t
     tg = tip_target(t, tip0); a[0, 27:30] = ((tg - tip) / 0.006).clamp(-1, 1)
     if os.environ.get("JITTER") == "1" and float(cm.cut_fraction(env)[0]) >= 1.0: a = torch.randint(0, 2, a.shape, device=dev).float() * 2 - 1
-    if os.environ.get("CDBG") and abs(t - round(t)) < dt / 2 and t > 7:
+    _CD = float(os.environ.get("CDBG_DT", 1.0))
+    if os.environ.get("CDBG") and abs(t / _CD - round(t / _CD)) < dt / (2 * _CD) and float(os.environ.get("CDBG_T0", 7)) < t < float(os.environ.get("CDBG_T1", 99)):
         # left-hand contact forces, env 0: copy the GPU state into a CPU MjData and run mj_forward
         import mujoco as _mj
         md = env.sim.mj_model
@@ -144,7 +146,17 @@ while t < EP:
                     other = "carton" if "carton" in y or "flap" in y else ("table" if "table" in y else None)
                     if other:
                         _mj.mj_contactForce(md, dd, i, f6); key = f"{x.split('/')[-1].replace('left_', '')}->{other}"; F[key] = round(F.get(key, 0) + abs(f6[0]), 1)
-        print("CDBG", round(t, 1), "cut", round(float(cm.cut_fraction(env)[0]), 2), "disp mm", round(float(um.carton_disp_penalty(env)[0]) * 1000, 1), F)
+        # total force of the left hand ON the carton (world = carton frame, yaw 0): +x = toward the held end, -z = pressing down
+        Ftot = np.zeros(3); Fpy = 0.0; Fny = 0.0
+        for i in range(dd.ncon):
+            c = dd.contact[i]; b1, b2 = md.body(md.geom_bodyid[c.geom1]).name, md.body(md.geom_bodyid[c.geom2]).name
+            l1, l2 = "left_" in b1, "left_" in b2; k1, k2 = ("carton" in b1 or "flap" in b1), ("carton" in b2 or "flap" in b2)
+            if (l1 and k2) or (l2 and k1):
+                _mj.mj_contactForce(md, dd, i, f6); fw = c.frame.reshape(3, 3).T @ f6[:3]  # force on geom2 from geom1 (contact frame -> world)
+                fw = fw if l1 else -fw
+                Ftot += fw; Fpy += max(0.0, -fw[1]) if c.pos[1] > 0 else 0.0; Fny += max(0.0, fw[1]) if c.pos[1] < 0 else 0.0
+        print("CDBG", round(t, 1), "cut", round(float(cm.cut_fraction(env)[0]), 2), "disp mm", round(float(um.carton_disp_penalty(env)[0]) * 1000, 1),
+              "| left->carton total F (x,y,z) N", Ftot.round(2), "squeeze +y wall", round(Fpy, 2), "-y wall", round(Fny, 2), "|", F)
     if os.environ.get("GDBG") and abs(t - round(t)) < dt / 2:
         from dex_supermimic.tasks.unbox import demo_mdp as _dm2
         g = float(_dm2.sides_grip(env)[0]); _tp = _dm2._to_carton(env, L.data.site_pos_w[:, env._ltip_ids])[0] * 100

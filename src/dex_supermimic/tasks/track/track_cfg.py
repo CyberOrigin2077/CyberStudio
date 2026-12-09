@@ -15,8 +15,10 @@ DT = 0.005 * 4
 PROPRIO = ("left_finger_pos", "left_finger_vel", "left_wrist_pos", "left_wrist_vel", "right_wrist_pos", "right_wrist_vel", "actions")
 
 
-def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "ref_cut.npz", contact_hands=("left",)):
-    cfg = cut_env_cfg(play=play, hand="cyberdex_pull", k2="c", episode_s=episode_s)
+def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "ref_cut.npz", contact_hands=("left",),
+                  hand: str = "cyberdex_pull", force_play: float = 1.0, force_train=(0.5, 1.5), still: float = 0.0):
+    """still > 0 adds hand_vel_track with that weight (v2, 2026-12-09)."""
+    cfg = cut_env_cfg(play=play, hand=hand, k2="c", episode_s=episode_s)
     # per-finger contact with the object (contact_track, term_hand)
     cfg.scene.sensors = tuple(cfg.scene.sensors) + tuple(
         ContactSensorCfg(name=f"{h}_f{i}_obj", primary=ContactMatch(mode="subtree", pattern=f"{h}_finger{i}_link1", entity=h),
@@ -34,7 +36,7 @@ def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "
     for k in ("reset_demo_start", "reset_k2c", "reset_cut_start"):
         ev.pop(k, None)
     ev["reset_carton"].params["yaw_range"] = 0.0
-    ev["reset_tape"].params["force_range"] = (1.0, 1.0) if play else (0.5, 1.5)  # user 2026-12-09
+    ev["reset_tape"].params["force_range"] = (force_play, force_play) if play else tuple(force_train)  # user 2026-12-09
     ev["track_load"] = EventTermCfg(func=tm.load_ref, mode="startup", params={"file": ref_file})
     ev["reset_track"] = EventTermCfg(func=tm.reset_track, mode="reset", params={"p_start": 1.0 if play else 0.3})
     ev["track_step"] = EventTermCfg(func=tm.track_step, mode="step")
@@ -52,10 +54,11 @@ def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "
         "tool_track": RewardTermCfg(func=tm.tool_track, weight=2.0),
         "obj_state_track": RewardTermCfg(func=tm.obj_state_track, weight=5.0),
         "contact_track": RewardTermCfg(func=tm.contact_track, weight=1.0),
-        "phase_progress": RewardTermCfg(func=tm.phase_progress, weight=20.0 / (716 * DT)),
+        "phase_progress": RewardTermCfg(func=tm.phase_progress, weight=20.0 / (int(__import__("numpy").load(tm.DATA / ref_file)["t"].shape[0]) * DT)),
         "ref_done": RewardTermCfg(func=tm.ref_done_reward, weight=100.0 / DT),
         "collision_safety": RewardTermCfg(func=tm.collision_safety, weight=-10.0),
         "collision_hit": RewardTermCfg(func=lambda env: tm.collision_hit(env).float(), weight=-500.0),
+        **({"hand_vel_track": RewardTermCfg(func=tm.hand_vel_track, weight=still)} if still > 0 else {}),
         "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.1),
         "wrist_speed": RewardTermCfg(func=tm.wrist_speed, weight=-20.0),
     }
