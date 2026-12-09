@@ -49,6 +49,7 @@ class TrackParams:
     hand_max: float = 0.03
     hand_max_contact: float = 0.02
     tool_max: float = 0.03
+    state_max: float = 0.1  # object state may not fall this far from the reference (2026-12-09: skipping part of it)
     # completion
     done_state: float = 0.05
     done_obj_pos: float = 0.01
@@ -454,6 +455,11 @@ def term_hand(env):
         lim = torch.where(R[f"contact_{h}"][k].any(1), P.hand_max_contact, P.hand_max)
         out |= tip_err(env, h) > lim
     return out
+
+
+def term_state(env):
+    _ensure(env)
+    return state_err(env) > P.state_max
 
 
 def term_tool(env):

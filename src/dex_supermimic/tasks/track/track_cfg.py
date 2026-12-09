@@ -71,6 +71,7 @@ def track_cut_cfg(play: bool = False, episode_s: float = 20.0, ref_file: str = "
         "obj_dev": TerminationTermCfg(func=tm.term_obj),
         "hand_dev": TerminationTermCfg(func=tm.term_hand),
         "tool_dev": TerminationTermCfg(func=tm.term_tool),
+        "state_dev": TerminationTermCfg(func=tm.term_state),
         "stall": TerminationTermCfg(func=tm.term_stall),
     }
     return cfg
