@@ -33,6 +33,7 @@ hold_t = top + torch.tensor(LT["wrist"], device=dev, dtype=torch.float32) + torc
 HOLD_DX = float(os.environ.get("HOLD_DX", 0.0)); hold_t[0] += HOLD_DX
 STOP_CUT = float(os.environ.get("STOP_CUT", 2.0)); KNIFE_IDLE = os.environ.get("KNIFE_IDLE") == "1"; NEAR = os.environ.get("NEAR") == "1"
 STOPPED = [False]
+REFS = []
 NEAR_T = [None]
 from dex_supermimic.tasks.unbox.demo_mdp import _to_carton as dm_to_carton
 hold_q = torch.cat([hold_t, torch.tensor(gq[3:6], device=dev, dtype=torch.float32)])
@@ -97,6 +98,16 @@ while t < EP:
         print("GDBG", round(t), "grip", g, "touch", bool((env.scene["left_carton"].data.found > 0).any()), "y", _tp[:, 1].cpu().numpy().round(1), "z", _tp[:, 2].cpu().numpy().round(1), "cut", round(float(cm.cut_fraction(env)[0]), 2))
     if os.environ.get("DBG") and int(t / dt) % 10 == 0 and t_first - 4 < t < t_first: print("DBG", round(t, 2), "tip", (tip * 100).cpu().numpy().round(1), "tg", (tg * 100).cpu().numpy().round(1), "kl", round(float(cm.left_knife_dist(env)[0]) * 100, 1))
     _, _, te, _, _ = env.step(a); t += dt
+    # K3: record the reference trajectory (REF=path): joint targets and states of both hands, knife tip, left tips,
+    # tape, carton, per env step (before the auto-reset of the terminating step: recorded only if not terminated)
+    if os.environ.get("REF") and not bool(te[0]):
+        from dex_supermimic.tasks.unbox import demo_mdp as _dmr
+        _dmr.left_demo_hold(env)
+        REFS.append(dict(lt=L.data.joint_pos_target[0].cpu().numpy(), rt=R.data.joint_pos_target[0].cpu().numpy(),
+                         lq=L.data.joint_pos[0].cpu().numpy(), rq=R.data.joint_pos[0].cpu().numpy(),
+                         tip=cm.knife_tip_carton(env)[0].cpu().numpy(), ltips=_dmr._to_carton(env, L.data.site_pos_w[:, env._ltip_ids])[0].cpu().numpy(),
+                         tape=env._tape[0].cpu().numpy(), carton=(C.data.root_link_pos_w[0] - env.scene.env_origins[0]).cpu().numpy(),
+                         cquat=C.data.root_link_quat_w[0].cpu().numpy(), cut=float(cm.cut_fraction(env)[0]), t=t))
     RET = RET + env.reward_manager._step_reward[0] * dt if 'RET' in globals() else env.reward_manager._step_reward[0] * dt
     # D4: snapshots of the passing scripted run for demo starts (SNAP=path): hold (left squeezed, knife above the
     # entry), slot (tip entered the slot), mid (half the tape cut)
@@ -134,6 +145,9 @@ sums = {k: round(float(RET[i]), 2) for i, k in enumerate(env.reward_manager.acti
 print("RETURN", round(sum(sums.values()), 2), sums)
 print("TAPE (cell 0 = -x end ... 31 = +x end, x = cut):", "".join("x" if v else "." for v in env._tape[0].tolist()), "| cell x range cm", round(cm.TAPE_X_MIN*100, 2), round(cm.TAPE_X_MAX*100, 2))
 print(f"RES force {F} SQ {SQ} NOHOLD {NOHOLD} | cut {float(cm.cut_fraction(env)[0]):.3f} | carton max disp {maxdisp*1000:.1f} mm | knife-left min {minkl*100:.1f} cm | tip tracking err median {np.median(terr)*1000:.1f} mm, p90 {np.percentile(terr,90)*1000:.1f} mm")
+if os.environ.get("REF"):
+    np.savez(os.environ["REF"], **{k: np.stack([r[k] for r in REFS]) for k in REFS[0]})
+    print("REF saved", len(REFS), "steps, final cut", REFS[-1]["cut"])
 if SNAPS is not None:
     np.savez(os.environ["SNAP"], **{f"{k}__{kk}": vv for k, v in SNAPS.items() for kk, vv in v.items()}, left_joint_names=np.array(L.joint_names), right_joint_names=np.array(R.joint_names))
 imageio.mimsave(os.environ.get("OUT", "/tmp/d2_replay.mp4"), frames, fps=int(round(1 / dt / 2)))

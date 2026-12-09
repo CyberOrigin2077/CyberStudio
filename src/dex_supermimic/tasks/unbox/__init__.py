@@ -58,3 +58,12 @@ for _k in ("a", "b", "c"):  # c = K2c (2026-12-09, after the D5 diagnosis)
         play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_pull", k2=_k, episode_s=20.0),
         rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name=f"cyberdex_k2{_k}"),
     )
+
+# phaseK2 K3 (2026-12-09): residual policy around the D3 scripted reference (DexMimic-style), see k3_mdp.py
+from .k3_cfg import k3_env_cfg  # noqa: E402
+register_mjlab_task(
+    task_id="Dex-Cut-Cyberdex2-K3",
+    env_cfg=k3_env_cfg(),
+    play_env_cfg=k3_env_cfg(play=True),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=3000, experiment_name="cyberdex_k3"),
+)
