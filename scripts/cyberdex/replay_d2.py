@@ -34,6 +34,43 @@ HOLD_DX = float(os.environ.get("HOLD_DX", 0.0)); hold_t[0] += HOLD_DX; hold_t[2]
 STOP_CUT = float(os.environ.get("STOP_CUT", 2.0)); KNIFE_IDLE = os.environ.get("KNIFE_IDLE") == "1"; NEAR = os.environ.get("NEAR") == "1"
 STOPPED = [False]
 REFS = []
+
+
+def _u0_extra(env):
+    """Route A U0 (2026-12-09): extra reference fields for the generic format: palm poses and fingertips of both
+    hands (env frame), tool points (env frame), per-finger contact with the object (env 0, CPU mj_forward on a copy
+    of the GPU state; a finger is in contact when any of its links touches a carton geom), video frame index."""
+    import mujoco as _mj
+    md = env.sim.mj_model
+    if "_U0D" not in globals():
+        globals()["_U0D"] = _mj.MjData(md)
+        globals()["_U0F"] = {}
+        for b_ in range(md.nbody):
+            n = md.body(b_).name
+            for side in ("left", "right"):
+                for i in range(1, 6):
+                    if f"{side}_finger{i}_" in n: _U0F[b_] = (side, i - 1)
+    dd = _U0D
+    dd.qpos[:] = env.sim.data.qpos[0].cpu().numpy(); dd.qvel[:] = env.sim.data.qvel[0].cpu().numpy(); _mj.mj_forward(md, dd)
+    cont = {"left": np.zeros(5, bool), "right": np.zeros(5, bool)}
+    for i in range(dd.ncon):
+        c = dd.contact[i]; b1, b2 = md.geom_bodyid[c.geom1], md.geom_bodyid[c.geom2]
+        for x, y in ((b1, b2), (b2, b1)):
+            ny = md.body(y).name
+            if x in _U0F and ("carton" in ny or "flap" in ny or "tape" in ny):
+                sd, fi = _U0F[x]; cont[sd][fi] = True
+    o = env.scene.env_origins[0]
+    out = {}
+    for side in ("left", "right"):
+        E = env.scene[side]
+        pid = E.find_bodies([f"{side}_palm_link"])[0][0]
+        out[f"{side[0]}palm"] = torch.cat([E.data.body_link_pos_w[0, pid] - o, E.data.body_link_quat_w[0, pid]]).cpu().numpy()
+        tids = E.find_sites([f"{side}_finger{i}_tip" for i in range(1, 6)], preserve_order=True)[0]
+        out[f"{side[0]}tips_w"] = (E.data.site_pos_w[0, tids] - o).cpu().numpy()
+        out[f"{side[0]}cont"] = cont[side]
+    out["tool_w"] = (env.scene["right"].data.site_pos_w[0, env._knife_sites] - o).cpu().numpy()
+    out["fi"] = len(frames)
+    return out
 NEAR_T = [None]
 from dex_supermimic.tasks.unbox.demo_mdp import _to_carton as dm_to_carton
 hold_q = torch.cat([hold_t, torch.tensor(gq[3:6], device=dev, dtype=torch.float32)])
@@ -123,7 +160,7 @@ while t < EP:
                          lq=L.data.joint_pos[0].cpu().numpy(), rq=R.data.joint_pos[0].cpu().numpy(),
                          tip=cm.knife_tip_carton(env)[0].cpu().numpy(), ltips=_dmr._to_carton(env, L.data.site_pos_w[:, env._ltip_ids])[0].cpu().numpy(),
                          tape=env._tape[0].cpu().numpy(), carton=(C.data.root_link_pos_w[0] - env.scene.env_origins[0]).cpu().numpy(),
-                         cquat=C.data.root_link_quat_w[0].cpu().numpy(), cut=float(cm.cut_fraction(env)[0]), t=t))
+                         cquat=C.data.root_link_quat_w[0].cpu().numpy(), cut=float(cm.cut_fraction(env)[0]), t=t, **_u0_extra(env)))
     RET = RET + env.reward_manager._step_reward[0] * dt if 'RET' in globals() else env.reward_manager._step_reward[0] * dt
     # D4: snapshots of the passing scripted run for demo starts (SNAP=path): hold (left squeezed, knife above the
     # entry), slot (tip entered the slot), mid (half the tape cut)
