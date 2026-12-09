@@ -192,8 +192,10 @@ def contact(env, h):
 
 def tool_other_dist(env):
     _ensure(env)
-    """Min distance from the tool points to any body origin or site of the other hands (m)."""
+    """Min distance from the tool points to any body origin or site of the other hands (m); 1 m without a tool."""
     R = env._tr
+    if R["tool"] is None or not R["contact_hands"]:
+        return torch.ones(env.num_envs, device=env.device)
     k = env.scene[R["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]]
     pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in R["contact_hands"]], 1)
     return torch.cdist(k, pts).amin(dim=(1, 2))

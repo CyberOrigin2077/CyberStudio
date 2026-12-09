@@ -3,9 +3,12 @@ state (a small vector, compared with the reference obj_state), an observation of
 position, how to place it, and how to restore its internal state at a reference start."""
 from __future__ import annotations
 
+import math
+
 import torch
 
 from dex_supermimic.tasks.unbox import cut_mdp as cm
+from dex_supermimic.tasks.unbox import mdp as um
 
 
 class CartonTape:
@@ -35,7 +38,34 @@ class CartonTape:
         env._tape[env_ids] = internal > 0.5  # reset_tape left _tape_fresh = 3: no cutting on the first steps
 
 
-_ADAPTERS = {"carton_tape": CartonTape}
+class CartonFlaps:
+    """Carton with four hinged top flaps (unbox.mdp): state = openness of each flap, angle / 90 deg clipped to [0, 1]
+    (user 2026-12-09: open = 90 deg, beyond does not matter); internal = the four hinge angles (rad)."""
+    entity = "carton"
+    OPEN = math.pi / 2
+
+    @staticmethod
+    def state_of(angles):
+        return (angles / CartonFlaps.OPEN).clamp(0.0, 1.0)
+
+    @staticmethod
+    def state(env):
+        return CartonFlaps.state_of(um.flap_angles(env))
+
+    @staticmethod
+    def obs(env):
+        return um.flap_angles(env)
+
+    start_pos = CartonTape.start_pos
+    set_pose = CartonTape.set_pose
+
+    @staticmethod
+    def restore(env, env_ids, internal):
+        ids = um._flap_ids(env)
+        env.scene["carton"].write_joint_state_to_sim(internal, torch.zeros_like(internal), joint_ids=ids, env_ids=env_ids)
+
+
+_ADAPTERS = {"carton_tape": CartonTape, "carton_flaps": CartonFlaps}
 
 
 def get(name: str):

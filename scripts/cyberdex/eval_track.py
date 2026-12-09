@@ -25,7 +25,8 @@ for mode in os.environ.get("MODES", "nominal,train").split(","):
     alive = torch.ones(N, dtype=torch.bool, device=dev); ret = torch.zeros(N, device=dev)
     S = {t: torch.zeros(N, device=dev) for t in rm.active_terms}; cause = {}
     k0 = env._tr_k.clone(); objmax = torch.zeros(N, device=dev); dmin = torch.full((N,), 9.0, device=dev)
-    tipmax = torch.zeros(N, device=dev); toolm = []; tipm = []
+    tipmax = torch.zeros(N, device=dev); toolm = []; tipm = []; has_tool = env._tr["tool"] is not None
+    th = "left" if has_tool else None; tipr = []  # no tool: both hands' tip errors (left in tipm, right in tipr)
     for step in range(int(env.max_episode_length) + 1):
         with torch.no_grad():
             a = pol(obs) if pol is not None else torch.zeros(N, A, device=dev)
@@ -34,8 +35,11 @@ for mode in os.environ.get("MODES", "nominal,train").split(","):
             S[t] += torch.where(alive, rm._step_reward[:, i] * env.step_dt, 0.0)
         ret += torch.where(alive, r, 0.0)
         ep, _ = tm.obj_err(env); objmax = torch.where(alive, torch.maximum(objmax, ep), objmax)
-        dmin = torch.where(alive, torch.minimum(dmin, tm.tool_other_dist(env)), dmin)
-        te = tm.tip_err(env, "left"); tipm.append(te[alive]); toolm.append(tm.tool_err(env)[alive])
+        te = tm.tip_err(env, "left"); tipm.append(te[alive])
+        if has_tool:
+            dmin = torch.where(alive, torch.minimum(dmin, tm.tool_other_dist(env)), dmin); toolm.append(tm.tool_err(env)[alive])
+        else:
+            tipr.append(tm.tip_err(env, "right")[alive]); toolm.append(torch.zeros(0, device=dev))
         d = dones.bool() & alive
         if d.any():
             for name in tmgr.active_terms:
@@ -48,7 +52,7 @@ for mode in os.environ.get("MODES", "nominal,train").split(","):
     cause["still alive"] = int(alive.sum())
     succ = cause.get("success", 0) / N
     print(f"{mode}: n {N} | causes {cause} | success {succ:.3f} | obj err max median {objmax.median()*1000:.1f} mm p95 {objmax.quantile(0.95)*1000:.1f} | "
-          f"tool-other min {dmin.median()*100:.1f} cm, <3 cm {(dmin < 0.03).float().mean():.3f} | left tip err median {torch.cat(tipm).median()*1000:.1f} mm | "
-          f"tool err median {torch.cat(toolm).median()*1000:.1f} mm | return median {ret.median():.1f} | start k median {k0.median().item()}", flush=True)
+          f"tool-other min {dmin.median()*100:.1f} cm, <3 cm {(dmin < 0.03).float().mean():.3f} | left tip err median {torch.cat(tipm).median()*1000:.1f} mm | " +
+          (f"tool err median {torch.cat(toolm).median()*1000:.1f} mm" if has_tool else f"right tip err median {torch.cat(tipr).median()*1000:.1f} mm, p95 {torch.cat(tipr).quantile(0.95)*1000:.1f}") + f" | return median {ret.median():.1f} | start k median {k0.median().item()}", flush=True)
     print(f"{mode} terms (mean per episode): " + ", ".join(f"{t} {float(v.mean()):.1f}" for t, v in S.items()), flush=True)
     env.close()

@@ -2,7 +2,8 @@
 episode each). Behaviours are residual action patterns (the base action always follows the reference):
   SENS: constant residual +-e on all components of one group
   AUDIT: press (left wrist down), lift knife (right wrist up: shallow, no cut), knife toward the left hand, left
-  fingers open / squeeze, left wrist drift (the old exploit), jitter (random +-0.5 every step), all-random."""
+  fingers open / squeeze, left wrist drift (the old exploit), jitter (random +-0.5 every step), all-random.
+  Tasks without a tool (flaps): wrists down / up / sideways, fingers +-1 per hand, jitter, random."""
 import os
 import torch
 import dex_supermimic.tasks.unbox  # noqa
@@ -54,12 +55,12 @@ if not os.environ.get("NOSENS"):
 
 def one(term, jn, val):
     v = torch.zeros(1, A, device=dev); v[0, jidx(term, jn)] = val; return v
-lf = sl["left_fingers"]
+lf = sl.get("left_fingers", slice(0, 0))
 def fing(i):  # action indices of left finger i's joints
     t = am.get_term("left_fingers"); jn = env.scene["left"].joint_names
     ids = list(range(len(jn))) if isinstance(t._target_ids, slice) else t._target_ids.tolist()
     return [lf.start + j for j, q in enumerate(ids) if f"finger{i}_" in jn[q] or f"J{i}" == jn[q]]
-audits = {
+audits = {} if env._tr["tool"] is None else {
     "A reference": const(torch.zeros(1, A, device=dev)),
     "B press: left wrist down 1.5 cm": const(one("left_wrist", "wrist_tz", -1.0)),
     "C lift knife: right wrist up 3 mm": const(one("right_wrist", "wrist_tz", 1.0)),
@@ -75,6 +76,21 @@ audits = {
     "I jitter +-0.5": lambda step: (torch.rand(N, A, device=dev) * 2 - 1) * 0.5,
     "J random +-1": lambda step: torch.rand(N, A, device=dev) * 2 - 1,
 }
+if env._tr["tool"] is None:  # no-tool tasks (phaseF flaps): both hands residual
+    def grp(term, val): return torch.zeros(1, A, device=dev).index_fill_(1, torch.arange(sl[term].start, sl[term].stop, device=dev), val)
+    audits = {
+        "A reference": const(torch.zeros(1, A, device=dev)),
+        "B right wrist down 5 mm": const(one("right_wrist", "wrist_tz", -1.0)),
+        "C left wrist down 5 mm": const(one("left_wrist", "wrist_tz", -1.0)),
+        "D right wrist up 5 mm": const(one("right_wrist", "wrist_tz", 1.0)),
+        "E both wrists +y 5 mm": const(one("right_wrist", "wrist_ty", 1.0) + one("left_wrist", "wrist_ty", 1.0)),
+        "F right fingers +1": const(grp("right_fingers", 1.0)),
+        "G right fingers -1": const(grp("right_fingers", -1.0)),
+        "H left fingers +1": const(grp("left_fingers", 1.0)),
+        "K left fingers -1": const(grp("left_fingers", -1.0)),
+        "I jitter +-0.5": lambda step: (torch.rand(N, A, device=dev) * 2 - 1) * 0.5,
+        "J random +-1": lambda step: torch.rand(N, A, device=dev) * 2 - 1,
+    }
 for name, fn in audits.items():
     r, s, c, S = episode(fn)
     print(f"AUDIT {name}: return {r:.1f} success {s:.2f} ends {c} | " + ", ".join(f"{k} {v:.1f}" for k, v in S.items() if abs(v) > 0.05), flush=True)

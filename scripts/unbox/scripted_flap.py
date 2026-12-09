@@ -120,6 +120,18 @@ while T < EP and not all(S["done"] for S in st.values()):
     fl = np.degrees(um.flap_angles(env)[0].cpu().numpy()); cp = (C.data.root_link_pos_w[0] - c0) * 1000
     maxd = max(maxd, float(cp[:2].norm()))
     if (fl >= 90).all() and "t_open" not in globals(): t_open = T
+    if os.environ.get("REF"):
+        # generic reference (track_mdp / make_ref.py format), env frame; contacts from the task's per-finger sensors
+        o = env.scene.env_origins[0]; r = dict(t=T)
+        for s, H in HANDS.items():
+            c = s[0]; pid = H.find_bodies([f"{s}_palm_link"])[0][0]
+            r[f"q_{s}"] = H.data.joint_pos_target[0].cpu().numpy(); r[f"qs_{s}"] = H.data.joint_pos[0].cpu().numpy()
+            r[f"wrist_{c}"] = torch.cat([H.data.body_link_pos_w[0, pid] - o, H.data.body_link_quat_w[0, pid]]).cpu().numpy()
+            r[f"tips_{c}"] = (H.data.site_pos_w[0, info[s]["tips"]] - o).cpu().numpy()
+            r[f"contact_{c}"] = np.array([bool((env.scene[f"{s}_f{i}_obj"].data.found[0] > 0).any()) for i in range(1, 6)])
+        r["obj_pose"] = torch.cat([C.data.root_link_pos_w[0] - o, C.data.root_link_quat_w[0]]).cpu().numpy()
+        r["obj_internal"] = um.flap_angles(env)[0].cpu().numpy()
+        rec.append(r)
     if int(round(T / dt)) % 2 == 0: frames.append(env.render())
     if abs(T * 2 - round(T * 2)) < dt / 2:
         print(f"t {T:5.1f} wp R{st['right']['i']} L{st['left']['i']} flaps {np.round(fl).astype(int).tolist()} carton mm {np.round(cp.cpu().numpy(),1).tolist()}"
@@ -127,4 +139,17 @@ while T < EP and not all(S["done"] for S in st.values()):
 fl = np.degrees(um.flap_angles(env)[0].cpu().numpy())
 print("waypoint log", {s: st[s].get("log") for s in st})
 print(f"RES t {T:.1f} s flaps {dict(zip(FLAP_NAMES, np.round(fl,1).tolist()))} all>=90 {bool((fl >= 90).all())} (first at {globals().get('t_open', float('nan')):.1f} s) carton max xy disp {maxd:.1f} mm")
+if os.environ.get("REF"):
+    import json
+    from dex_supermimic.tasks.track.objects import CartonFlaps
+    ref = {k: np.stack([r[k] for r in rec]) for k in rec[0]}
+    ref["obj_state"] = CartonFlaps.state_of(torch.tensor(ref["obj_internal"])).numpy()
+    ref["meta"] = json.dumps(dict(object="carton_flaps", obj_state=[f"open_{n}" for n in FLAP_NAMES],
+                                  frame="env (world minus env origin); wrist = palm_link pose [pos, quat wxyz]",
+                                  contact="per-finger contact sensors <hand>_f<i>_obj (finger subtree vs carton subtree)",
+                                  source=f"scripted_flap.py V={V*100:.0f} cm/s, major_rest {cfg.events['reset_carton'].params.get('major_rest', 'default')}"))
+    np.savez(os.environ["REF"], **ref)
+    cl, cr = ref["contact_l"].astype(int), ref["contact_r"].astype(int)
+    print("REF saved", os.environ["REF"], len(rec), "steps; final state", ref["obj_state"][-1].round(3),
+          "| contact fraction L", cl.mean(0).round(2), "R", cr.mean(0).round(2))
 imageio.mimsave(os.environ.get("OUT", "/tmp/flap_scripted.mp4"), frames, fps=int(round(1 / dt / 2)))

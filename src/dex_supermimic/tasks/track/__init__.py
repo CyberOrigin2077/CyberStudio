@@ -22,3 +22,13 @@ register_mjlab_task(
     play_env_cfg=track_cut_cfg(play=True, **_kw2),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=3000, experiment_name="track_cut2"),
 )
+
+# phaseF (2026-12-10): flap opening, both hands residual around the scripted reference (scripted_flap.py ->
+# ref_flap.npz, 26.6 s), object state = openness of the four flaps (angle / 90 deg, clipped)
+from .track_cfg import track_flap_cfg  # noqa: E402
+register_mjlab_task(
+    task_id="Dex-Track-Flap",
+    env_cfg=track_flap_cfg(),
+    play_env_cfg=track_flap_cfg(play=True),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=1500, experiment_name="track_flap"),
+)
