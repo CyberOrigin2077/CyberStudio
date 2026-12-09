@@ -51,7 +51,7 @@ register_mjlab_task(
 
 # phaseK2 D4 (2026-12-09): demo-guided rewards + demo starts on Dex-Cut-Cyberdex2. a = with the annealed route
 # reference, b = without (plan D5: K2-a / K2-b, 2 seeds each). Episode 20 s: the slow scripted reproduction (waits for the servos) finished the cut at ~14.5 s.
-for _k in ("a", "b"):
+for _k in ("a", "b", "c"):  # c = K2c (2026-12-09, after the D5 diagnosis)
     register_mjlab_task(
         task_id=f"Dex-Cut-Cyberdex2-K2{_k}",
         env_cfg=cut_env_cfg(hand="cyberdex_pull", k2=_k, episode_s=20.0),

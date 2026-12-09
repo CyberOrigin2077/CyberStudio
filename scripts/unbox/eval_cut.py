@@ -16,7 +16,11 @@ p.add_argument("--checkpoint", required=True); p.add_argument("--condition", cho
 p.add_argument("--stochastic", type=int, default=0); p.add_argument("--num-envs", type=int, default=1024); p.add_argument("--seed", type=int, default=0)
 a = p.parse_args()
 random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
-cfg = cut_env_cfg(play=(a.condition == "nominal")); cfg.scene.num_envs = a.num_envs; cfg.seed = a.seed; cfg.auto_reset = False
+import os as _osk
+# phaseK2 (2026-12-09): K2=a/b evaluates Dex-Cut-Cyberdex2-K2a/b (cyberdex_pull, 20 s), from scratch: demo starts off
+_K2 = _osk.environ.get("K2")
+cfg = cut_env_cfg(play=(a.condition == "nominal"), **(dict(hand="cyberdex_pull", k2=_K2, episode_s=20.0) if _K2 else {}))
+cfg.events.pop("reset_demo_start", None); cfg.scene.num_envs = a.num_envs; cfg.seed = a.seed; cfg.auto_reset = False
 env = ManagerBasedRlEnv(cfg, device="cuda:0")
 import os as _os0
 vx_slot = []
@@ -57,6 +61,15 @@ for step in range(int(env.max_episode_length)):
     _v = (cm.knife_tip_carton(env)[:, 0] - _px) / dt if step else None
     if step: vx_slot.append(_v[cm._in_slot(cm.knife_tip_carton(env)) & alive])
     _px = cm.knife_tip_carton(env)[:, 0].clone()
+    if _K2:  # demo similarity: left fingertips to the demo hold (mean of 5, carton frame), knife lateral offset in the slot
+        from dex_supermimic.tasks.unbox import demo_mdp as _dm
+        if step == 0: hold_err = torch.zeros(n, device=dev); lat = []
+        if not hasattr(env, "_ltip_ids"): _dm.left_demo_hold(env)
+        _tips = _dm._to_carton(env, env.scene["left"].data.site_pos_w[:, env._ltip_ids])
+        hold_err = torch.where(m, torch.linalg.norm(_tips - env._hold_tips, dim=-1).mean(-1), hold_err)
+        _tp = cm.knife_tip_carton(env); lat.append(_tp[cm._in_slot(_tp) & m, 1].abs())
+        if step == 0: side_ok = torch.zeros(n, dtype=torch.bool, device=dev)
+        side_ok = torch.where(m, (_tips[:, 0, 1] > 0) & (_tips[:, 1:, 1] < 0).all(-1), side_ok)
     alive &= ~dones.bool()
     if not alive.any(): break
     if dones.any():  # finished episodes are ignored from here on; reset them so step() keeps working
@@ -73,4 +86,8 @@ r = dict(checkpoint=a.checkpoint, condition=a.condition, stochastic=a.stochastic
          left_grip_end=round(float(grip.mean()), 3))
 vs = torch.cat(vx_slot)
 if len(vs): print(f"SLOTV in-slot steps {len(vs)}, -vx mm/s quantiles 10/50/90: {[round(float(x)*-1000,1) for x in vs.quantile(torch.tensor([0.9,0.5,0.1],device=vs.device))]}, frac moving -x faster than 2 cm/s {float((vs < -0.02).float().mean()):.3f}, faster than 0.5 cm/s {float((vs < -0.005).float().mean()):.3f}")
+if _K2:
+    _l = torch.cat(lat)
+    r.update(hold_tip_err_median_cm=round(float(hold_err.median()) * 100, 1), thumb_fingers_sides_ok=round(float(side_ok.float().mean()), 3),
+             slot_lateral_median_mm=round(float(_l.median()) * 1000, 1) if len(_l) else None)
 print("RESULT " + json.dumps(r))

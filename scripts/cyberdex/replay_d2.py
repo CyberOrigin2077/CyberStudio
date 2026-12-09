@@ -83,14 +83,21 @@ while t < EP:
     a = torch.zeros(1, A, device=dev)
     lq, fq = left_target(t)
     if NOHOLD: lq, fq = torch.zeros(6, device=dev), ldef
+    if os.environ.get("LEFT_TOP") == "1": lq = lq.clone(); lq[2] += 0.03; fq = ldef
     a[0, 0:6] = ((lq - L.data.joint_pos[0, lw]) / torch.tensor([0.006] * 3 + [0.03] * 3, device=dev)).clamp(-1, 1)
     a[0, 6:27] = (fq - ldef) / 1.5
     tip = cm.knife_tip_carton(env)[0]
     if not STOPPED[0] and float(cm.cut_fraction(env)[0]) >= STOP_CUT: STOPPED[:] = [True, tip + torch.tensor([0, 0, 0.05], device=dev)]
     if NEAR and NEAR_T[0] is None and float(cm.cut_fraction(env)[0]) >= 1.0: NEAR_T[0] = t
     tg = tip_target(t, tip0); a[0, 27:30] = ((tg - tip) / 0.006).clamp(-1, 1)
+    if os.environ.get("JITTER") == "1" and float(cm.cut_fraction(env)[0]) >= 1.0: a = torch.randint(0, 2, a.shape, device=dev).float() * 2 - 1
+    if os.environ.get("GDBG") and abs(t - round(t)) < dt / 2:
+        from dex_supermimic.tasks.unbox import demo_mdp as _dm2
+        g = float(_dm2.sides_grip(env)[0]); _tp = _dm2._to_carton(env, L.data.site_pos_w[:, env._ltip_ids])[0] * 100
+        print("GDBG", round(t), "grip", g, "touch", bool((env.scene["left_carton"].data.found > 0).any()), "y", _tp[:, 1].cpu().numpy().round(1), "z", _tp[:, 2].cpu().numpy().round(1), "cut", round(float(cm.cut_fraction(env)[0]), 2))
     if os.environ.get("DBG") and int(t / dt) % 10 == 0 and t_first - 4 < t < t_first: print("DBG", round(t, 2), "tip", (tip * 100).cpu().numpy().round(1), "tg", (tg * 100).cpu().numpy().round(1), "kl", round(float(cm.left_knife_dist(env)[0]) * 100, 1))
     _, _, te, _, _ = env.step(a); t += dt
+    RET = RET + env.reward_manager._step_reward[0] * dt if 'RET' in globals() else env.reward_manager._step_reward[0] * dt
     # D4: snapshots of the passing scripted run for demo starts (SNAP=path): hold (left squeezed, knife above the
     # entry), slot (tip entered the slot), mid (half the tape cut)
     if SNAPS is not None:
@@ -119,11 +126,11 @@ while t < EP:
         lp = torch.cat([L.data.body_link_pos_w[0], L.data.site_pos_w[0]]); names_l = list(L.body_names) + list(L.site_names)
         dd = torch.cdist(kp, lp); j = int(dd.min(0).values.argmin()); near_part = (names_l[j], ["tip", "blade mid"][int(dd[:, j].argmin())])
     maxdisp = max(maxdisp, float(um.carton_disp_penalty(env)[0]))  # was on the line above (only ran on a new minimum)
-    if bool(te[0]): print("TERMINATED at", round(t, 2)); break
+    if bool(te[0]): print("TERM", [k for k in env.termination_manager.active_terms if bool(env.termination_manager.get_term(k)[0])]); print("TERMINATED at", round(t, 2)); break
     if int(round(t / dt)) % 2 == 0: frames.append(env.render())
     if abs(t * 2 - round(t * 2)) < dt / 2: print(f"t {t:5.2f} tip {[round(float(v)*100,1) for v in tip]} cm  cut {float(cm.cut_fraction(env)[0]):.2f}  disp {float(um.carton_disp_penalty(env)[0])*1000:.1f} mm  knife-left {float(cm.left_knife_dist(env)[0])*100:.1f} cm", flush=True)
 print("closest knife-left at t", round(t_minkl, 2), "tip", tip_minkl, "nearest", near_part)
-sums = {k: round(float(v[0]), 2) for k, v in env.reward_manager._episode_sums.items() if abs(float(v[0])) > 1e-3}
+sums = {k: round(float(RET[i]), 2) for i, k in enumerate(env.reward_manager.active_terms) if abs(float(RET[i])) > 1e-3}
 print("RETURN", round(sum(sums.values()), 2), sums)
 print("TAPE (cell 0 = -x end ... 31 = +x end, x = cut):", "".join("x" if v else "." for v in env._tape[0].tolist()), "| cell x range cm", round(cm.TAPE_X_MIN*100, 2), round(cm.TAPE_X_MAX*100, 2))
 print(f"RES force {F} SQ {SQ} NOHOLD {NOHOLD} | cut {float(cm.cut_fraction(env)[0]):.3f} | carton max disp {maxdisp*1000:.1f} mm | knife-left min {minkl*100:.1f} cm | tip tracking err median {np.median(terr)*1000:.1f} mm, p90 {np.percentile(terr,90)*1000:.1f} mm")

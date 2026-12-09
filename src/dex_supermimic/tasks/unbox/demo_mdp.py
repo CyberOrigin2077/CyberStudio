@@ -99,3 +99,88 @@ def reset_demo_start(env, env_ids: torch.Tensor, probs=(0.4, 0.2, 0.2, 0.2)):
         L.set_joint_position_target(lt, env_ids=ids)
         env._tape[ids] = torch.tensor(S["tape"], dtype=torch.bool, device=dev)
         env._tip_prev[ids] = torch.tensor(S["tip"], dtype=torch.float32, device=dev)
+
+
+# ----------------------------------------------------------------------------- K2c (2026-12-09, D5 diagnosis)
+# k2b-s7 (diag_after_cut.py): after the cut the reward was a flat +12/s whatever the hands did (cut_progress =
+# fraction x any left contact, all_cut), the carton displacement cost was ~2 % of it, action rate 0.04 %, and any
+# left contact (palm pressed on the top) paid like the demo side grip -> hands jittered with saturated actions after
+# the cut and the carton was pushed 16 mm. K2c: success ends the episode with a one-off bonus discounted by the
+# episode's carton push and knife-left distance; cut reward per newly cut length only while the left hand grips the
+# sides like the demo; heavier carton push, action rate, saturation and wrist speed costs.
+SIDE_IN, SIDE_OUT, SIDE_TOP, THUMB_IN = 0.005, 0.02, 0.005, 0.03  # tip pad within 5 mm inside .. 2 cm outside the side wall, below top + 5 mm
+
+
+def sides_grip(env, sensor_name: str = "left_carton") -> torch.Tensor:
+    """Demo grip: left touches the carton, thumb tip at the +y wall and >= 2 of index..little tips at the -y wall."""
+    left_demo_hold(env)  # caches the tip site ids
+    tips = _to_carton(env, env.scene["left"].data.site_pos_w[:, env._ltip_ids])
+    hw = cm.CARTON_W / 2; y, z = tips[..., 1], tips[..., 2]
+    # thumb: on the +y wall or hooked over the +y edge (within 3 cm of it on the top): the demo thumb is at the edge
+    # (0.3 cm below the top) and the scripted D3 grip's thumb slid 3 cm onto the top once the tape was cut (K2c
+    # audit 2026-12-09); moving the thumb target 2.5 cm lower put the four fingers on the top instead (reverted)
+    thumb = (y[:, 0] > hw - THUMB_IN) & (y[:, 0] < hw + SIDE_OUT) & (z[:, 0] < 0.02)
+    fing = ((y[:, 1:] < -hw + SIDE_IN) & (y[:, 1:] > -hw - SIDE_OUT) & (z[:, 1:] < SIDE_TOP)).sum(-1) >= 2
+    touch = (env.scene[sensor_name].data.found > 0).any(dim=-1)
+    return (thumb & fing & touch).float()
+
+
+def _k2c_init(env):
+    if not hasattr(env, "_k2c_fprev"):
+        n, dev = env.num_envs, env.device
+        env._k2c_fprev = torch.zeros(n, device=dev); env._k2c_maxdisp = torch.zeros(n, device=dev)
+        env._k2c_minkl = torch.full((n,), 9.0, device=dev)
+
+
+def reset_k2c(env, env_ids: torch.Tensor):
+    """After reset_tape / reset_demo_start: per-episode trackers (mid starts begin at cut fraction 0.5)."""
+    _k2c_init(env)
+    env._k2c_fprev[env_ids] = cm.cut_fraction(env)[env_ids]
+    env._k2c_maxdisp[env_ids] = 0.0; env._k2c_minkl[env_ids] = 9.0
+
+
+def cut_delta(env) -> torch.Tensor:
+    """Newly cut fraction this step, paid only while sides_grip (a cut without the demo grip is never paid)."""
+    _k2c_init(env)
+    f = cm.cut_fraction(env); d = (f - env._k2c_fprev).clamp(min=0); env._k2c_fprev = f.clone()
+    return d * sides_grip(env)
+
+
+def success_bonus(env, disp_full: float = 0.02, safe: float = 0.03) -> torch.Tensor:
+    """1 on the step the whole tape is cut (that step terminates), x (1 - 0.5 min(max push / 2 cm, 1)), x 0.5 if the
+    knife came within 3 cm of the left hand in the episode. Also updates the per-episode trackers every step."""
+    _k2c_init(env)
+    from dex_supermimic.tasks.unbox.mdp import carton_disp_penalty
+    env._k2c_maxdisp = torch.maximum(env._k2c_maxdisp, carton_disp_penalty(env))
+    env._k2c_minkl = torch.minimum(env._k2c_minkl, cm.left_knife_dist(env))
+    done = (cm.cut_fraction(env) >= 1.0).float()
+    q = (1 - 0.5 * (env._k2c_maxdisp / disp_full).clamp(max=1.0)) * torch.where(env._k2c_minkl >= safe, 1.0, 0.5)
+    return done * q
+
+
+def carton_disp_k2c(env, free: float = 0.005, steep: float = 0.01) -> torch.Tensor:
+    """Push beyond 5 mm (m), x5 beyond 1 cm. The squeeze itself pushes 5-6 mm (D3), so a cost from 0 made 'hold
+    only' score below 'idle' in the K2c audit (2026-12-09)."""
+    from dex_supermimic.tasks.unbox.mdp import carton_disp_penalty
+    d = carton_disp_penalty(env)
+    return (d - free).clamp(min=0) + 4.0 * (d - steep).clamp(min=0)
+
+
+def all_cut_done(env) -> torch.Tensor:
+    return cm.cut_fraction(env) >= 1.0
+
+
+def action_excess(env) -> torch.Tensor:
+    """Raw policy output beyond the +-1 clip (k2b-s7: 28-65 % of the components saturated)."""
+    return ((env.action_manager.action.abs() - 1.0).clamp(min=0) ** 2).sum(-1)
+
+
+def wrist_speed(env) -> torch.Tensor:
+    """Squared linear speed of both wrists (m^2/s^2)."""
+    out = 0
+    for s in ("left", "right"):
+        e = env.scene[s]
+        if not hasattr(env, f"_{s}_wslide"):
+            setattr(env, f"_{s}_wslide", e.find_joints(["wrist_tx", "wrist_ty", "wrist_tz"], preserve_order=True)[0])
+        out = out + (e.data.joint_vel[:, getattr(env, f"_{s}_wslide")] ** 2).sum(-1)
+    return out

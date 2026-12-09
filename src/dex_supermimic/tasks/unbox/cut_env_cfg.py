@@ -146,6 +146,18 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
             rewards["route_ref"] = RewardTermCfg(func=dm.route_ref, weight=1.0, params={"std": 0.02})
         if not play:
             events["reset_demo_start"] = EventTermCfg(func=dm.reset_demo_start, mode="reset", params={"probs": (0.4, 0.2, 0.2, 0.2)})
+    if k2 == "c":  # K2c (2026-12-09): see demo_mdp K2c notes; one-off weights are divided by the step dt (0.02 s)
+        dt = 0.005 * 4
+        for k in ("left_grip", "cut_progress", "all_cut", "route_ref"):
+            rewards.pop(k, None)
+        rewards["sides_grip"] = RewardTermCfg(func=dm.sides_grip, weight=1.0)
+        rewards["cut_delta"] = RewardTermCfg(func=dm.cut_delta, weight=50.0 / dt)       # whole tape = 50
+        rewards["success_bonus"] = RewardTermCfg(func=dm.success_bonus, weight=100.0 / dt)  # up to 100, once
+        rewards["carton_disp"] = RewardTermCfg(func=dm.carton_disp_k2c, weight=-200.0)  # 5 mm free, 1 cm = -1/s, 2 cm = -10/s
+        rewards["action_rate"] = RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.5)
+        rewards["action_excess"] = RewardTermCfg(func=dm.action_excess, weight=-0.5)
+        rewards["wrist_speed"] = RewardTermCfg(func=dm.wrist_speed, weight=-50.0)
+        events["reset_k2c"] = EventTermCfg(func=dm.reset_k2c, mode="reset")  # after reset_tape / reset_demo_start
     terminations = {
         "time_out": TerminationTermCfg(func=vel_mdp.time_out, time_out=True),
         "carton_tipped": TerminationTermCfg(func=um.carton_tipped),
@@ -153,6 +165,7 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
         "knife_hit_left": TerminationTermCfg(func=cm.knife_hit_left),
         # physics NaN guard (2026-12-08: cut3-ka-s7 crashed at it 970 and cut-kb-s42 at it 2310 with NaN in actor obs)
         "nan_guard": TerminationTermCfg(func=envs_mdp.nan_detection),
+        **({"success": TerminationTermCfg(func=dm.all_cut_done)} if k2 == "c" else {}),
     }
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(terrain=None, num_envs=1, env_spacing=1.2,
