@@ -67,3 +67,11 @@ register_mjlab_task(
     play_env_cfg=k3_env_cfg(play=True),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=3000, experiment_name="cyberdex_k3"),
 )
+# K3b (2026-12-09): time clock before the tape + phase progress reward; smaller exploration noise (init std 0.2,
+# launch with DEX_STD_MAX=0.3): K3 policies only worked with the action noise
+register_mjlab_task(
+    task_id="Dex-Cut-Cyberdex2-K3b",
+    env_cfg=k3_env_cfg(variant="b"),
+    play_env_cfg=k3_env_cfg(play=True, variant="b"),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=3000, experiment_name="cyberdex_k3b"),
+)

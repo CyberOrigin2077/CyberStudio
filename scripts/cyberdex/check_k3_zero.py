@@ -8,7 +8,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from dex_supermimic.tasks.unbox import cut_mdp as cm, mdp as um, k3_mdp as k3
 
 for mode in os.environ.get("MODES", "nominal,train").split(","):
-    cfg = load_env_cfg("Dex-Cut-Cyberdex2-K3", play=(mode == "nominal")); cfg.scene.num_envs = int(os.environ.get("N", 256)); cfg.auto_reset = False
+    cfg = load_env_cfg(os.environ.get("TASK", "Dex-Cut-Cyberdex2-K3"), play=(mode == "nominal")); cfg.scene.num_envs = int(os.environ.get("N", 256)); cfg.auto_reset = False
     env = ManagerBasedRlEnv(cfg, device="cuda:0"); env.reset(); n = env.num_envs; dev = env.device
     A = env.action_manager.total_action_dim; z = torch.zeros(n, A, device=dev)
     alive = torch.ones(n, dtype=torch.bool, device=dev); cause = {}; disp = torch.zeros(n, device=dev); kl = torch.full((n,), 9.0, device=dev)

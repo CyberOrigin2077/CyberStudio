@@ -13,7 +13,8 @@ from . import k3_mdp as k3
 from .cut_env_cfg import cut_env_cfg
 
 
-def k3_env_cfg(play: bool = False, episode_s: float = 20.0):
+def k3_env_cfg(play: bool = False, episode_s: float = 20.0, variant: str = ""):
+    """variant 'b' (K3b): time clock before the tape, phase progress reward (whole reference = 20)."""
     cfg = cut_env_cfg(play=play, hand="cyberdex_pull", k2="c", episode_s=episode_s)
     dt = 0.005 * 4
     cfg.actions = {
@@ -43,6 +44,9 @@ def k3_env_cfg(play: bool = False, episode_s: float = 20.0):
         "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.1),
         "wrist_speed": RewardTermCfg(func=dm.wrist_speed, weight=-20.0),
     }
+    if variant == "b":
+        ev["k3_free_clock"] = EventTermCfg(func=lambda env, env_ids=None: setattr(env, "_k3_free_clock", True), mode="startup")
+        cfg.rewards["phase_progress"] = RewardTermCfg(func=k3.phase_progress, weight=20.0 / (k3.K * dt))
     t = cfg.terminations
     t["k3_carton"] = TerminationTermCfg(func=k3.term_carton)
     t["k3_left"] = TerminationTermCfg(func=k3.term_left)

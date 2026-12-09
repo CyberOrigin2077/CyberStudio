@@ -1,7 +1,7 @@
 """K3 reward audit: constant residuals added to the reference (play cfg, from the reference start, 64 envs each).
 Actions: a[0:6] left wrist (tx ty tz rx ry rz, 1 = 1.5 cm / 0.1 rad), a[6:27] left fingers (1 = 0.3 rad), a[27:33]
 right wrist. Applied from the hold phase on (k >= K_HOLD) unless noted."""
-import torch
+import os, torch
 import dex_supermimic.tasks.unbox  # noqa
 from mjlab.tasks.registry import load_env_cfg
 from mjlab.envs import ManagerBasedRlEnv
@@ -18,7 +18,7 @@ def beh(name, a, k, gen):
     if name == "H_jitter_small": a = (torch.rand(a.shape, device=a.device, generator=gen) - 0.5) * 0.6; return a
     return a * (k >= k3.K_HOLD).float().unsqueeze(1) if name[0] in "BCD" else a
 
-cfg = load_env_cfg("Dex-Cut-Cyberdex2-K3", play=True); cfg.scene.num_envs = 64; cfg.auto_reset = False
+cfg = load_env_cfg(os.environ.get("TASK", "Dex-Cut-Cyberdex2-K3"), play=True); cfg.scene.num_envs = 64; cfg.auto_reset = False
 env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device; A = env.action_manager.total_action_dim; tm = env.termination_manager
 gen = torch.Generator(device=dev); gen.manual_seed(0)
 for name in ["A_reference", "B_left_palm_up_on_top", "C_left_fingers_open", "D_left_wrist_away_x", "E_knife_high", "F_knife_off_seam_y", "G_jitter_all", "H_jitter_small"]:

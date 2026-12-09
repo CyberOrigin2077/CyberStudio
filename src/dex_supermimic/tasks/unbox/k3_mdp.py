@@ -26,6 +26,10 @@ _R = np.load(Path(__file__).resolve().parent / "data" / "k3_ref.npz")
 K = len(_R["t"])
 K_HOLD = int(np.searchsorted(_R["t"], 9.2))  # left hand gripping from here (D3 snapshot 'hold')
 GATE = 0.01
+# K3b: before the blade nears the tape (first reference step with the tip < 1 cm above it) the clock runs on time.
+# K3 (gated everywhere): the mean policy sat ~1 cm behind the reference in free air (ref step ~206, 4 s), the clock
+# stopped and every episode ended in k3_stall; with action noise 86 % succeeded (2026-12-09, k3-s42 model_1000)
+K_FREE = int(np.argmax(_R["tip"][:, 2] < 0.01))
 
 
 def _ref(env):
@@ -88,6 +92,9 @@ def k3_step(env, env_ids=None):
     R = _ref(env)
     err = torch.linalg.norm(cm.knife_tip_carton(env) - R["tip"][env._k3_k], dim=-1)
     adv = err < GATE
+    if getattr(env, "_k3_free_clock", False):
+        adv = adv | (env._k3_k < K_FREE)
+    env._k3_dk = adv.float()
     env._k3_k = torch.where(adv, (env._k3_k + 1).clamp(max=K - 1), env._k3_k)
     env._k3_stall = torch.where(adv, torch.zeros_like(env._k3_stall), env._k3_stall + 1)
     _set_offsets(env)
@@ -148,6 +155,11 @@ def ltip_track(env, k: float = 50.0) -> torch.Tensor:
 
 def knife_track(env, k: float = 50.0) -> torch.Tensor:
     return torch.exp(-k * knife_err(env))
+
+
+def phase_progress(env) -> torch.Tensor:
+    """1 on steps where the reference clock advanced (K3b: lagging is no longer free)."""
+    return getattr(env, "_k3_dk", torch.zeros(env.num_envs, device=env.device))
 
 
 def grip_after_hold(env) -> torch.Tensor:
