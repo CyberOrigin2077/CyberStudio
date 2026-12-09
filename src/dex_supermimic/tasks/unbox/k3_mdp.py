@@ -184,3 +184,22 @@ def term_left(env, d: float = 0.02) -> torch.Tensor:
 
 def term_knife(env, d: float = 0.03) -> torch.Tensor:
     return knife_err(env) > d
+
+
+# ----------------------------------------------------------------------------- reference grip (2026-12-09 diagnosis)
+# The geometric sides_grip window did not hold for the reference grip on the rebuilt hand, so following the
+# reference earned no cut reward and moving the left wrist 7.5 mm off it scored higher (249 vs 233, diag_k3.py).
+# DexMimic-style: the grip counts when the left fingertips are where the reference has them and the hand touches.
+REF_GRIP_TOL = 0.015
+
+
+def ref_grip(env, sensor_name: str = "left_carton") -> torch.Tensor:
+    touch = (env.scene[sensor_name].data.found > 0).any(dim=-1)
+    return ((ltip_err(env) < REF_GRIP_TOL) & touch & (env._k3_k >= K_HOLD)).float()
+
+
+def cut_delta_ref(env) -> torch.Tensor:
+    """dm.cut_delta, gated by ref_grip instead of sides_grip."""
+    dm._k2c_init(env)
+    f = cm.cut_fraction(env); d = (f - env._k2c_fprev).clamp(min=0); env._k2c_fprev = f.clone()
+    return d * ref_grip(env)

@@ -21,8 +21,10 @@ def k3_env_cfg(play: bool = False, episode_s: float = 20.0, variant: str = ""):
         "left_wrist": k3.ResidualJointPositionActionCfg(entity_name="left", actuator_names=("wrist_.*",), use_default_offset=False,
                                                          scale={"wrist_t.*": 0.015, "wrist_r.*": 0.1}),
         "left_fingers": k3.ResidualJointPositionActionCfg(entity_name="left", actuator_names=(".*_finger.*",), use_default_offset=False, scale=0.3),
+        # right wrist residual +-3 mm / +-0.02 rad (was 1.5 cm / 0.1 rad: +0.1 of it = 1.5 mm + 0.01 rad already gave
+        # 0 % cut, the slot is +-3 mm wide; diag_k3.py 2026-12-09)
         "right_wrist": k3.ResidualJointPositionActionCfg(entity_name="right", actuator_names=("wrist_.*",), use_default_offset=False,
-                                                          scale={"wrist_t.*": 0.015, "wrist_r.*": 0.1}),
+                                                          scale={"wrist_t.*": 0.003, "wrist_r.*": 0.02}),
     }
     ev = cfg.events
     ev.pop("reset_demo_start", None); k2c = ev.pop("reset_k2c")
@@ -39,8 +41,8 @@ def k3_env_cfg(play: bool = False, episode_s: float = 20.0, variant: str = ""):
         "carton_track": RewardTermCfg(func=k3.carton_track, weight=5.0),
         "ltip_track": RewardTermCfg(func=k3.ltip_track, weight=2.0),
         "knife_track": RewardTermCfg(func=k3.knife_track, weight=2.0),
-        "sides_grip": RewardTermCfg(func=k3.grip_after_hold, weight=1.0),
-        "cut_delta": RewardTermCfg(func=dm.cut_delta, weight=50.0 / dt),
+        "ref_grip": RewardTermCfg(func=k3.ref_grip, weight=1.0),             # was sides_grip (see k3_mdp.ref_grip)
+        "cut_delta": RewardTermCfg(func=k3.cut_delta_ref, weight=50.0 / dt),
         "success_bonus": RewardTermCfg(func=dm.success_bonus, weight=100.0 / dt),
         "knife_near_left": RewardTermCfg(func=dm.knife_near_left_k2, weight=-10.0),
         "knife_hit_left_event": RewardTermCfg(func=lambda env: cm.knife_hit_left(env).float(), weight=-500.0),
