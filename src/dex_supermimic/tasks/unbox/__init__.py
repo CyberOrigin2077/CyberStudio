@@ -48,3 +48,13 @@ register_mjlab_task(
     play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_pull"),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="cyberdex_cut2"),
 )
+
+# phaseK2 D4 (2026-12-09): demo-guided rewards + demo starts on Dex-Cut-Cyberdex2. a = with the annealed route
+# reference, b = without (plan D5: K2-a / K2-b, 2 seeds each). Episode 20 s: the slow scripted reproduction (waits for the servos) finished the cut at ~14.5 s.
+for _k in ("a", "b"):
+    register_mjlab_task(
+        task_id=f"Dex-Cut-Cyberdex2-K2{_k}",
+        env_cfg=cut_env_cfg(hand="cyberdex_pull", k2=_k, episode_s=20.0),
+        play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_pull", k2=_k, episode_s=20.0),
+        rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name=f"cyberdex_k2{_k}"),
+    )

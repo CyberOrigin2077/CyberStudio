@@ -26,6 +26,7 @@ from dex_supermimic.assets.unbox_scene import get_left_hand_spec
 from dex_supermimic.assets import cyberdex as cdx
 
 from . import cut_mdp as cm
+from . import demo_mdp as dm
 from . import mdp as um
 from .env_cfg import HAND_START, _contact_pen, _open_pose
 
@@ -60,7 +61,9 @@ def _hand(side: str, hand: str = "wuji") -> EntityCfg:
 
 
 def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 0.0, knife_prob: float = 0.0,
-                hand: str = "wuji") -> ManagerBasedRlEnvCfg:
+                hand: str = "wuji", k2: str | None = None) -> ManagerBasedRlEnvCfg:
+    """k2 = "a" / "b" (phaseK2 D4, cyberdex_pull only): demo hold reward, 5 cm safety penalty, demo starts;
+    "a" also the annealed demo route reference, "b" without it."""
     def noisy(func, n, **params):
         return ObservationTermCfg(func=func, params=params, noise=Unoise(n_min=-n, n_max=n))
 
@@ -136,6 +139,13 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
         "left_table": RewardTermCfg(func=_contact_pen, weight=-1.0, params={"sensor_name": "left_table"}),
         "action_rate": RewardTermCfg(func=vel_mdp.action_rate_l2, weight=-0.02),
     }
+    if k2 is not None:
+        rewards["left_demo_hold"] = RewardTermCfg(func=dm.left_demo_hold, weight=1.0, params={"std": 0.03})
+        rewards["knife_near_left"] = RewardTermCfg(func=dm.knife_near_left_k2, weight=-10.0)
+        if k2 == "a":
+            rewards["route_ref"] = RewardTermCfg(func=dm.route_ref, weight=1.0, params={"std": 0.02})
+        if not play:
+            events["reset_demo_start"] = EventTermCfg(func=dm.reset_demo_start, mode="reset", params={"probs": (0.4, 0.2, 0.2, 0.2)})
     terminations = {
         "time_out": TerminationTermCfg(func=vel_mdp.time_out, time_out=True),
         "carton_tipped": TerminationTermCfg(func=um.carton_tipped),
