@@ -16,7 +16,7 @@ for mode in os.environ.get("MODES", "nominal,train").split(","):
     if mode == "train" and os.environ.get("PSTART"):
         cfg.events["reset_track"].params["p_start"] = float(os.environ["PSTART"])
     env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device; A = env.action_manager.total_action_dim
-    venv = RslRlVecEnvWrapper(env)
+    venv = RslRlVecEnvWrapper(env, clip_actions=load_rl_cfg(TASK).clip_actions)  # as in training (2026-12-09: was unclipped)
     pol = None
     if CK:
         rl = load_rl_cfg(TASK); runner = MjlabOnPolicyRunner(venv, asdict(rl), device="cuda:0")

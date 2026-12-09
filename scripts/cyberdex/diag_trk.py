@@ -13,7 +13,7 @@ from dex_supermimic.tasks.track import track_mdp as tm
 TASK = "Dex-Track-Cut"; N = 64
 cfg = load_env_cfg(TASK, play=True); cfg.scene.num_envs = N; cfg.auto_reset = False
 env = ManagerBasedRlEnv(cfg, device="cuda:0"); dev = env.device
-venv = RslRlVecEnvWrapper(env); rl = load_rl_cfg(TASK); runner = MjlabOnPolicyRunner(venv, asdict(rl), device="cuda:0")
+rl = load_rl_cfg(TASK); venv = RslRlVecEnvWrapper(env, clip_actions=rl.clip_actions); runner = MjlabOnPolicyRunner(venv, asdict(rl), device="cuda:0")
 am = env.action_manager; sl = {}; o = 0
 for name in am.active_terms:
     d = am.get_term(name).action_dim; sl[name] = slice(o, o + d); o += d
