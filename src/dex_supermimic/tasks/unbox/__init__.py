@@ -83,3 +83,13 @@ register_mjlab_task(
     play_env_cfg=cut_env_cfg(play=True, hand="cyberdex_clamp", k2="c", episode_s=20.0),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=5000, experiment_name="cyberdex_k2c_clamp"),
 )
+
+# phaseF (2026-12-10): flap opening scene (route A), two empty cyberDexV1 hands + measured carton, tape already cut.
+# Scene only (no rewards): scripting / reference generation; the trained task is built on it in tasks.track.
+from .flap_env_cfg import flap_env_cfg  # noqa: E402
+register_mjlab_task(
+    task_id="Dex-Flap-Cyberdex",
+    env_cfg=flap_env_cfg(),
+    play_env_cfg=flap_env_cfg(play=True),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.5, entropy_coef=0.001, max_iterations=1500, experiment_name="cyberdex_flap"),
+)
