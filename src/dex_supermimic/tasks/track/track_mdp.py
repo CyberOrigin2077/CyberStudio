@@ -1,0 +1,420 @@
+"""Route A: generic reference tracking (~/dexhand/phaseR_routeA_plan.md, approved 2026-12-09).
+
+Task-agnostic by construction: everything specific to a task comes from the reference file (ref_*.npz + its meta)
+and from the object adapter (objects.py). This module must not name a task, an object or a tool.
+
+Reference (make_ref.py): per step k joint targets q_* and states qs_* of each hand, palm pose, fingertips, per-finger
+contact flags, object pose, object state (tracked), object internal state (restored at reference starts), tool points.
+All positions are compared in the object frame (DexMimic: hand motion is relative to the object).
+
+Clock: k advances one step per env step while the tool points (or, without a tool, the fingertips) are within GATE
+of the reference; before the first reference interaction (any contact or any change of object state) it runs on time.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+from mjlab.envs.mdp.actions.actions import JointPositionAction, JointPositionActionCfg
+from mjlab.utils.lab_api.math import matrix_from_quat, quat_apply_inverse, quat_error_magnitude, quat_inv, quat_mul
+
+from . import objects
+
+DATA = Path(__file__).resolve().parent / "data"
+HANDS = ("left", "right")
+
+
+@dataclass
+class TrackParams:
+    # sigma of exp(-e / sigma), per quantity (plan section 2)
+    s_wrist_pos: float = 0.02
+    s_wrist_rot: float = 0.2
+    s_tip: float = 0.015
+    s_obj_pos: float = 0.01
+    s_obj_rot: float = 0.1
+    s_tool: float = 0.003
+    s_state: float = 0.05
+    # clock
+    gate: float = 0.01
+    stall: int = 75
+    # terminations (plan section 3)
+    obj_pos_max: float = 0.02
+    obj_rot_max: float = np.deg2rad(15.0)
+    hand_max: float = 0.03
+    hand_max_contact: float = 0.02
+    tool_max: float = 0.03
+    # completion
+    done_state: float = 0.05
+    done_obj_pos: float = 0.01
+    # tool vs the other hands
+    safe_start: float = 0.05
+    safe_full: float = 0.03
+    hit: float = 0.01
+
+
+P = TrackParams()
+
+
+# ----------------------------------------------------------------------------- reference
+def load_ref(env, env_ids=None, file: str = ""):
+    """Startup event: load the reference onto the device, in the object frame."""
+    R = np.load(DATA / file); meta = json.loads(str(R["meta"])); dev = env.device
+    T = lambda a: torch.tensor(np.asarray(a, dtype=np.float32), device=dev)
+    op, oq = T(R["obj_pose"][:, :3]), T(R["obj_pose"][:, 3:])
+    K = len(R["t"])
+
+    def of(p):  # (K, M, 3) env frame -> object frame
+        M = p.shape[1]
+        return quat_apply_inverse(oq.repeat_interleave(M, 0), (p - op[:, None]).reshape(-1, 3)).reshape(K, M, 3)
+
+    tr = dict(K=K, meta=meta, op=op, oq=oq, state=T(R["obj_state"]), internal=T(R["obj_internal"]),
+              tool_hand=meta.get("tool_hand"), tool_sites=meta.get("tool_pts", []))
+    tr["hands"] = [h for h in HANDS if f"q_{h}" in R]
+    tr["contact_hands"] = [h for h in tr["hands"] if h != tr["tool_hand"]]
+    for h in tr["hands"]:
+        c = h[0]
+        tr[f"q_{h}"], tr[f"qs_{h}"] = T(R[f"q_{h}"]), T(R[f"qs_{h}"])
+        tr[f"tips_{h}"] = of(T(R[f"tips_{c}"]))
+        w = T(R[f"wrist_{c}"]); tr[f"wpos_{h}"] = of(w[:, None, :3])[:, 0]; tr[f"wquat_{h}"] = quat_mul(quat_inv(oq), w[:, 3:])
+        tr[f"contact_{h}"] = torch.tensor(R[f"contact_{c}"], dtype=torch.bool, device=dev)
+    tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
+    # first reference interaction: any contact flag or any change of the object state
+    inter = np.zeros(K, bool)
+    for h in tr["hands"]:
+        inter |= R[f"contact_{h[0]}"].any(1)
+    inter |= np.abs(R["obj_state"] - R["obj_state"][:1]).max(1) > 1e-6
+    tr["k_free"] = int(np.argmax(inter)) if inter.any() else K
+    n = env.num_envs
+    env._tr = tr
+    env._tr_k = torch.zeros(n, dtype=torch.long, device=dev)
+    env._tr_stall = torch.zeros(n, dtype=torch.long, device=dev)
+    env._tr_dk = torch.zeros(n, device=dev)
+    env._tr_dxy = torch.zeros(n, 2, device=dev)
+    obj = objects.get(meta["object"]); env._tr_obj = obj
+    # ids
+    env._tr_ids = {}
+    for h in tr["hands"]:
+        E = env.scene[h]
+        env._tr_ids[h] = dict(
+            palm=E.find_bodies([f"{h}_palm_link"])[0][0],
+            tips=E.find_sites([f"{h}_finger{i}_tip" for i in range(1, 6)], preserve_order=True)[0])
+    if tr["tool"] is not None:
+        env._tr_ids["tool"] = env.scene[tr["tool_hand"]].find_sites(tr["tool_sites"], preserve_order=True)[0]
+
+
+def _ensure(env):
+    """Observation terms are evaluated at manager construction, before startup events: load lazily."""
+    if not hasattr(env, "_tr"):
+        load_ref(env, file=env.cfg.events["track_load"].params["file"])
+
+
+def _tr(env):
+    _ensure(env)
+    return env._tr
+
+
+# ----------------------------------------------------------------------------- object frame, current quantities
+def obj_pose(env):
+    _ensure(env)
+    E = env.scene[env._tr_obj.entity]
+    return E.data.root_link_pos_w - env.scene.env_origins, E.data.root_link_quat_w
+
+
+def _of(env, p_w):
+    _ensure(env)
+    """(N, M, 3) world -> object frame."""
+    pw, q = env.scene[env._tr_obj.entity].data.root_link_pos_w, env.scene[env._tr_obj.entity].data.root_link_quat_w
+    N, M = p_w.shape[:2]
+    return quat_apply_inverse(q.repeat_interleave(M, 0), (p_w - pw[:, None]).reshape(-1, 3)).reshape(N, M, 3)
+
+
+def tips(env, h):
+    _ensure(env)
+    return _of(env, env.scene[h].data.site_pos_w[:, env._tr_ids[h]["tips"]])
+
+
+def tool_pts(env):
+    _ensure(env)
+    return _of(env, env.scene[env._tr["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]])
+
+
+def tip_err(env, h):
+    _ensure(env)
+    return torch.linalg.norm(tips(env, h) - env._tr[f"tips_{h}"][env._tr_k], dim=-1).mean(-1)
+
+
+def tool_err(env):
+    _ensure(env)
+    return torch.linalg.norm(tool_pts(env) - env._tr["tool"][env._tr_k], dim=-1).mean(-1)
+
+
+def wrist_err(env, h):
+    _ensure(env)
+    E = env.scene[h]; i = env._tr_ids[h]["palm"]; k = env._tr_k
+    p = _of(env, E.data.body_link_pos_w[:, i:i + 1])[:, 0]
+    q = quat_mul(quat_inv(env.scene[env._tr_obj.entity].data.root_link_quat_w), E.data.body_link_quat_w[:, i])
+    return torch.linalg.norm(p - env._tr[f"wpos_{h}"][k], dim=-1), quat_error_magnitude(q, env._tr[f"wquat_{h}"][k])
+
+
+def obj_err(env):
+    _ensure(env)
+    p, q = obj_pose(env); k = env._tr_k; R = env._tr
+    ref_p = R["op"][k].clone(); ref_p[:, :2] += env._tr_dxy
+    return torch.linalg.norm(p - ref_p, dim=-1), quat_error_magnitude(q, R["oq"][k])
+
+
+def state_err(env):
+    _ensure(env)
+    return torch.linalg.norm(env._tr_obj.state(env) - env._tr["state"][env._tr_k], dim=-1)
+
+
+def contact(env, h):
+    _ensure(env)
+    """(N, 5) bool: finger i of hand h touches the object (per-finger contact sensors, see track_cfg)."""
+    return torch.stack([(env.scene[f"{h}_f{i}_obj"].data.found > 0).any(-1) for i in range(1, 6)], dim=1)
+
+
+def tool_other_dist(env):
+    _ensure(env)
+    """Min distance from the tool points to any body origin or site of the other hands (m)."""
+    R = env._tr
+    k = env.scene[R["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]]
+    pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in R["contact_hands"]], 1)
+    return torch.cdist(k, pts).amin(dim=(1, 2))
+
+
+# ----------------------------------------------------------------------------- action: reference + smoothed residual
+class ResidualJointPositionAction(JointPositionAction):
+    """target = EMA(offset + scale * a), offset = reference joint target written by track_step / reset_track."""
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        self._offset = torch.zeros_like(self._raw_actions)
+        self._prev = torch.zeros_like(self._raw_actions)
+        self._fresh = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
+
+    def process_actions(self, actions):
+        super().process_actions(actions)
+        a = self.cfg.alpha
+        sm = a * self._processed_actions + (1 - a) * self._prev
+        self._processed_actions = torch.where(self._fresh.unsqueeze(1), self._processed_actions, sm)
+        self._prev = self._processed_actions.clone(); self._fresh[:] = False
+
+    def reset(self, env_ids=None):
+        super().reset(env_ids)
+        self._fresh[env_ids if env_ids is not None else slice(None)] = True
+
+
+@dataclass(kw_only=True)
+class ResidualJointPositionActionCfg(JointPositionActionCfg):
+    alpha: float = 0.4
+
+    def build(self, env):
+        return ResidualJointPositionAction(self, env)
+
+
+def _shifted(env, key, k, ids=None):
+    _ensure(env)
+    q = env._tr[key][k].clone()
+    q[:, :2] += env._tr_dxy if ids is None else env._tr_dxy[ids]  # wrist_tx / wrist_ty first (entity joint order)
+    return q
+
+
+def _set_offsets(env, ids=None):
+    _ensure(env)
+    k = (env._tr_k + 1).clamp(max=env._tr["K"] - 1)
+    for name in env.action_manager.active_terms:
+        term = env.action_manager.get_term(name)
+        if not isinstance(term, ResidualJointPositionAction):
+            continue
+        h = term.cfg.entity_name
+        src = _shifted(env, f"q_{h}", k)[:, term._target_ids]
+        if ids is None:
+            term._offset[:] = src
+        else:
+            term._offset[ids] = src[ids]
+
+
+# ----------------------------------------------------------------------------- events
+def track_step(env, env_ids=None):
+    _ensure(env)
+    R = env._tr
+    err = tool_err(env) if R["tool"] is not None else torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
+    adv = (err < P.gate) | (env._tr_k < R["k_free"])
+    env._tr_dk = adv.float()
+    env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
+    env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
+    _set_offsets(env)
+
+
+def reset_track(env, env_ids, p_start: float = 0.3, tail: int = 30):
+    _ensure(env)
+    """Reference state initialisation (after the object's own reset event): with p_start the reference start, else a
+    uniform reference step (not the last `tail`). The reference is shifted by the object's xy at reset; object yaw
+    must be 0 at reset."""
+    R = env._tr; dev = env.device; n = len(env_ids); obj = env._tr_obj
+    k0 = torch.randint(0, R["K"] - tail, (n,), device=dev)
+    k0 = torch.where(torch.rand(n, device=dev) < p_start, torch.zeros_like(k0), k0)
+    start = obj.start_pos(env)[env_ids]
+    dxy = start[:, :2] - R["op"][0, :2]
+    env._tr_dxy[env_ids] = dxy; env._tr_k[env_ids] = k0; env._tr_stall[env_ids] = 0; env._tr_dk[env_ids] = 0
+    pos = R["op"][k0].clone(); pos[:, :2] += dxy
+    root = torch.zeros(n, 13, device=dev); root[:, :3] = pos + env.scene.env_origins[env_ids]; root[:, 3:7] = R["oq"][k0]
+    obj.set_pose(env, env_ids, root, pos)
+    for h in R["hands"]:
+        qs = _shifted(env, f"qs_{h}", k0, env_ids); qt = _shifted(env, f"q_{h}", k0, env_ids)
+        env.scene[h].write_joint_state_to_sim(qs, torch.zeros_like(qs), env_ids=env_ids)
+        env.scene[h].set_joint_position_target(qt, env_ids=env_ids)
+    obj.restore(env, env_ids, R["internal"][k0])
+    _set_offsets(env, env_ids)
+
+
+# ----------------------------------------------------------------------------- observations
+def ref_obs(env):
+    _ensure(env)
+    """Phase, reference tool points now / +10 steps, reference fingertips of every hand, reference object state now /
+    +10 steps, reference contact flags of the contact hands (all object frame)."""
+    R = env._tr; k = env._tr_k; k10 = (k + 10).clamp(max=R["K"] - 1); N = env.num_envs
+    out = [(k.float() / R["K"]).unsqueeze(1)]
+    if R["tool"] is not None:
+        out += [R["tool"][k].reshape(N, -1), R["tool"][k10].reshape(N, -1)]
+    out += [R[f"tips_{h}"][k].reshape(N, -1) for h in R["hands"]]
+    out += [R["state"][k], R["state"][k10]]
+    out += [R[f"contact_{h}"][k].float() for h in R["contact_hands"]]
+    return torch.cat(out, 1)
+
+
+def cur_obs(env):
+    _ensure(env)
+    """Fingertips of every hand and tool points in the object frame, object pose (env frame pos + rot6d), object
+    internal state as the object exposes it."""
+    R = env._tr; N = env.num_envs
+    p, q = obj_pose(env)
+    out = [tips(env, h).reshape(N, -1) for h in R["hands"]]
+    if R["tool"] is not None:
+        out.append(tool_pts(env).reshape(N, -1))
+    out += [p, matrix_from_quat(q)[..., :2].reshape(N, 6), env._tr_obj.obs(env)]
+    return torch.cat(out, 1)
+
+
+def safety_obs(env):
+    _ensure(env)
+    return tool_other_dist(env).unsqueeze(-1)
+
+
+# ----------------------------------------------------------------------------- rewards
+def wrist_track(env):
+    _ensure(env)
+    out = 0
+    for h in env._tr["hands"]:
+        ep, er = wrist_err(env, h)
+        out = out + torch.exp(-ep / P.s_wrist_pos) * torch.exp(-er / P.s_wrist_rot)
+    return out / len(env._tr["hands"])
+
+
+def finger_track(env):
+    _ensure(env)
+    R = env._tr
+    return sum(torch.exp(-tip_err(env, h) / P.s_tip) for h in R["hands"]) / len(R["hands"])
+
+
+def obj_pose_track(env):
+    _ensure(env)
+    ep, er = obj_err(env)
+    return torch.exp(-ep / P.s_obj_pos) * torch.exp(-er / P.s_obj_rot)
+
+
+def tool_track(env):
+    _ensure(env)
+    if env._tr["tool"] is None:
+        return torch.zeros(env.num_envs, device=env.device)
+    return torch.exp(-tool_err(env) / P.s_tool)
+
+
+def obj_state_track(env):
+    _ensure(env)
+    return torch.exp(-state_err(env) / P.s_state)
+
+
+def contact_track(env):
+    _ensure(env)
+    """Per finger: +1/5 when the reference finger is in contact and the finger touches the object (no penalty for
+    touching when the reference does not)."""
+    R = env._tr; k = env._tr_k
+    if not R["contact_hands"]:
+        return torch.zeros(env.num_envs, device=env.device)
+    return sum((R[f"contact_{h}"][k] & contact(env, h)).float().sum(1) / 5 for h in R["contact_hands"]) / len(R["contact_hands"])
+
+
+def phase_progress(env):
+    _ensure(env)
+    return env._tr_dk
+
+
+def ref_done(env):
+    _ensure(env)
+    R = env._tr
+    ep, _ = obj_err(env)
+    return (env._tr_k >= R["K"] - 1) & (state_err(env) < P.done_state) & (ep < P.done_obj_pos)
+
+
+def ref_done_reward(env):
+    _ensure(env)
+    return ref_done(env).float()
+
+
+def collision_safety(env):
+    _ensure(env)
+    if env._tr["tool"] is None or not env._tr["contact_hands"]:
+        return torch.zeros(env.num_envs, device=env.device)
+    return ((P.safe_start - tool_other_dist(env)) / (P.safe_start - P.safe_full)).clamp(0.0, 1.0) ** 2
+
+
+def collision_hit(env):
+    _ensure(env)
+    if env._tr["tool"] is None or not env._tr["contact_hands"]:
+        return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    return tool_other_dist(env) < P.hit
+
+
+def wrist_speed(env):
+    _ensure(env)
+    """Squared linear speed of every hand's wrist (m^2/s^2)."""
+    out = 0
+    for h in env._tr["hands"]:
+        E = env.scene[h]
+        if not hasattr(env, f"_tr_ws_{h}"):
+            setattr(env, f"_tr_ws_{h}", E.find_joints(["wrist_tx", "wrist_ty", "wrist_tz"], preserve_order=True)[0])
+        out = out + (E.data.joint_vel[:, getattr(env, f"_tr_ws_{h}")] ** 2).sum(-1)
+    return out
+
+
+# ----------------------------------------------------------------------------- terminations
+def term_obj(env):
+    _ensure(env)
+    ep, er = obj_err(env)
+    return (ep > P.obj_pos_max) | (er > P.obj_rot_max)
+
+
+def term_hand(env):
+    _ensure(env)
+    R = env._tr; k = env._tr_k; out = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    for h in R["hands"]:
+        lim = torch.where(R[f"contact_{h}"][k].any(1), P.hand_max_contact, P.hand_max)
+        out |= tip_err(env, h) > lim
+    return out
+
+
+def term_tool(env):
+    _ensure(env)
+    if env._tr["tool"] is None:
+        return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    return tool_err(env) > P.tool_max
+
+
+def term_stall(env):
+    _ensure(env)
+    return env._tr_stall >= P.stall

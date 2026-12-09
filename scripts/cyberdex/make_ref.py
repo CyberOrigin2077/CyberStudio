@@ -6,7 +6,7 @@ raw, out, vid, fig = sys.argv[1:5]
 R = dict(np.load(raw))
 K = len(R["t"])
 ref = dict(
-    t=R["t"], q_left=R["lt"], q_right=R["rt"],
+    t=R["t"], q_left=R["lt"], q_right=R["rt"], qs_left=R["lq"], qs_right=R["rq"], obj_internal=R["tape"].astype(np.float32),
     wrist_l=R["lpalm"], wrist_r=R["rpalm"],
     tips_l=R["ltips_w"], tips_r=R["rtips_w"],
     contact_l=R["lcont"], contact_r=R["rcont"],
