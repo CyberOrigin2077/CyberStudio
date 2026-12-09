@@ -54,7 +54,9 @@ for step in range(int(env.max_episode_length)):
     term = env.termination_manager.terminated & m
     if term.any():
         hk = env.termination_manager.get_term("knife_hit_left").bool() & term
-        hit |= hk; other_term |= term & ~hk
+        # K2c ends the episode at success: not an 'other' termination
+        sk = env.termination_manager.get_term("success").bool() & term if "success" in env.termination_manager.active_terms else torch.zeros_like(hk)
+        hit |= hk; other_term |= term & ~hk & ~sk
     if __import__("os").environ.get("TRACE") and step % 50 == 0:
         tp = cm.knife_tip_carton(env)[alive]
         print(f"TRACE t {step*dt:5.1f} tip median mm {[round(float(v)*1000) for v in tp.median(0).values]} p10 {[round(float(v)*1000) for v in tp.quantile(0.1,0)]} p90 {[round(float(v)*1000) for v in tp.quantile(0.9,0)]} cut {float(cm.cut_fraction(env).flatten()[alive].mean()):.3f} grip {float(cm.left_grip(env).float().flatten()[alive].mean()):.2f}")

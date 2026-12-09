@@ -6,7 +6,7 @@ from mjlab.tasks.registry import load_env_cfg
 from mjlab.envs import ManagerBasedRlEnv
 from dex_supermimic.tasks.unbox import cut_mdp as cm, mdp as um, demo_mdp as dm
 for stage, probs in (("hold", (0, 1, 0, 0)), ("slot", (0, 0, 1, 0)), ("mid", (0, 0, 0, 1))):
-    cfg = load_env_cfg("Dex-Cut-Cyberdex2-K2a"); cfg.scene.num_envs = 64
+    cfg = load_env_cfg(os.environ.get("TASK", "Dex-Cut-Cyberdex2-K2a")); cfg.scene.num_envs = 64
     cfg.events["reset_demo_start"].params["probs"] = probs; cfg.events["reset_tape"].params["force_range"] = (2.0, 2.0)
     env = ManagerBasedRlEnv(cfg, device="cuda:0"); env.reset(); dev = env.device; A = env.action_manager.total_action_dim
     L = env.scene["left"]; lf = L.find_joints([".*_finger.*"], preserve_order=True)[0]; ldef = L.data.default_joint_pos[:, lf]
