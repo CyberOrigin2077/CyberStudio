@@ -248,18 +248,55 @@ def get_connect_cyberdex_spec(side: str, strong: bool = False) -> mujoco.MjSpec:
     spec = get_floating_cyberdex_spec(side, attach_quat=_quat(connect_base(side)), hinge_range=CONNECT_HINGE_RANGE)
     if strong:  # force limit x10; the stiffness is switched per phase by the scene (tasks.track.objects.holding_stiffness)
         _scale_finger_servos(spec, 1.0, LEFT_CLAMP_FORCE_SCALE)
+    if side == "right":  # G1: the right hand holds the knife by contact
+        _scale_finger_servos(spec, 1.0, RIGHT_KNIFE3_SERVO_SCALE)
+        for g in spec.geoms:
+            if g.contype:
+                g.contype |= KNIFE_BIT; g.conaffinity |= KNIFE_BIT
     return spec
 
 
-def get_knife_entity_spec() -> mujoco.MjSpec:
-    """The pull knife as its own free body (welded to right_forearm by the scene while held; release = deactivate the
-    weld per env). Body frame = right_forearm frame at the weld, geoms as in get_right_pullknife_cyberdex_spec."""
+# ----------------------------------------------------------------------------- knife v3: held by contact (phaseC G1, 2026-12-10)
+# user: the knife must be really held while cutting, not welded. grip_search4.py (handle flat in the palm, five fingers +
+# palm around it, blade out on the thumb side) -> bake_grip_v3.py: placement of the v2 knife in the forearm frame
+# (rotation axis_rot(frame_deg) about the v2 handle centre, moved to centre), then the pose it settled to when the
+# fingers closed on it (KNIFE3_SETTLE, knife body relative to the forearm). Hold test: tip drift 0.3 mm over wrist
+# motions (10 cm, +-0.3 rad), servos x10.
+KNIFE3_PLACE = dict(centre=[0.09, -0.037, 0.03], frame_deg=[75.0, 10.0, 120.0])
+KNIFE3_SETTLE = dict(pos=[-0.03052, -0.03555, -0.00914], quat=[0.96681, 0.03762, 0.02241, 0.25171])  # re-measured in the connect scene (gravity, env solver)
+RIGHT_KNIFE3_GRIP_Q = {'right_finger1_joint1': 1.2043, 'right_finger1_joint2': 1.2078, 'right_finger1_joint3': 1.0548, 'right_finger1_joint4': -0.0024, 'right_finger1_joint5': 1.3963, 'right_finger2_joint1': -1.5491, 'right_finger2_joint2': 0.0055, 'right_finger2_joint3': 1.7397, 'right_finger2_joint4': -1.3933, 'right_finger3_joint1': -1.5772, 'right_finger3_joint2': -0.0072, 'right_finger3_joint3': -1.6945, 'right_finger3_joint4': -1.3709, 'right_finger4_joint1': -1.5778, 'right_finger4_joint2': -0.0015, 'right_finger4_joint3': 1.7249, 'right_finger4_joint4': -1.3802, 'right_finger5_joint1': -1.547, 'right_finger5_joint2': 0.0054, 'right_finger5_joint3': -1.7292, 'right_finger5_joint4': -1.3954}  # settled in the connect scene
+RIGHT_KNIFE3_GRIP_TARGET = {'right_finger2_joint1': -1.57, 'right_finger2_joint2': 0.0, 'right_finger2_joint3': 1.75, 'right_finger2_joint4': -1.4, 'right_finger3_joint1': -1.57, 'right_finger3_joint2': 0.0, 'right_finger3_joint3': -1.75, 'right_finger3_joint4': -1.4, 'right_finger4_joint1': -1.57, 'right_finger4_joint2': 0.0, 'right_finger4_joint3': 1.75, 'right_finger4_joint4': -1.4, 'right_finger5_joint1': -1.57, 'right_finger5_joint2': 0.0, 'right_finger5_joint3': -1.75, 'right_finger5_joint4': -1.4, 'right_finger1_joint1': 1.2, 'right_finger1_joint2': 1.2, 'right_finger1_joint3': 1.05, 'right_finger1_joint4': 0.0, 'right_finger1_joint5': 1.4}
+RIGHT_KNIFE3_SERVO_SCALE = 10.0   # kp and force limit of the right fingers while holding the knife
+
+
+def knife3_transform():
+    """(R, t): v2 knife geometry (forearm frame, get_knife_entity_spec v2) -> held v3 geometry (forearm frame)."""
+    from scipy.spatial.transform import Rotation as R_
+    f, p, c = np.radians(KNIFE3_PLACE["frame_deg"])
+    a = np.array([np.cos(f) * np.cos(p), -np.sin(p), -np.sin(f) * np.cos(p)])
+    b0 = np.cross(a, [0, 1, 0]); b0 /= np.linalg.norm(b0)
+    b = R_.from_rotvec(a * c).apply(b0); Kd = np.stack([a, b, np.cross(a, b)], 1)
+    RA = Kd @ (ANAT @ knife2_frame()).T; c0 = ANAT @ np.array(KNIFE2_PASS, float)
+    tA = np.array(KNIFE3_PLACE["centre"]) - RA @ c0
+    Rs = R_.from_quat(KNIFE3_SETTLE["quat"], scalar_first=True).as_matrix(); ts = np.array(KNIFE3_SETTLE["pos"])
+    return Rs @ RA, Rs @ tA + ts
+
+
+def get_knife_entity_spec(held: str = "v3") -> mujoco.MjSpec:
+    """The pull knife as its own free body. Body frame = right_forearm frame while held.
+    held="v2": geometry of get_right_pullknife_cyberdex_spec (C0: welded to the forearm by the scene);
+    held="v3": the contact grasp (knife3_transform; no weld, friction 1.0)."""
     spec = mujoco.MjSpec(); spec.compiler.degree = False
-    K = ANAT @ knife2_frame(); q = _quat(K); P = ANAT @ np.array(KNIFE2_PASS, float); a, b = K[:, 0], K[:, 1]
-    body = spec.worldbody.add_body(name="knife", mass=0.06, inertia=[2e-5, 7e-5, 7e-5])
+    K = ANAT @ knife2_frame(); P = ANAT @ np.array(KNIFE2_PASS, float)
+    fric = 0.3
+    if held == "v3":
+        Rt, t = knife3_transform(); K = Rt @ K; P = Rt @ P + t; fric = 1.0
+    q = _quat(K); a, b = K[:, 0], K[:, 1]
+    # COM at the handle (2026-12-10: at the forearm origin the released knife stood upright and spun on the table)
+    body = spec.worldbody.add_body(name="knife", mass=0.06, ipos=P, inertia=[2e-5, 7e-5, 7e-5])
     body.add_freejoint(name="knife_joint")
     Bx = mujoco.mjtGeom.mjGEOM_BOX
-    kc = dict(contype=KNIFE_BIT, conaffinity=KNIFE_BIT, friction=[0.3, 0.005, 0.0001], density=0)
+    kc = dict(contype=KNIFE_BIT, conaffinity=KNIFE_BIT, friction=[fric, 0.005, 0.0001], density=0)
     body.add_geom(name="knife_handle", type=Bx, size=KNIFE2_HANDLE_HALF, pos=P, quat=q, rgba=(0.95, 0.8, 0.1, 1), **kc)
     blade_c = P + (KNIFE2_HANDLE_HALF[0] + KNIFE2_BLADE_LEN / 2) * a + 0.004 * b
     body.add_geom(name="knife_blade", type=Bx, size=(KNIFE2_BLADE_LEN / 2, KNIFE2_BLADE_HALF_B, 0.00025), pos=blade_c, quat=q,

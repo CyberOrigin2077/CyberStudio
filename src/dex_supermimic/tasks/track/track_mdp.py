@@ -86,6 +86,9 @@ def load_ref(env, env_ids=None, file: str = ""):
         w = T(R[f"wrist_{c}"]); tr[f"wpos_{h}"] = of(w[:, None, :3])[:, 0]; tr[f"wquat_{h}"] = quat_mul(quat_inv(oq), w[:, 3:])
         tr[f"contact_{h}"] = torch.tensor(R[f"contact_{c}"], dtype=torch.bool, device=dev)
     tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
+    # steps where the reference holds the tool (optional; e.g. the tool is put down part-way): elsewhere the tool is not
+    # tracked (clock gate on the fingertips, no tool reward / termination)
+    tr["tool_active"] = torch.tensor(R["tool_active"], dtype=torch.bool, device=dev) if "tool_active" in R else None
     # reference velocities (object frame palm, joint states) for velocity tracking: where the reference hand is still,
     # the hand must be still (2026-12-09: the trained left hand wandered 2 cm during the interaction while the reference stood)
     dt_ = float(env.step_dt)
@@ -158,6 +161,12 @@ def tool_pts(env):
 def tip_err(env, h):
     _ensure(env)
     return torch.linalg.norm(tips(env, h) - env._tr[f"tips_{h}"][env._tr_k], dim=-1).mean(-1)
+
+
+def tool_on(env):
+    """(N,) bool: the reference holds the tool at the current step."""
+    ta = env._tr["tool_active"]
+    return torch.ones(env.num_envs, dtype=torch.bool, device=env.device) if ta is None else ta[env._tr_k]
 
 
 def tool_err(env):
@@ -259,7 +268,8 @@ def _set_offsets(env, ids=None):
 def track_step(env, env_ids=None):
     _ensure(env)
     R = env._tr
-    err = tool_err(env) if R["tool"] is not None else torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
+    tip_e = torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
+    err = torch.where(tool_on(env), tool_err(env), tip_e) if R["tool"] is not None else tip_e
     adv = ((err < P.gate) | (env._tr_k < R["k_free"])) & (env._tr_k < R["K"] - 1)  # no progress past the end (U3 audit N)
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
@@ -386,7 +396,7 @@ def tool_track(env):
     _ensure(env)
     if env._tr["tool"] is None:
         return torch.zeros(env.num_envs, device=env.device)
-    return torch.exp(-tool_err(env) / P.s_tool)
+    return torch.where(tool_on(env), torch.exp(-tool_err(env) / P.s_tool), torch.ones(env.num_envs, device=env.device))
 
 
 def obj_state_track(env):
@@ -472,7 +482,7 @@ def term_tool(env):
     _ensure(env)
     if env._tr["tool"] is None:
         return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
-    return tool_err(env) > P.tool_max
+    return (tool_err(env) > P.tool_max) & tool_on(env)
 
 
 def term_stall(env):

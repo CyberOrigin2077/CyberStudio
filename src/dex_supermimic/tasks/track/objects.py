@@ -75,7 +75,7 @@ class CartonTapeFlapsKnife:
     entity = "carton"
     N_TAPE = 32
     POP_ANGLE = math.radians(45.0)   # user 2026-12-10: majors rise 45 deg after the cut
-    POP_TORQUE = float(__import__("os").environ.get("POP_TORQUE", 0.01))  # N m at 0 deg, opening, fading to 0 at POP_ANGLE
+    POP_STEPS = 25                   # 0.5 s
     POP_CUT = 0.95
 
     @staticmethod
@@ -94,8 +94,6 @@ class CartonTapeFlapsKnife:
         T = CartonTapeFlapsKnife.N_TAPE
         CartonTape.restore(env, env_ids, internal[:, :T])
         CartonFlaps.restore(env, env_ids, internal[:, T:T + 4])
-        held = internal[:, T + 4] > 0.5
-        env.sim.data.eq_active[env_ids, 0] = held
         pose = internal[:, T + 5:T + 12].clone(); pose[:, :2] += env._tr_dxy[env_ids]
         root = torch.zeros(len(env_ids), 13, device=env.device)
         root[:, :3] = pose[:, :3] + env.scene.env_origins[env_ids]; root[:, 3:7] = pose[:, 3:7]
@@ -108,23 +106,32 @@ class CartonTapeFlapsKnife:
     @staticmethod
     def step(env):
         T = CartonTapeFlapsKnife.N_TAPE
-        held_ref = env._tr["internal"][env._tr_k, T + 4] > 0.5
-        env.sim.data.eq_active[:, 0] = held_ref
         ids = um._flap_ids(env); maj = list(um.MAJORS)
         ang = um.flap_angles(env)[:, maj]
         # one spring-up per episode: from the step the tape becomes cut until both majors reach the rest angle
-        popping = (cm.cut_fraction(env) >= CartonTapeFlapsKnife.POP_CUT) & ~env._pop_done
-        env._pop_done |= popping & (ang >= CartonTapeFlapsKnife.POP_ANGLE).all(1)
+        if not hasattr(env, "_pop_ref"):  # only when the reference has the spring-up (not in the cut-only reference)
+            env._pop_ref = bool(env._tr["state"][:, 1:3].max() > 0.2)
+        # ... and when the reference has them up at this step (2026-12-10: popping while the left hand still clamped the
+        # end pinned a major under its fingers and the releasing hand swept it down to 17 deg)
+        ref_up = env._tr["state"][env._tr_k, 1:3].min(1).values > 0.01
+        popping = (cm.cut_fraction(env) >= CartonTapeFlapsKnife.POP_CUT) & ~env._pop_done & env._pop_ref & ref_up
+        # done within 0.5 deg (2026-12-10 bug: a major sagging to 44.99 deg was never "done" and was pinned at 45 deg every
+        # step for the rest of the episode; a mid-episode reset (done) let it sag -> recording and replay differed)
+        env._pop_done |= popping & (ang >= CartonTapeFlapsKnife.POP_ANGLE - math.radians(0.5)).all(1)
         popping &= ~env._pop_done
-        C = env.scene["carton"]
-        dof = C.indexing.joint_v_adr[torch.tensor([ids[i] for i in maj], device=env.device)]
-        frac = ((CartonTapeFlapsKnife.POP_ANGLE - ang) / CartonTapeFlapsKnife.POP_ANGLE).clamp(0, 1)
-        env.sim.data.qfrc_applied[:, dof] = CartonTapeFlapsKnife.POP_TORQUE * frac * popping.unsqueeze(1).float()
+        # (2026-12-10) a torque either did not beat the hinge friction (0.01 N m: 10 deg) or flung the light flap: the
+        # spring-up is kinematic instead, POP_STEPS steps from where the major is to the rest angle
+        if popping.any():
+            e = popping.nonzero().flatten()
+            # never pull back a major that is already past the rest angle
+            new = torch.maximum(ang[e], (ang[e] + CartonTapeFlapsKnife.POP_ANGLE / CartonTapeFlapsKnife.POP_STEPS).clamp(max=CartonTapeFlapsKnife.POP_ANGLE))
+            jid = [ids[i] for i in maj]
+            env.scene["carton"].write_joint_state_to_sim(new, torch.zeros_like(new), joint_ids=jid, env_ids=e)
 
 
 @requires_model_fields("actuator_gainprm", "actuator_biasprm")
-def holding_stiffness(env, env_ids=None, scale: float = 10.0, hand: str = "left"):
-    """phaseC step event (connect scene): the holding hand's finger servos are `scale` x stiffer (kv x sqrt) while the
+def holding_stiffness(env, env_ids=None, scale: float = 10.0, hands: tuple = ("left", "right")):
+    """phaseC step event (connect scene; G1: both hands, the right one grips the knife by contact): the finger servos are `scale` x stiffer (kv x sqrt) while the
     reference holds the knife (the cut: the clamp needs it to keep the carton still at 2 N), normal otherwise (the
     flap reference was recorded with normal servos; stiff fingers push a major open early). Mirrors the real hand
     gripping hard while cutting and relaxing to open the flaps."""
@@ -132,7 +139,7 @@ def holding_stiffness(env, env_ids=None, scale: float = 10.0, hand: str = "left"
         return
     m = env.sim.mj_model
     if not hasattr(env, "_hold_ctrl"):
-        env._hold_ctrl = torch.tensor([i for i in range(m.nu) if m.actuator(i).name.startswith(f"{hand}/{hand}_finger")], device=env.device)
+        env._hold_ctrl = torch.tensor([i for i in range(m.nu) if any(m.actuator(i).name.startswith(f"{h}/{h}_finger") for h in hands)], device=env.device)
     T = CartonTapeFlapsKnife.N_TAPE
     strong = env._tr["internal"][env._tr_k, T + 4] > 0.5
     s = torch.where(strong, scale, 1.0).unsqueeze(1)

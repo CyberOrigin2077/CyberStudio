@@ -41,7 +41,7 @@ def _hand(side: str, hand: str = "wuji") -> EntityCfg:
     position servos, no tendon transmission; right = URDF, left = mirror; vertical knife in a hammer grip)."""
     if hand == "cyberdex_connect":  # phaseC (2026-12-10): shared bases for cut -> flap, knife is its own entity
         if side == "right":
-            pose, fn = {**cdx.RIGHT_PULL_GRIP_POSE, "wrist_.*": 0.0}, (lambda: cdx.get_connect_cyberdex_spec("right"))
+            pose, fn = {**cdx.RIGHT_KNIFE3_GRIP_Q, "wrist_.*": 0.0}, (lambda: cdx.get_connect_cyberdex_spec("right"))
         else:
             pose, fn = {"left_finger.*": 0.0, "wrist_.*": 0.0}, (lambda: cdx.get_connect_cyberdex_spec("left", strong=True))
     elif hand in ("cyberdex_pull", "cyberdex_clamp"):  # phaseK2 D2: demo pull-cut grip, knife 35 deg (user 2026-12-09)
@@ -67,13 +67,8 @@ def _hand(side: str, hand: str = "wuji") -> EntityCfg:
 
 
 def _connect_spec_fn(spec):
-    """phaseC: weld the knife to the right forearm (identity relative pose: the knife body frame is the forearm frame);
-    the table also collides with the knife bit so a released knife lands on it."""
-    import mujoco
-    names = [b.name for b in spec.bodies]
-    fa = next(n for n in names if n.endswith("right_forearm")); kn = next(n for n in names if n.endswith("knife"))
-    spec.add_equality(type=mujoco.mjtEq.mjEQ_WELD, objtype=mujoco.mjtObj.mjOBJ_BODY, name1=fa, name2=kn, name="knife_weld",
-                      data=[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1])
+    """phaseC: the table also collides with the knife bit so a released knife lands on it. G1 (2026-12-10, user: the
+    knife is held, not welded): no weld any more, the right fingers hold the knife by contact (cyberdex knife v3)."""
     for g in spec.geoms:
         if g.name.endswith("table") or "table" in (g.parent.name if g.parent else ""):
             g.contype |= cdx.KNIFE_BIT; g.conaffinity |= cdx.KNIFE_BIT
