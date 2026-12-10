@@ -1,0 +1,1266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="cyberDexV1">
+  <link
+    name="P0">
+    <inertial>
+      <origin
+        xyz="-0.132481336777524 2.07307347660465E-07 -3.20246527476171E-07"
+        rpy="0 0 0" />
+      <mass
+        value="0.198756196035934" />
+      <inertia
+        ixx="0.000321802145214198"
+        ixy="-5.98505608400255E-09"
+        ixz="4.70519766167408E-09"
+        iyy="0.000744699234537732"
+        iyz="3.68056163619E-09"
+        izz="0.000727687800357283" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P0.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P0.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="P1">
+    <inertial>
+      <origin
+        xyz="0.00364028816907843 -0.000183704753986211 -0.00145885925220248"
+        rpy="0 0 0" />
+      <mass
+        value="0.0142943487509564" />
+      <inertia
+        ixx="3.46327052654584E-06"
+        ixy="8.75796651011509E-09"
+        ixz="-8.41785171307061E-08"
+        iyy="3.62492604997928E-06"
+        iyz="6.43838017398857E-09"
+        izz="1.37923149937924E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J0"
+    type="continuous">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="P0" />
+    <child
+      link="P1" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P2">
+    <inertial>
+      <origin
+        xyz="0.0367703126685831 -0.00789251214070226 0.000685273507747216"
+        rpy="0 0 0" />
+      <mass
+        value="0.122180138045258" />
+      <inertia
+        ixx="5.50107593933418E-05"
+        ixy="-8.20169909819055E-06"
+        ixz="1.23917188169161E-06"
+        iyy="3.95361469901964E-05"
+        iyz="7.37853206161554E-06"
+        izz="7.41241470177836E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J1"
+    type="continuous">
+    <origin
+      xyz="0.0113 0 0"
+      rpy="1.5708 0 0" />
+    <parent
+      link="P1" />
+    <child
+      link="P2" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P3">
+    <inertial>
+      <origin
+        xyz="9.01275691520182E-06 0.00498152191211645 0.000146558757900116"
+        rpy="0 0 0" />
+      <mass
+        value="0.00353773244004831" />
+      <inertia
+        ixx="2.94853309218149E-07"
+        ixy="-2.23833136394871E-11"
+        ixz="-1.06980597060873E-10"
+        iyy="1.69472919386355E-07"
+        iyz="3.42600352787315E-09"
+        izz="2.34588879879285E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J2"
+    type="continuous">
+    <origin
+      xyz="0.0215 0.016 0.0005"
+      rpy="0 1.5708 0" />
+    <parent
+      link="P2" />
+    <child
+      link="P3" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P4">
+    <inertial>
+      <origin
+        xyz="0.0112888367340883 0.0122511356557875 -0.000644584317452888"
+        rpy="0 0 0" />
+      <mass
+        value="0.00574871754023662" />
+      <inertia
+        ixx="6.30382396238951E-07"
+        ixy="-2.67616003819469E-07"
+        ixz="-1.11033310785389E-08"
+        iyy="5.80893357913329E-07"
+        iyz="-4.30806031097771E-08"
+        izz="8.40890233010454E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J3"
+    type="continuous">
+    <origin
+      xyz="-0.00020275 0.013 0"
+      rpy="3.1416 -1.5708 0" />
+    <parent
+      link="P3" />
+    <child
+      link="P4" />
+    <axis
+      xyz="0 0 1" />
+  </joint>
+  <link
+    name="P5">
+    <inertial>
+      <origin
+        xyz="-1.56960208817225E-05 0.00111978840300797 -0.000100305756838379"
+        rpy="0 0 0" />
+      <mass
+        value="0.00219072644291267" />
+      <inertia
+        ixx="9.51907963596873E-08"
+        ixy="7.85979260375044E-12"
+        ixz="-9.13533083884575E-11"
+        iyy="8.25795157987882E-08"
+        iyz="-1.28138545337113E-09"
+        izz="8.4315317181907E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J4"
+    type="continuous">
+    <origin
+      xyz="0.024293 0.026568 -0.00020275"
+      rpy="-3.1416 1.0472 2.4009" />
+    <parent
+      link="P4" />
+    <child
+      link="P5" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P6">
+    <inertial>
+      <origin
+        xyz="3.61300243055251E-05 0.0188375973712417 0.000151952490606094"
+        rpy="0 0 0" />
+      <mass
+        value="0.00946981838790796" />
+      <inertia
+        ixx="1.10469823616981E-06"
+        ixy="-1.11147134250574E-09"
+        ixz="-3.5885394726943E-11"
+        iyy="5.89924588202698E-07"
+        iyz="1.06538026662307E-08"
+        izz="1.00760096226023E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J5"
+    type="continuous">
+    <origin
+      xyz="0 0.008 0"
+      rpy="3.1416 -1.5708 0" />
+    <parent
+      link="P5" />
+    <child
+      link="P6" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P7">
+    <inertial>
+      <origin
+        xyz="0.0012038251489726 0.0146250726966244 -9.62601938138685E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.00587503090216473" />
+      <inertia
+        ixx="3.6456953467771E-07"
+        ixy="-4.27857011414815E-08"
+        ixz="2.25873852781278E-11"
+        iyy="2.2458422883505E-07"
+        iyz="1.9769253640888E-10"
+        izz="3.38828131930599E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P7.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P7.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J6"
+    type="continuous">
+    <origin
+      xyz="0 0.031 0"
+      rpy="0 1.5708 0" />
+    <parent
+      link="P6" />
+    <child
+      link="P7" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P9">
+    <inertial>
+      <origin
+        xyz="-6.45256839032163E-05 0.00111803520680613 -0.000100306458166083"
+        rpy="0 0 0" />
+      <mass
+        value="0.00219072620659157" />
+      <inertia
+        ixx="9.51660746624276E-08"
+        ixy="5.57379490373457E-10"
+        ixz="-3.53813877045177E-11"
+        iyy="8.26041912761895E-08"
+        iyz="-1.2841449827606E-09"
+        izz="8.43152724201155E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P9.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P9.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J7"
+    type="continuous">
+    <origin
+      xyz="0.078219 0.02248 0.0031508"
+      rpy="-3.1416 1.4842 1.6808" />
+    <parent
+      link="P2" />
+    <child
+      link="P9" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P10">
+    <inertial>
+      <origin
+        xyz="0.0204941358298932 -0.000267284076513347 0.00096684598116812"
+        rpy="0 0 0" />
+      <mass
+        value="0.00810524492871572" />
+      <inertia
+        ixx="4.91640425304784E-07"
+        ixy="1.60117034762301E-09"
+        ixz="-3.88976752837912E-09"
+        iyy="1.08178288899743E-06"
+        iyz="-1.9020111660186E-09"
+        izz="9.93192911540365E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P10.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P10.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J8"
+    type="continuous">
+    <origin
+      xyz="-0.00034896 0.0079924 0"
+      rpy="-1.5708 0 1.6144" />
+    <parent
+      link="P9" />
+    <child
+      link="P10" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P11">
+    <inertial>
+      <origin
+        xyz="0.0144283977281134 -0.00128989560896792 -0.000401348387791052"
+        rpy="0 0 0" />
+      <mass
+        value="0.00325716829108764" />
+      <inertia
+        ixx="9.66738215679532E-08"
+        ixy="6.2196493350275E-09"
+        ixz="-1.03434644108146E-08"
+        iyy="2.58522834149006E-07"
+        iyz="5.77451840249503E-10"
+        izz="2.47770882504244E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P11.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P11.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J9"
+    type="continuous">
+    <origin
+      xyz="0.037 0 0.0007"
+      rpy="1.5708 0 0" />
+    <parent
+      link="P10" />
+    <child
+      link="P11" />
+    <axis
+      xyz="0 0 1" />
+  </joint>
+  <link
+    name="P12">
+    <inertial>
+      <origin
+        xyz="0.0122058580250846 -0.000572893466848192 0.000138964191141604"
+        rpy="0 0 0" />
+      <mass
+        value="0.0029429562894934" />
+      <inertia
+        ixx="6.89902972871981E-08"
+        ixy="1.23927412210494E-08"
+        ixz="4.112762775387E-09"
+        iyy="1.40639157457305E-07"
+        iyz="-1.1732727886353E-09"
+        izz="1.27026974930102E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P12.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P12.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J10"
+    type="continuous">
+    <origin
+      xyz="0.023953 -0.0015 0"
+      rpy="0 0 -0.062541" />
+    <parent
+      link="P11" />
+    <child
+      link="P12" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P13">
+    <inertial>
+      <origin
+        xyz="0.00111978551635245 1.56965407917957E-05 -0.000100305839349456"
+        rpy="0 0 0" />
+      <mass
+        value="0.00219072642170792" />
+      <inertia
+        ixx="8.25795129019873E-08"
+        ixy="-7.83684258403237E-12"
+        ixz="-1.28138506875935E-09"
+        iyy="9.51907461462878E-08"
+        iyz="9.13560935892655E-11"
+        izz="8.43152666451896E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P13.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P13.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J11"
+    type="continuous">
+    <origin
+      xyz="0.082 0 0.0005"
+      rpy="1.5708 0 0" />
+    <parent
+      link="P2" />
+    <child
+      link="P13" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P14">
+    <inertial>
+      <origin
+        xyz="0.0206017206982615 0.000963312798527834 0.000269314619326953"
+        rpy="0 0 0" />
+      <mass
+        value="0.00806920202424748" />
+      <inertia
+        ixx="4.85258315917798E-07"
+        ixy="-4.37066900092657E-09"
+        ixz="-1.68908311288017E-09"
+        iyy="9.73607802236205E-07"
+        iyz="1.8693000170357E-09"
+        izz="1.05991748848145E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P14.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P14.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J12"
+    type="continuous">
+    <origin
+      xyz="0.008 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="P13" />
+    <child
+      link="P14" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="P15">
+    <inertial>
+      <origin
+        xyz="0.0155432918575339 0.00234797229916769 -0.000406129951564278"
+        rpy="0 0 0" />
+      <mass
+        value="0.00395052537081548" />
+      <inertia
+        ixx="1.37497143817057E-07"
+        ixy="-4.0665879312861E-08"
+        ixz="-9.48950999550397E-09"
+        iyy="3.20450259215635E-07"
+        iyz="-1.5438355358884E-09"
+        izz="3.19020482510078E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P15.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P15.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J13"
+    type="continuous">
+    <origin
+      xyz="0.037 0.0007 5E-05"
+      rpy="0 0 0" />
+    <parent
+      link="P14" />
+    <child
+      link="P15" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P16">
+    <inertial>
+      <origin
+        xyz="0.0122058753850073 -0.000572905602042401 0.000172599107396712"
+        rpy="0 0 0" />
+      <mass
+        value="0.00294295698247021" />
+      <inertia
+        ixx="6.8990001036822E-08"
+        ixy="1.23931946883536E-08"
+        ixz="4.11269644414509E-09"
+        iyy="1.40638859743451E-07"
+        iyz="-1.17316984933651E-09"
+        izz="1.27027192005205E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P16.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P16.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J14"
+    type="continuous">
+    <origin
+      xyz="0.025583 0.0046381 -5E-05"
+      rpy="0 0 0.17935" />
+    <parent
+      link="P15" />
+    <child
+      link="P16" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P17">
+    <inertial>
+      <origin
+        xyz="0.00111978572485733 1.56958610593879E-05 -0.000100305100852677"
+        rpy="0 0 0" />
+      <mass
+        value="0.00219072608445299" />
+      <inertia
+        ixx="8.25795076567108E-08"
+        ixy="-7.83896700503332E-12"
+        ixz="-1.28139095578861E-09"
+        iyy="9.51907523145674E-08"
+        iyz="9.13492259888856E-11"
+        izz="8.43152680842514E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P17.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P17.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J15"
+    type="continuous">
+    <origin
+      xyz="0.074971 -0.022241 0.0035259"
+      rpy="1.4911 -0.052194 -0.12324" />
+    <parent
+      link="P2" />
+    <child
+      link="P17" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P18">
+    <inertial>
+      <origin
+        xyz="0.0204941844738238 0.000267276717673933 -0.000966849915689578"
+        rpy="0 0 0" />
+      <mass
+        value="0.00810530554013137" />
+      <inertia
+        ixx="4.91644348986163E-07"
+        ixy="-1.60054142672419E-09"
+        ixz="3.88969836623295E-09"
+        iyy="1.0817876781954E-06"
+        iyz="-1.90213674415528E-09"
+        izz="9.93194472535884E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P18.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P18.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J16"
+    type="continuous">
+    <origin
+      xyz="0.008 0 0"
+      rpy="1.5708 0 0" />
+    <parent
+      link="P17" />
+    <child
+      link="P18" />
+    <axis
+      xyz="0 0 1" />
+  </joint>
+  <link
+    name="P19">
+    <inertial>
+      <origin
+        xyz="0.0144808166902465 -0.000385589140079617 -0.000401340943887905"
+        rpy="0 0 0" />
+      <mass
+        value="0.00325717452369635" />
+      <inertia
+        ixx="9.65301772719034E-08"
+        ixy="-3.92468880087044E-09"
+        ixz="-1.03593607335844E-08"
+        iyy="2.58666428166429E-07"
+        iyz="-7.01789974871568E-11"
+        izz="2.47770821661947E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P19.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P19.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J17"
+    type="continuous">
+    <origin
+      xyz="0.037 0 -0.0007"
+      rpy="-1.5708 0 0" />
+    <parent
+      link="P18" />
+    <child
+      link="P19" />
+    <axis
+      xyz="0 0 1" />
+  </joint>
+  <link
+    name="P20">
+    <inertial>
+      <origin
+        xyz="0.0122178143980544 0.000191085650149747 0.000138958699103627"
+        rpy="0 0 0" />
+      <mass
+        value="0.00294295642299587" />
+      <inertia
+        ixx="6.77238421331128E-08"
+        ixy="7.82693763458333E-09"
+        ixz="4.17814916840764E-09"
+        iyy="1.41905173285635E-07"
+        iyz="-9.13936028527454E-10"
+        izz="1.27027125572562E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P20.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P20.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J18"
+    type="continuous">
+    <origin
+      xyz="0.024 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="P19" />
+    <child
+      link="P20" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P21">
+    <inertial>
+      <origin
+        xyz="0.00111894939286056 4.60194473991989E-05 -0.000100308350783888"
+        rpy="0 0 0" />
+      <mass
+        value="0.00219072996936059" />
+      <inertia
+        ixx="8.25893229521353E-08"
+        ixy="-3.49157711979138E-10"
+        ixz="-1.28340213127658E-09"
+        iyy="9.51810985581226E-08"
+        iyz="5.66636518546163E-11"
+        izz="8.43153938614817E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P21.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P21.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J19"
+    type="continuous">
+    <origin
+      xyz="0.064477 -0.042521 0.00823"
+      rpy="1.4156 -0.15522 -0.24984" />
+    <parent
+      link="P2" />
+    <child
+      link="P21" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P22">
+    <inertial>
+      <origin
+        xyz="0.0150070311030256 0.000438352205357165 -0.000183487425836182"
+        rpy="0 0 0" />
+      <mass
+        value="0.00605102564920535" />
+      <inertia
+        ixx="3.68353729810943E-07"
+        ixy="8.87119924512535E-09"
+        ixz="2.51217910871116E-09"
+        iyy="5.15488954839556E-07"
+        iyz="-5.08511466666279E-10"
+        izz="5.94133400891946E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P22.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P22.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J20"
+    type="continuous">
+    <origin
+      xyz="0.0079971 0.00021661 0"
+      rpy="0 0 0.027079" />
+    <parent
+      link="P21" />
+    <child
+      link="P22" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="P23">
+    <inertial>
+      <origin
+        xyz="0.0126536734282701 -0.00177765426489541 -0.000448247682617291"
+        rpy="0 0 0" />
+      <mass
+        value="0.00251506667869454" />
+      <inertia
+        ixx="7.12123755968248E-08"
+        ixy="7.00604928266291E-09"
+        ixz="-6.42202396639384E-09"
+        iyy="1.70482742731036E-07"
+        iyz="1.23019673672941E-09"
+        izz="1.71186286344003E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P23.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P23.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J21"
+    type="continuous">
+    <origin
+      xyz="0.027 0 -9.2942E-05"
+      rpy="0 0.0034423 0" />
+    <parent
+      link="P22" />
+    <child
+      link="P23" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="P24">
+    <inertial>
+      <origin
+        xyz="0.0105988446998703 -0.00103924405212728 0.000213634082707845"
+        rpy="0 0 0" />
+      <mass
+        value="0.00233611558654156" />
+      <inertia
+        ixx="4.60739351568076E-08"
+        ixy="1.07257242055263E-08"
+        ixz="3.04292461498237E-09"
+        iyy="8.34610376194586E-08"
+        iyz="-9.44569077013304E-10"
+        izz="8.06232348610883E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P24.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://cyberDexV1/meshes/P24.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="J22"
+    type="continuous">
+    <origin
+      xyz="0.020903 -0.0020211 0"
+      rpy="0 0 -0.096394" />
+    <parent
+      link="P23" />
+    <child
+      link="P24" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+</robot>
