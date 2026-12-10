@@ -144,7 +144,8 @@ def fit_hand(s, P):
     out = np.array(out); out = np.stack([np.convolve(np.pad(out[:, j], 3, mode="edge"), np.ones(7) / 7, mode="valid") for j in range(out.shape[1])], 1)
     print(s, "fit tip err median cm (thumb..little)", np.median(err, 0).round(1), "p90", np.percentile(err, 90, 0).round(1), flush=True)
     return out
-DEM = {}; AX = {}; FTIP = {}
+DEM = {}; AX = {}; FTIP = {}; MPH = {}
+MRT = _g("MRT", "0") == "1"
 # demo correction before the flip (user, 2026-12-10: both majors are spread open together by thumb + index of both
 # hands). The tracked tips sit ~1 cm too high / outside the end there (left index at z 14.8 = on top of the far
 # major, sim fingers landed on the flaps and pressed them down), so until 1.15 s the thumb and index tips are put into
@@ -211,6 +212,12 @@ for s, k in KEY.items():
         # pushed the near major over 180 deg (2026-12-10)
         DEM[s]["tips"] = np.array(FTIP[s]) if _g("FTIPS", "1") == "1" else Pf[:, [4, 8, 12, 16, 20]] * 100
     print(s, "wrist rx/ry/rz deg, every 40 frames", np.degrees(rot[::40]).round(0).tolist(), flush=True)
+    # minor-push window: demo index tip low in the carton end after the flip (right demo ~2.8-4.4 s, left ~5.6-6.0 s),
+    # plus MEXT s for the sweep out
+    zi, dxi = P[:, 8, 2], float(D["carton_size"][0]) / 2 - np.abs(P[:, 8, 0])
+    m = (TD > FLIP_END + 0.3) & (dxi > 0) & (zi - HZ < float(_g("MWIN_DZ", 0.035)))
+    MPH[s] = (float(TD[m].min()), float(TD[m].max()) + float(_g("MEXT", 0.6))) if m.any() else (99.0, 99.0)
+    print(s, "minor window demo s", np.round(MPH[s], 2), flush=True)
 def demo_at(s, td):
     i = np.clip(np.searchsorted(TD, td), 1, len(TD) - 1); w = (td - TD[i - 1]) / (TD[i] - TD[i - 1]); w = min(max(w, 0), 1)
     d = DEM[s]; L = lambda x: x[i - 1] * (1 - w) + x[i] * w
@@ -225,9 +232,10 @@ def finger_action(s, curl):
     q = I["dflt"] + c * (I["far"] - I["dflt"]); return (q - I["dflt"]) / 1.5
 
 p_start = {s: ctrl_point(s).clone() for s in HANDS}; LOGR = []; CORR = {s: torch.zeros(3, device=dev) for s in HANDS}
+MC = {s: torch.zeros(3, device=dev) for s in HANDS}; MHOLD = {s: 0.0 for s in HANDS}; MWAIT = {}
 frames, rec = [], []; T = 0.0; td = TD0; maxd = 0.0; A = env.action_manager.total_action_dim; errs = []
 while T < EP and td < TD[-1]:
-    a = torch.zeros(1, A, device=dev); e_max = 0.0
+    a = torch.zeros(1, A, device=dev); e_max = 0.0; MWAIT.clear()
     for s, H in HANDS.items():
         if FIT:
             qd, tips_d = demo_q(s, td); qd = torch.tensor(qd, device=dev, dtype=torch.float32); o = off[s]; I = info[s]
@@ -242,10 +250,49 @@ while T < EP and td < TD[-1]:
             qw = H.data.joint_pos[0, I["wid"]]
             # the wrist servos sag under load (left hand pitched 46 deg: thumb/index 1.3-1.6 cm off with joints on
             # target, 2026-12-10): integrate the thumb+index tip error into the wrist translation target
-            if T >= PRE:
+            if T >= PRE and not (MRT and MPH[s][0] <= td <= MPH[s][1]):
                 tp_now = ((H.data.site_pos_w[0, I["tips"][:2]] - c0) * 100).mean(0)
                 CORR[s] = (CORR[s] + (torch.tensor(tips_d[:2].mean(0), device=dev, dtype=torch.float32) - tp_now) / 100 * dt * 2.0).clamp(-0.03, 0.03)
             qd = qd.clone(); qd[:3] += CORR[s]
+            w0, w1 = MPH[s]
+            if MRT and T >= PRE and w0 <= td <= w1:
+                # live minor push: the index tip target is set from the minor's actual angle in the sim (offline fit
+                # cannot see it: tips went over the still-flat minor, 2026-12-10). Not under the minor yet: go down in
+                # the gap, then in under it MDEPTH below; under it: along its underside at angle + MLEAD.
+                k = 3 if s == "right" else 2; sg = -1.0 if s == "right" else 1.0
+                phi = float(um.flap_angles(env)[0, k]); cpos = C.data.root_link_pos_w[0]
+                tipw = H.data.site_pos_w[0, I["tips"][1]]; tip = (tipw - cpos).cpu().numpy()
+                hx = float(D["carton_size"][0]) / 2; RMm = 0.055; dxt = hx - sg * tip[0]; dzt = tip[2] - HZ
+                cu, su = np.cos(phi), np.sin(phi)
+                # under = below the minor's underside (cardboard + tip radius MTHK; a tip resting on top of the flat
+                # minor at z 13.2 cm counted as under and pressed it down, 2026-12-10)
+                MTHK = float(_g("MTHK", 0.008)); ex, ez = RMm * cu, RMm * su
+                under = dxt > 0 and np.hypot(dxt, dzt) < RMm and dzt * cu - dxt * su < -MTHK
+                MD, rr = float(_g("MDEPTH", 0.018)), float(_g("MR", 0.7)) * RMm
+                if under:
+                    ang = min(phi + np.radians(float(_g("MLEAD", 25))), np.radians(130)); tdx, tdz = rr * np.cos(ang) + TCLR * np.sin(ang), rr * np.sin(ang) - TCLR * np.cos(ang)
+                # thumb / index / middle all past the free edge before going down (the right thumb rested on the nx
+                # edge and held the hand up, 2026-12-10)
+                t3 = (H.data.site_pos_w[0, I["tips"][:3]] - cpos).cpu().numpy(); dx3 = hx - sg * t3[:, 0]
+                ok3 = (dx3 > 0) & (t3[:, 2] < HZ + ez + 0.02)  # only tips inside the end near the minor (outside ones gave a 6 cm shift that dragged the carton 9 cm)
+                dxa = float(dx3[ok3].min()) if ok3.any() else dxt; sh_in = min(0.03, max(0.0, ex + 0.012 - dxa))
+
+                if not under and dxa < ex + 0.008:  # over the minor: inward past its free edge, staying above it
+                    tdx, tdz = dxt + sh_in + 0.006, max(dzt, ez + 0.01)
+                elif not under and dzt > ez - MD + 0.009:  # in the gap: down below the free edge
+                    tdx, tdz = dxt + sh_in, ez - MD
+                else:  # below the edge: slide out under the minor
+                    tdx, tdz = rr * cu + MD * su, rr * su - MD * cu
+                tgt = cpos + torch.tensor([sg * (hx - tdx), tip[1], HZ + tdz], device=dev, dtype=torch.float32)
+                MC[s] = (MC[s] + (tgt - tipw) * dt * float(_g("MGAIN", 4.0))).clamp(-0.08, 0.08)
+                # demo clock waits for the minor: required angle grows linearly to MTGT over the window
+                req = np.radians(float(_g("MTGT", 100))) * min(1.0, (td - w0) / max(w1 - w0 - float(_g("MEXT", 0.6)) * 0.5, 0.1))
+                if phi < req - np.radians(10) and MHOLD[s] < float(_g("MHOLD_S", 8)): MWAIT[s] = True; MHOLD[s] += dt
+                if _g("MDBG") and abs(T * 2 - round(T * 2)) < dt / 2:
+                    print("MDBG", s, round(T, 1), round(td, 2), "phi", round(np.degrees(phi)), "under", under, "tip", np.round(tip * 100, 1).tolist(), "tgt", np.round((tgt - cpos).cpu().numpy() * 100, 1).tolist(), flush=True)
+            else:
+                MC[s] *= 0.995
+            qd[:3] += torch.tensor(AX[s] @ MC[s].cpu().numpy(), device=dev, dtype=torch.float32)
             a[0, o:o + 6] = ((qd[:6] - qw) / torch.tensor([0.006] * 3 + [0.03] * 3, device=dev)).clamp(-1, 1)
             a[0, o + 6:o + 27] = (qd[6:] - I["dflt"]) / 1.5
             if T >= PRE:
@@ -273,7 +320,7 @@ while T < EP and td < TD[-1]:
     if T >= PRE:
         errs.append(e_max)
         # above GATE the clock slows instead of stopping: a tip blocked by a flap froze the clock for good
-        td += dt if e_max < GATE else dt * float(_g("SLOW", 0))
+        td += 0.0 if MWAIT else dt if e_max < GATE else dt * float(_g("SLOW", 0))
     fl = np.degrees(um.flap_angles(env)[0].cpu().numpy()); cp = (C.data.root_link_pos_w[0] - c0) * 1000
     maxd = max(maxd, float(cp[:2].norm()))
     if (fl >= 90).all() and "t_open" not in globals(): t_open = T
