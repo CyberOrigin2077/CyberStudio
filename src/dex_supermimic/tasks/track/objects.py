@@ -101,7 +101,10 @@ class CartonTapeFlapsKnife:
         # majors already sprung up if the tape is (nearly) cut at this reference step
         if not hasattr(env, "_pop_done"):
             env._pop_done = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
-        env._pop_done[env_ids] = internal[:, :T].mean(1) >= CartonTapeFlapsKnife.POP_CUT
+        # (2026-12-10: was "tape cut"; the spring-up now waits for the reference, so a reset between the cut and the
+        # spring-up must still spring) -> done if the restored majors are already up
+        maj = list(um.MAJORS)
+        env._pop_done[env_ids] = (internal[:, T + torch.tensor(maj, device=env.device)] > math.radians(1.0)).all(1)  # already sprung (or springing)
 
     @staticmethod
     def step(env):

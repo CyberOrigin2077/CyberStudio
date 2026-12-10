@@ -36,7 +36,7 @@ register_mjlab_task(
 # phaseC C0 (2026-12-10): the connect scene replaying each sub-task reference (scene checks before stitching)
 from .track_cfg import track_connect_cfg  # noqa: E402
 for _tid, _ref, _ch, _ep in (("Dex-Track-ConnCut", "ref_conn_cut.npz", ("left",), 20.0), ("Dex-Track-ConnFlap", "ref_conn_flap.npz", ("left", "right"), 30.0),
-                         ("Dex-Track-Conn", "ref_conn.npz", ("left", "right"), 45.0)):
+                         ("Dex-Track-Conn", "ref_conn.npz", ("left", "right"), 50.0)):
     register_mjlab_task(
         task_id=_tid,
         env_cfg=track_connect_cfg(ref_file=_ref, contact_hands=_ch, episode_s=_ep),

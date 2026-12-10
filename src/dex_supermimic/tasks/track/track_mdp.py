@@ -88,6 +88,7 @@ def load_ref(env, env_ids=None, file: str = ""):
     tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
     # steps where the reference holds the tool (optional; e.g. the tool is put down part-way): elsewhere the tool is not
     # tracked (clock gate on the fingertips, no tool reward / termination)
+    tr["anchors"] = torch.tensor(meta["anchors"], device=dev) if meta.get("anchors") else None
     tr["tool_active"] = torch.tensor(R["tool_active"], dtype=torch.bool, device=dev) if "tool_active" in R else None
     # reference velocities (object frame palm, joint states) for velocity tracking: where the reference hand is still,
     # the hand must be still (2026-12-09: the trained left hand wandered 2 cm during the interaction while the reference stood)
@@ -110,6 +111,7 @@ def load_ref(env, env_ids=None, file: str = ""):
     env._tr_prog = torch.zeros(n, dtype=torch.long, device=dev)
     env._tr_dk = torch.zeros(n, device=dev)
     env._tr_dxy = torch.zeros(n, 2, device=dev)
+    env._tr_dyaw = torch.zeros(n, device=dev); env._tr_c = torch.zeros(n, 2, device=dev)  # phase anchor yaw + centre
     obj = objects.get(meta["object"]); env._tr_obj = obj
     # ids
     env._tr_ids = {}
@@ -242,10 +244,23 @@ class ResidualJointPositionActionCfg(JointPositionActionCfg):
         return ResidualJointPositionAction(self, env)
 
 
+def _yaw(q):  # (N, 4) wxyz -> yaw about z
+    return torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
+
+
 def _shifted(env, key, k, ids=None):
     _ensure(env)
     q = env._tr[key][k].clone()
-    q[:, :2] += env._tr_dxy if ids is None else env._tr_dxy[ids]  # wrist_tx / wrist_ty first (entity joint order)
+    sel = (lambda t: t) if ids is None else (lambda t: t[ids])
+    q[:, :2] += sel(env._tr_dxy)  # wrist_tx / wrist_ty first (entity joint order)
+    # phase anchor yaw (see track_step): wrist positions turned by the object's yaw offset about its anchor position
+    # (small angles: the hand orientation is not turned)
+    yaw = sel(env._tr_dyaw)
+    if bool((yaw != 0).any()):
+        h = key.split("_", 1)[1]; E = env.scene[h]
+        base = sel(E.data.root_link_pos_w[:, :2] - env.scene.env_origins[:, :2])
+        c = sel(env._tr_c); p = base + q[:, :2] - c; co, si = torch.cos(yaw), torch.sin(yaw)
+        q[:, 0] = co * p[:, 0] - si * p[:, 1] + c[:, 0] - base[:, 0]; q[:, 1] = si * p[:, 0] + co * p[:, 1] + c[:, 1] - base[:, 1]
     return q
 
 
@@ -274,6 +289,18 @@ def track_step(env, env_ids=None):
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
     env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
+    # phase anchors (optional meta "anchors": reference steps): when the clock reaches one, the rest of the reference is
+    # re-shifted to where the object actually is (as the reset does at the start), so an object offset left by one phase
+    # does not carry into the next (2026-12-10)
+    if R["anchors"] is not None:
+        hit = adv & torch.isin(env._tr_k, R["anchors"])
+        if hit.any():
+            O = env.scene[env._tr_obj.entity].data
+            obj_xy = O.root_link_pos_w[:, :2] - env.scene.env_origins[:, :2]
+            env._tr_dxy = torch.where(hit.unsqueeze(1), obj_xy - R["op"][env._tr_k, :2], env._tr_dxy)
+            env._tr_c = torch.where(hit.unsqueeze(1), obj_xy, env._tr_c)
+            yaw = _yaw(O.root_link_quat_w) - _yaw(R["oq"][env._tr_k])
+            env._tr_dyaw = torch.where(hit, torch.atan2(torch.sin(yaw), torch.cos(yaw)), env._tr_dyaw)
     if hasattr(env._tr_obj, "step"):  # object mechanics that follow the reference clock (adapter hook)
         env._tr_obj.step(env)
     slot = env._tr_t % P.stall; ar = torch.arange(env.num_envs, device=env.device)
@@ -292,6 +319,7 @@ def reset_track(env, env_ids, p_start: float = 0.3, tail: int = 30):
     k0 = torch.where(torch.rand(n, device=dev) < p_start, torch.zeros_like(k0), k0)
     start = obj.start_pos(env)[env_ids]
     dxy = start[:, :2] - R["op"][0, :2]
+    env._tr_dyaw[env_ids] = 0.0
     env._tr_dxy[env_ids] = dxy; env._tr_k[env_ids] = k0; env._tr_stall[env_ids] = 0; env._tr_dk[env_ids] = 0
     env._tr_hist[env_ids] = k0.unsqueeze(1); env._tr_t[env_ids] = 0
     pos = R["op"][k0].clone(); pos[:, :2] += dxy

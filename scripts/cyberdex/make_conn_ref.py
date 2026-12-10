@@ -72,7 +72,7 @@ Lrel = np.repeat(Lu[None], len(CLO), 0); Lrel[:, 6:] = CLO
 Lrel = np.concatenate([ease(L0, Lu, 20), Lrel])
 L1 = Lrel[-1].copy(); L1[2] += float(os.environ.get("LUP", 0.05)); L1[0] += float(os.environ.get("LAWAY", 0.0))
 LOPEN = len(CLO); LSTART = REL + 30
-left = np.concatenate([np.repeat(L0[None], LSTART, 0), Lrel, ease(Lrel[-1], L1, 30), ease(L1, L2, 50), ease(L2, L5, 30)])
+left = np.concatenate([np.repeat(L0[None], LSTART, 0), Lrel, ease(Lrel[-1], L1, 30), ease(L1, L2, 100), ease(L2, L5, 50)])
 STIFF_END = LSTART + LOPEN + 30 + 10
 n = max(len(right), len(left))
 right = np.concatenate([right, np.repeat(right[-1:], n - len(right), 0)])
@@ -162,7 +162,7 @@ out = {k: np.array(v, dtype=np.float32) for k, v in rec.items()}
 out["contact_l"] = out["contact_l"] > 0.5; out["contact_r"] = out["contact_r"] > 0.5
 out.update(t=np.arange(K) * 0.02, q_left=q["left"].astype(np.float32), q_right=q["right"].astype(np.float32))
 out["tool_active"] = held > 0.5
-meta = {**json.loads(str(C["meta"])), "contact_hands": ["left", "right"], "tool_active": "only while held (knife put down at step %d)" % (Kc + REL),
+meta = {**json.loads(str(C["meta"])), "contact_hands": ["left", "right"], "anchors": [Kc + n], "tool_active": "only while held (knife put down at step %d)" % (Kc + REL),
         "source": "make_conn_ref.py: ref_conn_cut + scripted transition (%d steps) + ref_conn_flap, replayed in the connect scene at 2 N" % n}
 out["meta"] = json.dumps(meta)
 P = np.array(rec["obj_pose"])[:, :3]; disp = np.linalg.norm(P[:, :2] - P[0, :2], axis=1)
