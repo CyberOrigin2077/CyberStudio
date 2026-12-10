@@ -77,7 +77,7 @@ def _limit_thumb_backbend(spec, side: str, deg: float = THUMB_BACK_DEG) -> None:
                 a.ctrlrange = [max(a.ctrlrange[0], lo), a.ctrlrange[1]]
 
 
-def get_floating_cyberdex_spec(side: str, attach_quat=None) -> mujoco.MjSpec:
+def get_floating_cyberdex_spec(side: str, attach_quat=None, hinge_range=None) -> mujoco.MjSpec:
     hand = get_cyberdex_spec(side)
     for g in hand.geoms:
         if g.contype or g.conaffinity:
@@ -92,7 +92,7 @@ def get_floating_cyberdex_spec(side: str, attach_quat=None) -> mujoco.MjSpec:
         wrist.add_joint(name=name, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=axis,
                         range=[-WRIST_SLIDE_RANGE, WRIST_SLIDE_RANGE], damping=5.0, armature=0.1)
     for name, axis in zip(WRIST_HINGE_JOINTS, np.eye(3)):
-        r = WRIST_HINGE_RANGE[name]
+        r = (hinge_range or WRIST_HINGE_RANGE)[name]
         wrist.add_joint(name=name, type=mujoco.mjtJoint.mjJNT_HINGE, axis=axis, range=[-r, r], damping=0.5, armature=0.01)
     frame = wrist.add_frame(quat=_to_model_quat(PALM_DOWN_QUAT if attach_quat is None else attach_quat))
     spec.attach(hand, frame=frame, prefix="")
@@ -219,3 +219,52 @@ def get_left_clamp_cyberdex_spec() -> mujoco.MjSpec:
 
 def get_left_demo_cyberdex_spec() -> mujoco.MjSpec:
     return get_floating_cyberdex_spec("left", attach_quat=_quat(np.array(DEMO_LEFT_HOLD_ROWS).T))
+
+
+# ----------------------------------------------------------------------------- connect scene (phaseC, 2026-12-10)
+# One hand base per side for cut -> flap: the slerp midpoint of the cut base (left clamp / right pull-cut) and the flap
+# base (palm down; left fingers -x), so the wrist hinges reach both (left bases differ by 109 deg, right by 37 deg).
+# Hinge chain rotation J (rx, ry, rz on one body) multiplies the base from the left: R = J @ B.
+from scipy.spatial.transform import Rotation as _Rot, Slerp as _Slerp  # noqa: E402
+
+_RZ180 = np.diag([-1.0, -1.0, 1.0])
+CUT_BASE = {"left": np.array(DEMO_LEFT_CLAMP_ROWS).T, "right": np.array(DEMO_RIGHT_CUT_ROWS).T}
+FLAP_BASE = {"left": _RZ180 @ _PALM_DOWN, "right": _PALM_DOWN}
+CONNECT_HINGE_RANGE = {"wrist_rx": 1.4, "wrist_ry": 1.4, "wrist_rz": np.pi}
+
+
+def connect_base(side: str) -> np.ndarray:
+    r = _Rot.from_matrix(np.stack([CUT_BASE[side], FLAP_BASE[side]]))
+    return _Slerp([0.0, 1.0], r)(0.5).as_matrix()
+
+
+def base_change_hinges(q_hinge: np.ndarray, B_old: np.ndarray, B_new: np.ndarray) -> np.ndarray:
+    """(N, 3) wrist hinge angles (rx, ry, rz) on base B_old -> angles giving the same hand orientation on base B_new."""
+    J = _Rot.from_euler("XYZ", q_hinge).as_matrix() @ B_old @ B_new.T
+    return _Rot.from_matrix(J).as_euler("XYZ")
+
+
+def get_connect_cyberdex_spec(side: str, strong: bool = False) -> mujoco.MjSpec:
+    spec = get_floating_cyberdex_spec(side, attach_quat=_quat(connect_base(side)), hinge_range=CONNECT_HINGE_RANGE)
+    if strong:  # force limit x10; the stiffness is switched per phase by the scene (tasks.track.objects.holding_stiffness)
+        _scale_finger_servos(spec, 1.0, LEFT_CLAMP_FORCE_SCALE)
+    return spec
+
+
+def get_knife_entity_spec() -> mujoco.MjSpec:
+    """The pull knife as its own free body (welded to right_forearm by the scene while held; release = deactivate the
+    weld per env). Body frame = right_forearm frame at the weld, geoms as in get_right_pullknife_cyberdex_spec."""
+    spec = mujoco.MjSpec(); spec.compiler.degree = False
+    K = ANAT @ knife2_frame(); q = _quat(K); P = ANAT @ np.array(KNIFE2_PASS, float); a, b = K[:, 0], K[:, 1]
+    body = spec.worldbody.add_body(name="knife", mass=0.06, inertia=[2e-5, 7e-5, 7e-5])
+    body.add_freejoint(name="knife_joint")
+    Bx = mujoco.mjtGeom.mjGEOM_BOX
+    kc = dict(contype=KNIFE_BIT, conaffinity=KNIFE_BIT, friction=[0.3, 0.005, 0.0001], density=0)
+    body.add_geom(name="knife_handle", type=Bx, size=KNIFE2_HANDLE_HALF, pos=P, quat=q, rgba=(0.95, 0.8, 0.1, 1), **kc)
+    blade_c = P + (KNIFE2_HANDLE_HALF[0] + KNIFE2_BLADE_LEN / 2) * a + 0.004 * b
+    body.add_geom(name="knife_blade", type=Bx, size=(KNIFE2_BLADE_LEN / 2, KNIFE2_BLADE_HALF_B, 0.00025), pos=blade_c, quat=q,
+                  rgba=(0.8, 0.8, 0.85, 1), **kc)
+    tip = P + (KNIFE2_HANDLE_HALF[0] + KNIFE2_BLADE_LEN) * a + (0.004 + KNIFE2_BLADE_HALF_B) * b
+    body.add_site(name="knife_tip", pos=tip, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
+    body.add_site(name="knife_mid", pos=blade_c, size=[0.002] * 3, rgba=(1, 0, 0, 1), group=3)
+    return spec

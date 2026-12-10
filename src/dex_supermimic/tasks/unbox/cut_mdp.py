@@ -44,14 +44,16 @@ def _init(env):
         env._tape_fresh = torch.full((n,), 3, dtype=torch.long, device=dev)  # steps left with cutting disabled
         env._cut_force = torch.full((n,), 5.0, device=dev)
         r = env.scene["right"]
-        env._knife_sites = r.find_sites(["knife_tip", "knife_mid"], preserve_order=True)[0]
+        # phaseC connect scene: the knife is its own entity (welded while held)
+        env._knife_ent = "knife" if "knife" in env.scene.entities else "right"
+        env._knife_sites = env.scene[env._knife_ent].find_sites(["knife_tip", "knife_mid"], preserve_order=True)[0]
         env._rpalm = r.find_bodies(["right_palm_link"])[0]
         env._carton_body = env.scene["carton"].find_bodies(["carton"])[0]
 
 
 def knife_tip_w(env) -> torch.Tensor:
     _init(env)
-    return env.scene["right"].data.site_pos_w[:, env._knife_sites[0]]
+    return env.scene[env._knife_ent].data.site_pos_w[:, env._knife_sites[0]]
 
 
 def knife_tip_carton(env) -> torch.Tensor:
@@ -152,7 +154,7 @@ def left_knife_dist(env: ManagerBasedRlEnv) -> torch.Tensor:
     """Min distance from the knife (tip, blade centre) to any left-hand body origin or fingertip (m)."""
     _init(env)
     r, l = env.scene["right"], env.scene["left"]
-    k = r.data.site_pos_w[:, env._knife_sites]  # (N, 2, 3)
+    k = env.scene[env._knife_ent].data.site_pos_w[:, env._knife_sites]  # (N, 2, 3)
     pts = torch.cat([l.data.body_link_pos_w, l.data.site_pos_w], dim=1)  # (N, B+S, 3)
     return torch.cdist(k, pts).amin(dim=(1, 2))
 

@@ -39,7 +39,12 @@ _START = {"left": HAND_START["left"], "right": (HAND_START["right"][0], HAND_STA
 def _hand(side: str, hand: str = "wuji") -> EntityCfg:
     """hand="wuji": Wuji Hand 2 (mirrored left); hand="cyberdex": company tendon hand cyberDexV1 (phaseK2 D0: joint
     position servos, no tendon transmission; right = URDF, left = mirror; vertical knife in a hammer grip)."""
-    if hand in ("cyberdex_pull", "cyberdex_clamp"):  # phaseK2 D2: demo pull-cut grip, knife 35 deg (user 2026-12-09)
+    if hand == "cyberdex_connect":  # phaseC (2026-12-10): shared bases for cut -> flap, knife is its own entity
+        if side == "right":
+            pose, fn = {**cdx.RIGHT_PULL_GRIP_POSE, "wrist_.*": 0.0}, (lambda: cdx.get_connect_cyberdex_spec("right"))
+        else:
+            pose, fn = {"left_finger.*": 0.0, "wrist_.*": 0.0}, (lambda: cdx.get_connect_cyberdex_spec("left", strong=True))
+    elif hand in ("cyberdex_pull", "cyberdex_clamp"):  # phaseK2 D2: demo pull-cut grip, knife 35 deg (user 2026-12-09)
         if side == "right":
             pose, fn = {**cdx.RIGHT_PULL_GRIP_POSE, "wrist_.*": 0.0}, cdx.get_right_pullknife_cyberdex_spec
         else:  # wrist hinges 0 = the demo hold orientation (D2); clamp = open-hand clamp from outside the end (2026-12-09)
@@ -59,6 +64,19 @@ def _hand(side: str, hand: str = "wuji") -> EntityCfg:
         articulation=EntityArticulationInfoCfg(actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
                                                soft_joint_pos_limit_factor=0.95),
     )
+
+
+def _connect_spec_fn(spec):
+    """phaseC: weld the knife to the right forearm (identity relative pose: the knife body frame is the forearm frame);
+    the table also collides with the knife bit so a released knife lands on it."""
+    import mujoco
+    names = [b.name for b in spec.bodies]
+    fa = next(n for n in names if n.endswith("right_forearm")); kn = next(n for n in names if n.endswith("knife"))
+    spec.add_equality(type=mujoco.mjtEq.mjEQ_WELD, objtype=mujoco.mjtObj.mjOBJ_BODY, name1=fa, name2=kn, name="knife_weld",
+                      data=[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1])
+    for g in spec.geoms:
+        if g.name.endswith("table") or "table" in (g.parent.name if g.parent else ""):
+            g.contype |= cdx.KNIFE_BIT; g.conaffinity |= cdx.KNIFE_BIT
 
 
 def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 0.0, knife_prob: float = 0.0,
@@ -171,8 +189,11 @@ def cut_env_cfg(play: bool = False, episode_s: float = 16.0, grip_prob: float = 
     return ManagerBasedRlEnvCfg(
         scene=SceneCfg(terrain=None, num_envs=1, env_spacing=1.2,
                        entities={"right": _hand("right", hand), "left": _hand("left", hand),
-                                 "carton": EntityCfg(spec_fn=get_taped_carton_spec), "table": EntityCfg(spec_fn=get_table_spec)},
-                       sensors=sensors),
+                                 "carton": EntityCfg(spec_fn=get_taped_carton_spec), "table": EntityCfg(spec_fn=get_table_spec),
+                                 **({"knife": EntityCfg(spec_fn=cdx.get_knife_entity_spec,
+                                                        init_state=EntityCfg.InitialStateCfg(pos=_START["right"]))}
+                                    if hand == "cyberdex_connect" else {})},
+                       sensors=sensors, spec_fn=_connect_spec_fn if hand == "cyberdex_connect" else None),
         observations=observations, actions=actions, events=events, rewards=rewards, terminations=terminations,
         viewer=ViewerConfig(origin_type=ViewerConfig.OriginType.ASSET_BODY, entity_name="carton", body_name="carton",
                             distance=0.9, elevation=-30.0, azimuth=135.0),

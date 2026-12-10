@@ -8,6 +8,7 @@ from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.envs import mdp as envs_mdp
 from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.tasks.velocity import mdp as vel_mdp
+from mjlab.managers.scene_entity_config import SceneEntityCfg
 
 from dex_supermimic.tasks.unbox.cut_env_cfg import cut_env_cfg
 from dex_supermimic.tasks.unbox.flap_env_cfg import flap_env_cfg
@@ -100,3 +101,42 @@ def track_flap_cfg(play: bool = False, episode_s: float = 30.0, ref_file: str = 
                                                                          scale=finger_scale)
     cfg.events["reset_carton"].params["yaw_range"] = 0.0  # reset_track: object yaw must be 0 at reset
     return _track(cfg, play, ref_file, still, PROPRIO_BOTH)
+
+
+def track_connect_cfg(play: bool = False, episode_s: float = 50.0, ref_file: str = "ref_conn.npz", contact_hands=("left", "right"),
+                      force_play: float = 2.0, force_train=(1.5, 2.0), still: float = 2.0,
+                      wrist_scale=(("wrist_t.*", 0.005), ("wrist_r.*", 0.03)), finger_scale: float = 0.3):
+    """phaseC (2026-12-10): cut -> flap in one scene (hand=cyberdex_connect: shared hand bases, knife entity welded to
+    the right forearm, released by the reference). Both hands residual on wrist and fingers."""
+    cfg = cut_env_cfg(play=play, hand="cyberdex_connect", k2="c", episode_s=episode_s)
+    cfg.sim.nconmax, cfg.sim.njmax = 300, 2000  # as the flap scene (cut scene: 200 / 1500)
+    cfg.scene.sensors = tuple(cfg.scene.sensors) + tuple(
+        ContactSensorCfg(name=f"{h}_f{i}_obj", primary=ContactMatch(mode="subtree", pattern=f"{h}_finger{i}_link1", entity=h),
+                         secondary=ContactMatch(mode="subtree", pattern="carton", entity="carton"),
+                         fields=("found",), reduce="netforce", num_slots=1)
+        for h in contact_hands for i in range(1, 6))
+    rf = SceneEntityCfg("right", joint_names=(".*_finger.*",))
+    for g in ("actor", "critic"):
+        t = cfg.observations[g].terms
+        t["right_finger_pos"] = ObservationTermCfg(func=vel_mdp.joint_pos_rel, params={"asset_cfg": rf})
+        t["right_finger_vel"] = ObservationTermCfg(func=vel_mdp.joint_vel_rel, params={"asset_cfg": rf})
+    cfg.actions = {}
+    for h in ("left", "right"):
+        cfg.actions[f"{h}_wrist"] = tm.ResidualJointPositionActionCfg(entity_name=h, actuator_names=("wrist_.*",), use_default_offset=False,
+                                                                       scale=dict(wrist_scale))
+        cfg.actions[f"{h}_fingers"] = tm.ResidualJointPositionActionCfg(entity_name=h, actuator_names=(".*_finger.*",), use_default_offset=False,
+                                                                         scale=finger_scale)
+    ev = cfg.events
+    for k in ("reset_demo_start", "reset_k2c", "reset_cut_start"):
+        ev.pop(k, None)
+    ev["reset_carton"].params["yaw_range"] = 0.0
+    ev["reset_tape"].params["force_range"] = (force_play, force_play) if play else tuple(force_train)
+    cfg = _track(cfg, play, ref_file, still, PROPRIO_BOTH)
+    from . import objects
+    cfg.events["holding_stiffness"] = EventTermCfg(func=objects.holding_stiffness, mode="step", params={"scale": cdx_kp_scale()})
+    return cfg
+
+
+def cdx_kp_scale():
+    from dex_supermimic.assets import cyberdex as cdx
+    return cdx.LEFT_CLAMP_KP_SCALE

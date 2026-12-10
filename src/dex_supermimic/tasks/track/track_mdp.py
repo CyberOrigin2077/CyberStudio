@@ -76,8 +76,9 @@ def load_ref(env, env_ids=None, file: str = ""):
 
     tr = dict(K=K, meta=meta, op=op, oq=oq, state=T(R["obj_state"]), internal=T(R["obj_internal"]),
               tool_hand=meta.get("tool_hand"), tool_sites=meta.get("tool_pts", []))
+    tr["tool_ent"] = meta.get("tool_entity", tr["tool_hand"])  # the tool may be its own entity (held by tool_hand)
     tr["hands"] = [h for h in HANDS if f"q_{h}" in R]
-    tr["contact_hands"] = [h for h in tr["hands"] if h != tr["tool_hand"]]
+    tr["contact_hands"] = meta.get("contact_hands") or [h for h in tr["hands"] if h != tr["tool_hand"]]
     for h in tr["hands"]:
         c = h[0]
         tr[f"q_{h}"], tr[f"qs_{h}"] = T(R[f"q_{h}"]), T(R[f"qs_{h}"])
@@ -115,7 +116,7 @@ def load_ref(env, env_ids=None, file: str = ""):
             palm=E.find_bodies([f"{h}_palm_link"])[0][0],
             tips=E.find_sites([f"{h}_finger{i}_tip" for i in range(1, 6)], preserve_order=True)[0])
     if tr["tool"] is not None:
-        env._tr_ids["tool"] = env.scene[tr["tool_hand"]].find_sites(tr["tool_sites"], preserve_order=True)[0]
+        env._tr_ids["tool"] = env.scene[tr["tool_ent"]].find_sites(tr["tool_sites"], preserve_order=True)[0]
 
 
 def _ensure(env):
@@ -151,7 +152,7 @@ def tips(env, h):
 
 def tool_pts(env):
     _ensure(env)
-    return _of(env, env.scene[env._tr["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]])
+    return _of(env, env.scene[env._tr["tool_ent"]].data.site_pos_w[:, env._tr_ids["tool"]])
 
 
 def tip_err(env, h):
@@ -194,10 +195,11 @@ def tool_other_dist(env):
     _ensure(env)
     """Min distance from the tool points to any body origin or site of the other hands (m); 1 m without a tool."""
     R = env._tr
-    if R["tool"] is None or not R["contact_hands"]:
+    if R["tool"] is None or not [h for h in R["hands"] if h != R["tool_hand"]]:
         return torch.ones(env.num_envs, device=env.device)
-    k = env.scene[R["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]]
-    pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in R["contact_hands"]], 1)
+    k = env.scene[R["tool_ent"]].data.site_pos_w[:, env._tr_ids["tool"]]
+    others = [h for h in R["hands"] if h != R["tool_hand"]]
+    pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in others], 1)
     return torch.cdist(k, pts).amin(dim=(1, 2))
 
 
@@ -262,6 +264,8 @@ def track_step(env, env_ids=None):
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
     env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
+    if hasattr(env._tr_obj, "step"):  # object mechanics that follow the reference clock (adapter hook)
+        env._tr_obj.step(env)
     slot = env._tr_t % P.stall; ar = torch.arange(env.num_envs, device=env.device)
     env._tr_prog = env._tr_k - env._tr_hist[ar, slot]  # progress over the last `stall` steps
     env._tr_hist[ar, slot] = env._tr_k; env._tr_t = env._tr_t + 1

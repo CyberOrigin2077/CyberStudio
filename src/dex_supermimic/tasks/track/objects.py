@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 
 import torch
+from mjlab.managers.event_manager import requires_model_fields
 
 from dex_supermimic.tasks.unbox import cut_mdp as cm
 from dex_supermimic.tasks.unbox import mdp as um
@@ -65,7 +66,83 @@ class CartonFlaps:
         env.scene["carton"].write_joint_state_to_sim(internal, torch.zeros_like(internal), joint_ids=ids, env_ids=env_ids)
 
 
-_ADAPTERS = {"carton_tape": CartonTape, "carton_flaps": CartonFlaps}
+class CartonTapeFlapsKnife:
+    """phaseC (2026-12-10) cut -> flap: carton with the tape seam and four flaps, plus the knife entity welded to the right
+    forearm while held. state = [cut fraction, openness of the four flaps]; internal = [tape cells (32), flap angles (4),
+    knife held (1), knife pose in the env frame (7: pos, quat wxyz)]. step(): the knife weld follows the reference's
+    held flag at the clock (release = the reference puts the knife down); the majors spring up to the measured rest
+    angle once the tape is cut (FLAP_STIFFNESS is 0, so a small opening torque until the rest angle)."""
+    entity = "carton"
+    N_TAPE = 32
+    POP_ANGLE = math.radians(45.0)   # user 2026-12-10: majors rise 45 deg after the cut
+    POP_TORQUE = float(__import__("os").environ.get("POP_TORQUE", 0.01))  # N m at 0 deg, opening, fading to 0 at POP_ANGLE
+    POP_CUT = 0.95
+
+    @staticmethod
+    def state(env):
+        return torch.cat([cm.cut_fraction(env).unsqueeze(-1), CartonFlaps.state(env)], dim=-1)
+
+    @staticmethod
+    def obs(env):
+        return torch.cat([cm.tape_obs(env), um.flap_angles(env)], dim=-1)
+
+    start_pos = CartonTape.start_pos
+    set_pose = CartonTape.set_pose
+
+    @staticmethod
+    def restore(env, env_ids, internal):
+        T = CartonTapeFlapsKnife.N_TAPE
+        CartonTape.restore(env, env_ids, internal[:, :T])
+        CartonFlaps.restore(env, env_ids, internal[:, T:T + 4])
+        held = internal[:, T + 4] > 0.5
+        env.sim.data.eq_active[env_ids, 0] = held
+        pose = internal[:, T + 5:T + 12].clone(); pose[:, :2] += env._tr_dxy[env_ids]
+        root = torch.zeros(len(env_ids), 13, device=env.device)
+        root[:, :3] = pose[:, :3] + env.scene.env_origins[env_ids]; root[:, 3:7] = pose[:, 3:7]
+        env.scene["knife"].write_root_state_to_sim(root, env_ids=env_ids)
+        # majors already sprung up if the tape is (nearly) cut at this reference step
+        if not hasattr(env, "_pop_done"):
+            env._pop_done = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+        env._pop_done[env_ids] = internal[:, :T].mean(1) >= CartonTapeFlapsKnife.POP_CUT
+
+    @staticmethod
+    def step(env):
+        T = CartonTapeFlapsKnife.N_TAPE
+        held_ref = env._tr["internal"][env._tr_k, T + 4] > 0.5
+        env.sim.data.eq_active[:, 0] = held_ref
+        ids = um._flap_ids(env); maj = list(um.MAJORS)
+        ang = um.flap_angles(env)[:, maj]
+        # one spring-up per episode: from the step the tape becomes cut until both majors reach the rest angle
+        popping = (cm.cut_fraction(env) >= CartonTapeFlapsKnife.POP_CUT) & ~env._pop_done
+        env._pop_done |= popping & (ang >= CartonTapeFlapsKnife.POP_ANGLE).all(1)
+        popping &= ~env._pop_done
+        C = env.scene["carton"]
+        dof = C.indexing.joint_v_adr[torch.tensor([ids[i] for i in maj], device=env.device)]
+        frac = ((CartonTapeFlapsKnife.POP_ANGLE - ang) / CartonTapeFlapsKnife.POP_ANGLE).clamp(0, 1)
+        env.sim.data.qfrc_applied[:, dof] = CartonTapeFlapsKnife.POP_TORQUE * frac * popping.unsqueeze(1).float()
+
+
+@requires_model_fields("actuator_gainprm", "actuator_biasprm")
+def holding_stiffness(env, env_ids=None, scale: float = 10.0, hand: str = "left"):
+    """phaseC step event (connect scene): the holding hand's finger servos are `scale` x stiffer (kv x sqrt) while the
+    reference holds the knife (the cut: the clamp needs it to keep the carton still at 2 N), normal otherwise (the
+    flap reference was recorded with normal servos; stiff fingers push a major open early). Mirrors the real hand
+    gripping hard while cutting and relaxing to open the flaps."""
+    if not hasattr(env, "_tr"):
+        return
+    m = env.sim.mj_model
+    if not hasattr(env, "_hold_ctrl"):
+        env._hold_ctrl = torch.tensor([i for i in range(m.nu) if m.actuator(i).name.startswith(f"{hand}/{hand}_finger")], device=env.device)
+    T = CartonTapeFlapsKnife.N_TAPE
+    strong = env._tr["internal"][env._tr_k, T + 4] > 0.5
+    s = torch.where(strong, scale, 1.0).unsqueeze(1)
+    c = env._hold_ctrl; g0 = env.sim.get_default_field("actuator_gainprm"); b0 = env.sim.get_default_field("actuator_biasprm")
+    env.sim.model.actuator_gainprm[:, c, 0] = g0[c, 0] * s
+    env.sim.model.actuator_biasprm[:, c, 1] = b0[c, 1] * s
+    env.sim.model.actuator_biasprm[:, c, 2] = b0[c, 2] * s.sqrt()
+
+
+_ADAPTERS = {"carton_tape": CartonTape, "carton_flaps": CartonFlaps, "carton_tape_flaps_knife": CartonTapeFlapsKnife}
 
 
 def get(name: str):
