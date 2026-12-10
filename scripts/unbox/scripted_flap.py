@@ -18,9 +18,14 @@ from dex_supermimic.assets.unbox_scene import FLAP_NAMES
 V = float(os.environ.get("V", 10.0)) / 100  # faster does not help: the wrist servos (~6 cm/s) limit, carton moves more
 EP = float(os.environ.get("EP", 40.0)); EP = float(os.environ.get("EP", 40.0))
 cfg = load_env_cfg("Dex-Flap-Cyberdex", play=True); cfg.scene.num_envs = 1; cfg.episode_length_s = EP + 1
+_g = os.environ.get  # camera override (2026-12-10: HD top view render)
+if _g("AZ"): cfg.viewer.azimuth, cfg.viewer.elevation, cfg.viewer.distance = float(_g("AZ")), float(_g("EL", -80)), float(_g("DIST", 0.45))
+if _g("W"): cfg.viewer.width, cfg.viewer.height = int(_g("W")), int(_g("H", 720))
 cfg.observations["actor"].enable_corruption = False
 if os.environ.get("MAJOR_REST"): cfg.events["reset_carton"].params["major_rest"] = float(os.environ["MAJOR_REST"])
 env = ManagerBasedRlEnv(cfg, device="cuda:0", render_mode="rgb_array"); env.reset(); dev = env.device; dt = env.step_dt
+if os.environ.get("W"):
+    _m = env.sim.mj_model; _m.vis.global_.offwidth = max(_m.vis.global_.offwidth, cfg.viewer.width); _m.vis.global_.offheight = max(_m.vis.global_.offheight, cfg.viewer.height)
 C = env.scene["carton"]; c0 = C.data.root_link_pos_w[0].clone()
 HANDS = {s: env.scene[s] for s in ("right", "left")}
 WN = ["wrist_tx", "wrist_ty", "wrist_tz", "wrist_rx", "wrist_ry", "wrist_rz"]

@@ -1,0 +1,313 @@
+"""F2b: follow the flap demo (demo_flap_v1.npz) instead of hand-written waypoints, on Dex-Flap-Cyberdex (play cfg).
+
+Per hand: the wrist is P-controlled so the mean of the index + middle fingertips tracks the demo's (carton frame);
+finger curl per finger = demo flexion (sum of the 3 joint bends from the hand keypoints) / 270 deg, applied as that
+fraction of each robot finger joint's far limit. Both hands run on one demo clock, as in the demo; the clock only
+advances while both control points are within GATE cm (wrist servos ~6 cm/s are slower than the human hand).
+Pre-roll PRE s: move from the start pose to above the first demo pose, then down onto it.
+Env vars: GATE (cm), PRE (s), EP (s), OUT, REF, AZ/EL/DIST/W/H (camera)."""
+import os, numpy as np, torch, imageio
+import dex_supermimic.tasks.unbox  # noqa
+from mjlab.tasks.registry import load_env_cfg
+from mjlab.envs import ManagerBasedRlEnv
+from dex_supermimic.tasks.unbox import mdp as um
+from dex_supermimic.assets.unbox_scene import FLAP_NAMES
+
+_g = os.environ.get
+GATE, PRE, EP = float(_g("GATE", 1.0)), float(_g("PRE", 4.0)), float(_g("EP", 40.0))
+D = np.load(_g("DEMO", "/home/youxin/dexhand/demo/demo_flap_v1.npz")); TD = D["T"]
+# demo 0-0.4 s is the right hand still putting the knife down (tips at z 1-3 cm beside the carton): start at the lift
+TD0 = float(_g("TD0", 0.4))
+cfg = load_env_cfg("Dex-Flap-Cyberdex", play=True); cfg.scene.num_envs = 1; cfg.episode_length_s = EP + 1
+if _g("AZ"): cfg.viewer.azimuth, cfg.viewer.elevation, cfg.viewer.distance = float(_g("AZ")), float(_g("EL", -80)), float(_g("DIST", 0.45))
+if _g("W"): cfg.viewer.width, cfg.viewer.height = int(_g("W")), int(_g("H", 720))
+cfg.observations["actor"].enable_corruption = False
+# MAJOR_REST (deg): majors' rest angle after the tape is cut (default scene 30 deg). At 30 the thumb / index shafts
+# could not get under the majors from the ends (user, 2026-12-10: use 45 deg if 30 does not fit)
+if _g("MAJOR_REST"): cfg.events["reset_carton"].params["major_rest"] = float(np.radians(float(_g("MAJOR_REST"))))
+env = ManagerBasedRlEnv(cfg, device="cuda:0", render_mode="rgb_array"); env.reset(); dev = env.device; dt = env.step_dt
+if _g("W"):
+    _m = env.sim.mj_model; _m.vis.global_.offwidth = max(_m.vis.global_.offwidth, cfg.viewer.width); _m.vis.global_.offheight = max(_m.vis.global_.offheight, cfg.viewer.height)
+C = env.scene["carton"]; c0 = C.data.root_link_pos_w[0].clone()
+HANDS = {s: env.scene[s] for s in ("right", "left")}; KEY = {"right": "R", "left": "L"}
+WN = ["wrist_tx", "wrist_ty", "wrist_tz", "wrist_rx", "wrist_ry", "wrist_rz"]
+off = {"right": 0, "left": 27}
+info = {}
+for s, H in HANDS.items():
+    fid, fn = H.find_joints([".*_finger.*"], preserve_order=True)
+    lim = H.data.soft_joint_pos_limits[0, fid]
+    far = torch.where(lim[:, 0].abs() > lim[:, 1].abs(), lim[:, 0], lim[:, 1])
+    tips = H.find_sites([f"{s}_finger{k}_tip" for k in range(1, 6)], preserve_order=True)[0]
+    fing = torch.tensor([int(n.split("_finger")[1][0]) for n in fn], device=dev)
+    info[s] = dict(fn=fn, far=far, dflt=H.data.default_joint_pos[0, fid], tips=tips, fing=fing, wid=H.find_joints(WN, preserve_order=True)[0])
+
+# demo: control point (index + middle tips) and per-finger curl fraction
+CHAINS = [(1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12), (13, 14, 15, 16), (17, 18, 19, 20)]
+def flex(P):  # P (N,21,3) -> (N,5) curl fraction
+    out = []
+    for ch in CHAINS:
+        pts = [P[:, 0]] + [P[:, j] for j in ch]
+        b = [pts[i + 1] - pts[i] for i in range(4)]
+        ang = 0
+        for i in range(3):
+            u, v = b[i], b[i + 1]
+            c = (u * v).sum(1) / (np.linalg.norm(u, axis=1) * np.linalg.norm(v, axis=1) + 1e-9)
+            ang = ang + np.arccos(np.clip(c, -1, 1))
+        out.append(ang)
+    return np.clip(np.stack(out, 1) / np.radians(270), 0, 1)
+
+# full hand orientation (ORIENT=1, default): demo palm frame (forward = wrist -> middle knuckle, side = index knuckle
+# -> little knuckle, normal = forward x side) -> wrist rx/ry/rz, fitted per demo frame on a CPU copy of the model so
+# the robot palm frame turns by the same rotation as the demo palm frame from its rz = 0 pose (fwd +-x, side -y)
+ORIENT = _g("ORIENT", "1") == "1"
+def palm_frame(P):
+    f = P[:, 9] - P[:, 0]; f /= np.linalg.norm(f, axis=1, keepdims=True)
+    sd = P[:, 17] - P[:, 5]; sd -= (sd * f).sum(1, keepdims=True) * f; sd /= np.linalg.norm(sd, axis=1, keepdims=True)
+    return np.stack([f, sd, np.cross(f, sd)], 2)  # (N,3,3) columns
+def fit_rot(s, P):
+    import mujoco as mj
+    from scipy.optimize import least_squares
+    from scipy.spatial.transform import Rotation as Rot
+    md = env.sim.mj_model; dd = mj.MjData(md); dd.qpos[:] = env.sim.data.qpos[0].cpu().numpy()
+    adr = [md.jnt_qposadr[md.joint(f"{s}/{n}").id] for n in WN[3:]]; bid = md.body(f"{s}/{s}_palm_link").id
+    for k in adr: dd.qpos[k] = 0
+    mj.mj_kinematics(md, dd); R0 = dd.xmat[bid].reshape(3, 3).copy()
+    F0 = np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], float).T if s == "right" else np.array([[-1, 0, 0], [0, -1, 0], [0, 0, 1]], float).T
+    lim = np.array([md.jnt_range[md.joint(f"{s}/{n}").id] for n in WN[3:]])
+    out, x = [], np.zeros(3)
+    for Fd in palm_frame(P):
+        Rt = Fd @ F0.T @ R0
+        def res(q):
+            for k, v in zip(adr, q): dd.qpos[k] = v
+            mj.mj_kinematics(md, dd); return (dd.xmat[bid].reshape(3, 3) - Rt).ravel()
+        x = least_squares(res, x, bounds=(lim[:, 0], lim[:, 1])).x; out.append(x.copy())
+    out = np.array(out); out = np.stack([np.convolve(np.pad(out[:, j], 5, mode="edge"), np.ones(11) / 11, mode="valid") for j in range(3)], 1)
+    return out
+
+# FIT=1: whole-hand fit per demo frame (wrist 6 + finger joints) so all five robot fingertips match the demo
+# fingertips (thumb and index weighted most: the majors are spread open by thumb + index of both hands together, the
+# thumb sat 5-7 cm off with tips-only tracking, 2026-12-10), plus the palm frame rotation as a weak term
+FIT = _g("FIT", "1") == "1"
+def fit_hand(s, P):
+    import mujoco as mj
+    from scipy.optimize import least_squares
+    md = env.sim.mj_model; dd = mj.MjData(md); dd.qpos[:] = env.sim.data.qpos[0].cpu().numpy()
+    jn = [f"{s}/{n}" for n in WN] + [f"{s}/{n}" for n in info[s]["fn"]]
+    adr = np.array([md.jnt_qposadr[md.joint(n).id] for n in jn]); lim = np.array([md.jnt_range[md.joint(n).id] for n in jn])
+    lim[:3] = [[-0.5, 0.5]] * 3 if (lim[:3, 0] >= lim[:3, 1]).any() else lim[:3]
+    sid = [md.site(f"{s}/{s}_finger{k}_tip").id for k in range(1, 6)]; bid = md.body(f"{s}/{s}_palm_link").id
+    # seam window: the thumb / index shafts (link5 / link4) must also be under the raised majors, not only the tips
+    # (tips under, shafts across the flap -> the shafts pressed both majors flat while sliding in, 2026-12-10)
+    # every thumb / index link that is inside the carton end (|x| < half length + 0.5 cm) must stay under the majors
+    # (all fingers: the index proximal link and the middle finger also caught the major end edges, 2026-12-10)
+    lid = [b for b in range(md.nbody) if md.body(b).name.startswith(f"{s}/{s}_finger")]
+    # forearm above the table (the left forearm rested on the table and blocked the wrist going down, 2026-12-10)
+    fgs = [g for g in range(md.ngeom) if md.body(md.geom_bodyid[g]).name == f"{s}/{s}_forearm" and md.geom_contype[g] | md.geom_conaffinity[g]]
+    corners = np.array([[i, j, k] for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)], float)
+    ztab = c0n_tab = float(c0.cpu().numpy()[2]) - 0.001
+    def forearm_low():
+        return min(float((dd.geom_xpos[g] + (dd.geom_xmat[g].reshape(3, 3) @ (md.geom_aabb[g, :3] + corners * md.geom_aabb[g, 3:]).T).T)[:, 2].min()) for g in fgs) if fgs else 1.0
+    XIN = float(D["carton_size"][0]) / 2 + 0.005; HW = float(D["carton_size"][1]) / 2
+    REST = float(np.radians(float(_g("MAJOR_REST", 30)))); CLR = float(_g("CLR", 0.009)); YMAX = float(_g("YMAX", 3.2)) / 100
+    wseam = WSEAM * (TH.max(1) < np.radians(75)) if SEAM else np.zeros(len(TD))
+    c0n = c0.cpu().numpy(); W = np.array([3.0, 3.0, 1.5, 1.0, 1.0])[:, None]
+    dd.qpos[adr] = 0; mj.mj_kinematics(md, dd); R0 = dd.xmat[bid].reshape(3, 3).copy()
+    # wrist translation joint axes in the world (the hand bases are not world aligned): world shift -> joint delta
+    AX[s] = np.linalg.inv(np.stack([dd.xaxis[md.joint(n).id] for n in jn[:3]], 1))
+    F0 = np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], float).T if s == "right" else np.array([[-1, 0, 0], [0, -1, 0], [0, 0, 1]], float).T
+    x = np.clip(np.zeros(len(jn)), lim[:, 0], lim[:, 1]); out, err = [], []; FTIP[s] = []
+    for fi, (P_, Fd) in enumerate(zip(P, palm_frame(P))):
+        tgt = c0n + P_[[4, 8, 12, 16, 20]]; Rt = Fd @ F0.T @ R0; xp = x.copy(); ws = wseam[fi]; zmax = c0n[2] + float(_g("SHAFT_Z", 99)) / 100; thp, thn = TH[fi]
+        def res(q):
+            dd.qpos[adr] = q; mj.mj_kinematics(md, dd)
+            inside = np.tile(np.abs(dd.xpos[lid, 0] - c0n[0]) < XIN, 2)
+            # under a major raised to REST about its hinge (y = +-half width, z = minor top 13.3 cm): clearance falls
+            # toward the hinge (the right thumb shaft wedged at y = 5 cm and pushed the carton 16 mm, 2026-12-10)
+            yl = np.abs(dd.xpos[lid, 1] - c0n[1]); thl = np.where(dd.xpos[lid, 1] - c0n[1] > 0, thp, thn)
+            zf = c0n[2] + 0.133 + np.maximum(0.0, HW - yl) * np.tan(thl) - CLR
+            zlo = c0n[2] + 0.133 + float(_g("ZLO_CLR", 0.009))  # above the minors (right index link3 sat on the nx minor edge)
+            inside = np.concatenate([inside, inside[:len(lid)]])
+            sh = 20.0 * ws * inside * np.concatenate([np.maximum(0.0, dd.xpos[lid, 2] - np.minimum(zmax, zf)), np.maximum(0.0, yl - YMAX),
+                                                      np.maximum(0.0, zlo - dd.xpos[lid, 2])]) * 100
+            # the demo palm stays outside the carton end at about top height (demo wrist x = +-19..21 cm, z 12-15 cm),
+            # fingers reaching in horizontally; without this the fit put the palm over the top, fingers draped down
+            px = abs(dd.xpos[bid, 0] - c0n[0]); pz = dd.xpos[bid, 2] - c0n[2]
+            sh = np.concatenate([sh, 3.0 * ws * np.array([max(0.0, XIN + float(_g("PALM_OUT", 0.03)) - px), max(0.0, pz - float(_g("PALM_Z", 0.17)))]) * 100])
+            sh = np.concatenate([sh, [20.0 * max(0.0, ztab + float(_g("ARM_CLR", 0.015)) - forearm_low()) * 100]])
+            # after the flip the open majors stand outside the carton width: fingers inside the end must stay within
+            # |y| < HW - YIN (right middle/ring links at y = -6.5 cm pushed the open far major over 180 deg, 2026-12-10)
+            yin = float(TD[fi] > FLIP_END + 0.3) * (np.abs(dd.xpos[lid, 0] - c0n[0]) < XIN) * (dd.xpos[lid, 2] > c0n[2] + 0.125)
+            sh = np.concatenate([sh, float(_g("YIN_W", 20)) * yin * np.maximum(0.0, yl - (HW - float(_g("YIN", 0.012)))) * 100])
+            return np.concatenate([(W * (dd.site_xpos[sid] - tgt)).ravel() * 100, (0.3 * (1 - ws) + 0.02) * (dd.xmat[bid].reshape(3, 3) - Rt).ravel(), 0.3 * (q - xp), sh])
+        x = least_squares(res, x, bounds=(lim[:, 0], lim[:, 1]), max_nfev=200).x
+        dd.qpos[adr] = x; mj.mj_kinematics(md, dd); out.append(x.copy()); FTIP[s].append((dd.site_xpos[sid] - c0n) * 100); err.append(np.linalg.norm(dd.site_xpos[sid] - tgt, axis=1) * 100)
+    out = np.array(out); out = np.stack([np.convolve(np.pad(out[:, j], 3, mode="edge"), np.ones(7) / 7, mode="valid") for j in range(out.shape[1])], 1)
+    print(s, "fit tip err median cm (thumb..little)", np.median(err, 0).round(1), "p90", np.percentile(err, 90, 0).round(1), flush=True)
+    return out
+DEM = {}; AX = {}; FTIP = {}
+# demo correction before the flip (user, 2026-12-10: both majors are spread open together by thumb + index of both
+# hands). The tracked tips sit ~1 cm too high / outside the end there (left index at z 14.8 = on top of the far
+# major, sim fingers landed on the flaps and pressed them down), so until 1.15 s the thumb and index tips are put into
+# the seam under the raised majors (thumb under the near major y>0, index under the far one y<0, inside the end,
+# just above the minors), blended back to the demo by 1.4 s, when the spread / flip motion takes over
+SEAM = _g("SEAM", "1") == "1"
+SX = float(_g("SEAM_X", 8.0)) / 100; REST_D = np.radians(float(_g("MAJOR_REST", 30)))
+HWc, HZ, FMW = float(D["carton_size"][1]) / 2, 0.133, 0.0525
+DFRAC, TCLR, FLIP_END = float(_g("DFRAC", 0.55)), float(_g("TIP_CLR", 0.009)), float(_g("FLIP_END", 1.5))
+# each major's angle along the demo clock: the demo (video estimate) once it is above the rest angle
+TH = np.maximum(D["flap_angles"][:, :2], REST_D)  # (N, 2): py, ny
+MINOR = _g("MINOR", "1") == "1"; MDROP = float(_g("MDROP", 0.015))
+WSEAM = np.clip((FLIP_END + 0.3 - TD) / 0.3, 0, 1)
+def seam_fix(P):
+    """Thumb under the near major (py), index under the far one (ny), both entering from the carton end, then
+    following the underside of their major as it turns open (demo flap angle), until FLIP_END, blended back to the
+    demo over 0.3 s. Point: DFRAC of the flap width from the hinge, TIP_CLR below the flap surface."""
+    P = P.copy()
+    for kp, side, j in ((4, 1, 0), (8, -1, 1)):
+        th = TH[:, j]; d = DFRAC * FMW
+        y = side * HWc - side * d * np.cos(th) - side * TCLR * np.sin(th); z = HZ + d * np.sin(th) - TCLR * np.cos(th)
+        t = P[:, kp].copy(); t[:, 0] = np.sign(t[:, 0]) * np.minimum(np.abs(t[:, 0]), SX); t[:, 1] = y; t[:, 2] = z
+        w = WSEAM[:, None]; P[:, kp] = w * t + (1 - w) * P[:, kp]
+    if MINOR:
+        # spread phase: the demo fingertips dip into the centre gap and sweep out and up along the arc of the minor's
+        # free edge (right hand demo 2.6-4.5 s: (-2.7, 13.6) -> (-6.4, 17) cm, the minor edge at 45 deg is at
+        # (-5.5, 17.2)), ~1.5 cm above where the finger has to be to be under the minor. Put index / middle / ring
+        # tips under the minor: in the gap and low -> down below the minor; over the minor -> on its underside at
+        # the demo angle about the hinge
+        HX = float(D["carton_size"][0]) / 2; RM = 0.055; after = (TD > FLIP_END + 0.3)
+        for kp in (8, 12, 16):
+            x, z = P[:, kp, 0].copy(), P[:, kp, 2].copy(); dx = HX - np.abs(x); dz = z - HZ
+            gap = after & (dx > 0.95 * RM) & (dz < 0.022)
+            z_new = np.where(gap, np.minimum(z, HZ - MDROP), z)
+            under = after & (dx > 0) & (dx <= 0.95 * RM) & (dz < 0.07)
+            th = np.clip(np.arctan2(np.maximum(dz, 0), dx), 0, np.radians(110)); r = np.minimum(np.hypot(dx, np.maximum(dz, 0)), 0.85 * RM)
+            xa = np.sign(x) * (HX - r * np.cos(th) - TCLR * np.sin(th)); za = HZ + r * np.sin(th) - TCLR * np.cos(th)
+            P[:, kp, 0] = np.where(under, xa, x); P[:, kp, 2] = np.where(under, za, z_new)
+    return P
+
+for s, k in KEY.items():
+    P = D[k]
+    # hand yaw: wrist -> middle knuckle in the table plane; the sim hand at rz = 0 points +x (right) / -x (left).
+    # The demo hands reach in from the person side (yaw -60 / -125 deg): with rz held at 0 the robot palm lay flat
+    # on the near major and pressed it down (2026-12-10)
+    v = P[:, 9] - P[:, 0]; yaw = np.unwrap(np.arctan2(v[:, 1], v[:, 0])) - (0.0 if s == "right" else np.pi)
+    yaw = (yaw + np.pi) % (2 * np.pi) - np.pi
+    yaw = np.convolve(np.pad(yaw, 5, mode="edge"), np.ones(11) / 11, mode="valid")
+    rot = fit_rot(s, P) if ORIENT else np.stack([np.zeros_like(yaw), np.zeros_like(yaw), yaw], 1)
+    DEM[s] = dict(cp=(P[:, 8] + P[:, 12]) / 2 * 100, curl=flex(P), rot=rot, tips=P[:, [4, 8, 12, 16, 20]] * 100)
+    if FIT:
+        Pf = seam_fix(P) if SEAM else P
+        DEM[s]["q"] = fit_hand(s, Pf)
+        # track / gate on the fitted tips, not the demo ones: where the fit's contact constraints move a tip off the
+        # demo (left thumb at y = 7 cm outside the open near major), the wrist integrator chased the demo tip and
+        # pushed the near major over 180 deg (2026-12-10)
+        DEM[s]["tips"] = np.array(FTIP[s]) if _g("FTIPS", "1") == "1" else Pf[:, [4, 8, 12, 16, 20]] * 100
+    print(s, "wrist rx/ry/rz deg, every 40 frames", np.degrees(rot[::40]).round(0).tolist(), flush=True)
+def demo_at(s, td):
+    i = np.clip(np.searchsorted(TD, td), 1, len(TD) - 1); w = (td - TD[i - 1]) / (TD[i] - TD[i - 1]); w = min(max(w, 0), 1)
+    d = DEM[s]; L = lambda x: x[i - 1] * (1 - w) + x[i] * w
+    return L(d["cp"]), L(d["curl"]), L(d["rot"])
+def demo_q(s, td):
+    i = np.clip(np.searchsorted(TD, td), 1, len(TD) - 1); w = min(max((td - TD[i - 1]) / (TD[i] - TD[i - 1]), 0), 1)
+    d = DEM[s]; return d["q"][i - 1] * (1 - w) + d["q"][i] * w, d["tips"][i - 1] * (1 - w) + d["tips"][i] * w
+
+def ctrl_point(s): return (HANDS[s].data.site_pos_w[0, info[s]["tips"][1:3]] - c0).mean(0) * 100
+def finger_action(s, curl):
+    I = info[s]; c = torch.tensor(curl, device=dev, dtype=torch.float32)[I["fing"] - 1]
+    q = I["dflt"] + c * (I["far"] - I["dflt"]); return (q - I["dflt"]) / 1.5
+
+p_start = {s: ctrl_point(s).clone() for s in HANDS}; LOGR = []; CORR = {s: torch.zeros(3, device=dev) for s in HANDS}
+frames, rec = [], []; T = 0.0; td = TD0; maxd = 0.0; A = env.action_manager.total_action_dim; errs = []
+while T < EP and td < TD[-1]:
+    a = torch.zeros(1, A, device=dev); e_max = 0.0
+    for s, H in HANDS.items():
+        if FIT:
+            qd, tips_d = demo_q(s, td); qd = torch.tensor(qd, device=dev, dtype=torch.float32); o = off[s]; I = info[s]
+            if T < PRE:  # start -> (fitted first pose shifted 6 cm out past the carton end) -> slide in
+                # 6 cm out was not enough: the yawed hand's ring/little fingers still came down on the far major
+                u = T / PRE; out = qd.clone()
+                out[:3] += torch.tensor(AX[s] @ np.array([float(_g("OUT_X", 0.12)) * float(np.sign(DEM[s]["tips"][0, 1, 0])), 0, 0]), device=dev, dtype=torch.float32)
+                q0 = torch.cat([torch.zeros(6, device=dev), I["dflt"]])
+                # hold at the outside pose before sliding in: the wrist rotation (up to 90 deg) lags, a still-turning
+                # hand swept the index across the near major (2026-12-10)
+                qd = q0 + (out - q0) * min(1, u / 0.4) if u < 0.6 else out + (qd - out) * (u - 0.6) / 0.4
+            qw = H.data.joint_pos[0, I["wid"]]
+            # the wrist servos sag under load (left hand pitched 46 deg: thumb/index 1.3-1.6 cm off with joints on
+            # target, 2026-12-10): integrate the thumb+index tip error into the wrist translation target
+            if T >= PRE:
+                tp_now = ((H.data.site_pos_w[0, I["tips"][:2]] - c0) * 100).mean(0)
+                CORR[s] = (CORR[s] + (torch.tensor(tips_d[:2].mean(0), device=dev, dtype=torch.float32) - tp_now) / 100 * dt * 2.0).clamp(-0.03, 0.03)
+            qd = qd.clone(); qd[:3] += CORR[s]
+            a[0, o:o + 6] = ((qd[:6] - qw) / torch.tensor([0.006] * 3 + [0.03] * 3, device=dev)).clamp(-1, 1)
+            a[0, o + 6:o + 27] = (qd[6:] - I["dflt"]) / 1.5
+            if T >= PRE:
+                tp = ((H.data.site_pos_w[0, I["tips"][:2]] - c0) * 100).cpu().numpy()
+                e_max = max(e_max, float(np.linalg.norm(tp - tips_d[:2], axis=1).max()))
+                if _g("QDBG") and abs(T - round(T)) < dt / 2:
+                    fq = H.data.joint_pos[0, H.find_joints([".*_finger.*"], preserve_order=True)[0]]
+                    print("QDBG", s, round(T, 1), "tip err", np.linalg.norm(tp - tips_d[:2], axis=1).round(2), "wrist err", (qd[:6] - qw).cpu().numpy().round(3),
+                          "finger err max", float((qd[6:] - fq).abs().max()), H.find_joints([".*_finger.*"], preserve_order=True)[1][int((qd[6:] - fq).abs().argmax())], flush=True)
+            continue
+        cp_d, curl_d, rot_d = demo_at(s, td); tgt = torch.tensor(cp_d, device=dev, dtype=torch.float32)
+        if T < PRE:
+            # pre-roll: to 6 cm outside the carton end at the first demo height, then slide in along x like the demo
+            # (coming down from above landed on the raised major and flattened it, 2026-12-10)
+            above = tgt.clone(); above[0] += 6 * float(np.sign(cp_d[0])); u = T / PRE
+            tgt = p_start[s] + (above - p_start[s]) * min(1, u / 0.7) if u < 0.7 else above + (tgt - above) * (u - 0.7) / 0.3
+            curl_d = curl_d * max(0.0, (T - (PRE - 1)) / 1.0); rot_d = rot_d * min(1.0, u / 0.7)
+        p = ctrl_point(s); o = off[s]
+        a[0, o:o + 3] = ((tgt - p) / 100 / 0.006).clamp(-1, 1)
+        rot = torch.tensor(rot_d, device=dev, dtype=torch.float32)
+        a[0, o + 3:o + 6] = ((rot - H.data.joint_pos[0, info[s]["wid"][3:]]) / 0.03).clamp(-1, 1)
+        a[0, o + 6:o + 27] = finger_action(s, curl_d)
+        if T >= PRE: e_max = max(e_max, float((tgt - p).norm()))
+    env.step(a); T += dt
+    if T >= PRE:
+        errs.append(e_max)
+        if e_max < GATE: td += dt
+    fl = np.degrees(um.flap_angles(env)[0].cpu().numpy()); cp = (C.data.root_link_pos_w[0] - c0) * 1000
+    maxd = max(maxd, float(cp[:2].norm()))
+    if (fl >= 90).all() and "t_open" not in globals(): t_open = T
+    if _g("REF"):
+        o = env.scene.env_origins[0]; r = dict(t=T)
+        for s, H in HANDS.items():
+            c = s[0]; pid = H.find_bodies([f"{s}_palm_link"])[0][0]
+            r[f"q_{s}"] = H.data.joint_pos_target[0].cpu().numpy(); r[f"qs_{s}"] = H.data.joint_pos[0].cpu().numpy()
+            r[f"wrist_{c}"] = torch.cat([H.data.body_link_pos_w[0, pid] - o, H.data.body_link_quat_w[0, pid]]).cpu().numpy()
+            r[f"tips_{c}"] = (H.data.site_pos_w[0, info[s]["tips"]] - o).cpu().numpy()
+            r[f"contact_{c}"] = np.array([bool((env.scene[f"{s}_f{i}_obj"].data.found[0] > 0).any()) for i in range(1, 6)])
+        r["obj_pose"] = torch.cat([C.data.root_link_pos_w[0] - o, C.data.root_link_quat_w[0]]).cpu().numpy()
+        r["obj_internal"] = um.flap_angles(env)[0].cpu().numpy()
+        rec.append(r)
+    if _g("CDBG") and abs(T * 4 - round(T * 4)) < dt * 2 and float(_g("CDBG_T0", 0)) < T < float(_g("CDBG_T1", 99)):
+        import mujoco as _mj
+        md = env.sim.mj_model
+        if "_CD" not in globals(): globals()["_CD"] = _mj.MjData(md)
+        _CD.qpos[:] = env.sim.data.qpos[0].cpu().numpy(); _mj.mj_forward(md, _CD); cc = {}
+        for ci in range(_CD.ncon):
+            c = _CD.contact[ci]; b1, b2 = md.body(md.geom_bodyid[c.geom1]).name, md.body(md.geom_bodyid[c.geom2]).name
+            for x, y in ((b1, b2), (b2, b1)):
+                if x.split("/")[0] in ("right", "left") and not y.split("/")[0] in ("right", "left"):
+                    cc[f"{x.split('/')[-1]}->{y.split('/')[-1]} @{np.round((c.pos - c0.cpu().numpy()) * 100, 1).tolist()}"] = 1
+        print("CDBG", round(T, 2), sorted(cc), flush=True)
+    if int(round(T / dt)) % 2 == 0:
+        frames.append(env.render())
+        if _g("LOG"): LOGR.append(dict(T=T, td=td, fl=fl, **{f"tips_{s[0]}": ((HANDS[s].data.site_pos_w[0, info[s]["tips"]] - c0) * 100).cpu().numpy() for s in HANDS}))
+    if abs(T * 2 - round(T * 2)) < dt / 2:
+        print(f"t {T:5.1f} demo {td:4.2f} flaps {np.round(fl).astype(int).tolist()} carton mm {np.round(cp.cpu().numpy(),1).tolist()} err {e_max:.1f} "
+              f"R {np.round(ctrl_point('right').cpu().numpy(),1).tolist()} L {np.round(ctrl_point('left').cpu().numpy(),1).tolist()}", flush=True)
+fl = np.degrees(um.flap_angles(env)[0].cpu().numpy())
+print(f"RES t {T:.1f} s demo clock {td:.2f}/{TD[-1]:.2f} flaps {dict(zip(FLAP_NAMES, np.round(fl,1).tolist()))} all>=90 {bool((fl >= 90).all())} "
+      f"(first at {globals().get('t_open', float('nan')):.1f} s) carton max xy disp {maxd:.1f} mm | track err median {np.median(errs):.2f} cm p90 {np.percentile(errs,90):.2f}")
+if _g("REF"):
+    import json
+    from dex_supermimic.tasks.track.objects import CartonFlaps
+    ref = {k: np.stack([r[k] for r in rec]) for k in rec[0]}
+    ref["obj_state"] = CartonFlaps.state_of(torch.tensor(ref["obj_internal"])).numpy()
+    ref["meta"] = json.dumps(dict(object="carton_flaps", obj_state=[f"open_{n}" for n in FLAP_NAMES],
+                                  frame="env (world minus env origin); wrist = palm_link pose [pos, quat wxyz]",
+                                  contact="per-finger contact sensors <hand>_f<i>_obj (finger subtree vs carton subtree)",
+                                  source="demo_flap.py (demo-following)"))
+    np.savez(_g("REF"), **ref); print("REF saved", _g("REF"), len(rec))
+if _g("LOG"): np.savez(_g("LOG"), **{k: np.stack([r[k] for r in LOGR]) for k in LOGR[0]})
+imageio.mimsave(_g("OUT", "/tmp/flap_demo.mp4"), frames, fps=int(round(1 / dt / 2)))
