@@ -56,7 +56,25 @@ def get_cyberdex_spec(side: str) -> mujoco.MjSpec:
     assets: dict[str, bytes] = {}
     update_assets(assets, (xml.parent / spec.meshdir).resolve(), spec.meshdir, glob="*.STL")
     spec.assets = assets
+    _limit_thumb_backbend(spec, side)
     return spec
+
+
+# Thumb joints 3 and 5 have symmetric placeholder limits (+-60 / +-80 deg) in the generated MJCF; negative = bending
+# toward the back of the hand. A human thumb bends back at most ~11-21 deg (demo hand keypoints), and policies drove it
+# to -32 deg (2026-12-10, flap trkf2). Real-hand range not measured yet: limit the back bend to THUMB_BACK_DEG.
+THUMB_BACK_DEG = 20.0
+
+
+def _limit_thumb_backbend(spec, side: str, deg: float = THUMB_BACK_DEG) -> None:
+    lo = -math.radians(deg)
+    for k in (3, 5):
+        jn = f"{side}_finger1_joint{k}"
+        j = spec.joint(jn)
+        j.range = [max(j.range[0], lo), j.range[1]]
+        for a in spec.actuators:
+            if a.target == jn:
+                a.ctrlrange = [max(a.ctrlrange[0], lo), a.ctrlrange[1]]
 
 
 def get_floating_cyberdex_spec(side: str, attach_quat=None) -> mujoco.MjSpec:
