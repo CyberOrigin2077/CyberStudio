@@ -23,9 +23,12 @@ if g("LOOKAT"):
 env = ManagerBasedRlEnv(cfg, device="cuda:0", render_mode="rgb_array")
 m = env.sim.mj_model; m.vis.global_.offwidth = max(m.vis.global_.offwidth, v.width); m.vis.global_.offheight = max(m.vis.global_.offheight, v.height)
 rl = load_rl_cfg(TASK); venv = RslRlVecEnvWrapper(env, clip_actions=rl.clip_actions)
-runner = MjlabOnPolicyRunner(venv, asdict(rl), device="cuda:0")
-runner.load(g("CKPT"), load_cfg={"actor": True}, strict=True, map_location="cuda:0")
-policy = runner.get_inference_policy(device="cuda:0")
+if g("ZERO"):  # zero residual: the reference itself
+    policy = lambda obs: torch.zeros(1, env.action_manager.total_action_dim, device="cuda:0")
+else:
+    runner = MjlabOnPolicyRunner(venv, asdict(rl), device="cuda:0")
+    runner.load(g("CKPT"), load_cfg={"actor": True}, strict=True, map_location="cuda:0")
+    policy = runner.get_inference_policy(device="cuda:0")
 dt = env.step_dt; every = int(g("EVERY", 1)); frames = []
 for ep in range(int(g("EPS", 1))):
     venv.reset(); obs = venv.get_observations()

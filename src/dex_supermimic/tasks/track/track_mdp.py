@@ -41,6 +41,8 @@ class TrackParams:
     s_joint_vel: float = 0.2     # rad/s (mean over joints)
     # clock
     gate: float = 0.01
+    gate_free: float = 0.025  # (2026-12-10 C4) a hand with no reference contact within +-gate_win steps: free in the air,
+    gate_win: int = 15        # its fingertips do not move the object, so the clock waits only for this looser error
     stall: int = 75
     stall_frac: float = 0.5  # also stalled if the clock advanced < this fraction of the last `stall` steps (gate hovering)
     # terminations (plan section 3)
@@ -85,6 +87,9 @@ def load_ref(env, env_ids=None, file: str = ""):
         tr[f"tips_{h}"] = of(T(R[f"tips_{c}"]))
         w = T(R[f"wrist_{c}"]); tr[f"wpos_{h}"] = of(w[:, None, :3])[:, 0]; tr[f"wquat_{h}"] = quat_mul(quat_inv(oq), w[:, 3:])
         tr[f"contact_{h}"] = torch.tensor(R[f"contact_{c}"], dtype=torch.bool, device=dev)
+        cc = torch.from_numpy(np.asarray(R[f"contact_{c}"]).any(1)).float()[None, None]
+        near = torch.nn.functional.max_pool1d(cc, 2 * P.gate_win + 1, stride=1, padding=P.gate_win)[0, 0] > 0
+        tr[f"gate_{h}"] = torch.where(near, P.gate, P.gate_free).to(dev)  # per-step fingertip gate of this hand
     tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
     # steps where the reference holds the tool (optional; e.g. the tool is put down part-way): elsewhere the tool is not
     # tracked (clock gate on the fingertips, no tool reward / termination)
@@ -283,7 +288,8 @@ def _set_offsets(env, ids=None):
 def track_step(env, env_ids=None):
     _ensure(env)
     R = env._tr
-    tip_e = torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
+    # fingertip error in units of each hand's gate at this step (strict near contact, gate_free in the air), times P.gate
+    tip_e = torch.stack([tip_err(env, h) * (P.gate / R[f"gate_{h}"][env._tr_k]) for h in R["hands"]]).amax(0)
     err = torch.where(tool_on(env), tool_err(env), tip_e) if R["tool"] is not None else tip_e
     adv = ((err < P.gate) | (env._tr_k < R["k_free"])) & (env._tr_k < R["K"] - 1)  # no progress past the end (U3 audit N)
     env._tr_dk = adv.float()
