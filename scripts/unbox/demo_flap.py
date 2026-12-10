@@ -158,7 +158,7 @@ DFRAC, TCLR, FLIP_END = float(_g("DFRAC", 0.55)), float(_g("TIP_CLR", 0.009)), f
 TH = np.maximum(D["flap_angles"][:, :2], REST_D)  # (N, 2): py, ny
 MINOR = _g("MINOR", "1") == "1"; MDROP = float(_g("MDROP", 0.015))
 WSEAM = np.clip((FLIP_END + 0.3 - TD) / 0.3, 0, 1)
-def seam_fix(P):
+def seam_fix(P, s=""):
     """Thumb under the near major (py), index under the far one (ny), both entering from the carton end, then
     following the underside of their major as it turns open (demo flap angle), until FLIP_END, blended back to the
     demo over 0.3 s. Point: DFRAC of the flap width from the hinge, TIP_CLR below the flap surface."""
@@ -181,6 +181,14 @@ def seam_fix(P):
             z_new = np.where(gap, np.minimum(z, HZ - MDROP), z)
             under = after & (dx > 0) & (dx <= 0.95 * RM) & (dz < 0.07)
             th = np.clip(np.arctan2(np.maximum(dz, 0), dx), 0, np.radians(110)); r = np.minimum(np.hypot(dx, np.maximum(dz, 0)), 0.85 * RM)
+            # the arc angle grows from 0 only after the tip got under the minor: the demo tip jumps from the gap to
+            # 27 deg up the arc (left index, demo 6.0 -> 6.4 s), the target then lay above the still-flat minor and
+            # the finger went over it (px stayed 0, 2026-12-10)
+            rate = np.radians(float(_g(f"MRATE_{s[:1].upper()}", _g("MRATE", 0)))) * np.diff(TD, prepend=TD[0])
+            for i in range(len(th)):
+                prev = th[i - 1] if i and under[i - 1] else 0.0
+                th[i] = min(th[i], prev + rate[i]) if under[i] and rate[i] > 0 else th[i]
+            r = np.where(under & (th < np.radians(10)) & (rate > 0), np.minimum(dx, 0.85 * RM), r)
             xa = np.sign(x) * (HX - r * np.cos(th) - TCLR * np.sin(th)); za = HZ + r * np.sin(th) - TCLR * np.cos(th)
             P[:, kp, 0] = np.where(under, xa, x); P[:, kp, 2] = np.where(under, za, z_new)
     return P
@@ -196,7 +204,7 @@ for s, k in KEY.items():
     rot = fit_rot(s, P) if ORIENT else np.stack([np.zeros_like(yaw), np.zeros_like(yaw), yaw], 1)
     DEM[s] = dict(cp=(P[:, 8] + P[:, 12]) / 2 * 100, curl=flex(P), rot=rot, tips=P[:, [4, 8, 12, 16, 20]] * 100)
     if FIT:
-        Pf = seam_fix(P) if SEAM else P
+        Pf = seam_fix(P, s) if SEAM else P
         DEM[s]["q"] = fit_hand(s, Pf)
         # track / gate on the fitted tips, not the demo ones: where the fit's contact constraints move a tip off the
         # demo (left thumb at y = 7 cm outside the open near major), the wrist integrator chased the demo tip and
@@ -264,7 +272,8 @@ while T < EP and td < TD[-1]:
     env.step(a); T += dt
     if T >= PRE:
         errs.append(e_max)
-        if e_max < GATE: td += dt
+        # above GATE the clock slows instead of stopping: a tip blocked by a flap froze the clock for good
+        td += dt if e_max < GATE else dt * float(_g("SLOW", 0))
     fl = np.degrees(um.flap_angles(env)[0].cpu().numpy()); cp = (C.data.root_link_pos_w[0] - c0) * 1000
     maxd = max(maxd, float(cp[:2].norm()))
     if (fl >= 90).all() and "t_open" not in globals(): t_open = T
