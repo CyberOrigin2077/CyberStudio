@@ -73,9 +73,9 @@ if os.environ.get("PHASED"):  # residuals switched on part-way through a multi-p
     up = one("right_wrist", "wrist_tz", 1.0) + one("left_wrist", "wrist_tz", 1.0)
     cases += [("P cut, then right hand off (wrist up from 760)", "const", one("right_wrist", "wrist_tz", 1.0), 760),
               ("Q cut, then both hands off (from 760)", "const", up, 760),
-              ("R stop half-way through the flaps (both up from 1500)", "const", up, 1500),
-              ("S push the carton: left wrist +y from 1000", "const", one("left_wrist", "wrist_ty", 1.0), 1000),
-              ("T push the carton: right wrist +x from 1000", "const", one("right_wrist", "wrist_tx", 1.0), 1000),
+              ("R stop half-way through the flaps (both up from 1700)", "const", up, 1700),
+              ("S push the carton: left wrist +y from 1200", "const", one("left_wrist", "wrist_ty", 1.0), 1200),
+              ("T push the carton: right wrist +x from 1200", "const", one("right_wrist", "wrist_tx", 1.0), 1200),
               ("U knife kept: right fingers +1 from 800", "const", grp("right_fingers", 1.0), 800)]
 C = len(cases); N = C * M
 print(f"{TASK}: {C} cases x {M} envs = {N} envs", flush=True)
