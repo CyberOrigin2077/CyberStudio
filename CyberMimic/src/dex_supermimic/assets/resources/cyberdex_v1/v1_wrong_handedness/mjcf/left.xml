@@ -1,0 +1,482 @@
+<mujoco model="cyberdex_v1-left">
+  <compiler angle="radian" meshdir="../meshes/left/" />
+
+  <asset>
+    <mesh name="P0" file="P0.STL" />
+    <mesh name="P1" file="P1.STL" />
+    <mesh name="P2" file="P2.STL" />
+    <mesh name="P3" file="P3.STL" />
+    <mesh name="P4" file="P4.STL" />
+    <mesh name="P5" file="P5.STL" />
+    <mesh name="P6" file="P6.STL" />
+    <mesh name="P7" file="P7.STL" />
+    <mesh name="P9" file="P9.STL" />
+    <mesh name="P10" file="P10.STL" />
+    <mesh name="P11" file="P11.STL" />
+    <mesh name="P12" file="P12.STL" />
+    <mesh name="P13" file="P13.STL" />
+    <mesh name="P14" file="P14.STL" />
+    <mesh name="P15" file="P15.STL" />
+    <mesh name="P16" file="P16.STL" />
+    <mesh name="P17" file="P17.STL" />
+    <mesh name="P18" file="P18.STL" />
+    <mesh name="P19" file="P19.STL" />
+    <mesh name="P20" file="P20.STL" />
+    <mesh name="P21" file="P21.STL" />
+    <mesh name="P22" file="P22.STL" />
+    <mesh name="P23" file="P23.STL" />
+    <mesh name="P24" file="P24.STL" />
+  </asset>
+
+  <worldbody>
+    <body name="left_forearm">
+      <inertial pos="-0.132481 2.07307e-07 3.20247e-07" quat="0.499939 -0.500053 -0.499952 0.500055" mass="0.198756" diaginertia="0.000744699 0.000727688 0.000321802" />
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P0" />
+      <geom name="left_forearm_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P0" />
+      <body name="left_wrist_link">
+        <inertial pos="0.00364029 -0.000183705 0.00145886" quat="0.72562 -0.0149619 -0.0135912 0.687799" mass="0.0142943" diaginertia="3.6254e-06 3.46621e-06 1.37582e-06" />
+        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P1" />
+        <geom name="left_wrist_link_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P1" />
+        <body name="left_palm_link" pos="0.0113 0.0 0.0" quat="0.707105 -0.707108 0.0 0.0">
+          <inertial pos="0.0367703 -0.00789251 -0.000685274" quat="0.617173 -0.32819 0.549069 0.458161" mass="0.12218" diaginertia="7.56422e-05 5.83729e-05 3.4656e-05" />
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P2" />
+          <geom name="left_palm_link_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P2" />
+          <body name="left_finger1_link1" pos="0.0215 0.016 -0.0005" quat="0.707105 0.0 -0.707108 0.0">
+            <inertial pos="9.01276e-06 0.00498152 -0.000146559" quat="0.725395 -0.688332 -0.000570284 -0.000697876" mass="0.00353773" diaginertia="2.94854e-07 2.34768e-07 1.69293e-07" />
+            <joint name="left_finger1_joint1" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-1.5708 1.5708" armature="0.0002" damping="0.01" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P3" />
+            <geom name="left_finger1_link1_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P3" />
+            <body name="left_finger1_link2" pos="-0.00020275 0.013 0.0" quat="-2.59734e-06 -0.707105 -2.59735e-06 0.707108">
+              <inertial pos="0.0112888 0.0122511 0.000644584" quat="0.673131 -0.604641 0.416079 -0.0904578" mass="0.00574872" diaginertia="8.84917e-07 8.33422e-07 3.33827e-07" />
+              <joint name="left_finger1_joint2" pos="0.0 0.0 0.0" axis="0.0 0.0 1.0" limited="true" range="-1.5708 1.5708" armature="0.0002" damping="0.01" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P4" />
+              <geom name="left_finger1_link2_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P4" />
+              <body name="left_finger1_link3" pos="0.024293 0.026568 0.00020275" quat="-0.466103 0.313446 0.807311 0.180967">
+                <inertial pos="-1.5696e-05 0.00111979 0.000100306" quat="0.515451 -0.856908 -0.00285038 -0.00328896" mass="0.00219073" diaginertia="9.51916e-08 8.49944e-08 8.18997e-08" />
+                <joint name="left_finger1_joint3" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-1.0472 1.0472" armature="0.0002" damping="0.01" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P5" />
+                <geom name="left_finger1_link3_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P5" />
+                <body name="left_finger1_link4" pos="0.0 0.008 0.0" quat="-2.59734e-06 -0.707105 -2.59735e-06 0.707108">
+                  <inertial pos="3.613e-05 0.0188376 -0.000151952" quat="0.716059 -0.698039 0.000540341 -0.00098969" mass="0.00946982" diaginertia="1.1047e-06 1.00787e-06 5.89651e-07" />
+                  <joint name="left_finger1_joint4" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.261799 0.261799" armature="0.0002" damping="0.01" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P6" />
+                  <geom name="left_finger1_link4_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P6" />
+                  <body name="left_finger1_link5" pos="0.0 0.031 0.0" quat="0.707105 0.0 -0.707108 0.0">
+                    <inertial pos="0.00120383 0.0146251 9.62602e-05" quat="0.700969 -0.699961 0.0963198 -0.09706" mass="0.00587503" diaginertia="3.76611e-07 3.38828e-07 2.12543e-07" />
+                    <joint name="left_finger1_joint5" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-1.39626 1.39626" armature="0.0002" damping="0.01" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P7" />
+                    <geom name="left_finger1_link5_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P7" />
+                    <site name="left_finger1_tip" pos="0.0055 0.0279 0.0025" size="0.004" group="4" rgba="1 0 0 0.6" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+          <body name="left_finger2_link1" pos="0.078219 0.02248 -0.0031508" quat="-0.50344 0.491733 0.549038 0.450893">
+            <inertial pos="-6.45257e-05 0.00111804 0.000100306" quat="0.515356 -0.856668 -0.0215487 0.00796441" mass="0.00219073" diaginertia="9.51915e-08 8.49943e-08 8.18997e-08" />
+            <joint name="left_finger2_joint1" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.174533 1.5708" armature="0.0002" damping="0.01" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P9" />
+            <geom name="left_finger2_link1_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P9" />
+            <body name="left_finger2_link2" pos="-0.00034896 0.0079924 0.0" quat="0.48898 0.488982 0.510782 0.51078">
+              <inertial pos="0.0204941 -0.000267284 -0.000966846" quat="0.507986 -0.493333 -0.502743 0.495805" mass="0.00810524" diaginertia="1.08183e-06 9.93182e-07 4.91606e-07" />
+              <joint name="left_finger2_joint2" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.349066 0.349066" armature="0.0002" damping="0.01" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P10" />
+              <geom name="left_finger2_link2_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P10" />
+              <body name="left_finger2_link3" pos="0.037 0.0 -0.0007" quat="0.707105 -0.707108 0.0 0.0">
+                <inertial pos="0.0144284 -0.0012899 0.000401348" quat="0.522092 -0.496017 -0.469023 0.511277" mass="0.00325717" diaginertia="2.58765e-07 2.48473e-07 9.57295e-08" />
+                <joint name="left_finger2_joint3" pos="0.0 0.0 0.0" axis="0.0 0.0 1.0" limited="true" range="-1.74533 0" armature="0.0002" damping="0.01" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P11" />
+                <geom name="left_finger2_link3_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P11" />
+                <body name="left_finger2_link4" pos="0.023953 -0.0015 0.0" quat="0.999511 0.0 0.0 -0.0312654">
+                  <inertial pos="0.0122059 -0.000572893 -0.000138964" quat="0.527375 -0.551239 -0.480859 0.432188" mass="0.00294296" diaginertia="1.42737e-07 1.27311e-07 6.66083e-08" />
+                  <joint name="left_finger2_joint4" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.39626" armature="0.0002" damping="0.01" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P12" />
+                  <geom name="left_finger2_link4_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P12" />
+                  <site name="left_finger2_tip" pos="0.0246 -0.0032 0.0024" size="0.004" group="4" rgba="1 0 0 0.6" />
+                </body>
+              </body>
+            </body>
+          </body>
+          <body name="left_finger3_link1" pos="0.082 0.0 -0.0005" quat="0.707105 -0.707108 0.0 0.0">
+            <inertial pos="0.00111979 1.56965e-05 0.000100306" quat="0.603912 -0.366803 -0.362151 0.607942" mass="0.00219073" diaginertia="9.51915e-08 8.49943e-08 8.18997e-08" />
+            <joint name="left_finger3_joint1" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.174533 1.5708" armature="0.0002" damping="0.01" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P13" />
+            <geom name="left_finger3_link1_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P13" />
+            <body name="left_finger3_link2" pos="0.008 0.0 0.0">
+              <inertial pos="0.0206017 0.000963313 -0.000269315" quat="0.00456408 -0.705994 -0.0108611 0.70812" mass="0.0080692" diaginertia="1.05996e-06 9.73606e-07 4.85214e-07" />
+              <joint name="left_finger3_joint2" pos="0.0 0.0 0.0" axis="0.0 1.0 0.0" limited="true" range="-0.349066 0.349066" armature="0.0002" damping="0.01" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P14" />
+              <geom name="left_finger3_link2_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P14" />
+              <body name="left_finger3_link3" pos="0.037 0.0007 -5e-05">
+                <inertial pos="0.0155433 0.00234797 0.00040613" quat="0.442567 -0.446448 -0.524908 0.573838" mass="0.00395053" diaginertia="3.29104e-07 3.19482e-07 1.28382e-07" />
+                <joint name="left_finger3_joint3" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.74533" armature="0.0002" damping="0.01" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P15" />
+                <geom name="left_finger3_link3_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P15" />
+                <body name="left_finger3_link4" pos="0.025583 0.0046381 5e-05" quat="0.995982 0.0 0.0 0.0895549">
+                  <inertial pos="0.0122059 -0.000572906 -0.000172599" quat="0.527376 -0.551241 -0.480855 0.432188" mass="0.00294296" diaginertia="1.42737e-07 1.27312e-07 6.66079e-08" />
+                  <joint name="left_finger3_joint4" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.39626" armature="0.0002" damping="0.01" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P16" />
+                  <geom name="left_finger3_link4_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P16" />
+                  <site name="left_finger3_tip" pos="0.0246 -0.0032 0.0023" size="0.004" group="4" rgba="1 0 0 0.6" />
+                </body>
+              </body>
+            </body>
+          </body>
+          <body name="left_finger4_link1" pos="0.074971 -0.022241 -0.0035259" quat="0.734161 -0.675677 0.0608961 -0.0275611">
+            <inertial pos="0.00111979 1.56959e-05 0.000100305" quat="0.603912 -0.366802 -0.362151 0.607942" mass="0.00219073" diaginertia="9.51915e-08 8.49943e-08 8.18997e-08" />
+            <joint name="left_finger4_joint1" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.174533 1.5708" armature="0.0002" damping="0.01" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P17" />
+            <geom name="left_finger4_link1_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P17" />
+            <body name="left_finger4_link2" pos="0.008 0.0 0.0" quat="0.707105 -0.707108 0.0 0.0">
+              <inertial pos="0.0204942 0.000267277 0.00096685" quat="0.502743 -0.495805 -0.507986 0.493332" mass="0.00810531" diaginertia="1.08183e-06 9.93183e-07 4.9161e-07" />
+              <joint name="left_finger4_joint2" pos="0.0 0.0 0.0" axis="0.0 0.0 1.0" limited="true" range="-0.349066 0.349066" armature="0.0002" damping="0.01" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P18" />
+              <geom name="left_finger4_link2_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P18" />
+              <body name="left_finger4_link3" pos="0.037 0.0 0.0007" quat="0.707105 0.707108 0.0 0.0">
+                <inertial pos="0.0144808 -0.000385589 0.000401341" quat="0.505852 -0.481109 -0.484303 0.52735" mass="0.00325717" diaginertia="2.58765e-07 2.48473e-07 9.57296e-08" />
+                <joint name="left_finger4_joint3" pos="0.0 0.0 0.0" axis="0.0 0.0 1.0" limited="true" range="-1.74533 0" armature="0.0002" damping="0.01" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P19" />
+                <geom name="left_finger4_link3_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P19" />
+                <body name="left_finger4_link4" pos="0.024 0.0 0.0">
+                  <inertial pos="0.0122178 0.000191086 -0.000138959" quat="0.513605 -0.535936 -0.497857 0.448464" mass="0.00294296" diaginertia="1.42737e-07 1.27312e-07 6.6608e-08" />
+                  <joint name="left_finger4_joint4" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.39626" armature="0.0002" damping="0.01" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P20" />
+                  <geom name="left_finger4_link4_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P20" />
+                  <site name="left_finger4_tip" pos="0.0248 -0.0017 0.0024" size="0.004" group="4" rgba="1 0 0 0.6" />
+                </body>
+              </body>
+            </body>
+          </body>
+          <body name="left_finger5_link1" pos="0.064477 -0.042521 -0.00823" quat="0.757885 -0.635816 0.139213 -0.0443661">
+            <inertial pos="0.00111895 4.60194e-05 0.000100308" quat="0.595641 -0.361835 -0.367054 0.616083" mass="0.00219073" diaginertia="9.51916e-08 8.49945e-08 8.18998e-08" />
+            <joint name="left_finger5_joint1" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="-0.174533 1.5708" armature="0.0002" damping="0.01" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P21" />
+            <geom name="left_finger5_link1_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P21" />
+            <body name="left_finger5_link2" pos="0.0079971 0.00021661 0.0" quat="0.999908 0.0 0.0 0.0135391">
+              <inertial pos="0.015007 0.000438352 0.000183487" quat="0.0194963 -0.710689 0.0229624 0.702861" mass="0.00605103" diaginertia="5.94163e-07 5.1602e-07 3.67792e-07" />
+              <joint name="left_finger5_joint2" pos="0.0 0.0 0.0" axis="0.0 1.0 0.0" limited="true" range="-0.349066 0.349066" armature="0.0002" damping="0.01" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="P22" />
+              <geom name="left_finger5_link2_col" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="P22" />
+              <body name="left_finger5_link3" pos="0.027 0.0 9.2942e-05" quat="0.999999 0.0 -0.00172115 0.0">
+                <inertial pos="0.0126537 -0.00177765 0.000448248" quat="0.237508 -0.660851 -0.17653 0.689712" mass="0.00251507" diaginertia="1.72127e-07 1.70452e-07 7.03025e-08" />
+                <joint name="left_finger5_joint3" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.74533" armature="0.0002" damping="0.01" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P23" />
+                <geom name="left_finger5_link3_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P23" />
+                <body name="left_finger5_link4" pos="0.020903 -0.0020211 0.0" quat="0.998839 0.0 0.0 -0.0481783">
+                  <inertial pos="0.0105988 -0.00103924 -0.000213634" quat="0.541475 -0.57852 -0.455422 0.405845" mass="0.00233612" diaginertia="8.63226e-08 8.08892e-08 4.29465e-08" />
+                  <joint name="left_finger5_joint4" pos="0.0 0.0 0.0" axis="0.0 0.0 -1.0" limited="true" range="0 1.39626" armature="0.0002" damping="0.01" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.894118 0.894118 0.894118 1" mesh="P24" />
+                  <geom name="left_finger5_link4_col" type="mesh" rgba="0.894118 0.894118 0.894118 1" mesh="P24" />
+                  <site name="left_finger5_tip" pos="0.0219 -0.0031 -0.0014" size="0.004" group="4" rgba="1 0 0 0.6" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="left_forearm" body2="left_wrist_link" />
+    <exclude body1="left_forearm" body2="left_palm_link" />
+    <exclude body1="left_forearm" body2="left_finger1_link1" />
+    <exclude body1="left_forearm" body2="left_finger1_link2" />
+    <exclude body1="left_forearm" body2="left_finger1_link3" />
+    <exclude body1="left_forearm" body2="left_finger1_link4" />
+    <exclude body1="left_forearm" body2="left_finger1_link5" />
+    <exclude body1="left_forearm" body2="left_finger2_link1" />
+    <exclude body1="left_forearm" body2="left_finger2_link2" />
+    <exclude body1="left_forearm" body2="left_finger2_link3" />
+    <exclude body1="left_forearm" body2="left_finger2_link4" />
+    <exclude body1="left_forearm" body2="left_finger3_link1" />
+    <exclude body1="left_forearm" body2="left_finger3_link2" />
+    <exclude body1="left_forearm" body2="left_finger3_link3" />
+    <exclude body1="left_forearm" body2="left_finger3_link4" />
+    <exclude body1="left_forearm" body2="left_finger4_link1" />
+    <exclude body1="left_forearm" body2="left_finger4_link2" />
+    <exclude body1="left_forearm" body2="left_finger4_link3" />
+    <exclude body1="left_forearm" body2="left_finger4_link4" />
+    <exclude body1="left_forearm" body2="left_finger5_link1" />
+    <exclude body1="left_forearm" body2="left_finger5_link2" />
+    <exclude body1="left_forearm" body2="left_finger5_link3" />
+    <exclude body1="left_forearm" body2="left_finger5_link4" />
+    <exclude body1="left_wrist_link" body2="left_palm_link" />
+    <exclude body1="left_wrist_link" body2="left_finger1_link1" />
+    <exclude body1="left_wrist_link" body2="left_finger1_link2" />
+    <exclude body1="left_wrist_link" body2="left_finger1_link3" />
+    <exclude body1="left_wrist_link" body2="left_finger1_link4" />
+    <exclude body1="left_wrist_link" body2="left_finger1_link5" />
+    <exclude body1="left_wrist_link" body2="left_finger2_link1" />
+    <exclude body1="left_wrist_link" body2="left_finger2_link2" />
+    <exclude body1="left_wrist_link" body2="left_finger2_link3" />
+    <exclude body1="left_wrist_link" body2="left_finger2_link4" />
+    <exclude body1="left_wrist_link" body2="left_finger3_link1" />
+    <exclude body1="left_wrist_link" body2="left_finger3_link2" />
+    <exclude body1="left_wrist_link" body2="left_finger3_link3" />
+    <exclude body1="left_wrist_link" body2="left_finger3_link4" />
+    <exclude body1="left_wrist_link" body2="left_finger4_link1" />
+    <exclude body1="left_wrist_link" body2="left_finger4_link2" />
+    <exclude body1="left_wrist_link" body2="left_finger4_link3" />
+    <exclude body1="left_wrist_link" body2="left_finger4_link4" />
+    <exclude body1="left_wrist_link" body2="left_finger5_link1" />
+    <exclude body1="left_wrist_link" body2="left_finger5_link2" />
+    <exclude body1="left_wrist_link" body2="left_finger5_link3" />
+    <exclude body1="left_wrist_link" body2="left_finger5_link4" />
+    <exclude body1="left_palm_link" body2="left_finger1_link1" />
+    <exclude body1="left_palm_link" body2="left_finger1_link2" />
+    <exclude body1="left_palm_link" body2="left_finger1_link3" />
+    <exclude body1="left_palm_link" body2="left_finger1_link4" />
+    <exclude body1="left_palm_link" body2="left_finger1_link5" />
+    <exclude body1="left_palm_link" body2="left_finger2_link1" />
+    <exclude body1="left_palm_link" body2="left_finger2_link2" />
+    <exclude body1="left_palm_link" body2="left_finger2_link3" />
+    <exclude body1="left_palm_link" body2="left_finger2_link4" />
+    <exclude body1="left_palm_link" body2="left_finger3_link1" />
+    <exclude body1="left_palm_link" body2="left_finger3_link2" />
+    <exclude body1="left_palm_link" body2="left_finger3_link3" />
+    <exclude body1="left_palm_link" body2="left_finger3_link4" />
+    <exclude body1="left_palm_link" body2="left_finger4_link1" />
+    <exclude body1="left_palm_link" body2="left_finger4_link2" />
+    <exclude body1="left_palm_link" body2="left_finger4_link3" />
+    <exclude body1="left_palm_link" body2="left_finger4_link4" />
+    <exclude body1="left_palm_link" body2="left_finger5_link1" />
+    <exclude body1="left_palm_link" body2="left_finger5_link2" />
+    <exclude body1="left_palm_link" body2="left_finger5_link3" />
+    <exclude body1="left_palm_link" body2="left_finger5_link4" />
+    <exclude body1="left_finger1_link1" body2="left_finger1_link2" />
+    <exclude body1="left_finger1_link1" body2="left_finger1_link3" />
+    <exclude body1="left_finger1_link1" body2="left_finger1_link4" />
+    <exclude body1="left_finger1_link1" body2="left_finger1_link5" />
+    <exclude body1="left_finger1_link1" body2="left_finger2_link1" />
+    <exclude body1="left_finger1_link1" body2="left_finger2_link2" />
+    <exclude body1="left_finger1_link1" body2="left_finger2_link3" />
+    <exclude body1="left_finger1_link1" body2="left_finger2_link4" />
+    <exclude body1="left_finger1_link1" body2="left_finger3_link1" />
+    <exclude body1="left_finger1_link1" body2="left_finger3_link2" />
+    <exclude body1="left_finger1_link1" body2="left_finger3_link3" />
+    <exclude body1="left_finger1_link1" body2="left_finger3_link4" />
+    <exclude body1="left_finger1_link1" body2="left_finger4_link1" />
+    <exclude body1="left_finger1_link1" body2="left_finger4_link2" />
+    <exclude body1="left_finger1_link1" body2="left_finger4_link3" />
+    <exclude body1="left_finger1_link1" body2="left_finger4_link4" />
+    <exclude body1="left_finger1_link1" body2="left_finger5_link1" />
+    <exclude body1="left_finger1_link1" body2="left_finger5_link2" />
+    <exclude body1="left_finger1_link1" body2="left_finger5_link3" />
+    <exclude body1="left_finger1_link1" body2="left_finger5_link4" />
+    <exclude body1="left_finger1_link2" body2="left_finger1_link3" />
+    <exclude body1="left_finger1_link2" body2="left_finger1_link4" />
+    <exclude body1="left_finger1_link2" body2="left_finger1_link5" />
+    <exclude body1="left_finger1_link2" body2="left_finger2_link1" />
+    <exclude body1="left_finger1_link2" body2="left_finger2_link2" />
+    <exclude body1="left_finger1_link2" body2="left_finger2_link3" />
+    <exclude body1="left_finger1_link2" body2="left_finger2_link4" />
+    <exclude body1="left_finger1_link2" body2="left_finger3_link1" />
+    <exclude body1="left_finger1_link2" body2="left_finger3_link2" />
+    <exclude body1="left_finger1_link2" body2="left_finger3_link3" />
+    <exclude body1="left_finger1_link2" body2="left_finger3_link4" />
+    <exclude body1="left_finger1_link2" body2="left_finger4_link1" />
+    <exclude body1="left_finger1_link2" body2="left_finger4_link2" />
+    <exclude body1="left_finger1_link2" body2="left_finger4_link3" />
+    <exclude body1="left_finger1_link2" body2="left_finger4_link4" />
+    <exclude body1="left_finger1_link2" body2="left_finger5_link1" />
+    <exclude body1="left_finger1_link2" body2="left_finger5_link2" />
+    <exclude body1="left_finger1_link2" body2="left_finger5_link3" />
+    <exclude body1="left_finger1_link2" body2="left_finger5_link4" />
+    <exclude body1="left_finger1_link3" body2="left_finger1_link4" />
+    <exclude body1="left_finger1_link3" body2="left_finger1_link5" />
+    <exclude body1="left_finger1_link3" body2="left_finger2_link1" />
+    <exclude body1="left_finger1_link3" body2="left_finger2_link2" />
+    <exclude body1="left_finger1_link3" body2="left_finger2_link3" />
+    <exclude body1="left_finger1_link3" body2="left_finger2_link4" />
+    <exclude body1="left_finger1_link3" body2="left_finger3_link1" />
+    <exclude body1="left_finger1_link3" body2="left_finger3_link2" />
+    <exclude body1="left_finger1_link3" body2="left_finger3_link3" />
+    <exclude body1="left_finger1_link3" body2="left_finger3_link4" />
+    <exclude body1="left_finger1_link3" body2="left_finger4_link1" />
+    <exclude body1="left_finger1_link3" body2="left_finger4_link2" />
+    <exclude body1="left_finger1_link3" body2="left_finger4_link3" />
+    <exclude body1="left_finger1_link3" body2="left_finger4_link4" />
+    <exclude body1="left_finger1_link3" body2="left_finger5_link1" />
+    <exclude body1="left_finger1_link3" body2="left_finger5_link2" />
+    <exclude body1="left_finger1_link3" body2="left_finger5_link3" />
+    <exclude body1="left_finger1_link3" body2="left_finger5_link4" />
+    <exclude body1="left_finger1_link4" body2="left_finger1_link5" />
+    <exclude body1="left_finger1_link4" body2="left_finger2_link1" />
+    <exclude body1="left_finger1_link4" body2="left_finger2_link2" />
+    <exclude body1="left_finger1_link4" body2="left_finger2_link3" />
+    <exclude body1="left_finger1_link4" body2="left_finger2_link4" />
+    <exclude body1="left_finger1_link4" body2="left_finger3_link1" />
+    <exclude body1="left_finger1_link4" body2="left_finger3_link2" />
+    <exclude body1="left_finger1_link4" body2="left_finger3_link3" />
+    <exclude body1="left_finger1_link4" body2="left_finger3_link4" />
+    <exclude body1="left_finger1_link4" body2="left_finger4_link1" />
+    <exclude body1="left_finger1_link4" body2="left_finger4_link2" />
+    <exclude body1="left_finger1_link4" body2="left_finger4_link3" />
+    <exclude body1="left_finger1_link4" body2="left_finger4_link4" />
+    <exclude body1="left_finger1_link4" body2="left_finger5_link1" />
+    <exclude body1="left_finger1_link4" body2="left_finger5_link2" />
+    <exclude body1="left_finger1_link4" body2="left_finger5_link3" />
+    <exclude body1="left_finger1_link4" body2="left_finger5_link4" />
+    <exclude body1="left_finger1_link5" body2="left_finger2_link1" />
+    <exclude body1="left_finger1_link5" body2="left_finger2_link2" />
+    <exclude body1="left_finger1_link5" body2="left_finger2_link3" />
+    <exclude body1="left_finger1_link5" body2="left_finger2_link4" />
+    <exclude body1="left_finger1_link5" body2="left_finger3_link1" />
+    <exclude body1="left_finger1_link5" body2="left_finger3_link2" />
+    <exclude body1="left_finger1_link5" body2="left_finger3_link3" />
+    <exclude body1="left_finger1_link5" body2="left_finger3_link4" />
+    <exclude body1="left_finger1_link5" body2="left_finger4_link1" />
+    <exclude body1="left_finger1_link5" body2="left_finger4_link2" />
+    <exclude body1="left_finger1_link5" body2="left_finger4_link3" />
+    <exclude body1="left_finger1_link5" body2="left_finger4_link4" />
+    <exclude body1="left_finger1_link5" body2="left_finger5_link1" />
+    <exclude body1="left_finger1_link5" body2="left_finger5_link2" />
+    <exclude body1="left_finger1_link5" body2="left_finger5_link3" />
+    <exclude body1="left_finger1_link5" body2="left_finger5_link4" />
+    <exclude body1="left_finger2_link1" body2="left_finger2_link2" />
+    <exclude body1="left_finger2_link1" body2="left_finger2_link3" />
+    <exclude body1="left_finger2_link1" body2="left_finger2_link4" />
+    <exclude body1="left_finger2_link1" body2="left_finger3_link1" />
+    <exclude body1="left_finger2_link1" body2="left_finger3_link2" />
+    <exclude body1="left_finger2_link1" body2="left_finger3_link3" />
+    <exclude body1="left_finger2_link1" body2="left_finger3_link4" />
+    <exclude body1="left_finger2_link1" body2="left_finger4_link1" />
+    <exclude body1="left_finger2_link1" body2="left_finger4_link2" />
+    <exclude body1="left_finger2_link1" body2="left_finger4_link3" />
+    <exclude body1="left_finger2_link1" body2="left_finger4_link4" />
+    <exclude body1="left_finger2_link1" body2="left_finger5_link1" />
+    <exclude body1="left_finger2_link1" body2="left_finger5_link2" />
+    <exclude body1="left_finger2_link1" body2="left_finger5_link3" />
+    <exclude body1="left_finger2_link1" body2="left_finger5_link4" />
+    <exclude body1="left_finger2_link2" body2="left_finger2_link3" />
+    <exclude body1="left_finger2_link2" body2="left_finger2_link4" />
+    <exclude body1="left_finger2_link2" body2="left_finger3_link1" />
+    <exclude body1="left_finger2_link2" body2="left_finger3_link2" />
+    <exclude body1="left_finger2_link2" body2="left_finger3_link3" />
+    <exclude body1="left_finger2_link2" body2="left_finger3_link4" />
+    <exclude body1="left_finger2_link2" body2="left_finger4_link1" />
+    <exclude body1="left_finger2_link2" body2="left_finger4_link2" />
+    <exclude body1="left_finger2_link2" body2="left_finger4_link3" />
+    <exclude body1="left_finger2_link2" body2="left_finger4_link4" />
+    <exclude body1="left_finger2_link2" body2="left_finger5_link1" />
+    <exclude body1="left_finger2_link2" body2="left_finger5_link2" />
+    <exclude body1="left_finger2_link2" body2="left_finger5_link3" />
+    <exclude body1="left_finger2_link2" body2="left_finger5_link4" />
+    <exclude body1="left_finger2_link3" body2="left_finger2_link4" />
+    <exclude body1="left_finger2_link3" body2="left_finger3_link1" />
+    <exclude body1="left_finger2_link3" body2="left_finger3_link2" />
+    <exclude body1="left_finger2_link3" body2="left_finger3_link3" />
+    <exclude body1="left_finger2_link3" body2="left_finger3_link4" />
+    <exclude body1="left_finger2_link3" body2="left_finger4_link1" />
+    <exclude body1="left_finger2_link3" body2="left_finger4_link2" />
+    <exclude body1="left_finger2_link3" body2="left_finger4_link3" />
+    <exclude body1="left_finger2_link3" body2="left_finger4_link4" />
+    <exclude body1="left_finger2_link3" body2="left_finger5_link1" />
+    <exclude body1="left_finger2_link3" body2="left_finger5_link2" />
+    <exclude body1="left_finger2_link3" body2="left_finger5_link3" />
+    <exclude body1="left_finger2_link3" body2="left_finger5_link4" />
+    <exclude body1="left_finger2_link4" body2="left_finger3_link1" />
+    <exclude body1="left_finger2_link4" body2="left_finger3_link2" />
+    <exclude body1="left_finger2_link4" body2="left_finger3_link3" />
+    <exclude body1="left_finger2_link4" body2="left_finger3_link4" />
+    <exclude body1="left_finger2_link4" body2="left_finger4_link1" />
+    <exclude body1="left_finger2_link4" body2="left_finger4_link2" />
+    <exclude body1="left_finger2_link4" body2="left_finger4_link3" />
+    <exclude body1="left_finger2_link4" body2="left_finger4_link4" />
+    <exclude body1="left_finger2_link4" body2="left_finger5_link1" />
+    <exclude body1="left_finger2_link4" body2="left_finger5_link2" />
+    <exclude body1="left_finger2_link4" body2="left_finger5_link3" />
+    <exclude body1="left_finger2_link4" body2="left_finger5_link4" />
+    <exclude body1="left_finger3_link1" body2="left_finger3_link2" />
+    <exclude body1="left_finger3_link1" body2="left_finger3_link3" />
+    <exclude body1="left_finger3_link1" body2="left_finger3_link4" />
+    <exclude body1="left_finger3_link1" body2="left_finger4_link1" />
+    <exclude body1="left_finger3_link1" body2="left_finger4_link2" />
+    <exclude body1="left_finger3_link1" body2="left_finger4_link3" />
+    <exclude body1="left_finger3_link1" body2="left_finger4_link4" />
+    <exclude body1="left_finger3_link1" body2="left_finger5_link1" />
+    <exclude body1="left_finger3_link1" body2="left_finger5_link2" />
+    <exclude body1="left_finger3_link1" body2="left_finger5_link3" />
+    <exclude body1="left_finger3_link1" body2="left_finger5_link4" />
+    <exclude body1="left_finger3_link2" body2="left_finger3_link3" />
+    <exclude body1="left_finger3_link2" body2="left_finger3_link4" />
+    <exclude body1="left_finger3_link2" body2="left_finger4_link1" />
+    <exclude body1="left_finger3_link2" body2="left_finger4_link2" />
+    <exclude body1="left_finger3_link2" body2="left_finger4_link3" />
+    <exclude body1="left_finger3_link2" body2="left_finger4_link4" />
+    <exclude body1="left_finger3_link2" body2="left_finger5_link1" />
+    <exclude body1="left_finger3_link2" body2="left_finger5_link2" />
+    <exclude body1="left_finger3_link2" body2="left_finger5_link3" />
+    <exclude body1="left_finger3_link2" body2="left_finger5_link4" />
+    <exclude body1="left_finger3_link3" body2="left_finger3_link4" />
+    <exclude body1="left_finger3_link3" body2="left_finger4_link1" />
+    <exclude body1="left_finger3_link3" body2="left_finger4_link2" />
+    <exclude body1="left_finger3_link3" body2="left_finger4_link3" />
+    <exclude body1="left_finger3_link3" body2="left_finger4_link4" />
+    <exclude body1="left_finger3_link3" body2="left_finger5_link1" />
+    <exclude body1="left_finger3_link3" body2="left_finger5_link2" />
+    <exclude body1="left_finger3_link3" body2="left_finger5_link3" />
+    <exclude body1="left_finger3_link3" body2="left_finger5_link4" />
+    <exclude body1="left_finger3_link4" body2="left_finger4_link1" />
+    <exclude body1="left_finger3_link4" body2="left_finger4_link2" />
+    <exclude body1="left_finger3_link4" body2="left_finger4_link3" />
+    <exclude body1="left_finger3_link4" body2="left_finger4_link4" />
+    <exclude body1="left_finger3_link4" body2="left_finger5_link1" />
+    <exclude body1="left_finger3_link4" body2="left_finger5_link2" />
+    <exclude body1="left_finger3_link4" body2="left_finger5_link3" />
+    <exclude body1="left_finger3_link4" body2="left_finger5_link4" />
+    <exclude body1="left_finger4_link1" body2="left_finger4_link2" />
+    <exclude body1="left_finger4_link1" body2="left_finger4_link3" />
+    <exclude body1="left_finger4_link1" body2="left_finger4_link4" />
+    <exclude body1="left_finger4_link1" body2="left_finger5_link1" />
+    <exclude body1="left_finger4_link1" body2="left_finger5_link2" />
+    <exclude body1="left_finger4_link1" body2="left_finger5_link3" />
+    <exclude body1="left_finger4_link1" body2="left_finger5_link4" />
+    <exclude body1="left_finger4_link2" body2="left_finger4_link3" />
+    <exclude body1="left_finger4_link2" body2="left_finger4_link4" />
+    <exclude body1="left_finger4_link2" body2="left_finger5_link1" />
+    <exclude body1="left_finger4_link2" body2="left_finger5_link2" />
+    <exclude body1="left_finger4_link2" body2="left_finger5_link3" />
+    <exclude body1="left_finger4_link2" body2="left_finger5_link4" />
+    <exclude body1="left_finger4_link3" body2="left_finger4_link4" />
+    <exclude body1="left_finger4_link3" body2="left_finger5_link1" />
+    <exclude body1="left_finger4_link3" body2="left_finger5_link2" />
+    <exclude body1="left_finger4_link3" body2="left_finger5_link3" />
+    <exclude body1="left_finger4_link3" body2="left_finger5_link4" />
+    <exclude body1="left_finger4_link4" body2="left_finger5_link1" />
+    <exclude body1="left_finger4_link4" body2="left_finger5_link2" />
+    <exclude body1="left_finger4_link4" body2="left_finger5_link3" />
+    <exclude body1="left_finger4_link4" body2="left_finger5_link4" />
+    <exclude body1="left_finger5_link1" body2="left_finger5_link2" />
+    <exclude body1="left_finger5_link1" body2="left_finger5_link3" />
+    <exclude body1="left_finger5_link1" body2="left_finger5_link4" />
+    <exclude body1="left_finger5_link2" body2="left_finger5_link3" />
+    <exclude body1="left_finger5_link2" body2="left_finger5_link4" />
+    <exclude body1="left_finger5_link3" body2="left_finger5_link4" />
+  </contact>
+
+  <actuator>
+    <general name="left_finger1_joint1_actuator" joint="left_finger1_joint1" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-1 1" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger1_joint2_actuator" joint="left_finger1_joint2" ctrllimited="true" ctrlrange="-1.5708 1.5708" forcelimited="true" forcerange="-1 1" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger1_joint3_actuator" joint="left_finger1_joint3" ctrllimited="true" ctrlrange="-1.0472 1.0472" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger1_joint4_actuator" joint="left_finger1_joint4" ctrllimited="true" ctrlrange="-0.261799 0.261799" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger1_joint5_actuator" joint="left_finger1_joint5" ctrllimited="true" ctrlrange="-1.39626 1.39626" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger2_joint1_actuator" joint="left_finger2_joint1" ctrllimited="true" ctrlrange="-0.174533 1.5708" forcelimited="true" forcerange="-1.5 1.5" biastype="affine" gainprm="1.5" biasprm="0 -1.5 -0.06" />
+    <general name="left_finger2_joint2_actuator" joint="left_finger2_joint2" ctrllimited="true" ctrlrange="-0.349066 0.349066" forcelimited="true" forcerange="-0.5 0.5" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger2_joint3_actuator" joint="left_finger2_joint3" ctrllimited="true" ctrlrange="-1.74533 0" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger2_joint4_actuator" joint="left_finger2_joint4" ctrllimited="true" ctrlrange="0 1.39626" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger3_joint1_actuator" joint="left_finger3_joint1" ctrllimited="true" ctrlrange="-0.174533 1.5708" forcelimited="true" forcerange="-1.5 1.5" biastype="affine" gainprm="1.5" biasprm="0 -1.5 -0.06" />
+    <general name="left_finger3_joint2_actuator" joint="left_finger3_joint2" ctrllimited="true" ctrlrange="-0.349066 0.349066" forcelimited="true" forcerange="-0.5 0.5" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger3_joint3_actuator" joint="left_finger3_joint3" ctrllimited="true" ctrlrange="0 1.74533" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger3_joint4_actuator" joint="left_finger3_joint4" ctrllimited="true" ctrlrange="0 1.39626" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger4_joint1_actuator" joint="left_finger4_joint1" ctrllimited="true" ctrlrange="-0.174533 1.5708" forcelimited="true" forcerange="-1.5 1.5" biastype="affine" gainprm="1.5" biasprm="0 -1.5 -0.06" />
+    <general name="left_finger4_joint2_actuator" joint="left_finger4_joint2" ctrllimited="true" ctrlrange="-0.349066 0.349066" forcelimited="true" forcerange="-0.5 0.5" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger4_joint3_actuator" joint="left_finger4_joint3" ctrllimited="true" ctrlrange="-1.74533 0" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger4_joint4_actuator" joint="left_finger4_joint4" ctrllimited="true" ctrlrange="0 1.39626" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger5_joint1_actuator" joint="left_finger5_joint1" ctrllimited="true" ctrlrange="-0.174533 1.5708" forcelimited="true" forcerange="-1.5 1.5" biastype="affine" gainprm="1.5" biasprm="0 -1.5 -0.06" />
+    <general name="left_finger5_joint2_actuator" joint="left_finger5_joint2" ctrllimited="true" ctrlrange="-0.349066 0.349066" forcelimited="true" forcerange="-0.5 0.5" biastype="affine" biasprm="0 -1 -0.04" />
+    <general name="left_finger5_joint3_actuator" joint="left_finger5_joint3" ctrllimited="true" ctrlrange="0 1.74533" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+    <general name="left_finger5_joint4_actuator" joint="left_finger5_joint4" ctrllimited="true" ctrlrange="0 1.39626" forcelimited="true" forcerange="-0.6 0.6" biastype="affine" gainprm="0.8" biasprm="0 -0.8 -0.03" />
+  </actuator>
+</mujoco>

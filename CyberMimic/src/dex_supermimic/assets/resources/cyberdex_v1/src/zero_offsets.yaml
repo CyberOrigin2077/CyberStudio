@@ -1,0 +1,8 @@
+# New zero pose (2026-12-09, set by the user in the viewer on the URDF's own zero): URDF joint angle [rad] that
+# becomes q = 0 in hand_v1. Baked into the child body frames by build.py (kinematics unchanged; URDF untouched).
+# q_hand_v1 = q_urdf - offset.
+J2: -0.157
+J3: -1.51
+J4: -2.8
+J5: 0.0
+J6: 0.0
