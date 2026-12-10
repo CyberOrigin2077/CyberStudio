@@ -479,6 +479,11 @@ def collision_hit(env):
     return tool_other_dist(env) < P.hit
 
 
+def action_l2(env):
+    """Squared size of the residual action (clipped to the action range): 0 when the policy follows the reference."""
+    return (env.action_manager.action.clamp(-1, 1) ** 2).sum(-1)
+
+
 def wrist_speed(env):
     _ensure(env)
     """Squared linear speed of every hand's wrist (m^2/s^2)."""

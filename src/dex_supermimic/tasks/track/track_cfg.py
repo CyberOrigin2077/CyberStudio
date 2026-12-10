@@ -105,7 +105,8 @@ def track_flap_cfg(play: bool = False, episode_s: float = 30.0, ref_file: str = 
 
 def track_connect_cfg(play: bool = False, episode_s: float = 50.0, ref_file: str = "ref_conn.npz", contact_hands=("left", "right"),
                       force_play: float = 2.0, force_train=(1.5, 2.0), still: float = 2.0,
-                      wrist_scale=(("wrist_t.*", 0.005), ("wrist_r.*", 0.03)), finger_scale: float = 0.3):
+                      wrist_scale=(("wrist_t.*", 0.005), ("wrist_r.*", 0.03)), finger_scale: float = 0.3,
+                      left_wrist_t: float = 0.002, action_l2: float = 0.05):
     """phaseC (2026-12-10): cut -> flap in one scene (hand=cyberdex_connect: shared hand bases, knife entity welded to
     the right forearm, released by the reference). Both hands residual on wrist and fingers."""
     cfg = cut_env_cfg(play=play, hand="cyberdex_connect", k2="c", episode_s=episode_s)
@@ -122,8 +123,11 @@ def track_connect_cfg(play: bool = False, episode_s: float = 50.0, ref_file: str
         t["right_finger_vel"] = ObservationTermCfg(func=vel_mdp.joint_vel_rel, params={"asset_cfg": rf})
     cfg.actions = {}
     for h in ("left", "right"):
+        ws = dict(wrist_scale)
+        if h == "left":  # trkc1/2 (2026-12-11): the left wrist sat at the -5 mm limit pressing into the carton, carried into the flaps
+            ws["wrist_t.*"] = left_wrist_t
         cfg.actions[f"{h}_wrist"] = tm.ResidualJointPositionActionCfg(entity_name=h, actuator_names=("wrist_.*",), use_default_offset=False,
-                                                                       scale=dict(wrist_scale))
+                                                                       scale=ws)
         cfg.actions[f"{h}_fingers"] = tm.ResidualJointPositionActionCfg(entity_name=h, actuator_names=(".*_finger.*",), use_default_offset=False,
                                                                          scale=finger_scale)
     ev = cfg.events
@@ -132,6 +136,8 @@ def track_connect_cfg(play: bool = False, episode_s: float = 50.0, ref_file: str
     ev["reset_carton"].params["yaw_range"] = 0.0
     ev["reset_tape"].params["force_range"] = (force_play, force_play) if play else tuple(force_train)
     cfg = _track(cfg, play, ref_file, still, PROPRIO_BOTH)
+    if action_l2 > 0:  # residual size: offsets learned in one phase are not carried into the next for free (trkc2)
+        cfg.rewards["action_l2"] = RewardTermCfg(func=tm.action_l2, weight=-action_l2)
     from . import objects
     cfg.events["holding_stiffness"] = EventTermCfg(func=objects.holding_stiffness, mode="step", params={"scale": cdx_kp_scale()})
     return cfg
