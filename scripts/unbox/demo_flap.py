@@ -144,7 +144,7 @@ def fit_hand(s, P):
     out = np.array(out); out = np.stack([np.convolve(np.pad(out[:, j], 3, mode="edge"), np.ones(7) / 7, mode="valid") for j in range(out.shape[1])], 1)
     print(s, "fit tip err median cm (thumb..little)", np.median(err, 0).round(1), "p90", np.percentile(err, 90, 0).round(1), flush=True)
     return out
-DEM = {}; AX = {}; FTIP = {}; MPH = {}
+DEM = {}; AX = {}; FTIP = {}; MPH = {}; MEXD = {}
 MRT = _g("MRT", "1") == "1"; MHOLDON = _g("MHOLDON", "1") == "1"; HOOK_ON = _g("HOOK", "1") == "1"
 # demo correction before the flip (user, 2026-12-10: both majors are spread open together by thumb + index of both
 # hands). The tracked tips sit ~1 cm too high / outside the end there (left index at z 14.8 = on top of the far
@@ -154,7 +154,7 @@ MRT = _g("MRT", "1") == "1"; MHOLDON = _g("MHOLDON", "1") == "1"; HOOK_ON = _g("
 SEAM = _g("SEAM", "1") == "1"
 SX = float(_g("SEAM_X", 8.0)) / 100; REST_D = np.radians(float(_g("MAJOR_REST", 30)))
 HWc, HZ, FMW = float(D["carton_size"][1]) / 2, 0.133, 0.0525
-DFRAC, TCLR, FLIP_END = float(_g("DFRAC", 0.55)), float(_g("TIP_CLR", 0.009)), float(_g("FLIP_END", 1.5))
+DFRAC, TCLR, FLIP_END = float(_g("DFRAC", 0.65)), float(_g("TIP_CLR", 0.009)), float(_g("FLIP_END", 1.5))
 # each major's angle along the demo clock: the demo (video estimate) once it is above the rest angle
 TH = np.maximum(D["flap_angles"][:, :2], REST_D)  # (N, 2): py, ny
 MINOR = _g("MINOR", "1") == "1"; MDROP = float(_g("MDROP", 0.015))
@@ -286,7 +286,7 @@ while T < EP and td < TD[-1]:
                 # under = below the minor's underside (cardboard + tip radius MTHK; a tip resting on top of the flat
                 # minor at z 13.2 cm counted as under and pressed it down, 2026-12-10)
                 MTHK = float(_g("MTHK", 0.008)); ex, ez = RMm * cu, RMm * su
-                under = dxt > 0 and np.hypot(dxt, dzt) < RMm and dzt * cu - dxt * su < -MTHK
+                under = dxt > 0 and (0 < dxt * cu + dzt * su < RMm + (0.0 if MDONE.get(s) else float(_g("MSPAN_M", 0.02))) if _g("MSPAN", "1") == "1" else np.hypot(dxt, dzt) < RMm) and dzt * cu - dxt * su < -MTHK  # MSPAN: below the minor with its projection along the minor within the minor length (a deep hook at 6.7 cm from the hinge counted as not under, kept sliding out flat and its knuckle pushed the flat minor's edge sideways: no torque on the minor, carton dragged 4 cm)
                 MD, rr = float(_g("MDEPTH", 0.028)), float(_g("MR", 0.7)) * RMm
                 if under:
                     ang = min(phi + np.radians(float(_g("MLEAD", 25))), np.radians(130)) if not MDONE.get(s) else np.radians(float(_g("MHOLD_ANG", 115))); tdx, tdz = rr * np.cos(ang) + TCLR * np.sin(ang), rr * np.sin(ang) - TCLR * np.cos(ang)
@@ -296,13 +296,25 @@ while T < EP and td < TD[-1]:
                 ok3 = (dx3 > 0) & (t3[:, 2] < HZ + ez + 0.02) & (t3[:, 2] > HZ + ez - 0.004)  # only tips at/above the minor count as over it (tips already below its level sent the hook back up: both hooks bounced between up/down in the gap, 2026-12-10)  # only tips inside the end near the minor (outside ones gave a 6 cm shift that dragged the carton 9 cm)
                 dxa = float(dx3[ok3].min()) if ok3.any() else 1.0; sh_in = min(0.03, max(0.0, ex + 0.012 - dxa))  # no tip at the minor's level = none over it (falling back to the hook centre sent a hook sliding under it back up)
 
+                # hook links that will pass the free edge when sliding out must be below the minor's underside, not
+                # only the tips (tips under but the ring finger link2/3 at z 12.4-12.8 pushed the flat minor's edge
+                # sideways and dragged the carton 1-4 cm, 2026-12-10); deeper is only asked for when they are not
+                exc = 0.0
+                if HOOK_ON and _g("MLINK", "0") == "1":  # off: deeper hooks hit the far major (170 deg) and dragged the carton 2.4-12 cm
+                    if f"_LB{s}" not in globals(): globals()[f"_LB{s}"] = H.find_bodies([f"{s}_finger[234]_link[234]"])[0]
+                    lp = (H.data.body_link_pos_w[0, globals()[f"_LB{s}"]] - cpos).cpu().numpy(); ldx = hx - sg * lp[:, 0]
+                    mk = (ldx > 0) & (ldx < RMm + 0.025)
+                    if mk.any(): exc = min(float(_g("MLINK_MAX", 0.015)), max(0.0, float(lp[mk, 2].max()) - HZ - (ez - MTHK - float(_g("MLINK_CLR", 0.008)))))
+                MEXD[s] = max(MEXD.get(s, 0.0), exc) if exc > 0.002 else MEXD.get(s, 0.0); MD2 = MD + MEXD[s]  # kept: sliding back up to MD lifted the links into the edge again
                 if not under and dxa < ex + float(_g("MOVER", 0.004)):  # 0.8 cm caught the curled thumb 0.65 cm inside the edge and 2 cm above it  # over the minor: inward past its free edge, staying above it
                     BR = "over"; tdx, tdz = min(dxt + sh_in + 0.006, ex + 0.03), max(dzt, ez + 0.01)  # capped: relative steps walked the left hand past the centre
-                elif not under and dzt > ez - MD + 0.009:  # in the gap: down below the free edge
-                    BR = "down"; tdx, tdz = min(dxt + sh_in, ex + 0.03), ez - MD
+                elif not under and dzt > ez - MD2 + 0.009:  # in the gap: down below the free edge
+                    BR = "down"; tdx, tdz = min(dxt + sh_in, ex + 0.03), ez - MD2
                 elif not under:  # below the edge: slide out under the minor
-                    BR = "slide"; tdx, tdz = rr * cu + MD * su, rr * su - MD * cu
+                    BR = "slide"; tdx, tdz = rr * cu + MD2 * su, rr * su - MD2 * cu
                 BR = "arc" if under else BR
+                if MDONE.get(s) and _g("MHOLD_FIX", "1") == "1":  # holding: always the hold point on the minor's inner side (a hook judged not under fell into "down", whose x past a >90 deg minor lies outside the end: it pushed nx over to 259, 2026-12-10)
+                    BR = "hold"; ang = np.radians(float(_g("MHOLD_ANG", 115))); tdx, tdz = rr * np.cos(ang) + TCLR * np.sin(ang), rr * np.sin(ang) - TCLR * np.cos(ang)
                 if _g("BRDBG") and s == _g("BRDBG") and float(_g("BR_T0", 0)) < T < float(_g("BR_T0", 0)) + 1: print("BR", round(T, 2), BR, np.round(tip * 100, 1).tolist(), "dxa", round(dxa * 100, 2), "ok", ok3.tolist(), np.round(t3[:, 2] * 100, 1).tolist(), flush=True)
                 ty = float(_g(f"MY_{s[:1].upper()}", 0.01 * sg if s.startswith("r") else -0.015))  # along the seam (F2: -1 / +1 cm); both thumbs are on +y, so the mirrored left +1 put the left palm/thumb at y 7-9 cm on the near major
                 if HOOK_ON and u < 1:  # change posture above the minors in the open seam (turning inside the end swept the fingers into both majors, 170-190 deg)
@@ -361,7 +373,7 @@ while T < EP and td < TD[-1]:
         r["obj_pose"] = torch.cat([C.data.root_link_pos_w[0] - o, C.data.root_link_quat_w[0]]).cpu().numpy()
         r["obj_internal"] = um.flap_angles(env)[0].cpu().numpy()
         rec.append(r)
-    if _g("CDBG") and abs(T * 4 - round(T * 4)) < dt * 2 and float(_g("CDBG_T0", 0)) < T < float(_g("CDBG_T1", 99)):
+    if _g("CDBG") and (_g("CDBG_EVERY") or abs(T * 4 - round(T * 4)) < dt * 2) and float(_g("CDBG_T0", 0)) < T < float(_g("CDBG_T1", 99)):
         import mujoco as _mj
         md = env.sim.mj_model
         if "_CD" not in globals(): globals()["_CD"] = _mj.MjData(md)
@@ -370,8 +382,9 @@ while T < EP and td < TD[-1]:
             c = _CD.contact[ci]; b1, b2 = md.body(md.geom_bodyid[c.geom1]).name, md.body(md.geom_bodyid[c.geom2]).name
             for x, y in ((b1, b2), (b2, b1)):
                 if x.split("/")[0] in ("right", "left") and (_g("CDBG_ALL") or not y.split("/")[0] in ("right", "left")):
-                    cc[f"{x.split('/')[-1]}->{y.split('/')[-1]} @{np.round((c.pos - c0.cpu().numpy()) * 100, 1).tolist()}"] = 1
-        print("CDBG", round(T, 2), sorted(cc), flush=True)
+                    _f6 = np.zeros(6); _mj.mj_contactForce(md, _CD, ci, _f6)
+                    cc[f"{x.split('/')[-1]}->{y.split('/')[-1]} @{np.round((c.pos - c0.cpu().numpy()) * 100, 1).tolist()} n{np.round(c.frame[:3], 2).tolist()} F{_f6[0]:.1f}"] = 1
+        print("CDBG", round(T, 2), "carton", np.round(cp.cpu().numpy(), 1).tolist(), sorted(cc), flush=True)
     if int(round(T / dt)) % 2 == 0:
         frames.append(env.render())
         if _g("LOG"): LOGR.append(dict(T=T, td=td, fl=fl, **{f"tips_{s[0]}": ((HANDS[s].data.site_pos_w[0, info[s]["tips"]] - c0) * 100).cpu().numpy() for s in HANDS}))
