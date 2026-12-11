@@ -3,7 +3,7 @@
 import json, numpy as np, mujoco as mj
 from scipy.spatial.transform import Rotation as Rot, Slerp
 from dex_supermimic.assets.cyberdex import get_floating_cyberdex_spec
-from dex_supermimic.tasks.track import track_mdp as tm
+from dex_supermimic.tasks.ego import track_mdp as tm
 D = "/home/youxin/dexhand/ego_tactile/3204-2/"; z = np.load(D + "spray_ref_fix.npz")
 import os; SLOW = float(os.environ.get("SLOW", 2))   # 参考放慢（零残差原速：空中手跟不上，k 34 就手偏离，2026-12-11）
 T = (z["T"] - z["T"][0]) * SLOW; DT = 0.02; t = np.arange(0, T[-1], DT); K = len(t)
@@ -27,7 +27,7 @@ sid = [md.site(f"right_finger{k}_tip").id for k in range(1, 6)]; bid = md.body("
 tips, wrist = np.zeros((K, 5, 3)), np.zeros((K, 7))
 for k in range(K):
     dd.qpos[:] = Q[k]; mj.mj_kinematics(md, dd); tips[k] = dd.site_xpos[sid]; wrist[k, :3] = dd.xpos[bid]; wrist[k, 3:] = dd.xquat[bid]
-meta = dict(object="rigid_bottle", obj_state=["none"], tool=None, tool_hand=None, tool_pts=[], contact_hands=["right"],
+meta = dict(object="rigid_bottle", clock="object_in_contact", obj_state=["none"], tool=None, tool_hand=None, tool_pts=[], contact_hands=["right"],
             bottle=[float(x) for x in z["bottle"]], mass=0.25, mu=0.8, hand_base=[float(x) for x in base],
             frame="env: bottle start at origin, table top z=0; wrist = palm_link pose [pos, quat wxyz]",
             contact="glove tactile per finger (fingers in contact >50% of the grasp, fixed over the grasp)",

@@ -1,10 +1,10 @@
 """零残差、1 个环境，看前 N 步：指尖误差、手腕/手指 关节实际 vs 目标。"""
 import torch, numpy as np
-import dex_supermimic.tasks.track  # noqa
+import dex_supermimic.tasks.ego  # noqa
 from mjlab.tasks.registry import load_env_cfg
 from mjlab.envs import ManagerBasedRlEnv
-from dex_supermimic.tasks.track import track_mdp as tm
-cfg = load_env_cfg("Dex-Track-Spray", play=True); cfg.scene.num_envs = 1
+from dex_supermimic.tasks.ego import track_mdp as tm
+cfg = load_env_cfg("Dex-Ego-Spray", play=True); cfg.scene.num_envs = 1
 for k in list(cfg.terminations):
     if k not in ("time_out",): cfg.terminations.pop(k)
 env = ManagerBasedRlEnv(cfg, device="cuda:0"); env.reset(); E = env.scene["right"]; R = env._tr

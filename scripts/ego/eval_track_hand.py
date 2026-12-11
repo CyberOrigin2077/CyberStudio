@@ -2,15 +2,15 @@
 Route A eval (generic): zero residual (no CKPT) or a policy (CKPT, mean action), nominal (play cfg) and train DR.
 env: TASK (Dex-Track-Cut), CKPT, MODES=nominal,train, N=1024, PSTART (train mode reference-start probability)."""
 import os
-import dex_supermimic.tasks.track.spray  # noqa  (ego tasks)
+import dex_supermimic.tasks.ego  # noqa  (ego tasks)
 from dataclasses import asdict
 import torch
-import dex_supermimic.tasks.unbox  # noqa
-import dex_supermimic.tasks.track  # noqa
+
+
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import RslRlVecEnvWrapper, MjlabOnPolicyRunner
-from dex_supermimic.tasks.track import track_mdp as tm
+from dex_supermimic.tasks.ego import track_mdp as tm
 
 TASK = os.environ.get("TASK", "Dex-Track-Cut"); N = int(os.environ.get("N", 1024)); CK = os.environ.get("CKPT")
 for mode in os.environ.get("MODES", "nominal,train").split(","):
