@@ -95,6 +95,14 @@ def fit_hand(s, P):
     jn = [f"{s}/{n}" for n in WN] + [f"{s}/{n}" for n in info[s]["fn"]]
     adr = np.array([md.jnt_qposadr[md.joint(n).id] for n in jn]); lim = np.array([md.jnt_range[md.joint(n).id] for n in jn])
     lim[:3] = [[-0.5, 0.5]] * 3 if (lim[:3, 0] >= lim[:3, 1]).any() else lim[:3]
+    # the MJCF thumb joint3 / joint5 ranges are symmetric (+-60 / +-80 deg), negative = toward the back of the hand: the
+    # tip fit bent both thumbs back onto those limits (human demo thumb IP at most 11-21 deg back, 2026-12-10). Tighter
+    # bounds in the main fit changed the whole (warm-started, path-dependent) fit even where the thumb was not near them
+    # (right index fit err 0 -> 3 cm, minors not opened), so only the thumb is re-solved, after the main fit, where it
+    # bends back beyond THUMB_EXT; the main solution still warm-starts the next frame.
+    th = np.array([k for k, n in enumerate(jn) if "_finger1_" in n])
+    thx = np.array([k for k, n in enumerate(jn) if n.endswith(("_finger1_joint3", "_finger1_joint5"))])
+    thlim = lim[th].copy(); thlim[np.isin(th, thx), 0] = np.maximum(thlim[np.isin(th, thx), 0], -np.radians(float(_g("THUMB_EXT", 15))))
     sid = [md.site(f"{s}/{s}_finger{k}_tip").id for k in range(1, 6)]; bid = md.body(f"{s}/{s}_palm_link").id
     # seam window: the thumb / index shafts (link5 / link4) must also be under the raised majors, not only the tips
     # (tips under, shafts across the flap -> the shafts pressed both majors flat while sliding in, 2026-12-10)
@@ -140,7 +148,12 @@ def fit_hand(s, P):
             sh = np.concatenate([sh, float(_g("YIN_W", 20)) * yin * np.maximum(0.0, yl - (HW - float(_g("YIN", 0.012)))) * 100])
             return np.concatenate([(W * (dd.site_xpos[sid] - tgt)).ravel() * 100, (0.3 * (1 - ws) + 0.02) * (dd.xmat[bid].reshape(3, 3) - Rt).ravel(), 0.3 * (q - xp), sh])
         x = least_squares(res, x, bounds=(lim[:, 0], lim[:, 1]), max_nfev=200).x
-        dd.qpos[adr] = x; mj.mj_kinematics(md, dd); out.append(x.copy()); FTIP[s].append((dd.site_xpos[sid] - c0n) * 100); err.append(np.linalg.norm(dd.site_xpos[sid] - tgt, axis=1) * 100)
+        xo = x
+        if (x[th] < thlim[:, 0]).any():
+            def res_th(qt):
+                q = x.copy(); q[th] = qt; return res(q)
+            xo = x.copy(); xo[th] = least_squares(res_th, np.clip(x[th], thlim[:, 0], thlim[:, 1]), bounds=(thlim[:, 0], thlim[:, 1]), max_nfev=200).x
+        dd.qpos[adr] = xo; mj.mj_kinematics(md, dd); out.append(xo.copy()); FTIP[s].append((dd.site_xpos[sid] - c0n) * 100); err.append(np.linalg.norm(dd.site_xpos[sid] - tgt, axis=1) * 100)
     out = np.array(out); out = np.stack([np.convolve(np.pad(out[:, j], 3, mode="edge"), np.ones(7) / 7, mode="valid") for j in range(out.shape[1])], 1)
     print(s, "fit tip err median cm (thumb..little)", np.median(err, 0).round(1), "p90", np.percentile(err, 90, 0).round(1), flush=True)
     return out

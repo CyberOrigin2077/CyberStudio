@@ -41,6 +41,8 @@ class TrackParams:
     s_joint_vel: float = 0.2     # rad/s (mean over joints)
     # clock
     gate: float = 0.01
+    gate_free: float = 0.025  # (2026-12-10 C4) a hand with no reference contact within +-gate_win steps: free in the air,
+    gate_win: int = 15        # its fingertips do not move the object, so the clock waits only for this looser error
     stall: int = 75
     stall_frac: float = 0.5  # also stalled if the clock advanced < this fraction of the last `stall` steps (gate hovering)
     # terminations (plan section 3)
@@ -76,15 +78,23 @@ def load_ref(env, env_ids=None, file: str = ""):
 
     tr = dict(K=K, meta=meta, op=op, oq=oq, state=T(R["obj_state"]), internal=T(R["obj_internal"]),
               tool_hand=meta.get("tool_hand"), tool_sites=meta.get("tool_pts", []))
+    tr["tool_ent"] = meta.get("tool_entity", tr["tool_hand"])  # the tool may be its own entity (held by tool_hand)
     tr["hands"] = [h for h in HANDS if f"q_{h}" in R]
-    tr["contact_hands"] = [h for h in tr["hands"] if h != tr["tool_hand"]]
+    tr["contact_hands"] = meta.get("contact_hands") or [h for h in tr["hands"] if h != tr["tool_hand"]]
     for h in tr["hands"]:
         c = h[0]
         tr[f"q_{h}"], tr[f"qs_{h}"] = T(R[f"q_{h}"]), T(R[f"qs_{h}"])
         tr[f"tips_{h}"] = of(T(R[f"tips_{c}"]))
         w = T(R[f"wrist_{c}"]); tr[f"wpos_{h}"] = of(w[:, None, :3])[:, 0]; tr[f"wquat_{h}"] = quat_mul(quat_inv(oq), w[:, 3:])
         tr[f"contact_{h}"] = torch.tensor(R[f"contact_{c}"], dtype=torch.bool, device=dev)
+        cc = torch.from_numpy(np.asarray(R[f"contact_{c}"]).any(1)).float()[None, None]
+        near = torch.nn.functional.max_pool1d(cc, 2 * P.gate_win + 1, stride=1, padding=P.gate_win)[0, 0] > 0
+        tr[f"gate_{h}"] = torch.where(near, P.gate, P.gate_free).to(dev)  # per-step fingertip gate of this hand
     tr["tool"] = of(T(R["tool_pts"])) if len(tr["tool_sites"]) else None
+    # steps where the reference holds the tool (optional; e.g. the tool is put down part-way): elsewhere the tool is not
+    # tracked (clock gate on the fingertips, no tool reward / termination)
+    tr["anchors"] = torch.tensor(meta["anchors"], device=dev) if meta.get("anchors") else None
+    tr["tool_active"] = torch.tensor(R["tool_active"], dtype=torch.bool, device=dev) if "tool_active" in R else None
     # reference velocities (object frame palm, joint states) for velocity tracking: where the reference hand is still,
     # the hand must be still (2026-12-09: the trained left hand wandered 2 cm during the interaction while the reference stood)
     dt_ = float(env.step_dt)
@@ -106,6 +116,7 @@ def load_ref(env, env_ids=None, file: str = ""):
     env._tr_prog = torch.zeros(n, dtype=torch.long, device=dev)
     env._tr_dk = torch.zeros(n, device=dev)
     env._tr_dxy = torch.zeros(n, 2, device=dev)
+    env._tr_dyaw = torch.zeros(n, device=dev); env._tr_c = torch.zeros(n, 2, device=dev)  # phase anchor yaw + centre
     obj = objects.get(meta["object"]); env._tr_obj = obj
     # ids
     env._tr_ids = {}
@@ -115,7 +126,7 @@ def load_ref(env, env_ids=None, file: str = ""):
             palm=E.find_bodies([f"{h}_palm_link"])[0][0],
             tips=E.find_sites([f"{h}_finger{i}_tip" for i in range(1, 6)], preserve_order=True)[0])
     if tr["tool"] is not None:
-        env._tr_ids["tool"] = env.scene[tr["tool_hand"]].find_sites(tr["tool_sites"], preserve_order=True)[0]
+        env._tr_ids["tool"] = env.scene[tr["tool_ent"]].find_sites(tr["tool_sites"], preserve_order=True)[0]
 
 
 def _ensure(env):
@@ -151,12 +162,18 @@ def tips(env, h):
 
 def tool_pts(env):
     _ensure(env)
-    return _of(env, env.scene[env._tr["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]])
+    return _of(env, env.scene[env._tr["tool_ent"]].data.site_pos_w[:, env._tr_ids["tool"]])
 
 
 def tip_err(env, h):
     _ensure(env)
     return torch.linalg.norm(tips(env, h) - env._tr[f"tips_{h}"][env._tr_k], dim=-1).mean(-1)
+
+
+def tool_on(env):
+    """(N,) bool: the reference holds the tool at the current step."""
+    ta = env._tr["tool_active"]
+    return torch.ones(env.num_envs, dtype=torch.bool, device=env.device) if ta is None else ta[env._tr_k]
 
 
 def tool_err(env):
@@ -194,10 +211,11 @@ def tool_other_dist(env):
     _ensure(env)
     """Min distance from the tool points to any body origin or site of the other hands (m); 1 m without a tool."""
     R = env._tr
-    if R["tool"] is None or not R["contact_hands"]:
+    if R["tool"] is None or not [h for h in R["hands"] if h != R["tool_hand"]]:
         return torch.ones(env.num_envs, device=env.device)
-    k = env.scene[R["tool_hand"]].data.site_pos_w[:, env._tr_ids["tool"]]
-    pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in R["contact_hands"]], 1)
+    k = env.scene[R["tool_ent"]].data.site_pos_w[:, env._tr_ids["tool"]]
+    others = [h for h in R["hands"] if h != R["tool_hand"]]
+    pts = torch.cat([torch.cat([env.scene[h].data.body_link_pos_w, env.scene[h].data.site_pos_w], 1) for h in others], 1)
     return torch.cdist(k, pts).amin(dim=(1, 2))
 
 
@@ -231,10 +249,23 @@ class ResidualJointPositionActionCfg(JointPositionActionCfg):
         return ResidualJointPositionAction(self, env)
 
 
+def _yaw(q):  # (N, 4) wxyz -> yaw about z
+    return torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
+
+
 def _shifted(env, key, k, ids=None):
     _ensure(env)
     q = env._tr[key][k].clone()
-    q[:, :2] += env._tr_dxy if ids is None else env._tr_dxy[ids]  # wrist_tx / wrist_ty first (entity joint order)
+    sel = (lambda t: t) if ids is None else (lambda t: t[ids])
+    q[:, :2] += sel(env._tr_dxy)  # wrist_tx / wrist_ty first (entity joint order)
+    # phase anchor yaw (see track_step): wrist positions turned by the object's yaw offset about its anchor position
+    # (small angles: the hand orientation is not turned)
+    yaw = sel(env._tr_dyaw)
+    if bool((yaw != 0).any()):
+        h = key.split("_", 1)[1]; E = env.scene[h]
+        base = sel(E.data.root_link_pos_w[:, :2] - env.scene.env_origins[:, :2])
+        c = sel(env._tr_c); p = base + q[:, :2] - c; co, si = torch.cos(yaw), torch.sin(yaw)
+        q[:, 0] = co * p[:, 0] - si * p[:, 1] + c[:, 0] - base[:, 0]; q[:, 1] = si * p[:, 0] + co * p[:, 1] + c[:, 1] - base[:, 1]
     return q
 
 
@@ -257,11 +288,35 @@ def _set_offsets(env, ids=None):
 def track_step(env, env_ids=None):
     _ensure(env)
     R = env._tr
-    err = tool_err(env) if R["tool"] is not None else torch.stack([tip_err(env, h) for h in R["hands"]]).amax(0)
+    # fingertip error in units of each hand's gate at this step (strict near contact, gate_free in the air), times P.gate
+    tip_h = {h: tip_err(env, h) * (P.gate / R[f"gate_{h}"][env._tr_k]) for h in R["hands"]}
+    tip_e = torch.stack(list(tip_h.values())).amax(0)
+    if R["tool"] is not None:
+        # while the tool is held: the tool error, and the other hands' fingertips too (trkc1-3, 2026-12-11: gating on the
+        # tool alone let the free hand drift 12 mm through the whole cut, then the clock stopped when the tool was put down)
+        others = [tip_h[h] for h in R["hands"] if h != R["tool_hand"]]
+        held = torch.stack([tool_err(env)] + others).amax(0)
+        err = torch.where(tool_on(env), held, tip_e)
+    else:
+        err = tip_e
     adv = ((err < P.gate) | (env._tr_k < R["k_free"])) & (env._tr_k < R["K"] - 1)  # no progress past the end (U3 audit N)
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
     env._tr_stall = torch.where(adv, torch.zeros_like(env._tr_stall), env._tr_stall + 1)
+    # phase anchors (optional meta "anchors": reference steps): when the clock reaches one, the rest of the reference is
+    # re-shifted to where the object actually is (as the reset does at the start), so an object offset left by one phase
+    # does not carry into the next (2026-12-10)
+    if R["anchors"] is not None:
+        hit = adv & torch.isin(env._tr_k, R["anchors"])
+        if hit.any():
+            O = env.scene[env._tr_obj.entity].data
+            obj_xy = O.root_link_pos_w[:, :2] - env.scene.env_origins[:, :2]
+            env._tr_dxy = torch.where(hit.unsqueeze(1), obj_xy - R["op"][env._tr_k, :2], env._tr_dxy)
+            env._tr_c = torch.where(hit.unsqueeze(1), obj_xy, env._tr_c)
+            yaw = _yaw(O.root_link_quat_w) - _yaw(R["oq"][env._tr_k])
+            env._tr_dyaw = torch.where(hit, torch.atan2(torch.sin(yaw), torch.cos(yaw)), env._tr_dyaw)
+    if hasattr(env._tr_obj, "step"):  # object mechanics that follow the reference clock (adapter hook)
+        env._tr_obj.step(env)
     slot = env._tr_t % P.stall; ar = torch.arange(env.num_envs, device=env.device)
     env._tr_prog = env._tr_k - env._tr_hist[ar, slot]  # progress over the last `stall` steps
     env._tr_hist[ar, slot] = env._tr_k; env._tr_t = env._tr_t + 1
@@ -278,6 +333,7 @@ def reset_track(env, env_ids, p_start: float = 0.3, tail: int = 30):
     k0 = torch.where(torch.rand(n, device=dev) < p_start, torch.zeros_like(k0), k0)
     start = obj.start_pos(env)[env_ids]
     dxy = start[:, :2] - R["op"][0, :2]
+    env._tr_dyaw[env_ids] = 0.0
     env._tr_dxy[env_ids] = dxy; env._tr_k[env_ids] = k0; env._tr_stall[env_ids] = 0; env._tr_dk[env_ids] = 0
     env._tr_hist[env_ids] = k0.unsqueeze(1); env._tr_t[env_ids] = 0
     pos = R["op"][k0].clone(); pos[:, :2] += dxy
@@ -382,7 +438,7 @@ def tool_track(env):
     _ensure(env)
     if env._tr["tool"] is None:
         return torch.zeros(env.num_envs, device=env.device)
-    return torch.exp(-tool_err(env) / P.s_tool)
+    return torch.where(tool_on(env), torch.exp(-tool_err(env) / P.s_tool), torch.ones(env.num_envs, device=env.device))
 
 
 def obj_state_track(env):
@@ -431,6 +487,11 @@ def collision_hit(env):
     return tool_other_dist(env) < P.hit
 
 
+def action_l2(env):
+    """Squared size of the residual action (clipped to the action range): 0 when the policy follows the reference."""
+    return (env.action_manager.action.clamp(-1, 1) ** 2).sum(-1)
+
+
 def wrist_speed(env):
     _ensure(env)
     """Squared linear speed of every hand's wrist (m^2/s^2)."""
@@ -468,7 +529,7 @@ def term_tool(env):
     _ensure(env)
     if env._tr["tool"] is None:
         return torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
-    return tool_err(env) > P.tool_max
+    return (tool_err(env) > P.tool_max) & tool_on(env)
 
 
 def term_stall(env):

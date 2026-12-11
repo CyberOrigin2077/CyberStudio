@@ -91,6 +91,18 @@ if env._tr["tool"] is None:  # no-tool tasks (phaseF flaps): both hands residual
         "I jitter +-0.5": lambda step: (torch.rand(N, A, device=dev) * 2 - 1) * 0.5,
         "J random +-1": lambda step: torch.rand(N, A, device=dev) * 2 - 1,
     }
+if os.environ.get("PHASED"):  # phaseC C3 (2026-12-10): residuals switched on part-way through a multi-phase reference
+    def after(k0, v):
+        return lambda step: v.expand(N, -1) * float(step >= k0)
+    up = one("right_wrist", "wrist_tz", 1.0) + one("left_wrist", "wrist_tz", 1.0)
+    audits.update({
+        "P cut, then right hand off (wrist up, from step 760)": after(760, one("right_wrist", "wrist_tz", 1.0)),
+        "Q cut, then both hands off (from 760)": after(760, up),
+        "R stop half-way through the flaps (both up from 1500)": after(1500, up),
+        "S push the carton: left wrist +y from 1000": after(1000, one("left_wrist", "wrist_ty", 1.0)),
+        "T push the carton: right wrist +x from 1000": after(1000, one("right_wrist", "wrist_tx", 1.0)),
+        "U knife kept: right fingers +1 from 800": after(800, torch.zeros(1, A, device=dev).index_fill_(1, torch.arange(sl["right_fingers"].start, sl["right_fingers"].stop, device=dev), 1.0)),
+    })
 for name, fn in audits.items():
     r, s, c, S = episode(fn)
     print(f"AUDIT {name}: return {r:.1f} success {s:.2f} ends {c} | " + ", ".join(f"{k} {v:.1f}" for k, v in S.items() if abs(v) > 0.05), flush=True)
