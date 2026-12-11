@@ -43,3 +43,12 @@ for _tid, _ref, _ch, _ep in (("Dex-Track-ConnCut", "ref_conn_cut.npz", ("left",)
         play_env_cfg=track_connect_cfg(play=True, ref_file=_ref, contact_hands=_ch, episode_s=_ep),
         rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=1500, experiment_name="track_" + _tid[10:].lower()),
     )
+
+# ego 触觉流程（2026-12-11，另一会话）：3204-2 喷瓶段，单右手 + 自由刚体瓶子，参考接触 = 手套触觉
+from .spray import track_spray_cfg  # noqa: E402
+register_mjlab_task(
+    task_id="Dex-Track-Spray",
+    env_cfg=track_spray_cfg(),
+    play_env_cfg=track_spray_cfg(play=True),
+    rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=3000, experiment_name="track_spray"),
+)
