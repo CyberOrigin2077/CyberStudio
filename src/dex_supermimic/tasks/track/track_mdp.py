@@ -289,8 +289,16 @@ def track_step(env, env_ids=None):
     _ensure(env)
     R = env._tr
     # fingertip error in units of each hand's gate at this step (strict near contact, gate_free in the air), times P.gate
-    tip_e = torch.stack([tip_err(env, h) * (P.gate / R[f"gate_{h}"][env._tr_k]) for h in R["hands"]]).amax(0)
-    err = torch.where(tool_on(env), tool_err(env), tip_e) if R["tool"] is not None else tip_e
+    tip_h = {h: tip_err(env, h) * (P.gate / R[f"gate_{h}"][env._tr_k]) for h in R["hands"]}
+    tip_e = torch.stack(list(tip_h.values())).amax(0)
+    if R["tool"] is not None:
+        # while the tool is held: the tool error, and the other hands' fingertips too (trkc1-3, 2026-12-11: gating on the
+        # tool alone let the free hand drift 12 mm through the whole cut, then the clock stopped when the tool was put down)
+        others = [tip_h[h] for h in R["hands"] if h != R["tool_hand"]]
+        held = torch.stack([tool_err(env)] + others).amax(0)
+        err = torch.where(tool_on(env), held, tip_e)
+    else:
+        err = tip_e
     adv = ((err < P.gate) | (env._tr_k < R["k_free"])) & (env._tr_k < R["K"] - 1)  # no progress past the end (U3 audit N)
     env._tr_dk = adv.float()
     env._tr_k = torch.where(adv, (env._tr_k + 1).clamp(max=R["K"] - 1), env._tr_k)
