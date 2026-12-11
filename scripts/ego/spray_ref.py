@@ -34,26 +34,39 @@ RB, HB = 0.033, 0.17; HEAD = np.array([0.02, 0.015, 0.03])                  # �
 used = [j for j in range(5) if C[i_on:i_on + 15, j].any()] or [0, 1]
 head_c = P[i_on][[4, 8, 12, 16, 20]][used].mean(0)                          # 喷头中心 ≈ 抓取时接触指尖的中心
 Ob = np.eye(3); ob = head_c - np.array([0, 0, HB + HEAD[2]])                # 瓶底中心（竖直）
-Rh, oh = hframe(P[i_on]); rel_R = Rh.T @ Ob; rel_p = Rh.T @ (ob - oh)
-# 触觉约束求瓶子在手里的位姿（6 自由度，抓取全程刚性）：接触的指尖贴瓶面、没接触的离开 >=5 mm、
-# 所有手部关键点不穿模；先验：t_on 时瓶身竖直（弱）
-OPT = True
-if OPT:
-    gi = np.arange(i_on, i_off + 1, 3); HF = [hframe(P[i]) for i in gi]
-    # 只解平移 + 绕竖直轴的转角：t_on 时瓶子竖立在桌上（视频），6 自由度会把瓶子放斜 41° 插进桌面（2026-12-11 第一版）
-    Rh0, _ = hframe(P[i_on])
-    def unpack(x): return Rh0.T @ Rot.from_rotvec([0, 0, x[3]]).as_matrix(), rel_p + x[:3]
-    def loss(x):
-        Rr, pr = unpack(x); out = []
-        for (Rh_, oh_), i in zip(HF, gi):
-            d = sdf(P[i], Rh_ @ Rr, oh_ + Rh_ @ pr); dt = d[[4, 8, 12, 16, 20]]; c = C[i, :5]
-            out += [np.where(c, dt, 0) * 3, np.where(~c, np.maximum(0, 0.005 - dt), 0), np.maximum(0, -d) * 5]
-        return np.concatenate(out)
-    l0 = np.linalg.norm(loss(np.zeros(4))); r = least_squares(loss, np.zeros(4)); rel_R, rel_p = unpack(r.x)
-    print("触觉约束求位姿：平移修正 %.1f cm，转 %.0f°，残差 %.4f -> %.4f" % (np.linalg.norm(r.x[:3]) * 100, np.degrees(abs(r.x[3])), l0, np.linalg.norm(r.fun)))
-OR, OP = np.zeros((len(T), 3, 3)), np.zeros((len(T), 3))
-for i in range(len(T)):
-    j = min(max(i, i_on), i_off); Rh, oh = hframe(P[j]); OR[i] = Rh @ rel_R; OP[i] = oh + Rh @ rel_p
+# 物体位姿模型（v2，2026-12-11 spray2 后）：抓取开始后手还在合拢、平移，瓶子仍立在桌上——
+#   [0, i_lift)      静止在 P0（竖直，桌面上，x0 y0 yaw0 待求）
+#   [i_lift, i_place] 刚性跟随右手（相对位姿 = i_lift 时手 ^-1 * P0）
+#   (i_place, end]   静止在放下时的位姿
+# v1 从 i_on 起就跟手，参考里瓶子在桌上先滑 1～2 cm 才抬起，物理上做不到 -> spray2 时钟卡在 k 177
+zw = P[:, 0, 2]; j0 = i_on + int(np.argmin(zw[i_on:i_on + 20]))
+i_lift = j0 + int(np.argmax(zw[j0:] > zw[j0] + 0.01))
+z_tab = ob[2]
+def poses(x):
+    R0 = Rot.from_rotvec([0, 0, x[2]]).as_matrix(); p0 = np.array([x[0], x[1], z_tab])
+    Rl, ol = hframe(P[i_lift]); rR, rp = Rl.T @ R0, Rl.T @ (p0 - ol)
+    OR_, OP_ = np.zeros((len(T), 3, 3)), np.zeros((len(T), 3))
+    for i in range(len(T)):
+        if i < i_lift: OR_[i], OP_[i] = R0, p0
+        else:
+            Rh_, oh_ = hframe(P[min(i, i_off)]); OR_[i], OP_[i] = Rh_ @ rR, oh_ + Rh_ @ rp
+    # 放下：抓取末段瓶底第一次回到桌面 +1 cm 内的那一帧之后静止
+    top = i_lift + int(np.argmax(OP_[i_lift:i_off + 1, 2]))       # 最高点之后第一次回到桌面附近 = 放下
+    lo = np.nonzero((OP_[:, 2] < z_tab + 0.01) & (np.arange(len(T)) > top))[0]
+    ip = lo[0] if len(lo) else i_off
+    OR_[ip:], OP_[ip:] = OR_[ip], OP_[ip]
+    return OR_, OP_, ip
+gi = np.arange(i_on, i_off + 1, 3)
+def loss(x):
+    OR_, OP_, _ = poses(x); out = []
+    for i in gi:
+        d = sdf(P[i], OR_[i], OP_[i]); dt = d[[4, 8, 12, 16, 20]]; c = C[i, :5]
+        out += [np.where(c, dt, 0) * 3, np.where(~c, np.maximum(0, 0.005 - dt), 0), np.maximum(0, -d) * 5]
+    out.append((x[:2] - x0[:2]) / 0.02 * 0.05)                      # 先验：P0 离初值（抓取时指尖中心下方）几厘米内（第一版跑掉 19 cm）
+    return np.concatenate(out)
+x0 = np.array([ob[0], ob[1], 0.0]); l0 = np.linalg.norm(loss(x0))
+r = least_squares(loss, x0, diff_step=1e-3); OR, OP, i_place = poses(r.x)
+print("物体位姿 v2：抬起 %.2f s、放下 %.2f s；P0 修正 %.1f cm，yaw %.0f°，残差 %.4f -> %.4f" % (T[i_lift], T[i_place], np.linalg.norm(r.x[:2] - x0[:2]) * 100, np.degrees(r.x[2]), l0, np.linalg.norm(r.fun)))
 print("桌面高度估计（瓶底 z）抓前 %.3f m，放回后 %.3f m" % (OP[0, 2], OP[-1, 2]))
 # ---- 3) 重定向
 spec = get_floating_cyberdex_spec("right", hinge_range={"wrist_rx": 3.2, "wrist_ry": 3.2, "wrist_rz": 3.2})
