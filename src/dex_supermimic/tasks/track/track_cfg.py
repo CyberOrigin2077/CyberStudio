@@ -106,7 +106,7 @@ def track_flap_cfg(play: bool = False, episode_s: float = 30.0, ref_file: str = 
 def track_connect_cfg(play: bool = False, episode_s: float = 50.0, ref_file: str = "ref_conn.npz", contact_hands=("left", "right"),
                       force_play: float = 2.0, force_train=(1.5, 2.0), still: float = 2.0,
                       wrist_scale=(("wrist_t.*", 0.005), ("wrist_r.*", 0.03)), finger_scale: float = 0.3,
-                      left_wrist_t: float = 0.002, action_l2: float = 0.05):
+                      left_wrist_t: float = 0.002, action_l2: float = 0.5):
     """phaseC (2026-12-10): cut -> flap in one scene (hand=cyberdex_connect: shared hand bases, knife entity welded to
     the right forearm, released by the reference). Both hands residual on wrist and fingers."""
     cfg = cut_env_cfg(play=play, hand="cyberdex_connect", k2="c", episode_s=episode_s)
