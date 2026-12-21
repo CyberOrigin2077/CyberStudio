@@ -61,8 +61,8 @@
 **验证范围。** 真正拿来做研究的是两类内容：F501 的 Apollo 加 CyberHand 两个任务（点火、拉椅）；人手录像到仿真灵巧手（hand2sim，单手）。单指系统辨识和 Wuji 翻方块是最早用来验证平台框架的测试，没有实际用途，现在只当回归测试留着。
 F501 两个任务的试跑都没有通过正式验收。带推荐路线的第一次真实研究（点火）在 12 月 22 日刚启动，还没有结果。
 
-**证据边界。** 所有结果都是仿真或合成数据上的，没有真机证据。私有素材不在仓库里：F501 的场景与素材包、上游源码与权重、采集设备的原始录像。
-所以“能独立运行”指的是平台本身、测试和随包的示例；做 F501 研究还要另外准备素材包和服务器。
+**证据边界。** 所有结果都是仿真或合成数据上的，没有真机证据。F501 的素材包随文件夹放在 `assets/f501-kit/`（见 [assets/README.md](assets/README.md)）。不在仓库里的有：上游源码与权重、采集设备的完整原始录像、cyberDex V1 的厂家模型。
+所以平台本身、测试、随包的示例和 F501 的素材都在这里；做 F501 研究还要自己准备一台 GPU 服务器。
 
 ## 能独立运行的范围
 
@@ -70,14 +70,14 @@ F501 两个任务的试跑都没有通过正式验收。带推荐路线的第一
 
 - 安装、建实验库、面板（`cyber onboard`、`cyber serve`）。
 - MCP 入口，接 Claude Code 或 Codex（`cyber mcp config`）。
-- 终端欢迎界面：在终端里直接输入 `cyberstudio`，会打开圣诞版的欢迎界面，可以选 Claude Code、Codex、本机演练或打开工作台。界面本身不需要素材；选了 F501 的任务之后才需要素材包。
+- 终端欢迎界面：在终端里直接输入 `cyberstudio`，会打开圣诞版的欢迎界面，可以选 Claude Code、Codex、本机演练或打开工作台。界面本身不需要素材；F501 的任务要先登记素材包，见下面“用它做一次研究”。
 - 最早的框架测试（单指示例）：`cyber --as platform demo all`，可以用来确认安装没问题。
 - 人手录像到仿真灵巧手：公开的手模型、示例录像和权重由命令下载（约 400 MB）。
 - 单元测试（`.venv/bin/python -m pytest -q`），需要私有素材的测试会自动跳过。
 
 需要另外准备的：
 
-- F501 研究：整理好的素材包，和一台装好 CUDA PyTorch 与 MuJoCo 3.17.0 的 Linux GPU 服务器。
+- F501 研究：素材包已随带（`assets/f501-kit/`），还要一台装好 CUDA PyTorch 与 MuJoCo 3.17.0 的 Linux GPU 服务器。
 - Wuji 翻方块的训练与回归：上游 Dex-SuperMimic 源码与权重（`scripts/fetch_dex_supermimic.sh` 拉到本地，许可见 PENDING 的 P-21）。
 - cyberDex V1 手：厂家导出的模型文件，不入库。
 
@@ -108,7 +108,7 @@ uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 先登记素材包和服务器（一次即可），再让平台准备一个研究工作区：
 
 ```bash
-cyberstudio studio research-lab prepare --kit "$KIT" --runs "$RUNS" \
+cyberstudio studio research-lab prepare --kit assets/f501-kit --runs "$RUNS" \
   --server "$SSH_ALIAS" --work "$REMOTE_JOBS" --python "$REMOTE_PYTHON" --gpu "$GPU_ID" --install-backend --activate
 cyberstudio studio research-lab prepare-app --task ignite --minutes 180   # 建工作区和说明，打印会话号与工作区位置
 ```
