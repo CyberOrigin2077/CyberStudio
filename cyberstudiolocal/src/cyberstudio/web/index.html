@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1416">
+<meta name="color-scheme" content="dark">
+<title>CyberStudio 研发控制中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 36'%3E%3Cpath fill='%23cefa79' d='M19 1 35 10 26 15 19 11 10 16 10 21 19 26 27 21 27 18 36 13 36 26 19 36 2 26 2 11Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+<a href="#main" class="skip">跳到正文</a>
+<header class="top">
+  <div class="top-bar">
+    <a class="brand" href="#" aria-label="CyberStudio 研发控制中心 · 首页">
+      <svg viewBox="0 0 38 36" aria-hidden="true"><path d="M19 1 35 10 26 15 19 11 10 16 10 21 19 26 27 21 27 18 36 13 36 26 19 36 2 26 2 11Z" fill="currentColor"/><path d="m14 17 5-3 5 3-5 3z" fill="currentColor"/></svg>
+      <b>CyberStudio</b><small>灵巧手研发控制中心</small>
+    </a>
+    <nav class="tabs" aria-label="工作区" id="tabs">
+      <a href="#start" data-page="start"><span data-icon="play"></span>开始</a>
+      <a href="#library" data-page="library"><span data-icon="hand"></span>资产库</a>
+      <a href="#process" data-page="process"><span data-icon="users"></span>科研过程</a>
+      <a href="#overview" data-page="overview"><span data-icon="home"></span>总览</a>
+      <a href="#lab" data-page="lab"><span data-icon="flask"></span>仿真实验</a>
+      <a href="#pipeline" data-page="pipeline"><span data-icon="route"></span>研发管线</a>
+      <a href="#evolution" data-page="evolution"><span data-icon="trend"></span>性能演进</a>
+      <a href="#research" data-page="research"><span data-icon="spark"></span>科研中心</a>
+    </nav>
+    <div class="top-right">
+      <span class="live" id="live" role="status"><b></b><span>连接中…</span></span>
+      <a class="devlink" href="#dev" data-page="dev"><span data-icon="code"></span>开发者工具</a>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot"><span>数据全部来自本机实验库，面板只读；没有记录的指标显示“未评测”，不做估算。</span><span id="footInfo"></span></footer>
+<div id="drawerRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

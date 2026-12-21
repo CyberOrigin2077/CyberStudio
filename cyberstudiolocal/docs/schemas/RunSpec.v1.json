@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "NodeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "title": "Op",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "budget": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Budget",
+          "type": "object"
+        },
+        "cache": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "off",
+            "reuse"
+          ],
+          "title": "Cache",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "op"
+      ],
+      "title": "NodeSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "RunSpec.v1",
+      "default": "RunSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+    },
+    "pipeline": {
+      "default": "",
+      "title": "Pipeline",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/NodeSpec"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "budget": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "conditions": {
+      "additionalProperties": true,
+      "title": "Conditions",
+      "type": "object"
+    },
+    "tags": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "object"
+    }
+  },
+  "required": [
+    "nodes"
+  ],
+  "title": "RunSpec",
+  "type": "object"
+}

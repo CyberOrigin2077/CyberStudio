@@ -1,0 +1,193 @@
+{
+  "$defs": {
+    "PendingItem": {
+      "additionalProperties": false,
+      "description": "尚未定案的字段：记录负责人与待确认点，而不是给出臆测值。",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "owner",
+        "question"
+      ],
+      "title": "PendingItem",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "modality": {
+          "enum": [
+            "video",
+            "hand_pose",
+            "body_pose",
+            "tactile",
+            "semantic",
+            "object_pose",
+            "other"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "rate_hz": {
+          "title": "Rate Hz",
+          "type": "number"
+        },
+        "units": {
+          "default": "",
+          "title": "Units",
+          "type": "string"
+        },
+        "frame": {
+          "default": "",
+          "title": "Frame",
+          "type": "string"
+        },
+        "channels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "available": {
+          "default": true,
+          "title": "Available",
+          "type": "boolean"
+        },
+        "missing_reason": {
+          "default": "",
+          "title": "Missing Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "modality",
+        "rate_hz"
+      ],
+      "title": "Track",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "HumanEpisode.v1",
+      "default": "HumanEpisode.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "dataset_version": {
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "episode_id": {
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "time_base": {
+      "default": "seconds since episode start",
+      "title": "Time Base",
+      "type": "string"
+    },
+    "coordinate_frame": {
+      "default": "",
+      "title": "Coordinate Frame",
+      "type": "string"
+    },
+    "calibration_version": {
+      "default": "",
+      "title": "Calibration Version",
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/Track"
+      },
+      "title": "Tracks",
+      "type": "array"
+    },
+    "quality_labels": {
+      "additionalProperties": true,
+      "title": "Quality Labels",
+      "type": "object"
+    },
+    "valid_intervals": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Valid Intervals",
+      "type": "array"
+    },
+    "missing_mask": {
+      "additionalProperties": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "title": "Missing Mask",
+      "type": "object"
+    },
+    "source": {
+      "default": "fixture",
+      "enum": [
+        "fixture",
+        "mock",
+        "sim",
+        "human",
+        "real"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+    },
+    "pending": {
+      "items": {
+        "$ref": "#/$defs/PendingItem"
+      },
+      "title": "Pending",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset_version",
+    "episode_id",
+    "tracks"
+  ],
+  "title": "HumanEpisode",
+  "type": "object"
+}

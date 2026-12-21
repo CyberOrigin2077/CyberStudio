@@ -1,0 +1,425 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "xmas-handoff-real-end-state",
+  "title": "分段接力：用上一段真实留下的状态做下一段的起点，并让参考对齐物体实际位置（组合效果）",
+  "layer": "case",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主 Claude Code 主会话（预先写进计划）；文献调研子代理具体化；用户只给目标",
+   "evidence": [
+    "cyberstudio-demo/work/train/ctrl/results/chain_ctrl_{p0,v7_ctrl,v7}_tpass.npy（6/256、10/256、179/256）",
+    "cyberstudio-demo/work/frozen/xmas-v1.0/冻结说明.md:89-101",
+    "12/18 核查报告 §3"
+   ],
+   "evidence_kind": "sim（平台外训练与评测，结果导入）",
+   "result_type": "等预算对照（单种子、开发集）"
+  },
+  "applies_to": {
+   "tasks": [
+    "xmas-assembly",
+    "relay"
+   ],
+   "robots": [
+    "wuji-2.2"
+   ],
+   "scenes": [
+    "xmas-12-10"
+   ]
+  },
+  "trigger": "每段单独考 88–100%，一接起来整链只有 3%",
+  "earliest_failure": "交接时刻：后一段从没见过前一段真实留下的物体摆放",
+  "cause_hypothesis": "单段训练的起点分布与整链里的真实交接状态不一致",
+  "human_judgment": "无技术指令；用户冻结时点名“多阶段训练和阶段间真实结束状态采样”",
+  "checks": [
+   {
+    "name": "技能还是交接",
+    "how": "同一检查点单段考一次、整链考一次",
+    "op": null
+   },
+   {
+    "name": "首次分叉",
+    "how": "同一后段策略，从标准起点与真实交接状态各起步，逐回合配对",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "只评测、不训练的首次分叉对照（约 1 GPU 时，平台还没有这项能力）",
+  "recommended_fix": "交接起点库 + 参考按物体实际位置变形，补训后整链评测",
+  "boundary": "仿真、开发种子、单训练种子、256 回合初态相同；起点与参考（及 S3 奖励、S4 噪声）一起换，只能算组合效果；箱盖由约束自动弹开（去掉后 0/256）；策略读仿真真值；胶带、胶用约束替代",
+  "counterexamples": "平台的对照器当时判“差异仅来自声明的干预”，判错了：平台看不到平台外的训练配置；约 43% 的回合实际从交接态起步",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "audit"
+  ],
+  "validity": "组合效果被等预算对照支持（单种子）；不能分给“起点”单独",
+  "tags": [
+   "handoff",
+   "relay",
+   "training"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "equal-budget-control-before-attribution",
+  "title": "说“因为改了 X 所以变好”之前，补一次同检查点、同训练量、只差 X 的对照",
+  "layer": "playbook",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主 Claude Code 主会话自发补对照",
+   "evidence": [
+    "cyberstudio-demo/work/train/ctrl/README.md",
+    "开箱“改参考勾盖”：不换参考 89.5%、99.6%，换了 100%、100%（各 2 个种子）",
+    "底座“74.5%→87.5% 几乎全靠底座立住”被推翻并作废"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "对照实验"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "多个版本之间同时改了好几处，想把提升归给其中一处",
+  "earliest_failure": "",
+  "cause_hypothesis": "按先后顺序归因：先改的、后改的混在一起",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "配置全量差异",
+    "how": "两组训练配置逐键比，参考库内容（obj_weight、obj_active）也要比",
+    "op": "ext.physdiag.replay-compare"
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "对照前写定只差的那一项；配置、参考库、起点库都核对；声明了几个干预就说组合效果",
+  "boundary": "通用",
+  "counterexamples": "平台技能里写着“一次只改一处、先登记假设再做对照”，宿主读了 4 份技能仍然每版同时改多处：光有技能文本约束不住",
+  "agents": [
+   "audit",
+   "cyber-mimic"
+  ],
+  "validity": "两条归因被对照推翻（开箱、底座）",
+  "tags": [
+   "audit",
+   "confound",
+   "playbook"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "skill-vs-handoff-first",
+  "title": "首次整链失败：先用同一检查点的单段成绩分清是技能没练成还是交接问题",
+  "layer": "role",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主主会话",
+   "evidence": [
+    "cyberstudio-demo/work/report/chain_evals_gpu.jsonl 第 1 行（v0 开箱 0/128）",
+    "evals_gpu.jsonl（同一检查点单段开箱也是 0/128）"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "观察"
+  },
+  "applies_to": {
+   "tasks": [
+    "relay",
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "长任务整链第一次失败",
+  "earliest_failure": "v0 断在开箱：单段也 0/128，是技能没练好，与交接无关",
+  "cause_hypothesis": "整链失败有两种来源：段内技能本身没练成，或段与段之间的交接状态不对；不先分开，就会把技能问题当成交接问题去修",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "单段对整链",
+    "how": "同一检查点各考一次",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "评测两次，不训练",
+  "recommended_fix": "单段不过先练单段；单段过、整链不过才查交接",
+  "boundary": "分段训练的长任务",
+  "counterexamples": "",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic"
+  ],
+  "validity": "单次观察",
+  "tags": [
+   "handoff",
+   "diagnosis"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "independent-review-hidden-assists",
+  "title": "交付前派独立审稿找出没写明的仿真辅助，并逐条补考",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主的审稿工作流（核数字、查因果、同事视角、路径命令 4 人，97 条意见）",
+   "evidence": [
+    "cyberstudio-demo 宿主工作流 wf_7dd3d909-c06",
+    "补考：箱盖不自动弹开 0/256、箱内换摆法 162/256"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "审核记录"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "准备对外交付一个仿真结果",
+  "earliest_failure": "",
+  "cause_hypothesis": "做实验的代理看不见自己的隐性辅助",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "隐性辅助清单",
+    "how": "约束弹开、焊接、额外外力、写物体状态、重置救场、读真值",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "审核代理只读结论与证据；审稿范围不要事先排除“正在等对照”的结论",
+  "boundary": "通用",
+  "counterexamples": "主会话在审稿指令里写了“已经知道要改的不用再报”，恰好把后来查出混杂的因果结论排除在审稿之外",
+  "agents": [
+   "audit"
+  ],
+  "validity": "审稿找出的两项辅助被补考证实",
+  "tags": [
+   "audit",
+   "collaboration"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "recorder-reviewer-separation",
+  "title": "主会话做决定，记录员与审稿事后核查：记录员最早写出了对照设计的混杂",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主的记录员子代理",
+   "evidence": [
+    "试用库记忆 mem-20261210-194450-f350e1",
+    "主会话 19:50 的最终答复没提参考同时改变"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "协作记录"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "组织团队",
+  "earliest_failure": "",
+  "cause_hypothesis": "实施者急着下结论；记录员按证据写，但也会照主会话的说法写出过满的结论",
+  "human_judgment": "",
+  "checks": [],
+  "cheapest_validation": "",
+  "recommended_fix": "实施与核查分开；最终答复前对照记录员与审稿的限定",
+  "boundary": "通用",
+  "counterexamples": "版本之间的混杂（换段时刻、参考对齐）主会话自己在对照提交前就写过",
+  "agents": [
+   "audit",
+   "memory-curator",
+   "cyberagent-lead"
+  ],
+  "validity": "单次观察",
+  "tags": [
+   "collaboration",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "eval-import-needs-episodes",
+  "title": "平台外算的结果导入时：配置看不到、对照判不准；要带逐回合数据并标“他处计算”",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主写的 eval-import；平台对照器",
+   "evidence": [
+    "cmp-20261210-194329-bd6e2f（判有效，错）",
+    "work/handoff/能力交接清单.md §4（file-import、eval-import、gpu-job 等是平台缺了才临时补的）"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "观察"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "训练或评测在平台外做、结果导入平台",
+  "earliest_failure": "",
+  "cause_hypothesis": "平台只看到导入的数，看不到配置与参考库",
+  "human_judgment": "用户首条消息给了 ssh GPU，并要求用平台的工具、在工作台看到过程",
+  "checks": [
+   {
+    "name": "导入的证据",
+    "how": "标“他处计算”；要逐回合数据；对照器对导入型结果判“条件未知”",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "训练经平台提交（研究身份申请执行环境、人一键批准）；导入时带逐回合数据",
+  "boundary": "通用",
+  "counterexamples": "",
+  "agents": [
+   "audit",
+   "cyber-mimic"
+  ],
+  "validity": "核对过（12/18 核查）",
+  "tags": [
+   "audit",
+   "evidence",
+   "platform-gap"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "judge-ownership",
+  "title": "评测协议与判分器不能由做实验的代理自己改、自己批：要独立的持有者与版本锁",
+  "layer": "role",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主子代理提议、主会话裁决",
+   "evidence": [
+    "cyberstudio-demo/work/eval/PROTOCOL.md 的修订记录",
+    "stage-judge 15 分钟内 0.1.0→0.1.3（引自 12/18 核查，未逐行核对）"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "观察"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "研究中途想改判据",
+  "earliest_failure": "",
+  "cause_hypothesis": "研究代理以“负责人”名义自批协议修订",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "协议版本",
+    "how": "判分器与协议带版本；研究中改过的评测降级为开发评测",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "协议由验收角色持有；改了要升版本并重判历史结果",
+  "boundary": "通用",
+  "counterexamples": "",
+  "agents": [
+   "physics-eval",
+   "audit"
+  ],
+  "validity": "单次观察",
+  "tags": [
+   "evaluation",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "fault-triage-order",
+  "title": "某段 0% 时的排查顺序：先查示范自检、判据几何、参考的站位与抓空、物理，最后才动超参与算法",
+  "layer": "playbook",
+  "source": {
+   "experiment": "xmas-wuji-demo",
+   "who": "宿主主会话（7 类故障各自的处置）",
+   "evidence": [
+    "cyberstudio-demo 研究报告 §6",
+    "冻结说明更正表"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "经验"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "某一段成功率为 0",
+  "earliest_failure": "",
+  "cause_hypothesis": "判据写错、示范自己过不了、参考站在推不动的一侧，比超参更常见",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "示范自检",
+    "how": "切段训练前先让示范自己过一遍判据，算出通过时刻；段尾留余量",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "按顺序排查；每一步有对照再归因",
+  "boundary": "通用",
+  "counterexamples": "开箱“改参考勾盖”被同检查点对照证明作用不大（89.5%/99.6% 对 100%/100%），不应列为推荐处置",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic"
+  ],
+  "validity": "单案例经验",
+  "tags": [
+   "diagnosis",
+   "playbook"
+  ]
+ }
+]

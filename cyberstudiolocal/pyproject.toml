@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyberstudio"
+version = "0.2.0"
+description = "CyberStudio：Real2Sim2Real 的开放式研发平台（Agent Harness）——自带代理、能力登记与运行、证据与血缘"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pydantic>=2.6",
+  "mujoco==3.17.0",    # 与训练服务器、同事 F501 素材一致（12-21 统一）；升 4.x 要和服务器、warp/MJX 一起升并重新核对判据
+  "mcp>=2.3,<3",       # 外部代理的入口（cyber mcp）：协议用官方 SDK，不自己实现
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cyber = "cyberstudio.cli:main"
+# 与包同名的长写法，和 cyber 完全等价（文档与提示仍写简写 cyber）。改了这里要重装：pip install -e .
+cyberstudio = "cyberstudio.cli:main"
+
+# 内容提供方：装上包后由 `cyber provider list` 发现，`cyber provider setup <名字>` 把能力登记进实验库。
+# 第三方的包在自己的元数据里声明同一个组即可，平台核心不需要改。
+[project.entry-points."cyberstudio.providers"]
+sim2sim = "sim2sim.provider"
+hand2sim = "hand2sim.provider"
+physdiag = "physdiag.provider"
+research_team = "research_team.provider"
+f501_lab = "f501_lab.provider"
+
+# 自带的内容：随核心一起加载，带着内置实现（约定见 src/cyberstudio/content.py）。只认本发行包的。改了这里要重装：pip install -e .
+[project.entry-points."cyberstudio.bundled"]
+singlefinger = "singlefinger.content:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# 旧版解压缓存不能作为命名空间包或发行文件带出。
+exclude = ["physdiag.capabilities.physdiag-*"]
+
+[tool.setuptools.exclude-package-data]
+physdiag = ["capabilities/physdiag-*/**/*"]
+"physdiag.capabilities" = ["physdiag-*/**/*"]
+
+[tool.setuptools.package-data]
+cyberstudio = ["py.typed", "catalog/data/*.json", "catalog/data/entries/*/*.json",
+               "web/*.html", "web/css/*.css", "web/js/*.js", "web/js/pages/*.js"]
+sim2sim = ["capabilities/*.json", "baselines/*.json", "skills/*/SKILL.md", "upstream/*", "web/*.js", "web/*.css"]
+hand2sim = ["assets.json", "requirements.txt", "capabilities/*.json", "robots/*.json", "skills/*/SKILL.md", "skills/*/*.json"]
+physdiag = ["capabilities/*.json", "specs/*.json"]
+research_team = ["roles/*.json", "skills/*/SKILL.md", "protocol/*/SKILL.md", "lessons/*.json",
+                 "workflows/*.json", "experience/*.json"]
+f501_lab = ["capabilities/*.json"]
+studio_session = ["skills/*/SKILL.md","web/*.html", "web/*.css", "web/*.js", "web/viewer/*.js", "web/viewer/*.txt", "web/viewer/LICENSE.robot", "web/viewer/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not regression'"     # 参考技术栈的金标准回归默认不跑，要显式 -m regression
+markers = [
+  "physics: requires MuJoCo",
+  "slow: long-running end-to-end scenario",
+  "regression: 参考技术栈的金标准回归（约 1.5 分钟）；改动正式算法的执行路径、里程碑交付时必须跑",
+]

@@ -1,0 +1,253 @@
+/* 仿真实验（.lab-）：任务列表 + 选中任务说明（含最近一轮）· 同一回合前后对比（多轮说明、逐回合分布、回放与二维示意）·
+   评测结果表（均值 ± 标准差；手机上改为卡片）· 带画面的回放 · 测试环境。二维运动学示意的样式是共享的（base.css .kin-*）。 */
+.lab-push { margin-left: auto; }
+.lab-badges { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.lab-h3 { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.lab-block { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.lab-busy .lab-desc, .lab-detail.lab-busy { opacity: .55; transition: opacity .15s; }
+.lab-good { color: var(--lime); }
+
+/* ---------------------------------------------------------------- 顶部：任务列表 | 选中任务说明 */
+.lab-top { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); overflow: hidden; }
+.lab-tasks { padding: 14px 10px 12px; background: var(--sunk); border-right: 1px solid var(--hair); min-width: 0; }
+.lab-tasks-h { padding: 2px 10px 8px; font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.lab-plug-h { margin-top: 18px; }
+.lab-tasks-empty { padding: 4px 10px; }
+.lab-task-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lab-task-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.lab-task { flex: 1; min-width: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "id name state" ". sub sub";
+  align-items: center; gap: 1px 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; color: var(--ink-2); text-decoration: none; }
+.lab-task:hover { background: var(--raise); color: var(--ink); }
+.lab-task[aria-current="page"] { background: var(--raise); border-color: var(--line); color: var(--ink); box-shadow: inset 3px 0 0 var(--lime); }
+.lab-task-id { grid-area: id; min-width: 22px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lab-task[aria-current="page"] .lab-task-id { color: var(--lime); }
+.lab-task-name { grid-area: name; font-weight: 600; white-space: nowrap; }
+.lab-task-state { grid-area: state; justify-self: end; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }
+.lab-task-state .chip { max-width: 100%; }
+.lab-task-state .chip > span { overflow: hidden; text-overflow: ellipsis; }
+.lab-task-sub { grid-area: sub; font-size: 12px; line-height: 1.5; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lab-task-sub:empty { display: none; }
+.lab-tip-pad { flex: none; width: 22px; }
+.lab-ext { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.lab-ext summary { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; cursor: pointer; list-style: none; font-size: 13.5px; color: var(--ink-2); }
+.lab-ext summary::-webkit-details-marker { display: none; }
+.lab-ext summary:hover { background: var(--raise); color: var(--ink); }
+.lab-ext summary .i { color: var(--ink-3); transition: transform .15s; }
+.lab-ext[open] summary .i { transform: rotate(90deg); }
+.lab-ext-n { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
+.lab-ext .lab-task-list { margin-top: 2px; }
+
+.lab-desc { min-width: 0; padding: 18px 24px 22px; display: grid; gap: 14px; align-content: start; }
+.lab-desc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lab-desc-head h2 { font-size: 20px; line-height: 1.3; }
+.lab-ver { font-size: 13px; color: var(--ink-3); }
+.lab-more { margin-left: auto; color: var(--ink-2); }
+.lab-more:hover { color: var(--ink); }
+.lab-purpose { max-width: 72ch; font-size: 15px; color: var(--ink-2); }
+/* 最近一轮：三个关键数字（校准前 → 校准后） */
+.lab-latest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 20px; padding: 12px 16px 13px;
+  background: var(--sunk); border: 1px solid var(--hair); border-radius: var(--r-m); }
+.lab-latest-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 13px; color: var(--ink-3); }
+.lab-latest-head b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.lab-latest-kpis { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.lab-latest-kpis > div { display: grid; gap: 1px; }
+.lab-latest-kpis dt { font-size: 12.5px; color: var(--ink-3); }
+.lab-latest-kpis dd { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-latest-kpis dd b { font-weight: 600; }
+.lab-latest-one { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13.5px; color: var(--ink-2); }
+.lab-latest-one b { color: var(--ink); }
+.lab-jump { justify-self: end; padding: 2px 0; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-hi); text-underline-offset: 3px; white-space: nowrap; }
+.lab-jump:hover { color: var(--ink); text-decoration-color: var(--ink-3); }
+
+.lab-desc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px 36px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.lab-splits-block { grid-column: 1 / -1; }
+.lab-rule { font-size: 14.5px; color: var(--ink); }
+.lab-undef { color: var(--ink-2); }
+.lab-crit { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-crit li { display: inline-flex; align-items: center; gap: 2px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise);
+  font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.lab-crit li:has(.tip) { padding-right: 3px; }
+.lab-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
+/* 评测划分：名称、状态、说明三列对齐 */
+.lab-splits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 6px 18px; }
+.lab-split { display: grid; grid-template-columns: 6.6em auto 22px; justify-content: start; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.lab-split-name { white-space: nowrap; }
+.lab-back { margin: 0 20px 18px; }
+.lab-src { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-top: 12px; border-top: 1px solid var(--hair); }
+
+/* ---------------------------------------------------------------- 被阻塞的任务 */
+.lab-wait { padding: 18px 22px 20px; display: grid; gap: 10px; }
+.lab-wait-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.lab-wait-head > .i { width: 18px; height: 18px; color: var(--amber); }
+.lab-wait-head h2 { font-size: 18px; }
+.lab-wait-lead { color: var(--ink-2); font-size: 14px; }
+.lab-wait-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lab-wait-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; }
+.lab-wait-list .i { margin-top: 3px; color: var(--peri); }
+.lab-wait-owner { font-size: 14px; }
+
+/* ---------------------------------------------------------------- 同一回合的前后对比 */
+.lab-cmp { padding: 18px 20px 20px; display: grid; gap: 16px; min-width: 0; }
+.lab-cmp-head { display: grid; gap: 12px; min-width: 0; }
+.lab-pairs { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-pair { display: grid; gap: 1px; padding: 7px 12px; border: 1px solid var(--hair); border-radius: 9px; background: var(--sunk); text-align: left;
+  font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lab-pair b { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.lab-pair:hover { border-color: var(--line-hi); }
+.lab-pair[aria-pressed="true"] { border-color: var(--lime-line); background: var(--lime-wash); }
+.lab-pair[aria-pressed="true"] b { color: var(--ink); }
+.lab-pair-code { color: var(--ink-3); }
+.lab-cmp-sum { font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+.lab-cmp-sum b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-cmp-sum b.lab-good { color: var(--lime); }
+.lab-sum-unit { margin-left: 8px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.lab-ctx { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; color: var(--ink-3); }
+.lab-ctx span + span::before { content: "／"; margin: 0 8px; color: var(--line-hi); }
+/* 多轮之间能否比较（评测代码版本、阈值附近的敏感性） */
+.lab-rounds { display: grid; gap: 6px; max-width: 118ch; padding: 10px 14px 11px; background: var(--sunk); border: 1px solid var(--hair); border-radius: var(--r-m);
+  font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.lab-rounds-h { display: flex; align-items: center; gap: 7px; }
+.lab-rounds-h .i { color: var(--ink-3); }
+.lab-rounds-h b { font-weight: 600; color: var(--ink); }
+.lab-rounds ul { margin: 0; padding-left: 21px; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.lab-rounds li::marker { color: var(--ink-3); }
+/* 逐回合分布 */
+.lab-dist { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--hair); min-width: 0; }
+.lab-dist-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.lab-dist-head .lab-h3 { font-size: 14px; color: var(--ink); font-weight: 600; }
+.lab-dist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.lab-dist-fig { margin: 0; min-width: 0; }
+.lab-dist-fig figcaption { font-size: 12.5px; color: var(--ink-2); margin-bottom: -2px; }
+/* 回放与示意 */
+.lab-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 24px; align-items: start; padding-top: 16px; border-top: 1px solid var(--hair); }
+.lab-cmp-replay { min-width: 0; display: grid; gap: 10px; }
+.lab-ep-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 22px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lab-ep-now:empty { display: none; }
+.lab-ep-now > b { font-weight: 600; color: var(--ink); }
+.lab-ep-side { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.lab-ep-side > span:first-child { display: inline-flex; align-items: center; gap: 3px; }
+.lab-ep-side .i { width: 13px; height: 13px; }
+.lab-ep-m { color: var(--ink-3); }
+.lab-ep-arrow { color: var(--ink-3); }
+.lab-cmp .chart-toggle, .lab-play .chart-toggle { flex: none; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- 评测结果表 */
+.lab-res { overflow: hidden; }
+/* 横向可滚动时两侧出现阴影，提示还有列 */
+.lab-tbl-scroll { position: relative;
+  background:
+    linear-gradient(90deg, var(--panel) 30%, rgba(22, 28, 31, 0)) left / 36px 100% no-repeat local,
+    linear-gradient(270deg, var(--panel) 30%, rgba(22, 28, 31, 0)) right / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)) left / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)) right / 14px 100% no-repeat scroll; }
+.lab-tbl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 14px 20px 10px; border-bottom: 1px solid var(--hair); }
+.lab-tbl-meta .dim { font-size: 13px; }
+.lab-tbl th { vertical-align: bottom; }
+.lab-tbl thead th small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--ink-3); }
+.lab-th { display: inline-flex; align-items: center; gap: 1px; }
+.lab-tbl th.r .lab-th { justify-content: flex-end; }
+.lab-tbl .tip { width: 20px; height: 20px; }
+.lab-tbl td.r { white-space: nowrap; }
+.lab-tbl th:first-child, .lab-tbl td:first-child { padding-left: 20px; }
+.lab-tbl th:last-child, .lab-tbl td:last-child { padding-right: 20px; }
+.lab-tbl tr.lab-grp th { padding: 12px 20px 6px; border-bottom: 1px solid var(--hair); font-size: 13px; font-weight: 400; color: var(--ink-3); text-align: left; white-space: normal; }
+.lab-tbl tbody + tbody tr.lab-grp th { border-top: 1px solid var(--line); }
+.lab-grp-in { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.lab-grp-in b { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.lab-tbl tr.lab-row > th { font-weight: 400; font-size: 13.5px; color: var(--ink); vertical-align: top; padding-top: 10px; white-space: nowrap; border-bottom-color: var(--hair); }
+.lab-tbl tbody:last-of-type tr:last-child > * { border-bottom: 0; }
+.lab-ctrl { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.lab-swatch { flex: none; width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+.lab-row-after .lab-n { color: var(--lime); }
+.lab-v { display: block; font-variant-numeric: tabular-nums; }
+.lab-rng { display: block; margin-top: 1px; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lab-c-fail { white-space: nowrap; }
+.lab-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 20px 12px; border-top: 1px solid var(--hair); }
+
+/* ---------------------------------------------------------------- 带画面的仿真回放 */
+.lab-play { padding: 18px 20px 20px; display: grid; gap: 12px; min-width: 0; }
+.lab-play-when { font-size: 13px; }
+.lab-play-warn { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.55; color: var(--amber); }
+.lab-play-warn .i { margin-top: 2px; }
+
+/* ---------------------------------------------------------------- 测试环境 */
+.lab-envs { padding: 2px 20px; }
+.lab-env { display: grid; grid-template-columns: minmax(130px, 180px) minmax(0, 1fr); gap: 6px 28px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+.lab-env:last-of-type { border-bottom: 0; }
+.lab-env-name { font-size: 15px; font-weight: 600; padding-top: 1px; }
+.lab-env-body { display: grid; gap: 8px; min-width: 0; }
+.lab-env-help { font-size: 14px; color: var(--ink-2); }
+.lab-env-targets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lab-env-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 8px 12px; background: var(--sunk); border: 1px solid var(--hair); border-radius: 9px; }
+.lab-env-t-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.lab-env-t-name b { font-weight: 500; color: var(--ink); }
+.lab-env-t-name small { font-size: 12.5px; color: var(--ink-3); }
+.lab-env-t-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; text-align: right; }
+.lab-env-t-state small { font-size: 12.5px; color: var(--ink-3); }
+.lab-envs-foot { padding: 0 0 14px; }
+
+/* ---------------------------------------------------------------- 响应式 */
+@media (min-width: 1101px) {
+  .lab-cmp-grid > .lab-sketch { position: sticky; top: 72px; }   /* 回合列表较长时，示意跟着停在视野里，不在下方留大块空白 */
+}
+@media (max-width: 1240px) {
+  .lab-cmp-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: 18px; }
+}
+@media (max-width: 1100px) {
+  .lab-desc-grid { grid-template-columns: 1fr; }
+  .lab-cmp-grid { grid-template-columns: 1fr; }
+  .lab-sketch { order: -1; max-width: 520px; }   /* 窄屏：示意放在曲线上方，不被回合列表隔开 */
+}
+@media (max-width: 900px) {
+  .lab-dist-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .lab-top { grid-template-columns: 1fr; }
+  .lab-env { grid-template-columns: 1fr; }
+  /* 任务列表改为一行横向滑动，选中任务的说明与最近一轮结果上到首屏 */
+  .lab-tasks { border-right: 0; border-bottom: 1px solid var(--hair); padding: 10px 0 8px; }
+  .lab-tasks-h { padding: 0 16px 6px; }
+  .lab-task-list { display: flex; gap: 6px; overflow-x: auto; padding: 2px 16px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; overscroll-behavior-x: contain; }
+  .lab-task-row { flex: none; scroll-snap-align: start; }
+  .lab-task { grid-template-areas: "id name state"; padding: 6px 10px; border-color: var(--hair); background: var(--panel); }
+  .lab-task-sub, .lab-tip-pad { display: none; }
+  .lab-ext { margin: 4px 16px 0; padding-top: 4px; }
+  .lab-ext summary { padding: 6px 2px; }
+  .lab-ext .lab-task-list { padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 720px) {
+  .lab-cmp .rp-ep-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+}
+@media (max-width: 640px) {
+  /* 评测结果表 → 卡片：每次运行一组，每个控制器一张，指标两列 */
+  .lab-tbl, .lab-tbl tbody, .lab-tbl tr, .lab-tbl th, .lab-tbl td { display: block; }
+  .lab-tbl thead { display: none; }
+  .lab-tbl tr.lab-grp th { padding: 12px 14px 8px; }
+  .lab-tbl tr.lab-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 10px 14px 12px; border-bottom: 1px solid var(--hair); }
+  .lab-tbl tbody:last-of-type tr.lab-row:last-child { border-bottom: 0; }
+  .lab-tbl tr.lab-row > * { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .lab-tbl tr.lab-row > th { grid-column: 1 / -1; padding: 0; }
+  .lab-tbl td[data-label]::before { content: attr(data-label); display: block; font-size: 11.5px; color: var(--ink-3); }
+  .lab-tbl th:first-child, .lab-tbl td:first-child, .lab-tbl th:last-child, .lab-tbl td:last-child { padding-left: 0; padding-right: 0; }
+  .lab-tbl tr.lab-grp th:first-child { padding-left: 14px; padding-right: 14px; }
+  .lab-tbl-scroll { background: none; }
+}
+@media (max-width: 560px) {
+  .lab-desc { padding: 16px; }
+  .lab-cmp, .lab-play, .lab-wait { padding: 14px; }
+  .lab-envs { padding: 2px 14px; }
+  .lab-more { margin-left: 0; }
+  .lab-latest { grid-template-columns: 1fr; padding: 12px 14px; }
+  .lab-latest-kpis { gap: 8px 22px; }
+  .lab-jump { justify-self: start; }
+  .lab-env-t { grid-template-columns: 1fr; }
+  .lab-env-t-state { justify-content: flex-start; text-align: left; }
+  .lab-tbl-meta, .lab-foot { padding-left: 14px; padding-right: 14px; }
+  .lab-cmp-sum { font-size: 14.5px; }
+  .lab-sum-unit { display: block; margin-left: 0; }
+  .lab-ctx { flex-direction: column; gap: 2px; }
+  .lab-ctx span + span::before { content: none; }
+  .lab-rounds { padding: 10px 12px; }
+  .lab-rounds ul { padding-left: 18px; }
+  .lab-splits { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,78 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "method-predeclare",
+  "title": "执行前登记可区分的预测",
+  "layer": "playbook",
+  "source": {
+   "experiment": "protocol-review",
+   "who": "研究方法整理",
+   "evidence": [
+    "方法说明 v1 · 执行前登记可区分的预测"
+   ],
+   "evidence_kind": "设计建议",
+   "result_type": "通用研究方法"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "需要从多个可行方案中选下一项实验",
+  "cause_hypothesis": "相同现象可能支持多种解释，单一结论会遗漏替代解释。",
+  "checks": [],
+  "cheapest_validation": "先列竞争解释、可观测量、预期分歧、估计成本和预算。",
+  "recommended_fix": "选择信息增量最大的可行检查，先写明什么结果会改变决定。无可区分信号时保留未知。",
+  "boundary": "只提供记录与判断方法。具体任务以当场提供的材料和预算为准。",
+  "validity": "方法建议，效果待独立检验。",
+  "tags": [
+   "method-only",
+   "playbook"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "method-evidence-ledger",
+  "title": "保留证据版本和停止条件",
+  "layer": "playbook",
+  "source": {
+   "experiment": "protocol-review",
+   "who": "研究方法整理",
+   "evidence": [
+    "方法说明 v1 · 保留证据版本和停止条件"
+   ],
+   "evidence_kind": "设计建议",
+   "result_type": "通用研究方法"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "需要复核、改派或接续工作",
+  "cause_hypothesis": "记录缺项或版本变化会使两个结果无法对齐。",
+  "checks": [],
+  "cheapest_validation": "核对输入、输出、工具版本、时钟、已保护条件与使用权限，保留可回读编号。",
+  "recommended_fix": "记录决策所依据的证据、替代解释和剩余预算。停止时说明尚缺信息、恢复条件和负责方。",
+  "boundary": "只提供记录与判断方法。具体任务以当场提供的材料和预算为准。",
+  "validity": "方法建议，效果待独立检验。",
+  "tags": [
+   "method-only",
+   "playbook"
+  ]
+ }
+]

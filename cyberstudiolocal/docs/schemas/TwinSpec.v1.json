@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "PendingItem": {
+      "additionalProperties": false,
+      "description": "尚未定案的字段：记录负责人与待确认点，而不是给出臆测值。",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "owner",
+        "question"
+      ],
+      "title": "PendingItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "TwinSpec.v1",
+      "default": "TwinSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "template": {
+      "title": "Template",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "params": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Params",
+      "type": "object"
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent"
+    },
+    "origin": {
+      "default": "nominal",
+      "enum": [
+        "nominal",
+        "fit",
+        "manual",
+        "hidden"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "fit_summary": {
+      "additionalProperties": true,
+      "title": "Fit Summary",
+      "type": "object"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "pending": {
+      "items": {
+        "$ref": "#/$defs/PendingItem"
+      },
+      "title": "Pending",
+      "type": "array"
+    }
+  },
+  "required": [
+    "template",
+    "label",
+    "params"
+  ],
+  "title": "TwinSpec",
+  "type": "object"
+}

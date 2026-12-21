@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "infinigen",
+  "name": "Infinigen",
+  "capabilities": [
+    "s2s/scene-generation"
+  ],
+  "summary_zh": "用程序化生成方式制造逼真三维世界的系统，覆盖自然场景、室内场景，以及可用于仿真的铰接物体资产，并可导出到外部文件格式和物理仿真器。",
+  "url": "https://github.com/princeton-vl/infinigen",
+  "paper_url": "https://arxiv.org/pdf/2306.09310",
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/princeton-vl/infinigen/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 说明其中部分程序化代码取自网上的 CC-0 内容，已在代码注释里标出。"
+  },
+  "inputs_zh": "生成配置（场景类型、相机等）与随机种子。",
+  "outputs_zh": "三维场景与资产，以及 RGB、深度、法线、实例分割等渲染标注；可导出 OBJ、OpenUSD 等格式和物理仿真用的资产。",
+  "runtime_notes_zh": "建立在 Blender 之上（README 致谢中提及）；具体的 GPU、Blender 版本与操作系统要求写在安装文档里，本次未读。室内、自然、铰接资产各有对应的稳定分支。后续论文见 README：Infinigen Indoors（arXiv 2406.11824）、Infinigen-Articulated（arXiv 2505.10755）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/princeton-vl/infinigen",
+    "https://raw.githubusercontent.com/princeton-vl/infinigen/HEAD/LICENSE"
+  ]
+}

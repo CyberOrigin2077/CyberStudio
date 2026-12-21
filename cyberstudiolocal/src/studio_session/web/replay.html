@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<title>F501 · 动作参考 — CyberStudio</title>
+<style>
+:root{--bg:#060f0c;--surface:#0b1914;--edge:#213b30;--text:#f0f7f2;--body:#cfdfd6;--sub:#96afa3;--mint:#7af1bb;--warm:#ffc183;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--pad:clamp(14px,1.9vw,26px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 52% 22%,#0c211ac2,transparent 64%),var(--bg);color:var(--text);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:none;margin:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button{transition:color .15s,background .15s,box-shadow .15s}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+button:enabled:hover{color:white}
+svg{flex:none;display:block}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+h1,h2,h3,p,figure{margin:0}
+.frame{max-width:1380px;width:92%;margin-inline:auto}
+header{background:#08120ef5;border-bottom:1px solid var(--edge)}
+.headline,.brand,.label,.flex,.switch,.viewer-title,.stage,.view-caption,.transport,.toggle,.tap,.rail,.fig-tag,.actions,.foot,.section-name,.channels,.score{display:flex;align-items:center;gap:10px}
+.headline,.flex,.viewer-title,.foot,.section-name,.score{justify-content:space-between}
+.headline{height:65px}
+.brand{font-size:21px;letter-spacing:-.05em;font-weight:650}
+.brand>svg{width:28px;height:28px}
+.label{color:var(--mint);font-size:13px}
+.label i{width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 12px #6affbc60}
+.label span{color:var(--sub);padding-left:12px;border-left:1px solid #294535}
+.head{margin:clamp(22px,2.5vw,35px) 0 22px;align-items:end}
+.kicker,.code,.num,.count,.time,.slot,.frame-id,.ticks{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{color:var(--mint);font-size:12px;letter-spacing:.055em;margin-bottom:8px}
+.kicker em{font-style:normal;color:#486c5b;margin-inline:5px}
+h1{font-size:clamp(26px,2.6vw,37px);font-weight:590;letter-spacing:-.03em;line-height:1.28}
+h1 span{color:#5f816f;font-weight:400;padding-inline:.08em}
+.switch{background:#07120e;border:1px solid var(--edge);border-radius:11px;padding:4px;gap:4px;color:var(--sub);flex:none}
+.switch button{padding:7px 16px;border-radius:7px;font-size:14px;white-space:nowrap}
+.switch button[aria-pressed=true]{color:var(--mint);background:#16392b;box-shadow:inset 0 0 0 1px #25523d}
+.viewer,.chapter{border-radius:16px;border:1px solid var(--edge);background:var(--surface);overflow:hidden}
+.viewer-title{min-height:60px;padding:12px var(--pad);border-bottom:1px solid var(--edge)}
+.stage{min-width:0;gap:14px}
+.stage .code{color:var(--mint);font-size:13px;padding-right:13px;border-right:1px solid var(--edge);white-space:nowrap}
+.stage strong{font-size:17px;font-weight:550;letter-spacing:-.02em}
+.slot,.tiny{color:var(--sub);font-size:13px}
+.slot{white-space:nowrap}
+.halves{display:grid;grid-template-columns:1fr 1fr;background:var(--edge);gap:2px}
+figure{position:relative;background:#040a08;min-width:0;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;cursor:pointer;background:#020806}
+.fig-tag{position:absolute;top:14px;left:14px;font-size:13px;gap:7px;padding:5px 10px;color:#effaf3;background:#06120ee6;border:1px solid #d3ffec3d;border-radius:7px;pointer-events:none}
+.fig-tag .ico{width:15px;height:15px;color:var(--mint)}
+.frame-id{position:absolute;bottom:11px;right:14px;color:#f7fffb;font-size:13px;text-shadow:0 1px 4px #000,0 0 7px #000;pointer-events:none}
+.controls{padding:15px var(--pad) 19px}
+.transport{gap:14px}
+.actions{gap:8px}
+.tap,.toggle{justify-content:center;border-radius:7px;width:30px;height:34px;color:var(--sub);flex:none}
+.tap:enabled:hover{color:var(--mint);background:#152f25}
+.toggle{width:40px;height:40px;border-radius:50%;background:var(--mint);color:#062519}
+.toggle:enabled:hover{color:#072115;background:#acffdb}
+.toggle svg{width:20px;height:20px;stroke:none;fill:currentColor}
+.num{font-size:17px;color:var(--mint);min-width:56px;white-space:nowrap}
+.time{color:var(--sub);font-size:12px;white-space:nowrap}
+.time b{color:var(--body);font-weight:500}
+.rail{height:34px;flex:1;position:relative;min-width:38px}
+#seek{position:absolute;inset:0;width:100%;appearance:none;height:34px;margin:0;outline-offset:0;z-index:3;accent-color:var(--mint)}
+#seek::-webkit-slider-runnable-track{background:none;height:4px}
+#seek::-moz-range-track{background:none;height:4px}
+#seek::-webkit-slider-thumb{appearance:none;height:14px;width:14px;border-radius:50%;background:var(--mint);margin-top:-5px;box-shadow:0 0 0 4px #7af1bb1a}
+#seek::-moz-range-thumb{height:14px;width:14px;border-radius:50%;border:none;background:var(--mint)}
+.trace{position:absolute;left:7px;right:7px;top:15px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mint) var(--fill,0%),#335245 var(--fill,0%))}
+.trace i{width:4px;height:4px;position:absolute;top:-7px;transform:translateX(-50%) rotate(45deg);background:var(--warm)}
+.channels{gap:4px;margin-top:12px;align-items:stretch}
+.channels button{min-width:0;position:relative;display:grid;place-items:center;min-height:25px;color:#a1bdaf;font:12px var(--mono);border-radius:5px 5px 2px 2px;background:#12261f;border-bottom:3px solid #365446}
+.channels button[aria-current]{background:#153b2b;border-color:var(--mint);color:var(--mint)}
+.channels button:hover{background:#1f4334}
+.markers{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.markers:empty{display:none}
+.markers button{display:inline-flex;align-items:center;gap:8px;border:1px solid #32463a;background:#0e1c16;padding:6px 11px;border-radius:7px;font-size:13px;color:var(--body)}
+.markers button[aria-pressed=true],.markers button:hover{border-color:#936e42;background:#30261b;color:#ffe7cf}
+.markers .code{color:var(--warm);font-size:12px}
+.notice{color:var(--warm);font-size:14px;line-height:1.65;padding:14px var(--pad);background:#2e241a}
+.foot{margin:14px 2px 0;color:var(--sub);font-size:13px}
+.foot .tiny{display:flex;align-items:center;gap:5px}
+.foot .ico{color:#9bc5b0;width:15px;height:15px}
+kbd{font:11px var(--mono);padding:2px 5px;border:1px solid #2a4238;border-radius:4px}
+.section-name{margin:36px 0 16px}
+h2{font-size:22px;letter-spacing:-.02em;font-weight:580}
+.count{color:var(--sub);font-size:13px}
+.chapters{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.chapter:only-child{grid-column:1/-1}
+.chapter-title{padding:19px var(--pad);border-bottom:1px solid var(--edge);background:linear-gradient(120deg,#10281f,#0d1d17)}
+.chapter-title .kicker{margin-bottom:6px}
+h3{font-size:17px;font-weight:550}
+.chosen{padding:16px var(--pad);border-top:1px solid var(--edge);color:var(--body);font-size:14px;line-height:1.7}
+.chosen span{margin-right:12px;color:var(--mint);font-size:12px;white-space:nowrap}
+.event{width:100%;display:grid;grid-template-columns:27px minmax(0,1fr) auto 18px;gap:8px;align-items:center;text-align:left;padding:13px var(--pad);color:var(--body);font-size:14px}
+.event+.event{border-top:1px solid #172d24}
+.event .ico{color:#6e9985;width:16px;height:16px}
+.event .code{color:var(--sub);font-size:12px}
+.event .slot{font-size:12px}
+.event[aria-current],.event:hover{background:#132d22;color:var(--mint)}
+.event[aria-current]{box-shadow:inset 3px 0 var(--mint)}
+.event[aria-current] .ico,.event[aria-current] .code,.event[aria-current] .slot{color:var(--mint)}
+footer{border-top:1px solid var(--edge);padding:21px 0 34px;margin-top:32px;font-size:13px;color:var(--sub)}
+footer b{color:var(--body);font-weight:500}
+[hidden]{display:none!important}
+@media(max-width:940px){
+ .frame{width:94%}.head{align-items:center}
+ .switch button{padding:6px 11px;font-size:13px}
+ .chapter-title{min-height:98px}.chapter:only-child .chapter-title{min-height:auto}
+ .event{gap:5px;grid-template-columns:23px minmax(0,1fr) auto 13px;padding-block:12px;font-size:13px}
+ .event .slot,.event .code{font-size:11px}
+ .foot .tiny{display:none}.time{font-size:11px}.transport{gap:10px}
+}
+@media(max-width:760px){
+ .headline{height:57px}.head{margin:19px 0 17px}.brand{font-size:19px}.brand>svg{width:25px;height:25px}
+ .kicker{font-size:11px}.stage strong{font-size:15px}.viewer-title{min-height:53px}
+ .chapters{grid-template-columns:1fr}.chapter-title{min-height:auto}.event{font-size:14px;gap:8px}
+ .fig-tag{top:9px;left:9px;padding:4px 8px;font-size:12px}.frame-id{font-size:11px;bottom:6px;right:8px}
+ .actions{gap:3px}.num{font-size:15px;min-width:46px}.toggle{width:34px;height:34px}.tap{width:25px}
+ .markers{gap:7px}.markers button{font-size:12px;padding:5px 9px}
+ .section-name{margin-top:27px}.channels{gap:3px}
+}
+@media(max-width:620px){
+ .head{align-items:stretch;flex-direction:column;gap:14px}.switch button{flex:1}.label{font-size:12px;gap:8px}
+ .slot{font-size:11px}.stage{gap:8px}.stage .code{font-size:11px;padding-right:8px}
+ .halves{grid-template-columns:1fr;gap:1px}.halves video{height:min(26vh,55vw);width:100%}
+ .transport{display:grid;grid-template-columns:1fr auto 1fr;gap:3px}.rail{grid-row:2;grid-column:1/-1}.time{justify-self:end}
+ .num{font-size:14px}.controls{padding:10px 13px 14px}.channels{margin-top:1px}.markers{margin-top:13px}
+ .foot{font-size:12px}.section-name h2{font-size:20px}.chapter-title h3{font-size:16px}.event{font-size:13px}
+}
+@media(max-width:410px){.frame{width:94%}.label span{padding-left:7px}.brand{font-size:17px;gap:6px}.stage strong{font-size:14px}.viewer-title{gap:5px;padding-inline:11px}.stage .code{padding-right:5px}.stage{gap:6px}.time{font-size:10px}.event{gap:4px}.markers button{font-size:11px}.count{font-size:11px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M4 5v14m15-14L8 12l11 7z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M20 5v14M5 5l11 7-11 7z"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
+<header><div class="headline frame">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="m18 2 14 8-14 8L4 10Z" fill="#8dffd2"/><path d="m3.8 13 12.7 7.3V35L3.8 27.5Z" fill="#48dfaa"/><path d="M32 13 19.5 20.3V35l12.6-7.3v-5.1l-8 4.6v-4.1l8-4.6Z" fill="#28b880"/></svg>CyberStudio</div>
+<div class="label"><i></i>示范重建<span>未训练</span></div>
+</div></header>
+<main class="frame">
+<div class="flex head"><div><div class="kicker">APOLLO <em>+</em> CYBERHAND</div><h1>F501 <span>·</span> 动作参考</h1></div>
+<div class="switch" role="group" aria-label="任务范围">
+<button data-task="all">完整示范</button><button data-task="01_ignite">点火与放回</button><button data-task="02_chair">双手拉椅</button>
+</div></div>
+<div class="viewer">
+<div class="viewer-title"><div class="stage"><span id="stage" class="code">F501</span><strong id="action">正在载入参考</strong></div><span class="slot" id="window"></span></div>
+<div class="halves">
+<figure><video muted playsinline preload="auto" aria-label="第一视角重建回放" src="../../../111/Studio_F501/previews/ego.mp4"></video>
+<figcaption class="fig-tag"><svg class="ico"><use href="#eye"/></svg>第一视角</figcaption><span class="frame-id"></span></figure>
+<figure><video muted playsinline preload="auto" aria-label="第三视角重建回放" src="../../../111/Studio_F501/previews/external.mp4"></video>
+<figcaption class="fig-tag"><svg class="ico"><use href="#box"/></svg>第三视角</figcaption><span class="frame-id"></span></figure>
+</div>
+<div id="notice" class="notice" hidden role="status"></div>
+<div class="controls">
+<div class="transport">
+<div class="actions">
+<button class="toggle" id="toggle" aria-label="播放同步回放" title="播放或暂停 · 空格"><svg class="ico"><use href="#play"/></svg></button>
+<button class="tap" id="prevFrame" aria-label="上一帧" title="上一帧 · ←"><svg class="ico"><use href="#prev"/></svg></button>
+<button class="tap" id="nextFrame" aria-label="下一帧" title="下一帧 · →"><svg class="ico"><use href="#next"/></svg></button>
+</div>
+<span class="num" id="frameNum"></span>
+<div class="rail"><div class="trace" id="trace"></div><input type="range" aria-label="原始帧号" id="seek" step="1"></div>
+<div class="time"><b id="elapsed"></b> / <span id="duration"></span></div>
+</div>
+<div class="channels" id="channels" role="group" aria-label="跳至动作窗口"></div>
+<div class="markers" id="markers" role="group" aria-label="关键帧"></div>
+</div></div>
+<div class="foot"><p>两路均为场景重建，帧号沿用原示范。阶段名称描述动作目标，完成情况待物理验证。</p><span class="tiny"><kbd>←</kbd><kbd>→</kbd>逐帧　<kbd>空格</kbd>播放</span></div>
+<div class="section-name"><h2>动作时间线</h2><div class="count" id="count"></div></div>
+<div id="chapters" class="chapters"></div>
+<footer><b>F501</b>　·　参考预览　/　操作只改变播放位置，不会提交训练任务。</footer>
+</main>
+<script src="replay-data.js"></script>
+<script>
+
+
+'use strict'
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),videos=$$('video'),[left,right]=videos
+const D=window.F501
+function notice(s){$('#notice').textContent=s;$('#notice').hidden=!s}
+if(!D){notice('未找到同目录的 replay-data.js。请从 CyberStudio 重新打开参考预览。');throw new Error('Missing replay-data.js')}
+const {first,last,tasks,fps}=D
+const two=x=>String(x).padStart(2,'0')
+const clock=f=>(f/fps).toFixed(2)+' s'
+const range=(a,b)=>'F'+a+' – '+b
+const names={'01_ignite':'01　/　点火与放回','02_chair':'02　/　双手拉椅'}
+const scenes=tasks.flatMap(t=>t.reference_windows.map(w=>({...w,task:t.id}))).map((w,i)=>({...w,n:two(i+1)}))
+let selected='all',lo=first,hi=last,frame=first,playing=false,req=0,serial=0,marks=[],scene=null,buttons=[]
+const seek=$('#seek')
+const clamp=n=>Math.max(lo,Math.min(hi,n))
+function el(tag,cls,text){
+ const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x
+}
+function act(text,cls,title,go){
+ const b=el('button',cls,text);b.title=title;b.setAttribute('aria-label',title);b.onclick=go;return b
+}
+function build(){
+ const active=tasks.filter(t=>selected==='all'||t.id===selected)
+ const visible=scenes.filter(w=>selected==='all'||w.task===selected)
+ lo=selected==='all'?first:active[0].frame_inclusive[0]
+ hi=selected==='all'?last:active[0].frame_inclusive[1]
+ seek.min=lo;seek.max=hi
+ $('#duration').textContent=clock(hi-lo)
+ $$('[data-task]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.task===selected)))
+ $('#count').textContent=visible.length+' 个窗口　·　'+range(lo,hi)
+ for(const id of ['chapters','trace','channels','markers'])$('#'+id).replaceChildren()
+ const stages=$('#channels')
+ buttons=[]
+ for(const t of active){
+   const panel=el('section','chapter'),h=el('div','chapter-title')
+   h.append(el('div','kicker',names[t.id]),el('h3','',t.title));panel.append(h)
+   for(const w of visible.filter(w=>w.task===t.id)){
+      const title=w.n+' '+w.action+' · '+range(w.first,w.last)
+      const b=act(null,'event',title,()=>{
+         jump(w.first)
+         const r=$('.viewer').getBoundingClientRect()
+         if(r.top<0) $('.viewer').scrollIntoView({block:'start'})
+      })
+      b.append(el('span','code',w.n),el('span','',w.action),el('span','slot',range(w.first,w.last)))
+      b.insertAdjacentHTML('beforeend','<svg class="ico"><use href="#arr"/></svg>')
+      const cell=act(w.n,'',title,()=>jump(w.first))
+      cell.style.flex='1'
+      stages.append(cell);panel.append(b)
+      buttons.push([w,cell,b])
+   }
+   const desc=el('div','chosen');desc.append(el('span','','已确认'),document.createTextNode(t.confirmed_answer));panel.append(desc)
+   $('#chapters').append(panel)
+ }
+ marks=(D.markers||[]).filter(m=>m.frame>=lo&&m.frame<=hi).sort((a,b)=>a.frame-b.frame).map(m=>{
+   const tick=el('i');tick.style.left=100*(m.frame-lo)/(hi-lo)+'%';$('#trace').append(tick)
+   const b=act(null,'','F'+m.frame+' '+m.label,()=>jump(m.frame))
+   b.append(el('span','code','F'+m.frame),document.createTextNode(m.label))
+   $('#markers').append(b)
+   return [m.frame,b]
+ })
+ scene=null
+}
+function show(n){
+ frame=clamp(Math.round(n))
+ seek.value=frame
+ $('#trace').style.setProperty('--fill',100*(frame-lo)/(hi-lo)+'%')
+ $('#frameNum').textContent='F'+frame
+ $$('.frame-id').forEach(x=>x.textContent='F'+frame)
+ $('#elapsed').textContent=clock(frame-lo)
+ $('#prevFrame').disabled=frame===lo;$('#nextFrame').disabled=frame===hi
+ marks.forEach(([v,b])=>b.setAttribute('aria-pressed',String(frame===v)))
+ const next=scenes.find(w=>frame>=w.first&&frame<=w.last)
+ if(next===scene)return
+ scene=next
+ $('#stage').textContent=next?next.n+' / '+two(scenes.length):'上下文'
+ $('#action').textContent=next?next.action:'起始退手动作'
+ $('#window').textContent=next?range(next.first,next.last):range(first,tasks[0].frame_inclusive[0]-1)
+ for(const [w,...controls] of buttons)for(const b of controls){
+   if(w===scene)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
+ }
+}
+function bookmark(){
+ const hash='#frame='+frame+'&task='+selected
+ if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
+}
+function align(v){
+ if(v.readyState>=1&&!v.error)v.currentTime=(frame-first+.05)/fps
+}
+function drawPlay(){
+ $('#toggle use').setAttribute('href',playing?'#pause':'#play')
+ $('#toggle').setAttribute('aria-label',playing?'暂停同步回放':'播放同步回放')
+}
+function halt(){
+ serial++;playing=false;cancelAnimationFrame(req)
+ videos.forEach(v=>v.pause());drawPlay()
+}
+function jump(n,store=true){
+ halt();show(n);videos.forEach(align);if(store)bookmark()
+}
+function tick(){
+ if(!playing)return
+ const t=left.currentTime
+ const n=first+Math.floor(t*fps+.0001)
+ if(n>=hi||left.ended){jump(hi);return}
+ if(Math.abs(t-right.currentTime)>1.5/fps&&!right.seeking&&right.readyState>1)right.currentTime=t
+ if(n!==frame)show(n)
+ req=requestAnimationFrame(tick)
+}
+function mediaError(){
+ halt();notice('视频暂时无法加载。请确认 F501 预览目录内的 ego.mp4 和 external.mp4 均在原位，并使用支持 H.264 的浏览器。')
+}
+async function toggle(){
+ if(playing){jump(frame);return}
+ if(videos.some(v=>v.error)){mediaError();return}
+ if(frame===hi)jump(lo)
+ const current=++serial
+ playing=true;drawPlay();notice('')
+ try{
+   await Promise.all(videos.map(v=>v.play()))
+   if(playing&&current===serial)req=requestAnimationFrame(tick)
+ }catch{if(current===serial)mediaError()}
+}
+function fromHash(){
+ const info=new URLSearchParams(location.hash.slice(1)),id=info.get('task')
+ selected=tasks.some(t=>t.id===id)?id:'all'
+ build()
+ const pos=info.get('frame')
+ jump(pos&&Number.isFinite(+pos)?+pos:tasks.find(t=>selected==='all'||t.id===selected).frame_inclusive[0],false)
+}
+for(const v of videos){
+ v.muted=true;v.onclick=toggle
+ v.onloadedmetadata=()=>align(v)
+ v.onerror=mediaError
+}
+$$('[data-task]').forEach(b=>b.onclick=()=>{
+ const next=b.dataset.task
+ if(next===selected)return
+ selected=next
+ build()
+ jump(frame>=lo&&frame<=hi?frame:lo)
+})
+seek.oninput=()=>jump(+seek.value)
+$('#toggle').onclick=toggle
+$('#prevFrame').onclick=()=>jump(frame-1)
+$('#nextFrame').onclick=()=>jump(frame+1)
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();jump(frame+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?10:1))
+ }else if(e.code==='Space'&&!e.repeat){
+   if(e.target.matches('button:focus-visible')&&e.target!==$('#toggle'))return
+   e.preventDefault();toggle()
+ }
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)jump(frame)})
+window.addEventListener('hashchange',fromHash)
+fromHash()
+if(videos.some(v=>v.error))mediaError()
+
+</script></body></html>

@@ -1,0 +1,280 @@
+{
+  "$defs": {
+    "LessonCheck": {
+      "additionalProperties": false,
+      "description": "一条能由程序做的检查：做什么、用哪个能力或实现、阈值。人的自然语言纠正写成这种形式，以后不用再问人。",
+      "properties": {
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "how": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "How",
+          "type": "string"
+        },
+        "op": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "平台里做这项检查的实现（algorithm id），还没有就空着",
+          "title": "Op"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        }
+      },
+      "required": [
+        "name",
+        "how"
+      ],
+      "title": "LessonCheck",
+      "type": "object"
+    },
+    "LessonScope": {
+      "additionalProperties": false,
+      "properties": {
+        "tasks": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tasks",
+          "type": "array"
+        },
+        "robots": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Robots",
+          "type": "array"
+        },
+        "scenes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Scenes",
+          "type": "array"
+        }
+      },
+      "title": "LessonScope",
+      "type": "object"
+    },
+    "LessonSource": {
+      "additionalProperties": false,
+      "properties": {
+        "experiment": {
+          "description": "来自哪次研究",
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Experiment",
+          "type": "string"
+        },
+        "who": {
+          "description": "谁做的：人、宿主代理、脚本",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Who",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "原始依据：文件、行号、运行编号",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_kind": {
+          "description": "fixture/mock/sim/human/real，几种就都写",
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "result_type": {
+          "description": "真实策略回放 / 运动学演示 / 人工放行 / 失败样例 / 观察",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Result Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment",
+        "who",
+        "evidence",
+        "evidence_kind",
+        "result_type"
+      ],
+      "title": "LessonSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "一条研究经验。来源处的结论只是经验与假设，不是平台的结论：supported / refuted 仍只按研究记忆的证据门槛产生。",
+  "properties": {
+    "schema_version": {
+      "const": "Lesson.v1",
+      "default": "Lesson.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "lesson_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+      "title": "Lesson Id",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "title": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "layer": {
+      "enum": [
+        "playbook",
+        "role",
+        "skill",
+        "case",
+        "collaboration"
+      ],
+      "title": "Layer",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/LessonSource"
+    },
+    "applies_to": {
+      "$ref": "#/$defs/LessonScope"
+    },
+    "trigger": {
+      "description": "看到什么现象时用得上",
+      "maxLength": 800,
+      "minLength": 1,
+      "title": "Trigger",
+      "type": "string"
+    },
+    "earliest_failure": {
+      "default": "",
+      "maxLength": 800,
+      "title": "Earliest Failure",
+      "type": "string"
+    },
+    "cause_hypothesis": {
+      "maxLength": 1200,
+      "minLength": 1,
+      "title": "Cause Hypothesis",
+      "type": "string"
+    },
+    "human_judgment": {
+      "default": "",
+      "description": "人给的关键判断",
+      "maxLength": 800,
+      "title": "Human Judgment",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/LessonCheck"
+      },
+      "maxItems": 12,
+      "title": "Checks",
+      "type": "array"
+    },
+    "cheapest_validation": {
+      "default": "",
+      "maxLength": 800,
+      "title": "Cheapest Validation",
+      "type": "string"
+    },
+    "recommended_fix": {
+      "maxLength": 1200,
+      "minLength": 1,
+      "title": "Recommended Fix",
+      "type": "string"
+    },
+    "boundary": {
+      "description": "方案在什么范围里有效",
+      "maxLength": 800,
+      "minLength": 1,
+      "title": "Boundary",
+      "type": "string"
+    },
+    "counterexamples": {
+      "default": "",
+      "description": "反例与副作用",
+      "maxLength": 800,
+      "title": "Counterexamples",
+      "type": "string"
+    },
+    "agents": {
+      "description": "要协作的角色",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Agents",
+      "type": "array"
+    },
+    "validity": {
+      "description": "来源处的有效性：单次观察、后来的对照支持、被推翻……",
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Validity",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "lesson_id",
+    "title",
+    "layer",
+    "source",
+    "trigger",
+    "cause_hypothesis",
+    "recommended_fix",
+    "boundary",
+    "validity"
+  ],
+  "title": "LessonCard",
+  "type": "object"
+}

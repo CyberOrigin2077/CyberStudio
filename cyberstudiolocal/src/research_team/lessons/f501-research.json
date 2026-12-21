@@ -1,0 +1,285 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "apollo-press-support-ablation",
+  "version": 1,
+  "title": "扣动失败时分开测承托与食指行程",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-apollo-archive",
+   "who": "Apollo 团队历史实验与复核",
+   "evidence": [
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PRESS_SUPPORT.md 3–16",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/rescue_cases.json before、after（跳过首个无扰动样本）",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_motion.py 第 5 行",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_loop/roll2_audit.npz q[:,88]"
+   ],
+   "evidence_kind": "sim（他处仿真归档，含历史对照）",
+   "result_type": "局部操作与复核样本"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "01_ignite"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-history"
+   ]
+  },
+  "trigger": "目标姿态能按下，跟踪或受扰时却按不下",
+  "cause_hypothesis": "承托指失力、食指偏离滑轴、过早入孔或行程只是写入参考。",
+  "cheapest_validation": "核对物体与掌的相对位姿、滑块实际行程、承托指受力及夹持中断时间。保持躯干与手臂命令，局部试承托候选。",
+  "checks": [
+   {
+    "name": "最小鉴别实验",
+    "how": "核对物体与掌的相对位姿、滑块实际行程、承托指受力及夹持中断时间。保持躯干与手臂命令，局部试承托候选。",
+    "op": null
+   }
+  ],
+  "recommended_fix": "若承托先失效，先试承托。握持持续而行程不足，再查轴向施力和通道。固定原通过样本做回归，接触证据缺失则保留未知。",
+  "boundary": "仅在记录的仿真任务、参考版本、时窗与对照范围内观察，迁移前核对模型和口径。禁止向盲测会话提供此卡。",
+  "counterexamples": "历史短程搜索在两组扰动中分别从 24/48 到 42/48、34/48 到 45/48。搜索调整了多处手部参数，不能归因于某一指，也不代表全程点亮。",
+  "validity": "历史开发样本，未在新场景独立验收。",
+  "tags": [
+   "history",
+   "grasp",
+   "diagnosis",
+   "control"
+  ],
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "cyber-scribe"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "apollo-index-feedback-paired",
+  "version": 1,
+  "title": "比较反馈机制时保留同版固定指令对照",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-apollo-archive",
+   "who": "Apollo 团队历史实验与复核",
+   "evidence": [
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/INDEX_FEEDBACK.md 23–34",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/shear_bias.json、shear_holdout.json，fixed 与 feedback 的 ok[1:]"
+   ],
+   "evidence_kind": "sim（他处仿真归档，含历史对照）",
+   "result_type": "局部操作与复核样本"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "01_ignite"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-history"
+   ]
+  },
+  "trigger": "打开局部反馈后，第一批扰动表现更好",
+  "cause_hypothesis": "差异可能来自反馈、原始命令变化或抽到的扰动。",
+  "cheapest_validation": "对同一个版本开关反馈，同种子逐样本配对，记录获益与退化，另换未参与筛选的扰动复核。",
+  "checks": [
+   {
+    "name": "最小鉴别实验",
+    "how": "对同一个版本开关反馈，同种子逐样本配对，记录获益与退化，另换未参与筛选的扰动复核。",
+    "op": null
+   }
+  ],
+  "recommended_fix": "未能再次观察改善时保留原基线，区分扣动与保持失效，拒绝跨条件推广。不得将调试过的扰动称为独立验收。",
+  "boundary": "仅在记录的仿真任务、参考版本、时窗与对照范围内观察，迁移前核对模型和口径。禁止向盲测会话提供此卡。",
+  "counterexamples": "两批相同版本固定指令对反馈的计数为 28/48 到 34/48、25/48 到 23/48。方向反转，未证实普遍改善。",
+  "validity": "历史开发样本，未在新场景独立验收。",
+  "tags": [
+   "history",
+   "control",
+   "audit",
+   "comparison"
+  ],
+  "agents": [
+   "audit",
+   "physics-eval",
+   "cyber-mimic"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "apollo-chair-load-localization",
+  "version": 1,
+  "title": "外拉到位后核对出力部位与整段支撑",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-apollo-archive",
+   "who": "Apollo 团队历史实验与复核",
+   "evidence": [
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/trials/link2.75.json both、goal、other_N",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/finalaudit.py 21–22",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/inspect_joint.py 22–29"
+   ],
+   "evidence_kind": "sim（他处仿真归档，含历史对照）",
+   "result_type": "局部操作与复核样本"
+  },
+  "applies_to": {
+   "tasks": [
+    "chair-pull",
+    "02_chair"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-history"
+   ]
+  },
+  "trigger": "双手指标很高，椅子也到达目标",
+  "cause_hypothesis": "正确承重、身体代偿、错误区域受力或初态漂移都能造成位移。",
+  "cheapest_validation": "复核左右指定区域、非手接触力与时序、方向、直立程度和撤手后的轨迹。按物理步保留峰值和持续时间。",
+  "checks": [
+   {
+    "name": "最小鉴别实验",
+    "how": "复核左右指定区域、非手接触力与时序、方向、直立程度和撤手后的轨迹。按物理步保留峰值和持续时间。",
+    "op": null
+   }
+  ],
+  "recommended_fix": "先冻结区域与受力定义。非手力异常时定位具体部位和冲量，不凭几何触碰决定由谁推动。缺少分区或力证据不得判通过。",
+  "boundary": "仅在记录的仿真任务、参考版本、时窗与对照范围内观察，迁移前核对模型和口径。禁止向盲测会话提供此卡。",
+  "counterexamples": "link2.75 双手比例约 99.98%、终点偏差 11.44 mm，但其他部位触椅峰值 510.43 N。soft2400 的整手法向力和扶手区域内单点力不可直接比较。",
+  "validity": "历史开发样本，未在新场景独立验收。",
+  "tags": [
+   "history",
+   "chair-pull",
+   "contact",
+   "audit"
+  ],
+  "agents": [
+   "physics-diag",
+   "physics-eval",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "apollo-stage-boundary-change",
+  "version": 1,
+  "title": "交接位置速度一致仍要检查接触模型切换",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-apollo-archive",
+   "who": "Apollo 团队历史实验与复核",
+   "evidence": [
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md 30–34",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/verified.npz q、v",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/soft2400.npz qpos、vinit、loads"
+   ],
+   "evidence_kind": "sim（他处仿真归档，含历史对照）",
+   "result_type": "局部操作与复核样本"
+  },
+  "applies_to": {
+   "tasks": [
+    "chair-pull",
+    "02_chair"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-history"
+   ]
+  },
+  "trigger": "上下游状态接近，接手后首批物理步却有冲击",
+  "cause_hypothesis": "接触几何、步长、初始重叠或控制历史的差异可能改变支撑。",
+  "cheapest_validation": "固定交接状态并比较模型摘要、足底碰撞、步长、控制历史和初始冲量。对照前后阶段的同一真实前缀。",
+  "checks": [
+   {
+    "name": "最小鉴别实验",
+    "how": "固定交接状态并比较模型摘要、足底碰撞、步长、控制历史和初始冲量。对照前后阶段的同一真实前缀。",
+    "op": null
+   }
+  ],
+  "recommended_fix": "先检验场景兼容性，再决定改过渡、参考还是控制。改接触参数只能作为另一个运行条件。固定协议从头回归，不能只重放后段。",
+  "boundary": "仅在记录的仿真任务、参考版本、时窗与对照范围内观察，迁移前核对模型和口径。禁止向盲测会话提供此卡。",
+  "counterexamples": "历史转场约 57.972 秒处传递了机器人的位置速度，同时更换脚底模型和步长，增加过渡。不能据此声称原始统一场景中连续闭环通过。",
+  "validity": "历史开发样本，未在新场景独立验收。",
+  "tags": [
+   "history",
+   "handoff",
+   "diagnosis",
+   "gates"
+  ],
+  "agents": [
+   "cyber-dex",
+   "cyber-mimic",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "apollo-t2a-checkpoint-lineage",
+  "version": 1,
+  "title": "先核对训练产物、实际加载权重和评测参考",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-apollo-archive",
+   "who": "Apollo 团队历史实验与复核",
+   "evidence": [
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/task.py 530–536",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/evaluate.sh 4–7",
+    "CyberStudio_F501_Training/F501/pipeline/chair/train.sh 6–7",
+    "CyberStudio_F501_Training/F501/pipeline/chair/policy.py 13–14、47、66–67"
+   ],
+   "evidence_kind": "sim（他处仿真归档，含历史对照）",
+   "result_type": "局部操作与复核样本"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "01_ignite",
+    "chair-pull",
+    "02_chair"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-history"
+   ]
+  },
+  "trigger": "训练完成后想比较不同轮数、不同候选或不同演示",
+  "cause_hypothesis": "评测可能加载预置权重、不同参考或额外辅助。统计字段可能仅检查片段末态。",
+  "cheapest_validation": "逐回合核对训练输出与加载摘要、场景、任务时钟、动作空间、起点和辅助比例。验证评价指标覆盖任务要求。",
+  "checks": [
+   {
+    "name": "最小鉴别实验",
+    "how": "逐回合核对训练输出与加载摘要、场景、任务时钟、动作空间、起点和辅助比例。验证评价指标覆盖任务要求。",
+    "op": null
+   }
+  ],
+  "recommended_fix": "不一致时停止排名。用同一评价参考和预算做配对，单列跨参考迁移。保存终止和无效帧，分开报告策略、参考辅助与指令回放。",
+  "boundary": "仅在记录的仿真任务、参考版本、时窗与对照范围内观察，迁移前核对模型和口径。禁止向盲测会话提供此卡。",
+  "counterexamples": "历史短程持握指标不能代替三烛验收。拉椅训练输出目录和默认评测的固定权重目录不同，必须绑定新产物。",
+  "validity": "历史开发样本，未在新场景独立验收。",
+  "tags": [
+   "history",
+   "training",
+   "audit",
+   "gates"
+  ],
+  "agents": [
+   "cyber-mimic",
+   "audit",
+   "physics-eval"
+  ]
+ }
+]

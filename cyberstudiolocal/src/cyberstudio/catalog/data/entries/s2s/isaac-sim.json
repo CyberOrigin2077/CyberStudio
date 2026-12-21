@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "isaac-sim",
+  "name": "NVIDIA Isaac Sim",
+  "capabilities": [
+    "s2s/physics-simulation"
+  ],
+  "summary_zh": "基于 NVIDIA Omniverse 的机器人仿真平台，用于在虚拟环境里开发、测试和训练机器人，覆盖合成数据生成、强化学习、ROS 集成等流程。",
+  "url": "https://github.com/isaac-sim/IsaacSim",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/isaac-sim/IsaacSim/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "源码开源，但完整可运行的产品并非全部是 Apache-2.0：LICENSE 开头写明本仓库的 Isaac Sim 软件为 Apache 2.0，同时说明构建或使用它还需要其他条款下的附加组件，包括 Omniverse Kit SDK 以及三维模型与贴图，这些 NVIDIA 组件适用单独的 Isaac Sim Additional Software and Materials License（该附加许可的条款本次未读）。README 还提到首次运行时需接受 Omniverse 许可条款。"
+  },
+  "inputs_zh": "从 URDF、MJCF、CAD 等格式导入的机器人与场景。",
+  "outputs_zh": "物理与传感器仿真、合成数据；可构建出二进制、Python wheel 与 Docker 容器。",
+  "runtime_notes_zh": "Windows 11 或 Ubuntu 22.04 / 24.04；本地工作站最低 RTX 4080 级别 GPU；pip 包需 Python 3.12；构建需 Git LFS 并联网下载 Kit SDK 与扩展。本次读到的默认分支为 release/6.3。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/isaac-sim/IsaacSim",
+    "https://raw.githubusercontent.com/isaac-sim/IsaacSim/HEAD/LICENSE"
+  ]
+}

@@ -1,0 +1,12 @@
+/* 各工作区样式（每个工作区一个文件，互不覆盖：选择器以页面前缀开头） */
+@import url("overview.css");
+@import url("process.css");
+@import url("start.css");
+@import url("library.css");
+@import url("lab.css");
+@import url("pipeline.css");
+@import url("evolution.css");
+@import url("research.css");
+@import url("dev.css");
+@import url("dev-runs.css");
+.page-loading { min-height: 60vh; }

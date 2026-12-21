@@ -1,0 +1,279 @@
+{
+  "$defs": {
+    "EpisodeResult": {
+      "additionalProperties": false,
+      "properties": {
+        "pair_key": {
+          "title": "Pair Key",
+          "type": "string"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "episode": {
+          "title": "Episode",
+          "type": "integer"
+        },
+        "result": {
+          "enum": [
+            "success",
+            "failure",
+            "infra_failure"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "terminal_reason": {
+          "title": "Terminal Reason",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "failure_windows": {
+          "items": {
+            "items": {},
+            "type": "array"
+          },
+          "title": "Failure Windows",
+          "type": "array"
+        },
+        "trajectory_artifact": {
+          "default": "",
+          "title": "Trajectory Artifact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pair_key",
+        "seed",
+        "episode",
+        "result",
+        "terminal_reason"
+      ],
+      "title": "EpisodeResult",
+      "type": "object"
+    },
+    "ReportStatistics": {
+      "additionalProperties": false,
+      "properties": {
+        "sample": {
+          "default": "",
+          "title": "Sample",
+          "type": "string"
+        },
+        "enough": {
+          "default": 0,
+          "title": "Enough",
+          "type": "integer"
+        },
+        "independent": {
+          "default": true,
+          "title": "Independent",
+          "type": "boolean"
+        },
+        "scope": {
+          "default": "",
+          "title": "Scope",
+          "type": "string"
+        },
+        "by_metric": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SampleRule"
+          },
+          "title": "By Metric",
+          "type": "object"
+        }
+      },
+      "title": "ReportStatistics",
+      "type": "object"
+    },
+    "SampleRule": {
+      "additionalProperties": false,
+      "description": "这份评测的样本怎么算、结论能说到哪。由评测协议写明，平台照着标出来；不另设统一的门槛，样本少也可以下有限范围的描述性结论。",
+      "properties": {
+        "sample": {
+          "default": "",
+          "title": "Sample",
+          "type": "string"
+        },
+        "enough": {
+          "default": 0,
+          "title": "Enough",
+          "type": "integer"
+        }
+      },
+      "title": "SampleRule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "EvaluationReport.v1",
+      "default": "EvaluationReport.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "task_version": {
+      "title": "Task Version",
+      "type": "integer"
+    },
+    "task_status": {
+      "enum": [
+        "draft",
+        "frozen"
+      ],
+      "title": "Task Status",
+      "type": "string"
+    },
+    "task_digest": {
+      "title": "Task Digest",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "split": {
+      "title": "Split",
+      "type": "string"
+    },
+    "target": {
+      "default": "",
+      "title": "Target",
+      "type": "string"
+    },
+    "controller": {
+      "title": "Controller",
+      "type": "string"
+    },
+    "twin": {
+      "default": "",
+      "title": "Twin",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "fixture",
+        "mock",
+        "sim",
+        "human",
+        "real"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "n_valid": {
+      "title": "N Valid",
+      "type": "integer"
+    },
+    "n_success": {
+      "title": "N Success",
+      "type": "integer"
+    },
+    "n_infra_failures": {
+      "default": 0,
+      "title": "N Infra Failures",
+      "type": "integer"
+    },
+    "success_rate": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Success Rate"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "eval_seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Eval Seeds",
+      "type": "array"
+    },
+    "episodes_per_seed": {
+      "default": 0,
+      "title": "Episodes Per Seed",
+      "type": "integer"
+    },
+    "episodes": {
+      "items": {
+        "$ref": "#/$defs/EpisodeResult"
+      },
+      "title": "Episodes",
+      "type": "array"
+    },
+    "redacted": {
+      "default": false,
+      "title": "Redacted",
+      "type": "boolean"
+    },
+    "statistics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportStatistics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "task_id",
+    "task_version",
+    "task_status",
+    "task_digest",
+    "domain",
+    "split",
+    "controller",
+    "evidence_kind",
+    "n_valid",
+    "n_success",
+    "success_rate"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": "CapabilityTaxonomy.v1",
+  "checked_at": "2026-12-08",
+  "stages": [
+    {
+      "id": "r2s",
+      "name_zh": "Real2Sim",
+      "description_zh": "把人和真实世界的数据（图像、视频、动捕、传感器读数）变成仿真里可用的资产：场景与物体的三维表示、人手与人体的运动、物体位姿、语义标签，以及重定向到机器人的参考轨迹。",
+      "capabilities": [
+        {
+          "id": "r2s/3d-reconstruction",
+          "name_zh": "三维重建",
+          "description_zh": "输入多视角图像或视频；输出相机位姿、点云、网格，或 3D Gaussian Splatting / NeRF 这类可渲染的场景与物体表示。"
+        },
+        {
+          "id": "r2s/hand-pose-estimation",
+          "name_zh": "手部姿态估计",
+          "description_zh": "输入图像或视频；输出手部关键点，或参数化手模型（如 MANO）的姿态与网格。"
+        },
+        {
+          "id": "r2s/human-pose-estimation",
+          "name_zh": "人体姿态与运动估计",
+          "description_zh": "输入图像或视频；输出人体关键点，或参数化人体模型（如 SMPL）的姿态、形状与世界坐标系下的全局轨迹。"
+        },
+        {
+          "id": "r2s/head-pose-estimation",
+          "name_zh": "头部姿态与面部跟踪",
+          "description_zh": "输入图像、视频或头戴设备数据；输出头部位姿、面部关键点等，用于还原操作者的视角与注视方向。"
+        },
+        {
+          "id": "r2s/object-pose-estimation",
+          "name_zh": "物体位姿估计与跟踪",
+          "description_zh": "输入 RGB 或 RGB-D 序列，加上物体模型或少量参考图；输出物体逐帧的六自由度位姿。"
+        },
+        {
+          "id": "r2s/video-segmentation",
+          "name_zh": "视频分割",
+          "description_zh": "输入视频与提示（点、框、首帧掩码或文本）；输出逐帧掩码，并保持同一目标跨帧编号一致。"
+        },
+        {
+          "id": "r2s/semantic-annotation",
+          "name_zh": "语义标注",
+          "description_zh": "输入图像或视频，加上文本词表或描述；输出带类别或短语标签的检测框、掩码或文字描述，用来给数据自动打语义标签。"
+        },
+        {
+          "id": "r2s/contact-tactile-reconstruction",
+          "name_zh": "接触与触觉重建",
+          "description_zh": "输入手物交互视频、触觉传感器读数等；输出接触区域、接触力，或融合了触觉信息的物体形状与位姿估计。"
+        },
+        {
+          "id": "r2s/motion-retargeting",
+          "name_zh": "运动重定向",
+          "description_zh": "输入人手或人体的运动（关键点、MANO / SMPL 参数、动捕文件）；输出目标机器人手或人形机器人的关节轨迹。"
+        }
+      ]
+    },
+    {
+      "id": "s2s",
+      "name_zh": "Sim2Sim",
+      "description_zh": "仿真内部的全部工作：物理仿真、场景与轨迹的生成、策略的训练与模仿、导出，以及在仿真里的评测（含跨仿真器对照）。",
+      "capabilities": [
+        {
+          "id": "s2s/physics-simulation",
+          "name_zh": "物理仿真器",
+          "description_zh": "输入机器人与场景的模型描述和控制指令；输出随时间推进的物理状态、接触信息与传感器（含渲染）读数。"
+        },
+        {
+          "id": "s2s/scene-generation",
+          "name_zh": "场景生成",
+          "description_zh": "输入生成规则、文本描述或随机种子；输出可直接用于仿真或渲染的三维场景与物体资产。"
+        },
+        {
+          "id": "s2s/reference-tracking",
+          "name_zh": "参考轨迹的执行与评测",
+          "description_zh": "输入机器人的参考轨迹与模型；在物理仿真里执行它，输出跟踪误差、碰撞等指标。用来检查重定向或规划出来的轨迹在物理上做不做得到。"
+        },
+        {
+          "id": "s2s/motion-imitation",
+          "name_zh": "运动模仿与跟踪控制",
+          "description_zh": "输入参考运动（人体或机器人的关节轨迹）；输出能在物理仿真中跟踪这些运动的控制策略。"
+        },
+        {
+          "id": "s2s/trajectory-generation",
+          "name_zh": "轨迹生成与扩增",
+          "description_zh": "输入少量示教、目标位姿或任务约束；输出规划得到的或成批扩增出的机器人运动轨迹与演示数据。"
+        },
+        {
+          "id": "s2s/dexterous-manipulation",
+          "name_zh": "灵巧操作",
+          "description_zh": "输入灵巧手模型与操作任务定义；输出可训练的灵巧操作环境、基准任务以及配套的算法基线。"
+        },
+        {
+          "id": "s2s/world-model",
+          "name_zh": "世界模型",
+          "description_zh": "输入观测与动作（或文本、图像、视频条件）；输出对未来状态、画面或奖励的预测，用于规划、在想象中训练或生成合成数据。"
+        },
+        {
+          "id": "s2s/policy-training",
+          "name_zh": "策略训练",
+          "description_zh": "输入并行仿真环境或演示数据；输出训练好的策略网络。包含强化学习环境框架与算法库，也包含模仿学习训练。"
+        },
+        {
+          "id": "s2s/policy-export",
+          "name_zh": "策略导出",
+          "description_zh": "输入训练框架内的策略网络；输出与训练框架无关、可交给推理引擎加载的部署格式文件（如 ONNX）。"
+        },
+        {
+          "id": "s2s/policy-evaluation",
+          "name_zh": "策略评测",
+          "description_zh": "输入待评测的策略与任务集；输出成功率等指标、回放记录，以及跨环境或跨仿真器的对照结果。"
+        },
+        {
+          "id": "s2s/physical-diagnosis",
+          "name_zh": "物理过程诊断",
+          "description_zh": "输入策略回放或参考轨迹与场景；复算接触、受力、事件顺序与跟踪误差，定位最早的失败事件，比较版本，做松手后稳定性这类短物理验证。用来回答“哪一步先错了、是参考还是控制的问题”。"
+        }
+      ]
+    },
+    {
+      "id": "s2r",
+      "name_zh": "Sim2Real",
+      "description_zh": "把仿真里得到的策略送上真机：辨识真实系统的参数、弥补仿真与真实的动力学差异、在机载或边缘硬件上推理、对接硬件接口，并在真机上评测。",
+      "capabilities": [
+        {
+          "id": "s2r/system-identification",
+          "name_zh": "系统辨识",
+          "description_zh": "输入真机采集的控制与传感器时间序列，加上待标定的仿真模型；输出让仿真贴近真机的物理参数（摩擦、阻尼、质量、执行器增益等）及拟合报告。"
+        },
+        {
+          "id": "s2r/dynamics-adaptation",
+          "name_zh": "动力学适配",
+          "description_zh": "输入仿真环境的参数分布，或真机运行数据；输出对动力学差异不敏感的策略，或用于补偿差异的模型。包含域随机化、执行器建模与在线适配。"
+        },
+        {
+          "id": "s2r/policy-deployment",
+          "name_zh": "策略部署与推理",
+          "description_zh": "输入导出的策略文件与机器人实时观测；输出满足控制频率要求的动作指令，包含推理引擎与部署运行框架。"
+        },
+        {
+          "id": "s2r/hardware-interface",
+          "name_zh": "硬件接口",
+          "description_zh": "输入上层控制器的指令；输出对电机、传感器等硬件的读写，把不同厂商的设备统一成状态接口和命令接口。"
+        },
+        {
+          "id": "s2r/real-world-evaluation",
+          "name_zh": "真机评测",
+          "description_zh": "输入部署到真机的策略与评测任务；输出真机上的成功率、与仿真结果的差异等指标，以及可复现的评测流程。"
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "name_zh": "跨段共用",
+      "description_zh": "三个阶段都要用到的基础能力：数据怎么存、怎么看、怎么采，机器人模型怎么描述，以及运动学与动力学的基础计算。",
+      "capabilities": [
+        {
+          "id": "shared/dataset-format",
+          "name_zh": "数据集格式",
+          "description_zh": "输入多路按时间对齐的观测、状态与动作记录；输出可存储、可分享、可被训练代码直接读取的标准化数据集。"
+        },
+        {
+          "id": "shared/visualization",
+          "name_zh": "可视化",
+          "description_zh": "输入图像、点云、位姿、关节状态、时间序列等多模态数据；输出可按时间回放、可交互查看的可视化。"
+        },
+        {
+          "id": "shared/teleoperation",
+          "name_zh": "遥操作采集",
+          "description_zh": "输入操作者的手部、头部或主手设备的实时动作；输出驱动仿真或真实机器人的指令，以及同步录制的演示数据。"
+        },
+        {
+          "id": "shared/robot-description",
+          "name_zh": "机器人描述与模型资产",
+          "description_zh": "输入机器人的结构与参数；输出仿真器可直接加载的模型文件（URDF、MJCF、USD 等）及网格资产。"
+        },
+        {
+          "id": "shared/kinematics-dynamics",
+          "name_zh": "运动学与动力学计算",
+          "description_zh": "输入机器人模型与关节状态或目标位姿；输出正逆运动学、动力学量及其导数，供重定向、规划与控制调用。"
+        }
+      ]
+    }
+  ]
+}

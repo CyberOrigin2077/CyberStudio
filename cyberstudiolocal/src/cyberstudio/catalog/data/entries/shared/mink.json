@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mink",
+  "name": "mink",
+  "capabilities": [
+    "shared/kinematics-dynamics"
+  ],
+  "summary_zh": "基于 MuJoCo 的微分逆运动学 Python 库：每一步求解一个二次规划，得到在满足限位等约束的前提下尽量减小任务误差的关节速度。本目录内 GMR 把它列为人形重定向的依赖。",
+  "url": "https://github.com/kevinzakka/mink",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/kevinzakka/mink/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": ""
+  },
+  "inputs_zh": "MuJoCo 模型、带目标位姿的任务、限位与约束、当前构型、时间步长与求解器名。",
+  "outputs_zh": "关节速度，可积分得到新的构型。",
+  "runtime_notes_zh": "Python 加 MuJoCo；示例使用 daqp 求解器。README 的示例覆盖 Shadow Hand、iiwa14 加 Allegro、xArm7 加 LEAP 等带灵巧手的组合，以及 Unitree G1、Apptronik Apollo 人形；首页没有遥操作或重定向的示例。没有对应论文，README 给的是软件引用条目。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/kevinzakka/mink",
+    "https://raw.githubusercontent.com/kevinzakka/mink/HEAD/LICENSE",
+    "https://github.com/YanjieZe/GMR"
+  ]
+}

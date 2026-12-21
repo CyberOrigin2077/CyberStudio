@@ -1,0 +1,24 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "builtin.test.fake-eval",
+  "version": "0.1.0",
+  "revision": "fixture-r1",
+  "owner": "platform",
+  "entrypoint": "cmd:python ../adapters/fake_eval_cli.py",
+  "capability": "s2s/policy-evaluation",
+  "runtime": {"env": "testenv"},
+  "inputs": {},
+  "outputs": {"evaluation": "EvaluationReport", "raw": "FakeRaw"},
+  "capabilities": ["evaluate"],
+  "stage": "evaluate",
+  "config": {
+    "episodes": {"type": "integer", "range": [2, 64], "default": 12},
+    "effect": {"type": "number", "range": [-10, 10], "default": 0.0},
+    "spread": {"type": "number", "range": [0, 10], "default": 0.0},
+    "mode": {"type": "enum", "choices": ["ok", "no_schema"], "default": "ok"}
+  },
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": ["../adapters/fake_eval_cli.py"],
+  "changelog": "测试夹具：平台登记到 builtin.* 的子进程评测实现"
+}

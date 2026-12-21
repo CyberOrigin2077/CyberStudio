@@ -1,0 +1,350 @@
+{
+  "$defs": {
+    "Budget": {
+      "additionalProperties": false,
+      "description": "一个代理（或一次委派）能花多少。只记数：给下级的每一项不能超过自己还没分出去的。没写的一项是没给，不是不限。\ntokens 由宿主报，平台看不到，只用于记账与对照。",
+      "properties": {
+        "runs": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "最多提交几次运行",
+          "title": "Runs"
+        },
+        "cpu_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Minutes"
+        },
+        "gpu_hours": {
+          "anyOf": [
+            {
+              "maximum": 100000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0 表示不许用 GPU",
+          "title": "Gpu Hours"
+        },
+        "tool_calls": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Calls"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens"
+        },
+        "wall_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Minutes"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "还能往下委派几层",
+          "title": "Depth"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "DelegationPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "may_delegate_to": {
+          "description": "能委派给哪些角色；写 * 表示名册里的任何角色",
+          "items": {
+            "type": "string"
+          },
+          "title": "May Delegate To",
+          "type": "array"
+        },
+        "may_define_temporary": {
+          "default": false,
+          "description": "能不能现场定义临时角色",
+          "title": "May Define Temporary",
+          "type": "boolean"
+        },
+        "max_depth": {
+          "default": 1,
+          "description": "从它往下最多再委派几层",
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Depth",
+          "type": "integer"
+        }
+      },
+      "title": "DelegationPolicy",
+      "type": "object"
+    },
+    "RolePermissions": {
+      "additionalProperties": false,
+      "description": "能做的与不能做的，都是给人与代理看的约定（平台另有角色权限，见 security.py）。往下委派只能收紧：may 只减不加，must_not 只加不减。",
+      "properties": {
+        "may": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "May",
+          "type": "array"
+        },
+        "must_not": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Must Not",
+          "type": "array"
+        }
+      },
+      "title": "RolePermissions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "一种职业：长期存在的角色模板（registered），或某次研究里现场定义的临时角色（temporary）。\n临时角色在几次研究里都有效，才成为候选（candidate），由人批准晋升后才进长期名册。",
+  "properties": {
+    "schema_version": {
+      "const": "RoleTemplate.v1",
+      "default": "RoleTemplate.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "role": {
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+      "title": "Role",
+      "type": "string"
+    },
+    "version": {
+      "default": "0.1.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "status": {
+      "default": "registered",
+      "enum": [
+        "registered",
+        "temporary",
+        "candidate",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "responsibilities": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Responsibilities",
+      "type": "array"
+    },
+    "boundaries": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Boundaries",
+      "type": "array"
+    },
+    "parent_roles": {
+      "description": "谁可以委派它；user 表示用户直接",
+      "items": {
+        "type": "string"
+      },
+      "title": "Parent Roles",
+      "type": "array"
+    },
+    "required_inputs": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Required Inputs",
+      "type": "array"
+    },
+    "available_capabilities": {
+      "description": "能力标识，可以写 s2s/* 这样的前缀",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Available Capabilities",
+      "type": "array"
+    },
+    "available_skills": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Available Skills",
+      "type": "array"
+    },
+    "permissions": {
+      "$ref": "#/$defs/RolePermissions"
+    },
+    "resource_budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "expected_outputs": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Expected Outputs",
+      "type": "array"
+    },
+    "success_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Success Criteria",
+      "type": "array"
+    },
+    "failure_conditions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Failure Conditions",
+      "type": "array"
+    },
+    "delegation_policy": {
+      "$ref": "#/$defs/DelegationPolicy"
+    },
+    "termination_conditions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Termination Conditions",
+      "type": "array"
+    },
+    "hands_back": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "遇到哪类问题交回哪个角色",
+      "title": "Hands Back",
+      "type": "object"
+    },
+    "context_policy": {
+      "description": "读什么、不读什么：控制上下文与 token",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Context Policy",
+      "type": "array"
+    },
+    "lesson_tags": {
+      "description": "接手时先查哪些标签的经验",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Lesson Tags",
+      "type": "array"
+    },
+    "provenance": {
+      "description": "从哪些研究里蒸馏出来",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Provenance",
+      "type": "array"
+    }
+  },
+  "required": [
+    "role",
+    "title",
+    "summary",
+    "responsibilities",
+    "expected_outputs",
+    "success_criteria",
+    "termination_conditions"
+  ],
+  "title": "RoleTemplate",
+  "type": "object"
+}

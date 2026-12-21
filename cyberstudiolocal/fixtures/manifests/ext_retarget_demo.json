@@ -1,0 +1,20 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.retarget-demo",
+  "version": "0.1.0",
+  "revision": "fixture-r1",
+  "owner": "retarget",
+  "entrypoint": "cmd:python ../adapters/retarget_cli.py",
+  "inputs": {"episode": "HumanEpisode"},
+  "outputs": {"reference": "RobotReference"},
+  "capabilities": ["generate"],
+  "stage": "reference",
+  "supports": {"robots": ["finger-v1"], "channels": ["joint_pos"]},
+  "config": {"joint_scale": {"type": "number", "range": [0.5, 1.5], "default": 1.0, "stage": "generate_reference",
+                             "impact": ["reference", "execute", "evaluation"], "owner": "retarget"}},
+  "deterministic": true,
+  "evidence_kind": "fixture",
+  "code_paths": ["../adapters/retarget_cli.py"],
+  "changelog": "子进程适配器协议示例：Retarget 团队从自己的仓库接入",
+  "pending": [{"field": "outputs.reference.channels", "owner": "Retarget 负责人", "question": "真实候选输出哪些模态（关节/指尖/接触/物体）"}]
+}

@@ -1,0 +1,172 @@
+{
+  "schema_version": "RunSpec.v1",
+  "title": "管线 B · 探测 → 辨识 → 迁移验证 · hidden/fixture-h1",
+  "pipeline": "B",
+  "nodes": [
+    {
+      "id": "probes",
+      "op": "builtin.probe.design",
+      "config": {
+        "set": "library",
+        "probe_ids": [
+          "step-mcp-s",
+          "step-pip-s",
+          "chirp-low",
+          "multisine"
+        ],
+        "template": "fixture-linear-v1"
+      }
+    },
+    {
+      "id": "source_obs",
+      "op": "builtin.target.probe",
+      "inputs": {
+        "probes": "probes.probes",
+        "twin": "ref:twin/fixture-linear-v1"
+      },
+      "config": {
+        "target": "source"
+      }
+    },
+    {
+      "id": "hidden_obs",
+      "op": "builtin.target.probe",
+      "inputs": {
+        "probes": "probes.probes"
+      },
+      "config": {
+        "target": "hidden/fixture-h1"
+      }
+    },
+    {
+      "id": "compare",
+      "op": "builtin.sysid.compare",
+      "inputs": {
+        "a": "source_obs.observations",
+        "b": "hidden_obs.observations"
+      }
+    },
+    {
+      "id": "fit",
+      "op": "builtin.sysid.fit",
+      "inputs": {
+        "twin": "ref:twin/fixture-linear-v1",
+        "observations": "hidden_obs.observations"
+      },
+      "config": {
+        "params": [
+          "default"
+        ],
+        "max_nfev": 40,
+        "multistart": 1
+      }
+    },
+    {
+      "id": "holdout_probes",
+      "op": "builtin.probe.design",
+      "config": {
+        "set": "holdout",
+        "template": "fixture-linear-v1"
+      }
+    },
+    {
+      "id": "holdout_obs",
+      "op": "builtin.target.probe",
+      "inputs": {
+        "probes": "holdout_probes.probes"
+      },
+      "config": {
+        "target": "hidden/fixture-h1"
+      }
+    },
+    {
+      "id": "holdout",
+      "op": "builtin.sysid.holdout",
+      "inputs": {
+        "twin_base": "ref:twin/fixture-linear-v1",
+        "twin_candidate": "fit.twin_candidate",
+        "holdout_obs": "holdout_obs.observations"
+      }
+    },
+    {
+      "id": "ctrl_nominal",
+      "op": "builtin.controller.tune",
+      "inputs": {
+        "twin": "ref:twin/fixture-linear-v1"
+      },
+      "config": {
+        "max_nfev": 10
+      }
+    },
+    {
+      "id": "ctrl_fit",
+      "op": "builtin.controller.tune",
+      "inputs": {
+        "twin": "fit.twin_candidate"
+      },
+      "config": {
+        "max_nfev": 10
+      }
+    },
+    {
+      "id": "eval_nominal",
+      "op": "builtin.bench.evaluate",
+      "inputs": {
+        "controller": "ctrl_nominal.controller"
+      },
+      "config": {
+        "task": "T0",
+        "split": "dev",
+        "domain": "hidden",
+        "target": "hidden/fixture-h1",
+        "episodes_per_seed": 2
+      }
+    },
+    {
+      "id": "eval_fit",
+      "op": "builtin.bench.evaluate",
+      "inputs": {
+        "controller": "ctrl_fit.controller"
+      },
+      "config": {
+        "task": "T0",
+        "split": "dev",
+        "domain": "hidden",
+        "target": "hidden/fixture-h1",
+        "episodes_per_seed": 2
+      }
+    },
+    {
+      "id": "freeze",
+      "op": "builtin.candidate.freeze",
+      "inputs": {
+        "twin": "fit.twin_candidate",
+        "controller": "ctrl_fit.controller",
+        "evaluation": "eval_fit.evaluation",
+        "holdout": "holdout.holdout_report"
+      }
+    },
+    {
+      "id": "mock",
+      "op": "builtin.mock.rehearsal",
+      "inputs": {
+        "controller": "ctrl_fit.controller"
+      }
+    }
+  ],
+  "seed": 0,
+  "budget": {
+    "hidden_probes": 7.0,
+    "hidden_episodes": 12.0
+  },
+  "conditions": {
+    "task": "T0",
+    "robot": "fixture-linear-v1",
+    "target": "hidden/fixture-h1"
+  },
+  "tags": {
+    "pipeline": "B",
+    "template": "fixture-linear-v1",
+    "target": "hidden/fixture-h1"
+  }
+}

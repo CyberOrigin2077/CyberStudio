@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "foundationpose",
+  "name": "FoundationPose",
+  "capabilities": [
+    "r2s/object-pose-estimation"
+  ],
+  "summary_zh": "针对没见过的新物体做六自由度位姿估计与跟踪的统一模型（CVPR 2024）：给出物体的 CAD 模型，或只给少量参考图像，就能在首帧估计位姿并在后续帧跟踪。",
+  "url": "https://github.com/NVlabs/FoundationPose",
+  "paper_url": "https://arxiv.org/abs/2312.08344",
+  "license": {
+    "spdx": "LicenseRef-NVIDIA-Source-Code-License",
+    "source_url": "https://raw.githubusercontent.com/NVlabs/FoundationPose/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "仅限非商用：README 写明代码和数据按 NVIDIA Source Code License 发布；LICENSE 原文限定作品及其衍生作品只能非商业使用，并把“非商业”定义为仅用于研究或评估（NVIDIA 及其关联公司除外）。该许可没有 SPDX 标识，这里用 LicenseRef- 前缀表示。README 还说明：因 Stable Diffusion / LAION 的法律限制，没有发布扩散增强的数据和用它训练的权重，公开的是未用该数据训练的版本，性能略低。"
+  },
+  "inputs_zh": "物体 CAD 模型（有模型模式），或少量参考视图（无模型模式，需先训练一个 NeRF）。README 没有完整列出测试时所需的图像输入（是否必须深度图、掩码、相机内参），需看其示例代码。",
+  "outputs_zh": "物体逐帧的六自由度位姿；可视化结果写入 debug_dir。",
+  "runtime_notes_zh": "推荐用 Docker，也可用 conda；需要与 CUDA 匹配的 PyTorch，并从源码编译 PyTorch3D 与 NVDiffRast；无模型模式可选装 Kaolin。隐含需要 NVIDIA GPU。README 指出 ROS 版本见 Isaac ROS Pose Estimation。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/NVlabs/FoundationPose",
+    "https://raw.githubusercontent.com/NVlabs/FoundationPose/HEAD/LICENSE",
+    "https://raw.githubusercontent.com/NVlabs/FoundationPose/HEAD/readme.md"
+  ]
+}

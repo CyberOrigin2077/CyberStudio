@@ -1,0 +1,69 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.hand2sim.mediapipe-hand",
+  "version": "0.4.0",
+  "revision": "hand2sim-0.4",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m hand2sim.adapters.mediapipe_hand",
+  "capability": "r2s/hand-pose-estimation",
+  "runtime": {
+    "env": "hand2sim"
+  },
+  "inputs": {
+    "video": "HumanVideo"
+  },
+  "outputs": {
+    "episode": "HumanEpisode"
+  },
+  "capabilities": [
+    "infer",
+    "data"
+  ],
+  "stage": "data",
+  "config": {
+    "hand": {
+      "type": "enum",
+      "choices": [
+        "right",
+        "left"
+      ],
+      "default": "right",
+      "stage": "data",
+      "impact": [
+        "episode",
+        "evaluation"
+      ],
+      "description": "取画面里的哪只手。与机器人手不是同一侧也行：重定向时会左右镜像过来"
+    },
+    "min_confidence": {
+      "type": "number",
+      "range": [
+        0.1,
+        0.9
+      ],
+      "default": 0.5,
+      "stage": "data",
+      "impact": [
+        "episode",
+        "evaluation"
+      ],
+      "description": "检测、存在与跟踪的置信度门槛：低了会认错，高了会丢帧"
+    }
+  },
+  "deterministic": true,
+  "evidence_kind": "human",
+  "timeout_s": 1800,
+  "code_paths": [
+    "../__init__.py",
+    "../job.py",
+    "../adapters/__init__.py",
+    "../human.py",
+    "../adapters/mediapipe_hand.py"
+  ],
+  "changelog": "MediaPipe HandLandmarker：录像里的一只手 → 每帧 21 个关键点。0.4.0：左手也能取（参数 hand）。0.3.0：产物记作真人数据（H）派生，估计没有变。0.2.0：共用的模块多了量手长与弯曲的函数，估计没有变。0.1.0：首次接入",
+  "known_limits": [
+    "MediaPipe HandLandmarker（Google，代码与权重都是 Apache-2.0），只用 CPU；运行时会向 Google 发使用统计，画面不出本机",
+    "一次只取一只手；左右是照画面认的，镜像过的画面里左右手是反的",
+    "输出是模型估计的关键点，没有真值；单目视频的深度方向最不准，手上拿东西、戴手套、被遮挡都不在它的适用范围"
+  ]
+}

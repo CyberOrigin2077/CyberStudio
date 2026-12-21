@@ -1,0 +1,491 @@
+{
+ "schema_version": "PhysEventSpec.v1",
+ "id": "f501-apollo/02_chair",
+ "version": "0.2.0",
+ "title": "F501 新场景（Apollo + CyberHand）· 弯腰双手抓左右扶手把椅子拉出来",
+ "source": [
+  "111/Studio_F501/tasks/02_chair/task.json（pass_events、forbidden、confirmed_answer）",
+  "111/F501_PLAYBOOK.md:450、:473",
+  "12/20 案例 B 两组研究团队的发现：负例被原轨迹已有的左膝碰椅掩盖；松手后的不稳在初始帧上同样存在"
+ ],
+ "human_corrections": [
+  {
+   "said": "弯腰双手分别握住左右扶手，向外拉，不抓靠背",
+   "became": "事件 both_armrests_contact（左手在左扶手区、右手在右扶手区，同时）；禁止 backrest_grasp（任一只手在靠背区）"
+  },
+  {
+   "said": "不能靠大腿推动",
+   "became": "禁止 leg_push / torso_push：腿、躯干与椅子有接触"
+  },
+  {
+   "said": "由双手实际承重",
+   "became": "事件 both_armrests_loaded：两侧法向力每帧 ≥1 N（运动学参考里没有受力，报未知；历史分段实验的口径是核心 5.12 s 内每步 >1 N）"
+  }
+ ],
+ "regions_note": "扶手区、靠背区在椅子局部坐标系里划框：椅子 2766 个碰撞几何都没有名字。扶手区初值来自示范拉椅核心段掌心在椅子系里的均值（左约 (0.134,0.260,0.167)、右约 (−0.170,−0.178,0.195)）；靠背在 x<−0.08、z>0.30。都是推导出来的，要对着几何与画面确认",
+ "groups": {
+  "L_hand": {
+   "any": [
+    {
+     "bodies": [
+      "P0",
+      "L_P1",
+      "L_P2"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P3",
+      "L_P4",
+      "L_P5",
+      "L_P6",
+      "L_P7"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P9",
+      "L_P10",
+      "L_P11",
+      "L_P12"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P13",
+      "L_P14",
+      "L_P15",
+      "L_P16",
+      "L_P17",
+      "L_P18",
+      "L_P19",
+      "L_P20",
+      "L_P21",
+      "L_P22",
+      "L_P23",
+      "L_P24"
+     ]
+    }
+   ]
+  },
+  "R_hand": {
+   "bodies": [
+    "R_P0_mirrored",
+    "R_P1",
+    "R_P2",
+    "R_P3",
+    "R_P4",
+    "R_P5",
+    "R_P6",
+    "R_P7",
+    "R_P9",
+    "R_P10",
+    "R_P11",
+    "R_P12",
+    "R_P13",
+    "R_P14",
+    "R_P15",
+    "R_P16",
+    "R_P17",
+    "R_P18",
+    "R_P19",
+    "R_P20",
+    "R_P21",
+    "R_P22",
+    "R_P23",
+    "R_P24"
+   ]
+  },
+  "legs": {
+   "bodies": [
+    "l_hip_ie_link",
+    "l_hip_aa_link",
+    "l_hip_fe_link",
+    "l_knee_fe_link",
+    "l_ankle_ie_link",
+    "l_foot_link",
+    "r_hip_ie_link",
+    "r_hip_aa_link",
+    "r_hip_fe_link",
+    "r_knee_fe_link",
+    "r_ankle_ie_link",
+    "r_foot_link"
+   ]
+  },
+  "torso": {
+   "bodies": [
+    "base_link",
+    "torso_roll_link",
+    "torso_pitch_link",
+    "torso_link"
+   ]
+  },
+  "chair": {
+   "subtree": [
+    "chair0"
+   ]
+  },
+  "armrest_L": {
+   "region": {
+    "body": "chair0",
+    "lo": [
+     -0.3,
+     0.12,
+     0.06
+    ],
+    "hi": [
+     0.32,
+     0.37,
+     0.3
+    ]
+   }
+  },
+  "armrest_R": {
+   "region": {
+    "body": "chair0",
+    "lo": [
+     -0.3,
+     -0.37,
+     0.06
+    ],
+    "hi": [
+     0.32,
+     -0.1,
+     0.3
+    ]
+   }
+  },
+  "backrest": {
+   "region": {
+    "body": "chair0",
+    "lo": [
+     -0.4,
+     -0.37,
+     0.3
+    ],
+    "hi": [
+     -0.06,
+     0.37,
+     0.5
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "id": "both_armrests_contact",
+   "why": "左手在左扶手、右手在右扶手，同时接触",
+   "window": "握两侧扶手拉出椅子",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_hand",
+       "armrest_L"
+      ]
+     },
+     {
+      "contact": [
+       "R_hand",
+       "armrest_R"
+      ]
+     }
+    ]
+   },
+   "min_frames": 5
+  },
+  {
+   "id": "both_armrests_loaded",
+   "why": "两侧都有法向力 ≥1 N（承重）",
+   "window": "握两侧扶手拉出椅子",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_hand",
+       "armrest_L"
+      ],
+      "min_force": 1.0
+     },
+     {
+      "contact": [
+       "R_hand",
+       "armrest_R"
+      ],
+      "min_force": 1.0
+     }
+    ]
+   },
+   "min_frames": 5
+  },
+  {
+   "id": "chair_pulled",
+   "why": "椅子水平移动 ≥300 mm（示范约 352 mm）",
+   "when": {
+    "displaced": [
+     "chair0",
+     300
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "hands_released",
+   "after": "chair_pulled",
+   "why": "双手都离开椅子",
+   "when": {
+    "all": [
+     {
+      "no_contact": [
+       "L_hand",
+       "chair"
+      ]
+     },
+     {
+      "no_contact": [
+       "R_hand",
+       "chair"
+      ]
+     }
+    ]
+   },
+   "min_frames": 5
+  }
+ ],
+ "order": [
+  "both_armrests_contact",
+  "chair_pulled",
+  "hands_released"
+ ],
+ "forbidden": [
+  {
+   "id": "backrest_grasp",
+   "why": "手抓靠背",
+   "when": {
+    "any": [
+     {
+      "contact": [
+       "L_hand",
+       "backrest"
+      ]
+     },
+     {
+      "contact": [
+       "R_hand",
+       "backrest"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "leg_push",
+   "why": "腿顶椅子",
+   "when": {
+    "contact": [
+     "legs",
+     "chair"
+    ]
+   },
+   "min_frames": 1
+  },
+  {
+   "id": "torso_push",
+   "why": "躯干顶椅子",
+   "when": {
+    "contact": [
+     "torso",
+     "chair"
+    ]
+   },
+   "min_frames": 1
+  },
+  {
+   "id": "single_hand_drag",
+   "why": "椅子在动时只有一只手在扶手上",
+   "window": "握两侧扶手拉出椅子",
+   "when": {
+    "all": [
+     {
+      "moving": [
+       "chair0",
+       40
+      ]
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "contact": [
+           "L_hand",
+           "armrest_L"
+          ]
+         },
+         {
+          "no_contact": [
+           "R_hand",
+           "armrest_R"
+          ]
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "contact": [
+           "R_hand",
+           "armrest_R"
+          ]
+         },
+         {
+          "no_contact": [
+           "L_hand",
+           "armrest_L"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "min_frames": 10
+  }
+ ],
+ "report_pairs": [
+  [
+   "L_hand",
+   "armrest_L"
+  ],
+  [
+   "R_hand",
+   "armrest_R"
+  ],
+  [
+   "L_hand",
+   "backrest"
+  ],
+  [
+   "R_hand",
+   "backrest"
+  ],
+  [
+   "legs",
+   "chair"
+  ],
+  [
+   "torso",
+   "chair"
+  ]
+ ],
+ "human_evidence": [
+  {
+   "id": "demo_both_hands_pressed",
+   "why": "示范里人的双手在拉椅时触觉为正（人的数据，H；未标定，不是牛顿）",
+   "window": "握两侧扶手拉出椅子",
+   "when": {
+    "all": [
+     {
+      "tactile": [
+       "L",
+       0.32
+      ]
+     },
+     {
+      "tactile": [
+       "R",
+       0.32
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  }
+ ],
+ "not_checked": [
+  "椅子穿过圆桌：两者的碰撞掩码不相交，物理不会挡；要单独算椅—桌几何间距（2766 个几何，这一版没有做）",
+  "桌上邻物被碰：静态体，要看接触与冲量"
+ ],
+ "selftest": [
+  {
+   "id": "neg-leg-push-hands-off",
+   "why": "椅子照原样被拉到终点，但双臂停在绕行时的姿势、机器人往椅子方向挪 10 cm：手不在扶手上，靠腿和身体顶",
+   "variants": [
+    {
+     "type": "freeze_joints",
+     "prefixes": [
+      "l_shoulder",
+      "l_elbow",
+      "l_wrist",
+      "r_shoulder",
+      "r_elbow",
+      "r_wrist",
+      "L_J",
+      "R_J"
+     ],
+     "source_frame": 1150,
+     "windows": [
+      "弯腰准备双手承重",
+      "握两侧扶手拉出椅子",
+      "卸载并撤手"
+     ]
+    },
+    {
+     "type": "shift_base",
+     "world_mm": [
+      77.7,
+      -63.0,
+      0
+     ],
+     "windows": [
+      "握两侧扶手拉出椅子"
+     ]
+    }
+   ],
+   "expect": {
+    "events": {
+     "both_armrests_contact": "missing"
+    },
+    "forbidden": {
+     "leg_push": "violated"
+    }
+   },
+   "keeps": {
+    "events": {
+     "chair_pulled": "occurred"
+    }
+   }
+  },
+  {
+   "id": "neg-single-hand",
+   "why": "右臂停在绕行时的姿势：只有左手在扶手上拖椅子",
+   "variants": [
+    {
+     "type": "freeze_joints",
+     "prefixes": [
+      "r_shoulder",
+      "r_elbow",
+      "r_wrist",
+      "R_J"
+     ],
+     "source_frame": 1150,
+     "windows": [
+      "弯腰准备双手承重",
+      "握两侧扶手拉出椅子",
+      "卸载并撤手"
+     ]
+    }
+   ],
+   "expect": {
+    "events": {
+     "both_armrests_contact": "missing"
+    },
+    "forbidden": {
+     "single_hand_drag": "violated"
+    }
+   }
+  }
+ ]
+}

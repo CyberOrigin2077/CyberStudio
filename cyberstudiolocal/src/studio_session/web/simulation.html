@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><title>CyberStudio · 历史仿真</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#060e0c;color:#ecf4ee;font:15px/1.6 -apple-system,"PingFang SC",sans-serif}
+main{width:min(1260px,93%);margin:auto}header{border-bottom:1px solid #1e342a}header main,nav,.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header main{height:68px}b{font-size:20px;color:#80efb9;letter-spacing:-.04em}
+small{font:13px/1.6 ui-monospace,monospace;color:#f7be80}
+nav{margin:32px 0 20px}h1{font-size:clamp(23px,2.6vw,33px);margin:0;letter-spacing:-.035em}
+.tabs{padding:4px;border:1px solid #284137;border-radius:10px;display:flex;gap:5px}button{font:inherit;font-size:14px;padding:7px 15px;border:none;color:#b2c5b9;background:transparent;border-radius:7px;cursor:pointer}
+button:hover{color:#fff}button[aria-pressed=true]{color:#7df5b6;background:#153a2a}
+section{overflow:hidden;border:1px solid #213c31;border-radius:14px;background:#0a1713}video{display:block;width:100%;background:#010503;min-height:185px;max-height:65vh}.foot{color:#b4c8bd;padding:16px 19px;font-size:14px}.foot span{font:13px ui-monospace,monospace;color:#8cd5f0}
+p{color:#aac1b4;margin:18px 0 0;max-width:770px;font-size:14px}strong{color:#f9c98f;font-weight:500}#failed{color:#ff9788}@media(max-width:660px){.foot{gap:5px}.tabs{width:100%}button{flex:1;padding:7px}header main{height:53px}b{font-size:17px}nav{margin-top:20px}}
+</style></head><body>
+<header><main><b>CyberStudio</b><small>F501 / 分段仿真</small></main></header>
+<main>
+<nav><h1>同事的实验回放</h1><div class="tabs"><button>01　点火</button><button>02　放回与拉椅</button></div></nav>
+<section><video controls muted playsinline preload="auto" aria-label="历史仿真视频"></video><div class="foot"><div id="name"></div><span id="filename"></span></div></section>
+<p id="failed" hidden>仿真片段未成功加载。请确认本机挂载了素材目录。</p>
+<p id="desc"></p>
+<p><strong>历史分段样例</strong>　这两条视频来自不同阶段的仿真实验，时间区间有重叠。它们与人体示范使用不同的时钟，无法逐帧对齐。本次 CLI 只读取视频，尚未在合并场景验证连续策略。</p>
+</main>
+<script>
+const v=document.querySelector('video'),tabs=[...document.querySelectorAll('button')],files=['flow15.mp4','Apollo_return_chair.mp4']
+function choose(i){
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ document.querySelector('#failed').hidden=true
+ document.querySelector('#name').textContent=i?'放下点火枪，绕行和拉椅':'走近长桌，取枪和点火'
+ document.querySelector('#filename').textContent=files[i]+'  /  '+(i?'52.32 s':'21.40 s')
+ document.querySelector('#desc').textContent=i?'第二段从原仿真 20.4 秒开始。观察松手后谁在支撑物体，以及椅子移动时双手和腿的位置。':'观察工具离桌、左手换握和枪尖接近灯芯的先后顺序。画面只供核对动作，点亮需要触发事件记录。'
+ v.pause();v.src='../../../111/Studio_F501/previews/'+files[i];v.load()
+}
+v.onerror=()=>document.querySelector('#failed').hidden=false
+tabs.forEach((b,i)=>b.onclick=()=>choose(i))
+choose(location.hash==='#02_chair'?1:0)
+</script></body></html>

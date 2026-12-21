@@ -1,0 +1,108 @@
+{
+  "schema_version": "RunSpec.v1",
+  "title": "管线 A · 人类经验 → 技能 · finger-v1",
+  "pipeline": "A",
+  "nodes": [
+    {
+      "id": "episode",
+      "op": "fixture.human_episode",
+      "config": {
+        "episode_seed": 0
+      }
+    },
+    {
+      "id": "interaction",
+      "op": "mock.interaction",
+      "inputs": {
+        "episode": "episode.episode"
+      }
+    },
+    {
+      "id": "reference",
+      "op": "mock.retarget",
+      "inputs": {
+        "episode": "episode.episode",
+        "interaction": "interaction.interaction"
+      },
+      "config": {
+        "smooth_weight": 0.5,
+        "robot": "finger-v1"
+      }
+    },
+    {
+      "id": "replay",
+      "op": "builtin.reference.replay",
+      "inputs": {
+        "reference": "reference.reference",
+        "twin": "ref:twin/finger-v1"
+      }
+    },
+    {
+      "id": "train",
+      "op": "mock.mimic.train",
+      "inputs": {
+        "twin": "ref:twin/finger-v1",
+        "reference": "reference.reference"
+      },
+      "config": {
+        "kind": "preview_ff",
+        "n_train_refs": 4,
+        "max_nfev": 25
+      }
+    },
+    {
+      "id": "execute",
+      "op": "builtin.policy.execute",
+      "inputs": {
+        "controller": "train.controller",
+        "reference": "reference.reference",
+        "twin": "ref:twin/finger-v1"
+      },
+      "config": {
+        "domain": "source",
+        "render": true
+      }
+    },
+    {
+      "id": "score",
+      "op": "builtin.bench.score",
+      "inputs": {
+        "trajectory": "execute.trajectory"
+      },
+      "config": {
+        "task": "T0"
+      }
+    },
+    {
+      "id": "register",
+      "op": "builtin.skill.register",
+      "inputs": {
+        "evaluation": "score.evaluation",
+        "controller": "train.controller"
+      }
+    },
+    {
+      "id": "evaluate",
+      "op": "builtin.bench.evaluate",
+      "inputs": {
+        "controller": "train.controller",
+        "twin": "ref:twin/finger-v1"
+      },
+      "config": {
+        "task": "T0",
+        "split": "dev",
+        "domain": "source"
+      }
+    }
+  ],
+  "seed": 0,
+  "budget": {},
+  "conditions": {
+    "task": "T0",
+    "robot": "finger-v1"
+  },
+  "tags": {
+    "pipeline": "A",
+    "template": "finger-v1"
+  }
+}

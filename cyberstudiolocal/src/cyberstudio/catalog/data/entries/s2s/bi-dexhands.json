@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "bi-dexhands",
+  "name": "Bi-DexHands",
+  "capabilities": [
+    "s2s/dexterous-manipulation"
+  ],
+  "summary_zh": "基于 Isaac Gym 的双手灵巧操作任务集与强化学习基准：每个任务用两只 Shadow Hand，附带单智能体、多智能体、多任务和元强化学习算法的实现。",
+  "url": "https://github.com/PKU-MARL/DexterousHands",
+  "paper_url": "https://arxiv.org/abs/2206.08686",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/PKU-MARL/DexterousHands/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明采用 Apache 许可。运行依赖 NVIDIA Isaac Gym 预览版，Isaac Gym 的许可本次未核对。"
+  },
+  "inputs_zh": "任务名与算法配置。",
+  "outputs_zh": "环境交互接口（观测、奖励等）、训练好的模型与日志曲线；支持点云和视觉观测。README 列出抛接、开门、拧瓶盖、推方块、剪刀、笔帽等 15 个任务。",
+  "runtime_notes_zh": "Isaac Gym Preview 3 或 4；Ubuntu 18.04 / 20.04，Python 3.7 / 3.8；需要 NVIDIA GPU（README 称单块 RTX 3090、2048 个环境可达 4 万以上 FPS）。属于较旧的技术栈：README 中最近一条更新日期是 2023-02-09，所依赖的 Isaac Gym 仍是预览版（同样基于它的 legged_gym 已建议用户迁移到 Isaac Lab）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/PKU-MARL/DexterousHands",
+    "https://raw.githubusercontent.com/PKU-MARL/DexterousHands/HEAD/LICENSE",
+    "https://github.com/leggedrobotics/legged_gym"
+  ]
+}

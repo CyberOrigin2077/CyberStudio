@@ -1,0 +1,119 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.hand2sim.mink-ik",
+  "version": "0.4.0",
+  "revision": "hand2sim-0.4",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m hand2sim.adapters.mink_retarget",
+  "capability": "r2s/motion-retargeting",
+  "runtime": {
+    "env": "hand2sim"
+  },
+  "inputs": {
+    "episode": "HumanEpisode",
+    "robot": "RobotModel"
+  },
+  "outputs": {
+    "reference": "RobotReference"
+  },
+  "capabilities": [
+    "generate"
+  ],
+  "stage": "retarget",
+  "config": {
+    "scaling": {
+      "type": "number",
+      "range": [
+        0.4,
+        2.0
+      ],
+      "default": 1.0,
+      "stage": "retarget",
+      "impact": [
+        "reference",
+        "evaluation"
+      ],
+      "description": "机器人指尖的目标 = 人手的手腕到指尖向量 × 两只手的长度之比 × 这个数。1 是按手的大小等比例，换哪只手都一样"
+    },
+    "low_pass_alpha": {
+      "type": "number",
+      "range": [
+        0.01,
+        1.0
+      ],
+      "default": 0.2,
+      "stage": "retarget",
+      "impact": [
+        "reference",
+        "evaluation"
+      ],
+      "description": "低通滤波：每帧向新解靠近的比例。1 表示不滤波；越小越平滑，也越滞后。默认值是 dex-retargeting 给 Allegro 手的配置"
+    },
+    "posture_cost": {
+      "type": "number",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "default": 0.01,
+      "stage": "retarget",
+      "impact": [
+        "reference"
+      ],
+      "description": "往关节行程中间靠的代价，定住冗余的自由度"
+    },
+    "smooth_cost": {
+      "type": "number",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "default": 0.05,
+      "stage": "retarget",
+      "impact": [
+        "reference"
+      ],
+      "description": "离上一帧越远的代价"
+    },
+    "avoid_collision": {
+      "type": "boolean",
+      "default": true,
+      "stage": "retarget",
+      "impact": [
+        "reference"
+      ],
+      "description": "把手指之间不相碰写成约束"
+    },
+    "max_iterations": {
+      "type": "integer",
+      "range": [
+        1,
+        100
+      ],
+      "default": 10,
+      "stage": "retarget",
+      "impact": [
+        "reference"
+      ],
+      "description": "每帧最多迭代多少次"
+    }
+  },
+  "deterministic": true,
+  "evidence_kind": "human",
+  "timeout_s": 1800,
+  "code_paths": [
+    "../__init__.py",
+    "../job.py",
+    "../adapters/__init__.py",
+    "../human.py",
+    "../hand.py",
+    "../tendon.py",
+    "../adapters/retarget.py",
+    "../adapters/mink_retarget.py"
+  ],
+  "changelog": "mink 微分逆运动学：人手关键点 → 机器人手的关节参考，关节限位与手指不相碰是约束。0.4.0：左手也能用（人手与机器人手不是同一侧的，左右镜像过来）；手腕以上的关节固定住。0.3.0：哪只手都能用，有几根手指就管几根；scaling 改成相对两只手的长度之比（原来的 1.6、1.28 对 Allegro 手是 1.25、1.0）；产物记作真人数据派生。0.2.0：手模型多了指节的位置，算法没有变。0.1.0：首次接入",
+  "known_limits": [
+    "mink 1.4.0（Apache-2.0）是逆运动学库，“人手关键点 → 指尖目标”这一层是平台写的，目标与 dex-retargeting 的 vector 相同",
+    "手腕固定，只管手指"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "unitree-sdk2",
+  "name": "Unitree SDK2",
+  "capabilities": [
+    "s2r/hardware-interface"
+  ],
+  "summary_zh": "宇树（Unitree）机器人官方 SDK 第 2 版。README 本身只有一句话说明和构建环境要求，支持的机型与接口细节要查宇树文档中心（本次未读）。本目录内 rl_sar 的致谢里列有它，ASAP 的真机部署用的是其 Python 版 unitree_sdk2_python。",
+  "url": "https://github.com/unitreerobotics/unitree_sdk2",
+  "paper_url": null,
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/unitreerobotics/unitree_sdk2/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 为 BSD 3-Clause（版权人 Unitree Robotics）。仓库根目录还有 lib/、thirdparty/ 与 licenses/ 目录，其中是否包含预编译库以及它们各自的许可，本次没有逐一核对。"
+  },
+  "inputs_zh": "README 没有说明（指向宇树文档中心）。",
+  "outputs_zh": "README 没有说明。",
+  "runtime_notes_zh": "Ubuntu 20.04 LTS；aarch64 与 x86_64；GCC 9.4.0、CMake 3.10 以上。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/unitreerobotics/unitree_sdk2",
+    "https://raw.githubusercontent.com/unitreerobotics/unitree_sdk2/HEAD/README.md",
+    "https://raw.githubusercontent.com/unitreerobotics/unitree_sdk2/HEAD/LICENSE",
+    "https://github.com/fan-ziqi/rl_sar",
+    "https://github.com/LeCAR-Lab/ASAP"
+  ]
+}

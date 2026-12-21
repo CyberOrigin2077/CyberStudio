@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "rsl-rl",
+  "name": "RSL-RL",
+  "capabilities": [
+    "s2s/policy-training"
+  ],
+  "summary_zh": "面向机器人研究的轻量 GPU 强化学习库，代码紧凑、便于改动，提供 PPO、SAC 和师生蒸馏，原生支持多 GPU 训练。",
+  "url": "https://github.com/leggedrobotics/rsl_rl",
+  "paper_url": "https://arxiv.org/abs/2509.10771",
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/leggedrobotics/rsl_rl/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 正文为 BSD 3-Clause（版权人 ETH Zurich 与 NVIDIA）；各依赖的许可放在 licenses/dependencies 目录（本次未读）。"
+  },
+  "inputs_zh": "向量化的仿真环境接口与训练配置。",
+  "outputs_zh": "训练好的策略网络。",
+  "runtime_notes_zh": "Python 3.9 以上；PyPI 包名 rsl-rl-lib。README 列出的配套环境框架有 Isaac Lab、Legged Gym、mjlab、MuJoCo Playground。社区贡献的其他算法在 extras 分支。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/leggedrobotics/rsl_rl",
+    "https://raw.githubusercontent.com/leggedrobotics/rsl_rl/HEAD/LICENSE"
+  ]
+}

@@ -1,0 +1,274 @@
+{
+ "schema_version": "PhysEventSpec.v1",
+ "id": "f501-cyberdex/igniter",
+ "version": "0.2.0",
+ "title": "F501 旧项目（CyberDex 双手 22 段）· #2 点火棒的策略回放",
+ "source": [
+  "F501_replays/v6i_igniter_1800",
+  "F501_22 2/11_dialogues（同事纠正：食指要伸进扳机）",
+  "核查：训练场景里扳机是刚体子体、没有关节"
+ ],
+ "human_corrections": [
+  {
+   "said": "食指要伸进扳机",
+   "became": "事件 index_on_trigger：食指碰到扳机接触面；禁止 guard_only：抬起以后食指碰护圈却没碰扳机"
+  },
+  {
+   "said": "先握稳再抬",
+   "became": "顺序 grasp → lift；禁止 lift_without_thumb：枪离桌时拇指没碰着它"
+  }
+ ],
+ "groups": {
+  "L_thumb": {
+   "body_prefix": [
+    "left/left_finger1_"
+   ]
+  },
+  "L_index": {
+   "body_prefix": [
+    "left/left_finger2_"
+   ]
+  },
+  "L_others": {
+   "body_prefix": [
+    "left/left_finger3_",
+    "left/left_finger4_",
+    "left/left_finger5_"
+   ]
+  },
+  "L_hand": {
+   "body_prefix": [
+    "left/left_finger",
+    "left/left_palm"
+   ]
+  },
+  "igniter": {
+   "subtree": [
+    "obj/obj"
+   ]
+  },
+  "guard": {
+   "geom_prefix": [
+    "obj/guard_arch",
+    "obj/guard_base"
+   ]
+  },
+  "trigger": {
+   "geom_prefix": [
+    "obj/trigger_contact"
+   ]
+  },
+  "table": {
+   "subtree": [
+    "static/st_table"
+   ]
+  }
+ },
+ "structure": [
+  {
+   "id": "trigger_joint",
+   "joint_exists": "trigger",
+   "why": "扳机要是能滑动的关节；没有关节，策略不可能推动滑块，“点火”在这个场景里根本没有被建模"
+  }
+ ],
+ "events": [
+  {
+   "id": "grasp",
+   "why": "拇指与中/无名/小指都碰着枪",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_thumb",
+       "igniter"
+      ]
+     },
+     {
+      "contact": [
+       "L_others",
+       "igniter"
+      ]
+     }
+    ]
+   },
+   "min_frames": 5
+  },
+  {
+   "id": "grasp_loaded",
+   "required": false,
+   "why": "同上，再要求各 ≥0.3 N（回放里有受力）",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_thumb",
+       "igniter"
+      ],
+      "min_force": 0.3
+     },
+     {
+      "contact": [
+       "L_others",
+       "igniter"
+      ],
+      "min_force": 0.3
+     }
+    ]
+   },
+   "min_frames": 5
+  },
+  {
+   "id": "lift",
+   "why": "枪离开桌面 ≥10 mm",
+   "when": {
+    "all": [
+     {
+      "lifted": [
+       "obj/obj",
+       10
+      ]
+     },
+     {
+      "no_contact": [
+       "igniter",
+       "table"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "index_on_trigger",
+   "required": false,
+   "why": "食指碰到扳机接触面",
+   "when": {
+    "contact": [
+     "L_index",
+     "trigger"
+    ]
+   },
+   "min_frames": 2
+  }
+ ],
+ "order": [
+  "grasp",
+  "lift"
+ ],
+ "forbidden": [
+  {
+   "id": "lift_without_thumb",
+   "why": "枪离桌了，拇指却没碰着它",
+   "when": {
+    "all": [
+     {
+      "lifted": [
+       "obj/obj",
+       10
+      ]
+     },
+     {
+      "no_contact": [
+       "igniter",
+       "table"
+      ]
+     },
+     {
+      "no_contact": [
+       "L_thumb",
+       "igniter"
+      ]
+     }
+    ]
+   },
+   "min_frames": 10
+  },
+  {
+   "id": "guard_only",
+   "after": "lift",
+   "why": "抬起以后，食指碰护圈、却没碰扳机",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_index",
+       "guard"
+      ]
+     },
+     {
+      "no_contact": [
+       "L_index",
+       "trigger"
+      ]
+     }
+    ]
+   },
+   "min_frames": 25
+  },
+  {
+   "id": "index_off",
+   "after": "lift",
+   "why": "抬起以后食指离开枪持续 ≥1 秒（参考要求五指都接触）",
+   "when": {
+    "no_contact": [
+     "L_index",
+     "igniter"
+    ]
+   },
+   "min_frames": 50
+  }
+ ],
+ "report_pairs": [
+  [
+   "L_thumb",
+   "igniter"
+  ],
+  [
+   "L_index",
+   "igniter"
+  ],
+  [
+   "L_others",
+   "igniter"
+  ],
+  [
+   "L_index",
+   "trigger"
+  ],
+  [
+   "L_index",
+   "guard"
+  ],
+  [
+   "igniter",
+   "table"
+  ]
+ ],
+ "selftest": [
+  {
+   "id": "neg-thumb-open-at-lift",
+   "why": "第 60–400 帧拇指停在第 0 帧张开的姿势：枪离桌时拇指不在",
+   "variants": [
+    {
+     "type": "freeze_joints",
+     "prefixes": [
+      "left/left_finger1_"
+     ],
+     "frame": 0,
+     "frames": [
+      60,
+      400
+     ]
+    }
+   ],
+   "expect": {
+    "forbidden": {
+     "lift_without_thumb": "violated"
+    }
+   }
+  }
+ ],
+ "not_checked": [
+  "前 69 帧枪搁在 static/mocap_base 上、它同时碰着手（12/20 案例 A 有经验组发现）：是不是隐性辅助没有核对"
+ ]
+}

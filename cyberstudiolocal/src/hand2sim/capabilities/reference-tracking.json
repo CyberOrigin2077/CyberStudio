@@ -1,0 +1,61 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "builtin.hand2sim.reference-tracking",
+  "version": "0.5.0",
+  "revision": "hand2sim-0.5",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m hand2sim.adapters.tracking_eval",
+  "capability": "s2s/reference-tracking",
+  "runtime": {
+    "env": "hand2sim"
+  },
+  "inputs": {
+    "reference": "RobotReference",
+    "episode": "HumanEpisode",
+    "robot": "RobotModel"
+  },
+  "outputs": {
+    "evaluation": "EvaluationReport",
+    "rollout": "TrackingRollout"
+  },
+  "capabilities": [
+    "execute",
+    "evaluate"
+  ],
+  "stage": "evaluate",
+  "config": {
+    "split": {
+      "type": "enum",
+      "choices": [
+        "all",
+        "dev",
+        "test"
+      ],
+      "default": "all",
+      "stage": "evaluate",
+      "impact": [
+        "evaluation"
+      ],
+      "description": "评录像的哪一半：dev 是前一半，调参用；test 是后一半，下结论用"
+    }
+  },
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "timeout_s": 1800,
+  "code_paths": [
+    "../__init__.py",
+    "../job.py",
+    "../adapters/__init__.py",
+    "../human.py",
+    "../hand.py",
+    "../tendon.py",
+    "../adapters/tracking_eval.py"
+  ],
+  "changelog": "在 MuJoCo 里执行参考轨迹并打分：指尖误差、捏合、抖动、自碰撞，逐片段给数。0.5.0：左手也能用（人手与机器人手不是同一侧的，左右镜像过来）；手腕以上的关节固定住；模型包写了绳的，由绳带动，另报绳的拉力与松没松。右手、不用绳的手量法没有变。0.4.0：哪只手都能评，总的误差只算共有的四指，另报每根手指的误差。0.3.0：捏合要持续 0.3 秒才算一次，一次只算一片，捏得更紧不算错（原来擦边的、握拳的瞬间都算，真捏合反而漏掉大半）。0.2.0：机器人手按两只手的长度比折算（原来按参考拟合，蜷着的手会占便宜），另给手指弯曲程度的误差。0.1.0：首次接入",
+  "known_limits": [
+    "手腕固定，参考插值到 50 Hz 交给 MuJoCo 里的位置执行器；增益与摩擦用模型自带的，没有按真手辨识过",
+    "没有物体，不评抓取与操作",
+    "各片来自同一段录像，互相不独立",
+    "协议还是草稿（task_status 为 draft），成功率的门槛没有依据"
+  ]
+}

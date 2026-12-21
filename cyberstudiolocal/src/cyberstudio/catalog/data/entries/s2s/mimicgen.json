@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mimicgen",
+  "name": "MimicGen",
+  "capabilities": [
+    "s2s/trajectory-generation"
+  ],
+  "summary_zh": "从少量人类示教自动生成大量机器人操作演示数据的系统（CoRL 2023）。仓库包含数据生成代码、仿真环境和已生成的数据集（12 个任务、4.8 万多条演示）。",
+  "url": "https://github.com/NVlabs/mimicgen",
+  "paper_url": "https://arxiv.org/abs/2310.17596",
+  "license": {
+    "spdx": "LicenseRef-NVIDIA-License",
+    "source_url": "https://raw.githubusercontent.com/NVlabs/mimicgen/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "代码仅限非商用，且代码与数据许可不同：README 写明代码按 NVIDIA Source Code License 发布、数据集按 CC-BY 4.0 发布。LICENSE 文件标题为 NVIDIA License，原文限定作品及衍生作品只能非商业使用，并把“非商业”定义为仅用于研究或评估（NVIDIA 及其关联公司除外）。该许可没有 SPDX 标识，这里用 LicenseRef- 前缀表示。"
+  },
+  "inputs_zh": "少量人类示教演示。",
+  "outputs_zh": "自动生成的大批量任务演示数据集。",
+  "runtime_notes_zh": "README 首页没有列出仿真器、GPU 与系统要求，详见其文档（本次未读）。README 中最近的更新说明是 v1.0.1（2024-09-19），数据集托管迁到了 Hugging Face。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/NVlabs/mimicgen",
+    "https://raw.githubusercontent.com/NVlabs/mimicgen/HEAD/LICENSE"
+  ]
+}

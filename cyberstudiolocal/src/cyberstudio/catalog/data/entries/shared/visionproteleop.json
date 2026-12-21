@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "visionproteleop",
+  "name": "VisionProTeleop",
+  "capabilities": [
+    "shared/teleoperation"
+  ],
+  "summary_zh": "把 Apple Vision Pro 用于机器人研究的一套工具：头显上的应用把手部骨架、头部位姿等跟踪数据流式传到 Python 端，可用于真机遥操作、仿真内遥操作和第一视角数据录制。",
+  "url": "https://github.com/Improbable-AI/VisionProTeleop",
+  "paper_url": "https://github.com/Improbable-AI/VisionProTeleop/blob/main/assets/short_paper_new.pdf",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/Improbable-AI/VisionProTeleop/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 为 MIT，覆盖仓库代码。头显端的应用通过 App Store 分发，应用本身的使用条款本次未核对。"
+  },
+  "inputs_zh": "Apple Vision Pro 的跟踪数据。",
+  "outputs_zh": "传到 Python 端的手部跟踪（含手腕、五指与前臂关节的 27 关节骨架）与头部位姿，可选手写笔和标记跟踪；反方向可把相机视频、音频以及 MuJoCo / Isaac Lab 仿真场景传回头显；可录制 H.264 / H.265 视频与 JSON 跟踪数据。",
+  "runtime_notes_zh": "需要 Apple Vision Pro 并安装 Tracking Streamer 应用；Python 库为 avp_stream；传输用 WebRTC；手写笔跟踪需要 visionOS 26.0 以上。paper_url 填的是 README 链接的仓库内短文 PDF（本次未打开该 PDF）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/Improbable-AI/VisionProTeleop",
+    "https://raw.githubusercontent.com/Improbable-AI/VisionProTeleop/HEAD/LICENSE"
+  ]
+}

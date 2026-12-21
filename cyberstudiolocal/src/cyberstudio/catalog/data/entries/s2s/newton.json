@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "newton",
+  "name": "Newton",
+  "capabilities": [
+    "s2s/physics-simulation"
+  ],
+  "summary_zh": "构建在 NVIDIA Warp 之上的 GPU 加速物理仿真引擎，面向机器人与仿真研究，以 MuJoCo Warp 为主要后端，支持 OpenUSD。",
+  "url": "https://github.com/newton-physics/newton",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/newton-physics/newton/HEAD/LICENSE.md",
+    "verified": true,
+    "notes_zh": "README 写明代码为 Apache-2.0、文档为 CC-BY-4.0，其他第三方许可文本放在 newton/licenses 目录。"
+  },
+  "inputs_zh": "OpenUSD、URDF 等描述的模型（README 没有给出完整的格式清单）。",
+  "outputs_zh": "仿真状态；查看器可写出 USD 文件。",
+  "runtime_notes_zh": "Python 3.11 以上；Linux（x86-64 / aarch64）、Windows、macOS（仅 CPU）；GPU 需 NVIDIA Turing 及更新架构、驱动 R580 以上（CUDA 13），不需要本地安装 CUDA Toolkit。发布页上最近的版本是 v1.8.0（标注 11 月 11 日，页面未显示年份），部分功能在发布说明里仍标为实验性。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/newton-physics/newton",
+    "https://raw.githubusercontent.com/newton-physics/newton/HEAD/LICENSE.md",
+    "https://github.com/newton-physics/newton/releases"
+  ]
+}

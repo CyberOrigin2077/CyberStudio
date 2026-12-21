@@ -1,0 +1,28 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mujoco",
+  "name": "MuJoCo",
+  "capabilities": [
+    "s2s/physics-simulation",
+    "s2r/system-identification"
+  ],
+  "summary_zh": "Google DeepMind 维护的通用物理引擎，面向机器人、生物力学等带接触的关节体仿真。官方仓库的 Python 包里还带一个系统辨识工具 mujoco.sysid：给定 MuJoCo 模型和实测传感器数据，寻找让仿真贴近真实的参数。",
+  "url": "https://github.com/google-deepmind/mujoco",
+  "paper_url": "https://doi.org/10.1109/IROS.2012.6386109",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/google-deepmind/mujoco/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明源码为 Apache-2.0，doc 目录下的文档为 CC BY 4.0。"
+  },
+  "inputs_zh": "MJCF（XML）模型，另有若干其他格式到 MJCF 的转换器。sysid 工具另需实测的时间戳、控制输入和测量序列，以及带上下界的待辨识参数。",
+  "outputs_zh": "仿真状态与交互式可视化。sysid 输出辨识后的参数值、优化结果，以及含测量对比、参数表和置信区间的 HTML 报告。",
+  "runtime_notes_zh": "C API，提供 Linux、Windows、macOS 预编译包；Python 绑定需 Python 3.11 以上；核心引擎不要求 GPU；JAX 用户另有 MJX，README 还提到 MuJoCo Warp。sysid 用带边界约束的非线性最小二乘，其 README 说明测量校正（延迟、增益、偏置）部分功能已完整但 API 尚未定稿。paper_url 取自 README 引用条目里的 DOI。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/google-deepmind/mujoco",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco/HEAD/LICENSE",
+    "https://github.com/google-deepmind/mujoco/tree/main/python/mujoco/sysid"
+  ]
+}

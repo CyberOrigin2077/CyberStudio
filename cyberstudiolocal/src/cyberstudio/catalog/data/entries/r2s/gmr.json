@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "gmr",
+  "name": "GMR (General Motion Retargeting)",
+  "capabilities": [
+    "r2s/motion-retargeting"
+  ],
+  "summary_zh": "把人体运动数据实时重定向到多种人形机器人的工具，在 CPU 上即可运行；支持多种动捕与人体模型格式，也能直接读取 GVHMR 从单目视频估计的结果。",
+  "url": "https://github.com/YanjieZe/GMR",
+  "paper_url": "https://arxiv.org/abs/2510.02252",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/YanjieZe/GMR/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明仓库为 MIT。但部分机器人模型有各自的许可（例如 Berkeley Humanoid Lite 为 CC-BY-SA-4.0，另有若干机器人没有注明许可）；SMPL-X、AMASS、OMOMO、LAFAN1 等人体模型与动作数据需用户自行从原站获取并遵守其许可。"
+  },
+  "inputs_zh": "SMPL-X（AMASS、OMOMO）、BVH（LAFAN1、Nokov、Xsens）、FBX（OptiTrack）、PICO 实时流、Xsens MVN 实时流，以及 GVHMR 的输出。",
+  "outputs_zh": "机器人运动 .pkl 文件（基座平移与旋转加关节位置），可转成 CSV；README 列出 Unitree G1 / H1、Booster T1 / K1、Fourier N1 / GR3 等十余种人形机器人。",
+  "runtime_notes_zh": "在 Ubuntu 20.04 / 22.04 上测试；Python 3.10；依赖 MuJoCo 与 mink；不需要 GPU（README 给出的是 CPU 上的帧率）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/YanjieZe/GMR",
+    "https://raw.githubusercontent.com/YanjieZe/GMR/HEAD/LICENSE"
+  ]
+}

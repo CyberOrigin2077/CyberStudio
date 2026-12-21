@@ -1,0 +1,26 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.test.slow-job",
+  "version": "0.1.0",
+  "revision": "fixture-r1",
+  "owner": "platform",
+  "entrypoint": "cmd:python ../adapters/slow_job_cli.py",
+  "capability": "shared/test-job",
+  "runtime": {"env": "jobenv"},
+  "inputs": {"note": "HumanEpisode"},
+  "optional_inputs": ["note"],
+  "outputs": {"result": "SlowJobResult"},
+  "capabilities": ["execute"],
+  "stage": "execute",
+  "config": {
+    "steps": {"type": "integer", "range": [1, 10000], "default": 3},
+    "step_s": {"type": "number", "range": [0, 60], "default": 0.05, "unit": "s"},
+    "fail_at": {"type": "integer", "range": [1, 10000], "default": null},
+    "marker_dir": {"type": "string", "default": ""}
+  },
+  "deterministic": false,
+  "evidence_kind": "sim",
+  "timeout_s": 600,
+  "code_paths": ["../adapters/slow_job_cli.py"],
+  "changelog": "测试夹具：分步执行、写进度、可中途失败的慢作业"
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "ControllerCandidate.v1",
+  "candidate_id": "<会话名>-<简短名>-v1",
+  "parent": "baseline",
+  "rationale": "<为什么这样改：依据哪些已登记的实验结果（写运行 id），预期改善哪个指标、在什么条件下>",
+  "params": {
+    "ema_alpha": 0.3,
+    "action_scale": 0.5,
+    "warmup_steps": 20,
+    "rate_limit": null,
+    "obs_extrapolate_steps": 0,
+    "act_delay_assumed": 0
+  },
+  "_说明": "params 全部可选，缺省即基线值（上表就是基线）；只写你改动的项。登记后按 id 不可变，改参数请换新 id。各项含义见 ../src/sim2sim/controllers.py 开头。Source 侧不支持 obs_extrapolate_steps。"
+}

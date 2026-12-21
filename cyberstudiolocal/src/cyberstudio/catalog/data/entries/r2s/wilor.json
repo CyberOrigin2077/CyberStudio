@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "wilor",
+  "name": "WiLoR",
+  "capabilities": [
+    "r2s/hand-pose-estimation"
+  ],
+  "summary_zh": "面向自然场景图像的手部定位与三维重建模型（CVPR 2025），一个流程里完成找手和恢复手部网格。",
+  "url": "https://github.com/rolpotamias/WiLoR",
+  "paper_url": "https://arxiv.org/abs/2409.12259",
+  "license": {
+    "spdx": "CC-BY-NC-ND-4.0",
+    "source_url": "https://raw.githubusercontent.com/rolpotamias/WiLoR/HEAD/license.txt",
+    "verified": true,
+    "notes_zh": "限制很强，使用前务必注意：README 写明 WiLoR 模型采用 CC-BY-NC-ND 许可；仓库唯一的许可文件 license.txt 是 CC BY-NC-ND 4.0 全文，即仅限非商用，且不得分发改编后的版本。该文件没有区分代码与权重。另外，README 要求同时遵守所依赖的 Ultralytics 库和 MANO 模型各自的许可（这两份条款本次未核对）。"
+  },
+  "inputs_zh": "图像文件夹。",
+  "outputs_zh": "手部检测与三维重建结果，可选保存网格。",
+  "runtime_notes_zh": "测试环境为 PyTorch 2.0.0 与 CUDA 11.7，conda Python 3.10；需另行下载检测器与模型权重以及 MANO 右手模型；有 --fast 半精度推理选项。README 没有写明最低 GPU 与操作系统。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/rolpotamias/WiLoR",
+    "https://raw.githubusercontent.com/rolpotamias/WiLoR/HEAD/license.txt"
+  ]
+}

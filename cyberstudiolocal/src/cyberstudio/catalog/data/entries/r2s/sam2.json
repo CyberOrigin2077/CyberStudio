@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "sam2",
+  "name": "SAM 2 (Segment Anything Model 2)",
+  "capabilities": [
+    "r2s/video-segmentation"
+  ],
+  "summary_zh": "Meta 的图像与视频可提示分割模型：在某一帧用点或框指定目标，模型给出掩码并在整段视频里跟踪传播。",
+  "url": "https://github.com/facebookresearch/sam2",
+  "paper_url": "https://arxiv.org/abs/2408.00714",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/facebookresearch/sam2/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明模型权重、演示代码和训练代码都是 Apache 2.0；演示里用到的 Inter 字体和 Noto Color Emoji 是 SIL OFL 1.1；连通域算法改自 cc_torch，另有 LICENSE_cctorch（所以仓库侧栏同时显示 Apache-2.0 与 BSD-3-Clause）。SA-V 数据集的许可写在单独的 README 里，本次未读。"
+  },
+  "inputs_zh": "图像或视频，加上点、框等提示（图像也支持不给提示的自动掩码生成）。",
+  "outputs_zh": "分割掩码；视频模式下输出带帧号和目标编号的跨帧掩码序列。",
+  "runtime_notes_zh": "Python 3.10 以上、PyTorch 2.5.1 以上、TorchVision 0.20.1 以上；可选的 CUDA 扩展需要 nvcc；Windows 建议用 WSL。隐含需要 GPU。README 中最近的更新记录是 2024-12-11。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/facebookresearch/sam2",
+    "https://raw.githubusercontent.com/facebookresearch/sam2/HEAD/LICENSE"
+  ]
+}

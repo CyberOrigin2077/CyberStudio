@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "RefChannel": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "joint_pos",
+            "fingertip_pos",
+            "contact",
+            "object_pose"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "units": {
+          "title": "Units",
+          "type": "string"
+        },
+        "frame": {
+          "default": "joint",
+          "title": "Frame",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "units"
+      ],
+      "title": "RefChannel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "RobotReference.v1",
+      "default": "RobotReference.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "reference_id": {
+      "title": "Reference Id",
+      "type": "string"
+    },
+    "robot_version": {
+      "title": "Robot Version",
+      "type": "string"
+    },
+    "episode_id": {
+      "default": "",
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "artifact_kind": {
+      "default": "reference",
+      "enum": [
+        "reference",
+        "demonstration"
+      ],
+      "title": "Artifact Kind",
+      "type": "string"
+    },
+    "dt": {
+      "title": "Dt",
+      "type": "number"
+    },
+    "n": {
+      "title": "N",
+      "type": "integer"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/RefChannel"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "values": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Values",
+      "type": "array"
+    },
+    "producer": {
+      "default": "",
+      "title": "Producer",
+      "type": "string"
+    },
+    "quality_labels": {
+      "additionalProperties": true,
+      "title": "Quality Labels",
+      "type": "object"
+    },
+    "split": {
+      "default": "",
+      "title": "Split",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reference_id",
+    "robot_version",
+    "dt",
+    "n",
+    "channels",
+    "values"
+  ],
+  "title": "RobotReference",
+  "type": "object"
+}

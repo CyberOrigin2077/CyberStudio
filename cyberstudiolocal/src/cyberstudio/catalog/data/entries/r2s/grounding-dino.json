@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "grounding-dino",
+  "name": "Grounding DINO",
+  "capabilities": [
+    "r2s/semantic-annotation"
+  ],
+  "summary_zh": "开放词表目标检测器：给一张图和一段文字描述，输出与文字短语对应的检测框，可用来给数据自动打语义标签。",
+  "url": "https://github.com/IDEA-Research/GroundingDINO",
+  "paper_url": "https://arxiv.org/abs/2303.05499",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/IDEA-Research/GroundingDINO/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 没有单独说明预训练权重的许可。注意区分：同一团队更新的 Grounding DINO 1.5 / 1.6、DINO-X 在 Grounded-SAM-2 的 README 中被描述为需要申请 API token 才能调用的模型，不属于本条目。"
+  },
+  "inputs_zh": "图像与文本提示。",
+  "outputs_zh": "候选检测框及其与文本词的匹配分数；超过阈值的框配上对应的短语标签。",
+  "runtime_notes_zh": "PyTorch；GPU 可选——有 CUDA 时需设置 CUDA_HOME 编译算子，否则以纯 CPU 模式编译，演示脚本支持 --cpu-only。README 没有写明支持的操作系统与 Python 版本。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/IDEA-Research/GroundingDINO",
+    "https://raw.githubusercontent.com/IDEA-Research/GroundingDINO/HEAD/LICENSE",
+    "https://github.com/IDEA-Research/Grounded-SAM-2"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "rl-sar",
+  "name": "rl_sar",
+  "capabilities": [
+    "s2r/policy-deployment"
+  ],
+  "summary_zh": "把强化学习策略先在仿真里验证、再部署到真实机器人的框架（sar 即 simulation and real），覆盖四足、轮足和人形机器人。",
+  "url": "https://github.com/fan-ziqi/rl_sar",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/fan-ziqi/rl_sar/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "致谢里列出的第三方仓库（unitree_sdk2、MuJoCo 等）各自的许可，README 没有逐一说明。"
+  },
+  "inputs_zh": "训练好的策略文件：TorchScript .pt（用 libtorch 加载）或 .onnx（用 onnxruntime 加载），连同机器人配置 yaml。README 提到的策略来源包括 legged_gym、robot_lab、whole_body_tracking 等。",
+  "outputs_zh": "发给仿真（Gazebo，部分机器人支持 MuJoCo）或真实机器人的控制指令；另有一套用电机日志训练执行器网络的流程。",
+  "runtime_notes_zh": "Ubuntu 20.04 / 22.04（macOS 为实验性，仅 MuJoCo 仿真）；ROS Noetic 或 ROS 2 Foxy / Humble，也可以不依赖 ROS、用 CMake 构建后做硬件部署；README 说明其 Python 版本已暂停维护。README 列出的机器人有 Unitree A1 / Go2 / B2 / G1、GR1T1 / GR1T2 等，支持程度因机器人而异，部分标注为未测试。没有对应论文，README 给的是软件引用条目。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/fan-ziqi/rl_sar",
+    "https://raw.githubusercontent.com/fan-ziqi/rl_sar/HEAD/LICENSE"
+  ]
+}

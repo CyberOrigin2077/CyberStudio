@@ -1,0 +1,56 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "f501-lab-0.1",
+  "algorithm_id": "ext.f501.repair",
+  "entrypoint": "cmd:python -B -m f501_lab.adapter repair",
+  "inputs": {
+    "package": "ScenePackage",
+    "task": "TaskDefinition",
+    "next_task": "TaskDefinition"
+  },
+  "optional_inputs": [
+    "next_task"
+  ],
+  "outputs": {
+    "reference": "F501Reference",
+    "report": "F501Repair",
+    "details": "F501RepairDetails"
+  },
+  "config": {},
+  "capability": "s2s/reference-repair",
+  "capabilities": [
+    "generate",
+    "report"
+  ],
+  "stage": "reference",
+  "deterministic": true,
+  "evidence_kind": "human",
+  "code_paths": [
+    "../__init__.py",
+    "../adapter.py",
+    "../learner.py",
+    "../../physdiag/__init__.py",
+    "../../physdiag/trace.py",
+    "../repair.py",
+    "../../physdiag/adapter.py",
+    "../../physdiag/events.py",
+    "../../physdiag/tracking.py",
+    "../../physdiag/compare.py",
+    "../../physdiag/settle.py",
+    "../../physdiag/specs/f501-apollo-01_ignite.json",
+    "../../physdiag/specs/f501-apollo-02_chair.json"
+  ],
+  "timeout_s": 600,
+  "changelog": "限定窗口生成局部候选。保留窗外姿态和对象轨迹，复测接触、穿透与关节范围。被否决的段回滚到原始姿态，保留拒绝依据。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "只支持 F501 的 01_ignite 或 02_chair。组合时 task 为 01_ignite，next_task 为 02_chair。",
+    "human 派生的运动学证据。物体轨迹由示范给出，未执行动力学闭环或独立验收。"
+  ]
+}

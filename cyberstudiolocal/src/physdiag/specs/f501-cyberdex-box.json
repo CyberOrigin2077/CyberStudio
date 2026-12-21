@@ -1,0 +1,340 @@
+{
+ "schema_version": "PhysEventSpec.v1",
+ "id": "f501-cyberdex/box",
+ "version": "0.2.0",
+ "title": "F501 旧项目（CyberDex 双手 22 段）· #4 双手搬盒的策略回放",
+ "source": [
+  "F501_replays/v2_box_5999、v3c_box_5999、v3g_box_600",
+  "F501_22 2/11_dialogues/04_requests/box_carry_1213（训练窗口的修复请求）",
+  "同事纠正：两手没托住盒底；拇指压盖上沿、四指勾盖下沿"
+ ],
+ "human_corrections": [
+  {
+   "said": "两手没托住盒底 / 没握住就抬起",
+   "became": "顺序 both_thumbs → lift；禁止 lift_without_thumbs：盒子离桌时任一只手的拇指没碰着盒子或盖子，持续 ≥10 帧"
+  },
+  {
+   "said": "两手没碰盒子，盒子却上升",
+   "became": "禁止 unheld_rise：盒子在升高、两只手都没碰它（参考本身是否自洽，另看 tracking-error 的 reference_moves_without_contact）"
+  }
+ ],
+ "groups": {
+  "L_thumb": {
+   "body_prefix": [
+    "left/left_finger1_"
+   ]
+  },
+  "L_index": {
+   "body_prefix": [
+    "left/left_finger2_"
+   ]
+  },
+  "L_others": {
+   "body_prefix": [
+    "left/left_finger3_",
+    "left/left_finger4_",
+    "left/left_finger5_"
+   ]
+  },
+  "L_hand": {
+   "body_prefix": [
+    "left/left_finger",
+    "left/left_palm"
+   ]
+  },
+  "R_thumb": {
+   "body_prefix": [
+    "right/right_finger1_"
+   ]
+  },
+  "R_index": {
+   "body_prefix": [
+    "right/right_finger2_"
+   ]
+  },
+  "R_others": {
+   "body_prefix": [
+    "right/right_finger3_",
+    "right/right_finger4_",
+    "right/right_finger5_"
+   ]
+  },
+  "R_hand": {
+   "body_prefix": [
+    "right/right_finger",
+    "right/right_palm"
+   ]
+  },
+  "box": {
+   "subtree": [
+    "obj/obj"
+   ]
+  },
+  "table": {
+   "subtree": [
+    "static/st_table"
+   ]
+  },
+  "bottom": {
+   "region": {
+    "body": "obj/obj",
+    "lo": [
+     -0.095,
+     -0.115,
+     -0.048
+    ],
+    "hi": [
+     0.095,
+     0.115,
+     -0.026
+    ]
+   }
+  },
+  "top": {
+   "region": {
+    "body": "obj/obj",
+    "lo": [
+     -0.095,
+     -0.115,
+     0.03
+    ],
+    "hi": [
+     0.095,
+     0.115,
+     0.052
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "id": "both_thumbs",
+   "why": "两只手的拇指都碰着盒子或盖子",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_thumb",
+       "box"
+      ]
+     },
+     {
+      "contact": [
+       "R_thumb",
+       "box"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "lift",
+   "why": "盒子离开桌面 ≥10 mm",
+   "when": {
+    "all": [
+     {
+      "lifted": [
+       "obj/obj",
+       10
+      ]
+     },
+     {
+      "no_contact": [
+       "box",
+       "table"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "bottom_support",
+   "required": false,
+   "why": "有手指托在盒底（盒子局部 z 最下面 2 cm）",
+   "when": {
+    "any": [
+     {
+      "contact": [
+       "L_others",
+       "bottom"
+      ]
+     },
+     {
+      "contact": [
+       "R_others",
+       "bottom"
+      ]
+     },
+     {
+      "contact": [
+       "L_index",
+       "bottom"
+      ]
+     },
+     {
+      "contact": [
+       "R_index",
+       "bottom"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "thumb_on_top",
+   "required": false,
+   "why": "拇指压在盖子上沿（局部 z 最上面 2 cm）",
+   "when": {
+    "any": [
+     {
+      "contact": [
+       "L_thumb",
+       "top"
+      ]
+     },
+     {
+      "contact": [
+       "R_thumb",
+       "top"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  }
+ ],
+ "order": [
+  "both_thumbs",
+  "lift"
+ ],
+ "forbidden": [
+  {
+   "id": "lift_without_thumbs",
+   "why": "盒子离桌了，有一只手的拇指没碰着它",
+   "when": {
+    "all": [
+     {
+      "lifted": [
+       "obj/obj",
+       10
+      ]
+     },
+     {
+      "no_contact": [
+       "box",
+       "table"
+      ]
+     },
+     {
+      "any": [
+       {
+        "no_contact": [
+         "L_thumb",
+         "box"
+        ]
+       },
+       {
+        "no_contact": [
+         "R_thumb",
+         "box"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "min_frames": 10
+  },
+  {
+   "id": "unheld_rise",
+   "why": "盒子在升高，两只手都没碰它",
+   "when": {
+    "all": [
+     {
+      "moving": [
+       "obj/obj",
+       30
+      ]
+     },
+     {
+      "lifted": [
+       "obj/obj",
+       5
+      ]
+     },
+     {
+      "no_contact": [
+       "L_hand",
+       "box"
+      ]
+     },
+     {
+      "no_contact": [
+       "R_hand",
+       "box"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  }
+ ],
+ "report_pairs": [
+  [
+   "L_thumb",
+   "box"
+  ],
+  [
+   "R_thumb",
+   "box"
+  ],
+  [
+   "L_others",
+   "bottom"
+  ],
+  [
+   "R_others",
+   "bottom"
+  ],
+  [
+   "L_thumb",
+   "top"
+  ],
+  [
+   "R_thumb",
+   "top"
+  ],
+  [
+   "box",
+   "table"
+  ]
+ ],
+ "selftest": [
+  {
+   "id": "neg-thumbs-open-at-lift",
+   "why": "第 40–300 帧两只拇指停在第 0 帧张开的姿势：盒子离桌时拇指不在",
+   "variants": [
+    {
+     "type": "freeze_joints",
+     "prefixes": [
+      "left/left_finger1_",
+      "right/right_finger1_"
+     ],
+     "frame": 0,
+     "frames": [
+      40,
+      300
+     ]
+    }
+   ],
+   "expect": {
+    "forbidden": {
+     "lift_without_thumbs": "violated"
+    }
+   }
+  }
+ ]
+}

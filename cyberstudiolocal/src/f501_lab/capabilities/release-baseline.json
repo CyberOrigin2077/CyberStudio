@@ -1,0 +1,40 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "release-control-v1",
+  "algorithm_id": "ext.f501.release-baseline",
+  "entrypoint": "cmd:python -B -m f501_lab.motion_adapter release baseline",
+  "inputs": {
+    "snapshot": "F501Release"
+  },
+  "outputs": {
+    "report": "F501DynamicsReport",
+    "replay": "F501DynamicReplay"
+  },
+  "config": {},
+  "capability": "s2s/feedback-baseline",
+  "capabilities": [
+    "evaluate",
+    "report"
+  ],
+  "stage": "evaluate",
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": [
+    "../__init__.py",
+    "../motion_adapter.py",
+    "../return_session.py",
+    "../dynamic_cpu.py"
+  ],
+  "timeout_s": 600,
+  "changelog": "从在手短窗初始化，重积分物理状态。训练与配对复验使用分离的种子。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "圆桌交接与松手短窗，不覆盖点火或拉椅。"
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "ChannelSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "units": {
+          "title": "Units",
+          "type": "string"
+        },
+        "rate_hz": {
+          "title": "Rate Hz",
+          "type": "number"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range"
+        },
+        "max_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Rate"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolution"
+        }
+      },
+      "required": [
+        "name",
+        "units",
+        "rate_hz"
+      ],
+      "title": "ChannelSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "TargetCapabilities.v1",
+      "default": "TargetCapabilities.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "source",
+        "hidden",
+        "audit",
+        "mock",
+        "real"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "unavailable",
+        "sealed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "template": {
+      "title": "Template",
+      "type": "string"
+    },
+    "commands": {
+      "items": {
+        "$ref": "#/$defs/ChannelSpec"
+      },
+      "title": "Commands",
+      "type": "array"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/ChannelSpec"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "privileged_observations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Privileged Observations",
+      "type": "array"
+    },
+    "max_probe_s": {
+      "default": 10.0,
+      "title": "Max Probe S",
+      "type": "number"
+    },
+    "budget_resources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Budget Resources",
+      "type": "array"
+    },
+    "commitment": {
+      "default": "",
+      "title": "Commitment",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "fixture",
+        "mock",
+        "sim",
+        "human",
+        "real"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target_id",
+    "role",
+    "status",
+    "template",
+    "commands",
+    "observations",
+    "evidence_kind"
+  ],
+  "title": "TargetCapabilities",
+  "type": "object"
+}

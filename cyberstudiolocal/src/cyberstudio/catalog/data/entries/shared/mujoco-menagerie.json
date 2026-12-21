@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mujoco-menagerie",
+  "name": "MuJoCo Menagerie",
+  "capabilities": [
+    "shared/robot-description"
+  ],
+  "summary_zh": "Google DeepMind 维护的 MuJoCo 高质量机器人模型合集，按人形、四足、机械臂、末端执行器等分类，力求开箱即用；末端执行器里包含多款灵巧手。",
+  "url": "https://github.com/google-deepmind/mujoco_menagerie",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND BSD-3-Clause-Clear AND MIT",
+    "source_url": "https://github.com/google-deepmind/mujoco_menagerie",
+    "verified": true,
+    "notes_zh": "每个模型各有许可，不能一概而论：README 的 License 一节写明，模型的 XML 与资产文件适用各自子目录里的 LICENSE，其余内容为 Apache-2.0。README 的模型表里出现的许可有 BSD-3-Clause、Apache-2.0、MIT、BSD-2-Clause、BSD-3-Clause-Clear，spdx 字段据此写成 AND 组合。根目录的 LICENSE 是把各目录许可拼在一起的长文件，本次只读了开头约五分之一，后面可能还有其他许可——用哪个模型就要看哪个模型目录下的 LICENSE。"
+  },
+  "inputs_zh": "无（这是一个资产库）。",
+  "outputs_zh": "各机器人的 MJCF 模型与网格资产。README 的末端执行器表里列有 Allegro Hand V3、Shadow Hand E3M5、Shadow DEX-EE、LEAP Hand、Sharpa Wave、Tetheria Aero Hand Open 以及若干夹爪。",
+  "runtime_notes_zh": "各模型的 README 分别注明所需的最低 MuJoCo 版本；有 Python 包 mujoco-menagerie。本次读到的页面里没有 Wuji 手的模型。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/google-deepmind/mujoco_menagerie",
+    "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/HEAD/LICENSE"
+  ]
+}

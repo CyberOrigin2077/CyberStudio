@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "FailureInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "invalid_input",
+            "incompatible",
+            "budget_exhausted",
+            "denied",
+            "op_error",
+            "interrupted",
+            "cancelled",
+            "integrity",
+            "task_failure",
+            "unavailable"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "node": {
+          "default": "",
+          "title": "Node",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "return_to": {
+          "default": "",
+          "title": "Return To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "message"
+      ],
+      "title": "FailureInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "RunResult.v1",
+      "default": "RunResult.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "submitted",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "attempt": {
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "outputs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "object"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+    },
+    "metric_units": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Metric Units",
+      "type": "object"
+    },
+    "metric_evidence": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Metric Evidence",
+      "type": "object"
+    },
+    "evidence_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "fixture",
+            "mock",
+            "sim",
+            "human",
+            "real"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence Kind"
+    },
+    "evidence_kinds": {
+      "items": {
+        "enum": [
+          "fixture",
+          "mock",
+          "sim",
+          "human",
+          "real"
+        ],
+        "type": "string"
+      },
+      "title": "Evidence Kinds",
+      "type": "array"
+    },
+    "cost": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Cost",
+      "type": "object"
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FailureInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "train_calls": {
+      "default": 0,
+      "title": "Train Calls",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "run_id",
+    "status",
+    "attempt"
+  ],
+  "title": "RunResult",
+  "type": "object"
+}

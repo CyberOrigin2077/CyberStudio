@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "onnxruntime",
+  "name": "ONNX Runtime",
+  "capabilities": [
+    "s2r/policy-deployment"
+  ],
+  "summary_zh": "微软的跨平台模型推理加速引擎：加载 ONNX 格式的模型，在不同硬件、驱动和操作系统上运行，并在可用时调用硬件加速器。",
+  "url": "https://github.com/microsoft/onnxruntime",
+  "paper_url": null,
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/microsoft/onnxruntime/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "第三方组件的声明见 ThirdPartyNotices.txt（本次未读）。"
+  },
+  "inputs_zh": "ONNX 模型与输入张量。README 称支持来自 PyTorch、TensorFlow / Keras 以及传统机器学习库的模型。",
+  "outputs_zh": "推理结果张量。",
+  "runtime_notes_zh": "跨平台；仓库里有多种语言绑定的目录（C#、Java、JavaScript、Rust 等）和 Python 包。具体支持哪些硬件加速后端，README 首页没有列出。本目录内 rl_sar 用它在机器人上运行 .onnx 策略。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/microsoft/onnxruntime",
+    "https://raw.githubusercontent.com/microsoft/onnxruntime/HEAD/LICENSE",
+    "https://github.com/fan-ziqi/rl_sar"
+  ]
+}

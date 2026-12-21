@@ -1,0 +1,13 @@
+{
+ "title": "Allegro Hand 右手",
+ "mjcf": "menagerie/wonik_allegro/right_hand.xml",
+ "wrist": {"body": "palm", "offset": [0, 0, -0.095], "quat": [1, 0, 0, 0]},
+ "fingers": {
+  "thumb": {"tip": {"body": "th_tip", "offset": [0, 0, 0.0543]}, "knuckles": ["th_proximal", "th_medial", "th_distal"]},
+  "index": {"tip": {"body": "ff_tip", "offset": [0, 0, 0.0387]}, "knuckles": ["ff_proximal", "ff_medial", "ff_distal"]},
+  "middle": {"tip": {"body": "mf_tip", "offset": [0, 0, 0.0387]}, "knuckles": ["mf_proximal", "mf_medial", "mf_distal"]},
+  "ring": {"tip": {"body": "rf_tip", "offset": [0, 0, 0.0387]}, "knuckles": ["rf_proximal", "rf_medial", "rf_distal"]}
+ },
+ "source": "MuJoCo Menagerie 的 wonik_allegro（https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro）；手腕与指尖的位置取自 dex-urdf 的同一只手",
+ "license": "BSD-2-Clause"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "hamer",
+  "name": "HaMeR",
+  "capabilities": [
+    "r2s/hand-pose-estimation"
+  ],
+  "summary_zh": "基于 Transformer 的三维手部网格恢复模型：从图像中重建手的三维网格，使用 MANO 参数化手模型。",
+  "url": "https://github.com/geopavlakos/hamer",
+  "paper_url": "https://arxiv.org/pdf/2312.05251.pdf",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/geopavlakos/hamer/HEAD/LICENSE.md",
+    "verified": true,
+    "notes_zh": "LICENSE.md 为 MIT，覆盖的是代码。运行还需要 MANO 手模型文件 MANO_RIGHT.pkl，须到 MANO 官网注册后下载，受 MANO 自身许可约束（其条款本次未核对）。README 没有单独说明预训练权重和训练数据的许可。"
+  },
+  "inputs_zh": "图像文件夹（演示脚本）。",
+  "outputs_zh": "重建的三维手部网格与渲染结果，可选保存网格文件。",
+  "runtime_notes_zh": "推荐 Python 3.10 与 PyTorch，安装示例针对 CUDA 11.7；需要 ViTPose 包与 MANO 模型文件；提供 Docker Compose。README 没有写明推理的最低 GPU 要求。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/geopavlakos/hamer",
+    "https://raw.githubusercontent.com/geopavlakos/hamer/HEAD/LICENSE.md"
+  ]
+}

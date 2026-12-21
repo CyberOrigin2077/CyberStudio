@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "isaaclab",
+  "name": "Isaac Lab",
+  "capabilities": [
+    "s2s/policy-training"
+  ],
+  "summary_zh": "NVIDIA 开源的 GPU 加速机器人学习框架，提供并行环境、传感器与任务定义，支持强化学习、模仿学习等流程，可对接 RSL-RL、SKRL、RL Games、Stable Baselines 等训练库。",
+  "url": "https://github.com/isaac-sim/IsaacLab",
+  "paper_url": "https://arxiv.org/abs/2511.04831",
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/isaac-sim/IsaacLab/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 正文带 SPDX-License-Identifier: BSD-3-Clause，README 也写明框架为 BSD-3。但有几处例外需要注意：isaaclab_mimic 扩展及其脚本为 Apache 2.0（另有 LICENSE-mimic），且 README 称它依赖的 cuRobo 采用专有许可条款；部分需要 Isaac Sim 的流程包含专有许可的组件；没有在 docs/licenses 里列出的资产适用 Isaac Sim 的许可。此外，仓库侧栏显示的许可标签是 Apache-2.0，与 LICENSE 正文不一致，这里以 LICENSE 正文为准。"
+  },
+  "inputs_zh": "机器人与场景资产、任务配置。README 称内置 16 种以上常用机器人模型、30 个以上可直接训练的环境。",
+  "outputs_zh": "并行仿真环境与训练出的策略。",
+  "runtime_notes_zh": "main 与 release/3.0.0 分支对应 Isaac Sim 6.2；也支持不依赖 Isaac Sim 的 Newton 后端流程；Python 3.12；Linux（Ubuntu 22.04）与 Windows；需要 GPU。页面标题显示的版本是 3.1.0，与兼容性表里的最新条目不完全一致。README 首页没有提到域随机化、执行器模型和策略导出，这些能力是否具备需看其文档（本次未读）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/isaac-sim/IsaacLab",
+    "https://raw.githubusercontent.com/isaac-sim/IsaacLab/HEAD/LICENSE",
+    "https://raw.githubusercontent.com/isaac-sim/IsaacLab/HEAD/README.md"
+  ]
+}

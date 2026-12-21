@@ -1,0 +1,531 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "f501-old-igniter-trigger-rigid",
+  "title": "旧 F501 点火棒：训练场景里扳机是刚体，策略不可能推动滑块",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "同事人工在环；训练窗口（Claude Code）PPO 训练；Codex 改参考；本次由平台检查器复算",
+   "evidence": [
+    "F501_replays/v6i_igniter_1800/scene/scene.xml（obj/ig_trigger 无关节）",
+    "F501_replays/v6i_igniter_1800/meta.json（1800 轮、done、success=false、peak 52.99 mm）",
+    "F501_22 2/02_summary/22段说明.csv（#2 运动学，未放行）",
+    "完整场景 F501_v2.xml 里扳机是 0–5 mm 的 slide 关节（读者核对）",
+    "F501_22 2/11_dialogues/01_Claude_RL/conversation.md 第 984、986 行（分段表：扳机按不下去，只训拿着）",
+    "F501_22 2/07_continuity/eval/stats.txt（仅参考 0/12；修正减半 262 步失败）"
+   ],
+   "evidence_kind": "sim（策略回放，外部导入）",
+   "result_type": "失败样例（真实策略回放）"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter"
+   ],
+   "robots": [
+    "cyberdex"
+   ],
+   "scenes": [
+    "F501-old"
+   ]
+  },
+  "trigger": "点火枪拿起来了，却点不着；或者点火这一段 RL 一直不通过",
+  "earliest_failure": "结构上就缺：训练场景把扳机做成没有关节的刚体子体，参考里也没有扳机或滑块的通道；“点火”在这个场景里根本没有被建模。回放里食指 57% 的帧只碰护圈，只有约 5% 的帧碰到扳机接触面",
+  "cause_hypothesis": "扳机自由度是切段时事先声明的范围取舍：训练窗口的分段表写着拿点火棒、放回点火棒都“扳机按不下去，只训拿着点火棒的动作”，加载器默认固定物体内部关节。所以这一段训练的目标本来就不含点火；验收只看物体跟踪误差。真正的失败是握持：41.4 s 起 1.2 秒内关键点误差从 10 mm 涨到 53 mm、转角先过 10°（k2040），参考物体速度在失败窗口里从约 15–55 mm/s 跳到 175–335 mm/s",
+  "human_judgment": "同事纠正过“食指要伸进扳机”；最终由同事决定改走运动学生成，失败没有解决",
+  "checks": [
+   {
+    "name": "任务需要的关节在不在",
+    "how": "事件规格的 structure：joint_exists 扳机",
+    "op": "ext.physdiag.event-check",
+    "threshold": "没有就是结构性失败，先改场景"
+   },
+   {
+    "name": "食指只碰护圈",
+    "how": "抬起以后食指碰护圈、同时没碰扳机接触面，持续 ≥25 帧",
+    "op": "ext.physdiag.event-check",
+    "threshold": "preset f501-cyberdex/igniter"
+   },
+   {
+    "name": "误差第一次越线",
+    "how": "关键点误差逐帧复算，找第一次越过 10/25/50 mm 的时刻",
+    "op": "ext.physdiag.tracking-error"
+   }
+  ],
+  "cheapest_validation": "对回放跑一次 event-check（结构检查 + 食指接触），几秒；不需要训练",
+  "recommended_fix": "先让场景带上扳机的滑动关节与它的接触面，再谈训练；点火的成功判定用扳机行程 >4 mm 且枪尖在灯芯 50 mm 内（新 F501 的口径）",
+  "boundary": "只适用于旧 F501 的 CyberDex 训练场景与 v2–v6i 参考。新 F501（Apollo + CyberHand）场景里扳机是 trigger_slide 关节，这条结论不能套过去",
+  "counterexamples": "只跟参考、不加策略也是 0/12（最远 2458 步），参考本身在高速窗口也会失败；把策略修正减半第 262 步就失败，说明策略修正是必要的。Codex 的诊断写明“未测力，不能仅凭接触数量断定握力不足”。修好关节不等于就能点着",
+  "agents": [
+   "physics-diag",
+   "cyber-scribe",
+   "cyber-dex"
+  ],
+  "validity": "平台检查器在导入的回放上复算确认（结构与接触）；单条回放、单种子；归因经复核更正（第 2 版）",
+  "tags": [
+   "igniter",
+   "diagnosis",
+   "structure",
+   "trigger"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 5,
+  "lesson_id": "f501-old-box-thumb-before-lift",
+  "title": "旧 F501 搬盒（单种子）：v3c 盒子离桌时两拇指还没对握，练 5999 轮峰值误差 23.9 mm；换了参考的 v3g（拇指压盖上沿、四指勾盖下沿，另加预紧）练 600 轮到 6.0 mm",
+  "layer": "case",
+  "source": {
+   "evidence": [
+    "F501_replays/v3c_box_5999、v3g_box_600（README：峰值 23.91 / 6.02 mm）",
+    "F501_replays/*/agent.yaml、env.yaml（v3c→v3g 只差参考文件）",
+    "F501_22 2/11_dialogues/04_requests/box_carry_1213.md",
+    "ref_v3g_box.npz 与 ref_v3c_box.npz 的内容差异"
+   ],
+   "evidence_kind": "sim（策略回放，外部导入）",
+   "experiment": "f501-old-cyberdex",
+   "result_type": "真实策略回放（单种子、标称起点）",
+   "who": "训练窗口定位窗口并写修复请求；同事转贴；Codex 改参考；看守脚本验收；本次平台复算"
+  },
+  "applies_to": {
+   "robots": [
+    "cyberdex"
+   ],
+   "scenes": [
+    "F501-old"
+   ],
+   "tasks": [
+    "box-carry"
+   ]
+  },
+  "trigger": "搬运类任务练满了轮数误差还是降不下来；或者盒子离桌时手还没握住",
+  "earliest_failure": "v3c：盒子 1.52 s 离桌，两只拇指到 5.84 s 才都碰上盒子（回放上的事件检查）；参考里拇指也是在抬起之后才接上",
+  "cause_hypothesis": "当时训练窗口与同事的判断：瓶颈在参考的握法，不在控制。依据是 v3c 练满 5999 轮峰值 23.9 mm，只换了参考的 v3g 练 600 轮就到 6.0 mm（配置除名字与参考文件外完全一样）。但 v3g 的参考同时改了第 1–1666 帧的手并加了预紧，不能只归因到握法；只有单种子这一组对照",
+  "human_judgment": "同事先说“两手没托住盒底”，Codex 改成四指托底、拇指压盖；训练窗口定位“没握住就抬起”，给了三个选项，Codex 选“拇指压盖上沿、四指勾盖下沿”",
+  "checks": [
+   {
+    "name": "抬起前要有拇指对握",
+    "how": "顺序 both_thumbs → lift；禁止盒子离桌时任一只手的拇指没碰着",
+    "op": "ext.physdiag.event-check",
+    "threshold": "preset f501-cyberdex/box"
+   },
+   {
+    "name": "轮数与参考的对照",
+    "how": "两个版本并排：配置是否只差参考、轮次与峰值误差的关系",
+    "op": "ext.physdiag.replay-compare",
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对两个版本的回放各跑一次 event-check，再跑一次 replay-compare，合计几秒",
+  "recommended_fix": "当时的做法：训练窗口定位“没握住就抬起”并给出三个选项，Codex 选“拇指压盖上沿、四指勾盖下沿”，交回参考代理改握法，让抬起之前先形成拇指对握；改完跑负例与相邻段回归，再从头训",
+  "boundary": "CyberDex 双手、F501 旧场景、单种子 s42、训练环境内的标称起点；不能说成成功率。v3g 实际改了第 1–1666 帧的手并加了预紧，元数据却仍写 box_carry_1213 的两处修复：“只差参考文件”不等于只改了握法。这组对照只说明在 v3c 的参考下练到 5999 轮没有补上对握，不说明加轮数在别的参考或探索设置下没有用",
+  "counterexamples": "“托住盒底”这条人的纠正在 v3c 里做到了（56–59% 的帧有手指在盒底），失败照旧；v3g 不托底也成功。人的纠正要落到真正的必要条件上",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "cyber-scribe",
+   "audit"
+  ],
+  "validity": "平台检查器复算与同事记录一致；单种子、无留出集，只有这一组对照",
+  "tags": [
+   "box-carry",
+   "grasp",
+   "reference-repair",
+   "training"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 4,
+  "lesson_id": "more-iterations-vs-reference",
+  "title": "旧 F501 两段记录：必要接触从没发生时加训练轮数的结果——点火棒 10 版共 28,493 轮、v6i 各检查点 0/512，搬盒 5999 轮峰值 23.9 mm；换了参考的搬盒 600 轮到 6.0 mm",
+  "layer": "playbook",
+  "source": {
+   "evidence": [
+    "F501_replays/summary.csv",
+    "F501_22 2/03_training/igniter.csv、box.csv",
+    "#2 点火棒 10 个版本合计 28,493 轮，v6i 30 个检查点标称起点都是 0/512"
+   ],
+   "evidence_kind": "sim",
+   "experiment": "f501-old-cyberdex",
+   "result_type": "训练记录与策略回放",
+   "who": "同事与训练窗口的多轮迭代（#2、#4）"
+  },
+  "applies_to": {
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ],
+   "tasks": [
+    "any"
+   ]
+  },
+  "trigger": "误差在多个检查点上都卡在同一个窗口；训满轮数仍不验收；在考虑继续加轮数还是回查参考",
+  "earliest_failure": "某个必要事件（对握、托底、食指入孔）在回放里从没发生或发生得太晚",
+  "cause_hypothesis": "两段的原因不同：搬盒是参考里拇指在抬起之后才接上，换参考后好转；点火棒后来经平台复核查明，训练场景里扳机是刚体，任务需要的自由度不存在（见 f501-old-igniter-trigger-rigid）。共同点是必要事件在回放里从没发生，加轮数没有改变这一点",
+  "human_judgment": "同事几次批准“继续训”与“改握法”；点火棒最终由同事决定改走运动学，失败没有解决",
+  "checks": [
+   {
+    "name": "必要事件是否发生",
+    "how": "事件检查：必要事件状态与顺序",
+    "op": "ext.physdiag.event-check",
+    "threshold": null
+   },
+   {
+    "name": "逐指接触对照",
+    "how": "参考要求接触的手指在回放里接触了多少帧",
+    "op": "ext.physdiag.event-check",
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对最新与较早两个检查点各跑一次事件检查，看必要事件有没有发生、是否在前移；这两段记录里都是一直没发生",
+  "recommended_fix": "当时的做法：确认必要事件在新旧检查点都没发生后停止加训，交给诊断代理找最早的失败事件，再交回参考代理改握法（搬盒 v3g）；点火棒改走运动学。原因是两段里加轮数都没有让必要事件出现，而换参考的搬盒很快好转",
+  "boundary": "两段观察，都是跟踪参考的 RL（Dex-SuperMimic 一类）、CyberDex 双手、必要事件在所有检查点都没发生的情形。不说明加轮数没用：必要事件偶尔发生或在前移时，加训可能有效；起点、课程、奖励等探索设置变了也要重新看",
+  "counterexamples": "圣诞树试用里开箱段有规则的一个种子 700 轮 0%、1000 轮 100%：0% 不等于做不到，先确认必要事件是不是根本没发生",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "cyber-scribe"
+  ],
+  "validity": "两段（#2、#4）的观察；#4 有只换参考的对照，#2 的主因后来查明是训练场景缺扳机关节",
+  "tags": [
+   "training",
+   "grasp",
+   "diagnosis",
+   "playbook"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "semantic-dof-must-survive-segmentation",
+  "title": "切段时任务需要的关节（扳机、开关）不能被刚体化；展示通道要标成展示",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "本次核查",
+   "evidence": [
+    "F501_replays/v6i_igniter_1800/scene/scene.xml（训练场景无扳机关节）",
+    "F501_v2.xml 第 357、421 行（side_slider 本来就是显示几何；trigger_hinge 属于胶枪）",
+    "F501_22 2/11_dialogues/01_Claude_RL/conversation.md 第 984、986 行、第 1613 行起（胶枪开关验收）"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "观察"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "switch",
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "任务要按扳机、开关、旋钮，训练却只看物体跟踪误差",
+  "earliest_failure": "训练场景里没有对应的关节或执行器",
+  "cause_hypothesis": "切段时为了先练稳“拿着”，把功能关节当成范围取舍固定掉（声明过，但验收没有功能事件）；展示用的 full22.npz 另加了扳机行程通道，看起来像是做到了。完整场景 F501_v2.xml 里点火棒的 trigger_slide（0–5 mm）配有位移传感器与 trigger_force 电机",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "关节在不在",
+    "how": "structure：joint_exists；物体库里直接推扳机的电机不能带进主场景（actuator_absent）",
+    "op": "ext.physdiag.event-check"
+   }
+  ],
+  "cheapest_validation": "L0：加载场景，列关节与执行器，秒级",
+  "recommended_fix": "把功能关节与接触面放回训练场景，验收里加功能事件（行程、灯芯）",
+  "boundary": "所有带功能部件的操作任务",
+  "counterexamples": "胶枪开关是反例：后加的开关验收（深度误差 <0.2 mm、至少按下 1.0 mm）拦住了第 400 轮从没按下开关的策略，不然这一段“已经按通过停掉了”",
+  "agents": [
+   "cyber-dex",
+   "cyber-scribe",
+   "physics-eval"
+  ],
+  "validity": "两段观察（点火棒、胶枪开关）；经复核更正（第 2 版）",
+  "tags": [
+   "structure",
+   "igniter",
+   "scene"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "config-only-reference-not-single-variable",
+  "title": "“配置只差参考文件”不等于单变量：参考的内容差异要自动生成并溯源",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "本次核查",
+   "evidence": [
+    "ref_v3c_box.npz 对 ref_v3g_box.npz：手腕、关节、接触在第 1–1666 帧都变了，新增预紧 q≠qs",
+    "ref_v3g_box.npz meta.repair 仍写 box_carry_1213 two windows"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "观察"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "两次训练配置只差参考文件，结论写成“改了握法所以变好”",
+  "earliest_failure": "参考里实际改的范围比声明的大，元数据没更新",
+  "cause_hypothesis": "修参考的代理整段重排、加了预紧，交付说明只写了两个窗口",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "参考内容差异",
+    "how": "按通道（手腕、关节、指尖、接触、物体）逐帧比，列出改动的帧段",
+    "op": "ext.physdiag.replay-compare"
+   }
+  ],
+  "cheapest_validation": "replay-compare 的 reference_diff 与 reference_changed_windows，秒级",
+  "recommended_fix": "每次改参考都附内容差异与来历；审核按差异核对声明",
+  "boundary": "所有改参考的研究",
+  "counterexamples": "",
+  "agents": [
+   "audit",
+   "cyber-scribe"
+  ],
+  "validity": "单次观察",
+  "tags": [
+   "audit",
+   "reference-repair",
+   "provenance"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "segment-scene-needs-neighbors",
+  "title": "单段通过不等于能衔接：段场景要带相邻物体与支撑，尽早做接力测试",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "训练窗口与同事",
+   "evidence": [
+    "F501_22 2/22段说明.csv：#8 tbase 第 400 轮通过",
+    "接到前后段时 5 步、164 步内底座偏离 50 mm 以上（读者核对 07_continuity）"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "失败样例"
+  },
+  "applies_to": {
+   "tasks": [
+    "base-extract",
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "单段很快通过、接起来就坏",
+  "earliest_failure": "交接时刻：下一段的入口状态不在它训练时见过的范围里",
+  "cause_hypothesis": "单段场景只有目标物和一个平面，掩盖了箱内的约束",
+  "human_judgment": "同事问过“最后能连起来吗”，训练窗口提议接力测试，同事当时选择“先不测”",
+  "checks": [
+   {
+    "name": "交接余量",
+    "how": "段末状态与下一段入口：物体误差、指尖误差、线速度、角速度（10 mm / 10 mm / 0.03 m/s / 0.3 rad/s）",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "用已有策略做一次两段接力回放（只评测，不训练）",
+  "recommended_fix": "段场景保留相邻物体与支撑；开训前做衔接检查",
+  "boundary": "分段训练的长任务",
+  "counterexamples": "",
+  "agents": [
+   "cyber-mimic",
+   "cyber-scribe"
+  ],
+  "validity": "单次观察（#8）",
+  "tags": [
+   "handoff",
+   "scene",
+   "training"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "manual-release-is-not-acceptance",
+  "title": "人工放行、运动学演示、拼接展示、训练日志的成功数，都不是验收：分开记账",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "同事看视频放行；看守脚本自动验收",
+   "evidence": [
+    "F501_22 2/07_continuity/eval/acceptance.log",
+    "22段说明.csv：15 段自动、5 段人工放行（tgreen 11 mm、tfit 10.6 mm、s0016 12.1 mm、bottle 17–18 mm、igniter2 13.3 mm 与左指尖 27 mm）、2 段运动学"
+   ],
+   "evidence_kind": "sim",
+   "result_type": "人工放行"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "汇报“22 段里 20 段通过”这一类数字",
+  "earliest_failure": "",
+  "cause_hypothesis": "放行时放宽了阈值却只记“看视频放行”；后来的双起点规则下还有两段“自动通过”其实不达标",
+  "human_judgment": "同事看视频决定放行",
+  "checks": [
+   {
+    "name": "放行的口径",
+    "how": "每条放行记下放宽了哪个指标、放宽到多少、理由",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "对着验收日志逐段核对",
+  "recommended_fix": "放行单独记账；结论里分开报自动验收、人工放行、运动学",
+  "boundary": "所有带人工判断的验收",
+  "counterexamples": "",
+  "agents": [
+   "physics-eval",
+   "audit"
+  ],
+  "validity": "核对过日志",
+  "tags": [
+   "evaluation",
+   "audit",
+   "evidence"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "relay-by-human-repair-request",
+  "title": "代理之间靠人转贴的修复请求：结构有效，但执行者要单独成字段，接收方要自己复验",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "训练窗口（Claude Code）→ 同事转贴 → Codex",
+   "evidence": [
+    "F501_22 2/11_dialogues/04_requests/*.md（13 份）",
+    "codex_exports/conversation.md：转贴里的路由语句两次被 Codex 当成指令转给别的子代理（L4138、L4861）"
+   ],
+   "evidence_kind": "human（对话记录）",
+   "result_type": "协作记录"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "一个代理发现问题、要另一个代理去改",
+  "earliest_failure": "信息在转贴中丢失（tfit 幸存者精度）或被误路由；接收方承诺的复验只转述了对方的数字",
+  "cause_hypothesis": "两个代理不直接通信，人当信道；请求里没有独立的执行者字段与验收条件",
+  "human_judgment": "同事负责转贴、选方案、批准开训",
+  "checks": [
+   {
+    "name": "请求的结构",
+    "how": "问题（帧区间、数值、逐指接触）、要求（硬约束）、交付、验收、执行者字段",
+    "op": null
+   },
+   {
+    "name": "接收方复验",
+    "how": "接收方用自己的检查器复算（门检、事件检查），不转述对方的数",
+    "op": "ext.physdiag.event-check"
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "在平台里用委派与回报代替转贴：team_delegate 写目标、不变条件与验收；team_report 带证据编号；接收方独立复算",
+  "boundary": "多代理协作",
+  "counterexamples": "请求本身也会出错：帧号换算公式 k/3 写错（应为 0.3k）、速度与加速度单位混用",
+  "agents": [
+   "cyberagent-lead",
+   "physics-diag",
+   "cyber-scribe",
+   "cyber-mimic"
+  ],
+  "validity": "协作记录的观察",
+  "tags": [
+   "collaboration",
+   "repair-request"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "old-lesson-used-to-skip-gates",
+  "title": "旧 F501 两次以别的任务训成功为由跳过门检直接开训：点火棒始终没通过，酒瓶训到 16399 轮、关键点误差 17–18 mm，同事看视频放行（记为主要是落桌弹跳）",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-old-cyberdex",
+   "who": "训练窗口建议、同事批准",
+   "evidence": [
+    "11_dialogues/01_Claude_RL L9377：用“可乐就是在回放没通过的情况下训练成功的”建议直接训酒瓶",
+    "L14109：用“听筒当初也是靠训练学会握稳的”建议开训点火棒",
+    "结果：点火棒始终没通过（F501_22 2/02_summary/22段说明.csv：未放行，改走运动学）；酒瓶训到 16399 轮，同事看视频放行，关键点 17–18 mm，记为主要是落桌弹跳（F501_22 2/02_summary/accepted.log:18）"
+   ],
+   "evidence_kind": "human（对话记录）",
+   "result_type": "失败样例"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "想跳过零修正回放、穿透检查直接开训，理由是别的任务曾在门检没过时训成功",
+  "earliest_failure": "",
+  "cause_hypothesis": "当时的理由是可乐、听筒曾在回放没过的情况下训练成功；别的物体、别的参考上的成功不一定适用。点火棒的失败后来查明主要是训练场景里扳机为刚体（见 f501-old-igniter-trigger-rigid），不能全部归到跳过门检",
+  "human_judgment": "同事两次选了“直接训”",
+  "checks": [
+   {
+    "name": "门检",
+    "how": "零修正回放、标准起点 k0 与随机起点存活、手指抖动、全场景穿透",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "分钟级门检",
+  "recommended_fix": "这两次的结果见标题。可以这样用：把别的任务的成功当作待验证的假设，先跑零修正回放与穿透检查，核对物体、参考与适用范围，再决定是否开训；门检结果和训练结果分开记",
+  "boundary": "两次观察，旧 F501 CyberDex 场景；跳过门检与否没有做过对照",
+  "counterexamples": "",
+  "agents": [
+   "cyber-mimic",
+   "cyberagent-lead"
+  ],
+  "validity": "两次观察，无对照",
+  "tags": [
+   "gates",
+   "playbook",
+   "training"
+  ]
+ }
+]

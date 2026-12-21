@@ -1,0 +1,121 @@
+{
+ "schema_version": "AlgorithmManifest.v1",
+ "version": "0.2.0",
+ "revision": "physdiag-0.1",
+ "owner": "platform",
+ "capability": "s2s/physical-diagnosis",
+ "capabilities": [
+  "evaluate",
+  "report"
+ ],
+ "stage": "evaluate",
+ "deterministic": true,
+ "timeout_s": 900,
+ "code_paths": [
+  "../__init__.py",
+  "../adapter.py",
+  "../trace.py",
+  "../events.py",
+  "../tracking.py",
+  "../compare.py",
+  "../settle.py",
+  "../specs/f501-apollo-01_ignite.json",
+  "../specs/f501-apollo-02_chair.json",
+  "../specs/f501-cyberdex-igniter.json",
+  "../specs/f501-cyberdex-box.json"
+ ],
+ "algorithm_id": "ext.physdiag.settle-check",
+ "entrypoint": "cmd:python -m physdiag.adapter settle-check",
+ "inputs": {
+  "replay": "ManipulationReplay",
+  "package": "ScenePackage",
+  "task": "TaskDefinition"
+ },
+ "outputs": {
+  "report": "PhysDiagnosis",
+  "details": "PhysDiagnosisDetails"
+ },
+ "config": {
+  "bodies": {
+   "type": "array",
+   "default": [],
+   "description": "看哪几个物体，例如 [\"chair0\"]",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "source_frame": {
+   "type": "integer",
+   "range": [
+    0,
+    100000
+   ],
+   "default": null,
+   "description": "从参考的哪一帧（原始帧号）开始",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "frame": {
+   "type": "integer",
+   "range": [
+    0,
+    100000
+   ],
+   "default": null,
+   "description": "或者用轨迹里的帧下标",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "seconds": {
+   "type": "number",
+   "range": [
+    0.1,
+    10
+   ],
+   "default": 2.0,
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "tol_mm": {
+   "type": "number",
+   "range": [
+    0.1,
+    1000
+   ],
+   "default": 10,
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "tol_deg": {
+   "type": "number",
+   "range": [
+    0.1,
+    90
+   ],
+   "default": 5,
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  }
+ },
+ "changelog": "0.2.0：解压改到运行自己的工作目录并用完即删（0.1.0 解压到系统临时目录不删，写满了内置盘）；计数用 Python 布尔（numpy 布尔让成立帧数少算）；运动学参考改出来的负例仍把扳机行程当未知；负例自检要求预期的违反是负例新引入的（原轨迹本来就有的不算）；稳定性检查加初始帧基线；规格：新点火的长桌支撑按 3 mm 间距判、加“没人碰却在升高”，旧 F501 两份补负例。缺陷多由 12/20 的研究团队查出。 把机器人挪开，物体从那一帧的位姿、零速度开始在物理里放几秒，看移了多远、转了多少。0.1.0：首次接入",
+ "known_limits": [
+  "初速度为 0：只说明摆放稳不稳，不说明策略能放成这样"
+ ],
+ "evidence_kind": "sim",
+ "optional_inputs": [
+  "replay",
+  "package",
+  "task"
+ ]
+}

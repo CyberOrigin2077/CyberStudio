@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "default": "",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "code_digest": {
+          "default": "",
+          "title": "Code Digest",
+          "type": "string"
+        },
+        "core_build": {
+          "default": "",
+          "title": "Core Build",
+          "type": "string"
+        },
+        "adapter": {
+          "default": "",
+          "title": "Adapter",
+          "type": "string"
+        },
+        "runtime_digest": {
+          "default": "",
+          "title": "Runtime Digest",
+          "type": "string"
+        },
+        "env_lock": {
+          "default": "",
+          "title": "Env Lock",
+          "type": "string"
+        },
+        "config_digest": {
+          "default": "",
+          "title": "Config Digest",
+          "type": "string"
+        },
+        "input_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Input Digests",
+          "type": "object"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "evidence_kind": {
+          "default": "fixture",
+          "enum": [
+            "fixture",
+            "mock",
+            "sim",
+            "human",
+            "real"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "fixture_lineage": {
+          "default": false,
+          "title": "Fixture Lineage",
+          "type": "boolean"
+        },
+        "principal": {
+          "default": "",
+          "title": "Principal",
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": true,
+          "title": "Extra",
+          "type": "object"
+        }
+      },
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "Artifact.v1",
+      "default": "Artifact.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "artifact_id": {
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "content_schema": {
+      "default": "",
+      "title": "Content Schema",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "attempt": {
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "node": {
+      "title": "Node",
+      "type": "string"
+    },
+    "output_name": {
+      "title": "Output Name",
+      "type": "string"
+    },
+    "parent_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Parent Ids",
+      "type": "array"
+    },
+    "uri": {
+      "title": "Uri",
+      "type": "string"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "type": "string"
+    },
+    "byte_length": {
+      "title": "Byte Length",
+      "type": "integer"
+    },
+    "media_type": {
+      "title": "Media Type",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "fixture",
+        "mock",
+        "sim",
+        "human",
+        "real"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "visibility": {
+      "default": "public",
+      "enum": [
+        "public",
+        "auditor",
+        "platform"
+      ],
+      "title": "Visibility",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "kind",
+    "run_id",
+    "attempt",
+    "node",
+    "output_name",
+    "uri",
+    "sha256",
+    "byte_length",
+    "media_type",
+    "evidence_kind",
+    "provenance",
+    "created_at"
+  ],
+  "title": "ArtifactEnvelope",
+  "type": "object"
+}

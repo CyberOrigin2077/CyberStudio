@@ -1,0 +1,49 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.hand2sim.playback",
+  "version": "0.4.0",
+  "revision": "hand2sim-0.4",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m hand2sim.adapters.playback",
+  "capability": "shared/visualization",
+  "runtime": {
+    "env": "hand2sim"
+  },
+  "inputs": {
+    "video": "HumanVideo",
+    "episode": "HumanEpisode",
+    "robot": "RobotModel",
+    "rollout": "TrackingRollout",
+    "other": "TrackingRollout",
+    "other_robot": "RobotModel"
+  },
+  "outputs": {
+    "video": "Playback"
+  },
+  "optional_inputs": [
+    "other",
+    "other_robot"
+  ],
+  "capabilities": [
+    "report"
+  ],
+  "stage": "report",
+  "config": {},
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "timeout_s": 1800,
+  "code_paths": [
+    "../__init__.py",
+    "../job.py",
+    "../adapters/__init__.py",
+    "../human.py",
+    "../hand.py",
+    "../tendon.py",
+    "../view.py",
+    "../adapters/playback.py"
+  ],
+  "changelog": "人手录像与仿真里的机器人手并排的回放视频。0.4.0：左手也能放；人手与机器人手不是同一侧的，录像左右翻过来。0.3.0：两段可以是两只不同的手（other_robot）；镜头自动对准手心。0.2.0：手模型多了指节的位置，算法没有变。0.1.0：首次接入",
+  "known_limits": [
+    "需要能离屏渲染：没有显示器的 Linux 要在执行环境里设 MUJOCO_GL=egl"
+  ]
+}

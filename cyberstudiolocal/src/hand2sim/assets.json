@@ -1,0 +1,122 @@
+{
+ "about": "hand2sim 用到的公开文件：固定到具体的提交，下载后核对 sha256。许可是各自仓库里写的，再分发之前请看原文",
+ "sources": {
+  "menagerie": "https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro",
+  "dex-retargeting": "https://github.com/dexsuite/dex-retargeting/tree/3f56141bc8bd2760d5e452e382937269554ebb21/example/vector_retargeting/data",
+  "mediapipe": "https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker"
+ },
+ "files": [
+  {
+   "path": "menagerie/wonik_allegro/right_hand.xml",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/right_hand.xml",
+   "sha256": "cec3efe34be49c8220c23afdae0cfacbce10164a5bc7c34075b6668ee0a862a6",
+   "bytes": 9983,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/LICENSE",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/LICENSE",
+   "sha256": "09c187439ecece8b00330e71eb988d3d30f29373c580dc31ab54200d0aa4deb4",
+   "bytes": 1289,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/base_link.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/base_link.stl",
+   "sha256": "4060e1ae52bca21367e15a1dfab16bc7c2e81849566631b7f55e2cf376b7bc85",
+   "bytes": 163884,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_0.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_0.0.stl",
+   "sha256": "32b90a6744d472a6ffaee02cbf32eb8a5600b1da0944e86aeb9f53503a9f8ac9",
+   "bytes": 57584,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_1.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_1.0.stl",
+   "sha256": "e3dfb35b6682f62f18ca6ed0b39cb94ff627b68e0e3373cf7212390574604680",
+   "bytes": 70084,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_2.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_2.0.stl",
+   "sha256": "9c98477c65b45f5a3de1df0e1b54281da2385f4eafd057d103ab40893771c2d0",
+   "bytes": 52884,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_3.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_3.0.stl",
+   "sha256": "fe333088176395aa7d8a913aa953d3cd649c4c77753224239b78b2c99e3e314c",
+   "bytes": 18084,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_3.0_tip.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_3.0_tip.stl",
+   "sha256": "9c3fa04fea0dfa1257c8a1b02d2b7d982b0d985c1ddda1edf148827944835f39",
+   "bytes": 71984,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_12.0_right.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_12.0_right.stl",
+   "sha256": "c5418fc127311eefee1d8ee69dfcfde2157d038286900bee91608d2701b00f13",
+   "bytes": 204284,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_13.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_13.0.stl",
+   "sha256": "e906896afc078a12c9c377e3a2b07f375583d3b869581f9962030cabc888be29",
+   "bytes": 22484,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_14.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_14.0.stl",
+   "sha256": "a9e4983e4bff7fc7d868b4965c9865edb2669b946434095703766202b5de01ff",
+   "bytes": 46884,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_15.0.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_15.0.stl",
+   "sha256": "bf963adb775b79b27649f4f5dff4ced58ef676ce86cc677de49d3810382d11e0",
+   "bytes": 43284,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "menagerie/wonik_allegro/assets/link_15.0_tip.stl",
+   "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/526cc497b73413ecd990200b926be9357c6e6b26/wonik_allegro/assets/link_15.0_tip.stl",
+   "sha256": "a7147c765d4b6d2eb16fa14bba2e8eceec4a750bc346260893ca02aca1fd7a63",
+   "bytes": 71984,
+   "license": "BSD-2-Clause"
+  },
+  {
+   "path": "dex-retargeting/human_hand_video.mp4",
+   "url": "https://raw.githubusercontent.com/dexsuite/dex-retargeting/3f56141bc8bd2760d5e452e382937269554ebb21/example/vector_retargeting/data/human_hand_video.mp4",
+   "sha256": "d306af128862940fc6e3c737a42ec6b00a137fff1c37b10805fe2c143c62ddb8",
+   "bytes": 596459,
+   "license": "MIT"
+  },
+  {
+   "path": "dex-retargeting/LICENSE",
+   "url": "https://raw.githubusercontent.com/dexsuite/dex-retargeting/3f56141bc8bd2760d5e452e382937269554ebb21/LICENSE",
+   "sha256": "9fe9a2d1a06b91db137b5f50ee4e3914b0b8c1df523b81bdd0a9d930e1ce6106",
+   "bytes": 1075,
+   "license": "MIT"
+  },
+  {
+   "path": "mediapipe/hand_landmarker.task",
+   "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+   "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+   "bytes": 7819105,
+   "license": "Apache-2.0"
+  }
+ ]
+}

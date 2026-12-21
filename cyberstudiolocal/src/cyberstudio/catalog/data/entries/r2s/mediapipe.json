@@ -1,0 +1,29 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mediapipe",
+  "name": "MediaPipe",
+  "capabilities": [
+    "r2s/hand-pose-estimation",
+    "r2s/human-pose-estimation",
+    "r2s/head-pose-estimation"
+  ],
+  "summary_zh": "Google 的跨平台端侧机器学习方案框架，提供现成的手部、人体、面部关键点检测等视觉任务，可实时运行。",
+  "url": "https://github.com/google-ai-edge/mediapipe",
+  "paper_url": "https://arxiv.org/abs/1906.08172",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 为 Apache-2.0（文件内另附 utf/ 目录的一段单独许可声明）。仓库页面和官方方案指南页面都没有说明预训练模型的许可，使用前需到各模型的说明页另行确认。"
+  },
+  "inputs_zh": "图像或视频流。",
+  "outputs_zh": "按官方方案指南：Hand Landmarker 输出 21 个三维手部关键点与左右手判别；Pose Landmarker 输出 33 个全身三维关键点（可选分割掩码）；Face Landmarker 输出 478 个三维面部关键点与 52 个表情系数。本次读到的页面没有提到直接输出头部六自由度位姿，放在头部能力下是因为它提供面部关键点。",
+  "runtime_notes_zh": "支持 Web、Android、iOS、Python、Flutter；端侧 CPU 与 GPU 加速。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/google-ai-edge/mediapipe",
+    "https://raw.githubusercontent.com/google-ai-edge/mediapipe/HEAD/LICENSE",
+    "https://developers.google.com/edge/mediapipe/solutions/guide"
+  ]
+}

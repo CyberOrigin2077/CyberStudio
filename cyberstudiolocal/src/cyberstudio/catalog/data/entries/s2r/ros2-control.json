@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "ros2-control",
+  "name": "ros2_control",
+  "capabilities": [
+    "s2r/hardware-interface"
+  ],
+  "summary_zh": "ROS 2 的通用控制框架，把机器人控制拆成“硬件抽象”和“控制器”两侧：硬件组件对外暴露状态接口和命令接口，控制器管理器负责把控制器与硬件接起来并运行控制循环。",
+  "url": "https://github.com/ros-controls/ros2_control",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/ros-controls/ros2_control/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": ""
+  },
+  "inputs_zh": "在 URDF 的 ros2_control 标签里声明的硬件插件、关节与接口；厂商或用户自己实现的硬件组件（system、sensor、actuator 三类）。",
+  "outputs_zh": "统一的状态接口与命令接口，供控制器读写。",
+  "runtime_notes_zh": "构建状态表列出 ROS 2 Rolling、Lyrical、Jazzy、Humble；CI 任务名对应 Ubuntu。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/ros-controls/ros2_control",
+    "https://raw.githubusercontent.com/ros-controls/ros2_control/HEAD/LICENSE",
+    "https://control.ros.org/rolling/doc/getting_started/getting_started.html"
+  ]
+}

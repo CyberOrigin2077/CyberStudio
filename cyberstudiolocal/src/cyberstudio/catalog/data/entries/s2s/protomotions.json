@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "protomotions",
+  "name": "ProtoMotions",
+  "capabilities": [
+    "s2s/motion-imitation"
+  ],
+  "summary_zh": "NVIDIA 的 GPU 加速框架（当前为 ProtoMotions3），用来训练物理仿真里的数字人和人形机器人控制器，包含运动跟踪、MaskedMimic 等方法，并带一个把人体运动重定向到机器人的优化器。",
+  "url": "https://github.com/NVlabs/ProtoMotions",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/NVlabs/ProtoMotions/HEAD/LICENSE.md",
+    "verified": true,
+    "notes_zh": "代码与权重许可不同：README 写明源码为 Apache-2.0；NVIDIA 提供的预训练模型按 NVIDIA Open Model License 发布（除非模型卡片另有说明）。legal/ 目录里有涉及 Unitree、BeyondMimic、Isaac Lab、SMPL / SMPL-H 的第三方声明（本次未读）。所用动作数据集的许可需另行确认。"
+  },
+  "inputs_zh": "人体或机器人的参考运动；README 列出 AMASS、PHUMA、BONES-SEED（BVH 与 G1 CSV）、Kimodo 输出和 SOMA 骨架格式。",
+  "outputs_zh": "训练好的控制策略，可导出 ONNX 供部署；重定向后的机器人运动。",
+  "runtime_notes_zh": "仿真后端可选 IsaacLab、Newton、MuJoCo（另有 IsaacGym 的 Docker 配置），README 说明 Genesis 后端已移除；需要 GPU（README 举例的一次训练用了 24 块 A100）。实验性的部署运行时为 C++20 加 TensorRT。README 给的框架引用条目没有论文链接，所以 paper_url 留空。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/NVlabs/ProtoMotions",
+    "https://raw.githubusercontent.com/NVlabs/ProtoMotions/HEAD/LICENSE.md"
+  ]
+}

@@ -1,0 +1,123 @@
+/* 性能演进（.ev-）*/
+.ev-asof { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+.ev-scope { list-style: none; margin: -8px 0 0; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; border: 1px solid var(--hair); border-radius: var(--r-m); background: var(--sunk); font-size: 13px; color: var(--ink-2); }
+.ev-scope li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ev-scope-x .i { color: var(--ink-3); flex: none; }
+.ev-scope-x span { overflow-wrap: anywhere; }
+/* 区块标题可接收焦点（页内跳转后移焦点），不画焦点框 */
+.ev-page .sec-head h2[tabindex="-1"]:focus { outline: none; }
+
+/* 图例补充：竖线（参考线 / 代码更新）、点 + 线（同一版评测代码内连线） */
+.ev-vkey { display: inline-block; width: 2px; height: 13px; border-radius: 1px; background: var(--c); flex: none; }
+.ev-lk { position: relative; display: inline-block; width: 16px; height: 2px; border-radius: 2px; background: var(--c); flex: none; }
+.ev-lk::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--c); }
+.ev-legend-row { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
+.ev-latest { color: var(--ink-3); font-size: 12.5px; }
+
+/* 控制表现：结论、轮次说明、三张小倍数图 */
+.ev-ctl-lead { margin: 0 0 12px; font-size: 15px; color: var(--ink); line-height: 1.65; max-width: 120ch; }
+.ev-rounds { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ev-rounds li { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.ev-rounds b { color: var(--ink-2); font-weight: 600; }
+.ev-rounds .trace { padding: 1px 4px; }
+/* 三张卡片用行子网格（subgrid）共用“标题读数 / 图 / 说明”三行的高度：读数换行时各图的绘图区仍然对齐 */
+.ev-sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.ev-sm { padding: 14px 16px 12px; min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; }
+.ev-sm-head { display: grid; gap: 4px; align-content: start; }
+.ev-sm-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; }
+.ev-sm-head h3 { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.ev-th { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ev-unit { color: var(--ink-3); font-weight: 400; font-size: 13px; }
+.ev-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ev-read span { display: inline-flex; align-items: center; gap: 6px; }
+.ev-read .mk { align-self: center; }
+.ev-read b { color: var(--ink); font-weight: 600; font-size: 15px; }
+.ev-read small { font-size: 12px; color: var(--ink-3); margin-left: -2px; }
+.ev-read .ev-good { color: var(--lime); }
+.ev-sm-chart { min-width: 0; }
+.ev-sm-note { font-size: 12.5px; color: var(--ink-3); line-height: 1.6; border-top: 1px solid var(--hair); padding-top: 8px; }
+.ev-page .chart-tip .ev-tip-line { color: var(--ink-3); font-size: 12px; line-height: 1.6; margin-top: 2px; }
+.ev-foot { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; max-width: 120ch; }
+.ev-foot .i { margin-top: 4px; color: var(--ink-3); flex: none; }
+.ev-foot.ev-warn, .ev-foot.ev-warn .i { color: var(--amber); }
+
+/* 通用：带数据表切换的图块 */
+.ev-panel { padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.ev-lead { font-size: 15px; color: var(--ink); line-height: 1.6; }
+.ev-chart { min-width: 0; }
+.ev-chart > .chart-top { flex-wrap: wrap; row-gap: 6px; }
+.ev-table { border-top: 1px solid var(--hair); max-height: 440px; overflow: auto; }
+.ev-table .tbl td, .ev-table .tbl th { white-space: nowrap; }
+.ev-axis-note { color: var(--ink-3); font-size: 12.5px; }
+
+/* 模型版本：参数分布条 */
+.ev-ver-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+/* 各行共用同一组列宽（subgrid），横条在各行对齐，便于上下比较 */
+.ev-pr-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(220px, 2.6fr) max-content; column-gap: 20px; }
+.ev-pr { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+.ev-pr:last-child { border-bottom: 0; }
+.ev-pr-name b { display: block; font-size: 13.5px; font-weight: 500; }
+.ev-pr-name small { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ev-pr-track { position: relative; height: 26px; margin: 0 7px; }
+.ev-pr-rail { position: absolute; left: -7px; right: -7px; top: 10px; height: 6px; border-radius: 6px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hair); }
+.ev-pr-dot { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--panel); }
+.ev-pr-nom { position: absolute; top: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--ink); z-index: 1; }
+.ev-pr-val { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 13px; }
+.ev-pr-val b { font-weight: 600; }
+.ev-pr-val small { color: var(--ink-3); }
+
+/* 对照实验：研究问题 → 预算条件 → 逐次实验 */
+.ev-q { padding: 18px 20px 20px; display: grid; gap: 14px; min-width: 0; }
+.ev-q + .ev-q { margin-top: 16px; }
+.ev-q-head { display: grid; gap: 6px; }
+.ev-q-head h3 { font-size: 16px; line-height: 1.55; }
+.ev-q-head h3 .dim { font-weight: 500; }
+.ev-q-meta { color: var(--ink-3); font-size: 13px; }
+.ev-arms { display: grid; gap: 4px; margin: 4px 0 0; font-size: 13.5px; }
+.ev-arms div { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.ev-arms dt { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
+.ev-arms dd { margin: 0; color: var(--ink-2); }
+.ev-conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 4px; }
+.ev-cond { border: 1px solid var(--hair); border-radius: var(--r-m); padding: 14px 16px 6px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.ev-cond h4 { font-size: 14.5px; }
+.ev-cond-sum { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.ev-exp { border-top: 1px solid var(--hair); padding: 10px 0 8px; display: grid; gap: 4px; min-width: 0; }
+.ev-exp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; }
+.ev-exp-head b { font-size: 13.5px; }
+.ev-exp-head .trace { margin-left: auto; }
+.ev-claim { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.ev-exp-plot { min-width: 0; }
+.ev-exp-verdict { font-size: 13.5px; color: var(--ink); line-height: 1.6; }
+.ev-exp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; color: var(--ink-3); }
+.ev-more { margin-top: 12px; }
+
+/* 尚未评测 */
+.ev-todo-list { list-style: none; margin: 0; padding: 4px 20px; }
+.ev-todo { display: grid; grid-template-columns: minmax(160px, 220px) minmax(170px, 250px) minmax(0, 1fr); gap: 6px 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.ev-todo:last-child { border-bottom: 0; }
+.ev-todo-name b { display: block; font-size: 14.5px; }
+.ev-todo-name small { color: var(--ink-3); font-size: 12.5px; }
+.ev-todo-why { color: var(--ink-2); font-size: 13.5px; line-height: 1.65; min-width: 0; overflow-wrap: anywhere; }
+.ev-todo-why .tip { margin-left: 2px; }
+
+@media (max-width: 1100px) {
+  .ev-pr-list { grid-template-columns: minmax(150px, 1fr) minmax(200px, 2fr); }
+  .ev-pr-val { grid-column: 1 / -1; justify-content: flex-start; margin-top: -4px; }
+}
+@media (max-width: 860px) {
+  .ev-todo { grid-template-columns: 1fr auto; }
+  .ev-todo-why { grid-column: 1 / -1; }
+  .ev-conds { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .ev-pr-list { grid-template-columns: minmax(0, 1fr); }
+  .ev-pr { row-gap: 2px; }
+  .ev-pr-val { margin-top: 0; flex-wrap: wrap; white-space: normal; }
+  .ev-ver-head { flex-direction: column; gap: 6px; }
+  .ev-panel, .ev-q { padding: 14px 14px 16px; }
+  .ev-cond { padding: 12px 12px 4px; }
+  .ev-todo-list { padding: 4px 14px; }
+  .ev-sm-grid { grid-template-columns: minmax(0, 1fr); }
+  .ev-sm { padding: 14px 12px 12px; }
+  .ev-rounds { gap: 4px 14px; }
+}

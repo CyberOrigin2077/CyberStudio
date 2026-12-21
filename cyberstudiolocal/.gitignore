@@ -1,0 +1,33 @@
+# 下面几条不带结尾的斜杠：带斜杠只匹配真目录，指向别处的符号链接会漏掉
+# 实验库与隐藏参数（隐藏参数、审计种子、角色令牌）：永不入版本库
+var
+vault
+
+# 本地环境、构建与缓存
+.venv
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# 科研会话临时文件
+research/sessions/*/scratch/
+
+# 个人设置与系统文件
+**/.claude/settings.local.json
+.DS_Store
+._*
+
+# 外部上游源码、权重与其虚拟环境：只按 third_party/*/SOURCE.json 拉取到本地，不入库
+third_party/*/checkout
+third_party/*/weights
+
+# MuJoCo 警告日志（测试里故意构造的发散模型会写入）
+MUJOCO_LOG.TXT
+
+# 诊断器本机试跑的解包目录，不随插件提交
+/src/physdiag/capabilities/physdiag-*/

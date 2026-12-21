@@ -1,0 +1,11 @@
+{
+  "schema_version": "HiddenProbeRequest.v1",
+  "request_id": "<会话名>-probe-001",
+  "target": "hidden/wuji-reorient-h1",
+  "mode": "closed_loop",
+  "episodes": [0, 1, 2, 3, 4, 5, 6, 7],
+  "max_steps": null,
+  "controller_id": null,
+  "question": "<这次探测要回答什么；为什么现在做它、预算怎么分配>",
+  "_说明": "closed_loop：用基线（controller_id 为 null）或已登记候选在 Hidden Target 上跑闭环；open_loop：另给 ctrl_file（npz，键 ctrls，形状 [回合数, 步数, 关节数]，按回合给执行器目标序列）做系统辨识式探测。episodes 是冻结基线 Source 包里的回合编号（同初态、同目标），单次最多 64 个，每个回合计 1 个预算单位；同一请求重复提交不重复扣费。"
+}

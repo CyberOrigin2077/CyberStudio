@@ -1,0 +1,537 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "f501-dynamics-rl-route",
+  "title": "同事做过的网络训练与结果：T2a 世界模型加想象 BPTT（2048 环境），v13–v17 每版评测 0/32，其中 v15–v17 所跟参考的按压段开环物理推不到；拉椅 XMimic 身体跟踪训练 4000 轮，纯策略双手同时 >1 N 占 0.39%",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事用研究代理做的历史实验，依据同事自己写的说明与评测记录整理（T2a 交接文档、训练包与 candle_reward 说明、补包 README 与拉椅评测记录、PLAYBOOK）",
+   "evidence": [
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:18-22（最近的 RL 模型都是 0/32，卡在按压阶段；v18 刚开训被用户叫停，没存模型）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:124-129（v15–v17 每版 0/32 后用户的选择；交接时先不训练）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:159-160、170-205（T2a 结构：世界模型加想象 BPTT、MuJoCo Warp 批量仿真；奖励、终止与成功判定）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:260-274（T2a 版本史：v13–v17 每版 0/32，v18 被叫停）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:276-283（同事自己总结的 RL 经验：参考不可行、探索、终止原因、30 步滞后）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:305-309（下托可行性检查：一次推只伸出 14 mm，需要约 30 mm 以上）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:346（同事原文：不要让 RL 去追一个物理上做不到的物体轨迹）",
+    "CyberStudio_F501_Training/README.md:27（点火网络默认 2048 并行环境；50 Hz 控制、2 ms 物理步）",
+    "CyberStudio_F501_Training/README.md:38（candle_contact 32 次没有一次成功持枪并用食指点火）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/README.md:7-11（contact 与 base 对照：同一 v17 权重起步、2048 环境、500 轮、423 个状态的参考；接触奖励塑形）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/runs/candle_contact/check.txt:3-5（32 回合 0 成功；持握状态下离桌超 10 cm 的回合数；两次推结束时的伸出量）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/runs/candle_contact/NOTE.txt、config.json（T2A_MID_FROM=press、mid_frac 0.5、500 轮、v17 热启动）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:31（无成功手内扣压专用网络证据）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:33-34（拉椅网络对应身体跟踪训练与自由椅评测，最终演示没有调用；仅身体跟踪良好不能判断拉椅成功）",
+    "CyberStudio_F501_Training/F501/pipeline/chair/apollo/weights/args.json（拉椅网络：128 环境、4000 轮、horizon 32、contact_reward 1.0）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/evidence/chair/free0.json、free0.85.json（纯策略与混入 85% 臂手参考的自由椅评测：双手同时 >1 N 比例、根误差、非手接触、椅终点误差）",
+    "Studio_F501/F501_PLAYBOOK.md:360-361、404（问题与实验的对应；分段教师蒸馏再全段 RL 微调的建议）",
+    "CyberStudio_F501_Training/README.md:52（未交付单一长程通关网络）"
+   ],
+   "evidence_kind": "sim（同事历史训练与评测）",
+   "result_type": "历史网络训练记录：做了什么、在什么条件下、结果"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter",
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "要为 F501 点火或拉椅训练网络策略（跟踪参考的策略或残差策略），想先知道同事训过什么、在什么条件下、结果如何；或训练回报在涨、必要事件不发生、评测 0/32，要和同事的记录对照",
+  "earliest_failure": "同事记录里首个没发生的必要事件：T2a v15–v17 按压段手指一直没把点火器推出去（v15 按压段无接触、点火器停在桌沿内 73 mm；v16 的 push_face 约 0.005 一直没涨）；candle_contact 第二推结束时存活 16 回合，伸出量中位数 14.65 mm（同事的下托检查要求约 30 mm 以上）；拉椅网络双手几乎从不同时受力",
+  "cause_hypothesis": "同事自己的分析（交接文档 5.2）：①参考在物理上不可行时奖励没有可学的样本——ref v15 要求按压段伸出 36 mm，开环物理最多推到桌沿附近，v16、v17 加推的奖励后策略只会悬停或学别的办法（v17 松手后用小指把点火器拍出桌沿）；②探索：手要先钩到把手远侧面才有推的效果，策略从没碰到那一面，约 10 mm 的接近引导范围太小；③物体项允许 30 步滞后，策略可以停着等；④v16 有 20/32 回合是点火器掉桌终止，不是偏离参考。candle_contact 的失败同事只留了评测记录，没有写原因分析。拉椅：补包 README 写明这个网络对应身体跟踪训练与自由椅评测，仅身体跟踪良好不能判断拉椅成功；同事没有写更细的原因分析",
+  "human_judgment": "同事的用户在 v15、v16、v17 各版 0/32 后分别选了“加推的奖励”、A+B（同事查明 B 不必要，只做了 A：放宽引导尺度、加强钩形跟踪）、“物理可行参考 + 中途起步”，一次推不够时选“推两次”；v18 因先写交接文档而停（交接文档:124-129）。改模型、数据、身体动作、奖励前先问用户，训练前先给用户看参考渲染（:107-108）",
+  "checks": [
+   {
+    "name": "训练条件记全",
+    "how": "每次网络训练记下：参考版本与它的物理可行性检验、起点分布（标称或中途）、奖励项、动作结构（全量动作或在参考、反馈控制器上加残差）、并行环境数与轮数、热启动来源、评测口径；与同事这些记录对照时逐项比",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "参考物理可行",
+    "how": "把“手推着物体走”的那一段先用开环物理录一遍（诊断条件：固定骨盆、加大刚度、加前馈）；录不出来就改接触方式或拆成几次（同事交接文档 6.7 的做法）；之后在正常增益、自由骨盆下再验一次",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "事件漏斗与终止原因",
+    "how": "按阶段统计到达、接触率、终止原因（掉桌、偏离、跌倒）；不凭感觉放宽终止阈值",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "回报分解",
+    "how": "总回报上升而目标物体不动或关键接触率为零，按事件分解回报、查奖励漏洞",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "拉椅网络口径",
+    "how": "同时看双手同时 >1 N 的时间比例、椅终点误差和非手接触；身体跟踪回报高不代表拉椅成功（补包 README:34）",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "先做几何可行性检查（下托时各指腹伸出桌沿多少、低于桌面多少）和一次开环物理录制；同事 T2a 训练约 3.3 s 一轮，32 回合评测约 1 分钟",
+  "recommended_fix": "同事实际怎么做、为什么：T2a v17 后，同事按用户选择先用开环物理（固定骨盆、加刚度、加前馈）录推枪，一次推只伸出 14–15 mm、不够下托，用户选“推两次”后做成伸出约 44 mm 的新参考，计划从按压段中途起步、从 v17 热启动训 v18；v18 刚开训被叫停，没有结果。交付包里另有 candle_contact：加了接触奖励塑形，用 423 个状态的参考、从 v17 热启动训 500 轮，评测 0/32。最终交付的点火和放枪—拉椅改用分段反馈律加参数搜索（见 f501-dynamics-policy-search、f501-dynamics-chair-controller），同事文档没有写改路线的原因。同事 PLAYBOOK 把两类方法对应到不同问题：标称连续完成一次，用全身控制加低维搜索；起点变化、接触偏移后的恢复，训练状态反馈策略或残差策略，并与固定指令、传统反馈同条件对比（:360-361）；要交付一个网络，可对分段教师做行为克隆再全段 RL 微调（:404；训练包 README:52 写明未交付单一长程通关网络）。:361 这一项同事在第一根蜡烛枪已在手之后的手指段做过：线性反馈策略用交叉熵搜索，与无反馈、比例、比例积分反馈在同一批扰动下成对比较，不是网络策略（数字见 f501-dynamics-policy-search）。重训时同事写的对照做法：冻结旧基线，同模型、初态、种子与预算配对比较，必要事件稳定前移且前段没退化再续训（PLAYBOOK:404、422、425）；退化就回退到冻结的基线",
+  "boundary": "这些是以下条件下的结果：T2a 用 Dex-SuperMimic 世界模型加想象 BPTT，v13–v17 跟逐帧对齐视频物体轨迹的参考（v15–v17 的 ref v15 按压段要求伸出 36 mm，开环物理推不到；v13–v14 的 ref v14 同事文档没有记录开环检验），标称起点或中途起步，奖励以物体跟踪为主（允许 30 步滞后）、另有接近与接触计数等项，v16 起加同一步推的项（交接文档 4.1）；candle_contact 只训 500 轮、从 v17 热启动、一半回合从按压段起步，参考是 423 个状态的接触实验参考（与推两次的 ref v16 等长，来历同事 README 没写）；拉椅网络按补包 README 是身体跟踪训练（128 环境、4000 轮，训练参数里 contact_reward 为 1.0），评测是单次 CPU 自由椅评测。它们不说明网络 RL 在 F501 上做不到。以下条件变了值得重新评估：参考修到物理上可行，并在正常增益、自由骨盆下验证过；训练起点（从真实可行状态或上一段真实末态起步）；奖励按事件与受力设计、停着等拿不到分；动作结构改为在参考或反馈控制器上加残差；拉椅加入双手承重的奖励与观测；训练预算与评测口径。PLAYBOOK 第六节的 PPO 方案是同事给的起点（原文：数值是实验起点，需按模型和控制接口验证），不是同事实际跑过的配置",
+  "counterexamples": "v17 约 5500 轮后终止步数中位数 224、9 个回合抬起超过 100 mm，但抓法不对，按压段仍没推动，还学会松手后用小指把点火器拍出桌沿、经常拍到地上；candle_contact 32 回合中 2 回合有过持握状态下离桌超过 10 cm（check.py 的 held 判据），持握中食指点火 0 次；拉椅网络（ckpt_004000）纯策略根误差约 11 mm，双手同时 >1 N 只有 0.39%，非手接触（评测记录 other）0.198，椅终点误差约 19 cm；混入 85% 臂手参考后双手同时受力 30.9%，椅终点误差仍约 20 cm",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "physics-eval",
+   "cyberagent-lead"
+  ],
+  "validity": "同事历史训练与评测（每版单次训练、标称评测）；同事原文：T2a 只覆盖取枪与按压，未交付单一长程通关网络；拉椅网络最终演示没有调用",
+  "tags": [
+   "dynamics",
+   "training",
+   "rl",
+   "gates",
+   "diagnosis"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "f501-dynamics-policy-search",
+  "title": "同事最终交付用的方法：分段参数化反馈律加无梯度参数搜索，对整段仿真打分（标称、无扰动、单次）；复验靠从初态重放或闭环复算",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事用研究代理做的历史实验，依据同事自己写的说明整理（点火 Flow 系列与反馈对照说明、放枪—拉椅说明、补包 README）",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:438（agent 负责实验选择；对称扰动搜索反馈参数、固定时间序列优化、神经网络训练分别标注）",
+    "Studio_F501/F501_PLAYBOOK.md:360（全身控制分配支撑，关节跟踪加前馈，实测反馈修误差，搜索低维时序和增益）",
+    "Studio_F501/F501_PLAYBOOK.md:443、447（控制输入从哪来；点火历史结果使用分段反馈和参数搜索）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/README.md:114-115（rl3：两轴腕部小策略，20 轮每轮 5 对正负扰动；非整段端到端 RL）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/README.md:9-11（指关节线性反馈：残差限幅与低通；交叉熵 6 轮、每轮 9 个候选、每个候选 3 组扰动）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/README.md:3、23-41、108（手指反馈配对扰动对照：每批 24 组，线性反馈策略对照无反馈、比例、比例积分反馈；掌心下转后 23 组扰动中冻结积分基准 1 组、训练后 13–14 组通过）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/README.md:87、92（接触力反馈策略：交叉熵 16 轮、每轮 12 个样本；只训中指 20 个参数 14 轮）",
+    "CyberStudio_F501_Training/Flow15/flow/README.md:5-7（flow1：21 参数臂部反馈分五段、14 轮正负扰动；flow2：8 个时间偏移系数）",
+    "CyberStudio_F501_Training/Flow15/flow/README.md:12、18、24、30（7 相位×7 轴残差 14 轮；推枪接触反馈 45 轮；握持反馈 80 轮；Flow15 各步）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/flow/clear15.py:24-27（转场 49 个参数，12 轮、每轮 5 对正负扰动）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PLANT.md:13、17（落脚与托枪用交叉熵搜索，托枪 32 轮、每轮 64 条；从头复核与反馈仿真逐元素一致）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:16、23（search 从 Flow13 重搜 Flow15；actor_native 为 C++ 数值反馈计算，未加载神经网络）",
+    "CyberStudio_F501_Training/README.md:50（交付的是 5351 条控制指令与 10702 步复验记录）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:17、23-25、34（放枪的 IK、浮基支撑、反馈步态与松指时序搜索；拉椅控制器重新积分与归档逐 20 步一致）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/arm_reference/feedback/flow/front.py:20-26（起步段 32 个参数、70 轮、每轮 10 个候选的精英搜索）"
+   ],
+   "evidence_kind": "sim（同事历史分段仿真）与控制源码",
+   "result_type": "历史交付所用的方法（标称、无扰动单次）"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter",
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "要在十几到几十个参数上调一段接触动作的控制（读状态、输出动作的反馈律或残差），对整段仿真打分；或要了解同事交付的点火与放枪—拉椅是怎么算出来的，拿它作对比基线",
+  "earliest_failure": "每段先找首个失败事件（握持中断、扳机行程不足或过压、碰撞、跌倒），只在那一段的时间窗里加反馈或残差",
+  "cause_hypothesis": "同事的说明：只跟踪示范参考时，接触段的小偏差会被放大（推枪接触放大、缓慢引入的指令偏差），所以在失败窗口加读实时状态的反馈；控制律参数少（几个到几十个）、仿真确定，可以直接对整段 rollout 打分做无梯度搜索，候选之间互不依赖、可以多进程并行",
+  "human_judgment": "控制律的结构由人或代理设计：读哪些状态、加在哪些关节、限幅多大；同事始终保持用户确认的握法与顺序，不用焊接、外力或中途重置",
+  "checks": [
+   {
+    "name": "控制律结构",
+    "how": "写清输入（关节偏差、扳机行程误差、上一控制步指力、枪身位姿误差、质心与足底误差等）、作用关节、输出限幅与滤波；标明哪些状态只在仿真里可测",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "搜索与打分",
+    "how": "标明方法（对称扰动、交叉熵、精英随机搜索）、参数数、每轮候选数与轮数；打分用整段 rollout 的任务量：握持连续、扳机行程窗口、碰撞、枪尖在灯芯范围内的驻留、平滑度与参考偏差",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "配对扰动复验",
+    "how": "反馈与固定指令用同一组扰动成对比较，无扰动单列；按批报通过数/总数，不同批次不能直接相减",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "从零复验",
+    "how": "搜索可从缓存状态起步加速，选定后从第 0 步连续重放全部指令或闭环复算；确定性仿真里两者相同，都只证明标称轨迹",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "从缓存的前缀末态只跑失败那一段做搜索；选出后再从第 0 步连续复验一次",
+  "recommended_fix": "同事的做法：把前面已通过各段的实际执行指令冻结，只在失败窗口加反馈律或残差；每段几个到几十个参数，用对称扰动、交叉熵或精英随机搜索对整段 rollout 打分；每阶段把实际执行出的指令写回，作为下一阶段的固定基线。同事各段量级：腕部两轴反馈十几个参数、20 轮；臂部反馈 21 个参数、分五段各 14 轮；转场残差 7 相位×7 轴共 49 个；起步段反馈 32 个参数、70 轮；拉椅控制器二十几个参数。新阶段丢掉旧通过样本、峰值变差或改动了已认可前缀时，回退到上一阶段的指令",
+  "boundary": "要先有人设计好控制律结构；结果是单次无扰动标称仿真，不代表端到端自主闭环或抗扰动；反馈用到了仿真真值（枪位姿、接触力、椅子位姿），实机未必可测。这是同事交付时用的方法，不说明它比网络策略好：同事没有在同一参考、同一预算下比较两者；起点变化、接触偏移后的恢复，同事 PLAYBOOK 建议训状态反馈或残差策略，并与固定指令、传统反馈同条件对比（:361）；同事只在第一根蜡烛枪已在手、扳机已扣下之后的手指段做过这类配对对比（同一批手指指令偏差，每批 24 组，线性反馈策略对照无反馈、比例、比例积分反馈；掌心下转后 23 组扰动中冻结积分基准 1 组、训练后 13–14 组通过；反馈对照 README:3、23-41、108）；更早的接近、换握、首次扣动阶段同事写明未测试（README:3），放枪与拉椅只做了无扰动复验（return_chair README:26、35），网络策略也没有参加对比。同事的存档指令、调好的参数与权重不作为答案导入，只用其做法与量级",
+  "counterexamples": "同事试过改动前 970 个控制步，后续按压偏移（ap.log、gain.log、multi.log 记录失败），于是保留原动作（Flow README:6）；settle 在 650–790 步加残差，12 轮都没优于原参考（:14）；旧 pace.py 复用了被位置覆盖的通道、finger_walk.py 把控制步错当物理步，结果都弃用；Flow15 平均腕速更顺，最高腕速却变大",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "physics-eval",
+   "cyberagent-lead"
+  ],
+  "validity": "同事历史仿真（标称、无扰动单次）；同事原文：仅无扰动单段结果，尚未验证扰动鲁棒性，不代表端到端自主闭环",
+  "tags": [
+   "dynamics",
+   "control",
+   "policy-search",
+   "feedback",
+   "search"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "f501-dynamics-chair-controller",
+  "title": "同事拉椅交付用的控制结构：全身逆动力学控制器（足底支撑分配、关节跟踪加前馈、手—扶手相对位置反馈），对二十几个参数做搜索；同期的拉椅网络没有用在演示里",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事用研究代理做的历史实验，依据同事自己写的说明整理（Playbook、放枪—拉椅说明、补包 README 与拉椅控制源码）",
+   "evidence": [
+    "CyberStudio_F501_Training/README.md:22（人工确认：拉椅须弯腰抓双扶手，腿不能推椅）",
+    "Studio_F501/F501_PLAYBOOK.md:344（拉椅：先规划绕行与站位，再弯腰握两侧扶手，联合优化步点和双手分力；脚滑要查椅脚阻力与身体支撑）",
+    "Studio_F501/F501_PLAYBOOK.md:360（全身控制分配支撑，关节跟踪加前馈，实测反馈修误差，搜索低维时序和增益）",
+    "Studio_F501/F501_PLAYBOOK.md:364（手部外力纳入全身平衡；比较固定身体、允许平衡、联合反馈三组；原文标注是下一轮设计建议）",
+    "Studio_F501/F501_PLAYBOOK.md:450（搬椅控制利用参考、前馈与仿真手椅相对位置反馈，不能称为触觉闭环或端到端策略）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:19（chairtest 单独复验双扶手 12.32 秒闭环，不能代替从放枪后连续进入搬椅）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:33-34（交接与拉椅结果）",
+    "CyberStudio_F501_Training/README.md:50（roll.py 使用力矩和反馈）",
+    "CyberStudio_F501_Training/F501/pipeline/chair/roll.py:84-139（每 1 ms：参考加速度与关节 PD 经质量矩阵求力矩，足底支撑分配，足端位置反馈，按时间开关的手—扶手相对位置引导、外拉力矩与腕力矩，前馈表；接触力只记录与评分）",
+    "CyberStudio_F501_Training/F501/pipeline/chair/roll.py:85-94（23 个参数：17 个增益与物理项、6 个手部偏移；脚本同时设定手指、足底、椅脚滑垫摩擦与 impratio）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:33-34（最终演示没有调用拉椅网络；仅身体跟踪良好不能判断拉椅成功）"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史交付所用的控制结构（标称、无扰动单次）"
+  },
+  "applies_to": {
+   "tasks": [
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "要让 Apollo 弯腰双手拉椅且身体不倒、双手持续受力；拉的时候脚滑，或身体把手的反力当干扰抵消；要设计拉椅的控制或残差结构，或拿同事的控制器作对比基线",
+  "earliest_failure": "按 1 ms 物理步找两只手刚同时受力、椅脚刚开始移动的那一刻；以及双手首次缺力、非手部位首次触椅、足底首次滑移的先后",
+  "cause_hypothesis": "同事列的原因（PLAYBOOK:344、364）：身体控制把手部反力当干扰抵消；站位与步点不合适，够不到扶手或只能用腿；椅脚阻力超过足底能提供的水平力导致脚滑。同期的拉椅网络按补包 README 对应身体跟踪训练，评测里根误差约 11 mm，双手同时受力 0.39%；同事没有写这个网络更细的原因分析",
+  "human_judgment": "人工确认：拉椅须弯腰抓双扶手，腿不能推椅（训练包 README:22）；同事淘汰了大腿推椅、抓靠背、单手带动另一手悬空的候选（PLAYBOOK:344）",
+  "checks": [
+   {
+    "name": "控制结构",
+    "how": "核对每个物理步：参考加速度与关节误差经质量矩阵算力矩，足底支撑力分配，足端位置反馈，手到扶手的相对位置引导与外拉力矩（经雅可比转置作用在关节上，不是外力），前馈表；标明哪些量用了仿真里椅子的真值位姿",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "同事验收口径",
+    "how": "核心拉动段每个物理步双手各 >1 N（整手对整椅合力），非手部位对椅接触力峰值为零，椅子外拉约 35 cm、以水平移动为主，末段松手后椅子静止",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "物理设置单列",
+    "how": "控制脚本里设定的接触参数（手指与足底摩擦、椅脚滑垫摩擦、impratio）是物理配置，不是控制；在合并场景沿用平台场景参数，改动单列为物理对照",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "三组对比（设计建议）",
+    "how": "固定身体、允许平衡、把手部外力纳入全身平衡的联合反馈三组，同一交接状态下比较双手受力覆盖、椅子位移与脚滑",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "从同一交接状态先测无手静置，再开控制器但关手部引导，最后开手部引导；比较双手受力覆盖与椅子位移（单次短物理本机可做一次，批量去服务器）",
+  "recommended_fix": "同事的做法：先规划绕行与站位，再弯腰握两侧扶手；全身逆动力学控制器分配足底支撑，关节跟踪加前馈，用手—扶手相对位置反馈修误差，再对低维时序与增益做无梯度搜索（同事量级二十几个参数）。PLAYBOOK 另写了下一轮的设计建议：把手部外力纳入全身平衡，联合调整肩、腰、步点和抓力，比较固定身体、允许平衡、联合反馈三组（:364，同事没有做）。若改善来自非手部接触、错误方向、修改物理参数或松手失败，回退",
+  "boundary": "同事结果在独立的椅子场景、1 ms 步里算出，相对位置反馈用的是仿真里椅子的真值位姿，不是触觉闭环；23 个参数的搜索脚本与评分不在交付包里，来源同事文档未写明；参数数值不照搬。这是同事交付时用的结构，不说明网络做不到：同期网络按补包 README 是身体跟踪训练（训练参数里 contact_reward 为 1.0），同事没有记录专门针对双手承重的训练；训网络或残差策略时，可以拿这个控制器的结果作同口径对比",
+  "counterexamples": "拉椅网络（XMimic，ckpt_004000）纯策略双手同时 >1 N 只有 0.39%，混入 85% 臂手参考也只有 30.9%，椅终点误差约 19 cm；身体跟踪回报高不代表拉椅成功。chairtest 单独复验 12.32 s 闭环成功，不能代替从放枪后连续进入",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "validity": "同事历史仿真：4 kg 椅子外拉 35.93 cm，核心 5120 步双手每步 >1 N，非手触椅峰值 0 N；闭环复算与归档一致；无扰动单次，未验证实机",
+  "tags": [
+   "dynamics",
+   "control",
+   "chair-pull",
+   "feedback",
+   "whole-body"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 2,
+  "lesson_id": "f501-dynamics-edge-pickup",
+  "title": "同事的取枪做法（顺序为用户确认，侧推与推两次为用户选定）：从远侧钩住推出桌沿、松指后撤、下托、四指承重提起，再让食指入孔",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事用研究代理做的历史实验，依据同事自己写的说明整理（Playbook、T2a 交接文档、同侧握持与入孔说明；人工确认与纠正）",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:129（边缘取物：法向推移、松指退手、重建下托路径；出口是最小指腹净空足够且物体未侧翻）",
+    "Studio_F501/F501_PLAYBOOK.md:319（提不起枪时停在手还没伸到桌下的那一帧，逐指算可行域）",
+    "Studio_F501/F501_PLAYBOOK.md:323-327（推的方向、一次推不够、撤手是独立动作、拇指姿态、朝向）",
+    "Studio_F501/F501_PLAYBOOK.md:329（低成本验证机制：固定骨盆、加刚度、短开环，只证明候选存在）",
+    "Studio_F501/F501_PLAYBOOK.md:331（拼接用平面刚体变换；直接插值曾让无人碰的枪移动约 30 mm、5°）",
+    "Studio_F501/F501_PLAYBOOK.md:335（工具类先看能不能走到正确抓姿）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:111（用户确认：先在上面按压→松开→从下面重新托住→拿住抬起→食指勾扳机）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:123、127-128（用户选侧推、推两次；拇指“正常伸直就行”）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:296-309（推的机制、被否掉的机制、可行性检查方法）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:315（松手方式很关键：先松指并后撤，再抬手）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:327-334、374（拇指四档试验；半伸直方案还没有给用户确认）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:342（两次推在固定骨盆、加刚度、开环条件下录制，RL 不一定能复现）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/SAME_SIDE.md:3（同侧握持判据）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/HOOK.md:5-7（待桌面下方空间释放才向上入孔）"
+   ],
+   "evidence_kind": "sim（同事历史分段仿真，含诊断条件）+ human（人工确认与纠正）",
+   "result_type": "历史接触重构方法与失败样例"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "枪提不起来；从上面压枪不动或打滑；推出去了却接不上下托；抬手把枪带起或带翻",
+  "earliest_failure": "停在手还没伸到桌下的那一帧：把枪固定在上一段的真实末位姿，只问按这条接近路径四根手指的完整体积能不能进去；逐指量中心到桌沿的有符号距离，再扣指腹半径、姿态误差与余量",
+  "cause_hypothesis": "示范里枪在按压段被推转（偏航约 +23° 到 −19°），手柄远侧点横向移动约 119 mm、另一轴只约 10 mm，说明是钩住远侧面用法向力推，不是从上面靠摩擦拖；从上方捏或压会打滑。一次推只伸出约 14–15 mm，食指中心只越过桌沿约 2 mm（指腹半径约 8 mm），下托不可行。手指还钩着就抬手，会把枪带起甚至翻倒",
+  "human_judgment": "用户确认左手顺序：先在上面按压 → 松开 → 从下面重新托住（四指在下、拇指在上）→ 拿住抬起 → 食指勾扳机；按压选侧推（四指从远侧面钩住、往机器人方向推），一次不够选推两次；用户说拇指“正常伸直就行”，同事试验后用了半伸直，交接时还没给用户确认",
+  "checks": [
+   {
+    "name": "下托可行域",
+    "how": "把下托与合拢阶段各指腹相对枪的位置放到物理实际推出来的枪位姿上，算每个指腹伸出桌沿多少、低于桌面多少；指腹低于桌面时至少要伸出桌沿一个指腹半径（约 8 mm）。报四指最小余量，不只报平均",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "推程与退手分开",
+    "how": "推完验收枪仍平放、速度稳定；撤手时先松指、沿枪局部 −y 后撤，再抬手；进入下一段前确认手已脱开",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "朝向而非单点",
+    "how": "同时看位移、滚转和手柄相对掌面的姿态；单个三维点限定不了刚体朝向（曾有位置差 0.56 mm、滚转仍偏约 35°）",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "同侧握持",
+    "how": "在枪柄局部系里，拇指末节接触在正侧，中、无名、小指在负侧，各自法向力 >0.01 N；单指失去接触单列，不计入同侧成功",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "隔离仿真里固定骨盆、臂腰刚度 ×20、手 ×5、加前馈做短开环，单独验第二推与退手，看下托余量；能过才回到正常增益、自由骨盆验证",
+  "recommended_fix": "同事按示范里枪的运动（手柄远侧点几乎只朝机器人方向移动）选了远侧面法向推；上方捏或按压靠摩擦带动的方案实测打滑（交接文档 6.2），同事没有用调大摩擦来解决（PLAYBOOK:323 原文：选择能沿目标方向直接传力的面，不要先把摩擦系数调大），调摩擦属于物理配置改动，要单列。对那套姿态先争取约 30 mm 以上伸出再逐指验算，需要时分两次推；撤手作为独立动作（松指、沿枪局部 −y 后撤约 15–25 mm、再抬）；后续参考用平面刚体变换（切向平移加偏航）整体搬到物理末状态，再用 IK 保持掌相对枪不变，握牢后平滑消去；每改一次重算局部触点、有效掩码与阶段索引。伸出了却翻、抬手带枪或余量为负的候选同事没有采用（如拇指 75% 伸直时枪侧翻），回退到上一个可行推程，改拇指姿态、推的次数或后撤距离",
+  "boundary": "数值（14–15 mm、约 30 mm、44 mm、四指余量、15–25 mm）属于同事那套姿态与长桌场景；合并场景的桌沿与枪初位姿不同，必须重算。固定骨盆、加刚度只用于诊断，正式评测要正常增益、自由骨盆、从第 0 步不重置",
+  "counterexamples": "拇指 100% 伸直时开始推就压在枪上，把枪顶起约 7 mm；75% 时第二次推能伸出 31–34 mm，枪却侧翻 90°（伸出这个布尔值表达不了可抓性）；50% 配两推、后撤 20 mm 才平放伸出 44 mm。拼接时直接插值枪的位姿，会让无人碰的枪移动约 30 mm、5°",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "cyber-data",
+   "physics-eval"
+  ],
+  "validity": "同事历史分段仿真（推枪在诊断条件下录制），对参数非常敏感；同事后续分段控制按此机制完成取枪（PLAYBOOK:447），不是合并场景的证明；拇指方案原文标注“还没有给用户确认”",
+  "tags": [
+   "dynamics",
+   "igniter",
+   "grasp",
+   "contact",
+   "reference-repair"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "f501-dynamics-scene-switch",
+  "title": "换接触模型或场景时的交接：传全状态，渐变恢复接触刚度压住冲击，物理配置变化单列",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事用研究代理做的历史实验，依据同事自己写的说明整理（Playbook 与放枪—拉椅说明）",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:449（57.972 s 交接到搬椅，合计 72.692 s；传 81 维位置与 80 维速度；前段 2 ms、后段 1 ms，含 2.4 s 参考过渡；脚底碰撞模型改变，初始重叠 6.44 mm；前 0.5 s 足底 solref 时间常数从 20 恢复至 5 ms，初始峰值约 5183→1232 N）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:33（同上；未改物体质量、手指接触奖励或加焊接约束）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:35（两个物理场景分段计算，放稳的枪在椅子段保留最后位姿，未继续求解）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:19（单独复验不能代替从放枪后连续进入搬椅）",
+    "Studio_F501/README.md:38（连续模式只在开始初始化一次，交接时传递实际机器人、物体、灯芯、控制器及相位状态）",
+    "Studio_F501/F501_PLAYBOOK.md:454（记录每个场景切换和物理参数变化）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:25（两次分场景动力学，不能当 1 ms 合并资产盲测结果）"
+   ],
+   "evidence_kind": "sim（同事历史仿真）",
+   "result_type": "历史交接做法与数值"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter",
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "前后两段用了不同的场景、步长或接触模型；交接瞬间足底或手部冲击力很大；单段从理想起点成功、接上前段就失败",
+  "earliest_failure": "交接后的第一个物理步：查初始几何重叠、首次支撑力峰值和第一个异常接触",
+  "cause_hypothesis": "位置和速度完全传递，几何或接触模型一变，初始重叠也会产生巨大冲击（同事直接切换时足底首次支撑峰值约 5183 N）；步长、求解器状态、控制器内部状态没传，也会让后段偏离",
+  "human_judgment": "交接要传递实际状态，不能因进入第二任务就跳到预设关键帧（素材包 README:38）",
+  "checks": [
+   {
+    "name": "状态完整",
+    "how": "位置、速度、执行器指令、求解器热启动、控制器内部状态与相位、未释放物体都传过去，逐项核对差值为零",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "初始重叠与冲击",
+    "how": "交接瞬间各接触对的穿透深度、首次支撑力峰值；与直接切换的对照一起报",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "物理配置差异",
+    "how": "列出前后两段的步长、碰撞几何、接触参数（solref、摩擦等）差异，标成物理配置变化，不算控制收益",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "从同一交接状态各跑 0.5 s：直接切换与渐变恢复两种，只比首次支撑峰值和重叠消除过程",
+  "recommended_fix": "能不换场景就不换（合并场景一次初始化）；必须换接触模型时，传全状态，加一段参考过渡（同事 2.4 s），并在开头一小段把接触刚度从软渐变回正常（同事 0.5 s 内足底 solref 时间常数 20→5 ms，峰值 5183→1232 N）；不改物体质量、不加焊接。若过渡引入额外漂移或下游退化，回退到不切换的配置并单列结果",
+  "boundary": "同事的交接是两个独立场景之间的拼接（前段 2 ms、后段 1 ms），枪在椅子段不再求解；合并场景里不该出现场景切换。渐变 solref 属于物理配置，结果要标注",
+  "counterexamples": "交接处位置和速度差都是零，仍因足底碰撞模型改变产生 6.44 mm 初始重叠和约 5183 N 的冲击；分场景成绩不能当合并场景的连续成功",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "validity": "同事历史仿真（无扰动单次）；交接状态归档差值为零",
+  "tags": [
+   "dynamics",
+   "handoff",
+   "contact",
+   "physics-config"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "f501-compute-parallel-search",
+  "title": "整段仿真打分的搜索放到服务器 CPU 多进程并行；网络训练一次占一张空闲 GPU；本机只做单次短检查",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "同事的交接文档、补包与放枪—拉椅说明及搜索脚本；本平台 12-21 试用观察",
+   "evidence": [
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:30（所有计算都在计算服务器上跑）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:32、113（只用一张 GPU，同一时间只跑一个训练，别动别人的任务）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:55-63（本地写好传到服务器执行；setsid nohup 后台启动，按进程组查看与停止；包一层启动会多出重复进程）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:282（T2a 约 3.3 s 一轮，32 回合评测约 1 分钟）",
+    "CyberStudio_F501_Training/README.md:27（点火网络默认 2048 并行环境；50 Hz 控制、2 ms 物理步）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/README.md:3（补包全程可用 CPU，g++ 与 OpenMP 编译本地库）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:5（OPENBLAS_NUM_THREADS=1）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PLANT.md:13（OPENBLAS_NUM_THREADS=1）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/learn_around.py:5（Pool(8)）",
+    "CyberStudio_F501_Training/F501/pipeline/chair/roll.py:175（Pool(12)）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/finalturn.py:14、newturn.py:5、settle.py:4（Pool(6)）",
+    "F501_Flow15_Rebuild.zip!F501_Flow15_Rebuild/run.sh:5（OMP_NUM_THREADS=6）",
+    "Studio_F501/DATA.md:34（椅子移植了 2766 个碰撞几何，密集几何影响吞吐量）",
+    "本平台 12-21 试用：代理在 16 GB 本机用 Pool(5~6) 并行仿真，内存耗尽（var/align-1221 调研）"
+   ],
+   "evidence_kind": "同事实际做法（文档与脚本）+ 平台试用观察",
+   "result_type": "计算安排经验"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter",
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "要做参数搜索、网格、批量扰动复验或训练；本机内存或 CPU 吃紧",
+  "earliest_failure": "本机同时开多个仿真进程，内存耗尽、会话卡死；共享 GPU 上挤占别人的卡；后台作业重复启动",
+  "cause_hypothesis": "每个候选都要完整积分一段仿真，候选之间互不依赖，天然适合多进程；每个进程加载完整场景（椅子有 2766 个碰撞几何）占内存不小，多进程再叠加数值库多线程会超额订阅",
+  "human_judgment": "同事的约定：计算都在服务器上跑；共享卡只用指定或空闲的，同一时间一个训练，不动别人的任务",
+  "checks": [
+   {
+    "name": "用前看占用",
+    "how": "nvidia-smi 看显存与利用率，只用空闲卡；看 CPU 负载与可用内存再定进程数",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "线程与进程数",
+    "how": "每个进程数值库单线程（OPENBLAS_NUM_THREADS=1），OpenMP 线程设上限；进程池按候选数开（同事 6–12 个）",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "作业管理",
+    "how": "setsid nohup 后台启动，记录进程组号，用 kill -- -PGID 停；启动前查同名作业，避免重复提交；作业目录用完清理",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "先在本机跑一个候选的短仿真确认脚本能跑并计时，估好总量再上服务器",
+  "recommended_fix": "参数搜索、网格与批量扰动复验放到用户选的服务器上，用 CPU 多进程（同事每轮 6–12 个候选并行打分，C++ 批量评估用 OpenMP）；GPU 留给大批量并行环境的网络训练，一次占一张空闲卡；搜索从缓存状态续算加速，选定后从第 0 步复验；本机只做单次短检查与看结果。服务器没有空闲资源时缩小候选数或排队，不回退到本机开并行",
+  "boundary": "同事的进程数与线程数是他们服务器上的配置，在共享服务器上按当时空闲的核与卡调整。本平台规则：不把用户的电脑拖垮，共享服务器只用空闲的卡，每次尝试都记下来",
+  "counterexamples": "本平台试用中代理在 16 GB 本机开 5–6 个并行仿真进程，内存耗尽；同事记录用工具再包一层 ssh 后台启动，会多出一个重复进程",
+  "agents": [
+   "cyberagent-lead",
+   "cyber-mimic",
+   "physics-diag"
+  ],
+  "validity": "同事实际做法；Flow 系列搜索的墙钟时间同事文档未写明",
+  "tags": [
+   "compute",
+   "server",
+   "parallel",
+   "search",
+   "gpu"
+  ]
+ }
+]

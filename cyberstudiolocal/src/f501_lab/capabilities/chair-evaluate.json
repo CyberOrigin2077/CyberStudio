@@ -1,0 +1,43 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "chair-control-v1",
+  "algorithm_id": "ext.f501.chair-evaluate",
+  "entrypoint": "cmd:python -B -m f501_lab.motion_adapter chair evaluate",
+  "inputs": {
+    "snapshot": "F501Chair",
+    "policy": "F501Feedback"
+  },
+  "outputs": {
+    "report": "F501DynamicsReport",
+    "replay": "F501DynamicReplay"
+  },
+  "config": {},
+  "capability": "s2s/feedback-evaluate",
+  "capabilities": [
+    "evaluate",
+    "report"
+  ],
+  "stage": "evaluate",
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": [
+    "../__init__.py",
+    "../motion_adapter.py",
+    "../chair_session.py"
+  ],
+  "timeout_s": 600,
+  "changelog": "从在手短窗初始化，重积分物理状态。训练与配对复验使用分离的种子。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "椅子段，全段复验，末段局部反馈训练。"
+  ],
+  "runtime": {
+    "env": "f501-chair-317"
+  }
+}

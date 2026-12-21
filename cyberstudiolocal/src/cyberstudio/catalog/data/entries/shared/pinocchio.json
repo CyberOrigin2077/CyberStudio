@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "pinocchio",
+  "name": "Pinocchio",
+  "capabilities": [
+    "shared/kinematics-dynamics"
+  ],
+  "summary_zh": "刚体动力学算法库（C++，带 Python 接口），实现正运动学、正逆动力学、质心动力学、接触求解等算法及其解析导数，是许多机器人控制、规划与重定向工具的底层依赖。",
+  "url": "https://github.com/stack-of-tasks/pinocchio",
+  "paper_url": "https://hal-laas.archives-ouvertes.fr/hal-01866228",
+  "license": {
+    "spdx": "BSD-2-Clause",
+    "source_url": "https://raw.githubusercontent.com/stack-of-tasks/pinocchio/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": ""
+  },
+  "inputs_zh": "URDF、SDF、MJCF、SRDF 模型，或用代码构建的模型。",
+  "outputs_zh": "运动学与动力学的计算结果及其解析导数（README 没有详述输出的数据结构）。",
+  "runtime_notes_zh": "C++17 / 20 / 23 模板库加 Python 绑定；依赖 Eigen，碰撞检测用 coal；支持 Linux、macOS、Windows；可通过 conda、pip（README 称目前仅 Linux）、Docker、ROS 安装。本目录内 dex-retargeting 用它做运动学。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/stack-of-tasks/pinocchio",
+    "https://raw.githubusercontent.com/stack-of-tasks/pinocchio/HEAD/LICENSE",
+    "https://github.com/dexsuite/dex-retargeting"
+  ]
+}

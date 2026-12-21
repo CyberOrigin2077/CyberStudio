@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- 测试夹具：最小两连杆手指 URDF（无执行器、无绳驱），用于验证 URDF 到件检查流程 -->
+<robot name="two_link_finger">
+  <link name="base"><inertial><mass value="0.05"/><inertia ixx="1e-5" iyy="1e-5" izz="1e-5" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><box size="0.04 0.04 0.02"/></geometry></visual></link>
+  <link name="proximal"><inertial><origin xyz="0.0225 0 0"/><mass value="0.02"/><inertia ixx="1e-6" iyy="4e-6" izz="4e-6" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.0225 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.008" length="0.045"/></geometry></visual>
+    <collision><origin xyz="0.0225 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.008" length="0.045"/></geometry></collision></link>
+  <link name="distal"><inertial><origin xyz="0.015 0 0"/><mass value="0.01"/><inertia ixx="5e-7" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.015 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.007" length="0.03"/></geometry></visual></link>
+  <joint name="mcp" type="revolute"><parent link="base"/><child link="proximal"/><origin xyz="0.02 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.3" upper="1.6" effort="1" velocity="10"/></joint>
+  <joint name="pip" type="continuous"><parent link="proximal"/><child link="distal"/><origin xyz="0.045 0 0"/><axis xyz="0 1 0"/></joint>
+</robot>

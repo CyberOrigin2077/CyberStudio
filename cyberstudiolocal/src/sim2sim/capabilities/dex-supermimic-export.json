@@ -1,0 +1,26 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.dex-supermimic.export",
+  "version": "0.1.0",
+  "revision": "upstream-9d70d455",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m sim2sim.adapters.cyber_export",
+  "capability": "s2s/policy-export",
+  "runtime": {"env": "dex-supermimic"},
+  "inputs": {"checkpoint": "PolicyCheckpoint"},
+  "outputs": {"bundle": "Sim2SimManifest", "policy": "PolicyOnnx"},
+  "capabilities": ["export"],
+  "stage": "export",
+  "supports": {"robots": ["wuji-hand1", "wuji-hand2"], "formats": ["onnx"]},
+  "config": {},
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "timeout_s": 1800,
+  "code_paths": ["../adapters/cyber_export.py", "../adapters/dex_supermimic.py"],
+  "changelog": "把检查点导出为 ONNX 策略包接成平台能力：与 `python -m sim2sim.experiments onnx` 是同一份实现（经上游 play 入口导出）",
+  "known_limits": [
+    "导出用的是执行环境里的上游代码：检查点要由同一版上游代码训练出来，网络结构不同的会导出失败",
+    "numpy 参考参数只认发布版的网络结构，导不出时跳过（部署评测用 ONNX，不受影响）",
+    "在本机 CPU 上导出；上游入口会顺带建一次环境并跑 1 步"
+  ]
+}

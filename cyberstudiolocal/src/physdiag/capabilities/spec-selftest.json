@@ -1,0 +1,69 @@
+{
+ "schema_version": "AlgorithmManifest.v1",
+ "version": "0.2.0",
+ "revision": "physdiag-0.1",
+ "owner": "platform",
+ "capability": "s2s/physical-diagnosis",
+ "capabilities": [
+  "evaluate",
+  "report"
+ ],
+ "stage": "evaluate",
+ "deterministic": true,
+ "timeout_s": 900,
+ "code_paths": [
+  "../__init__.py",
+  "../adapter.py",
+  "../trace.py",
+  "../events.py",
+  "../tracking.py",
+  "../compare.py",
+  "../settle.py",
+  "../specs/f501-apollo-01_ignite.json",
+  "../specs/f501-apollo-02_chair.json",
+  "../specs/f501-cyberdex-igniter.json",
+  "../specs/f501-cyberdex-box.json"
+ ],
+ "algorithm_id": "ext.physdiag.spec-selftest",
+ "entrypoint": "cmd:python -m physdiag.adapter spec-selftest",
+ "inputs": {
+  "replay": "ManipulationReplay",
+  "package": "ScenePackage",
+  "task": "TaskDefinition"
+ },
+ "outputs": {
+  "report": "PhysDiagnosis",
+  "details": "PhysDiagnosisDetails"
+ },
+ "config": {
+  "preset": {
+   "type": "string",
+   "default": "",
+   "description": "平台带的事件规格：f501-apollo/01_ignite、f501-apollo/02_chair、f501-cyberdex/igniter、f501-cyberdex/box",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  },
+  "spec": {
+   "type": "object",
+   "default": null,
+   "description": "自己写的事件规格（PhysEventSpec.v1，写法见技能 human-correction-to-check）；给了就不看 preset",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  }
+ },
+ "changelog": "0.2.0：解压改到运行自己的工作目录并用完即删（0.1.0 解压到系统临时目录不删，写满了内置盘）；计数用 Python 布尔（numpy 布尔让成立帧数少算）；运动学参考改出来的负例仍把扳机行程当未知；负例自检要求预期的违反是负例新引入的（原轨迹本来就有的不算）；稳定性检查加初始帧基线；规格：新点火的长桌支撑按 3 mm 间距判、加“没人碰却在升高”，旧 F501 两份补负例。缺陷多由 12/20 的研究团队查出。 原样跑一次，再按规格里的 selftest 造几个“机制错了、结果看着对”的负例，每个都必须被判出来。改了规格或检查器就跑它。0.1.0：首次接入",
+ "known_limits": [
+  "负例是人造的（fixture）",
+  "通过只说明这些负例判得出来，不说明别的错误也判得出来"
+ ],
+ "evidence_kind": "sim",
+ "optional_inputs": [
+  "replay",
+  "package",
+  "task"
+ ]
+}

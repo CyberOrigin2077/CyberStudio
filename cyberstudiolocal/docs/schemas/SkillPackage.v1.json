@@ -1,0 +1,185 @@
+{
+  "$defs": {
+    "ActionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "dim": {
+          "title": "Dim",
+          "type": "integer"
+        },
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "units": {
+          "default": "rad",
+          "title": "Units",
+          "type": "string"
+        },
+        "type": {
+          "default": "position_setpoint",
+          "enum": [
+            "position_setpoint",
+            "torque",
+            "tendon_length"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "range": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Range",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dim",
+        "names"
+      ],
+      "title": "ActionSpec",
+      "type": "object"
+    },
+    "ObservationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "set": {
+          "default": "deployable",
+          "enum": [
+            "deployable",
+            "privileged"
+          ],
+          "title": "Set",
+          "type": "string"
+        },
+        "history": {
+          "default": 1,
+          "title": "History",
+          "type": "integer"
+        },
+        "normalization": {
+          "default": "none",
+          "title": "Normalization",
+          "type": "string"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "title": "ObservationSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "SkillPackage.v1",
+      "default": "SkillPackage.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "skill_id": {
+      "title": "Skill Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "controller_artifact": {
+      "title": "Controller Artifact",
+      "type": "string"
+    },
+    "weights_digest": {
+      "title": "Weights Digest",
+      "type": "string"
+    },
+    "action": {
+      "$ref": "#/$defs/ActionSpec"
+    },
+    "observation": {
+      "$ref": "#/$defs/ObservationSpec"
+    },
+    "rate_hz": {
+      "title": "Rate Hz",
+      "type": "number"
+    },
+    "reference_channels": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reference Channels",
+      "type": "array"
+    },
+    "robot_compat": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Robot Compat",
+      "type": "array"
+    },
+    "adapter": {
+      "default": "cyberstudio.execute",
+      "title": "Adapter",
+      "type": "string"
+    },
+    "format": {
+      "default": "json-params",
+      "title": "Format",
+      "type": "string"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "evaluation_reports": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evaluation Reports",
+      "type": "array"
+    },
+    "evidence_kind": {
+      "enum": [
+        "fixture",
+        "mock",
+        "sim",
+        "human",
+        "real"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    }
+  },
+  "required": [
+    "skill_id",
+    "task_id",
+    "controller_artifact",
+    "weights_digest",
+    "action",
+    "observation",
+    "rate_hz",
+    "reference_channels",
+    "robot_compat",
+    "evidence_kind"
+  ],
+  "title": "SkillPackage",
+  "type": "object"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "rerun",
+  "name": "Rerun",
+  "capabilities": [
+    "shared/visualization"
+  ],
+  "summary_zh": "面向物理 AI 的多模态数据记录、查询与可视化工具：用 SDK 把图像、点云、变换、时间序列、关节状态、视频等按时间记录下来，在自带的查看器里回放和检查。",
+  "url": "https://github.com/rerun-io/rerun",
+  "paper_url": null,
+  "license": {
+    "spdx": "MIT OR Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/rerun-io/rerun/HEAD/Cargo.toml",
+    "verified": true,
+    "notes_zh": "二选一的双许可：仓库同时有 LICENSE-MIT 与 LICENSE-APACHE 两个文件（正文都已核对），Cargo.toml 的 license 字段写的是 MIT OR Apache-2.0。README 说明项目是 open-core 模式：本仓库里的内容保持开源免费，另有商业产品（数据目录 Rerun DB）不在本仓库内。"
+  },
+  "inputs_zh": "通过 Python、Rust、C++ SDK 记录的多速率传感器与机器人数据；README 提到可读取 MCAP、rrd、LeRobot 等来源。",
+  "outputs_zh": "查看器里的可视化、.rrd 记录文件，以及可用 dataframe 或 SQL 查询的结果。",
+  "runtime_notes_zh": "Python（pip install rerun-sdk）、Rust、C++ SDK；C++ 与 Rust 需要单独安装查看器程序。README 称项目处于活跃开发中；Cargo.toml 里当前的开发版本号是 0.46.0-alpha.1+dev，接口仍可能变化。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/rerun-io/rerun",
+    "https://raw.githubusercontent.com/rerun-io/rerun/HEAD/LICENSE-MIT",
+    "https://raw.githubusercontent.com/rerun-io/rerun/HEAD/LICENSE-APACHE",
+    "https://raw.githubusercontent.com/rerun-io/rerun/HEAD/Cargo.toml"
+  ]
+}

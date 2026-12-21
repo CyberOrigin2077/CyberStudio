@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "maniskill",
+  "name": "ManiSkill",
+  "capabilities": [
+    "s2s/policy-evaluation",
+    "s2s/dexterous-manipulation"
+  ],
+  "summary_zh": "基于 SAPIEN 的开源机器人操作仿真与训练框架（ManiSkill3），提供 GPU 并行仿真与渲染，任务覆盖桌面操作、灵巧操作、移动操作、人形等，并带强化学习、模仿学习和 VLA 基线。",
+  "url": "https://github.com/haosulab/ManiSkill",
+  "paper_url": "https://arxiv.org/abs/2410.00425",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/haosulab/ManiSkill/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "代码与资产许可不同：LICENSE 为 Apache-2.0，README 写明刚体环境采用宽松许可（如 Apache-2.0），但资产采用 CC BY-NC 4.0（非商用）。部分资产与算法来自其他来源，另见 LICENSE-3RD-PARTY（本次未读）。"
+  },
+  "inputs_zh": "任务标识与机器人配置；策略输出的动作。",
+  "outputs_zh": "状态与视觉观测（RGB-D、分割）、奖励与成功判定、采集的数据。README 列出的基线有 PPO、SAC、TD-MPC2、Behavior Cloning、Diffusion Policy，以及 Octo、RDT-1B、RT-x 等 VLA 模型。",
+  "runtime_notes_zh": "pip install mani_skill 后再装 PyTorch，渲染需要 Vulkan。Linux 加 NVIDIA GPU 支持最完整（CPU 仿真、GPU 仿真、渲染）；Windows 与 macOS 只有 CPU 仿真与渲染。README 提到有灵巧操作任务，但没有点名具体的灵巧手型号。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/haosulab/ManiSkill",
+    "https://raw.githubusercontent.com/haosulab/ManiSkill/HEAD/LICENSE"
+  ]
+}

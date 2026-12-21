@@ -1,0 +1,14 @@
+{
+  "schema_version": "ControllerPackage.v1",
+  "controller_id": "fixture-incompatible",
+  "version": "0.0.1",
+  "kind": "preview_ff",
+  "robot": "finger-v1",
+  "action": {"dim": 3, "names": ["mcp", "pip", "dip"], "units": "rad", "type": "position_setpoint"},
+  "observation": {"names": ["q_mcp", "q_pip", "q_dip"], "set": "deployable", "history": 1},
+  "reference_channels": ["joint_pos:mcp", "joint_pos:pip"],
+  "rate_hz": 50.0,
+  "params": {"lead_s": 0.0},
+  "owner": "mimic",
+  "limits": ["验收场景 3 用：动作维度与频率均不兼容"]
+}

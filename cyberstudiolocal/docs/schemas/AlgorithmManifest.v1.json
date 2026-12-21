@@ -1,0 +1,314 @@
+{
+  "$defs": {
+    "ConfigParam": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "number",
+            "integer",
+            "string",
+            "boolean",
+            "enum",
+            "array",
+            "object"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range"
+        },
+        "choices": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choices"
+        },
+        "default": {
+          "default": null,
+          "title": "Default"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "stage": {
+          "default": "",
+          "title": "Stage",
+          "type": "string"
+        },
+        "impact": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Impact",
+          "type": "array"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "tunable_by": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tunable By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "ConfigParam",
+      "type": "object"
+    },
+    "PendingItem": {
+      "additionalProperties": false,
+      "description": "尚未定案的字段：记录负责人与待确认点，而不是给出臆测值。",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "owner",
+        "question"
+      ],
+      "title": "PendingItem",
+      "type": "object"
+    },
+    "RuntimeSpec": {
+      "additionalProperties": false,
+      "description": "算法在哪里、用哪个解释器环境执行。\n\nenv：执行环境的名字，由平台在本机登记到具体的解释器（`cyber --as platform runtime set`），清单本身不含机器相关的路径；\n空表示用平台自己的解释器。location 目前只有 local，远程主机与外部服务留作后续扩展。",
+      "properties": {
+        "env": {
+          "default": "",
+          "title": "Env",
+          "type": "string"
+        },
+        "location": {
+          "const": "local",
+          "default": "local",
+          "title": "Location",
+          "type": "string"
+        }
+      },
+      "title": "RuntimeSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "AlgorithmManifest.v1",
+      "default": "AlgorithmManifest.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "algorithm_id": {
+      "title": "Algorithm Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "revision": {
+      "default": "",
+      "title": "Revision",
+      "type": "string"
+    },
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "entrypoint": {
+      "title": "Entrypoint",
+      "type": "string"
+    },
+    "inputs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Inputs",
+      "type": "object"
+    },
+    "outputs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "object"
+    },
+    "optional_inputs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Optional Inputs",
+      "type": "array"
+    },
+    "capabilities": {
+      "items": {
+        "enum": [
+          "generate",
+          "train",
+          "infer",
+          "export",
+          "execute",
+          "probe",
+          "fit",
+          "evaluate",
+          "report",
+          "data"
+        ],
+        "type": "string"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "capability": {
+      "default": "",
+      "title": "Capability",
+      "type": "string"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeSpec"
+    },
+    "stage": {
+      "default": "",
+      "title": "Stage",
+      "type": "string"
+    },
+    "supports": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Supports",
+      "type": "object"
+    },
+    "config": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ConfigParam"
+      },
+      "title": "Config",
+      "type": "object"
+    },
+    "deterministic": {
+      "default": true,
+      "title": "Deterministic",
+      "type": "boolean"
+    },
+    "evidence_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "fixture",
+            "mock",
+            "sim",
+            "human",
+            "real"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence Kind"
+    },
+    "environment_lock": {
+      "default": "",
+      "title": "Environment Lock",
+      "type": "string"
+    },
+    "code_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Code Paths",
+      "type": "array"
+    },
+    "changelog": {
+      "default": "",
+      "title": "Changelog",
+      "type": "string"
+    },
+    "known_limits": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Known Limits",
+      "type": "array"
+    },
+    "pending": {
+      "items": {
+        "$ref": "#/$defs/PendingItem"
+      },
+      "title": "Pending",
+      "type": "array"
+    },
+    "timeout_s": {
+      "default": 3600.0,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "algorithm_id",
+    "version",
+    "owner",
+    "entrypoint"
+  ],
+  "title": "AlgorithmManifest",
+  "type": "object"
+}

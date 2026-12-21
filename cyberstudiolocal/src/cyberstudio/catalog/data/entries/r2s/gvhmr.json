@@ -1,0 +1,28 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "gvhmr",
+  "name": "GVHMR",
+  "capabilities": [
+    "r2s/human-pose-estimation"
+  ],
+  "summary_zh": "从单目视频恢复带全局轨迹的人体运动（SIGGRAPH Asia 2024）：先在“重力-视角”坐标系里估计姿态，再结合相机运动变换到世界坐标系。",
+  "url": "https://github.com/zju3dv/GVHMR",
+  "paper_url": "https://arxiv.org/abs/2409.06662",
+  "license": {
+    "spdx": "LicenseRef-ZJU3DV-NonCommercial",
+    "source_url": "https://raw.githubusercontent.com/zju3dv/GVHMR/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 是浙江大学 CAD&CG 国家重点实验室三维视觉组的自定义许可，没有对应的 SPDX 标识，这里用 LicenseRef- 前缀表示。要点：仅限教育、科研和非营利用途；基于本工作的修改必须开源且禁止商用；商用需邮件联系作者。README 首页没有说明所依赖的人体模型与权重的许可，本次未核对。"
+  },
+  "inputs_zh": "单目视频；静态相机可用 -s 跳过视觉里程计，否则由 DPVO 估计相机运动。",
+  "outputs_zh": "项目主页称输出相机坐标系下的 SMPL 参数与全局轨迹（即世界坐标系下的人体运动）。GMR 的 README 说明它可以直接读取 GVHMR 的输出做人形重定向。",
+  "runtime_notes_zh": "安装细节在仓库的 docs/INSTALL.md（本次未读）；README 提到发布的权重用 2 块 4090 训练。推理的最低硬件要求没有写明。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/zju3dv/GVHMR",
+    "https://raw.githubusercontent.com/zju3dv/GVHMR/HEAD/LICENSE",
+    "https://zju3dv.github.io/gvhmr/",
+    "https://github.com/YanjieZe/GMR"
+  ]
+}

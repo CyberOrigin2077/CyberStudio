@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "legged-gym",
+  "name": "legged_gym",
+  "capabilities": [
+    "s2r/dynamics-adaptation"
+  ],
+  "summary_zh": "ETH 的足式机器人强化学习训练环境（基于 Isaac Gym）。为了让策略能迁移到真机，README 说明它内置了摩擦与质量随机化、带噪声的观测、训练中的随机推扰和执行器网络，是域随机化式 sim-to-real 的常用参考实现。",
+  "url": "https://github.com/leggedrobotics/legged_gym",
+  "paper_url": "https://arxiv.org/abs/2109.11978",
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/leggedrobotics/legged_gym/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 正文为 BSD 3-Clause（版权人 ETH Zurich / Nikita Rudin 与 NVIDIA）。所依赖的 Isaac Gym 预览版的许可本次未核对。"
+  },
+  "inputs_zh": "任务名，以及环境与训练的配置文件。",
+  "outputs_zh": "训练好的策略检查点（model_<iteration>.pt）。",
+  "runtime_notes_zh": "Python 3.6–3.8、PyTorch 1.10 加 CUDA 11.3、Isaac Gym Preview 3、rsl_rl v1.0.2。属于旧技术栈，收录是作为方法参考：README 中标注日期为 09.01.2024 的公告说明环境已迁到 Isaac Lab，本仓库只做有限的更新与支持，并建议用户迁移。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/leggedrobotics/legged_gym",
+    "https://raw.githubusercontent.com/leggedrobotics/legged_gym/HEAD/LICENSE"
+  ]
+}

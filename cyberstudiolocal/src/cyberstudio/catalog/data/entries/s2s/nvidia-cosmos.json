@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "nvidia-cosmos",
+  "name": "NVIDIA Cosmos",
+  "capabilities": [
+    "s2s/world-model"
+  ],
+  "summary_zh": "NVIDIA 面向物理 AI 的开放世界模型平台，当前模型家族为 Cosmos 3：包含做世界理解与任务规划的 Reasoner，和做世界仿真、未来预测、合成数据生成的 Generator，并给出了机器人策略的示例。",
+  "url": "https://github.com/NVIDIA/Cosmos",
+  "paper_url": "https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf",
+  "license": {
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "source_url": "https://raw.githubusercontent.com/NVIDIA/Cosmos/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明源码与模型都按 OpenMDW-1.1 发布；LICENSE 文件标题为 OpenMDW License Agreement, version 1.1 (OpenMDW-1.1)，其中“Model Materials”的定义同时涵盖模型参数和相关的软件、数据、文档，条文里没有非商用限制。本次访问 spdx.org/licenses/OpenMDW-1.1.html 返回 404，所以这里用 LicenseRef- 前缀，而没有把它当作已登记的 SPDX 标识。另外注意新旧两代许可不同：上一代 Cosmos-Predict2.5 仓库是代码 Apache-2.0、模型 NVIDIA Open Model License，其 README 标明已不再积极开发并指向本仓库。"
+  },
+  "inputs_zh": "Reasoner：文本与视觉输入。Generator：文本、视觉、音频、动作输入。",
+  "outputs_zh": "Reasoner：文本。Generator：视觉、音频、动作（用于世界仿真、未来预测、合成数据与策略学习）。",
+  "runtime_notes_zh": "模型规模大、硬件门槛高：README 列出 Super（64B）对应 H200 / B200 / GB200，Nano（16B）对应 RTX Pro 6000 / H100 / B200，Edge（4B）可在 Jetson AGX Orin、Thor 或 RTX Pro 6000 上运行；支持 Diffusers、Transformers、vLLM 等框架，快速上手用 PyTorch 与 Python 3.13。README 列有 2026 年 7 月的发布与 10 月的更新。paper_url 填的是 README 给出的 Cosmos 3 技术报告。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/NVIDIA/Cosmos",
+    "https://raw.githubusercontent.com/NVIDIA/Cosmos/HEAD/LICENSE",
+    "https://github.com/nvidia-cosmos/cosmos-predict2.5"
+  ]
+}

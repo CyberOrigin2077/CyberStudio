@@ -1,0 +1,29 @@
+{
+  "schema_version": "ExperimentSpec.v1",
+  "title": "<标题>",
+  "kind": "physics",
+  "hypothesis": "<可证伪的假设>",
+  "pdf_refs": ["E15"],
+  "base": {
+    "schema_version": "RunSpec.v1",
+    "title": "<基线运行>",
+    "pipeline": "B",
+    "nodes": [
+      {"id": "fit", "op": "builtin.sysid.active_fit", "inputs": {"twin": "ref:twin/finger-v1"},
+       "config": {"target": "hidden/finger-h1", "budget_probes": 2, "strategy": "fixed", "multistart": 1}},
+      {"id": "holdout", "op": "builtin.sysid.holdout",
+       "inputs": {"twin_base": "ref:twin/finger-v1", "twin_candidate": "fit.twin_candidate",
+                  "holdout_obs": "artifact:<共享留出观测 ID，先跑 fixtures/specs/holdout_setup_finger.json>"}}
+    ],
+    "budget": {"hidden_probes": 2}
+  },
+  "arms": [
+    {"name": "fixed", "role": "control", "overrides": {"fit.config.strategy": "fixed"}},
+    {"name": "active", "role": "treatment", "overrides": {"fit.config.strategy": "dopt"}}
+  ],
+  "interventions": ["fit.config.strategy"],
+  "fixed": ["task", "scorer", "domain", "robot", "hardware", "budget"],
+  "seeds": [0, 1, 2],
+  "metrics": {"model": ["model.holdout_rmse_rad"], "control": [], "cost": ["cost.hidden_probes"]},
+  "budget": {"hidden_probes": 2}
+}

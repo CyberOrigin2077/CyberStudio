@@ -1,0 +1,26 @@
+{
+  "baseline_id": "wuji-reorient-v1",
+  "recorded_at": "2026-12-10",
+  "note": "RS-1 的参考执行环境：在它上面完整重复 3 遍，导出、64 回合评测与结果总摘要都和冻结基线逐字节一致。基线冻结时（2026-12-07）没有记录环境，这一份是事后补记的",
+  "fingerprint": {
+    "python": "3.13.5",
+    "system": "Darwin",
+    "release": "25.5.0",
+    "machine": "arm64",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "onnxruntime": "1.32.0",
+    "onnx": "1.20.1",
+    "torch": "2.10.0",
+    "mujoco": "3.11.0",
+    "upstream_commit": "9d70d45501b82ddf0a2d715c05e1d2f3db271979",
+    "uv_lock_sha256": "cf077b018fd16480e011df36421099dfdd3fc3d9090d1ab45b0d87608b6d3943",
+    "checkpoint_sha256": "269144cc63858d04730f89a856ccadbc9a8a9a7a7961a21f993ff5aee03f1497",
+    "os_version": "26.5.2",
+    "cpu": "Apple M4",
+    "threads": {
+      "OMP_NUM_THREADS": 1,
+      "onnxruntime": 1
+    }
+  }
+}

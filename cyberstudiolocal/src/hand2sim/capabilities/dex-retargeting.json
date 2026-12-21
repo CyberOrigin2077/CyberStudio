@@ -1,0 +1,85 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.hand2sim.dex-retargeting",
+  "version": "0.4.0",
+  "revision": "hand2sim-0.4",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m hand2sim.adapters.dex_retarget",
+  "capability": "r2s/motion-retargeting",
+  "runtime": {
+    "env": "hand2sim"
+  },
+  "inputs": {
+    "episode": "HumanEpisode",
+    "robot": "RobotModel"
+  },
+  "outputs": {
+    "reference": "RobotReference"
+  },
+  "capabilities": [
+    "generate"
+  ],
+  "stage": "retarget",
+  "config": {
+    "optimizer": {
+      "type": "enum",
+      "choices": [
+        "vector",
+        "dexpilot"
+      ],
+      "default": "vector",
+      "stage": "retarget",
+      "impact": [
+        "reference",
+        "evaluation"
+      ],
+      "description": "vector：对齐手腕到指尖的向量；dexpilot：另外对齐指尖之间的向量，捏合时把指尖拉到一起"
+    },
+    "scaling": {
+      "type": "number",
+      "range": [
+        0.4,
+        2.0
+      ],
+      "default": 1.0,
+      "stage": "retarget",
+      "impact": [
+        "reference",
+        "evaluation"
+      ],
+      "description": "机器人指尖的目标 = 人手的手腕到指尖向量 × 两只手的长度之比 × 这个数。1 是按手的大小等比例，换哪只手都一样"
+    },
+    "low_pass_alpha": {
+      "type": "number",
+      "range": [
+        0.01,
+        1.0
+      ],
+      "default": 0.2,
+      "stage": "retarget",
+      "impact": [
+        "reference",
+        "evaluation"
+      ],
+      "description": "低通滤波：每帧向新解靠近的比例。1 表示不滤波；越小越平滑，也越滞后。默认值是 dex-retargeting 给 Allegro 手的配置"
+    }
+  },
+  "deterministic": true,
+  "evidence_kind": "human",
+  "timeout_s": 1800,
+  "code_paths": [
+    "../__init__.py",
+    "../job.py",
+    "../adapters/__init__.py",
+    "../human.py",
+    "../hand.py",
+    "../tendon.py",
+    "../adapters/retarget.py",
+    "../adapters/dex_retarget.py"
+  ],
+  "changelog": "dex-retargeting：人手关键点 → 机器人手的关节参考，逐帧非线性优化（vector 或 DexPilot）。0.4.0：左手也能用（人手与机器人手不是同一侧的，左右镜像过来）；手腕以上的关节固定住。0.3.0：哪只手都能用，有几根手指就管几根；scaling 改成相对两只手的长度之比（原来的 1.6、1.28 对 Allegro 手是 1.25、1.0）；产物记作真人数据派生。0.2.0：手模型多了指节的位置，算法没有变。0.1.0：首次接入",
+  "known_limits": [
+    "dex-retargeting 0.5.0（MIT），逐帧非线性优化，以上一帧的解为初值；一段数据要从头按顺序算",
+    "手腕固定，只管手指"
+  ]
+}

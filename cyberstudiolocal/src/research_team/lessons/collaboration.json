@@ -1,0 +1,112 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "pattern-diagnose-handback-repair-retrain",
+  "title": "协作模式：训练发现失败 → 诊断找最早事件 → 交回参考修复 → 重训 → 审核 → 记经验",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "f501-old-cyberdex + xmas-wuji-demo",
+   "who": "旧 F501 里由人转贴完成；平台用委派与回报承载",
+   "evidence": [
+    "F501_22 2/11_dialogues/04_requests/box_carry_1213.md 与 v3c→v3g",
+    "cyberstudio-demo 的宿主工作流"
+   ],
+   "evidence_kind": "协作记录",
+   "result_type": "协作模式"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "训练失败、怀疑是参考的问题",
+  "earliest_failure": "",
+  "cause_hypothesis": "失败的根源常在上游（参考的握法、接触顺序），而发现失败的是下游（训练）；没有人把问题交回对的环节，就会在下游反复加训",
+  "human_judgment": "旧 F501 里同事负责转贴与批准",
+  "checks": [
+   {
+    "name": "每一跳都有证据",
+    "how": "诊断回报带检查器运行编号；参考修复带内容差异与负例回归；重训带同口径评测；审核核对条件",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "",
+  "recommended_fix": "主代理按证据决定每一跳；不是固定流程：诊断说是控制问题就交回训练，说是数据问题就交给数据代理",
+  "boundary": "通用",
+  "counterexamples": "",
+  "agents": [
+   "cyber-mimic",
+   "physics-diag",
+   "cyberagent-lead",
+   "cyber-scribe",
+   "audit",
+   "memory-curator"
+  ],
+  "validity": "模式来自两次研究；平台承载是本次新建的",
+  "tags": [
+   "collaboration",
+   "pattern"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 1,
+  "lesson_id": "dont-transfer-old-conclusions",
+  "title": "旧项目的诊断结论不能直接套到新项目：机器人、场景、参考版本不同要重算",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-old-cyberdex vs f501-new-apollo",
+   "who": "本次蒸馏",
+   "evidence": [
+    "旧 F501：CyberDex 双手、训练场景扳机无关节",
+    "新 F501：Apollo + CyberHand、trigger_slide 关节 0–5 mm、合并场景",
+    "111/F501_PLAYBOOK.md:38、:348（一次成功的参数不能写成通用常数）"
+   ],
+   "evidence_kind": "观察",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "查到一条相似任务的旧经验",
+  "earliest_failure": "",
+  "cause_hypothesis": "名字一样的任务（点火）在不同机器人与场景里，失败原因可以完全不同",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "适用范围",
+    "how": "核对经验卡片的 applies_to 与当前任务的机器人、场景、参考版本",
+    "op": null
+   }
+  ],
+  "cheapest_validation": "在当前数据上重跑对应的检查器",
+  "recommended_fix": "用旧经验提假设与检查项，用新数据重算结论；不适用的在回报里标 not_applicable",
+  "boundary": "通用",
+  "counterexamples": "",
+  "agents": [
+   "physics-diag",
+   "cyberagent-lead"
+  ],
+  "validity": "设计准则",
+  "tags": [
+   "playbook",
+   "transfer"
+  ]
+ }
+]

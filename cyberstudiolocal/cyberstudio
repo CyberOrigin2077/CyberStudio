@@ -1,0 +1,10 @@
+#!/bin/sh
+# Start this checkout even if an older cyberstudio is first on PATH.
+set -eu
+root=$(CDPATH= cd -P -- "$(dirname "$0")" && pwd)
+tmp="$root/var/studio-live/tmp"
+mkdir -p "$tmp" "$tmp/cache"
+export TMPDIR="$tmp" TMP="$tmp" TEMP="$tmp"
+export XDG_CACHE_HOME="$tmp/cache" UV_CACHE_DIR="$tmp/cache/uv" PIP_CACHE_DIR="$tmp/cache/pip"
+export PYTHONDONTWRITEBYTECODE=1 npm_config_cache="$tmp/cache/npm"
+exec "$root/.venv/bin/cyberstudio" studio "$@"

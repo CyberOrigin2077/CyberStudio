@@ -1,0 +1,20 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "research.example_e15.random_probe_fit",
+  "version": "0.1.1",
+  "revision": "example",
+  "owner": "research:example_e15",
+  "entrypoint": "research.sessions.example_e15.random_probe_fit:run",
+  "inputs": {"twin": "TwinSpec"},
+  "outputs": {"twin_candidate": "TwinSpec", "observations": "ObservationSet"},
+  "capabilities": ["probe", "fit"],
+  "stage": "fit",
+  "deterministic": false,
+  "config": {
+    "target": {"type": "string", "default": "hidden/finger-h1", "stage": "probe"},
+    "budget_probes": {"type": "integer", "range": [1, 10], "default": 3, "stage": "probe", "impact": ["fit"]}
+  },
+  "code_paths": ["random_probe_fit.py"],
+  "changelog": "随机激励选择基线（E15 第三组）",
+  "known_limits": ["仅示例：未做激励去重之外的安全优化"]
+}

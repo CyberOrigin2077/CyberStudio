@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>F501 研究档案 · CyberStudio</title>
+<style>
+:root{--bg:#07100e;--panel:#0e1c18;--line:#243b32;--text:#ecf6f0;--soft:#9eb5aa;--mint:#83efbb;--gold:#f5bf82;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(100% - 36px,980px);margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:19px 0 15px;gap:8px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:610;font-size:17px;letter-spacing:-.03em}
+a,button{color:inherit;text-decoration:none;font:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header a{color:var(--soft);font-size:13px}
+nav{display:flex;gap:clamp(14px,4vw,38px);border-bottom:1px solid var(--line)}
+nav a{color:var(--soft);border-bottom:2px solid transparent;padding:11px 1px;white-space:nowrap;font-weight:550}
+nav a[aria-current]{color:var(--mint);border-color:var(--mint)}
+nav span,.kicker{font:11px var(--mono);letter-spacing:.06em}
+nav span{margin-right:7px}
+main{padding-bottom:40px}
+.kicker{color:var(--mint);margin-top:24px;display:block}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,31px);letter-spacing:-.03em;line-height:1.35;font-weight:610;margin:8px 0}
+h2{font-size:16px;font-weight:570;line-height:1.45}
+p,small,details{color:var(--soft)}small{font-size:12px}
+p{line-height:1.7;margin:6px 0 13px}
+strong{font-weight:540;color:var(--text)}em{font-style:normal;color:var(--mint)}
+video{display:block;width:100%;background:#030705;border-radius:12px 12px 0 0;object-fit:contain}
+.movie,.box{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:15px 0}
+.movie{overflow:hidden}
+.box{padding:16px 18px}
+.row,.caption,.choices,.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row,.caption{justify-content:space-between}
+.caption{padding:11px 14px;gap:10px;font-size:12px}
+.caption output,.value{color:var(--mint);font:13px var(--mono)}
+.choices button{border:1px solid #345345;font-size:13px;padding:6px 11px;border-radius:8px;white-space:nowrap}
+.choices button[aria-pressed="true"]{background:#193d30;border-color:#458464;color:var(--mint)}
+.choices button:hover,header a:hover,details summary:hover{color:var(--mint)}
+.caption button{font-size:12px;padding:4px 8px}
+.stats{gap:0;margin:18px 0;align-items:stretch}
+.stats div{flex:1;display:grid;align-content:start;gap:3px;padding:0 14px;border-left:1px solid var(--line)}
+.stats div:first-child{padding-left:0;border:0}.stats div:last-child{padding-right:0}
+.stats b{font:520 clamp(18px,4.4vw,27px)/1.35 var(--mono);letter-spacing:-.065em;white-space:nowrap}
+.stats div:first-child b{color:var(--mint)}
+.plot{position:relative;margin-top:12px}
+.plot svg{width:100%;height:clamp(94px,18vw,145px);display:block;overflow:visible}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font:11px/1.6 var(--mono);margin:5px 0}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--mint);cursor:ew-resize}
+.box p:last-child{margin-bottom:0}.box .choices{margin:10px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+.grid .box{margin:0}
+.bars{display:flex;align-items:end;gap:3px;height:88px;border-bottom:1px solid #426152;margin:12px 0 6px}
+.bars button{flex:1;background:#50816c;border-radius:2px 2px 0 0;min-height:3px}
+.bars button.full{background:var(--gold)}
+.bars button[aria-pressed=true],.bars button:hover{background:var(--mint)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 0;border-bottom:1px solid var(--line);font-weight:400;text-align:right}
+th{color:var(--soft)}th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono)}
+td button{color:var(--mint);font:inherit}
+details{font-size:12px;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:13px;margin-top:20px}
+summary{cursor:pointer;font-size:13px}code{display:block;font:11px/1.7 var(--mono);color:#b7d7c9}
+.note{padding-left:12px;border-left:2px solid #446755;margin-top:17px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.box{padding:14px}.caption{padding:10px 12px}.choices{gap:6px}.stats div{padding:0 10px}}
+@media(max-width:410px){header,main{width:calc(100% - 24px)}nav span{display:none}nav{justify-content:space-between}.stats div{padding:0 7px}.stats b{font-size:16px}.choices button{font-size:12px;padding:5px 8px}.box{padding:12px}.brand{font-size:15px}small{font-size:11px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="m18 2 14 8-14 8L4 10Z" fill="#9affcf"/><path d="m3.8 13 12.7 7.3V35L3.8 27.5Z" fill="#4be5ad"/><path d="M32 13 19.5 20.3V35l12.6-7.3v-5.1l-8 4.6v-4.1l8-4.6Z" fill="#2cb981"/></svg>F501 研究档案</div>
+<a href="/">返回工作台 ↗</a>
+</header>
+<main>
+<nav aria-label="历史研究阶段">
+<a href="#alignment"><span>01</span>重定向对照</a>
+<a href="#training"><span>02</span>短程训练</a>
+<a href="#control"><span>03</span>控制回放</a>
+</nav>
+<article id="view"><p role="status">正在读取本机归档…</p></article>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),view=$("view");
+let data,runIndex=0,control="flow15",metric=1;
+const fmt=(n,d=1)=>Number(n).toFixed(d);
+const stats=items=>'<div class="stats">'+items.map(([x,y])=>'<div><b>'+x+'</b><small>'+y+'</small></div>').join("")+'</div>';
+const heading=(label,title,body)=>'<span class="kicker">APOLLO　/　'+label+'</span><h1>'+title+'</h1><p>'+body+'</p>';
+const sources=(s,body)=>'<details><summary>核查来源与计算口径</summary><p>'+body+'</p><code>'+s+'</code></details>';
+const choice=(id,items,on)=>'<div class="choices" id="'+id+'">'+items.map((t,i)=>'<button data-i="'+i+'" aria-pressed="'+(i===on)+'">'+t+'</button>').join("")+'</div>';
+const movie=(name,ratio,marks)=>'<div class="movie"><video controls playsinline muted preload="metadata" style="aspect-ratio:'+ratio+'" src="/media/'+name+'.mp4" id="video"></video><div class="caption"><div class="choices">'+marks.map(([t,label])=>'<button data-jump="'+t+'">'+label+'</button>').join("")+'</div><output id="clock"></output></div></div>';
+function hookVideo(start,update){
+ const v=$("video");
+ function tick(){if(v===$("video"))update(v.currentTime)}
+ function jump(t){v.currentTime=Math.max(0,Number(t));tick()}
+ view.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>jump(b.dataset.jump));
+ v.addEventListener("timeupdate",tick);
+ v.addEventListener("seeked",tick);
+ v.addEventListener("error",()=>{$("clock").textContent="本机视频不可用"});
+ if(v.readyState)jump(start);
+ else v.addEventListener("loadedmetadata",()=>jump(start),{once:true});
+ tick();
+ return jump;
+}
+function plot(rows,col,left,right,unit,caption){
+ const y=rows.map(row=>row[col]),lo=Math.min(0,...y),hi=Math.max(...y),span=hi-lo||1;
+ const x=i=>1000*i/(rows.length-1);
+ const path=y.map((v,i)=>(i?"L":"M")+x(i).toFixed(2)+" "+(97-94*(v-lo)/span).toFixed(2)).join("");
+ return '<div class="row"><h2>'+caption+'</h2><output id="reading" class="value"></output></div>'+
+ '<div class="plot"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="'+caption+'，最小 '+fmt(Math.min(...y),2)+'，最大 '+fmt(hi,2)+' '+unit+'"><defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#5ce8a7" stop-opacity=".24"/><stop offset="1" stop-color="#5ce8a7" stop-opacity=".01"/></linearGradient></defs>'+
+ '<path d="M0 3H1000M0 50H1000M0 97H1000" stroke="#294237" stroke-dasharray="3 5" fill="none"/>'+
+ '<path d="'+path+' V100H0Z" fill="url(#shade)"/><path d="'+path+'" stroke="#80eeb8" vector-effect="non-scaling-stroke" stroke-width="1.7" fill="none"/>'+
+ '<line id="cursor" x1="0" y1="0" x2="0" y2="100" stroke="#f5bf82" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>'+
+ '<div class="axis"><span>'+left+'</span><span>峰值 '+fmt(hi,2)+' '+unit+'</span><span>'+right+'</span></div>'+
+ '<input type="range" id="slider" min="0" max="'+(y.length-1)+'" value="0" aria-label="'+caption+'，拖动定位">';
+}
+function point(i,text){
+ const s=$("slider");s.value=i;
+ const pos=1000*Number(s.value)/Number(s.max);
+ $("cursor").setAttribute("x1",pos);$("cursor").setAttribute("x2",pos);
+ $("reading").textContent=text;
+ s.setAttribute("aria-valuetext",text);
+}
+function alignment(){
+ const a=data.alignment,frameToTime=f=>(f-a.first_frame)/a.video_fps;
+ view.innerHTML=heading("HUMAN · 示范派生","从首轮逆运动学到机器人种子","左侧是首次重定向，右侧是后续使用的运动学种子。两侧共享同一条物体回放，可逐帧比较手臂与手指姿态。")+
+ movie("first","1440/450",[[350,"取枪"],[650,"点烛"],[1068,"放枪"],[1290,"拉椅"]].map(([f,t])=>[frameToTime(f),t]))+
+ stats([[a.clock_matches+" / "+a.samples,"曝光时刻匹配"],[fmt(a.mean_joint_rms_deg,2)+"°","平均关节差"],[a.video_frames,"视频对照帧"]])+
+ '<section class="box">'+plot(a.curve,0,"F210","F1380","°","两版机器人姿态差")+
+ '<p>按 74 个关节逐帧计算均方根差值，排除浮动基座。差异只表示姿态变化，不能据此判断抓取质量。</p></section>'+
+ '<h2>两版物体参考相差多少？</h2><p>重建轨迹与调整后的工作参考之间，枪心最大相差 <em>'+fmt(a.max_igniter_delta_mm)+' mm</em>，椅子最大相差 <em>'+fmt(a.max_chair_delta_mm)+' mm</em>。核查接触时需要标明使用的版本。</p>'+
+ '<p class="note">视频起于 F210，之前 4 帧为上下文。原始采集视频帧号等于 F 加 '+a.frame_offset+'。'+(a.seed_matches_result?"右侧种子与交付结果逐元素一致。":"种子与交付结果存在差异。")+'</p>'+
+ sources(a.source,"同事交付的运动学参考。时钟按曝光中点逐帧核对，视频按 30.106 fps 定位。物体偏差为 T_world_object 与 T_task_object 的位置距离，未验证受力。");
+ const jump=hookVideo(frameToTime(350),t=>{
+  const i=Math.min(a.curve.length-1,Math.floor(t*a.video_fps+.0001));
+  $("clock").textContent="F"+(i+a.first_frame);
+  point(i,fmt(a.curve[i][0],2)+"°");
+ });
+ $("slider").oninput=e=>jump(Number(e.target.value)/a.video_fps);
+}
+function training(){
+ const tr=data.training,r=tr.runs[runIndex],log=r.log;
+ const units=["","","","步"],names=["","回合回报","留出集世界模型损失","回合长度"];
+ view.innerHTML=heading("SIM · 历史策略评测","短程策略在哪里失败？","同事训练的三个检查点都只评到 F"+r.frame_end+"。第一根烛芯窗口从 F"+tr.first_wick_frame+" 开始，这里检验取枪和按压。")+
+ choice("runs",tr.runs.map(x=>x.name+" · "+x.checkpoint),runIndex)+
+ stats([[r.success+" / "+r.n,"末态成功"],[r.completed+" / "+r.n,"完整有效回合"],[r.median_valid_steps+" 步","有效步中位数"]])+
+ '<div class="grid"><section class="box">'+plot(log,metric,"第 "+log[0][0]+" 轮","第 "+log.at(-1)[0]+" 轮",units[metric],names[metric])+
+ choice("metric",["训练回报","模型损失","回合长度"],metric-1)+
+ '<small>训练日志有 '+log.length+' 个采样点。回报取决于奖励定义，不能跨组排名。末态成功数来自独立评测。</small></section>'+
+ '<section class="box"><h2>每回合的有效步数</h2><div class="bars">'+r.valid_lengths.map((v,i)=>'<button data-env="'+i+'" aria-label="环境 '+i+'，'+v+' 步" class="'+(v===r.steps?"full":"")+'" style="height:'+v/r.steps*100+'%"></button>').join("")+'</div>'+
+ '<div class="axis"><span>环境 0</span><span>满长 '+r.steps+' 步</span><span>环境 '+(r.n-1)+'</span></div><output class="value" id="episode"></output>'+
+ '<p>首次终止后仍有存档。若计入这些步，离桌超过 2 cm 的回合会从 <em>'+r.lift_valid+'</em> 增至 <em>'+r.lift_all+'</em>。金色表示完整回合。</p></section></div>'+
+ '<section class="box"><h2>有效期内的接触与触发</h2><table><tbody>'+
+ [["任三指持枪，高度超过 10 cm",r.held],["拇指加中、无名、小指中至少两指",r.wrap],["食指接触滑块",r.index],["持枪时食指有效触发",r.fire]].map(([k,v])=>'<tr><th>'+k+'</th><td>'+v+' / '+r.n+'</td></tr>').join("")+
+ '</tbody></table><p>每行独立计数。有效触发要求在扳机阶段持枪、食指碰滑块、行程合规且产生新火花。此处的接触是碰撞标签。</p></section>'+
+ sources(r.source+" · "+r.reference,"评测按 50 Hz 采样，保留首次终止之前的有限状态。终止前有 "+r.invalid_before+" 回合出现非有限值，终止后有 "+r.invalid_after+" 回合。历史数组来自 Research 增量包，日志与评测摘要分存于两包的 current/runs/wbrl 目录。");
+ $("runs").querySelectorAll("button").forEach(b=>b.onclick=()=>{runIndex=Number(b.dataset.i);training()});
+ $("metric").querySelectorAll("button").forEach(b=>b.onclick=()=>{metric=Number(b.dataset.i)+1;training()});
+ function read(i){point(i,"第 "+log[i][0]+" 轮　"+fmt(log[i][metric],2)+units[metric])}
+ $("slider").oninput=e=>read(Number(e.target.value));read(log.length-1);
+ const bars=view.querySelectorAll("[data-env]");
+ function show(i){
+  const v=r.valid_lengths[i];$("episode").textContent="环境 "+i+"　"+v+" 步 · "+fmt(v/tr.control_hz,2)+" s";
+  bars.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ }
+ bars.forEach((b,i)=>{b.onclick=b.onfocus=b.onmouseenter=()=>show(i)});show(0);
+}
+function playback(){
+ const f=data.flow15,c=data.chair,isFlow=control==="flow15",r=isFlow?f:c;
+ const offset=isFlow?0:c.video_start_s;
+ const marks=isFlow?[[f.press_s,"扣压"],...f.hits.map(h=>[h.time_s,"烛芯 "+h.wick])]:
+ [[c.video_start_s,"撤枪"],[38.8,"绕桌"],[c.switch_s,"交接"],[c.core_start_s,"拉椅"],[c.total_s-1,"松手后"]];
+ const labels=isFlow?["扳机行程","食指滑块力"]:["左手接触力","右手接触力","椅子位移"];
+ const units=isFlow?["mm","N"]:["N","N","mm"];
+ const chart=r.curve,unit=units[metric-1];
+ view.innerHTML=heading("SIM · 同事控制器","点火、放枪与双手拉椅","历史控制器通过分段反馈与参数搜索完成单次无扰动仿真。两段视频有重叠，完整链路用时 "+fmt(c.total_s,3)+" 秒。")+
+ choice("mode",["Flow15 · 点火","放枪与拉椅"],isFlow?0:1)+
+ movie(isFlow?"flow15":"chair",isFlow?"1632/488":"1280/520",marks.map(([t,s])=>[t-offset,s]))+
+ (isFlow?stats([[f.hits.map(h=>h.wick).join("→"),"点亮顺序"],[fmt(f.stroke_max_mm,3)+" mm","扳机峰值"],[f.steps,"物理步 · 2 ms"]]):
+ stats([[fmt(c.shift_mm/10,2)+" cm","椅子位移"],[fmt(100*c.both_count/c.core_samples,0)+"%","核心双手接触"],[fmt(c.nonhand_peak_N,1)+" N","非手触椅峰值"]]))+
+ '<section class="box">'+plot(chart,metric,fmt(chart[0][0],2)+" s",fmt(chart.at(-1)[0],2)+" s",unit,labels[metric-1])+
+ choice("metric",labels,metric-1)+'<small>'+(isFlow?"曲线每 40 ms 抽样，精确事件由 2 ms 归档计算。":"视频从仿真 20.4 s 开始，图中只展示椅子段。接触力为每 20 ms 均值，位移按归档姿态计算。")+'</small></section>'+
+ (isFlow?'<section class="box"><h2>三根烛芯的首次点亮</h2><table><thead><tr><th>烛芯</th><th>时间 s</th><th>距芯 mm</th><th>食指 N</th></tr></thead><tbody>'+
+ f.hits.map(h=>'<tr><td><button data-jump="'+h.time_s+'">▶　'+h.wick+'</button></td><td>'+fmt(h.time_s,3)+'</td><td>'+fmt(h.distance_mm,2)+'</td><td>'+fmt(h.index_N,2)+'</td></tr>').join("")+
+ '</tbody></table><p>首次越过 4 mm 后，余程最低 '+fmt(f.hold_min_mm,3)+' mm。一次持续扣压覆盖三根烛芯。'+(f.events_match?"点亮记录逐格复算一致。":"点亮记录与复算不一致，请核查。")+'</p></section>'+
+ '<p class="note">行程超过 4 mm、姿态与接触有效、枪尖同时进入两套坐标的 50 mm 范围。只用发布版坐标，后两根会分别提前 '+f.hits.slice(1).map(h=>Math.round(1000*(h.time_s-h.studio_s))).join("、")+' ms。</p>':
+ '<section class="box"><h2>从放枪到换场交接</h2><p>历史复验报告给出放枪中心误差 '+fmt(c.report_gun_error_mm,2)+' mm、角度误差 '+fmt(c.report_gun_angle_deg,2)+'°。仿真 '+fmt(c.switch_s,3)+' s 切换至椅子场景，机器人 81 维位置、80 维速度'+(c.handoff_match?"逐项一致。":"存在差异。")+'</p>'+
+ '<h2>双手是否持续接触？</h2><p>核心窗口 '+fmt(c.core_start_s,3)+'–'+fmt(c.core_end_s,3)+' s 共有 '+c.core_samples+' 个 1 ms 采样点，其中 <em>'+c.both_count+'</em> 个采样点双手对椅法向力都大于 1 N。末秒手部接触峰值 '+fmt(c.last_second_peak_N,1)+' N。</p></section>'+
+ '<p class="note">手部受力按左右手分别汇总。归档没有逐触点所属扶手区域的判定，无法从合力确认每个指腹的位置。</p>')+
+ sources(r.source,isFlow?
+ "以枪体位姿重建喷嘴位置，对比历史场景与 Studio 目标烛芯。第 4860 行起，拇指和另三指中至少两指同时接触 "+f.grip_count+" / "+f.grip_samples+" 步，四指同时接触 "+f.four_count+" 步。已存 "+f.commands+" 条命令。":
+ "verified 的前段与 Flow15 归档"+(c.prefix_match?"逐项相符。":"存在差异。")+"后段读取 soft2400.loads 和 qpos，位移为椅子起点至各采样点的空间距离。未重新积分或做抗扰动验证。");
+ const v=$("video");
+ const jump=hookVideo(isFlow?Math.max(0,f.hits[0].time_s-1):0,t=>{
+  const time=t+offset;
+  $("clock").textContent="仿真 "+fmt(time,2)+" s";
+  if(time<chart[0][0]-.02){point(0,"尚未进入椅子段");return}
+  const step=chart[1][0]-chart[0][0],i=Math.min(chart.length-1,Math.max(0,Math.round((time-chart[0][0])/step)));
+  point(i,fmt(chart[i][metric],2)+" "+unit);
+ });
+ $("slider").oninput=e=>jump(chart[Number(e.target.value)][0]-offset);
+ $("mode").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+  const next=i?"chair":"flow15";if(control===next)return;
+  v.pause();control=next;metric=1;playback()
+ });
+ $("metric").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+  if(metric===i+1)return;
+  const time=v.currentTime,playing=!v.paused;
+  v.pause();metric=i+1;playback();
+  const next=$("video");
+  const restore=()=>{next.currentTime=time;if(playing)next.play().catch(()=>{})};
+  if(next.readyState)restore();else next.addEventListener("loadedmetadata",restore,{once:true});
+ });
+}
+function navigate(){
+ const key=location.hash.slice(1),pages={alignment,training,control:playback};
+ const page=Object.prototype.hasOwnProperty.call(pages,key)?key:"alignment";
+ document.querySelectorAll("nav a").forEach(b=>{
+  if(b.hash==="#"+page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ });
+ $("video")?.pause();metric=1;pages[page]();window.scrollTo(0,0)
+}
+fetch("/archive.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("unavailable");return r.json()})
+ .then(d=>{if(d.schema_version!=="F501Archive.v1")throw Error("schema");data=d;navigate();window.addEventListener("hashchange",navigate)})
+ .catch(()=>{view.innerHTML='<h1>暂时无法读取研究档案</h1><p>请检查本机两份 F501 发布包和 archive.json。当前工作台的训练记录不受影响。</p><button onclick="location.reload()">重新读取 ↻</button>'});
+</script>
+</body>
+</html>

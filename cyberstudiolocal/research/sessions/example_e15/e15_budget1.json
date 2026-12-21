@@ -1,0 +1,96 @@
+{
+  "schema_version": "ExperimentSpec.v1",
+  "title": "E15 · 低预算（1 次探测）· 固定 vs 主动",
+  "kind": "physics",
+  "pdf_refs": [
+    "E15",
+    "A04",
+    "A06"
+  ],
+  "hypothesis": "同等探测预算下，按信息增益选择激励得到的 Source 在留出激励上的预测误差更低",
+  "base": {
+    "schema_version": "RunSpec.v1",
+    "title": "E15",
+    "pipeline": "B",
+    "nodes": [
+      {
+        "id": "fit",
+        "op": "builtin.sysid.active_fit",
+        "inputs": {
+          "twin": "ref:twin/finger-v1"
+        },
+        "config": {
+          "target": "hidden/finger-h1",
+          "budget_probes": 1,
+          "strategy": "fixed",
+          "multistart": 1
+        }
+      },
+      {
+        "id": "holdout",
+        "op": "builtin.sysid.holdout",
+        "inputs": {
+          "twin_base": "ref:twin/finger-v1",
+          "twin_candidate": "fit.twin_candidate",
+          "holdout_obs": "artifact:a-ea4b7de094be4887"
+        }
+      }
+    ],
+    "seed": 0,
+    "budget": {
+      "hidden_probes": 1.0
+    },
+    "tags": {
+      "pipeline": "B",
+      "experiment": "E15"
+    }
+  },
+  "arms": [
+    {
+      "name": "fixed",
+      "role": "control",
+      "overrides": {
+        "fit.config.strategy": "fixed"
+      },
+      "description": "预定激励顺序（同一姿态的阶跃与扫频）"
+    },
+    {
+      "name": "active",
+      "role": "treatment",
+      "overrides": {
+        "fit.config.strategy": "dopt"
+      },
+      "description": "D-optimal 逐条选择"
+    }
+  ],
+  "interventions": [
+    "fit.config.strategy"
+  ],
+  "fixed": [
+    "task",
+    "scorer",
+    "domain",
+    "robot",
+    "hardware",
+    "budget"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "metrics": {
+    "model": [
+      "model.holdout_rmse_rad",
+      "model.holdout_improvement"
+    ],
+    "control": [],
+    "cost": [
+      "cost.hidden_probes"
+    ]
+  },
+  "budget": {
+    "hidden_probes": 1.0
+  },
+  "notes": "两组共用同一份留出观测（artifact 固定）；探测噪声各自独立采样"
+}

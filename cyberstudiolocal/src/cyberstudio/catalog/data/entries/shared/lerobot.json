@@ -1,0 +1,29 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "lerobot",
+  "name": "LeRobot",
+  "capabilities": [
+    "shared/dataset-format",
+    "shared/teleoperation",
+    "s2s/policy-training",
+    "s2r/hardware-interface"
+  ],
+  "summary_zh": "Hugging Face 的真实世界机器人学习库（PyTorch），同时提供数据集格式 LeRobotDataset、一批模仿学习 / 强化学习 / VLA 策略的实现，以及若干低成本机器人和遥操作设备的驱动与采集工具。",
+  "url": "https://github.com/huggingface/lerobot",
+  "paper_url": "https://arxiv.org/abs/2602.22818",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/huggingface/lerobot/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 为 Apache-2.0，文件内还附有所借用代码的 MIT / Apache 声明（Diffusion Policy、ALOHA、DETR 等）。README 没有说明 Hugging Face Hub 上各数据集与模型权重的许可，需逐个到其页面查看，不能默认与代码相同。"
+  },
+  "inputs_zh": "采集时：机器人与遥操作设备的实时数据。训练时：LeRobotDataset 格式的数据集。",
+  "outputs_zh": "LeRobotDataset 数据集（视觉为同步的 MP4 视频或图像，状态与动作为 Parquet 文件，可托管到 Hub，并有删除、切分、合并等编辑工具）；训练好的策略（README 列出 ACT、Diffusion、VQ-BeT、HIL-SERL、TDMPC、Pi0、SmolVLA 等）；评测结果。",
+  "runtime_notes_zh": "Python 与 PyTorch，pip install lerobot 加可选依赖。README 列出的硬件有 SO101、Koch、LeKiwi、HopeJR、Unitree G1 等，遥操作设备有手柄、键盘、手机等，仿真基准有 LIBERO 与 MetaWorld。GPU 与系统要求见其单独的硬件指南（本次未读）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/huggingface/lerobot",
+    "https://raw.githubusercontent.com/huggingface/lerobot/HEAD/LICENSE"
+  ]
+}

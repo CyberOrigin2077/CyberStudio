@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "dex-retargeting",
+  "name": "dex-retargeting",
+  "capabilities": [
+    "r2s/motion-retargeting"
+  ],
+  "summary_zh": "把人手运动转换成机器人灵巧手运动的一组重定向优化器，源自 AnyTeleop。既可用于遥操作，也可用于把人手数据后处理成机器人模仿数据。",
+  "url": "https://github.com/dexsuite/dex-retargeting",
+  "paper_url": "https://arxiv.org/abs/2307.04577",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/dexsuite/dex-retargeting/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "机器人手模型来自子模块 dex-urdf，其许可在本仓库页面上没有说明，本次未核对。"
+  },
+  "inputs_zh": "人手视频（配合手部姿态检测，示例依赖里有 mediapipe），或手-物位姿数据集里的人手数据。",
+  "outputs_zh": "目标机器人手按关节名索引的关节位置（qpos）。",
+  "runtime_notes_zh": "pip install dex_retargeting；运动学用 pinocchio，示例里的渲染用 SAPIEN；README 没有提 GPU 要求。支持哪些具体的机器人手型号，README 首页没有列出。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/dexsuite/dex-retargeting",
+    "https://raw.githubusercontent.com/dexsuite/dex-retargeting/HEAD/LICENSE",
+    "https://arxiv.org/abs/2307.04577"
+  ]
+}

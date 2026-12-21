@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "curobo",
+  "name": "cuRobo",
+  "capabilities": [
+    "s2s/trajectory-generation"
+  ],
+  "summary_zh": "NVIDIA 的 CUDA 加速机器人运动生成库，在 GPU 上并行完成运动学、碰撞检测、逆运动学、轨迹优化和无碰撞运动规划。",
+  "url": "https://github.com/NVlabs/curobo",
+  "paper_url": "https://arxiv.org/abs/2611.06913",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/NVlabs/curobo/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "许可随版本不同，使用前要按版本确认：当前主分支的 README 与 LICENSE 都是 Apache-2.0（cuRoboV2，是一次大幅重写，公共 API 与 v1 不同，需要 v1 的用户被指向 v0.7.8 标签）。但 Isaac Lab 的 README 仍称其 isaaclab_mimic 所依赖的 cuRobo 采用专有许可条款——旧版本的许可本次未核对。示例资产另见 LICENSE_ASSETS（franka_description 为 Apache-2.0，g1 与 ur_description 为 BSD-3-Clause）。"
+  },
+  "inputs_zh": "机器人模型、目标位姿与环境障碍描述（README 首页没有写明具体格式）；感知模块可接收深度图。",
+  "outputs_zh": "逆运动学解、无碰撞运动规划与（B 样条）轨迹；由深度图生成的稠密有符号距离场。",
+  "runtime_notes_zh": "需要支持 CUDA 的 GPU；基于 PyTorch、CUDA 与 Warp；另有 C++ 运行时。README 没有写明具体的 CUDA 版本与操作系统。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/NVlabs/curobo",
+    "https://raw.githubusercontent.com/NVlabs/curobo/HEAD/LICENSE",
+    "https://raw.githubusercontent.com/isaac-sim/IsaacLab/HEAD/README.md"
+  ]
+}

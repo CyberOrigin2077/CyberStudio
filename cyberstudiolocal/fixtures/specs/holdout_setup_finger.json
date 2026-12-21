@@ -1,0 +1,33 @@
+{
+  "schema_version": "RunSpec.v1",
+  "title": "共享留出观测 · hidden/finger-h1",
+  "pipeline": "B",
+  "nodes": [
+    {
+      "id": "holdout_probes",
+      "op": "builtin.probe.design",
+      "config": {
+        "set": "holdout",
+        "template": "finger-v1"
+      }
+    },
+    {
+      "id": "holdout_obs",
+      "op": "builtin.target.probe",
+      "inputs": {
+        "probes": "holdout_probes.probes"
+      },
+      "config": {
+        "target": "hidden/finger-h1"
+      }
+    }
+  ],
+  "seed": 0,
+  "budget": {
+    "hidden_probes": 3.0
+  },
+  "tags": {
+    "pipeline": "B",
+    "purpose": "holdout-setup"
+  }
+}

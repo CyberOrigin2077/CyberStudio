@@ -1,0 +1,117 @@
+{
+  "stack": "RS-1",
+  "baseline": "wuji-reorient-v1",
+  "verdict": "pass",
+  "date": "2026-12-10",
+  "commit": "b358beb4b5d57a9a9ff8dc1735779c2bb6695882",
+  "reference": {
+    "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+    "results_sha256": "12b62872e9f28f3e1f6be3c6cb3a49454b0365e6872d0df431fbb7a09f306855",
+    "n_episodes": 64
+  },
+  "environment": {
+    "python": "3.13.5",
+    "system": "Darwin",
+    "release": "25.5.0",
+    "machine": "arm64",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "onnxruntime": "1.32.0",
+    "onnx": "1.20.1",
+    "torch": "2.10.0",
+    "mujoco": "3.11.0",
+    "upstream_commit": "9d70d45501b82ddf0a2d715c05e1d2f3db271979",
+    "uv_lock_sha256": "cf077b018fd16480e011df36421099dfdd3fc3d9090d1ab45b0d87608b6d3943",
+    "checkpoint_sha256": "269144cc63858d04730f89a856ccadbc9a8a9a7a7961a21f993ff5aee03f1497",
+    "os_version": "26.5.2",
+    "cpu": "Apple M4",
+    "threads": {
+      "OMP_NUM_THREADS": 1,
+      "onnxruntime": 1
+    }
+  },
+  "environment_diff": {},
+  "runs": [
+    {
+      "export": {
+        "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+        "ok": true,
+        "seconds": 5.0
+      },
+      "deploy": {
+        "identical": 64,
+        "n": 64,
+        "ok": true,
+        "seconds": 15.2,
+        "bundle": "s2s-s04-20261210-023947-2977"
+      },
+      "verify": {
+        "identical": 64,
+        "n": 64,
+        "results_sha256": "12b62872e9f28f3e1f6be3c6cb3a49454b0365e6872d0df431fbb7a09f306855",
+        "ok": true,
+        "problems": [],
+        "seconds": 11.9
+      },
+      "ok": true
+    },
+    {
+      "export": {
+        "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+        "ok": true,
+        "seconds": 5.3
+      },
+      "deploy": {
+        "identical": 64,
+        "n": 64,
+        "ok": true,
+        "seconds": 16.2,
+        "bundle": "s2s-s04-20261210-024019-3092"
+      },
+      "verify": {
+        "identical": 64,
+        "n": 64,
+        "results_sha256": "12b62872e9f28f3e1f6be3c6cb3a49454b0365e6872d0df431fbb7a09f306855",
+        "ok": true,
+        "problems": [],
+        "seconds": 14.1
+      },
+      "ok": true
+    },
+    {
+      "export": {
+        "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+        "ok": true,
+        "seconds": 5.7
+      },
+      "deploy": {
+        "identical": 64,
+        "n": 64,
+        "ok": true,
+        "seconds": 17.7,
+        "bundle": "s2s-s04-20261210-024055-3324"
+      },
+      "verify": {
+        "identical": 64,
+        "n": 64,
+        "results_sha256": "12b62872e9f28f3e1f6be3c6cb3a49454b0365e6872d0df431fbb7a09f306855",
+        "ok": true,
+        "problems": [],
+        "seconds": 16.7
+      },
+      "ok": true
+    }
+  ],
+  "via_platform": {
+    "run": "run-20261210-024132-39c00a",
+    "status": "succeeded",
+    "failure": null,
+    "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+    "identical": 64,
+    "n": 64,
+    "seconds": 39.3,
+    "ok": true
+  },
+  "evidence": "sim",
+  "command": "scripts/rs1_regress.py --data-root /Volumes/meow/CyberStudio/CyberAgent --repeat 3 --platform --record docs/regression/m1-t03-rs1.json"
+}

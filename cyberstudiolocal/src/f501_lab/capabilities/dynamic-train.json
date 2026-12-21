@@ -1,0 +1,68 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "flow15-physics-1",
+  "algorithm_id": "ext.f501.dynamic-train",
+  "entrypoint": "cmd:python -B -m f501_lab.dynamic_adapter train",
+  "inputs": {
+    "snapshot": "F501Dynamics"
+  },
+  "outputs": {
+    "report": "F501DynamicsReport",
+    "policy": "F501Feedback",
+    "history": "F501DynamicsHistory"
+  },
+  "config": {
+    "iterations": {
+      "type": "integer",
+      "range": [
+        1,
+        10
+      ],
+      "default": 6,
+      "description": "物理反馈策略搜索轮数",
+      "stage": "train",
+      "impact": [
+        "train"
+      ]
+    },
+    "mode": {
+      "type": "enum",
+      "choices": [
+        "support",
+        "index",
+        "both"
+      ],
+      "default": "both",
+      "description": "可调整的反馈通道",
+      "stage": "train",
+      "impact": [
+        "train"
+      ]
+    }
+  },
+  "capability": "s2s/feedback-train",
+  "capabilities": [
+    "train",
+    "export"
+  ],
+  "stage": "train",
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": [
+    "../__init__.py",
+    "../dynamic_adapter.py",
+    "../dynamic_cpu.py"
+  ],
+  "timeout_s": 420,
+  "changelog": "从在手短窗初始化，重积分物理状态。训练与配对复验使用分离的种子。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "只验证第一次按压附近的局部动力学。不能用来确认点亮、点火全程、拉椅或实机任务。"
+  ]
+}

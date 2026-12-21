@@ -1,0 +1,190 @@
+{
+ "stack": "RS-1",
+ "what": "等价判定（scripts/rs1_equiv.py judge）的实际运行：真的评测，一个该等价的、三个不该的；都在同一台机器上，不是跨机器的验证",
+ "date": "2026-12-10",
+ "commit": "e9bbfafec75595b7bea5e8bbf8cd6950437c4db1",
+ "evidence": "sim",
+ "cases": [
+  {
+   "case": "基线条件重跑（应当等价）",
+   "verdict": "等价",
+   "code": 0,
+   "layers": {
+    "E0": {
+     "state": "过",
+     "detail": "新评测用的模型、策略、配置、初态与目标序列都是基线的"
+    },
+    "E1": {
+     "state": "过",
+     "detail": {
+      "max": 0.0,
+      "p999": 0.0
+     }
+    },
+    "E2": {
+     "state": "过",
+     "detail": {
+      "max": 6.015943088133469e-07
+     }
+    },
+    "E3": {
+     "state": "过",
+     "detail": {
+      "max20": 0.0,
+      "max30": 0.0,
+      "median30": 0.0,
+      "n_large30": 0,
+      "n_over_1e-3": 0,
+      "q95_30": 0.0
+     }
+    },
+    "E4": {
+     "state": "过",
+     "detail": {
+      "goals_diff": 0.0,
+      "drop_diff": 0.0,
+      "gpm_diff": 0.0,
+      "first_goal_n": 62,
+      "first_agree": 64,
+      "n": 64,
+      "bad_endings": [],
+      "identical": 64
+     }
+    }
+   }
+  },
+  {
+   "case": "同一份评测，不给 E1 的参考（应当没判完）",
+   "verdict": "没判完",
+   "code": 4,
+   "layers": {
+    "E0": {
+     "state": "过",
+     "detail": "新评测用的模型、策略、配置、初态与目标序列都是基线的"
+    },
+    "E1": {
+     "state": "没判",
+     "detail": "没有参考输出（--e1-ref）"
+    },
+    "E2": {
+     "state": "过",
+     "detail": {
+      "max": 6.015943088133469e-07
+     }
+    },
+    "E3": {
+     "state": "过",
+     "detail": {
+      "max20": 0.0,
+      "max30": 0.0,
+      "median30": 0.0,
+      "n_large30": 0,
+      "n_over_1e-3": 0,
+      "q95_30": 0.0
+     }
+    },
+    "E4": {
+     "state": "过",
+     "detail": {
+      "goals_diff": 0.0,
+      "drop_diff": 0.0,
+      "gpm_diff": 0.0,
+      "first_goal_n": 62,
+      "first_agree": 64,
+      "n": 64,
+      "bad_endings": [],
+      "identical": 64
+     }
+    }
+   }
+  },
+  {
+   "case": "摩擦 ×0.92（应当不等价）",
+   "verdict": "不等价",
+   "code": 1,
+   "layers": {
+    "E0": {
+     "state": "不过",
+     "detail": [
+      "不是名义条件（扰动 {'friction': 0.92}，观测延迟 0，执行延迟 0）"
+     ]
+    },
+    "E1": {
+     "state": "过",
+     "detail": {
+      "max": 0.0,
+      "p999": 0.0
+     }
+    },
+    "E2": {
+     "state": "过",
+     "detail": {
+      "max": 6.015943088133469e-07
+     }
+    },
+    "E3": {
+     "state": "不过",
+     "detail": {
+      "max20": 0.12349997815191957,
+      "max30": 0.6047043790256157,
+      "median30": 0.0630390079156483,
+      "n_large30": 64,
+      "n_over_1e-3": 64,
+      "q95_30": 0.283493946679832
+     }
+    },
+    "E4": {
+     "state": "过",
+     "detail": {
+      "goals_diff": -1.625,
+      "drop_diff": 0.015625,
+      "gpm_diff": -0.6824062499999998,
+      "first_goal_n": 62,
+      "first_agree": 62,
+      "n": 64,
+      "bad_endings": [],
+      "identical": 0
+     }
+    }
+   }
+  },
+  {
+   "case": "只评了 63 个回合（应当没判完）",
+   "verdict": "没判完",
+   "code": 4,
+   "layers": {
+    "E0": {
+     "state": "没判",
+     "detail": [
+      "缺回合 [63]"
+     ]
+    },
+    "E1": {
+     "state": "过",
+     "detail": {
+      "max": 0.0,
+      "p999": 0.0
+     }
+    },
+    "E2": {
+     "state": "过",
+     "detail": {
+      "max": 6.015943088133469e-07
+     }
+    },
+    "E3": {
+     "state": "没判",
+     "detail": [
+      "缺回合 [63]"
+     ]
+    },
+    "E4": {
+     "state": "没判",
+     "detail": [
+      "缺回合 [63]"
+     ]
+    }
+   }
+  }
+ ]
+}

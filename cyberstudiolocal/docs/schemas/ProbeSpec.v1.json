@@ -1,0 +1,84 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "ProbeSpec.v1",
+      "default": "ProbeSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "probe_id": {
+      "title": "Probe Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "step",
+        "chirp",
+        "multisine",
+        "prbs",
+        "ramp",
+        "hold"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "channels": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "q0": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Q0",
+      "type": "object"
+    },
+    "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+    },
+    "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+    },
+    "settle_s": {
+      "default": 0.5,
+      "title": "Settle S",
+      "type": "number"
+    },
+    "rate_hz": {
+      "default": 100.0,
+      "title": "Rate Hz",
+      "type": "number"
+    },
+    "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "purpose": {
+      "default": "fit",
+      "enum": [
+        "fit",
+        "holdout",
+        "explore"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    }
+  },
+  "required": [
+    "probe_id",
+    "kind",
+    "channels",
+    "q0",
+    "duration_s"
+  ],
+  "title": "ProbeSpec",
+  "type": "object"
+}

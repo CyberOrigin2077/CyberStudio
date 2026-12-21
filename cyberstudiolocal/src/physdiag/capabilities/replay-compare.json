@@ -1,0 +1,57 @@
+{
+ "schema_version": "AlgorithmManifest.v1",
+ "version": "0.2.0",
+ "revision": "physdiag-0.1",
+ "owner": "platform",
+ "capability": "s2s/physical-diagnosis",
+ "capabilities": [
+  "evaluate",
+  "report"
+ ],
+ "stage": "evaluate",
+ "deterministic": true,
+ "timeout_s": 900,
+ "code_paths": [
+  "../__init__.py",
+  "../adapter.py",
+  "../trace.py",
+  "../events.py",
+  "../tracking.py",
+  "../compare.py",
+  "../settle.py",
+  "../specs/f501-apollo-01_ignite.json",
+  "../specs/f501-apollo-02_chair.json",
+  "../specs/f501-cyberdex-igniter.json",
+  "../specs/f501-cyberdex-box.json"
+ ],
+ "algorithm_id": "ext.physdiag.replay-compare",
+ "entrypoint": "cmd:python -m physdiag.adapter replay-compare",
+ "inputs": {
+  "replay_a": "ManipulationReplay",
+  "replay_b": "ManipulationReplay"
+ },
+ "outputs": {
+  "report": "PhysDiagnosis",
+  "details": "PhysDiagnosisDetails"
+ },
+ "config": {
+  "lines_mm": {
+   "type": "array",
+   "default": [
+    10,
+    25,
+    50
+   ],
+   "description": "同 tracking-error",
+   "stage": "evaluate",
+   "impact": [
+    "evaluation"
+   ]
+  }
+ },
+ "changelog": "0.2.0：解压改到运行自己的工作目录并用完即删（0.1.0 解压到系统临时目录不删，写满了内置盘）；计数用 Python 布尔（numpy 布尔让成立帧数少算）；运动学参考改出来的负例仍把扳机行程当未知；负例自检要求预期的违反是负例新引入的（原轨迹本来就有的不算）；稳定性检查加初始帧基线；规格：新点火的长桌支撑按 3 mm 间距判、加“没人碰却在升高”，旧 F501 两份补负例。缺陷多由 12/20 的研究团队查出。 训练配置差在哪（是否只差参考文件）、参考差在哪几段、结果差多少、训练轮次与结果的关系。0.1.0：首次接入",
+ "known_limits": [
+  "每边一条回放，是描述；下结论要同一协议下多起点多种子重评"
+ ],
+ "evidence_kind": "sim"
+}

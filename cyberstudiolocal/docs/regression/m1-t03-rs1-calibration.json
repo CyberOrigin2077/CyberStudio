@@ -1,0 +1,842 @@
+{
+ "stack": "RS-1",
+ "what": "执行环境变化时的等价标准 E0–E4 的校准：零改动应全过，扰动应至少一层不过",
+ "date": "2026-12-10",
+ "commit": "b358beb4b5d57a9a9ff8dc1735779c2bb6695882",
+ "evidence": "sim",
+ "thresholds": {
+  "E1": {
+   "max": 1e-05,
+   "p999": 2e-06
+  },
+  "E2": {
+   "max": 2e-06
+  },
+  "E3": {
+   "median30": 1e-05,
+   "large": 0.01,
+   "max_large_episodes": 4
+  },
+  "E4": {
+   "goals": 2.5,
+   "drop": 0.17,
+   "goals_per_min": 2.0,
+   "first_goal_n": 58,
+   "first_agree": 58
+  }
+ },
+ "reference": {
+  "deploy_run": "s2s-s04-20261207-110500-5294",
+  "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+  "e1_outputs_sha256": "3a94d2cae2ff347fc2852024e250f18e25bde004716deb75529a03d099c4e5a5"
+ },
+ "results": [
+  {
+   "group": "零改动",
+   "name": "ORT 线程 4",
+   "spec": {
+    "threads": 4
+   },
+   "E1": {
+    "max": 5.960464477539063e-08,
+    "p999": 0.0
+   },
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.0,
+    "median30": 0.0,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 0.0
+   },
+   "E4": {
+    "goals_diff": 0.0,
+    "drop_diff": 0.0,
+    "gpm_diff": 0.0,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 64
+   },
+   "pass": {
+    "E1": true,
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 14.5
+  },
+  {
+   "group": "零改动",
+   "name": "ORT 关图优化",
+   "spec": {
+    "optimize": false
+   },
+   "E1": {
+    "max": 0.0,
+    "p999": 0.0
+   },
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.0,
+    "median30": 0.0,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 0.0
+   },
+   "E4": {
+    "goals_diff": 0.0,
+    "drop_diff": 0.0,
+    "gpm_diff": 0.0,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 64
+   },
+   "pass": {
+    "E1": true,
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 21.3
+  },
+  {
+   "group": "零改动",
+   "name": "numpy 推理",
+   "spec": {
+    "policy": "numpy"
+   },
+   "E1": {
+    "max": 2.8014183044433594e-06,
+    "p999": 9.983569616451855e-07
+   },
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.00015346755652634325,
+    "median30": 1.471005802583525e-07,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 4.0815645068470444e-07
+   },
+   "E4": {
+    "goals_diff": -0.125,
+    "drop_diff": -0.03125,
+    "gpm_diff": 0.3568125000000002,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E1": true,
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 26.2
+  },
+  {
+   "group": "零改动",
+   "name": "进程数 1",
+   "spec": {
+    "workers": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.0,
+    "median30": 0.0,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 0.0
+   },
+   "E4": {
+    "goals_diff": 0.0,
+    "drop_diff": 0.0,
+    "gpm_diff": 0.0,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 64
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 43.1
+  },
+  {
+   "group": "零改动",
+   "name": "策略输出噪声 3e-6",
+   "spec": {
+    "policy_noise": 3e-06,
+    "seed": 0
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.00015183948918073842,
+    "median30": 1.121831979492005e-06,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 3.272492555131401e-06
+   },
+   "E4": {
+    "goals_diff": -1.5,
+    "drop_diff": 0.015625,
+    "gpm_diff": -0.565890625,
+    "first_goal_n": 61,
+    "first_agree": 63,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 16.7
+  },
+  {
+   "group": "零改动",
+   "name": "策略输出噪声 3e-6",
+   "spec": {
+    "policy_noise": 3e-06,
+    "seed": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.00015459495903513698,
+    "median30": 1.058648800594808e-06,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 2.911783139253331e-06
+   },
+   "E4": {
+    "goals_diff": -0.796875,
+    "drop_diff": -0.03125,
+    "gpm_diff": -0.11753124999999989,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 16.8
+  },
+  {
+   "group": "零改动",
+   "name": "策略输出噪声 3e-6",
+   "spec": {
+    "policy_noise": 3e-06,
+    "seed": 2
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.00015465650622159544,
+    "median30": 1.082825867429471e-06,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 4.941605546848747e-06
+   },
+   "E4": {
+    "goals_diff": 0.25,
+    "drop_diff": -0.046875,
+    "gpm_diff": 0.14009375000000024,
+    "first_goal_n": 61,
+    "first_agree": 63,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 18.7
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-12",
+   "spec": {
+    "state_noise": 1e-12,
+    "seed": 0
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0004759885313929957,
+    "max30": 0.040744972287433956,
+    "median30": 6.462323537403947e-08,
+    "n_large30": 1,
+    "n_over_1e-3": 1,
+    "q95_30": 4.0091174603184925e-06
+   },
+   "E4": {
+    "goals_diff": -0.578125,
+    "drop_diff": -0.046875,
+    "gpm_diff": 0.07159375000000018,
+    "first_goal_n": 61,
+    "first_agree": 63,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.3
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-12",
+   "spec": {
+    "state_noise": 1e-12,
+    "seed": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0004635970792355171,
+    "max30": 0.040759125297132104,
+    "median30": 6.411874919898253e-08,
+    "n_large30": 1,
+    "n_over_1e-3": 1,
+    "q95_30": 4.015777849081229e-06
+   },
+   "E4": {
+    "goals_diff": -1.203125,
+    "drop_diff": -0.03125,
+    "gpm_diff": -0.6306093749999999,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 14.5
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-12",
+   "spec": {
+    "state_noise": 1e-12,
+    "seed": 2
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.00029127944395668237,
+    "max30": 0.00046753671274141206,
+    "median30": 6.333191687746265e-08,
+    "n_large30": 0,
+    "n_over_1e-3": 0,
+    "q95_30": 0.00011421960567994038
+   },
+   "E4": {
+    "goals_diff": -1.421875,
+    "drop_diff": 0.015625,
+    "gpm_diff": -0.15818749999999993,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 14.1
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-10",
+   "spec": {
+    "state_noise": 1e-10,
+    "seed": 0
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0004759883883579952,
+    "max30": 0.04074486636135066,
+    "median30": 8.516831040417117e-08,
+    "n_large30": 1,
+    "n_over_1e-3": 1,
+    "q95_30": 1.2239604044483826e-05
+   },
+   "E4": {
+    "goals_diff": -0.078125,
+    "drop_diff": -0.125,
+    "gpm_diff": -0.7324687499999998,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.6
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-10",
+   "spec": {
+    "state_noise": 1e-10,
+    "seed": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0004635971671536898,
+    "max30": 0.040759183257307874,
+    "median30": 8.802536483054624e-08,
+    "n_large30": 2,
+    "n_over_1e-3": 2,
+    "q95_30": 1.2228947036509123e-05
+   },
+   "E4": {
+    "goals_diff": -0.09375,
+    "drop_diff": 0.03125,
+    "gpm_diff": 0.2939218750000001,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.2
+  },
+  {
+   "group": "零改动",
+   "name": "状态噪声 1e-10",
+   "spec": {
+    "state_noise": 1e-10,
+    "seed": 2
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.00045179588137478355,
+    "max30": 0.040245122705362846,
+    "median30": 8.685939212327298e-08,
+    "n_large30": 1,
+    "n_over_1e-3": 1,
+    "q95_30": 1.2225648673398708e-05
+   },
+   "E4": {
+    "goals_diff": -0.375,
+    "drop_diff": -0.078125,
+    "gpm_diff": -0.5304531249999999,
+    "first_goal_n": 62,
+    "first_agree": 64,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": true,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.5
+  },
+  {
+   "group": "扰动",
+   "name": "摩擦 ×0.92",
+   "spec": {
+    "perturb": {
+     "friction": 0.92
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.12349997815191957,
+    "max30": 0.6047043790256157,
+    "median30": 0.0630390079156483,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.283493946679832
+   },
+   "E4": {
+    "goals_diff": -1.625,
+    "drop_diff": 0.015625,
+    "gpm_diff": -0.6824062499999998,
+    "first_goal_n": 62,
+    "first_agree": 62,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 14.4
+  },
+  {
+   "group": "扰动",
+   "name": "摩擦 ×1.1",
+   "spec": {
+    "perturb": {
+     "friction": 1.1
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.09070126836464629,
+    "max30": 0.689002919137266,
+    "median30": 0.07020231864849977,
+    "n_large30": 63,
+    "n_over_1e-3": 64,
+    "q95_30": 0.3085052949229865
+   },
+   "E4": {
+    "goals_diff": 1.046875,
+    "drop_diff": -0.09375,
+    "gpm_diff": 0.49159374999999994,
+    "first_goal_n": 60,
+    "first_agree": 60,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.2
+  },
+  {
+   "group": "扰动",
+   "name": "质量 ×0.85",
+   "spec": {
+    "perturb": {
+     "object_mass": 0.85
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.10145535507235923,
+    "max30": 0.7127654258899825,
+    "median30": 0.05856578341760517,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.2279730923099051
+   },
+   "E4": {
+    "goals_diff": -2.34375,
+    "drop_diff": 0.03125,
+    "gpm_diff": -1.132609375,
+    "first_goal_n": 59,
+    "first_agree": 61,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 13.0
+  },
+  {
+   "group": "扰动",
+   "name": "质量 ×1.15",
+   "spec": {
+    "perturb": {
+     "object_mass": 1.15
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.11973937255082409,
+    "max30": 0.558712137700111,
+    "median30": 0.05358113612307974,
+    "n_large30": 62,
+    "n_over_1e-3": 64,
+    "q95_30": 0.25715420202096634
+   },
+   "E4": {
+    "goals_diff": -0.84375,
+    "drop_diff": -0.015625,
+    "gpm_diff": 0.13726562500000028,
+    "first_goal_n": 63,
+    "first_agree": 63,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 16.3
+  },
+  {
+   "group": "扰动",
+   "name": "Kp ×0.9",
+   "spec": {
+    "perturb": {
+     "kp": 0.9
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.10527468893893582,
+    "max30": 0.6821441497624686,
+    "median30": 0.11674264239030245,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.451483259563321
+   },
+   "E4": {
+    "goals_diff": -0.1875,
+    "drop_diff": -0.15625,
+    "gpm_diff": -1.4532499999999997,
+    "first_goal_n": 60,
+    "first_agree": 58,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 17.3
+  },
+  {
+   "group": "扰动",
+   "name": "Kp ×1.1",
+   "spec": {
+    "perturb": {
+     "kp": 1.1
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.07781116084060247,
+    "max30": 0.49849304952188866,
+    "median30": 0.09849115981089468,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.35144375590539123
+   },
+   "E4": {
+    "goals_diff": -3.125,
+    "drop_diff": 0.125,
+    "gpm_diff": -0.9132499999999999,
+    "first_goal_n": 60,
+    "first_agree": 60,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": false
+   },
+   "ok": true,
+   "seconds": 14.9
+  },
+  {
+   "group": "扰动",
+   "name": "Kd ×1.2",
+   "spec": {
+    "perturb": {
+     "kd": 1.2
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.10057001385150338,
+    "max30": 0.7872528274788126,
+    "median30": 0.12686956102143584,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.33022844109568084
+   },
+   "E4": {
+    "goals_diff": -0.171875,
+    "drop_diff": -0.109375,
+    "gpm_diff": -0.503796875,
+    "first_goal_n": 63,
+    "first_agree": 61,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 16.7
+  },
+  {
+   "group": "扰动",
+   "name": "平滑系数 0.33",
+   "spec": {
+    "controller": {
+     "ema_alpha": 0.33
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.20320974426412963,
+    "median30": 0.061243169088216184,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.12756973644711977
+   },
+   "E4": {
+    "goals_diff": -1.140625,
+    "drop_diff": -0.015625,
+    "gpm_diff": -0.29879687499999974,
+    "first_goal_n": 61,
+    "first_agree": 61,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": true
+   },
+   "ok": true,
+   "seconds": 15.7
+  },
+  {
+   "group": "扰动",
+   "name": "动作幅度 0.53",
+   "spec": {
+    "controller": {
+     "action_scale": 0.53
+    }
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.19960685121700195,
+    "median30": 0.0389874039299717,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.11606725944571183
+   },
+   "E4": {
+    "goals_diff": -3.265625,
+    "drop_diff": 0.171875,
+    "gpm_diff": -1.153359375,
+    "first_goal_n": 60,
+    "first_agree": 60,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": false
+   },
+   "ok": true,
+   "seconds": 13.4
+  },
+  {
+   "group": "扰动",
+   "name": "执行延迟 1 步",
+   "spec": {
+    "act_delay": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.5650494041623492,
+    "median30": 0.3580727947375075,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.517217134254742
+   },
+   "E4": {
+    "goals_diff": -4.140625,
+    "drop_diff": 0.171875,
+    "gpm_diff": -2.5560625,
+    "first_goal_n": 59,
+    "first_agree": 59,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": false
+   },
+   "ok": true,
+   "seconds": 12.0
+  },
+  {
+   "group": "扰动",
+   "name": "观测延迟 1 步",
+   "spec": {
+    "obs_delay": 1
+   },
+   "E1": null,
+   "E3": {
+    "max20": 0.0,
+    "max30": 0.5641595066580714,
+    "median30": 0.24395975204256354,
+    "n_large30": 64,
+    "n_over_1e-3": 64,
+    "q95_30": 0.42932133739705913
+   },
+   "E4": {
+    "goals_diff": -2.9375,
+    "drop_diff": 0.0,
+    "gpm_diff": -2.661078125,
+    "first_goal_n": 62,
+    "first_agree": 62,
+    "n": 64,
+    "bad_endings": [],
+    "identical": 0
+   },
+   "pass": {
+    "E3": false,
+    "E4": false
+   },
+   "ok": true,
+   "seconds": 19.8
+  }
+ ]
+}

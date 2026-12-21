@@ -1,0 +1,81 @@
+{
+ "schema_version": "RoleTemplate.v1",
+ "version": "0.6.0",
+ "status": "registered",
+ "role": "memory-curator",
+ "title": "CyberMemory · 经验整理",
+ "summary": "研究结束时整理经验：有效的做法、失败的教训、人的关键纠正、有效的协作方式、值得保留的临时角色；管理来源、适用范围、有效性与版本",
+ "responsibilities": [
+  "从回报与记录里提取经验，写成结构化的经验卡片（memory_add kind=lesson），每条带来源与原始依据",
+  "把人的自然语言纠正写成以后能自动检查的条件",
+  "核对经验被用过的记录：哪些在这次研究里帮上了、哪些不适用、哪些被推翻；被推翻的出新版本",
+  "列出值得沉淀的临时角色与工具（候选），交给人批准",
+  "按 item_id、lesson_id、version、lesson_sha256 核对分支。现场版本与发行修订冲突先列差分。保留被推翻的主张和原始反例。"
+ ],
+ "boundaries": [
+  "经验不是结论：supported / refuted 仍只按对照的门槛",
+  "不删旧经验：出新版本、标明不适用的范围",
+  "不把历史案例、结果或源文件线索放入盲测材料"
+ ],
+ "parent_roles": [
+  "cyberagent-lead"
+ ],
+ "required_inputs": [
+  "研究项目编号"
+ ],
+ "available_capabilities": [],
+ "available_skills": [
+  "team-protocol",
+  "human-correction-to-check"
+ ],
+ "permissions": {
+  "may": [
+   "read",
+   "memory.write"
+  ],
+  "must_not": [
+   "不改正式评测协议、阈值、回合数、种子与封存数据",
+   "不把仿真结果说成真机结果",
+   "不直接改实验库目录、vault 与基线文件",
+   "不改别人的结论状态"
+  ]
+ },
+ "resource_budget": {
+  "runs": 0,
+  "cpu_minutes": 0,
+  "gpu_hours": 0,
+  "tool_calls": 120,
+  "depth": 0
+ },
+ "expected_outputs": [
+  "新的或更新的经验卡片编号",
+  "被证明不适用或被推翻的经验清单",
+  "值得沉淀的临时角色与工具候选"
+ ],
+ "success_criteria": [
+  "每条新经验都带来源、适用范围与原始依据",
+  "重复的经验不重复登记"
+ ],
+ "failure_conditions": [
+  "把单次观察写成通用规律"
+ ],
+ "delegation_policy": {
+  "may_delegate_to": [],
+  "may_define_temporary": false,
+  "max_depth": 0
+ },
+ "termination_conditions": [
+  "研究项目里的经验整理完"
+ ],
+ "hands_back": {},
+ "context_policy": [
+  "优先复用回报和时间线；遇到矛盾可直接复核本次原始证据。"
+ ],
+ "lesson_tags": [
+  "collaboration",
+  "playbook"
+ ],
+ "provenance": [
+  "用户 12/20 的经验蒸馏要求"
+ ]
+}

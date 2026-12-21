@@ -1,0 +1,307 @@
+{
+  "$defs": {
+    "PendingItem": {
+      "additionalProperties": false,
+      "description": "尚未定案的字段：记录负责人与待确认点，而不是给出臆测值。",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "owner",
+        "question"
+      ],
+      "title": "PendingItem",
+      "type": "object"
+    },
+    "SplitSpec": {
+      "additionalProperties": false,
+      "description": "鲁棒性评测维度：未见参考、物体泛化、动力学扰动、零样本真机、少量适配。",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "reference",
+            "object",
+            "dynamics",
+            "domain",
+            "adaptation"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "status": {
+          "default": "reserved",
+          "enum": [
+            "available",
+            "reserved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "dimension",
+        "description"
+      ],
+      "title": "SplitSpec",
+      "type": "object"
+    },
+    "Threshold": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "<",
+            "<=",
+            ">",
+            ">=",
+            "=="
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "default": "",
+          "title": "Unit",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric",
+        "op",
+        "value"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "TaskSpec.v1",
+      "default": "TaskSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "en": {
+      "title": "En",
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "main",
+        "advanced",
+        "challenge"
+      ],
+      "title": "Tier",
+      "type": "string"
+    },
+    "status": {
+      "default": "draft",
+      "enum": [
+        "draft",
+        "frozen"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "robot": {
+      "title": "Robot",
+      "type": "string"
+    },
+    "purpose": {
+      "title": "Purpose",
+      "type": "string"
+    },
+    "init_conditions": {
+      "title": "Init Conditions",
+      "type": "string"
+    },
+    "pass_rule": {
+      "title": "Pass Rule",
+      "type": "string"
+    },
+    "thresholds": {
+      "items": {
+        "$ref": "#/$defs/Threshold"
+      },
+      "title": "Thresholds",
+      "type": "array"
+    },
+    "scoring_window_s": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Scoring Window S",
+      "type": "array"
+    },
+    "duration_s": {
+      "default": 0.0,
+      "title": "Duration S",
+      "type": "number"
+    },
+    "control_rate_hz": {
+      "default": 100.0,
+      "title": "Control Rate Hz",
+      "type": "number"
+    },
+    "controller_observation_set": {
+      "default": "deployable",
+      "enum": [
+        "deployable",
+        "privileged"
+      ],
+      "title": "Controller Observation Set",
+      "type": "string"
+    },
+    "scorer_observations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scorer Observations",
+      "type": "array"
+    },
+    "privileged_in_sim_only": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Privileged In Sim Only",
+      "type": "array"
+    },
+    "splits": {
+      "items": {
+        "$ref": "#/$defs/SplitSpec"
+      },
+      "title": "Splits",
+      "type": "array"
+    },
+    "eval_seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Eval Seeds",
+      "type": "array"
+    },
+    "episodes_per_seed": {
+      "default": 0,
+      "title": "Episodes Per Seed",
+      "type": "integer"
+    },
+    "runnable": {
+      "default": false,
+      "title": "Runnable",
+      "type": "boolean"
+    },
+    "blocked_by": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blocked By",
+      "type": "array"
+    },
+    "failure_evidence": {
+      "default": "",
+      "title": "Failure Evidence",
+      "type": "string"
+    },
+    "diagnostics": {
+      "default": "",
+      "title": "Diagnostics",
+      "type": "string"
+    },
+    "owner": {
+      "default": "",
+      "title": "Owner",
+      "type": "string"
+    },
+    "frozen_at": {
+      "default": "",
+      "title": "Frozen At",
+      "type": "string"
+    },
+    "frozen_by": {
+      "default": "",
+      "title": "Frozen By",
+      "type": "string"
+    },
+    "pending": {
+      "items": {
+        "$ref": "#/$defs/PendingItem"
+      },
+      "title": "Pending",
+      "type": "array"
+    }
+  },
+  "required": [
+    "task_id",
+    "version",
+    "title",
+    "en",
+    "tier",
+    "robot",
+    "purpose",
+    "init_conditions",
+    "pass_rule"
+  ],
+  "title": "TaskSpec",
+  "type": "object"
+}

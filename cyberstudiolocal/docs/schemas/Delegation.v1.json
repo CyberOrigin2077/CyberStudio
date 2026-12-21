@@ -1,0 +1,271 @@
+{
+  "$defs": {
+    "Budget": {
+      "additionalProperties": false,
+      "description": "一个代理（或一次委派）能花多少。只记数：给下级的每一项不能超过自己还没分出去的。没写的一项是没给，不是不限。\ntokens 由宿主报，平台看不到，只用于记账与对照。",
+      "properties": {
+        "runs": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "最多提交几次运行",
+          "title": "Runs"
+        },
+        "cpu_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Minutes"
+        },
+        "gpu_hours": {
+          "anyOf": [
+            {
+              "maximum": 100000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0 表示不许用 GPU",
+          "title": "Gpu Hours"
+        },
+        "tool_calls": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Calls"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens"
+        },
+        "wall_minutes": {
+          "anyOf": [
+            {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Minutes"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "还能往下委派几层",
+          "title": "Depth"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "RolePermissions": {
+      "additionalProperties": false,
+      "description": "能做的与不能做的，都是给人与代理看的约定（平台另有角色权限，见 security.py）。往下委派只能收紧：may 只减不加，must_not 只加不减。",
+      "properties": {
+        "may": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "May",
+          "type": "array"
+        },
+        "must_not": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Must Not",
+          "type": "array"
+        }
+      },
+      "title": "RolePermissions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "一次委派：为什么要这个代理、它要解决什么、能用什么、哪些不能变、向谁回报、什么时候算完、该停、该求助。",
+  "properties": {
+    "schema_version": {
+      "const": "Delegation.v1",
+      "default": "Delegation.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "role": {
+      "description": "角色模板，或这次现场定义的临时角色",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+      "title": "Role",
+      "type": "string"
+    },
+    "objective": {
+      "maxLength": 1200,
+      "minLength": 1,
+      "title": "Objective",
+      "type": "string"
+    },
+    "why": {
+      "description": "为什么要创建或委派这个代理",
+      "maxLength": 800,
+      "minLength": 1,
+      "title": "Why",
+      "type": "string"
+    },
+    "inputs": {
+      "description": "交给它的东西：产物、运行、命名引用、文件",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Inputs",
+      "type": "array"
+    },
+    "resources": {
+      "description": "能用的能力、技能、执行环境",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Resources",
+      "type": "array"
+    },
+    "invariants": {
+      "description": "不许改变的条件；从上级继承的会自动带上",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Invariants",
+      "type": "array"
+    },
+    "budget": {
+      "$ref": "#/$defs/Budget"
+    },
+    "permissions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RolePermissions"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "success_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Success Criteria",
+      "type": "array"
+    },
+    "done_when": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Done When",
+      "type": "array"
+    },
+    "stop_when": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Stop When",
+      "type": "array"
+    },
+    "help_when": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Help When",
+      "type": "array"
+    },
+    "based_on": {
+      "description": "依据：回报、运行、对照、研究记忆的编号",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Based On",
+      "type": "array"
+    },
+    "rationale": {
+      "default": "",
+      "description": "上级为什么这样决定",
+      "maxLength": 1500,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "lessons_considered": {
+      "description": "查过的经验条目",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Lessons Considered",
+      "type": "array"
+    }
+  },
+  "required": [
+    "role",
+    "objective",
+    "why"
+  ],
+  "title": "Delegation",
+  "type": "object"
+}

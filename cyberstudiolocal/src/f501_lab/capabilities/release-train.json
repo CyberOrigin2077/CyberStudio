@@ -1,0 +1,69 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "release-control-v1",
+  "algorithm_id": "ext.f501.release-train",
+  "entrypoint": "cmd:python -B -m f501_lab.motion_adapter release train",
+  "inputs": {
+    "snapshot": "F501Release"
+  },
+  "outputs": {
+    "report": "F501DynamicsReport",
+    "policy": "F501Feedback",
+    "history": "F501DynamicsHistory"
+  },
+  "config": {
+    "iterations": {
+      "type": "integer",
+      "range": [
+        1,
+        10
+      ],
+      "default": 3,
+      "description": "物理反馈策略搜索轮数",
+      "stage": "train",
+      "impact": [
+        "train"
+      ]
+    },
+    "mode": {
+      "type": "enum",
+      "choices": [
+        "arm",
+        "fingers",
+        "both"
+      ],
+      "default": "both",
+      "description": "可调整的反馈通道",
+      "stage": "train",
+      "impact": [
+        "train"
+      ]
+    }
+  },
+  "capability": "s2s/feedback-train",
+  "capabilities": [
+    "train",
+    "export"
+  ],
+  "stage": "train",
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": [
+    "../__init__.py",
+    "../motion_adapter.py",
+    "../return_session.py",
+    "../dynamic_cpu.py"
+  ],
+  "timeout_s": 600,
+  "changelog": "从在手短窗初始化，重积分物理状态。训练与配对复验使用分离的种子。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "圆桌交接与松手短窗，不覆盖点火或拉椅。"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "onnx",
+  "name": "ONNX",
+  "capabilities": [
+    "s2s/policy-export"
+  ],
+  "summary_zh": "开放的神经网络模型交换格式及其工具库：定义计算图、内置算子和标准数据类型，让训练框架里得到的策略网络可以存成与框架无关的文件，再交给推理引擎运行。",
+  "url": "https://github.com/onnx/onnx",
+  "paper_url": null,
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/onnx/onnx/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": ""
+  },
+  "inputs_zh": "训练框架导出的模型。注意导出器由各训练框架自己提供，不在本仓库内；本条目收录的是格式本身。",
+  "outputs_zh": ".onnx 模型文件；本仓库提供格式定义与 Python API。",
+  "runtime_notes_zh": "pip install onnx；README 称 wheel 兼容 Python 3.12 及以上。本目录内 ProtoMotions、rl_sar、ASAP 的 README 都提到用 ONNX 作为策略的部署格式。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/onnx/onnx",
+    "https://raw.githubusercontent.com/onnx/onnx/HEAD/LICENSE",
+    "https://github.com/NVlabs/ProtoMotions",
+    "https://github.com/fan-ziqi/rl_sar",
+    "https://github.com/LeCAR-Lab/ASAP"
+  ]
+}

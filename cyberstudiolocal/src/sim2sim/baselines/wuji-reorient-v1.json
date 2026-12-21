@@ -1,0 +1,532 @@
+{
+  "schema_version": "Sim2SimBaseline.v1",
+  "baseline_id": "wuji-reorient-v1",
+  "frozen_at": "2026-12-07T14:20:44Z",
+  "note": "公开 Dex-SuperMimic 权重（发布标签 9d70d455）在 Deploy（CPU MuJoCo 3.11，ONNX）名义条件下的 64 回合基线",
+  "subject": {
+    "robot": "Wuji Hand 2（公开参考手，非 CyberHand）",
+    "task": "hand2-reorient（方块翻转）"
+  },
+  "upstream": {
+    "repo": "CumulusAlpha/Dex-Supermimic",
+    "commit": "9d70d45501b82ddf0a2d715c05e1d2f3db271979",
+    "checkpoint": "model_hand2_reorient_8000.pt",
+    "checkpoint_sha256": "269144cc63858d04730f89a856ccadbc9a8a9a7a7961a21f993ff5aee03f1497",
+    "uv_lock_sha256": "cf077b018fd16480e011df36421099dfdd3fc3d9090d1ab45b0d87608b6d3943"
+  },
+  "model": {
+    "bundle": "s2s-s04-20261207-103410-2062",
+    "mjb_sha256": "4d477692861465b5d0047965dfdddb7a9a35ce4a581dd14ec49f3dfc6dfb3934",
+    "profile_sha256": "12a85a6fbaa96f7361dcb26247f2ff1f24d9c289f41cbaf74c4aff60b1375801",
+    "mujoco": "3.11.0"
+  },
+  "policy": {
+    "export_bundle": "s2s-s02-20261207-103415-9662",
+    "onnx_sha256": "9220bd19668bda5ce55debd942fa38bad4e92d8acc48e083b17f376e361a796a",
+    "numpy_sha256": "9fca1924d14db4736df227df30d66a5017961599f4add4da958bf6b22ef953a8",
+    "backend": "onnxruntime"
+  },
+  "controller": {
+    "candidate_id": "baseline",
+    "action_scale": 0.5,
+    "ema_alpha": 0.3,
+    "warmup_steps": 20,
+    "rate_limit": null,
+    "obs_extrapolate_steps": 0,
+    "act_delay_assumed": 0
+  },
+  "protocol": {
+    "episodes_from": "s2s-s04-20261207-103410-2062",
+    "n_episodes": 64,
+    "goals_sha256": "b011d95621caacce4f94b6819ff9520905d18651bf16dbe07469cd14d21a9336",
+    "max_steps": 3000,
+    "control_hz": 50,
+    "first_goal_window_s": 20.0,
+    "env": "deploy（CPU MuJoCo，无扰动、无延迟）"
+  },
+  "reference": {
+    "deploy_run": "s2s-s04-20261207-110500-5294",
+    "arm": "deploy",
+    "code_digest": "c92d2b221ca9c86763eb43cd26c36ca35d46453e9dd91e6f3f0842a2f9db089a",
+    "aggregate": {
+      "n": 64,
+      "goals_mean": 13.969,
+      "goals_ci95": [
+        12.108984375,
+        15.734375
+      ],
+      "goals_median": 17.0,
+      "goals_std": 7.622,
+      "goals_per_min_mean": 18.707,
+      "drop_n": 34,
+      "drop_rate": 0.5312,
+      "drop_rate_ci95": [
+        0.41071875000475133,
+        0.6482421235595515
+      ],
+      "first_goal_success_n": 62,
+      "first_goal_success_rate": 0.9688,
+      "first_goal_success_ci95": [
+        0.8930250611770575,
+        0.9913880422874833
+      ],
+      "first_goal_s_median": 2.28,
+      "duration_s_mean": 42.401,
+      "end_reasons": {
+        "drop": 34,
+        "timeout": 30
+      }
+    },
+    "per_episode": [
+      {
+        "episode": 0,
+        "goals": 6,
+        "end_reason": "drop",
+        "steps": 855,
+        "qpos_sha256": "0eb467f64d42829d"
+      },
+      {
+        "episode": 1,
+        "goals": 18,
+        "end_reason": "drop",
+        "steps": 2938,
+        "qpos_sha256": "54dc35390435c0a2"
+      },
+      {
+        "episode": 2,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "6c9751b024ad138a"
+      },
+      {
+        "episode": 3,
+        "goals": 18,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "8ddd4c6b1dec8ff6"
+      },
+      {
+        "episode": 4,
+        "goals": 12,
+        "end_reason": "drop",
+        "steps": 1493,
+        "qpos_sha256": "38deababa37d14e3"
+      },
+      {
+        "episode": 5,
+        "goals": 20,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "7dd323c3f59e450f"
+      },
+      {
+        "episode": 6,
+        "goals": 24,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "9b026148d706e2d9"
+      },
+      {
+        "episode": 7,
+        "goals": 19,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "b9963e2cf8e4f454"
+      },
+      {
+        "episode": 8,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "3c089dee952af644"
+      },
+      {
+        "episode": 9,
+        "goals": 22,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "e5718bce70361c19"
+      },
+      {
+        "episode": 10,
+        "goals": 22,
+        "end_reason": "drop",
+        "steps": 2957,
+        "qpos_sha256": "f926b80a0ea468c9"
+      },
+      {
+        "episode": 11,
+        "goals": 12,
+        "end_reason": "drop",
+        "steps": 1668,
+        "qpos_sha256": "fa0fd809681b0944"
+      },
+      {
+        "episode": 12,
+        "goals": 3,
+        "end_reason": "drop",
+        "steps": 466,
+        "qpos_sha256": "85c4b4bf43399339"
+      },
+      {
+        "episode": 13,
+        "goals": 6,
+        "end_reason": "drop",
+        "steps": 840,
+        "qpos_sha256": "839b0c45e3015edc"
+      },
+      {
+        "episode": 14,
+        "goals": 5,
+        "end_reason": "drop",
+        "steps": 1049,
+        "qpos_sha256": "bd3027f1cff599a0"
+      },
+      {
+        "episode": 15,
+        "goals": 19,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "4921543d83d873dd"
+      },
+      {
+        "episode": 16,
+        "goals": 19,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "405851875a86a47f"
+      },
+      {
+        "episode": 17,
+        "goals": 19,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "dede596c8a5045a0"
+      },
+      {
+        "episode": 18,
+        "goals": 14,
+        "end_reason": "drop",
+        "steps": 1728,
+        "qpos_sha256": "27e8cb0239ecab77"
+      },
+      {
+        "episode": 19,
+        "goals": 17,
+        "end_reason": "drop",
+        "steps": 2718,
+        "qpos_sha256": "44c9937d691fd1eb"
+      },
+      {
+        "episode": 20,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "c05e91e2f9b7d70c"
+      },
+      {
+        "episode": 21,
+        "goals": 21,
+        "end_reason": "drop",
+        "steps": 2957,
+        "qpos_sha256": "f8e404612d0fcb88"
+      },
+      {
+        "episode": 22,
+        "goals": 20,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "214d6ecb0fba7aab"
+      },
+      {
+        "episode": 23,
+        "goals": 20,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "6ff031b0b4edf55a"
+      },
+      {
+        "episode": 24,
+        "goals": 0,
+        "end_reason": "drop",
+        "steps": 92,
+        "qpos_sha256": "e068f247aefc8409"
+      },
+      {
+        "episode": 25,
+        "goals": 9,
+        "end_reason": "drop",
+        "steps": 1276,
+        "qpos_sha256": "a5308afa057f77b5"
+      },
+      {
+        "episode": 26,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "178f7d078628a90c"
+      },
+      {
+        "episode": 27,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "83116549acf5ed57"
+      },
+      {
+        "episode": 28,
+        "goals": 2,
+        "end_reason": "drop",
+        "steps": 385,
+        "qpos_sha256": "e73a2a42cd618317"
+      },
+      {
+        "episode": 29,
+        "goals": 1,
+        "end_reason": "drop",
+        "steps": 299,
+        "qpos_sha256": "17035c6116f2665e"
+      },
+      {
+        "episode": 30,
+        "goals": 9,
+        "end_reason": "drop",
+        "steps": 1476,
+        "qpos_sha256": "33a70dd5c5ea54a0"
+      },
+      {
+        "episode": 31,
+        "goals": 20,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "5687ab35e6a5efa1"
+      },
+      {
+        "episode": 32,
+        "goals": 22,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "1ea522d18fd771c3"
+      },
+      {
+        "episode": 33,
+        "goals": 2,
+        "end_reason": "drop",
+        "steps": 306,
+        "qpos_sha256": "e8429616554f40c5"
+      },
+      {
+        "episode": 34,
+        "goals": 2,
+        "end_reason": "drop",
+        "steps": 288,
+        "qpos_sha256": "53781fab477a8f5f"
+      },
+      {
+        "episode": 35,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "f61ba0a314b08d80"
+      },
+      {
+        "episode": 36,
+        "goals": 14,
+        "end_reason": "drop",
+        "steps": 2326,
+        "qpos_sha256": "aa6874e78bc932df"
+      },
+      {
+        "episode": 37,
+        "goals": 4,
+        "end_reason": "drop",
+        "steps": 751,
+        "qpos_sha256": "4eb3969ba18f4e25"
+      },
+      {
+        "episode": 38,
+        "goals": 7,
+        "end_reason": "drop",
+        "steps": 1000,
+        "qpos_sha256": "e294303b7c404e5e"
+      },
+      {
+        "episode": 39,
+        "goals": 14,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "2a2a86e632b7141b"
+      },
+      {
+        "episode": 40,
+        "goals": 18,
+        "end_reason": "drop",
+        "steps": 2500,
+        "qpos_sha256": "5ff251cb695f8e1f"
+      },
+      {
+        "episode": 41,
+        "goals": 24,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "9c2981701c1d0b01"
+      },
+      {
+        "episode": 42,
+        "goals": 12,
+        "end_reason": "drop",
+        "steps": 1754,
+        "qpos_sha256": "28f1e0a9066728db"
+      },
+      {
+        "episode": 43,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "20ff32ebc53e5806"
+      },
+      {
+        "episode": 44,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "ffd64679c8d62195"
+      },
+      {
+        "episode": 45,
+        "goals": 5,
+        "end_reason": "drop",
+        "steps": 889,
+        "qpos_sha256": "85de919e80e475fb"
+      },
+      {
+        "episode": 46,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "0afe837a9f9f8f2f"
+      },
+      {
+        "episode": 47,
+        "goals": 9,
+        "end_reason": "drop",
+        "steps": 1446,
+        "qpos_sha256": "e37992da227a005e"
+      },
+      {
+        "episode": 48,
+        "goals": 1,
+        "end_reason": "drop",
+        "steps": 392,
+        "qpos_sha256": "cc4c1e7609a8e6f3"
+      },
+      {
+        "episode": 49,
+        "goals": 12,
+        "end_reason": "drop",
+        "steps": 1789,
+        "qpos_sha256": "1b28c54c78fd460c"
+      },
+      {
+        "episode": 50,
+        "goals": 7,
+        "end_reason": "drop",
+        "steps": 1508,
+        "qpos_sha256": "c29355fafb4ae591"
+      },
+      {
+        "episode": 51,
+        "goals": 22,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "3cb2cf1d0c5f513b"
+      },
+      {
+        "episode": 52,
+        "goals": 8,
+        "end_reason": "drop",
+        "steps": 1309,
+        "qpos_sha256": "9b9f08d7114fb565"
+      },
+      {
+        "episode": 53,
+        "goals": 7,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "aeb11fa98cba2a59"
+      },
+      {
+        "episode": 54,
+        "goals": 13,
+        "end_reason": "drop",
+        "steps": 2021,
+        "qpos_sha256": "6ac4d3f3d5dbc70e"
+      },
+      {
+        "episode": 55,
+        "goals": 5,
+        "end_reason": "drop",
+        "steps": 838,
+        "qpos_sha256": "1218eaddfc582e0b"
+      },
+      {
+        "episode": 56,
+        "goals": 23,
+        "end_reason": "drop",
+        "steps": 2997,
+        "qpos_sha256": "57d00fb17a48aed4"
+      },
+      {
+        "episode": 57,
+        "goals": 21,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "b0d76c32d1ade0e1"
+      },
+      {
+        "episode": 58,
+        "goals": 23,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "7e7a0451f8c9a618"
+      },
+      {
+        "episode": 59,
+        "goals": 16,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "f82394b8c7878f67"
+      },
+      {
+        "episode": 60,
+        "goals": 0,
+        "end_reason": "drop",
+        "steps": 55,
+        "qpos_sha256": "04fbaa51a0a0b873"
+      },
+      {
+        "episode": 61,
+        "goals": 18,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "2c8685de382bce1c"
+      },
+      {
+        "episode": 62,
+        "goals": 17,
+        "end_reason": "timeout",
+        "steps": 3000,
+        "qpos_sha256": "b29f089d43af5fe6"
+      },
+      {
+        "episode": 63,
+        "goals": 2,
+        "end_reason": "drop",
+        "steps": 317,
+        "qpos_sha256": "ec31c9fa60c290ba"
+      }
+    ],
+    "results_sha256": "12b62872e9f28f3e1f6be3c6cb3a49454b0365e6872d0df431fbb7a09f306855"
+  }
+}

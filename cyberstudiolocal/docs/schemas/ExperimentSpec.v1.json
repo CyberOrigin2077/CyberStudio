@@ -1,0 +1,288 @@
+{
+  "$defs": {
+    "Arm": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "default": "treatment",
+          "enum": [
+            "control",
+            "treatment"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "overrides": {
+          "additionalProperties": true,
+          "title": "Overrides",
+          "type": "object"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Arm",
+      "type": "object"
+    },
+    "NodeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "title": "Op",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "budget": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Budget",
+          "type": "object"
+        },
+        "cache": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "off",
+            "reuse"
+          ],
+          "title": "Cache",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "op"
+      ],
+      "title": "NodeSpec",
+      "type": "object"
+    },
+    "PendingItem": {
+      "additionalProperties": false,
+      "description": "尚未定案的字段：记录负责人与待确认点，而不是给出臆测值。",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "owner",
+        "question"
+      ],
+      "title": "PendingItem",
+      "type": "object"
+    },
+    "RunSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "RunSpec.v1",
+          "default": "RunSpec.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "pipeline": {
+          "default": "",
+          "title": "Pipeline",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeSpec"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "budget": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Budget",
+          "type": "object"
+        },
+        "conditions": {
+          "additionalProperties": true,
+          "title": "Conditions",
+          "type": "object"
+        },
+        "tags": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "object"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "title": "RunSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "ExperimentSpec.v1",
+      "default": "ExperimentSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "retarget",
+        "mimic",
+        "physics",
+        "robustness",
+        "sim2real",
+        "pipeline",
+        "custom"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "hypothesis": {
+      "title": "Hypothesis",
+      "type": "string"
+    },
+    "pdf_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Pdf Refs",
+      "type": "array"
+    },
+    "base": {
+      "$ref": "#/$defs/RunSpec"
+    },
+    "arms": {
+      "items": {
+        "$ref": "#/$defs/Arm"
+      },
+      "title": "Arms",
+      "type": "array"
+    },
+    "interventions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Interventions",
+      "type": "array"
+    },
+    "fixed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fixed",
+      "type": "array"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seeds",
+      "type": "array"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "budget": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "stop": {
+      "additionalProperties": true,
+      "title": "Stop",
+      "type": "object"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "pending": {
+      "items": {
+        "$ref": "#/$defs/PendingItem"
+      },
+      "title": "Pending",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "kind",
+    "hypothesis",
+    "base",
+    "arms",
+    "interventions"
+  ],
+  "title": "ExperimentSpec",
+  "type": "object"
+}

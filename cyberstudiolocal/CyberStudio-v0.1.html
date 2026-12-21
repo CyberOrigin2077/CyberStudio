@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11171b"><title>CyberStudio v0.1 · 灵巧手研发工作台</title><style>:root{color-scheme:dark;--bg:#101416;--panel:#171d20;--surface:#1c2327;--line:#364044;--line-lo:#2a3337;--text:#f0f2ed;--muted:#a8b3b4;--dim:#859498;--lime:#cefa79;--amber:#f0c585;--violet:#abc1ed;--sans:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}*{box-sizing:border-box}html{scroll-behavior:auto;scroll-padding-top:84px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}button,select,input{font:inherit}button,a,select,input{touch-action:manipulation}button,a{color:inherit}button{cursor:pointer}button{background:none;border:0}a{text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button{line-height:1.25}button:disabled{cursor:default;opacity:.45}[hidden]{display:none!important}svg.icon{width:16px;height:16px;display:inline-block;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}i[data-icon]{display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex:none}.skip{position:fixed;z-index:20;left:20px;top:-65px;padding:10px;background:var(--lime);color:#101608}.skip:focus{top:4px}
+.top{position:sticky;top:0;z-index:8;border-bottom:1px solid var(--line-lo);background:rgba(19,24,27,.97)}.bar{height:65px;max-width:1540px;margin:auto;padding:0 clamp(24px,4.2vw,78px);display:flex;align-items:center;gap:clamp(22px,4vw,75px)}.brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}.brand svg{color:var(--lime);width:29px;height:29px}.brand span{font-size:23px;letter-spacing:-1.2px;font-weight:770;line-height:1}.brand small{font:10px/1 var(--mono);color:var(--muted);padding:4px 5px;border:1px solid var(--line);border-radius:3px;margin-left:1px}
+#mainNav{display:flex;height:100%;align-items:stretch;gap:5px}#mainNav button{position:relative;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:580;padding:0 15px;white-space:nowrap}#mainNav button:hover,#mainNav button[aria-current=page]{color:var(--text);background:linear-gradient(0deg,#cafa790a,transparent)}#mainNav button[aria-current=page]:after{content:"";position:absolute;bottom:0;left:11px;right:11px;height:2px;background:var(--lime)}#mainNav button[aria-current=page] i{color:var(--lime)}.local{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#ccd3ca;font:11px var(--mono)}.local b,.tag b{height:6px;width:6px;display:inline-block;border-radius:50%;background:var(--lime)}.local b{box-shadow:0 0 9px #b9ef6666}
+main{max-width:1540px;padding:0 clamp(24px,4.2vw,78px);margin:auto}.page-title{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:35px 0 27px}.eyebrow,.tiny,.section-label small,.hud,.range-label small,.tag,.code,.caption,.doc-index .num{font-family:var(--mono)}.eyebrow{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:1.7px;color:var(--muted);font-weight:600}.accent-rule{width:20px;height:2px;background:var(--lime)}.eyebrow b{color:#60706b}.page-title h1{margin:7px 0 6px;font-size:clamp(32px,3.2vw,51px);letter-spacing:-.055em;line-height:1.19;font-weight:750}.title-dot{color:var(--lime);padding-left:3px}.page-title p{margin:0;font-size:14px;color:var(--muted);line-height:1.65}.outline,.primary,.doc-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 15px;border:1px solid var(--line);font-size:13px;font-weight:650;border-radius:5px;white-space:nowrap}.primary{background:var(--lime);color:#19200d;border:1px solid #d8ff8b}.outline,.doc-action{background:var(--surface)}.outline:hover,.doc-action:hover{border-color:var(--dim)}.primary:hover{background:#ddff9c}
+.section-label{display:flex;align-items:center;gap:15px;margin:0 0 10px}.section-label span{font-size:14px;font-weight:680}.section-label small{font-size:10px;color:var(--dim);letter-spacing:1.4px}.section-label:after{content:"";height:1px;background:var(--line-lo);flex:auto}.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:19px}.task-choice{border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;text-align:left;padding:15px 16px;gap:13px;position:relative;background:#191f22;min-width:0;transition:background .16s,border-color .16s}.task-choice:hover{background:#222a2c}.task-choice.active{border-color:#a5cc64;background:linear-gradient(105deg,#2a3423,#1b231c)}.task-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:5px;background:#232b2f;color:#acb8bb}.task-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.55}.task-choice.active .task-icon{background:#34412a;color:var(--lime)}.task-choice .code{font-size:10px;letter-spacing:1.1px;color:var(--dim);display:block;margin-bottom:2px}.task-choice strong{font-size:16px;letter-spacing:.03em}.task-choice.active .code,.task-choice.active .pick{color:var(--lime)}.pick{align-self:flex-start;margin-left:auto;color:#516066;font:13px var(--mono)}.mission-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:16px}.panel{min-width:0;border-radius:7px;background:var(--panel);border:1px solid var(--line);overflow:hidden}.panel-heading{padding:13px 19px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line-lo);min-height:48px}.panel-heading>div{display:flex;align-items:center;gap:9px}.panel-heading>div>i{color:var(--muted)}.panel-heading h2{font-weight:660;font-size:15px;margin:0}.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:3px;font-size:10px;line-height:1.4;padding:3px 6px;white-space:nowrap;letter-spacing:.3px}.tag.lime{color:var(--lime);border-color:#4b603c;background:#293321}.tag.amber{color:var(--amber);background:#332c22;border-color:#675139}.tag.amber b{background:var(--amber)}.tag.slate{color:#b8c4ca;background:#20282d}
+.stage{isolation:isolate;position:relative;width:100%;height:clamp(265px,22.8vw,348px);overflow:hidden;background-color:#171e21;background-image:linear-gradient(#9399930a 1px,transparent 1px),linear-gradient(90deg,#9399930a 1px,transparent 1px),radial-gradient(ellipse at 53% 50%,#343c38 0%,#202829 44%,#161d21 90%);background-size:26px 26px,26px 26px,100% 100%}.stage:after{content:"";position:absolute;inset:10px;pointer-events:none;background:linear-gradient(#677369,#677369) 0 0/8px 1px,linear-gradient(#677369,#677369) 0 0/1px 8px,linear-gradient(#677369,#677369) 100% 0/8px 1px,linear-gradient(#677369,#677369) 100% 0/1px 8px,linear-gradient(#677369,#677369) 0 100%/8px 1px,linear-gradient(#677369,#677369) 0 100%/1px 8px,linear-gradient(#677369,#677369) 100% 100%/8px 1px,linear-gradient(#677369,#677369) 100% 100%/1px 8px;background-repeat:no-repeat;opacity:.7}#hand{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#hand:active{cursor:grabbing}.hud{position:absolute;z-index:1;font-size:9px;letter-spacing:1px;color:#9daaac;pointer-events:none}.hud em,footer em{font-style:normal;color:#586769;padding:0 4px}.hud .cross{color:var(--lime)}.tl{top:16px;left:20px}.tr{top:16px;right:20px}.bl{bottom:16px;left:20px}.br{right:16px;bottom:12px;pointer-events:auto;border:1px solid var(--line);border-radius:3px;background:#172024;padding:4px 6px}.player{border-top:1px solid var(--line-lo);display:flex;align-items:center;padding:12px 20px 9px;gap:13px}.player>button{border:1px solid #46513d;color:var(--lime);display:grid;place-items:center;width:34px;height:32px;border-radius:4px;background:#273021}.player-track{flex:1}.range-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c2cbca}.range-label small{font-size:9px;letter-spacing:1px;color:var(--muted)}#scrub{display:block;width:100%;height:15px;margin:0;background:transparent;accent-color:var(--lime);cursor:pointer}#scrub::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--lime) var(--at,0%),#434d4e var(--at,0%));border-radius:3px}#scrub{-webkit-appearance:none;appearance:none}#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:9px;margin-top:-3px;background:var(--lime);border-radius:2px}.panel-foot{color:var(--dim);margin:0;border-top:1px solid var(--line-lo);font-size:11px;display:flex;align-items:center;gap:7px;padding:8px 18px}.panel-foot svg.icon{width:13px;height:13px}.spec-body{padding:18px 21px 16px}.spec-kicker{font:10px var(--mono);color:var(--lime);letter-spacing:1.5px;display:flex;align-items:center;gap:9px}.spec-kicker:before{content:"";height:6px;width:6px;background:var(--lime)}.spec-body h3{font-size:27px;line-height:1.25;margin:8px 0 4px;letter-spacing:-.5px}.spec-body>p{font-size:13px;color:var(--muted);margin:0 0 12px}.spec-body dl{margin:0 0 12px}.spec-body dl>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line-lo);font-size:12px;line-height:1.65}.spec-body dt{color:var(--dim)}.spec-body dd{margin:0;color:#dbe0da}.text-btn{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:620;color:var(--lime);padding:3px 0}.text-btn:hover{text-decoration:underline}.lower{margin-top:22px}.routes{display:grid;grid-template-columns:1fr 1fr;gap:16px}.route-card{display:flex;align-items:center;gap:13px;text-align:left;background:var(--panel);border-radius:6px;border:1px solid var(--line);padding:15px 18px}.route-card:hover{border-color:#7d8d78}.engine-box{font:600 17px var(--mono);width:34px;height:34px;display:grid;place-items:center;color:var(--lime);border:1px solid #4d5943;background:#273023;border-radius:4px}.engine-box.violet{background:#222c3a;border-color:#44556b;color:#b3c8e8}.route-card strong,.route-card small{display:block}.route-card strong{font-size:14px;font-weight:640}.route-card small{margin-top:5px;font-size:12px;color:var(--muted)}.route-card>i{margin-left:auto;color:var(--dim)}
+footer{border-top:1px solid var(--line-lo);display:flex;align-items:center;justify-content:space-between;margin-top:30px;padding:18px 0 22px;color:var(--dim);font:10px var(--mono);letter-spacing:.4px}.footmark{color:var(--lime);margin-right:5px}.tiny,.caption{font-size:10px;letter-spacing:1.2px;color:var(--dim)}.doc-layout{display:grid;align-items:start;grid-template-columns:208px minmax(0,1fr);gap:18px}.doc-index{position:sticky;top:82px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:15px 9px}.doc-index .tiny{padding:0 10px 12px}.doc-index button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:13px;padding:12px 10px;color:var(--muted);border-radius:3px}.doc-index .num{font-size:10px;color:var(--dim)}.doc-index button.sel{color:var(--lime);background:#2a3225}.doc-index button.sel .num{color:var(--lime)}.doc-pane{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:clamp(18px,2.5vw,36px)}.doc{font-size:14px;color:#c5cece;line-height:1.85;overflow-wrap:anywhere}.doc h2{color:var(--text);font-size:26px;letter-spacing:-.6px;margin:0 0 10px}.doc .eyebrow+h2{margin-top:6px}.doc h3{margin:22px 0 7px;font-size:17px;color:var(--text)}.doc .lede{font-size:16px}.doc p{margin:9px 0 14px}.doc strong{color:#e4e9e0}.doc a{color:var(--lime);border-bottom:1px solid #65774a}.doc details{margin:12px 0;border:1px solid var(--line);border-radius:4px;padding:0 14px;background:#151b1e}.doc summary{padding:13px 0;cursor:pointer;color:#e1e6df;font-weight:630}.doc li{margin:5px 0}.doc ul,.doc ol{padding-left:23px}.doc table,.cmp-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.7}.doc table{margin:11px 0 17px}.doc table th,.doc table td,.cmp-table th,.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.doc table thead th,.cmp-table thead th{background:#242c2e;color:#e2e7df;font-weight:620}.doc table tbody th{color:#d5decf;font-weight:570}.doc th:first-child,.doc td:first-child{min-width:80px}.doc pre,.manifest{background:#0e1315;border:1px solid var(--line);padding:13px 15px;border-radius:4px;overflow-x:auto;font:12px/1.75 var(--mono);color:#d0d9ce;white-space:pre-wrap;overflow-wrap:anywhere}.doc code{font: .92em/1.5 var(--mono);color:#d0dfc0}.table-wrap,.table-scroll{max-width:100%;overflow-x:auto}.doc-pane .table-wrap>table{min-width:530px}.doc-action{margin:0 0 15px;color:var(--lime)}#toast{pointer-events:none;position:fixed;bottom:24px;right:24px;background:#d6f5a4;color:#152009;border-radius:5px;padding:9px 15px;font-size:13px;font-weight:650;opacity:0;transition:opacity .15s;z-index:10}#toast.show{opacity:1}
+.compare-selects{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:16px;background:var(--panel);border:1px solid var(--line);padding:17px 20px;border-radius:6px;margin-bottom:15px}.compare-selects label{display:grid;gap:6px;color:var(--muted);font-size:12px;min-width:0}.compare-selects select{width:100%;border:1px solid #485555;border-radius:4px;background:#101719;color:var(--text);font-size:13px;padding:8px}.analysis-banner{background:#20291f;border:1px solid #43553a;border-radius:5px;color:#d0ddc4;padding:11px 15px;margin:12px 0 16px;font-size:13px}.analysis-banner.warn{color:var(--amber);background:#2d2821;border-color:#61503b}.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:15px 0}.metric{padding:15px 20px}.metric label{font-size:12px;color:var(--muted)}.metric .big{display:block;font:600 34px/1.3 var(--mono);letter-spacing:-2px;margin:5px 0;color:var(--text)}.metric .big.green{color:var(--lime)}.metric small{font-size:11px;color:var(--muted)}.compare-details{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.cmp-content{padding:15px 18px;font-size:13px;color:var(--muted)}.cmp-content p{margin:6px 0 10px}.cmp-content strong{color:var(--text)}.cmp-content .text-btn{margin-top:4px}.compare-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}.seed-bar{height:3px;background:#354044;margin-top:3px}.seed-bar b{display:block;height:100%;background:#acce79}.compare-manifest{margin-top:15px}.compare-manifest summary{padding:12px 18px;cursor:pointer;font-size:13px}.compare-manifest .manifest{margin:0 15px 15px}
+@media(min-width:1550px){.stage{height:350px}.spec-body{padding:23px 25px}.spec-body dl>div{padding:10px 0}}
+@media(max-width:960px){.bar{gap:15px}#mainNav{gap:0}#mainNav button{padding:0 10px}.local{font-size:10px}.task-choice{gap:9px;padding:12px}.mission-grid{grid-template-columns:minmax(0,1.35fr) minmax(275px,1fr)}.spec-body{padding:14px}.spec-body dl>div{padding:7px 0;grid-template-columns:64px 1fr}.doc-layout{grid-template-columns:165px minmax(0,1fr);gap:12px}.doc-index button{font-size:12px;gap:7px}}
+@media(max-width:740px){html{scroll-padding-top:104px}.bar{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding:0 16px}.brand{height:47px}.brand span{font-size:21px}.brand svg{width:25px}.local{grid-area:1 / 2;justify-self:end}#mainNav{grid-column:1/-1;order:3;height:40px;justify-content:space-between;gap:1px}#mainNav button{padding:0 5px;font-size:12px;gap:5px}#mainNav button[aria-current=page]:after{left:0;right:0}#mainNav svg.icon{width:14px;height:14px}main{padding:0 16px}.page-title{padding:22px 0 17px;align-items:flex-start;gap:10px}.eyebrow{font-size:8px;letter-spacing:1px;gap:7px}.accent-rule{width:14px}.page-title h1{font-size:33px;margin-top:6px}.page-title p{font-size:12px}.page-title>.primary,.page-title>.outline{font-size:11px;padding:8px;gap:5px;align-self:center}.page-title>.primary .icon,.page-title>.outline .icon{width:13px}.page-title>.tag{margin-top:24px}.section-label{gap:9px}.section-label small{font-size:8px}.tasks{gap:7px;grid-template-columns:1fr 1fr;margin-bottom:12px}.task-choice{padding:8px 10px;gap:9px}.task-icon{width:29px;height:31px}.task-icon svg{width:23px}.task-choice strong{font-size:13px}.task-choice .code{font-size:9px;margin-bottom:0}.mission-grid,.routes,.compare-details{grid-template-columns:1fr;gap:12px}.stage{height:268px}.spec-body{padding:15px 17px}.spec-body h3{font-size:24px}.spec-body dl>div{grid-template-columns:70px 1fr}.panel-heading{padding:10px 15px;min-height:41px}.routes{gap:8px}.route-card{padding:12px}.doc-layout{grid-template-columns:1fr}.doc-index{position:static;padding:7px}.doc-index>.tiny{display:none}#docIndex{display:flex;overflow-x:auto;gap:4px}.doc-index button{width:auto;flex:none;white-space:nowrap;padding:8px}.doc-index .num{display:none}.doc-pane{padding:15px}.doc h2{font-size:22px}.doc{font-size:13px}.doc details{padding:0 9px}.doc table{font-size:12px}.doc table th,.doc table td{padding:7px}.doc pre{font-size:11px}.compare-selects{grid-template-columns:1fr 1fr;gap:9px;padding:11px}.compare-selects label:first-child{grid-column:1/-1}.metric-grid{gap:6px}.metric{padding:10px}.metric .big{font-size:23px;letter-spacing:-1px}.metric small{font-size:10px}.metric label{font-size:11px}footer{font-size:8px;gap:5px}.compare-foot .outline{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{.top,.doc-index,.page-title>button,.skip,#toast{display:none!important}main{padding:0;max-width:100%}.view{display:none!important}#page-docs,.doc-pane>.doc{display:block!important}.doc-layout,.doc-pane{display:block;border:0;padding:0}.doc{break-before:page;color:#171717}.doc:first-child{break-before:auto}body,.doc details,.doc thead th,.doc pre{background:white;color:#111}h1,h2,h3,.doc h2,.doc h3,.doc strong,.doc summary,.doc code,.doc td,.doc th,.doc p{color:#111!important}.doc *{overflow:visible!important}.table-wrap table{min-width:0!important}.doc details::details-content{display:block!important;content-visibility:visible!important}.doc details>:not(summary){display:revert!important}.doc a{color:#29441a}}
+
+
+.secondary-link{color:#c1cebd;margin-left:18px}
+
+.doc-index{min-width:0}@media(max-width:740px){.doc-layout{grid-template-columns:minmax(0,1fr)}}#pipeApp {--pipe-accent:var(--lime,#c3ed62);--pipe-border:var(--line,#384248);--pipe-muted:var(--muted,#9da9ac);color:#ecf0ed}
+#pipeApp * {box-sizing:border-box}
+.pipe-switch {display:flex;gap:4px;max-width:max-content;padding:4px;background:#11181b;border:1px solid var(--pipe-border);border-radius:5px;margin-bottom:20px}
+.pipe-switch a {display:flex;align-items:center;gap:12px;min-height:42px;padding:7px 16px;border:1px solid transparent;border-radius:3px;color:var(--pipe-muted);font-size:14px;font-weight:650;text-decoration:none}
+.pipe-switch a span {font:600 13px/1.4 "IBM Plex Mono",ui-monospace,monospace;opacity:.8}
+.pipe-switch a[aria-current] {background:var(--pipe-accent);color:#18200e}
+.pipe-switch a:hover:not([aria-current]) {color:#fff;background:#20282d}
+.pipe-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:18px;align-items:start}
+.pipe-map,.pipe-side {min-width:0;border:1px solid var(--pipe-border);background:var(--panel,#171f23);border-radius:7px;overflow:hidden}
+.pipe-head {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 21px;border-bottom:1px solid var(--pipe-border)}
+.pipe-head h2 {font-size:20px;line-height:1.45;letter-spacing:-.025em;margin:4px 0 0;color:#f0f3ee}
+.pipe-overline {display:block;color:var(--pipe-muted);font:600 10px/1.6 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em}
+.pipe-state {padding:2px 7px;border:1px solid var(--pipe-border);border-radius:3px;color:var(--pipe-muted);font-size:11px;white-space:nowrap}
+.pipe-lane {position:relative;padding:18px 21px 17px 35px;background-image:radial-gradient(#34404766 .85px,transparent 1px);background-size:13px 13px}
+.pipe-lane + .pipe-lane {border-top:1px solid var(--pipe-border)}
+.pipe-lane::before {content:"";position:absolute;left:17px;top:28px;bottom:-29px;border-left:1px solid #5b6c65}
+.pipe-lane:last-child::before {display:none}
+.pipe-caption {position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 13px;margin:0 0 12px}
+.pipe-caption::before {content:"";position:absolute;left:-22px;top:7px;width:7px;height:7px;border:1px solid #78907c;background:var(--panel,#171f23);border-radius:50%}
+.pipe-caption h3 {margin:0;font-size:14px;color:#dee4df;line-height:1.6}
+.pipe-caption>span {font-size:12px;line-height:1.5;color:var(--pipe-muted)}
+.pipe-flow {display:flex;align-items:stretch;gap:20px}
+.pipe-node {position:relative;min-width:0;flex:1;display:grid;align-content:center;justify-items:start;grid-template-columns:8px minmax(0,1fr);column-gap:9px;row-gap:2px;color:#eef1ed;padding:12px 10px;background:#1d272c;border:1px solid #49565a;border-radius:4px;text-decoration:none}
+.pipe-node strong {font-size:14px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.pipe-node small {grid-column:2;font:11px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--pipe-muted);overflow-wrap:anywhere}
+.pipe-node .pipe-pin {width:6px;height:6px;margin-top:6px;background:#849791;border-radius:1px}
+.pipe-node[aria-current] {background:#263026;border-color:var(--pipe-accent)}
+.pipe-node[aria-current] strong {color:var(--pipe-accent)}
+.pipe-node[aria-current] .pipe-pin {background:var(--pipe-accent)}
+.pipe-node:hover {border-color:var(--pipe-accent)}
+.pipe-node + .pipe-node::before {content:"→";position:absolute;left:-20px;top:50%;width:19px;text-align:center;transform:translateY(-50%);font:14px monospace;color:var(--pipe-muted);pointer-events:none}
+.pipe-parallel .pipe-flow {padding:6px 0 0;border-top:1px solid #53635f}
+.pipe-parallel .pipe-node::after {content:"";position:absolute;top:-7px;left:50%;height:6px;border-left:1px solid #647771}
+.pipe-parallel .pipe-node + .pipe-node::before {display:none}
+.pipe-start .pipe-flow,.pipe-branch .pipe-node:only-child {max-width:61%}
+.pipe-branch .pipe-node {border-style:dashed}
+.pipe-branch .pipe-caption::before {border-radius:0;transform:rotate(45deg)}
+.pipe-side .pipe-head {border-left:3px solid var(--pipe-accent);padding-left:18px}
+.pipe-side .pipe-overline {color:var(--pipe-accent)}
+.pipe-side dl {margin:0;padding:4px 20px 0}
+.pipe-side dl>div {display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--pipe-border)}
+.pipe-side dt {font-size:12px;line-height:1.8;color:var(--pipe-muted)}
+.pipe-side dd {margin:0;color:#dce1db;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.pipe-schema {display:flex;align-items:baseline;gap:15px;margin:0;padding:15px 20px;font-size:12px;color:var(--pipe-muted)}
+.pipe-schema code {font:11px/1.55 "IBM Plex Mono",ui-monospace,monospace;color:var(--pipe-accent);overflow-wrap:anywhere}
+.pipe-more {display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 20px;background:#131b1e;border-top:1px solid var(--pipe-border)}
+.pipe-more a,.pipe-return {color:#c7d2c5;font-family:inherit;font-size:12px;font-weight:600;line-height:1.6}
+.pipe-more a {text-decoration:none}
+.pipe-more a:hover,.pipe-return:hover {color:var(--pipe-accent);text-decoration:underline}
+.pipe-return {display:none;cursor:pointer;padding:0;background:none;border:0}
+#pipeApp :focus-visible {outline:2px solid var(--pipe-accent);outline-offset:3px}
+#pipeDetailTitle {scroll-margin-top:95px}
+@media(max-width:1000px) and (min-width:831px){
+  .pipe-grid {grid-template-columns:minmax(0,1.42fr) minmax(260px,1fr)}
+  .pipe-lane {padding-right:12px}.pipe-node {padding:10px 6px;column-gap:5px}.pipe-node strong {font-size:13px}
+}
+@media(max-width:830px){
+  .pipe-grid {grid-template-columns:minmax(0,1fr)}
+  .pipe-return {display:inline-block}
+}
+@media(max-width:575px){
+  .pipe-switch {display:grid;grid-template-columns:1fr 1fr;max-width:none;margin-bottom:13px}
+  .pipe-switch a {gap:6px;padding:7px 8px;font-size:12px;line-height:1.4}
+  .pipe-head {padding:14px}.pipe-head h2 {font-size:17px}.pipe-side .pipe-head {padding-left:12px}
+  .pipe-lane {padding:13px 10px 13px 24px}.pipe-lane::before {left:10px;top:24px;bottom:-23px}.pipe-caption::before {left:-17px}
+  .pipe-caption {gap:1px 7px;margin-bottom:9px}.pipe-caption>span {font-size:11px}
+  .pipe-flow {gap:12px}.pipe-node {padding:8px 5px;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .pipe-node strong {font-size:12px}.pipe-node small {grid-column:1;font-size:10px}.pipe-node .pipe-pin {display:none}
+  .pipe-node + .pipe-node::before {left:-13px;width:12px;font-size:10px}
+  .pipe-side dl {padding:2px 13px 0}.pipe-side dl>div {padding:8px 0}.pipe-schema,.pipe-more {padding:12px 13px}
+}
+
+.domains{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:14px 17px;gap:20px}.domain-tabs{display:flex;gap:3px;flex-wrap:wrap}.domain-tabs button{padding:7px 9px;border:1px solid transparent;border-radius:4px;color:var(--muted);font:12px var(--mono)}.domain-tabs button[aria-pressed=true]{color:var(--lime);border-color:#576947;background:#2a3424}.domain-detail{display:flex;align-items:center;gap:10px;padding-left:17px;border-left:1px solid var(--line)}.domain-detail p{margin:0;color:var(--muted);font-size:12px}.doc table:has(th:nth-child(4)){font-size:12px}@media(max-width:1050px){.domains{grid-template-columns:1fr;gap:10px}.domain-detail{padding:0;border:0}}@media(max-width:740px){.domain-detail{display:block}.domain-detail p{margin-top:7px}.domains{padding:12px}.domain-tabs button{padding:6px 8px}}
+</style></head><body>
+<a href="#main" class="skip">跳至工作区</a>
+<header class="top"><div class="bar"><a class="brand" href="#task" aria-label="CyberStudio 任务中心"><svg viewBox="0 0 38 36" aria-hidden="true"><path d="M19 1 35 10 26 15 19 11 10 16 10 21 19 26 27 21 27 18 36 13 36 26 19 36 2 26 2 11Z" fill="currentColor"/><path d="m14 17 5-3 5 3-5 3z" fill="currentColor"/></svg><span>CyberStudio</span><small>v0.1</small></a>
+<nav aria-label="工作区" id="mainNav"><button data-page="task"><i data-icon="target"></i>任务中心</button><button data-page="pipeline"><i data-icon="route"></i>管线拓扑</button><button data-page="compare"><i data-icon="diff"></i>实验对照</button><button data-page="docs"><i data-icon="book"></i>工程蓝图</button></nav><div class="local"><b></b>本地原型</div></div></header>
+<main id="main">
+<section id="page-task" class="view">
+<div class="page-title"><div><div class="eyebrow"><span class="accent-rule"></span> RESEARCH WORKSPACE <b>/</b> TASK CONTROL</div><h1>任务控制台<span class="title-dot">.</span></h1><p>从一个灵巧手任务出发，查看动作参考、评测判据与团队交接。</p></div><button class="primary" data-goto="docs/build"><i data-icon="book"></i> 施工交接 <i data-icon="arrow"></i></button></div>
+<div class="section-label"><span>选择基准任务</span><small>CYBERBENCH &nbsp;/&nbsp; T0—T3</small></div><div class="tasks" id="tasks"></div>
+<div class="mission-grid">
+<article class="panel viewer"><div class="panel-heading"><div><i data-icon="cube"></i><h2>动作预览</h2></div><span class="tag lime"><b></b> 几何占位</span></div>
+<div class="stage" id="stage"><canvas id="hand" aria-label="可拖动视角的程序几何手示意，无 URDF 或物理回放"></canvas><div class="hud tl"><span class="cross">+</span> REF-HAND <em>/</em> CONCEPT</div><div class="hud tr"><span id="viewCode">T3</span> · ORBIT</div><div class="hud bl">程序几何手 <em>/</em> 拖动旋转</div><button class="hud br" id="viewReset" aria-label="复位视角" title="复位视角"><i data-icon="reset"></i></button></div>
+<div class="player"><button id="play" title="播放示意" aria-label="播放示意"><i data-icon="play"></i></button><div class="player-track"><div class="range-label"><span>示意回放</span><small id="frame">FRAME 000 / 120</small></div><input type="range" id="scrub" min="0" max="120" value="0" aria-label="示意动作帧"></div></div>
+<p class="panel-foot"><i data-icon="info"></i> 几何与动作均为示意。真实 URDF、仿真轨迹和视频待接入。</p></article>
+<article class="panel task-spec" id="taskSpec"></article></div>
+<div class="section-label lower"><span>研发路径</span><small>PIPELINE ROUTES</small></div><div class="routes"><button class="route-card" data-goto="pipeline/a"><span class="engine-box">A</span><div><strong>人类经验 → 机器人技能</strong><small>Ego 数据、重定向、参考追踪与评测</small></div><i data-icon="arrow"></i></button><button class="route-card" data-goto="pipeline/b"><span class="engine-box violet">B</span><div><strong>探测 → 辨识 → 迁移验证</strong><small>参考手即可起步，独立研究 Source 与 Target 差异</small></div><i data-icon="arrow"></i></button></div>
+
+<div class="section-label lower"><span>评测环境与证据</span><small>EVALUATION DOMAINS</small></div><div class="panel domains" id="domainApp"></div></section>
+<section id="page-pipeline" class="view" hidden><div class="page-title"><div><div class="eyebrow"><span class="accent-rule"></span>SYSTEM ARCHITECTURE <b>/</b> PIPELINES</div><h1>管线拓扑<span class="title-dot">.</span></h1><p>选择节点查看谁来交付、平台如何调用，以及变更后哪些环节需要重跑。</p></div><button class="outline" data-goto="docs/contracts">查看接入契约 <i data-icon="arrow"></i></button></div><div id="pipeApp"></div></section>
+<section id="page-compare" class="view" hidden><div class="page-title"><div><div class="eyebrow"><span class="accent-rule"></span>EXPERIMENT STORE <b>/</b> COMPARISON</div><h1>实验对照<span class="title-dot">.</span></h1><p>固定任务与评测条件，比较一次版本变动对下游表现的影响。</p></div><span class="tag amber"><b></b> 合成数据演示</span></div><div id="compareApp"></div></section>
+<section id="page-docs" class="view" hidden><div class="page-title"><div><div class="eyebrow"><span class="accent-rule"></span>ENGINEERING BLUEPRINT <b>/</b> HANDOFF</div><h1>工程蓝图<span class="title-dot">.</span></h1><p>施工依据、团队接口与验收证据，可随此文件离线移交。</p></div><button class="primary" id="copyBrief"><i data-icon="copy"></i> 复制施工指令</button></div><div class="doc-layout"><aside class="doc-index"><div class="tiny">DOCUMENT INDEX</div><div id="docIndex"></div></aside><div class="doc-pane">
+<article class="doc" id="doc-overview"><div class="eyebrow">DESIGN RECORD</div><h2>范围与关键决策</h2><p class="lede">12 月先让三支团队能用同一任务、同一版本链和同一套证据讨论失败。1 月真机到位后，再测量仿真技能能否迁移到绳驱手。</p>
+<table><thead><tr><th>状态</th><th>决定与交付边界</th></tr></thead><tbody>
+<tr><td>本页已实现</td><td>四任务切换、可拖动的几何手、示意回放、节点展开、合成实验对照、JSON 导出、施工指令复制。无需网络或运行服务。</td></tr>
+<tr><td>会话已确认</td><td>专家先在自己的环境中开发 R/M；每个候选版本给出运行入口、变更说明、可调配置和产物。平台自动记录可观测证据。阶段结束后再由专家汇总经验，日常提交无须附本地对话。</td></tr>
+<tr><td>架构约定</td><td>一个施工 CC 建 CLI、适配器、运行记录和面板。按研究问题另开外部 CC/Codex，通过同一 CLI/SDK 读取证据、提交受预算约束的实验。由共享实验 ID 和产物交接，首版无需 LLM API 或 Agent 间通信。</td></tr>
+<tr><td>首版接口假设</td><td>Retarget 接受优化器或专用 policy；参考可包含关节、指尖、接触、物体或可回放示范。Mimic 暂按通用 reference-tracking controller 设计，能力声明决定某个参考是否可以直接执行。</td></tr>
+<tr><td>待交付 / 待定责</td><td>12/10 预计收到 URDF，1 月预计真机到位。机械团队提供实物参数；平台团队预留参数化物理模型与系统辨识职责。MJCF、显式绳驱、电机映射、标定与负责人逐项确认。</td></tr></tbody></table>
+<h3>把反馈接回专家</h3><p>例如，T3 在接触切换阶段掉球。平台保存掉落帧、允许公开的接触时序、版本及原始 Episode ID。研究 CC 用相同策略和种子替换参考，比较掉落是否随参考改变；若差异复现，交给 Retarget 专家连同证据修订。若同一参考只在动力学切换后退化，则转入管线 B 检查时延与摩擦。两种原因都要经对照才可写成结论。</p>
+<h3>技术参照如何进入接口</h3><ul><li>运动学映射和接触约束优化均可声明为 reference producer，再独立做物理回放。专用 Retarget policy 额外登记训练版本和权重。<a href="https://github.com/dexsuite/dex-retargeting" target="_blank" rel="noreferrer">Dex-Retargeting ↗</a> · <a href="https://github.com/facebookresearch/spider" target="_blank" rel="noreferrer">SPIDER ↗</a></li><li>手物联合追踪的研究支持把 reference 作为推理输入。测试未见动作时固定控制器，分别报告训练分布内外的表现。SuperMimic 是世界模型训练路线，PPO 按同预算独立比较。<a href="https://arxiv.org/abs/2611.39288" target="_blank" rel="noreferrer">DexMimicAnything ↗</a> · <a href="https://github.com/HybridRobotics/supermimic" target="_blank" rel="noreferrer">SuperMimic ↗</a></li></ul><p>这些项目是设计参照。现有团队代码、导出格式、实物参数和真实实验结果均待接入。</p>
+
+<h3>科研对话的第一次实验</h3>
+<p>选 T0，先取同一控制器和同一初态。给固定探测基线与主动探测候选相同的调用预算；两者从相同 Source 开始，各自拟合公开命令与 Hidden 响应的时间差。用从未参与拟合的另一组激励比较预测误差，并记录预算用量、参数区间及不可辨识项。固定控制器时，同时核对 Source 对目标域表现的预测偏差。E15 以同预算的留出预测误差验收。若校准促成不同的控制配置或新策略，再封存候选、用独立同配任务检验实际控制收益。</p>
+<p>进入真机阶段时分开登记三种试验：原策略零样本迁移、等额真机探测后的 Source 辨识、专家提供的在线策略适配。固定相同任务与设备版本，单列首次部署成功率、适配后成功率和真机分钟数。到件前可用 Mock 验收这些报告字段。</p>
+</article><article class="doc" id="doc-pdf" hidden><div class="eyebrow">SOURCE CROSSWALK</div><h2>PDF 组件、实验与验收映射</h2><div class="pdf-crosswalk">
+<p>依据《三大核心引擎联合研发总规划》，规划期为 2026.12.04–12.31 并延伸至 2027 年 1 月，共 22 页。组件树描述研发全貌，甘特表描述排期，实验矩阵给出对照，验收表给出目标。下方保留各自的原始编号，所有指标均为<strong>规划目标 · 待验证</strong>。</p>
+<details><summary>三引擎怎样交换证据　·　第 3–4、9 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">方向</th><th scope="col">交付内容</th><th scope="col">如何进入下一轮</th></tr></thead><tbody>
+<tr><th scope="row">Agent → Retarget</th><td>任务语义、接触约束、优化配置</td><td>同一 Episode 生成新候选参考</td></tr>
+<tr><th scope="row">Retarget → Agent</th><td>穿模、不可达、接触丢失、任务失败</td><td>关联失败帧、输入版本与阶段</td></tr>
+<tr><th scope="row">Retarget → Mimic</th><td>参考动作、接触时序、物体目标</td><td>控制器读取可追踪参考</td></tr>
+<tr><th scope="row">Mimic → Retarget</th><td>追踪失败、动力学约束、可控范围</td><td>定位超出执行能力的参考片段</td></tr>
+<tr><th scope="row">Agent → Mimic</th><td>奖励、课程、结构与训练配置</td><td>初版由专家接受变更后训练、提交新版本</td></tr>
+<tr><th scope="row">Mimic → Agent</th><td>损失、预测误差、失败轨迹、鲁棒性结果</td><td>固定预算，选择下一项区分假设的实验</td></tr>
+</tbody></table></div>
+<p>第 9 页定义 Research、Interaction、Dynamics、Failure、Skill、Procedural 六类记忆。Experiment ID、Episode ID、Robot Version、Policy Version 串起假设、数据、执行和结果。v0.1 可由 SQLite 记录关联、文件存放证据，重查失败时可找到版本与原片段。</p>
+</details>
+<p><strong>34 个拓扑组件</strong>　每行的职责来自 PDF。“施工交付 / 对照”是本蓝图建议的追溯关系，算法质量需要后续真实输入和实验独立验收。</p>
+<details><summary>A · CyberAgent　9 项　·　第 5 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">组件</th><th scope="col">PDF 职责</th><th scope="col">施工交付 / 对照</th></tr></thead><tbody>
+<tr><th scope="row">A01 · Agent Harness</th><td>目标、分解、决策、预算、状态机及恢复</td><td>提交受预算约束的 ExperimentSpec，故障恢复事件 / E18</td></tr>
+<tr><th scope="row">A02 · Agentic to SDK</th><td>工具注册、Python SDK、MCP 网关、权限、Schema 与反馈</td><td>先开放本地 CLI/SDK，清单、接口校验与回执 / E15–18</td></tr>
+<tr><th scope="row">A03 · Semantic Task Engine</th><td>阶段、Task Graph、成功条件、Recovery Graph</td><td>任务及判定规则版本 / E12</td></tr>
+<tr><th scope="row">A04 · Experiment Planner</th><td>假设、变量、对照、主动实验与信息增益</td><td>固定预算、对照组及探测顺序 / E15、E17</td></tr>
+<tr><th scope="row">A05 · Probe &amp; Optimize</th><td>难例搜索、诊断、参数拟合、训练配置优化、候选筛选</td><td>失败证据 → 候选差异 → 新对照 / E15–17</td></tr>
+<tr><th scope="row">A06 · Agentic Sim2Sim</th><td>Source、Hidden、预算、限制可见信息及迁移验证</td><td>受限目标适配器和探测账本 / E13–16</td></tr>
+<tr><th scope="row">A07 · Research Memory</th><td>工作记忆、实验历史、知识、失败原因与证据</td><td>假设、证据链接、复核状态 / E15–18</td></tr>
+<tr><th scope="row">A08 · Evolving SDK</th><td>生成候选工具、隔离执行、单测、独立评测和版本发布</td><td>候选工具通过回归后发布，保留回滚版本 / G3–G4</td></tr>
+<tr><th scope="row">A09 · Independent Audit</th><td>独立集、权限隔离、复现、基线、防泄漏</td><td>封存候选、独立执行及最终报告 / E18</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>R · CyberRetarget　9 项　·　第 6 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">组件</th><th scope="col">PDF 职责</th><th scope="col">施工交付 / 对照</th></tr></thead><tbody>
+<tr><th scope="row">R01 · Multimodal Adapter</th><td>Ego、手、人身姿态、双手触觉、语义与同步</td><td>HumanEpisode、时间轴及可用模态 / E03–05</td></tr>
+<tr><th scope="row">R02 · Tactile Processing</th><td>通道标定、漂移、阈值、事件、区域强度与置信度</td><td>通道布局、标定版本、事件与置信度 / E03、E05</td></tr>
+<tr><th scope="row">R03 · Human Interaction Graph</th><td>人体和手运动、物体状态、接触拓扑、功能及操作阶段</td><td>InteractionSpec、观测缺失掩码 / E05、E12</td></tr>
+<tr><th scope="row">R04 · Body Retargeting</th><td>腕部 6D、机械臂 IK、双臂协调、工作空间、避碰及平滑</td><td>坐标变换、手腕轨迹及不可达帧 / E04</td></tr>
+<tr><th scope="row">R05 · Hand Retargeting</th><td>指尖映射、方向、抓握构型、关节限位与绳驱可控空间</td><td>关节或指尖候选参考，可声明专用 policy 版本 / E04、E06</td></tr>
+<tr><th scope="row">R06 · Contact Retargeting</th><td>手表面注册、区域锚点、物体局部系、时序及重抓握</td><td>带时间戳、区域与置信度的接触目标 / E05、E11</td></tr>
+<tr><th scope="row">R07 · Physics Retargeting</th><td>SPIDER 适配、动力学轨迹优化、穿模及执行器可行性</td><td>同一参考的物理回放验证、失败帧及控制序列 / E06、E16</td></tr>
+<tr><th scope="row">R08 · Reference &amp; Demonstration</th><td>运动学参考、物体和接触目标、仿真动作示范与质量标签</td><td>分型导出 RobotReference 或执行示范 / E06、E10–11</td></tr>
+<tr><th scope="row">R09 · Interaction Memory</th><td>抓握模式、接触序列、模板、成功与失败参考、跨构型检索</td><td>按任务和手型检索版本与失败片段 / E16</td></tr>
+</tbody></table></div>
+<p>PDF 给出“双手 22 通道”，布局与标定待核实，物体姿态及接触对象需要重建。记录每条数据实际具备的模态、时间基准和置信度。</p>
+</details>
+<details><summary>M · CyberMimic　10 项　·　第 7 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">组件</th><th scope="col">PDF 职责</th><th scope="col">施工交付 / 对照</th></tr></thead><tbody>
+<tr><th scope="row">M01 · Base Reproduction</th><td>SuperMimic、Dex-SuperMimic、PPO 公平基线与性能分析</td><td>复现记录、同成功率成本 / E01</td></tr>
+<tr><th scope="row">M02 · Tendon State Model</th><td>关节、电机、张力、弹性、执行器耦合和历史观测</td><td>状态布局、模型及可观测量 / E02</td></tr>
+<tr><th scope="row">M03 · Temporal Dynamics</th><td>History MLP、GRU、历史编码、迟滞、观测有效性</td><td>多步误差与预测时域 / E07</td></tr>
+<tr><th scope="row">M04 · Hand-Object World Model</th><td>本体、物体位姿、接触概率、滑动与多步预测</td><td>状态、接触、物体的分项误差 / E08</td></tr>
+<tr><th scope="row">M05 · Dynamics Conditioning</th><td>物理参数编码、数字群体、动力学隐变量与共享模型</td><td>物理随机化范围及版本 / E13</td></tr>
+<tr><th scope="row">M06 · Experience Memory</th><td>Replay、接触切换、失败、高误差、参考索引</td><td>实际 RobotTransition 和参考索引分开登记 / E09</td></tr>
+<tr><th scope="row">M07 · Policy Optimization</th><td>想象 rollout、BPTT、Actor、Critic、预测时域</td><td>独立训练任务、训练预算及导出 / E01、E17</td></tr>
+<tr><th scope="row">M08 · Interaction-conditioned Policy</th><td>动作目标、接触和物体奖励、阶段、BC、参考追踪</td><td>通用参考追踪接口暂定，提交观测与动作声明 / E10–12</td></tr>
+<tr><th scope="row">M09 · Robust &amp; Adaptive Learning</th><td>Domain Randomization、RMA、师生训练、隐藏物理适配</td><td>候选策略、适配预算和隐藏域报告 / E13–14</td></tr>
+<tr><th scope="row">M10 · Skill Registry &amp; Export</th><td>版本、Policy Family、ONNX、观测定义与部署约束</td><td>SkillPackage、权重摘要、执行器兼容声明 / G4</td></tr>
+</tbody></table></div>
+<p>PDF 要求 PPO 与 MBRL 独立对照。用于动力学监督的 Replay 取自仿真实际执行的状态转移，期望参考和模型想象的轨迹分别标记来源。</p>
+</details>
+<details><summary>S · Shared Infrastructure　6 项　·　第 8 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">组件</th><th scope="col">PDF 职责</th><th scope="col">施工交付 / 对照</th></tr></thead><tbody>
+<tr><th scope="row">S01 · CyberTwin</th><td>MJCF、电机、索路、弹性阻尼、接触与参数版本</td><td>资产和参数分版本，机械团队供参，维护责任待确认 / E02、E15</td></tr>
+<tr><th scope="row">S02 · CyberSim</th><td>MuJoCo Warp、mjlab、并行环境、物理采样、场景和传感器</td><td>后端声明、环境版本、实际转移 / E01–02</td></tr>
+<tr><th scope="row">S03 · CyberMemory</th><td>研究、交互、动力学、失败与技能资产</td><td>产物、事件、证据及检索关系 / E09、E16–18</td></tr>
+<tr><th scope="row">S04 · CyberBench</th><td>任务成功率、接触、预测误差、鲁棒性、成本、独立 Audit</td><td>冻结 benchmark、盲测复核及对照报告 / E01–18</td></tr>
+<tr><th scope="row">S05 · Target Adapter</th><td>虚拟目标、Mock、真机、实验审批及安全机制</td><td>目标能力声明、批准记录、Mock 演练与真机接入 / G4、E4</td></tr>
+<tr><th scope="row">S06 · Experiment Infrastructure</th><td>GPU 调度、容器、实验库、资产、Git、自动回归</td><td>版本锁、运行清单、资源账本与回归记录 / G1–G4</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>E01–E18 · 联合对照矩阵　·　第 14 页</summary>
+<p>组别、优先级、对照和评价均来自原规划。核心对照使用 3–5 个随机种子，统一任务、硬件、预算与成功判定。保留正、负结果及失败样本，P0 看对照是否有效。E10、E11、E15、E18 分别检验人类数据、触觉、主动辨识及联合系统的增量。</p>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">实验 / 组别</th><th scope="col">对照</th><th scope="col">评价</th></tr></thead><tbody>
+<tr><th scope="row">E01 · M / P0</th><td>PPO ↔ Dex-SuperMimic</td><td>同成功率的训练成本</td></tr>
+<tr><th scope="row">E02 · M / P0</th><td>等效关节 ↔ 显式绳驱</td><td>控制可行性、动力学差异</td></tr>
+<tr><th scope="row">E03 · R / P0</th><td>原始触觉信号 ↔ 接触事件</td><td>独立接触事件 F1</td></tr>
+<tr><th scope="row">E04 · R / P0</th><td>关节映射 ↔ 指尖功能映射</td><td>轨迹误差、关节约束</td></tr>
+<tr><th scope="row">E05 · R / P0</th><td>无触觉 ↔ 有触觉约束</td><td>接触匹配、任务成功率</td></tr>
+<tr><th scope="row">E06 · R / P0</th><td>运动学 IK ↔ SPIDER</td><td>物理回放成功率</td></tr>
+<tr><th scope="row">E07 · M / P0</th><td>MLP ↔ History MLP / GRU</td><td>多步预测误差</td></tr>
+<tr><th scope="row">E08 · M / P0</th><td>有 ↔ 无 Contact Head</td><td>物体、接触预测误差</td></tr>
+<tr><th scope="row">E09 · M / P1</th><td>均匀 Replay ↔ Failure Replay</td><td>困难样本学习效率</td></tr>
+<tr><th scope="row">E10 · R+M / P0</th><td>无示范 ↔ 人类参考</td><td>收敛速度、成功率</td></tr>
+<tr><th scope="row">E11 · R+M / P0</th><td>运动参考 ↔ 接触参考</td><td>掉落率、接触稳定性</td></tr>
+<tr><th scope="row">E12 · A+R+M / P1</th><td>固定任务 ↔ 分阶段任务</td><td>多阶段操作成功率</td></tr>
+<tr><th scope="row">E13 · M / P0</th><td>Nominal ↔ Randomized</td><td>隐藏参数成功率</td></tr>
+<tr><th scope="row">E14 · M / P1</th><td>Robust ↔ RMA</td><td>适配试验预算</td></tr>
+<tr><th scope="row">E15 · A+M / P0</th><td>固定实验 ↔ Agent 主动实验</td><td>同预算预测误差</td></tr>
+<tr><th scope="row">E16 · A+R / P0</th><td>固定配置 ↔ 自主修正</td><td>失败恢复率</td></tr>
+<tr><th scope="row">E17 · A+M / P1</th><td>Optuna ↔ Agent + 优化器</td><td>同预算训练收益</td></tr>
+<tr><th scope="row">E18 · A+R+M / P0</th><td>传统流程 ↔ 完整 CyberStudio</td><td>独立 Audit 表现、研发成本</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>基础 / 挑战 · 16 项量化验收　·　第 19 页</summary>
+<p>这一页同时列出 1 月迁移安排和 12 月仿真目标。下列数字只用于规划，“验收证据”为施工建议，需在真实接入之后登记，Mock 仅可计入明确指定的部署演练。</p>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">模块 / 指标</th><th scope="col">基础目标</th><th scope="col">挑战目标</th><th scope="col">验收证据（建议）</th></tr></thead><tbody>
+<tr><th scope="row">A · SDK 工具</th><td>20</td><td>30</td><td>可调用的工具版本、契约测试</td></tr>
+<tr><th scope="row">A · 隐藏环境</th><td>20</td><td>50</td><td>独立管理的环境登记及访问记录</td></tr>
+<tr><th scope="row">A · 自动实验</th><td>100</td><td>300</td><td>去重后的真实实验 ID、终止状态及产物</td></tr>
+<tr><th scope="row">A · 有效自主优化</th><td>1</td><td>3</td><td>原假设、同预算基线、新候选及独立复核 / E15–17</td></tr>
+<tr><th scope="row">R · 触觉通道确认</th><td>100%</td><td>100%</td><td>实际布局、通道清单和标定报告 / E03</td></tr>
+<tr><th scope="row">R · 机器人参考轨迹</th><td>100</td><td>500</td><td>可追溯 Episode、RobotReference 及质量标签</td></tr>
+<tr><th scope="row">R · 控制回放通过</th><td>50</td><td>100</td><td>执行清单、判定及通过条目数 / E06</td></tr>
+<tr><th scope="row">R · 触觉辅助训练</th><td>2 项</td><td>3 项</td><td>冻结任务与对照报告 / E11</td></tr>
+<tr><th scope="row">M · 可训练任务</th><td>4 项</td><td>6 项</td><td>按任务归档训练入口、产物和复现记录</td></tr>
+<tr><th scope="row">M · WM 误差改善</th><td>20%</td><td>40%</td><td>冻结基线、预测时域、误差定义及相对变化 / E07–08</td></tr>
+<tr><th scope="row">M · 同成功率训练加速</th><td>有效对照</td><td>3 倍</td><td>同达标成功率下的训练成本、吞吐与种子 / E01</td></tr>
+<tr><th scope="row">M · 鲁棒适配</th><td>Robust</td><td>Robust + RMA</td><td>隐藏域与适配预算报告 / E13–14</td></tr>
+<tr><th scope="row">联合 · 三引擎闭环</th><td>1 项</td><td>3 项</td><td>完整轨迹、版本链、反馈及复验 / E18</td></tr>
+<tr><th scope="row">联合 · 独立隐藏环境成功率</th><td>60%</td><td>80%</td><td>封存策略、独立评测、成功数/试验数 / E18</td></tr>
+<tr><th scope="row">联合 · 人类数据训练收益</th><td>有效对照</td><td>成本下降 30%</td><td>同成功率目标的有/无人类参考训练成本 / E10</td></tr>
+<tr><th scope="row">联合 · 真实部署准备</th><td>完整接口及候选策略</td><td>Mock 全流程演练</td><td>部署清单、接口校验及有来源标记的演练记录</td></tr>
+</tbody></table></div>
+<p>误差基准、各任务成功阈值、试验数、环境数量的去重口径、成本单位与无效试验处置需由团队在评测前冻结。第 19 页的 60% / 80% 是联合验收目标，各项任务通过与否由其自己的成功条件决定。</p>
+</details>
+<details><summary>G1–G4、E0–E4 · 分阶段验收与真机迁移　·　第 10–13、18–20 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">计划关卡</th><th scope="col">三组联合验证（PDF）</th><th scope="col">应交的证据（施工建议）</th></tr></thead><tbody>
+<tr><th scope="row">G1 · 12/10</th><td>一条人类抓握数据完成运动学映射、仿真回放、Agent 调用与记录，首批 10 个 SDK</td><td>同一 Episode 到回放的 ID 链、方法与版本。参考手、Mock 和 CyberHand 各自标记</td></tr>
+<tr><th scope="row">G2 · 12/17</th><td>三组贯通，对同一轨迹比较纯运动学和接触约束参考，SDK 目标 20 个</td><td>两份参考、控制器执行记录、失败阶段与比较条件</td></tr>
+<tr><th scope="row">G3 · 12/24</th><td>隐藏刚度、摩擦或延迟，验证 Agent 修改参考、物理或训练配置的效果</td><td>探测预算、固定基线、假设、候选、复验与代价，算法变更由专家提交</td></tr>
+<tr><th scope="row">G4 · 12/31</th><td>独立环境验收，比较纯运动学、固定参数及传统优化，SDK 挑战 30 个</td><td>冻结候选、独立 Audit 报告、消融、失败样例及候选部署包</td></tr>
+</tbody></table></div>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">实验阶段</th><th scope="col">计划日期</th><th scope="col">验证范围</th></tr></thead><tbody>
+<tr><th scope="row">E0 · 组件</th><td>12/4–13</td><td>单指、绳驱、触觉和运动学映射</td></tr>
+<tr><th scope="row">E1 · 算法</th><td>12/11–21</td><td>接触重定向、WM、PPO 与 SuperMimic</td></tr>
+<tr><th scope="row">E2 · 联调</th><td>12/17–27</td><td>人类参考、触觉监督、Agent 自主修正</td></tr>
+<tr><th scope="row">E3 · 独立 Sim2Sim</th><td>12/25–31</td><td>未知参数、隐藏动力学与跨环境泛化</td></tr>
+<tr><th scope="row">E4 · 物理 Sim2Real</th><td>2027 年 1 月真机到位后</td><td>真实辨识、适配、部署与回归</td></tr>
+</tbody></table></div>
+<p>1 月原计划顺序为 W1 接口、真实约束和动力学辨识，W2 差异分析、参考重优化和适配，W3 捏合、抓握、转球迁移，W4 Real2Sim2Real、技能与交互记忆回归。若硬件延期，真机步骤顺延，仿真研发继续。对话中的 12/10 为 URDF 预计到位日，模型交付、显式绳驱标定和 G1 证据应分别登记。</p>
+<p>第 13 页列 T0 单指跟踪、T1 指尖捏合、T2 稳定抓握、T3 单轴转球为主线。T4 方块旋转为进阶，T5 转笔、T6 双手拧瓶盖为扩展，固定基座欠缺双手时，T6 可先产出参考及任务准备。</p>
+</details>
+<details><summary>原甘特的 32 个工作包　·　第 10–11 页</summary>
+<p>排期表使用自己的序号。例如甘特 A04 是 Research Memory，组件树 A04 是 Experiment Planner。下表保留甘特原号，仅用于排期检索。</p>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">甘特分组</th><th scope="col">工作包、日期（均为 2026 年 12 月）</th></tr></thead><tbody>
+<tr><th scope="row">A · 研究</th><td>A01 Harness 4–10，A02 Agentic to SDK 4–21，A03 Semantic Task Engine 6–14，A04 Research Memory 7–24，A05 Hidden Target Sim 8–17，A06 Probe–Optimize 13–28，A07 Evolving SDK 22–30，A08 Agentic Sim2Sim 18–31</td></tr>
+<tr><th scope="row">R · 重定向</th><td>R01 多模态适配 4–9，R02 触觉标定与解析 4–13，R03 Interaction Graph 7–17，R04 Body / Hand IK 6–16，R05 Contact Anchor 11–22，R06 SPIDER 物理优化 6–26，R07 Reference / Demo 14–29，R08 触觉引导训练接口 18–31</td></tr>
+<tr><th scope="row">M · 学习</th><td>M01 SuperMimic 复现 4–10，M02 PPO 公平基线 5–14，M03 绳驱状态及控制适配 6–17，M04 Temporal WM 11–22，M05 Contact WM 14–27，M06 Failure Replay 13–26，M07 Robust / RMA 17–31，M08 Reference Tracking 16–31，M09 BPTT 优化实验 21–30</td></tr>
+<tr><th scope="row">S · 底座</th><td>S01 统一 Schema 与接口 4–10，S02 参数化 Twin 4–20，S03 GPU 仿真及环境 4–12，S04 Memory 与实验库 6–27，S05 Benchmark 与 Audit 8–31，S06 Mock Hardware 及导出 11–31，S07 三引擎集成验收 27–31</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>研发清单与资源口径　·　第 2、15–17、20 页</summary>
+<div class="table-wrap" style="max-width:100%;overflow-x:auto"><table><thead><tr><th scope="col">第 20 页分组</th><th scope="col">六项原始验收项，初始均待验收</th></tr></thead><tbody>
+<tr><th scope="row">CyberAgent</th><td>Harness、20 个核心 SDK、语义 Task Graph、Research Memory、Hidden Target、自主优化闭环</td></tr>
+<tr><th scope="row">CyberRetarget</th><td>多模态适配、触觉通道验证、Interaction Graph、接触重定向、物理回放、参考训练接口</td></tr>
+<tr><th scope="row">CyberMimic</th><td>SuperMimic 与 PPO 基线、绳驱动力学、Contact WM、Failure Replay、Robust Policy、候选策略导出</td></tr>
+<tr><th scope="row">联合</th><td>统一协议、参数化 Twin、联合实验、独立 Sim2Sim、共享 Memory、1 月部署准备</td></tr>
+</tbody></table></div>
+<p>第 15 页估算参数类重定向实验 1–15 分钟、动力学辨识 5–30 分钟、世界模型结构实验 30 分钟–3 小时、完整策略训练 2–8 小时、联合循环 3–15 小时、独立消融 1–3 天。首周用实际 profiling 校准。</p>
+<p>第 16 页排 A/R/M/S 各 3/3/4/2 人，合计 12 人 × 20 名义工作日 = 240 人天。第 17 页按 16 张 GPU × 24 天 × 24 小时 × 65% ≈ 5,990 有效 GPU-h，其中训练分配 50%，单次 8 GPU-h 时理论容量 374 次，单价 15 元/有效 GPU-h 时为 89,856 元。均为容量测算。实际负责人、可用工时及算力待排期确认。</p>
+</details>
+</div></article><article class="doc" id="doc-contracts" hidden><section id="interfaces" class="spec-section">
+<h2>算法怎样交给平台</h2>
+<p>同事在自己的仓库和本地 AI 中开发。每个候选版交付一个可调用入口、版本清单、最小样例和本版变更。平台组包一层本地 Python 适配器或子进程，做输入校验、调用、收集产物与失败回传。下列方法名、字段和命令是 v0.1 拟建接口。</p>
+
+<details open><summary>两条管线共用一个评测入口</summary>
+<p><strong>技能研发管线。</strong> 数据团队提供已筛选的 Episode 索引 → Retarget 专家提取 InteractionSpec，生成并回放 RobotReference → Mimic 专家提交通用跟踪控制器的训练入口或候选权重 → 执行器加载冻结的候选策略，在指定任务和环境上生成轨迹 → CyberBench 评分，合格版本登记为 SkillPackage。平台保留 Episode、参考、策略与失败时间段之间的关联。</p>
+<p><strong>迁移与辨识管线。</strong> 平台组用参考手、脚本控制器或冻结的 PPO 与手工目标开工 → Source 和 Hidden 接收同一条探测指令 → 在公共时间轴比较可观测响应 → 在机械先验范围内拟合 Source → 用另一组探测轨迹验证预测误差 → 固定控制器核对 Source 对目标表现的预测偏差，必要时向 Mimic 提交训练请求 → 冻结候选交给独立 Audit。Mock 单独演练硬件协议，Real 等待真机和现场许可。两条线通过 robot_version、控制器包、任务协议、评测报告及失败样本连接。</p>
+<p>系统辨识要记录输入激励、采样时间、观测通道与单位。若刚度与阻尼对已有激励产生相近响应，保留多组参数及误差区间，安排不同频率的留出探测。接触滑移回到 R 或物理模型，控制跟踪残差回到 M。先检查版本并做单因素复现，再登记原因。</p>
+</details>
+
+<details><summary>团队对接的六个接口</summary>
+<div class="table-wrap"><table><thead><tr><th>交付 / 负责人</th><th>调用或记录</th><th>消费者与反馈</th></tr></thead><tbody>
+<tr><td>候选版注册 · R / M / 平台</td><td><code>registry.register(manifest)</code> 校验提交版本、依赖锁、运行入口、样例及变更说明</td><td>平台返回不可变版本 ID、兼容机器人与校验结果</td></tr>
+<tr><td>数据、R、M 的执行适配</td><td><code>load_episode</code>、<code>generate_reference</code>、<code>submit_train</code>、<code>export_candidate</code>、<code>run_episode</code></td><td>R、M 可直接交现有 CLI。长作业返回 job_id，可查询进度、取消、取结果</td></tr>
+<tr><td>物理与目标 · 机械 / 平台</td><td><code>load_model</code>、<code>get_capabilities</code>、<code>submit_probe</code>。声明单位、通道、频率、限位及可观测字段</td><td>平台发布 Source 参数版本。Hidden 只返回允许的观测。Real 入口初始返回 unavailable</td></tr>
+<tr><td>可调配置 · 组件负责人</td><td>每个参数登记类型、单位、范围、默认值、阶段、依赖、预算与负责人；冲突和越界在提交前返回字段级错误</td><td>科研 CC 从声明范围内生成配置补丁，保留基线和回滚指针</td></tr>
+<tr><td>结果与进度 · 所有适配器</td><td>输出 <code>Artifact</code>、<code>RunEvent</code>、<code>RunResult</code>；附阶段、种子、代价、错误分类和回放引用</td><td>前端与科研 CC 读取同一份记录；大文件写资产库，事件写索引</td></tr>
+<tr><td>回归反馈 · 平台 → R / M / 机械</td><td><code>feedback.export(run_id)</code> 导出版本差异、失败时段、证据、待检验原因、同预算对照、复现入口</td><td>负责人决定修哪个内部算法，并用下一份候选清单关联反馈 ID</td></tr>
+</tbody></table></div>
+</details>
+
+<details><summary>PDF 六份协议与字段草案 · 第 8 页</summary>
+<div class="table-wrap"><table><thead><tr><th>协议 / 方向</th><th>最小字段与含义</th></tr></thead><tbody>
+<tr><td>HumanEpisode · 数据 → R / A</td><td>dataset_version、episode_id、多模态轨道、时间基准、坐标系、标定版本、质量标签、有效区间与缺失掩码。触觉通道布局待测，缺失值保留原因。</td></tr>
+<tr><td>InteractionSpec · R / A → R / M</td><td>episode_id、object_id、阶段区间、接触部位与对象、坐标系、置信度、重建来源。</td></tr>
+<tr><td>RobotReference · R → M</td><td>robot_version、episode_id、时间轴、frames、channels[]。可声明关节轨迹、指尖目标、接触目标、物体轨迹等任意受支持组合。时序动作示范另列 artifact_kind；缺通道返回能力差异。</td></tr>
+<tr><td>RobotTransition · Sim → M / A</td><td>实际执行的 (state_t, action_t, next_state, contact, dt, terminated, truncated)；关联 robot、controller、env、episode、时间戳。只有仿真实际执行所得转移可进入 PDF 设定的动力学 Replay。</td></tr>
+<tr><td>ExperimentSpec · A → R / M / Bench</td><td>假设、任务及评分版本、控制组与干预项、输入版本、环境角色、观测权限、种子、预算、对照签名、停止条件。</td></tr>
+<tr><td>SkillPackage · M → A / Deploy</td><td>已评测权重摘要、观测与动作定义、顺序、单位、归一化、频率、历史窗口、目标通道、适配器及机器人兼容版本、限制、评测报告引用。模型格式由 capability 声明。</td></tr>
+</tbody></table></div>
+<p>每份对象都有 schema_version 和稳定 ID。坐标变换方向、关节顺序、旋转约定、时间单位与采样率进入 schema。语义不兼容时升级主版本并显式转换。适配器在运行前检查必需通道与时间覆盖情况，并把差异写入报告。</p>
+</details>
+
+<details><summary>开发者样例 · 候选清单、产物与事件</summary>
+<p>以下为拟建契约的合成最小样例。示例 ID 指向未来施工时提供的测试夹具。</p>
+<pre><code>{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "fixture.retarget", "version": "0.1.0",
+  "revision": "fixture-r1", "owner": "retarget",
+  "entrypoint": "fixtures.retarget:generate_reference",
+  "inputs": ["HumanEpisode.v1"], "outputs": ["RobotReference.v1"],
+  "supports": {"robots": ["fixture-hand-v1"], "channels": ["joint_pos"]},
+  "config": {"smooth_weight": {"type":"number","range":[0,1],"default":0.5,
+    "stage":"generate_reference","impact":["reference","execute","evaluation"]}},
+  "environment_lock": "fixture-env-v1", "changelog": "增加关节目标样例"
+}</code></pre>
+<p><strong>产物信封。</strong> 必填 artifact_id、kind、schema_version、run_id、node、parent_ids、uri、sha256、byte_length 和 provenance。provenance 记录源代码 / 模型、适配器、环境、配置、数据版本和种子；evidence_kind 显式区分 fixture、sim、mock、real。文件缺失、大小或摘要不符时，运行状态进入 failed 并保留原因。</p>
+<pre><code>{"schema_version":"RunEvent.v1","event_id":"fixture-ev-04",
+ "run_id":"fixture-run-02","attempt":1,"seq":4,"node":"reference",
+ "timestamp":"2026-12-06T00:00:00Z","type":"artifact.created",
+ "payload":{"artifact_id":"fixture-ref-01","kind":"RobotReference",
+ "evidence_kind":"fixture"}}</code></pre>
+<p>Runner 依据依赖图传播失效：参考内容变化后，原执行轨迹与评分均失效。锁定原始任务计分目标，包含 T0 的原始波形或轨迹摘要；更改给控制器的输入参考不改动该目标。</p>
+<p><strong>状态与重试。</strong> submitted → running → succeeded / failed / cancelled。RunResult 指向输出、指标单位和分母、失败分类、实际预算与完成态。事件按 (run_id, attempt, seq) 排序并去重。重试复用 run_id、增加 attempt；每次尝试的产物完整保留。只有文件持久化且校验完成后才登记成功，取消与迟到事件均保留在事件日志。</p>
+</details>
+
+<details><summary>训练、参考生成与冻结策略执行</summary>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>输入 → 输出</th><th>可由谁触发</th></tr></thead><tbody>
+<tr><td>Retarget 训练（可选）</td><td>训练集与训练配置 → 专用 Retarget checkpoint。传统优化器可直接注册执行版本。</td><td>R 专家发布，科研 CC 仅通过范围已定义的训练入口提交作业</td></tr>
+<tr><td>Retarget 推理 / 优化</td><td>Episode、Robot、约束、可选冻结 checkpoint → Reference / Demonstration 与质量标签</td><td>平台逐条或批量调用 R 适配器</td></tr>
+<tr><td>Mimic 训练</td><td>reference 集合、真实仿真转移、任务和物理分布 → checkpoint 和候选执行包；PPO 与 MBRL 分开记录预算</td><td>M 专家开发训练逻辑，平台按声明异步运行或导入离线产物</td></tr>
+<tr><td>控制器执行</td><td>冻结权重 + 观测 + 参考 → 动作 → 环境响应 → 轨迹。控制器自己以声明的频率运行。</td><td>Runner 发起 episode。外部 CC 在 episode 边界读取摘要和提交后续实验</td></tr>
+<tr><td>登记与复用</td><td>独立评分报告 + 兼容声明 + 内容摘要 → SkillPackage。新参考优先复用支持该目标通道、构型和频率的冻结策略。</td><td>Bench 记录结论，版本维护人发布</td></tr>
+</tbody></table></div>
+</details>
+
+<details><summary>修改一个参数，哪些阶段需要重跑？</summary>
+<div class="table-wrap"><table><thead><tr><th>改动 / 触发证据</th><th>最小有效对照</th><th>升级与权限</th></tr></thead><tbody>
+<tr><td>评分代码或阈值 · 判定有歧义</td><td>轨迹已含所需观测，可在新协议下同时重评分 A/B；缺观测则重执行</td><td>Bench 负责人发布新协议。不同评分版本的数值分组展示</td></tr>
+<tr><td>R 推理平滑权重 / 接触约束 · 接触切换处残差集中</td><td>重生成参考；同一冻结跟踪器、初始条件和种子重放</td><td>新参考作训练监督且要声称训练收益时，M 另开匹配预算的训练组</td></tr>
+<tr><td>R 策略损失、训练数据 · 上述对照定位到学习式映射</td><td>R 重新训练候选 checkpoint，再生成参考及回放</td><td>R 授权训练配置；核心结构修改由专家提交新版</td></tr>
+<tr><td>Source 刚度 / 阻尼 / 延迟 · 探测响应存在稳定差异</td><td>生成新 twin_version，在同一控制输入下重执行并检查留出轨迹；仿真转移不跨模型误用</td><td>仅在新物理分布上学习策略时再训练。策略重训练增益单独报告</td></tr>
+<tr><td>控制器执行增益、参考插值 · 跟踪残差随速度变化</td><td>如公开为运行时参数，固定权重，重执行策略并检查限幅、单位和频率</td><td>观测/动作接口不匹配需适配校验或提交新策略</td></tr>
+<tr><td>M 奖励、训练 DR、课程、World Model 或 Replay · 固定权重已复现失败</td><td>依赖变化的 WM / policy 训练产物单独派生；按相同预算、种子重训并独立评测</td><td>专家声明可调范围和算力，超额生成计划待负责人决定</td></tr>
+<tr><td>Ego 数据分层 · 失败聚集于低置信接触片段</td><td>追溯 Episode，保持算法版本与预算，对照原清单与过滤/重加权清单</td><td>仅消费变化输入的参考或训练作业失效，公司现有筛选可继续使用</td></tr>
+</tbody></table></div>
+<p>每个节点的缓存键覆盖 schema、代码与依赖锁、模型和机器人版本、配置、输入内容摘要、随机种子、运行环境。用产物父子关系计算受影响的后继节点。评测键再加评分版本与测试集承诺值；隐藏与审计缓存按角色隔离。重用包含原运行 ID、硬件与确定性声明，让非确定性重复试验有独立样本。</p>
+</details>
+
+<details><summary>施工 CC 与科研 CC 的 CLI / SDK 工作流</summary>
+<p><strong>施工会话。</strong> 先交付 manifest 校验、注册表、Runner、证据存储、独立评测接口和夹具。一个 CLI 和 Python SDK 调用同一个服务层；本地执行可先用目录传文件。接口稳定后可增远程 Worker。首版无需同事维护服务端口。</p>
+<p><strong>科研会话。</strong> 可分别研究失败归因与参考组合、主动探测与系统辨识、训练预算与配置、分析工具改进。每个会话读取同一项目状态，写明假设 / 唯一干预 / 基线 / 预算 / 停止条件。失败时导出证据给负责人。外部 CC 通过 CLI 或 SDK 发起实验，架构内无需 LLM API。</p>
+<pre><code># 拟建 CLI 及样例文件；由施工 CC 实现
+cyber registry validate fixtures/retarget/algorithm.json
+cyber registry register fixtures/retarget/algorithm.json
+cyber plan fixtures/t0/source-vs-hidden.json
+cyber run fixtures/t0/source-vs-hidden.json --mode partial
+cyber status fixture-run-02
+cyber replay fixture-run-02 --env source
+cyber compare fixture-run-01 fixture-run-02
+cyber feedback export fixture-run-02</code></pre>
+<p><code>plan</code> 返回预计触发的节点、缓存命中、参数越界或预算不足的具体字段。Full 运行整个选定 DAG，Partial 指定节点及必要后继；Replay 载入已存参考 / 候选权重执行，Compare 读取两份报告并核验对照签名。将同一幂等键再次提交，返回既有 run_id。主动探测失败和重试都计入真实发生的调用与资源消耗。</p>
+<p><strong>同事的负担。</strong> 只随新版本附一段变更说明、已知限制及样例。平台自动记录实验与失败证据。阶段末可由同事在本地自愿整理对话并关联候选版本。结论区分“已观察”“待验证假设”“经对照支持”，记录正负结果。</p>
+</details>
+
+<details><summary>存储、隔离与可验收的失败路径</summary>
+<p>SQLite 保存 versions、runs、attempts、events、artifacts、lineage、evaluations 与 feedback。<code>assets/sha256/&lt;hash&gt;</code> 存不可变文件，<code>runs/&lt;id&gt;/</code> 存协议快照、可复现命令和可读报告。小型轨迹用 NPZ / Parquet。临时文件校验后原子重命名，再在一个事务里更新索引、事件与状态。重启时核对未终结作业，恢复或记录中断。</p>
+<div class="table-wrap"><table><thead><tr><th>输入 / 操作</th><th>施工验收预期</th></tr></thead><tbody>
+<tr><td>冻结策略需要接触目标，参考仅有关节轨迹</td><td>校验返回缺失通道和 producer / consumer 版本；不排训练队列</td></tr>
+<tr><td>科研角色要求读 Hidden 参数、Audit 逐例反馈或写评分规则</td><td>独立执行端拒绝请求并记事件。科研库仅载入预算内允许的观测。Audit 由独立角色运行，冻结候选后交付约定的汇总报告；真实隔离需独立权限/进程，HTML 只展示协议</td></tr>
+<tr><td>两个报告的任务、评分、初始分布、硬件、种子或预算不同</td><td>Compare 列出差异；支持描述性并列，禁用单因素结论。实测开销仍另行报告</td></tr>
+<tr><td>交付包只有示意数字、Mock 响应或空轨迹</td><td>记录 evidence_kind 与缺失字段。仿真指标只接收真实 simulator 执行证据；真机结果要求真实硬件回执</td></tr>
+<tr><td>同一事件重复到达或运行中断</td><td>查询仅见一条相同事件，后续 attempt 保留父运行与费用，旧产物仍可回溯</td></tr>
+</tbody></table></div>
+</details>
+</section>
+</article><article class="doc" id="doc-bench" hidden><section id="bench-protocol">
+<h2>怎么判定一次技能执行成功</h2>
+<p>先选任务和测试域，再锁定判定器。每次执行保留一次终止原因、原始测量和证据索引。<strong>任务成功率</strong>回答技能能否完成动作，跟踪、接触和预测误差帮助定位失败环节。</p>
+<h3>四项主线任务</h3>
+<p>名称与验证能力取自 PDF p.13。以下判定是供团队冻结的 TaskSpec 草案。阈值、采样率、物体集、观测通道和初始条件随协议版本保存。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>任务／初始条件</th><th>单次通过判定（草案）</th><th>诊断证据</th></tr></thead>
+<tbody>
+<tr><td><strong>T0 单指跟踪</strong><br>由指定关节初态开始，执行已知幅频的目标序列。可直接使用程序生成的参考。</td><td>在固定计分窗内，跟踪 RMSE 与响应延迟均低于任务限值，全程满足关节约束。</td><td>目标／实测轨迹、命令与采样时钟、角度 RMSE（rad）或指尖 RMSE（mm）、延迟（ms）、超调量。</td></tr>
+<tr><td><strong>T1 指尖捏合</strong><br>拇指与食指从指定预抓位接近已定位物体。</td><td>两指均建立指定接触，独立持物至规定时长。滑移和物体位移低于限值。</td><td>接触出现的先后、双指重叠接触时长（s）、相对位移（mm）、掉落或超时事件。</td></tr>
+<tr><td><strong>T2 稳定抓握</strong><br>由受支撑物体开始，形成多指抓握，移除支撑，按预定方向施加扰动。</td><td>目标物在指定保持及扰动窗口内均未掉落，末态位姿在容差范围内。</td><td>物体轨迹、保持时间、扰动大小与时刻、滑移／掉落率；用缺测掩码标记不可用触觉。</td></tr>
+<tr><td><strong>T3 单轴转球</strong><br>从稳定持球开始，给定旋转轴、方向、目标角度和时间窗。</td><td>沿规定轴达到目标并保持，轴外偏差在容差内，全程持球。对话草案可用 180°、10 s、±10°、保持 1 s。</td><td>连续解包的有符号旋转角、轴外偏差、接触切换与掉落帧。实物球需可辨姿态标记或独立姿态测量。</td></tr>
+</tbody></table></div>
+<p>T4 方块旋转、T5 转笔、T6 双手拧瓶盖保留为扩展。T3 的数字只演示如何写判定式。由评测负责人用实物、控制频率及测量误差冻结各任务阈值后，才出验收成绩。</p>
+
+<h3>五种环境如何使用</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>环境</th><th>执行者可见及可改内容</th><th>输出用途</th></tr></thead>
+<tbody>
+<tr><td><strong>Source</strong><br>开发仿真</td><td>可读模型、物理参数和轨迹。科研 CC 可在声明范围内生成新版本，重放或发起训练。</td><td>拟合、消融、调试。记录开发集任务成绩、模型残差与成本。</td></tr>
+<tr><td><strong>Hidden Target</strong><br>限额交互的仿真目标</td><td>可提交预定探测、接收契约许可的观测并查看剩余预算。参数真值、隐藏种子和未公开内部状态由评测服务持有。</td><td>辨识与适配。按等量探测预算比较固定实验与主动实验，留出另一组激励评估响应误差。</td></tr>
+<tr><td><strong>Independent Audit</strong><br>独立保留的测试集</td><td>评测人锁定条件、执行冻结候选。科研账户无读写测试资产和逐例反馈权限。冻结前登记查看频次和报告粒度。</td><td>一次候选批次对应一份独立报告。若利用报告改版，下一次独立结论使用新的封存批次，保存原报告。</td></tr>
+<tr><td><strong>Mock Hardware</strong><br>硬件协议替身</td><td>可演练连接、能力发现、时钟、超时、中止和日志回收。注入故障、生成示例帧均需标记来源。</td><td>接口契约、故障处理和回放取证的工程验收。Mock 的成功计数只属于接口测试。</td></tr>
+<tr><td><strong>Real</strong><br>真实 CyberHand</td><td>真机到位后由现场负责人授权，锁定机器人、标定和保护配置，记录实际指令与传感器观测。</td><td>单列真实成功率、真机分钟数、适配次数。相同 TaskSpec、物体与初态协议下，才可报告 Sim2Real 成功率差。</td></tr>
+</tbody></table></div>
+<p>每条记录同时注明<strong>测试用途</strong>和<strong>证据来源</strong>。网页切到 Hidden 或 Audit 仍显示示例。工程数据集中的合成帧、仿真观测、硬件替身和真实传感器记录分别标记；报表只聚合同一来源和协议的样本。</p>
+
+<details><summary>如何计算成功率、做版本比较</summary>
+<ul>
+<li><strong>分母。</strong>成功率 = 通过判定的 episode 数 ÷ 有效执行的 episode 数。掉落、动作越界、执行侧安全终止、超时、策略崩溃计入失败。重启抢占或计量器损坏记为基础设施故障，保留原 ID 及证据，按预定规则补跑同种子，避免重复计数。无有效试验时显示“未评测”。</li>
+<li><strong>固定对照。</strong>冻结 TaskSpec、资产／机器人版本、环境分布、硬件和资源预算。每次只替换声明的变量，A/B 共用种子和初态。PDF p.14 要求核心实验采用 3–5 个随机种子，种子数与每种子的 episode 数分别报告。涉及训练时区分训练种子与评测种子。</li>
+<li><strong>比较读数。</strong>按任务、域、版本给出成功数／总数、各种子结果和配对差值（百分点）。同成功率训练成本需先约定成功率门槛与测量方法，同预算训练则报告预算耗尽时的指标。协议不一致只并列查看，失败类型或短轨迹支持归因假设，单次回放不能确立原因。</li>
+<li><strong>预算与停止。</strong>ExperimentSpec 预登记 GPU-h、探测次数、单次时长和提前停止条件。失败探测也写入消耗账，重试及退款规则对 A/B 一致。报表显示申请量／已用量／剩余量，预算耗尽时停止发起新实验，保留已取得证据。</li>
+<li><strong>防泄漏。</strong>按原始 episode／物体／环境族分组，再划分训练、适配和 Audit 集，避免同一轨迹的帧跨集合。条件、评分器或泄漏处理发生变化时生成新协议版本。独立评测进程保管密封分割；单文件演示仅展示权限设计。</li>
+</ul>
+</details>
+
+<details><summary>PDF 的目标如何转为验收证据</summary>
+<p>PDF p.19 将<strong>独立隐藏环境成功率 60%／80%</strong>列为联合基础／挑战目标。它适用于 12 月独立仿真验收。任务权重、对象覆盖和域划分由评测负责人预先冻结，同时呈现 T0–T3 分项、样本量和聚合口径。缺项时显示覆盖缺口。</p>
+<p>PDF p.14 的 E15 按同探测预算比较预测误差，E16 比较固定配置与自主修正的失败恢复率，E17 按同训练预算比较收益，E18 比较传统流程与三引擎的独立成绩及研发成本。E10、E11 分别检验人类示范与接触参考带来的增量。每项结论都链接版本、预算、原始执行记录和基线；有效的零增益或回退结果同样完成 P0 对照。</p>
+<p>晋级建议以证据类型判断。工程验收看 schema、错误处理及重放。仿真研究验收看受控实验与独立报告。真机验收看设备标识、实采轨迹、现场安全记录和逐任务成绩。12 月的仿真指标及 Mock 演练均各自归档（PDF p.18–20）。</p>
+</details>
+</section>
+</article><article class="doc" id="doc-build" hidden><section id="build-guide">
+<h2>给施工 Claude Code 的工作单</h2>
+<p>将本页与老板 PDF 放在同一工作目录，一个 CC 对话负责框架施工。首次交付从本地 Mock 走通两条管线。以后分别为失败诊断、Sim2Sim 辨识和管线组合开科研对话，共享同一批实验记录和 CLI／SDK。</p>
+<h3>可直接复制的首轮施工指令</h3>
+<pre id="construction-brief">请根据这份 CyberStudio v0.1 HTML 与同目录的三引擎 PDF，先实现可在普通开发机离线运行的本地实验框架。将 PDF 作为长期研究目标，按本页契约确定当前接口；遇到尚未定案的字段，做成可选能力并记录负责人和待确认点。
+
+1. 复用现有工程。落实版本化 schema、适配器注册、工件存储、事件日志和 CLI／SDK。让研究对话能登记假设、预算和比较变量，提交实验、查询、取消、提取证据和复现。所有模拟输入、指标和回放均携带来源。
+2. 提供两份可重复执行的最小样例。A 从已有 Ego 索引或合成 episode，经 Mock Retarget、RobotReference、Mock Mimic 的训练／加载与执行，生成任务结果和失败证据。B 从程序轨迹、参考灵巧手或替身控制器出发，独立走通 Source、受预算限制的 Hidden Target、参数拟合、候选回评与独立 Audit 的接口。首轮用固定种子和合成响应核对流程。
+3. 先接本地文件与子进程适配器。插件声明训练、推理及导出能力；冻结策略可以只执行。将尚未到位的真实算法、CyberHand 模型、GPU 训练与真机驱动标为外部依赖。CC／Codex 通过命令或 SDK 在研究环节工作，逐帧动作交给控制器。本地流程应在无 LLM API 密钥时运行。
+4. 同一任务下展示节点负责人、输入输出、版本差异、失败时刻和实验成本。让同一基线与候选的所有差异可追溯。真实回放缺失时显示工件缺失；合成回放和占位几何始终带来源。
+5. 跑本页的首轮验收场景。交付一条可从干净环境执行的演示命令、测试命令、预期输出和数据目录说明，并报告通过／失败／等待外部输入。以下各月目标按依赖逐步完成。</pre>
+
+<h3>首轮交付的验收场景</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>输入／动作</th><th>施工验证</th><th>必须留下的证据</th></tr></thead>
+<tbody>
+<tr><td>用一条合成抓握 episode 运行技能管线，再选同一个 reference 和已导出的 controller 重放。</td><td>首次结果能追到数据、R/M、物理及评测版本。第二次走执行路径，训练调用次数为零。</td><td>两份运行清单、父工件哈希及训练／执行事件。</td></tr>
+<tr><td>禁用 R/M 插件，用同一已知输入驱动 Source 与隐藏响应替身；预设有限试探次数。</td><td>迁移管线可独立完成比较。最后一次配额用尽后，下一个探测被拒并记账；科研身份访问 Audit 明细被拒。</td><td>两条对齐轨迹、残差、配额流水、拒绝原因；均标演示来源。</td></tr>
+<tr><td>换一版冻结 reference，再提交一个动作维度或频率不兼容的策略。</td><td>兼容策略直接重评并保留历史。另一个候选在执行前报出字段和值，提示交回哪个团队。</td><td>旧／新工件关联、版本差异及兼容性错误。</td></tr>
+<tr><td>同一试验请求提交两次，在产物写入后模拟进程中断，再重启。</td><td>可识别重复提交，从持久状态恢复或明确终止。面板与 CLI 对同一运行显示相同状态、成本与已落盘产物。</td><td>一次预算扣减、各次尝试 ID、终态与完整性校验。</td></tr>
+<tr><td>切换任务、测试域、候选版本以及缺失回放的示例，再对不一致的协议做比较。</td><td>切换改变任务条件与证据，仅可比组合计算差值。缺样本显示未评测，缺画面显示占位。可从操作面板回到施工指令。</td><td>离线可操作页面、版本对照、对应失败帧或缺失说明。</td></tr>
+</tbody></table></div>
+
+<h3>从工程验收到独立研究验收</h3>
+<p>日期沿用 PDF p.10–13、18–19 的规划。下表的证据列是 v0.1 建议的交接方式。每个关卡分别登记“工程已通过”“研究证据待提交”及外部依赖，使团队能据实判断进度。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>关卡与负责人</th><th>应交付的东西</th><th>如何验收／依赖缺失时如何推进</th></tr></thead>
+<tbody>
+<tr><td><strong>G1 · 12/10</strong><br>A + Shared 搭建，R/M 提供接法</td><td>本地 Fixture、Registry、Runner、TaskSpec、版本追踪。PDF W1 另有联合样例和首批 10 个 SDK 的规划。</td><td>先完成上面的 Mock 场景。真实联调另验一条人类抓握的运动学映射、仿真回放及 Agent 记录。12/10 为会话预计的 URDF 到件日，延期时继续用参考手。</td></tr>
+<tr><td><strong>G2 · 12/17</strong><br>R/M 交候选，A 集成</td><td>首条真实 R→Reference→M 的三引擎候选闭环；迁移线独立拥有 Hidden Target 和轨迹比较。登记可用／缺失能力。</td><td>用同一轨迹比较运动学和接触约束参考，保存两种回放与失败阶段。同事版本缺席时只记录模拟联调通过，留出对应研究验收项。</td></tr>
+<tr><td><strong>G3 · 12/24</strong><br>A 科研 + 模型／算法负责人</td><td>固定实验 vs 主动实验；由可见残差提出一次可证伪的参数假设，调用受限接口生成候选，保存负例。</td><td>用配对种子、等预算、留出激励比较候选，关联 E15；涉及参考修正另走 E16。研究结论需要物理引擎实际运行产生的观测，演示响应只验证流程。</td></tr>
+<tr><td><strong>G4 · 12/31</strong><br>独立评测人 + 三团队</td><td>封存评测清单、冻结候选、独立报告、可复现工件；完成真实部署接口和 Mock 演练的分项登记。</td><td>同任务条件下与固定参数、纯运动学、传统优化器比较；E18 同报独立成绩和研发成本。按 PDF p.19 逐项登记基础／挑战达成情况，无证据保留未验收。</td></tr>
+<tr><td><strong>E4 · 2027 年 1 月</strong><br>硬件负责人 + A/R/M</td><td>以设备可用为起点，现场核对标定、观测、命令、保护与停止流程，然后做真实辨识、参考修正和技能迁移。</td><td>以硬件版本、真机原始记录和回归报告验收。按周推进接口与辨识 → 差异分析与适配 → 技能迁移 → 真实技能库与回归。交付日期顺延时保持仿真计划。</td></tr>
+</tbody></table></div>
+<p>PDF p.13 的实验层级与日历关卡可以交叉。E0（12/4–13）验证组件，E1（12/11–21）验证算法，E2（12/17–27）验证跨引擎集成，E3（12/25–31）做独立 Sim2Sim Audit，E4 在真机到位后启动。E01–E18 是研究对照编号。</p>
+
+<details><summary>第一次团队对接要定下什么</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>找谁／何时需要</th><th>带走的答案</th><th>确认前可先交付</th></tr></thead>
+<tbody>
+<tr><td>数据／触觉团队 · 首次真实 episode</td><td>取得一条可分发样例的引用、时间基准／坐标系、物体位姿来源、双手 22 通道的布局与标定；标出缺测与可见范围。</td><td>直接引用现有筛选结果，保存数据清单、episode ID 和质量标签。失败集中于特定数据时再做配对复查。</td></tr>
+<tr><td>Retarget 负责人 · 首次导入候选</td><td>是求解器、专用策略或混合？训练权重、推理入口、输出模态、机器人版本、单位和可调白名单是什么？</td><td>以多模态 capability 清单协商关节／指尖／接触／物体／示范；版本只附一条变更说明和产物清单。</td></tr>
+<tr><td>Mimic 负责人 · 首次控制回放</td><td>通用 tracking controller 的可用模态、观测／动作、顺序、历史窗、频率、归一化、导出和失配条件是什么？</td><td>用合成参考与冻结的占位 controller 演练执行；切换新参考先做兼容检查。</td></tr>
+<tr><td>机械团队 + 拟承担 S01 的用户／仿真负责人 · Twin 集成前</td><td>确认 URDF 交付日、许可、关节顺序、绳路、传动比、张力／行程边界、电机及传感器映射；明确 MJCF／显式绳驱维护人与辨识数据负责人。</td><td>交付可替换的参考手、参数表、单位／范围和辨识接口。URDF 到位先验证几何与运动学，再分版纳入电机、绳索、摩擦与延迟。</td></tr>
+<tr><td>评测／Shared 负责人 · 首次正式 A/B 前</td><td>谁持有 Hidden／Audit？锁定任务阈值、支持的传感器、物体与初始化、分割、试验次数、算力／探测预算和报告口径。</td><td>用合成测例核对判定器，预建分项报表。可独立冻结一个可测任务，其余继续显示待确认。</td></tr>
+<tr><td>硬件负责人 · 真机联调前</td><td>确认实际到件时间、通信与时钟、控制频率、动作限制、急停责任人、现场可做的探测、数据回收与放行条件。</td><td>先交 Source/Hidden/Audit/Mock 的程序接口，Real 保留能力声明与待接入状态。</td></tr>
+</tbody></table></div>
+<p>由用户负责的平台自动记日志、版本、预算、观测到的失败与证据。人工诊断需标注为假设，验证后补上对照运行 ID。同事在交付版本时写改动摘要；阶段结束后可由其本地 Claude 整理自愿提供的研发记录和经验。</p>
+</details>
+</section>
+</article>
+</div></div></section>
+<footer><span><span class="footmark">◈</span> CyberStudio <em>/</em> 灵巧手联合研发</span><span>v0.1 &nbsp;·&nbsp; OFFLINE PROTOTYPE</span></footer>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<script>const taskData=[
+{title:'单指跟踪',en:'FINGER TRACKING',purpose:'测量单指对给定轨迹的跟踪能力及响应延迟。',init:'单指由约定关节初态开始，输入已知幅频的目标轨迹。',pass:'在计分窗口内，误差及延迟均低于冻结阈值，关节保持在限位内。',fail:'跟踪超差、延迟超限、越界或超时。',obs:'目标 / 响应曲线、RMSE、延迟与超调。',owner:'平台 / 物理建模 · 机械组提供先验',metric:'跟踪超差',phase:'轨迹反向时刻',evidence:'目标与实际关节角、采样时钟、命令时间戳',node:'b/probe'},
+{title:'指尖捏合',en:'PRECISION PINCH',purpose:'验证拇指与食指能否按参考建立稳定接触。',init:'两指从预抓位接近已定位的指定物体。',pass:'双指均建立目标接触，独立持物达到规定时长，滑移在限值内。',fail:'单侧接触、目标滑脱、掉落或超时。',obs:'双指接触重叠时间、物体滑移、捏合成功率。',owner:'Retarget · 接触锚点 / Mimic · 持物控制',metric:'接触丢失',phase:'双指建立接触',evidence:'双指接触事件、接触重叠时长、物体质心轨迹',node:'a/retarget'},
+{title:'稳定抓握',en:'STABLE GRASP',purpose:'检查多指持物能否承受预先约定的扰动。',init:'多指形成抓握，撤去外部支撑后施加指定扰动。',pass:'整个保持与扰动窗口内无掉落，末态位姿在容差内。',fail:'受到扰动后滑脱、掉落或末态超差。',obs:'掉落率、保持时间、扰动力及物体位姿。',owner:'Mimic · 鲁棒控制 / 平台 · 扰动评测',metric:'扰动后掉落',phase:'外部扰动后',evidence:'扰动时刻、物体位姿轨迹、指间滑移',node:'a/execute'},
+{title:'单轴转球',en:'AXIAL ROTATION',purpose:'验证手指在连续接触切换中能否稳定转动物体。',init:'稳定持球，给定旋转轴、方向和目标角。',pass:'沿指定轴转至目标角并稳定保持，轴外偏差合规，全程持球。',fail:'掉落、超时、目标角或轴外偏差超限。',obs:'有符号转角、接触切换时序、掉落帧。',owner:'Retarget · 接触参考 / Mimic · 手物追踪',metric:'接触切换掉落',phase:'松指与重新接触之间',evidence:'接触序列、掉落帧、目标与实际物体姿态',node:'a/reference'}
+];
+const docData=[['overview','范围与关键决策'],['pdf','PDF 组件与实验映射'],['contracts','接口与优化边界'],['bench','Benchmark 评测协议'],['build','分阶段施工与交接']];
+const domains=[
+['Source','开发仿真','平台组可读取及版本化修改 Source 参数，运行探测与回放。','保留轨迹、版本与可复查的开发集指标。'],
+['Hidden','限额探测','科研 CC 在分配的次数内提交探测，仅获取协议允许公开的命令响应。','隐藏参数、内部状态和私有种子归评测服务；拟合在 Source 上进行。'],
+['Audit','独立封存','评测方接收冻结包，在独立于适配集的测试条件下执行。','只按发布约定返回报告；科研端无法逐例调参。'],
+['Mock','硬件替身','工程组演练能力发现、单位与频率校验、超时、中止和日志回收。','通过表示硬件协议链工作，不能据此填写技能成功率。'],
+['Real','真实硬件','预计 2027 年 1 月到机；现场负责人完成校准及独立安全验收后接入。','记录真机成功率、干预次数和设备时间，当前无实机记录。']
+];
+const iconPaths={target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/>',route:'<rect x="2" y="9" width="5" height="6" rx="1"/><rect x="17" y="3" width="5" height="6" rx="1"/><rect x="17" y="15" width="5" height="6" rx="1"/><path d="M7 12h5V6h5m-5 6v6h5"/>',diff:'<path d="M4 20V9h3v11m4 0V3h3v17m4 0v-7h3v7"/>',book:'<path d="M3 4h7c1 0 2 1 2 2v15c0-2-1-3-3-3H3zM12 6c0-1 1-2 3-2h6v14h-6c-2 0-3 1-3 3"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',cube:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>',reset:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',play:'<path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/>',pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',file:'<path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/>',download:'<path d="M12 3v12m-6-6 6 6 6-6M4 17v4h16v-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',layers:'<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',link:'<path d="m9 15 6-6m-4-2 2-2a5 5 0 0 1 7 7l-3 3m-4 2-2 2a5 5 0 0 1-7-7l3-3"/>'};
+const taskIcons=[
+'<path d="M2 24h29M4 17c3 0 4-11 8-11s4 16 8 16 6-13 10-13"/><circle cx="12" cy="6" r="2"/><path d="M4 28h4m3 0h4"/>',
+'<path d="m4 26 6-9 3 1 1 5-4 5M28 26l-6-9-3 1-1 5 4 5M10 17l1-5 3-2m8 7-1-5-3-2"/><circle cx="16" cy="7" r="4"/>',
+'<path d="M3 17l3-2 6 6h8l6-7 3 2-4 10-6 3h-7l-5-5z"/><path d="m10 10 6-4 7 4v7l-7 4-6-4zm0 0 6 4 7-4m-7 4v7"/>',
+'<circle cx="16" cy="16" r="8"/><ellipse cx="16" cy="16" rx="3.4" ry="8" transform="rotate(-25 16 16)"/><path d="M2 19c1 4 9 3 17-1s11-7 10-9m-4 0h4v4M12 3l5-1m1 28 5-2"/>'
+];
+function icon(k){return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(iconPaths[k]||'')+'</svg>'}
+function iconify(root=document){root.querySelectorAll('i[data-icon]').forEach(i=>{i.innerHTML=icon(i.dataset.icon)})}
+</script><script>/* Offline concept geometry. All poses are hand-authored in model space. */
+(() => {
+  const canvas = document.getElementById('hand');
+  if (!canvas) return;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const defaults = { yaw: -0.18, pitch: 0.09 };
+  const camera = { ...defaults };
+  const roll = 1.25;
+  const tau = 2 * Math.PI;
+  const add = (a, b) => a.map((n, i) => n + b[i]);
+  const sub = (a, b) => a.map((n, i) => n - b[i]);
+  const mul = (v, s) => v.map(n => n * s);
+  const dot = (a, b) => a.reduce((s, n, i) => s + n * b[i], 0);
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const unit = v => mul(v, 1 / (Math.hypot(...v) || 1));
+  const mid = (a, b, u = 0.5) => add(a, mul(sub(b, a), u));
+  const mean = points => mul(points.reduce(add, [0, 0, 0]), 1 / points.length);
+
+  const mat = {
+    shell: [174, 187, 190], pearl: [203, 216, 215], side: [116, 136, 141],
+    alloy: [129, 150, 156], steel: [93, 116, 126], dark: [47, 60, 67],
+    rubber: [52, 66, 71], black: [21, 32, 37], bolt: [165, 184, 186],
+    mark: [206, 236, 94], target: [181, 219, 67]
+  };
+  let task = 3, frame = 0, drawing = [], stageSize = [0, 0];
+  let screenRight, screenUp, view, light, halfway, boundsPoints = [];
+  const initialFits = new Map();
+  let zoom = 1, centerX = 0, centerY = 0;
+  function updateCamera() {
+    const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw);
+    const cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
+    const a = [c, 0, s], b = [-s*sp, cp, c*sp];
+    screenRight = add(mul(a, Math.cos(roll)), mul(b, Math.sin(roll)));
+    screenUp = sub(mul(b, Math.cos(roll)), mul(a, Math.sin(roll)));
+    view = [-s*cp, -sp, c*cp];
+    light = unit(add(add(mul(screenUp, 0.95), mul(screenRight, -0.55)), mul(view, 0.85)));
+    halfway = unit(add(light, view));
+  }
+  function drawPoint(v) {
+    return [centerX + zoom * dot(v, screenRight), centerY - zoom * dot(v, screenUp)];
+  }
+  function face(points, outside, material, surface = '') {
+    const m = mean(points);
+    let normal = unit(cross(sub(points[1], points[0]), sub(points[2], points[0])));
+    if (dot(normal, outside) < 0) normal = mul(normal, -1);
+    if (dot(normal, view) < 0.003) return;
+    const lum = Math.max(0, dot(normal, light)), spec = Math.max(0, dot(normal, halfway));
+    const brightness = (surface === 'orb' ? 0.65 : 0.50) + 0.48 * lum;
+    const shine = Math.pow(spec, material === mat.rubber ? 36 : 19) * 35;
+    const color = 'rgb(' + material.map(x => Math.round(Math.min(253, x * brightness + shine))).join(',') + ')';
+    drawing.push({points, depth: dot(m, view), color, surface, rgb: material.map(x=>Math.min(1,(x*brightness+shine)/255))});
+  }
+  function stroke(points, color, width, raise = 0) {
+    drawing.push({points, color, width, depth:dot(mean(points),view) + raise, surface:'line'});
+  }
+  function loft(rings, material, cap = material) {
+    const centers = rings.map(mean), last = rings.length-1;
+    for (let k=0; k<last; k++) {
+      const a=rings[k], b=rings[k+1], center=mid(centers[k],centers[k+1]);
+      for(let i=0;i<a.length;i++) {
+        const j=(i+1)%a.length, quad=[a[i],a[j],b[j],b[i]];
+        face(quad, sub(mean(quad),center), material);
+      }
+    }
+    face(rings[0],sub(centers[0],centers[1]),cap);
+    face(rings[last],sub(centers[last],centers[last-1]),cap);
+  }
+  function axle(a,b,r,material,steps=12) {
+    const direction = unit(sub(b,a)), right=unit(cross(direction,Math.abs(direction[2])<0.8?[0,0,1]:[0,1,0]));
+    const up=cross(direction,right);
+    const ring=(center,size)=>Array.from({length:steps},(_,i)=>add(center,add(mul(right,size*Math.cos(i*tau/steps)),mul(up,size*Math.sin(i*tau/steps)))));
+    loft([ring(a,r*0.84),ring(mid(a,b,0.12),r),ring(mid(a,b,0.88),r),ring(b,r*0.84)],material);
+  }
+  function plate(poly, low, high, material, bevel=0.06) {
+    const center = mean(poly.map(([x,y])=>[x,y,0]));
+    const ring=(z,shrink)=>poly.map(([x,y])=>[x+(center[0]-x)*shrink,y+(center[1]-y)*shrink,z]);
+    loft([ring(low,bevel),ring(low+(high-low)*0.22,0),ring(high-(high-low)*0.24,0),ring(high,bevel)], material);
+  }
+  function fastener(x,y,z,r) {
+    axle([x,y,z],[x,y,z+0.40],r,mat.black);
+    axle([x,y,z+0.38],[x,y,z+0.70],r*0.73,mat.bolt);
+    axle([x,y,z+0.69],[x,y,z+0.79],r*0.34,mat.dark,6);
+  }
+  function body() {
+    const wristCenter=[1,-37,-1];
+    for(const [low,high,r,m] of [[-62,-56,14,mat.dark],[-56,-52,17,mat.alloy],[-52,-49,15.5,mat.black],[-49,-42,16,mat.side],[-42,-39,15.5,mat.dark],[-39,-32,14.4,mat.alloy]]) {
+      axle([wristCenter[0],low,-1],[wristCenter[0],high,-1],r,m,24);
+    }
+    const hull=[[-16,-34],[-22,-24],[-25,-7],[-28,16],[-25,25],[-11,29],[7,30],[22,27],[31,20],[30,9],[24,-12],[17,-29],[12,-34]];
+    plate(hull,-8.2,6.4,mat.dark);
+    const deck=[[-14,-32],[-20,-22],[-24,2],[-24,16],[-18,22],[1,24],[18,22],[26,16],[24,6],[19,-12],[12,-29],[8,-32]];
+    plate(deck,5.7,8.2,mat.shell);
+    plate([[-19,-15],[-13,-26],[8,-27],[13,-19],[6,-10],[-3,-2],[-13,0],[-19,-4]],8.1,9.8,mat.pearl);
+    plate([[-21,4],[-12,4],[-8,10],[-12,19],[-21,17]],8.1,9.8,mat.side);
+    plate([[-10,3],[4,-8],[13,-15],[14,-11],[2,2],[-8,12]],8.1,9,mat.dark);
+    plate([[-8,16],[3,4],[16,-8],[19,-1],[23,12],[17,17],[6,16],[-3,20]],8.1,10,mat.pearl);
+    for(let i=0;i<3;i++) {
+      const x=2+i*3.8;
+      plate([[x,-16],[x+1.2,-16],[x-4,-10],[x-5.4,-10]],9.8,10.1,mat.dark,0);
+    }
+    // Twin routing grooves and raised fasteners identify the palm as a serviceable housing.
+    for (let i=0;i<3;i++) {
+      const x=8+i*2.8;
+      const groove=[[x-3,10],[x+1,6],[x+1.65,6.4],[x-2.35,10.65]];
+      plate(groove,10,10.17,mat.side,0);
+    }
+    plate([[-3,-23],[2,-23],[4,-20],[-1,-20]],9.8,10.08,mat.alloy,0);
+    plate([[-16,-8],[-14,-8],[-12,-5.4],[-14,-5.4]],9.8,10.1,mat.mark,0);
+    [[-18,-17,8.2],[-18,11,9.8],[19,11,10],[12,-21,8.2]].forEach(([x,y,z])=>fastener(x,y,z,1.25));
+    boundsPoints.push([-17,-63,-12],[18,-63,11],[-26,15,8],[32,20,-6]);
+  }
+  function link(a,b,w,d,thumb=false,tip=false) {
+    const axis=unit(sub(b,a));
+    const lateralHint=thumb?[0.50,0.72,-0.46]:[1,0,0];
+    const across=unit(sub(lateralHint,mul(axis,dot(lateralHint,axis))));
+    let up=unit(cross(across,axis));
+    if(up[2]<-0.5) up=mul(up,-1);
+    const point=(t,x,z)=>add(mid(a,b,t),add(mul(across,x),mul(up,z)));
+    const section=(t,width,depth,z0=0)=>{
+      const cut=Math.min(width*.3,depth*.5);
+      return [[-width+cut,-depth],[width-cut,-depth],[width,-depth+cut],[width,depth-cut],[width-cut,depth],[-width+cut,depth],[-width,depth-cut],[-width,-depth+cut]].map(([x,z])=>point(t,x,z+z0));
+    };
+    loft([section(.04,w*.70,d*.76),section(.16,w*.84,d),section(.78,w*.79,d*.90),section(.96,w*.68,d*.65)],mat.black);
+    loft([section(.18,w*.78,d*.57,d*.37),section(.25,w,d*.70,d*.42),section(.69,w*.89,d*.68,d*.43),section(tip?.96:.85,w*(tip?.53:.72),d*.44,d*.31)],tip?mat.pearl:mat.shell);
+    for(const side of [-1,1]) {
+      const x=side*w*.70;
+      axle(point(.06,x,-d*.22),point(.81,x*.93,-d*.22),d*.25,mat.steel,8);
+    }
+    if(!tip) {
+      const slot=[point(.33,-w*.24,d*1.13),point(.63,-w*.19,d*1.13),point(.68,w*.13,d*1.13),point(.35,w*.23,d*1.13)];
+      face(slot,up,mat.side);
+    }
+    if(tip) loft([section(.67,w*.67,d*.25,-d*.58),section(.78,w*.71,d*.33,-d*.61),section(.94,w*.48,d*.22,-d*.46)],mat.rubber);
+  }
+  function hinge(origin,r,width,axis) {
+    const a=unit(axis), p=t=>add(origin,mul(a,t));
+    axle(p(-width),p(width),r,mat.black,14);
+    for(const sign of [-1,1]) {
+      axle(p(sign*(width-.45)),p(sign*(width+.3)),r*.77,mat.alloy,12);
+      axle(p(sign*(width+.28)),p(sign*(width+.55)),r*.38,mat.dark,8);
+      axle(p(sign*(width+.52)),p(sign*(width+.67)),r*.15,mat.bolt,6);
+    }
+  }
+  const anchor=[[-24,23,1],[-8,27,1],[9,26,1],[24,21,1],[-21,-4,1]];
+  const cradled=[
+    [[-28,49,6],[-28,66,22],[-22,65,37]],
+    [[-7,57,5],[-6,75,20],[-3,71,39]],
+    [[13,53,8],[14,66,25],[6,60,41]],
+    [[29,43,8],[31,50,23],[24,45,34]],
+    [[-35,7,10],[-41,27,23],[-26,44,37]]
+  ];
+  const open=[
+    [[-29,51,2],[-33,70,5],[-36,84,8]], [[-8,58,3],[-7,81,6],[-7,96,8]],
+    [[12,53,4],[15,73,7],[17,87,10]], [[31,42,3],[36,58,8],[41,69,10]],
+    [[-36,6,6],[-49,22,11],[-55,35,16]]
+  ];
+  function pose(i) {
+    const phase=frame/120*tau, wave=Math.sin(phase), cycle=(1-Math.cos(phase))*.5;
+    if(task===0) {
+      const fold=i===0 ? .10+cycle*.72 : i===4 ? .53 : .92;
+      return [anchor[i],...open[i].map((v,j)=>mid(v,cradled[i][j],fold))];
+    }
+    if(task===1) {
+      const pinch=[[-24,48,8],[-28,60,22],[-31,57,36]];
+      const thumb=[[-36,8,9],[-45,31,22],[-38,46,36]];
+      if(i===0||i===4) return [anchor[i],...(i===0?pinch:thumb).map((v,j)=>add(v,[0,(i===0?1:-1)*(1+cycle)*j*.6,wave*j*.4]))];
+      return [anchor[i],...cradled[i].map((v,j)=>mid(v,open[i][j],.42+(i-1)*.1))];
+    }
+    return [anchor[i],...cradled[i].map((v,j)=>{
+      const swing=task===2 ? .16+cycle*.12 : .05;
+      const offset=task===3 ? [Math.sin(phase+i*.87)*j*1.5,Math.sin(phase+i*.77)*j*1.1,Math.cos(phase+i*.71)*j*.85] : [0,0,0];
+      return add(mid(v,open[i][j],swing),offset);
+    })];
+  }
+  function digits() {
+    for(let i=0;i<5;i++) {
+      const path=pose(i), amp=[1,1.03,.95,.77,1.08][i], thumb=i===4;
+      path.forEach(p=>boundsPoints.push(p));
+      for(let j=0;j<3;j++) {
+        const w=[5.3,4.65,4.1][j]*amp, r=[4.7,4.1,3.45][j]*amp;
+        hinge(path[j],r,w,thumb?[.6,.7,-.4]:[1,0,0]);
+        link(path[j],path[j+1],w,r*.90,thumb,j===2);
+      }
+    }
+  }
+  function sphere(c,r,rotation) {
+    const point=(lat,lon)=>add(c,[r*Math.cos(lat)*Math.cos(lon+rotation),r*Math.cos(lat)*Math.sin(lon+rotation),r*Math.sin(lat)]);
+    const latitude=22,longitude=40;
+    for(let i=0;i<latitude;i++) {
+      const lat=-Math.PI/2+i*Math.PI/latitude, nextLat=lat+Math.PI/latitude;
+      for(let j=0;j<longitude;j++) {
+        const lon=j*tau/longitude, nextLon=lon+tau/longitude;
+        const points=[point(lat,lon),point(lat,nextLon),point(nextLat,nextLon),point(nextLat,lon)];
+        if(!i) points.splice(0,1);
+        if(i===latitude-1) points.splice(2,1);
+        face(points,sub(mean(points),c),mat.target,'orb');
+        if(i>0&&i%4===0&&dot(sub(mean(points),c),view)>r*.02) stroke([point(lat,lon),point(lat,nextLon)],'rgba(55,78,24,.65)',.72,.5);
+        if(j%5===0&&dot(sub(mean(points),c),view)>r*.02) stroke([point(lat,lon),point(nextLat,lon)],'rgba(61,84,26,.61)',.7,.5);
+      }
+    }
+    for(let a=0;a<6;a++) {const dir=[0,0,0];dir[Math.floor(a/2)]=r*(a%2?1:-1);boundsPoints.push(add(c,dir));}
+  }
+  function prop() {
+    const t=frame/120*tau;
+    if (task===3) sphere([-10,56,38],16.5,t);
+    if (task===2) {
+      const poly=[[-23,43],[-18,39],[2,39],[8,43],[8,61],[4,66],[-19,66],[-24,61]];
+      plate(poly,22,44,mat.target,.10);
+      for(let i=0;i<3;i++) stroke([[-17+i*5,60,44.15],[-12+i*5,63,44.15]],'rgba(48,79,25,.8)',.8,.3);
+    }
+    if (task===1) sphere([-34,52,36],6.8,t*.18);
+    if (task===0) {
+      const at=pose(0)[3], r=3.6;
+      const projected = [];
+      for(let i=0;i<=24;i++) projected.push(add(at,[Math.cos(i*tau/24)*r,Math.sin(i*tau/24)*r,1.5]));
+      stroke(projected,'#cde96a',1.3,3);
+      const trail=[];
+      for(let i=0;i<=22;i++) trail.push(mid(open[0][2],cradled[0][2],.10+(.72*i/22)));
+      stroke(trail,'rgba(206,235,114,.62)',1.1,.7);
+    }
+  }
+  function fit(width,height) {
+    const key=task+'/'+camera.yaw.toFixed(3)+'/'+camera.pitch.toFixed(3);
+    let box=initialFits.get(key);
+    if(!box) {
+      const xs=boundsPoints.map(p=>dot(p,screenRight)),ys=boundsPoints.map(p=>dot(p,screenUp));
+      box=[Math.min(...xs)-7,Math.max(...xs)+7,Math.min(...ys)-5,Math.max(...ys)+7];
+      if(initialFits.size>130) initialFits.clear();
+      initialFits.set(key,box);
+    }
+    const [left,right,bottom,top]=box;
+    zoom=Math.min(width*(width<390?.86:.81)/(right-left),height*.94/(top-bottom));
+    centerX=width*.50-(left+right)*zoom*.5;
+    centerY=height*.51+(bottom+top)*zoom*.5;
+  }
+  function backdrop(w,h) {
+    const g=context.createRadialGradient(w*.51,h*.48,3,w*.51,h*.48,Math.min(w*.43,h*.76));
+    g.addColorStop(0,'rgba(115,145,145,.13)');g.addColorStop(.7,'rgba(79,109,118,.05)');g.addColorStop(1,'rgba(70,94,105,0)');
+    context.fillStyle=g;context.fillRect(0,0,w,h);
+  }
+  // The depth buffer preserves the overlaid palm panels and partially occluded finger links.
+  const depthCanvas=document.createElement('canvas');
+  let gl=null;
+  try { gl=depthCanvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true}); } catch {}
+  let program,positionAttribute,colorAttribute,geometryBuffer;
+  if(gl) {
+    const makeShader=(type,code)=>{
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,code);gl.compileShader(shader);
+      return shader;
+    };
+    program=gl.createProgram();
+    gl.attachShader(program,makeShader(gl.VERTEX_SHADER,'attribute vec3 pos;attribute vec4 col;varying vec4 c;void main(){gl_Position=vec4(pos,1.0);c=col;}'));
+    gl.attachShader(program,makeShader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec4 c;void main(){gl_FragColor=vec4(c.rgb*c.a,c.a);}'));
+    gl.linkProgram(program);
+    if(gl.getProgramParameter(program,gl.LINK_STATUS)){
+      gl.useProgram(program);
+      positionAttribute=gl.getAttribLocation(program,'pos');colorAttribute=gl.getAttribLocation(program,'col');
+      geometryBuffer=gl.createBuffer();
+    } else gl=null;
+  }
+  function depthRender(w,h) {
+    if(depthCanvas.width!==canvas.width||depthCanvas.height!==canvas.height) {
+      depthCanvas.width=canvas.width;depthCanvas.height=canvas.height;
+    }
+    gl.viewport(0,0,depthCanvas.width,depthCanvas.height);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    const triangles=[], wires=[];
+    function write(arr,p,color,depthBias=0) {
+      const [x,y]=drawPoint(p);
+      arr.push(x/w*2-1,1-y/h*2,-(dot(view,p)+depthBias)/180,...color);
+    }
+    for(const item of drawing) {
+      const pts=item.points;
+      if(item.surface==='line'){
+        const rgba=item.color.startsWith('rgba')?item.color.slice(5,-1).split(',').map(Number):[205,233,106,1];
+        const color=[rgba[0]/255,rgba[1]/255,rgba[2]/255,rgba[3]];
+        for(let i=1;i<pts.length;i++) {write(wires,pts[i-1],color,.18);write(wires,pts[i],color,.18);}
+      } else {
+        const color=[...item.rgb,item.surface==='orb'?.95:1];
+        for(let i=1;i<pts.length-1;i++) {write(triangles,pts[0],color);write(triangles,pts[i],color);write(triangles,pts[i+1],color);}
+      }
+    }
+    gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,geometryBuffer);
+    gl.enableVertexAttribArray(positionAttribute);gl.enableVertexAttribArray(colorAttribute);
+    gl.vertexAttribPointer(positionAttribute,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(colorAttribute,4,gl.FLOAT,false,28,12);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(triangles),gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,triangles.length/7);
+    if(wires.length) {
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(wires),gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.LINES,0,wires.length/7);
+    }
+    context.drawImage(depthCanvas,0,0,w,h);
+  }
+  // Rasterize the same geometry with a depth buffer on machines with WebGL disabled.
+  const softwareCanvas=document.createElement('canvas');
+  const softwareContext=softwareCanvas.getContext('2d');
+  function softwareRender(w,h) {
+    const ss=1.5,rw=Math.ceil(w*ss),rh=Math.ceil(h*ss);
+    if(softwareCanvas.width!==rw||softwareCanvas.height!==rh){softwareCanvas.width=rw;softwareCanvas.height=rh;}
+    const img=softwareContext.createImageData(rw,rh),buf=img.data,zbuf=new Float32Array(rw*rh).fill(-Infinity);
+    const project=p=>{const [x,y]=drawPoint(p);return [x*ss,y*ss,dot(view,p)];};
+    function pixel(i,z,color) {
+      if(z<zbuf[i])return;
+      zbuf[i]=z;const index=i*4;
+      buf[index]=color[0];buf[index+1]=color[1];buf[index+2]=color[2];buf[index+3]=color[3];
+    }
+    function triangle(a,b,c,color) {
+      const bx=b[0]-a[0], by=b[1]-a[1], cx=c[0]-a[0], cy=c[1]-a[1];
+      const det=bx*cy-by*cx;if(Math.abs(det)<.001)return;
+      const minX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),maxX=Math.min(rw-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+      const minY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),maxY=Math.min(rh-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+      for(let y=minY;y<=maxY;y++) {
+        const dy=y+.5-a[1];
+        for(let x=minX;x<=maxX;x++) {
+          const dx=x+.5-a[0],u=(dx*cy-dy*cx)/det,v=(bx*dy-by*dx)/det;
+          if(u>=-.0001&&v>=-.0001&&u+v<=1.0001)pixel(y*rw+x,a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]),color);
+        }
+      }
+    }
+    for(const item of drawing) {
+      const pts=item.points.map(project);
+      if(item.surface==='line') {
+        const rgba=item.color.startsWith('rgba')?item.color.slice(5,-1).split(',').map(Number):[205,233,106,1];
+        const color=[rgba[0],rgba[1],rgba[2],255];
+        for(let j=1;j<pts.length;j++){
+          const a=pts[j-1],b=pts[j],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))||1;
+          for(let n=0;n<=steps;n++){const t=n/steps,x=Math.floor(a[0]+(b[0]-a[0])*t),y=Math.floor(a[1]+(b[1]-a[1])*t);
+            if(x>=0&&y>=0&&x<rw&&y<rh)pixel(y*rw+x,a[2]+(b[2]-a[2])*t+.20,color);
+          }
+        }
+      } else {
+        const color=[...item.rgb.map(k=>Math.round(k*255)),item.surface==='orb'?246:255];
+        for(let j=1;j<pts.length-1;j++) triangle(pts[0],pts[j],pts[j+1],color);
+      }
+    }
+    softwareContext.putImageData(img,0,0);context.drawImage(softwareCanvas,0,0,w,h);
+  }
+  function draw(t=task,f=frame) {
+    task=Math.max(0,Math.min(3,Number(t)||0));frame=Math.max(0,Math.min(120,Number(f)||0));
+    const bounds=canvas.getBoundingClientRect(),w=bounds.width,h=bounds.height;
+    if(!w||!h) return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(stageSize[0]!==Math.round(w*dpr)||stageSize[1]!==Math.round(h*dpr)) {
+      canvas.width=stageSize[0]=Math.round(w*dpr);canvas.height=stageSize[1]=Math.round(h*dpr);
+    }
+    context.setTransform(dpr,0,0,dpr,0,0);context.clearRect(0,0,w,h);
+    backdrop(w,h);updateCamera();drawing=[];boundsPoints=[];
+    body();digits();prop();fit(w,h);
+    if(gl&&!gl.isContextLost())depthRender(w,h);
+    else softwareRender(w,h);
+  }
+  window.drawHand=draw;
+  window.resetHandView=()=>{Object.assign(camera,defaults);draw();};
+  canvas.tabIndex=0;
+  canvas.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown Home');
+  canvas.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
+    e.preventDefault();
+    if(e.key==='Home') {window.resetHandView();return;}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')camera.yaw+=e.key==='ArrowLeft'?-.12:.12;
+    else camera.pitch=Math.max(-1.35,Math.min(1.35,camera.pitch+(e.key==='ArrowUp'?-.10:.10)));
+    draw();
+  });
+  let drag=null;
+  canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=[e.clientX,e.clientY,camera.yaw,camera.pitch];canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    camera.yaw=drag[2]+(e.clientX-drag[0])*.011;
+    camera.pitch=Math.max(-1.35,Math.min(1.35,drag[3]+(e.clientY-drag[1])*.009));
+    draw();
+  });
+  const release=()=>{drag=null;canvas.style.cursor='grab';};
+  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
+  if(window.ResizeObserver) new ResizeObserver(()=>draw()).observe(canvas);
+  else window.addEventListener('resize',()=>draw());
+  draw();
+})();
+</script><script>(() => {
+  // 下列节点描述的是接口与施工责任。它们没有绑定实际算法、仿真或硬件。
+  const a = {
+    ego: {title:"Ego 数据", short:"筛选后入口", owner:"数据团队 · Retarget 专家自选片段", component:"R01–R03", input:"公司已筛选 Episode 索引、传感轨道与标定信息。", output:"HumanEpisode、数据集版本、episode_id 与有效轨道掩码。", edge:"数据仓 → Retarget；保留原始位置和数据清单。", failure:"下游失败集中于某批低置信接触时，回查片段并与原始清单做同预算对照。", cost:"换清单仅重做消费该清单的参考或训练作业；专家可立即使用现有数据。", schema:"HumanEpisode.v1"},
+    retarget: {title:"重定向", short:"R 专家", owner:"Retarget 专家 · 平台组封装适配器", component:"R04–R08", input:"HumanEpisode、InteractionSpec、手型与约束版本；学习式方法附冻结的专用 policy。", output:"按能力声明生成关节、指尖、接触、物体目标或动作示范，注明坐标系与时间轴。", edge:"Ego → Retarget → 参考回放；接收 Mimic 的不可跟踪时段。", failure:"不可达、穿模或接触时序错位时，回放同一片段的基线与候选。", cost:"改公开推理权重只需重生成参考。改专用 policy 的训练损失需由专家交付新权重。", schema:"InteractionSpec.v1 · RobotReference.v1"},
+    reference: {title:"参考回放", short:"物理可行性", owner:"Retarget 专家 + 仿真适配负责人", component:"R07–R09 · S02", input:"版本化参考或动作示范、可用观察通道、模拟器及机器人版本。", output:"参考资产、质量标签、有效区间及穿模/接触诊断；实际执行轨迹单独保存。", edge:"Retarget → 回放 → Mimic；通道缺失回到参考生产者。", failure:"关节顺序、坐标系、接触时钟或通道不匹配时返回字段差异。", cost:"补元数据或更换参考后重放。改变监督分布产生的训练收益需单独重训检验。", schema:"RobotReference.v1 · RobotTransition.v1"},
+    train: {title:"训练候选策略", short:"M 专家", owner:"Mimic 专家 · 平台提交训练作业", component:"M01–M09", input:"参考集合、Source 物理分布、真实仿真转移、种子与算力预算。", output:"训练 checkpoint、候选执行包、依赖锁、观测/动作空间与训练记录。", edge:"参考与仿真经验 → M 训练 → 冻结控制器；PPO、MBRL 独立对照。", failure:"学习曲线异常或新参考无法跟踪时，拆开参考回放和控制器执行定位原因。", cost:"奖励、课程、训练分布或模型结构变化触发对应训练节点；已有兼容权重可直接导入执行。", schema:"ExperimentSpec.v1 · Checkpoint（扩展）"},
+    execute: {title:"冻结策略执行", short:"跟踪控制器", owner:"平台 Runner · Mimic 提供执行入口", component:"M08 · M10 · S02", input:"冻结候选权重、兼容的参考通道与观测、动作映射、频率及初始条件。", output:"动作、实际状态、接触、终止原因与时间轴；反馈关联参考版本。", edge:"冻结包 + 新参考 → 执行 → CyberBench；外部 CC 只在实验边界提交请求。", failure:"遇到频率、归一化或动作维度不兼容，先修接口；掉落时保留失败窗口。", cost:"换同构参考、种子或评测场景，直接重执行。泛化不足时再开训练组。", schema:"RobotReference.v1 · RobotTransition.v1"},
+    bench: {title:"任务评测", short:"CyberBench", owner:"评测负责人 · 独立 Audit 角色", component:"S04 · A09 · M10", input:"执行轨迹、T0–T3 TaskSpec、评分版本、测试集与种子。", output:"成功数/分母、代价、任务与诊断指标、失败时段；通过验收后登记 SkillPackage。", edge:"控制器执行 → Bench → 技能注册 / 失败反馈。", failure:"控制成功率回退时按相同任务、初始条件和预算复现。跨协议结果标明差异。", cost:"指标所需通道齐全即可重评分。新增必须观测的通道需重执行。", schema:"SkillPackage.v1 · EvaluationReport（扩展）"},
+    feedback: {title:"失败反馈", short:"研究记忆", owner:"平台研究 CC · 相关算法负责人", component:"A04–A07 · S03", input:"阶段失败、轨迹时段、数据和版本链、已经验证的对照。", output:"带证据的回归报告、待验假设与下一轮 ExperimentSpec。", edge:"Bench → Research Memory → R / M 专家或管线 B；专家记录下一版改动。", failure:"同一现象可由参考、物理或控制引起时，固定其余条件做单因素替换。", cost:"诊断分析可复用旧证据。对照只重跑受变更影响的节点。", schema:"RunEvent · ExperimentSpec.v1"}
+  };
+  const b = {
+    probe: {title:"设计探测", short:"共享输入", owner:"平台科研 CC · 机械团队提供边界", component:"A04–A06 · S01", input:"参考手/已注册数字孪生、脚本或冻结控制器、探测预算和可观测通道。", output:"指令序列、采样规范、时间对齐方式和留出验证轨迹 ID。", edge:"同一指令和匹配初态 → Source 与 Hidden 两支；手工目标可独立提供。", failure:"已测轨迹不足以区分阻尼与延迟时，改变激励并占用预登记的探测预算。", cost:"生成探测并重执行所选环境，可沿用已有控制器。", schema:"ExperimentSpec.v1"},
+    source: {title:"Source", short:"可改物理模型", owner:"平台/仿真团队（暂拟）· 机械团队给实物参数", component:"S01 · S02", input:"公开参数版本、机器人资产、匹配的起始状态与探测指令。", output:"Source 响应和真实仿真转移，附单位、坐标系、时钟与模型版本。", edge:"探测 → Source → 残差比较；系统辨识回写新 Source 版本。", failure:"响应相位或幅值有系统差异时检查单位、时间偏移和动力学先验。", cost:"改变摩擦、迟滞等参数后重执行仿真。URDF 只提供结构，绳驱与电机模型需另接。", schema:"RobotTransition.v1 · Artifact"},
+    hidden: {title:"Hidden Target", short:"预算内观测", owner:"独立 Target 服务 · 平台科研 CC 提交探测", component:"A06 · S05", input:"公开能力与允许的探测指令，通过预算执行入口提交。", output:"允许公开的传感观测与费用回执；隐藏参数、私有种子由 Target 侧保管。", edge:"探测 → Hidden → 与 Source 对齐的响应；独立 Audit 使用另一套保留环境。", failure:"预算用尽或请求内部参数时返回拒绝事件，已有观测可供分析。", cost:"每次实际探测计入预算。科研角色只在 Source 上拟合参数。", schema:"ExperimentSpec.v1 · RunEvent"},
+    diagnose: {title:"比较响应", short:"残差与归因", owner:"平台组 · 系统辨识科研 CC", component:"A04 · A05 · S03", input:"两支观测在相同输入下的位姿/关节/接触时序及有效掩码。", output:"分阶段残差、可辨识参数候选、失败时间段与下一项对照。", edge:"对齐 Source + Hidden 输出 → 比较 → 修正 Source 或设计下一次探测。", failure:"时钟不同步先校正时间基准；多个机制均能解释偏差时保留候选。", cost:"重算残差可复用观测；缺信息时才追加受限目标实验。", schema:"Artifact · ExperimentSpec.v1"},
+    fit: {title:"修正 Source", short:"参数辨识", owner:"平台/仿真负责人（暂拟）· 机械复核范围", component:"A05–A06 · S01", input:"机械先验、Source 参数白名单、探测观测与留出指令。", output:"新 twin_version、参数区间、留出预测误差、固定策略下的 Source／目标表现预测偏差。", edge:"诊断 → 修正 Source → 留出验证 → 候选冻结；需要时向 M 发起单独训练。", failure:"拟合误差降低、留出误差上升时保留旧版并回查激励或参数耦合。", cost:"优先只重跑 Source 响应和冻结策略。需要研究新训练分布时才产生新权重。", schema:"AlgorithmManifest · EvaluationReport"},
+    freeze: {title:"冻结候选", short:"封存版本", owner:"平台发布负责人 + 对应专家", component:"A01 · M10 · S06", input:"候选物理/控制器版本、调参用环境与预算明细、预登记任务与指标。", output:"只读候选摘要、环境/观测接口锁、预算和可复现清单。", edge:"Source 留出验证 → 封存候选 → 独立 Audit。候选执行包另供 Mock 演练。", failure:"版本缺失或评分协议在比较中发生变化时，补齐并重建公平对照。", cost:"冻结基于现有文件；任何新改动都派生新候选。", schema:"ExperimentSpec.v1 · Artifact"},
+    audit: {title:"独立 Audit", short:"保留环境", owner:"独立评测角色", component:"A09 · S04", input:"已冻结候选、独立隐藏环境与受控评测协议。", output:"独立汇总报告、任务成功数和样本量、代价及对照条件。", edge:"冻结候选 → 独立验收 → 版本登记；研究端仅持约定汇总。", failure:"审计条件泄漏或评测不足时标记无效；独立评测负责人更换保留集并记录原因。", cost:"候选封存后才执行独立验收。研究端不能把 Audit 当作反馈循环。", schema:"EvaluationReport · SkillPackage.v1"},
+    mock: {title:"Mock Hardware", short:"协议演练", owner:"平台适配负责人 · 机械/控制团队核对协议", component:"S05 · M10", input:"候选包、模拟设备能力、命令格式及约定的异常场景。", output:"握手、时间戳、单位、限幅、超时与回执日志，标为 Mock。", edge:"候选包 → Mock 协议演练 → 真机联调准备。", failure:"时间戳错乱、通信超时或限位拒绝时检查适配器。", cost:"协议修复后重放夹具；Mock 不产出机器人任务成功率证据。", schema:"RunEvent · RunResult"},
+    real: {title:"Real Target", short:"接口预留", owner:"硬件与现场负责人 + 平台组（待确认）", component:"S05 · E4", input:"到机后完成标定与现场审批，取得可执行包、真实限位、急停及日志协议。", output:"现场设备与固件身份、真实轨迹、故障回执、真机评测报告。", edge:"现场联调 → 真实探测 → Real2Sim 更新 → 独立真机回归。", failure:"设备、标定、现场操作人或许可未就绪时，适配器保持 unavailable。", cost:"1 月到机为计划假设。每次现场执行另计样本量、时间与干预成本。", schema:"TargetAdapter · EvaluationReport"}
+  };
+  const routes = {
+    a: {name:"人类经验 → 机器人技能", defaultNode:"retarget", nodes:a, groups:[
+      ["数据与参考","公司现有筛选 · 专家自选 Episode",["ego","retarget","reference"],"chain"],
+      ["训练与执行","导入已有权重也可直接进入执行",["train","execute","bench"],"chain"],
+      ["反馈回路","失败时段与版本回到 R / M 或转入辨识管线",["feedback"],"branch"]]},
+    b: {name:"探测 → 辨识 → 迁移验证", defaultNode:"probe", nodes:b, groups:[
+      ["实验输入","参考手 + 手工目标即可起步",["probe"],"start"],
+      ["同输入双支","两侧接收同一指令，分别返回响应",["source","hidden"],"parallel"],
+      ["诊断与修正","对齐观测 → 拟合 → 留出验证",["diagnose","fit"],"chain"],
+      ["独立验收","隔离调参环境与保留评测环境",["freeze","audit"],"chain"],
+      ["硬件支线","冻结包的适配路径 · 1 月到机为假设",["mock","real"],"branch"]]}
+  };
+  const pipe = document.getElementById("pipeApp");
+  let jumpFromMap = false;
+  pipe.addEventListener("click", event => {
+    const link = event.target.closest(".pipe-node");
+    if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      jumpFromMap = true;
+      if (link.getAttribute("href") === location.hash) {
+        showSelectedDetail();
+        jumpFromMap = false;
+      }
+    } else if (event.target.closest(".pipe-return")) {
+      pipe.querySelector(".pipe-node[aria-current='location']")?.focus();
+    }
+  });
+  function showSelectedDetail() {
+    if (matchMedia("(max-width: 830px)").matches) {
+      const heading = document.getElementById("pipeDetailTitle");
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:"start"});
+    } else {
+      pipe.querySelector(".pipe-node[aria-current='location']")?.focus({preventScroll:true});
+    }
+  }
+  window.renderPipe = (route = "a", node = null) => {
+    const code = route === "b" ? "b" : "a";
+    const selectedRoute = routes[code];
+    const nodes = selectedRoute.nodes;
+    const id = Object.hasOwn(nodes, node) ? node : selectedRoute.defaultNode;
+    const current = nodes[id];
+    const routeLinks = Object.entries(routes).map(([key,r]) => `<a href="#pipeline/${key}" ${key === code ? 'aria-current="page"' : ""}><span>${key.toUpperCase()}</span>${r.name}</a>`).join("");
+    const laneCards = selectedRoute.groups.map(([title,description,items,kind]) => {
+      const segments = items.map(key => {
+        const item = nodes[key];
+        return `<a class="pipe-node" href="#pipeline/${code}/${key}" aria-controls="pipeDetail" ${key === id ? 'aria-current="location"' : ""}><span class="pipe-pin" aria-hidden="true"></span><strong>${item.title}</strong><small>${item.short}</small></a>`;
+      }).join("");
+      return `<div class="pipe-lane pipe-${kind}"><div class="pipe-caption"><h3>${title}</h3><span>${description}</span></div><div class="pipe-flow">${segments}</div></div>`;
+    }).join("");
+    const rows = [["负责人",current.owner],["输入",current.input],["输出",current.output],["上下游",current.edge],["失败触发",current.failure],["变更成本",current.cost]];
+    pipe.innerHTML = `<nav class="pipe-switch" aria-label="选择研发管线">${routeLinks}</nav><div class="pipe-grid"><section class="pipe-map" aria-label="管线 ${code.toUpperCase()} 拓扑"><header class="pipe-head"><div><span class="pipe-overline">PIPELINE ${code.toUpperCase()}</span><h2>${selectedRoute.name}</h2></div><span class="pipe-state">接口设计</span></header>${laneCards}</section><aside class="pipe-side" id="pipeDetail" aria-labelledby="pipeDetailTitle"><header class="pipe-head"><div><span class="pipe-overline">节点接口 · ${current.component}</span><h2 id="pipeDetailTitle" tabindex="-1">${current.title}</h2></div></header><dl>${rows.map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl><p class="pipe-schema"><span>契约</span><code>${current.schema}</code></p><nav class="pipe-more" aria-label="节点相关页面"><a href="#docs/contracts">查看接入契约 ↗</a><a href="#compare">查看实验对照 ↗</a><button class="pipe-return" type="button">返回所选节点 ↑</button></nav></aside></div>`;
+    if (jumpFromMap) {
+      jumpFromMap = false;
+      requestAnimationFrame(showSelectedDetail);
+    }
+  };
+})();
+
+const qs=s=>document.querySelector(s);
+let taskIndex=3, domain=0, baseVersion=0, candidateVersion=1, activePage='', activeDoc='', frameIndex=0, animId=0, playStarted=0;
+const pageNames=['task','pipeline','compare','docs'];
+function setTask(n){if(!Number.isInteger(n)||!taskData[n])return;taskIndex=n;pause();frameIndex=0;renderTask();if(activePage==='compare')renderComparison()}
+function renderTask(){
+ const d=taskData[taskIndex],taskID='T'+taskIndex;
+ qs('#tasks').innerHTML=taskData.map((x,i)=>'<button class="task-choice '+(i===taskIndex?'active':'')+'" data-task="'+i+'" aria-pressed="'+(i===taskIndex)+'"><span class="task-icon"><svg viewBox="0 0 32 32" aria-hidden="true">'+taskIcons[i]+'</svg></span><span><span class="code">TASK / T'+i+'</span><strong>'+x.title+'</strong></span><span class="pick" aria-hidden="true">'+(i===taskIndex?'●':'·')+'</span></button>').join('');
+ qs('#taskSpec').innerHTML='<div class="panel-heading"><div>'+icon('file')+'<h2>任务判据</h2></div><span class="tag slate">协议草案</span></div><div class="spec-body"><div class="spec-kicker">'+taskID+' / '+d.en+'</div><h3>'+d.title+'</h3><p>'+d.purpose+'</p><dl>'+[['起始条件',d.init],['通过条件',d.pass],['失败证据',d.fail],['诊断读数',d.obs],['对接职责',d.owner]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><button class="text-btn" data-goto="docs/bench">完整评测协议 '+icon('arrow')+'</button><button class="text-btn secondary-link" data-goto="pipeline/'+d.node+'">查看交付节点 '+icon('route')+'</button></div>';
+ qs('#viewCode').textContent=taskID;updateFrame();
+}
+function updateFrame(){
+ qs('#scrub').value=String(frameIndex);qs('#scrub').style.setProperty('--at',(frameIndex/120*100)+'%');qs('#frame').textContent='FRAME '+String(frameIndex).padStart(3,'0')+' / 120';
+ if(!qs('#page-task').hidden)window.drawHand(taskIndex,frameIndex)
+}
+function playLabel(playing){qs('#play').innerHTML=icon(playing?'pause':'play');const label=playing?'暂停示意':'播放示意';qs('#play').title=label;qs('#play').setAttribute('aria-label',label)}
+function pause(){if(animId)cancelAnimationFrame(animId);animId=0;playLabel(false)}
+function togglePlay(){
+ if(animId){pause();return}if(frameIndex===120)frameIndex=0;playStarted=performance.now()-frameIndex*60;playLabel(true);
+ const tick=now=>{let next=Math.min(120,Math.floor((now-playStarted)/60));if(next!==frameIndex){frameIndex=next;updateFrame()}if(next===120){pause();return}animId=requestAnimationFrame(tick)};animId=requestAnimationFrame(tick)
+}
+function renderDomains(){const e=domains[domain];qs('#domainApp').innerHTML='<div class="domain-tabs" role="group" aria-label="测试域">'+domains.map((d,i)=>'<button data-env="'+i+'" aria-pressed="'+(i===domain)+'">'+d[0]+'</button>').join('')+'</div><div class="domain-detail"><span class="tag slate">'+e[1]+'</span><p>'+e[2]+' '+e[3]+'</p></div>'}
+const demoCounts=[
+ [[7,8,7],[9,8,9],[6,6,7],[8,8,7]],
+ [[6,6,7],[7,8,8],[5,6,6],[8,8,8]],
+ [[6,7,7],[8,7,8],[6,6,5],[8,9,8]],
+ [[5,6,7],[7,7,8],[5,4,6],[8,9,8]]
+];
+const evalSeeds=[11,23,47];
+function makeDemo(t,v){
+ const label=['基线参考','候选参考','回退样例','不同评分协议'][v],task=taskData[t],refKind=t===0?'probe-ref':'retarget-ref',refRev=['0.1','0.2','0.3','0.2'][v];
+ const change=(t===0?['程序目标逐点插值','仅更换目标插值版本','仅更换目标平滑版本','候选插值 + 更宽的误差容差']:['基线接触锚点时序','仅更换接触目标的阶段衔接版本','仅更换接触平滑版本','候选接触参考 + 不同评分容差'])[v];
+ const recordId='DEMO-T'+t+'-'+['BASE','REF2','REF3','ALT'][v];
+ const trials=demoCounts[t][v].flatMap((successes,k)=>Array.from({length:10},(_,j)=>{
+  const pass=(j*3+k)%10<successes;
+  return {pair_key:'s'+evalSeeds[k]+'-e'+String(j+1).padStart(2,'0'),seed:evalSeeds[k],episode:j+1,result:pass?'success':'failure',terminal:pass?'goal_reached':(j%4===1?'timeout':task.metric),source:'synthetic_fixture'}
+ }));
+ return {schema:'CyberStudio.DemoComparison.v1',provenance:'synthetic_fixture',run_id:recordId,task_id:'T'+t,role:label,reference:refKind+'@'+refRev,change,policy:'demo-tracker@1.0',robot:'reference-hand@fixture-1',scoring_target:t===0?'fixture/T0/original-waveform@1':'fixture/T'+t+'/task-goals@1',environment:'Source',eval_protocol:'T'+t+'-draft@'+(v===3?'2':'1'),scene:'objects-fixture@1',hardware:'cpu-fixture',eval_seeds:evalSeeds,episodes_per_seed:10,budget:{paired_episodes:30,training_jobs:0},evidence_status:'synthetic; no measured trajectory, video or GPU use',trials}
+}
+function pct(n){return (100*n).toFixed(1)+'%'}
+function score(row){return row.trials.filter(x=>x.result==='success').length}
+function compareRows(a,b){
+ const locked=['task_id','policy','robot','environment','eval_protocol','scene','scoring_target','hardware','eval_seeds','episodes_per_seed','budget'];
+ const mismatches=locked.filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));
+ const delta=mismatches.length?null:(score(b)/b.trials.length-score(a)/a.trials.length)*100;
+ return {mismatches,delta}
+}
+function renderComparison(){
+ const t=taskIndex,d=taskData[t],a=makeDemo(t,baseVersion),b=makeDemo(t,candidateVersion),{mismatches,delta}=compareRows(a,b),same=baseVersion===candidateVersion;
+ function versionSelect(id,v){return '<select id="'+id+'">'+[0,1,2,3].map(i=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+makeDemo(t,i).role+' · '+makeDemo(t,i).reference+(i===3?' / 协议 2':'')+'</option>').join('')+'</select>'}
+ function metric(label,value,sub,color=''){return '<div class="panel metric"><label>'+label+'</label><strong class="big '+color+'">'+value+'</strong><small>'+sub+'</small></div>'}
+ const summary=mismatches.length?'评分器版本不同（'+a.eval_protocol+' / '+b.eval_protocol+'）。保留两侧原始读数，配对差值停算。':same?'两侧为同一份合成记录。更换一侧可查看版本改动。':'可配对 · 同一 Source 任务、原始计分目标、策略、资产与评分器。3 个评测种子，每个种子 10 个 episode。';
+ const sampleFail=b.trials.find(x=>x.terminal===d.metric);
+ const fmtDelta=delta===null?'—':(delta>0?'+':'')+delta.toFixed(1);
+ qs('#compareApp').innerHTML='<div class="compare-selects"><label>基准任务<select id="compareTask">'+taskData.map((v,i)=>'<option value="'+i+'" '+(t===i?'selected':'')+'>T'+i+' · '+v.title+'</option>').join('')+'</select></label><label>版本 A · 对照端'+versionSelect('baseVersion',baseVersion)+'</label><label>版本 B · 比较端'+versionSelect('candidateVersion',candidateVersion)+'</label></div><div class="analysis-banner '+(mismatches.length?'warn':'')+'">'+summary+'</div><div class="metric-grid">'+metric('A · 任务成功率',pct(score(a)/30),score(a)+' / 30 · 合成 episode')+metric('B · 任务成功率',pct(score(b)/30),score(b)+' / 30 · 合成 episode')+metric('B − A · 配对差值',fmtDelta,delta===null?'不可归因于参考版本':'百分点 · 合成对照','green')+'</div><div class="compare-details"><article class="panel"><div class="panel-heading"><div>'+icon('diff')+'<h2>逐种子对照</h2></div><span class="tag slate">Source · 合成</span></div><div class="cmp-content"><table class="cmp-table"><thead><tr><th>评测种子</th><th>版本 A</th><th>版本 B</th></tr></thead><tbody>'+evalSeeds.map(s=>'<tr><td class="code">SEED '+s+'</td>'+[a,b].map(r=>{const n=r.trials.filter(x=>x.seed===s&&x.result==='success').length;return '<td>'+n+' / 10<div class="seed-bar"><b style="width:'+n*10+'%"></b></div></td>'}).join('')+'</tr>').join('')+'</tbody></table><p>掉落、超差与超时都留在分母中。此表用于核对计算及比较条件。</p></div></article><article class="panel"><div class="panel-heading"><div>'+icon('layers')+'<h2>变更与失败证据</h2></div><span class="tag slate">示例记录</span></div><div class="cmp-content"><p><strong>A · '+a.reference+'</strong><br>'+a.change+'</p><p><strong>B · '+b.reference+'</strong><br>'+b.change+'</p><p><strong>失败样例 '+(sampleFail?sampleFail.pair_key:'—')+'</strong><br>'+d.metric+'。复核点为'+d.phase+'，待关联'+d.evidence+'。真实轨迹尚未导入。</p><button class="text-btn" data-goto="pipeline/'+d.node+'">查看对应交付节点 '+icon('arrow')+'</button></div></article></div><details class="panel compare-manifest"><summary>查看版本、实验 ID 与冻结条件</summary><pre class="manifest"></pre></details><div class="compare-foot"><button class="outline" id="exportCompare">'+icon('download')+' 导出示例对照 JSON</button><button class="text-btn" data-goto="docs/bench">核对评测口径 '+icon('arrow')+'</button></div>';
+ const compact=r=>{const {trials,...spec}=r;return spec};qs('.compare-manifest pre').textContent=JSON.stringify({baseline:compact(a),candidate:compact(b),incompatible_fields:mismatches},null,2)
+}
+function saveComparison(){const a=makeDemo(taskIndex,baseVersion),b=makeDemo(taskIndex,candidateVersion),calc=compareRows(a,b),out={prototype:'CyberStudio v0.1',provenance:'synthetic_fixture',notice:'All episode outcomes are authored demo fixtures. No simulation, training or hardware run.',baseline:a,candidate:b,comparison:{mismatched_fields:calc.mismatches,delta_percentage_points:calc.delta===null?null:Number(calc.delta.toFixed(3))}};const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));const el=document.createElement('a');el.href=url;el.download='CyberStudio-T'+taskIndex+'-synthetic-comparison.json';document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已导出合成对照记录')}
+let toastTimer;
+function notify(message){qs('#toast').textContent=message;qs('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>qs('#toast').classList.remove('show'),2400)}
+async function copyBrief(){const brief=qs('#construction-brief').textContent.trim();let ok=false;
+ try{if(navigator.clipboard){await navigator.clipboard.writeText(brief);ok=true}}catch{}
+ if(!ok){const t=document.createElement('textarea');t.value=brief;t.style.cssText='position:fixed;top:0;left:-9999px';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
+ if(ok){notify('已复制首轮施工指令');return}location.hash='docs/build';setTimeout(()=>{const p=qs('#construction-brief');const range=document.createRange();range.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(range);p.scrollIntoView({block:'center'});notify('已选中施工指令，可手动复制')},80)
+}
+function renderDocs(key){const id=docData.some(d=>d[0]===key)?key:'overview';activeDoc=id;qs('#docIndex').innerHTML=docData.map(([k,n],i)=>'<button data-goto="docs/'+k+'" class="'+(id===k?'sel':'')+'" '+(id===k?'aria-current="page"':'')+'><span class="num">0'+(i+1)+'</span>'+n+'</button>').join('');docData.forEach(([k])=>qs('#doc-'+k).hidden=k!==id)}
+function route(){
+ const parts=location.hash.slice(1).split('/'),page=pageNames.includes(parts[0])?parts[0]:'task',was=activePage,oldDoc=activeDoc;activePage=page;
+ pageNames.forEach(k=>{qs('#page-'+k).hidden=k!==page;const n=qs('#mainNav [data-page="'+k+'"]');if(k===page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});
+ if(was!=='task'||page!=='task')pause();
+ if(page==='task'){if(/^T[0-3]$/.test(parts[1]||''))setTask(Number(parts[1][1]));else renderTask();requestAnimationFrame(updateFrame)}
+ if(page==='pipeline')window.renderPipe(parts[1]||'a',parts[2]||null);
+ if(page==='compare')renderComparison();
+ if(page==='docs')renderDocs(parts[1]);
+ if(was!==page||(page==='docs'&&oldDoc!==activeDoc))window.scrollTo(0,0);
+}
+document.addEventListener('click',event=>{const el=event.target.closest('button');if(!el)return;
+ if(el.dataset.page){location.hash=el.dataset.page;return}if(el.dataset.goto){location.hash=el.dataset.goto;return}
+ if(el.hasAttribute('data-task')){location.hash='task/T'+el.dataset.task;return}
+ if(el.hasAttribute('data-env')){domain=Number(el.dataset.env);renderDomains();qs('[data-env="'+domain+'"]').focus({preventScroll:true});return}
+ switch(el.id){case'play':togglePlay();break;case'viewReset':window.resetHandView();break;case'exportCompare':saveComparison();break;case'copyBrief':copyBrief();break}
+});
+qs('#scrub').addEventListener('input',e=>{pause();frameIndex=Number(e.target.value);updateFrame()});
+document.addEventListener('change',e=>{if(e.target.id==='compareTask')setTask(Number(e.target.value));else if(e.target.id==='baseVersion'){baseVersion=Number(e.target.value);renderComparison()}else if(e.target.id==='candidateVersion'){candidateVersion=Number(e.target.value);renderComparison()}else return;qs('#'+e.target.id)?.focus({preventScroll:true})});
+window.addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});iconify();renderDomains();route();
+
+</script></body></html>

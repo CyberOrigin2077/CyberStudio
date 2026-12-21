@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "tdmpc2",
+  "name": "TD-MPC2",
+  "capabilities": [
+    "s2s/world-model"
+  ],
+  "summary_zh": "面向连续控制的基于模型的强化学习算法（ICLR 2024）官方实现，既能训练单任务在线智能体，也能训练多任务离线智能体。",
+  "url": "https://github.com/nicklashansen/tdmpc2",
+  "paper_url": "https://arxiv.org/abs/2310.16828",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/nicklashansen/tdmpc2/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明项目为 MIT，并提示所依赖的第三方代码各自适用其许可。README 没有单独说明所发布的模型权重与数据集的许可。"
+  },
+  "inputs_zh": "任务名与配置；状态或像素观测；多任务训练需要其 30 任务或 80 任务数据集。",
+  "outputs_zh": "训练好的智能体、评测结果、可选的回放视频。",
+  "runtime_notes_zh": "单任务在线训练需要 GPU（建议 8 GB 显存）与至少 12 GB 内存；80 任务离线训练需要 128 GB 内存；最大的 317M 参数模型训练需要 24 GB 显存。提供 Docker 与 conda 环境。部分基准环境有额外依赖（如 Meta-World 需要 MuJoCo 2.1.0）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/nicklashansen/tdmpc2",
+    "https://raw.githubusercontent.com/nicklashansen/tdmpc2/HEAD/LICENSE"
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="robots" content="noindex">
+<title>CyberStudio · F501 研究工作台</title>
+<link rel="stylesheet" href="/lab.css"><link rel="icon" href="data:,">
+</head><body>
+<header><div class="wrap nav">
+<button class="brand" data-act="new" aria-label="CyberStudio 新实验"><svg width="31" height="33" viewBox="0 0 36 36" fill="none"><path d="m18 2 14 8-14 8L4 10Z" fill="#9affcf"/><path d="m3.8 13 12.7 7.3V35L3.8 27.5Z" fill="#4be5ad"/><path d="M32 13 19.5 20.3V35l12.6-7.3v-5.1l-8 4.6v-4.1l8-4.6Z" fill="#2cb981"/></svg>CyberStudio</button>
+<nav class="labModes" aria-label="实验类型"><a href="#dynamics">动力学实验</a><a href="#reference">参考准备</a></nav>
+<div class="spacer"></div>
+<a class="link historical" href="/archive.html" target="_blank" rel="noopener">历史实验 ↗</a><button data-act="archive" class="link" id="history"></button>
+<button class="outline" data-act="new" id="new" hidden>＋ 新实验</button>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><div class="eyebrow" id="phase"></div><h1 id="goal">正在打开实验室</h1></div><div id="headAction"></div></div>
+<div class="desk">
+<section class="left">
+<div class="box scene" id="scene">
+<div class="sceneBar row"><div class="source"><span class="dot"></span><b id="sourceTitle">动作参考</b></div><div class="actions"><button data-act="human" id="human" class="link">示范双视角</button><button data-act="full" id="full" aria-label="展开画面" class="square"></button></div></div>
+<div id="viewport"><div id="renderer"></div><div id="compare" hidden></div><div class="onScene"><span id="stage">载入场景</span><span id="model">Apollo + CyberHand</span></div><div id="camera"></div><div id="originlabels" hidden></div><div class="loader" id="loading">载入 Apollo 场景…</div></div>
+<div id="miniTransport"><div class="row transport"><button data-act="play" id="play" class="circle" aria-label="播放"></button><div id="counter"></div><div class="scrub"><input type="range" step="1" id="time" aria-label="原始帧号"><div id="ticks"></div></div><button id="speed" class="speed" data-act="speed">1×</button></div>
+<div class="row streams" id="streams"></div></div>
+</div>
+<div id="scope"></div>
+<div id="guide" class="box" hidden></div>
+<section id="below"></section>
+</section>
+<aside class="box console">
+<div class="row termTitle"><div class="lights"><i></i><i></i><i></i></div><span>cyberstudio</span><span class="mono" id="sessionType">本机</span></div>
+<section id="cliSession" hidden aria-labelledby="cliStatus">
+<div class="cliIntro"><div class="cliIcon" aria-hidden="true"></div>
+<div role="status"><h2 id="cliStatus"></h2><p id="cliHint"></p></div></div>
+<dl id="cliSettings"></dl>
+<div id="gpuStudy" hidden></div>
+<div class="cliFoot"><code id="cliId"></code><button class="link" data-act="refreshSession">刷新状态</button></div>
+</section>
+<div id="controls"></div>
+</aside>
+</div>
+<div id="review"></div>
+<footer class="row"><span>CyberStudio　/　Physical AutoResearch</span><button class="link" data-act="about">数据与能力说明 ↗</button></footer>
+</main>
+<dialog id="details"><div class="dialogHead row"><h2 id="dialogTitle"></h2><button data-act="close" class="square" aria-label="关闭详情">✕</button></div><div id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div><script type="module" src="/ui.js"></script>
+</body></html>

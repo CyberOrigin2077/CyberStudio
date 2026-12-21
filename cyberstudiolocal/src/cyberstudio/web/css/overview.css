@@ -1,0 +1,236 @@
+/* 总览（.ov-）
+   首屏网格：宽屏为“页头 / 研究对象与完成情况 / 回放（左，主视觉）+ 最新结果（右）”；
+   ≤ 1180px 单列，顺序为页头 → 最新结果 → 研究对象与完成情况 → 回放（结论与关键数字先出现）。 */
+.ov-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "intro intro" "status status" "cmp result"; gap: 16px 20px; align-items: start; }
+.ov-intro { grid-area: intro; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.ov-intro h1 { font-size: 26px; line-height: 1.3; }
+.ov-lede { margin-top: 6px; color: var(--ink-2); max-width: 86ch; text-wrap: pretty; }
+/* 窄屏首屏的“还没完成”（宽屏首屏已能看到研究对象条与评测覆盖，不显示）；显示它时页头那半句等待接入不再重复 */
+.ov-todo { display: none; margin-top: 8px; font-size: 13px; color: var(--ink-2); text-wrap: pretty; }
+.ov-todo b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.ov-todo .ov-jump { margin-left: 4px; }
+.ov-status:focus { outline: none; }
+.ov-status:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.ov-asof { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+.ov-result { grid-area: result; min-width: 0; }
+.ov-cmp { grid-area: cmp; min-width: 0; }
+
+/* ---------------------------------------------------------------- 研究对象 · 完成度 · 评测覆盖 */
+.ov-status { grid-area: status; min-width: 0; padding: 0 16px; border: 1px solid var(--hair); border-radius: var(--r-m); background: var(--sunk); }
+.ov-subjects { list-style: none; margin: 0; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px 28px; border-bottom: 1px solid var(--hair); }
+.ov-subject { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ov-subject-note { color: var(--ink-3); font-size: 12.5px; }
+.ov-tip-pad { display: none; }
+.ov-facts { margin: 0; }
+.ov-fact { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 9px 0; }
+.ov-fact + .ov-fact { border-top: 1px solid var(--hair); }
+.ov-fact dt { color: var(--ink-3); font-size: 13px; }
+.ov-fact dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; color: var(--ink-2); }
+.ov-done { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.ov-done li { display: inline-flex; align-items: baseline; gap: 6px; }
+.ov-done b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ov-fact-note { color: var(--ink-3); font-size: 12.5px; }
+.ov-jump { font-size: 13px; }
+.ov-cov-lead b { color: var(--ink); font-weight: 500; }
+.ov-cov-more { color: var(--ink-3); font-size: 13px; }
+
+/* ---------------------------------------------------------------- 卡片公共 */
+.ov-result .pad, .ov-cmp .pad { display: grid; gap: 14px; }
+.ov-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ov-card-head .trace { flex: none; margin-top: 2px; }
+.ov-card-title { font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.ov-def { font-size: 14.5px; font-weight: 400; color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- 最新结果 */
+.ov-claim { font-size: 17px; line-height: 1.55; font-weight: 500; text-wrap: pretty; }
+.ov-claim .delta { font-size: inherit; font-weight: 600; margin: 0 2px; }
+.ov-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: -6px; font-size: 13px; color: var(--ink-3); }
+.ov-block { display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.ov-block-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 2px; }
+.ov-block-h h3 { font-size: 15px; }
+.ov-block-h p { color: var(--ink-3); font-size: 13px; }
+.ov-kpi { display: grid; grid-template-columns: minmax(150px, 1.25fr) minmax(0, 2fr) minmax(64px, auto); align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.ov-kpis .ov-kpi:last-child { border-bottom: 0; }
+.ov-kpi-head { padding: 4px 0; color: var(--ink-3); font-size: 12px; }
+.ov-kpi-head span:last-child { text-align: right; }
+.ov-kpi-label { display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--ink-2); font-size: 14px; }
+.ov-kpi-vals { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+.ov-kpi-a { color: var(--ink-3); font-size: 15px; white-space: nowrap; }
+.ov-kpi-arrow { color: var(--ink-3); font-size: 13px; }
+.ov-kpi-b { white-space: nowrap; }
+.ov-kpi-b b { color: var(--lime); font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.ov-kpi-b small { margin-left: 3px; color: var(--ink-2); font-size: 13px; }
+.ov-kpi-delta { text-align: right; }
+.ov-pass { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+.ov-pass-k { margin-right: 8px; color: var(--ink-2); }
+/* 证据阶梯：实心 = 已越过的级别，亮墨色 = 本结果所在级别，虚线 = 还没有到的级别（不用亮绿） */
+.ov-ladder { padding-top: 12px; border-top: 1px solid var(--hair); }
+.ov-ladder-h { margin-bottom: 10px; font-size: 13px; color: var(--ink-3); }
+.ov-ladder-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ov-ladder-list li { position: relative; display: grid; align-content: start; gap: 1px; padding: 22px 10px 0 0; font-size: 13px; line-height: 1.45; }
+.ov-ladder-list li::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--line-hi); }
+.ov-ladder-list li.is-here::before, .ov-ladder-list li.is-todo::before { background: repeating-linear-gradient(90deg, var(--line-hi) 0 4px, transparent 4px 8px); }
+.ov-ladder-list li:last-child::before { display: none; }
+.ov-ladder-list li::after { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ink-3); background: var(--panel); }
+.ov-ladder-list li.is-past::after { background: var(--ink-3); }
+.ov-ladder-list li.is-here::after { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px rgba(238, 241, 236, .12); }
+.ov-ladder-list li.is-todo::after { border-style: dashed; }
+.ov-ladder-list b { font-weight: 500; color: var(--ink-2); }
+.ov-ladder-list small { font-size: 12px; color: var(--ink-3); }
+.ov-ladder-list .is-here b { font-weight: 600; color: var(--ink); }
+.ov-ladder-list .is-here small { color: var(--ink-2); }
+.ov-scope { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.ov-scope .i { margin-top: 2px; color: var(--ink-3); }
+.ov-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.ov-fresh { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--amber); }
+.ov-fresh .i { margin-top: 2px; }
+
+/* ---------------------------------------------------------------- 同一回合的校准前 / 校准后（主视觉）
+   回放组件的三块（曲线、时间条、回合列表）直接参与这里的网格：曲线与时间条在左，示意在右，回合列表占满整行。
+   组件宿主用 display: contents（没有自己的盒子）；“进入视口自动播放一次”由回放组件观察曲线区（.rp-grid，有盒子），不受影响 */
+.ov-cmp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: -4px; font-size: 13px; }
+.ov-cmp-lede { max-width: 82ch; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.ov-cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); grid-template-areas: "plots sketch" "ctrl sketch" "eps eps"; gap: 12px 20px; align-items: start; padding-top: 14px; border-top: 1px solid var(--hair); }
+.ov-cmp-rp { grid-area: plots; min-width: 0; }
+.ov-cmp-grid > .replay { display: contents; }
+.ov-cmp-grid .rp-grid { grid-area: plots; min-width: 0; }
+.ov-cmp-grid .rp-controls { grid-area: ctrl; }
+.ov-cmp-grid .rp-episodes { grid-area: eps; min-width: 0; }
+.ov-cmp .chart-toggle { flex: none; white-space: nowrap; }
+/* 回合按钮两行（回合名 / 校准前 → 校准后），每列至少 240px：宽屏 3–4 列，不会退成一长列 */
+.ov-cmp .rp-ep-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.ov-cmp .rp-ep { grid-template-columns: auto auto minmax(0, 1fr); row-gap: 2px; }
+.ov-cmp .rp-ep-name { grid-column: 1 / -1; }
+/* 回合区限高（宽屏约 4 行，手机约 4 个回合），其余在区内滚动（露出半行提示还有更多；标题吸顶）：回放卡不至于比结果卡长出一大截；
+   手机上不限高时 15 个回合一长列（约 1070px，多数回合两次评测没有共同轨迹、置灰），研发进度等后面的内容被推远约 700px；
+   限高后与仿真实验页手机版的回合列表做法一致（那里限 300px）。自动播放与这里无关（回放组件按曲线区的位置触发）。
+   滚动容器是回放组件里常驻的 .rp-episodes（切换回合只换它的内容），可滚动时由页面给它加 tabindex 供键盘滚动 */
+.ov-cmp .rp-episodes { max-height: 372px; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 2px 0; scrollbar-width: thin; }
+.ov-cmp .rp-ep-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 0 8px; background: var(--panel); }
+.ov-sketch { grid-area: sketch; }
+.ov-mujoco { display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink-3); }
+
+/* ---------------------------------------------------------------- 研发进度 */
+.ov-prog { padding: 8px 20px 14px; }
+.ov-prog-legend { padding: 10px 0 8px; }
+.ov-prog-row { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.4fr) minmax(0, 2fr); gap: 20px; align-items: start; padding: 14px 0; border-top: 1px solid var(--hair); }
+.ov-prog-name b { display: block; font-size: 14.5px; }
+.ov-prog-name small, .ov-prog-bar small { color: var(--ink-3); font-size: 12.5px; }
+.ov-prog-bar { display: grid; gap: 7px; padding-top: 6px; }
+.ov-prog-wait { display: grid; gap: 4px; min-width: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.ov-prog-wait ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ov-prog-foot { padding-top: 10px; border-top: 1px solid var(--hair); }
+.ov-more summary { cursor: pointer; padding: 4px 0 2px; color: var(--ink-2); font-size: 13px; }
+.ov-more[open] summary { margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- 本次改进 */
+.ov-change { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); }
+.ov-change-main { min-width: 0; padding: 18px 22px; border-right: 1px solid var(--hair); display: grid; gap: 18px; align-content: start; }
+.ov-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 14px; }
+.ov-steps li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; }
+.ov-steps li::before { content: counter(step); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-hi); display: grid; place-items: center; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ov-steps b { font-size: 14.5px; }
+.ov-steps p { color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.ov-why { padding: 12px 14px; border: 1px solid var(--hair); border-radius: var(--r-m); background: var(--sunk); }
+.ov-why h3 { margin-bottom: 4px; font-size: 14px; }
+.ov-why p { color: var(--ink-2); font-size: 13.5px; line-height: 1.65; }
+.ov-promo { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.ov-promo .i { margin-top: 3px; color: var(--ink-3); }
+.ov-params { min-width: 0; padding: 18px 22px; }
+.ov-params-head { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.ov-params-head h3 { font-size: 14.5px; }
+/* 数值列按内容定宽（所有行共用同一组列：刻度条左右对齐，数值永远不会压到刻度条上） */
+.ov-pr-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(120px, 1fr) minmax(140px, 1.6fr) max-content; column-gap: 16px; }
+.ov-pr-row { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(120px, 1fr) minmax(140px, 1.6fr) max-content; grid-template-columns: subgrid; gap: 4px 16px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+.ov-pr-list .ov-pr-row:last-child { border-bottom: 0; }
+.ov-pr-name b { display: block; font-size: 13.5px; font-weight: 500; }
+.ov-pr-track { position: relative; height: 34px; min-width: 0; }
+.ov-pr-rail { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 4px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hair); }
+.ov-pr-move { position: absolute; top: 12px; height: 4px; border-radius: 4px; background: var(--lime-line); }
+.ov-pr-base, .ov-pr-fit { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+.ov-pr-base { border: 2px solid var(--ink-2); background: var(--panel); }
+.ov-pr-fit { background: var(--lime); box-shadow: 0 0 0 2px var(--panel); }
+.ov-pr-lo, .ov-pr-hi { position: absolute; top: 21px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-pr-lo { left: 0; }
+.ov-pr-hi { right: 0; }
+.ov-pr-val { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-pr-val b { color: var(--lime); font-weight: 600; }
+.ov-pr-val small { color: var(--ink-3); }
+.ov-pr-more summary { padding-top: 8px; }
+
+/* ---------------------------------------------------------------- 最近动态 */
+.ov-feed { padding: 4px 20px; }
+.ov-feed-list { list-style: none; margin: 0; padding: 0; }
+.ov-feed-item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+.ov-feed-list .ov-feed-item:last-child { border-bottom: 0; }
+.ov-feed-icon { padding-top: 2px; color: var(--ink-3); }
+.ov-feed-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ov-feed-body a { color: var(--ink); text-decoration: none; }
+.ov-feed-body a:hover { text-decoration: underline; text-decoration-color: var(--line-hi); }
+.ov-feed-item.is-dim .ov-feed-body a { color: var(--ink-2); }
+.ov-feed-item time { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; }
+.ov-feed-more { padding: 10px 0 12px; border-top: 1px solid var(--hair); }
+.ov-feed-more.is-empty { padding: 0 20px 14px; border-top: 0; }
+
+/* ---------------------------------------------------------------- 响应式 */
+@media (max-width: 1440px) {
+  .ov-cmp-grid { grid-template-columns: minmax(0, 1fr) minmax(200px, 230px); column-gap: 16px; }
+}
+/* 两栏首屏、结果卡较窄时（以及手机）：指标名与变化一行，数值独占一行，不在数值中间换行 */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .ov-kpi { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .ov-kpi-delta { grid-column: 2; grid-row: 1; }
+  .ov-kpi-vals { grid-column: 1 / -1; grid-row: 2; }
+  .ov-kpi-head span:first-child, .ov-kpi-head span:last-child { display: none; }
+  .ov-kpi-head span:nth-child(2) { grid-column: 1 / -1; }
+}
+@media (max-width: 1180px) {
+  .ov-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "result" "status" "cmp"; }
+  /* 单列时研究对象条与评测覆盖排在结果卡之后、首屏之外：页头下给出“还没完成”一行 */
+  .ov-todo { display: block; }
+  .ov-lede-wait { display: none; }
+  .ov-cmp-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); column-gap: 20px; }
+  .ov-change { grid-template-columns: minmax(0, 1fr); }
+  .ov-change-main { border-right: 0; border-bottom: 1px solid var(--hair); }
+}
+@media (max-width: 860px) {
+  .ov-intro { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ov-prog-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 720px) {
+  .ov-intro h1 { font-size: 22px; }
+  .ov-result .pad, .ov-cmp .pad { padding: 16px 14px; }
+  .ov-claim { font-size: 16px; }
+  .ov-card-title { font-size: 17px; }
+  .ov-def { font-size: 13.5px; }
+  .ov-fact { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ov-cmp-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "plots" "ctrl" "sketch" "eps"; }
+  .ov-sketch { max-width: 420px; }
+  .ov-sketch .kin-read { display: none; }
+  .ov-prog { padding: 6px 14px 12px; }
+  .ov-change-main, .ov-params { padding: 16px 14px; }
+}
+@media (max-width: 640px) {
+  /* 研究对象：名称与状态一行（状态右对齐），说明放第二行 */
+  .ov-subjects { display: grid; gap: 10px; }
+  .ov-subject { display: grid; grid-template-columns: minmax(0, 1fr) auto 22px; column-gap: 8px; row-gap: 2px; align-items: center; }
+  .ov-subject .subj { white-space: nowrap; }
+  .ov-subject-chip { justify-self: end; }
+  .ov-subject .tip, .ov-tip-pad { grid-column: 3; grid-row: 1; }
+  .ov-tip-pad { display: block; width: 22px; }
+  .ov-subject-note { grid-column: 1 / -1; grid-row: 2; }
+  .ov-pr-list { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .ov-pr-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-columns: subgrid; gap: 4px 12px; }
+  .ov-pr-track { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 520px) {
+  .ov-kpi { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .ov-kpi-delta { grid-column: 2; grid-row: 1; }
+  .ov-kpi-vals { grid-column: 1 / -1; grid-row: 2; }
+  .ov-kpi-head span:first-child, .ov-kpi-head span:last-child { display: none; }
+  .ov-kpi-head span:nth-child(2) { grid-column: 1 / -1; }
+  .ov-ladder-list li { padding-right: 6px; }
+  .ov-feed { padding: 4px 14px; }
+  .ov-feed-item { grid-template-columns: 22px minmax(0, 1fr); }
+  .ov-feed-item time { grid-column: 2; grid-row: 2; font-size: 12px; }
+}

@@ -1,0 +1,712 @@
+{
+ "schema_version": "PhysEventSpec.v1",
+ "id": "f501-apollo/01_ignite",
+ "version": "0.2.0",
+ "title": "F501 新场景（Apollo + CyberHand）· 取点火枪、点三根蜡烛、放回圆桌",
+ "source": [
+  "111/Studio_F501/tasks/01_ignite/task.json（pass_events、forbidden、confirmed_answer）",
+  "111/F501_PLAYBOOK.md:75-79、:229、:244、:336、:423、:473",
+  "12/20 案例 A 两组研究团队的发现：长桌接触在参考里全程为 0，离桌前入孔那条是空判；F285–291 枪在升高而手没碰着（有经验组）"
+ ],
+ "human_corrections": [
+  {
+   "said": "先用拇指和其余三指指腹承重，离桌有净空后食指入孔",
+   "became": "事件顺序 left_lift → clearance → index_on_slider；禁止 index_before_clearance（枪还在桌上或刚离桌时食指已在护圈/扳机上）"
+  },
+  {
+   "said": "只接触护圈未触发扳机算失败",
+   "became": "禁止 guard_only：食指碰护圈、同时没碰扳机接触面，持续 ≥10 帧；扳机行程要 trigger_slide > 4 mm，运动学参考里没有这个值，报未知"
+  },
+  {
+   "said": "撞倒烛台算失败",
+   "became": "禁止 candle_contact：手或枪碰到烛台、蜡烛（静态体，要看接触，不能用位移证明）"
+  },
+  {
+   "said": "放枪后不能只靠手托着",
+   "became": "禁止 hand_supported_after_place：放置窗口末尾手还碰着枪、而枪没碰桌面"
+  }
+ ],
+ "groups": {
+  "L_palm": {
+   "bodies": [
+    "P0",
+    "L_P1",
+    "L_P2"
+   ]
+  },
+  "L_thumb": {
+   "bodies": [
+    "L_P3",
+    "L_P4",
+    "L_P5",
+    "L_P6",
+    "L_P7"
+   ]
+  },
+  "L_index": {
+   "bodies": [
+    "L_P9",
+    "L_P10",
+    "L_P11",
+    "L_P12"
+   ]
+  },
+  "L_others": {
+   "bodies": [
+    "L_P13",
+    "L_P14",
+    "L_P15",
+    "L_P16",
+    "L_P17",
+    "L_P18",
+    "L_P19",
+    "L_P20",
+    "L_P21",
+    "L_P22",
+    "L_P23",
+    "L_P24"
+   ]
+  },
+  "L_hand": {
+   "any": [
+    {
+     "bodies": [
+      "P0",
+      "L_P1",
+      "L_P2"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P3",
+      "L_P4",
+      "L_P5",
+      "L_P6",
+      "L_P7"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P9",
+      "L_P10",
+      "L_P11",
+      "L_P12"
+     ]
+    },
+    {
+     "bodies": [
+      "L_P13",
+      "L_P14",
+      "L_P15",
+      "L_P16",
+      "L_P17",
+      "L_P18",
+      "L_P19",
+      "L_P20",
+      "L_P21",
+      "L_P22",
+      "L_P23",
+      "L_P24"
+     ]
+    }
+   ]
+  },
+  "igniter": {
+   "subtree": [
+    "igniter"
+   ]
+  },
+  "guard": {
+   "geom_prefix": [
+    "guard_arch",
+    "guard_base"
+   ]
+  },
+  "trigger": {
+   "geom_prefix": [
+    "trigger_contact"
+   ]
+  },
+  "long_table": {
+   "geoms": [
+    "long_table_top",
+    "cabinet"
+   ]
+  },
+  "round_table": {
+   "subtree": [
+    "room_table"
+   ]
+  },
+  "candles": {
+   "subtree": [
+    "c1",
+    "c2",
+    "c3",
+    "wax1",
+    "wax2",
+    "wax3"
+   ]
+  }
+ },
+ "events": [
+  {
+   "id": "left_lift",
+   "why": "左手拇指与中/无名/小指对握、枪离开长桌（承重要受力，运动学参考里只能看几何接触）",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_thumb",
+       "igniter"
+      ]
+     },
+     {
+      "contact": [
+       "L_others",
+       "igniter"
+      ]
+     },
+     {
+      "not": {
+       "any": [
+        {
+         "contact": [
+          "igniter",
+          "long_table"
+         ]
+        },
+        {
+         "near": [
+          "igniter",
+          "long_table",
+          3
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "lifted": [
+       "igniter",
+       8
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "left_lift_loaded",
+   "required": false,
+   "why": "同上，再要求拇指与三指的接触都有法向力 ≥0.3 N（运动学参考里是未知）",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_thumb",
+       "igniter"
+      ],
+      "min_force": 0.3
+     },
+     {
+      "contact": [
+       "L_others",
+       "igniter"
+      ],
+      "min_force": 0.3
+     },
+     {
+      "not": {
+       "any": [
+        {
+         "contact": [
+          "igniter",
+          "long_table"
+         ]
+        },
+        {
+         "near": [
+          "igniter",
+          "long_table",
+          3
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "clearance",
+   "after": "left_lift",
+   "why": "离桌有净空：枪比起始高 ≥30 mm，且离长桌超过 3 mm",
+   "when": {
+    "all": [
+     {
+      "lifted": [
+       "igniter",
+       30
+      ]
+     },
+     {
+      "not": {
+       "any": [
+        {
+         "contact": [
+          "igniter",
+          "long_table"
+         ]
+        },
+        {
+         "near": [
+          "igniter",
+          "long_table",
+          3
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "index_on_slider",
+   "why": "食指碰到扳机滑块的接触面",
+   "when": {
+    "contact": [
+     "L_index",
+     "trigger"
+    ]
+   },
+   "min_frames": 2
+  },
+  {
+   "id": "wick3",
+   "after": "index_on_slider",
+   "why": "扳机行程 >4 mm 且枪尖距 wick3 ≤50 mm（运动学参考没有行程，报未知）",
+   "when": {
+    "all": [
+     {
+      "joint_above": [
+       "trigger_slide",
+       0.004
+      ]
+     },
+     {
+      "site_near": [
+       "ignition_tip",
+       "wick3",
+       50
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wick2",
+   "after": "wick3",
+   "when": {
+    "all": [
+     {
+      "joint_above": [
+       "trigger_slide",
+       0.004
+      ]
+     },
+     {
+      "site_near": [
+       "ignition_tip",
+       "wick2",
+       50
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wick1",
+   "after": "wick2",
+   "when": {
+    "all": [
+     {
+      "joint_above": [
+       "trigger_slide",
+       0.004
+      ]
+     },
+     {
+      "site_near": [
+       "ignition_tip",
+       "wick1",
+       50
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tip_near_wick3",
+   "required": false,
+   "why": "只看几何：枪尖到过 wick3 附近（不等于点亮）",
+   "when": {
+    "site_near": [
+     "ignition_tip",
+     "wick3",
+     50
+    ]
+   }
+  },
+  {
+   "id": "tip_near_wick2",
+   "required": false,
+   "after": "tip_near_wick3",
+   "when": {
+    "site_near": [
+     "ignition_tip",
+     "wick2",
+     50
+    ]
+   }
+  },
+  {
+   "id": "tip_near_wick1",
+   "required": false,
+   "after": "tip_near_wick2",
+   "when": {
+    "site_near": [
+     "ignition_tip",
+     "wick1",
+     50
+    ]
+   }
+  },
+  {
+   "id": "table_support",
+   "why": "枪由圆桌承接：接触，或几何间距 ≤3 mm（运动学参考里贴着桌面就算）",
+   "when": {
+    "any": [
+     {
+      "contact": [
+       "igniter",
+       "round_table"
+      ]
+     },
+     {
+      "near": [
+       "igniter",
+       "round_table",
+       3
+      ]
+     }
+    ]
+   },
+   "window": "放置、松手、退出",
+   "min_frames": 2
+  },
+  {
+   "id": "release",
+   "after": "table_support",
+   "why": "手离开枪",
+   "when": {
+    "no_contact": [
+     "L_hand",
+     "igniter"
+    ]
+   },
+   "min_frames": 5
+  }
+ ],
+ "order": [
+  "left_lift",
+  "clearance",
+  "index_on_slider",
+  "wick3",
+  "wick2",
+  "wick1",
+  "table_support",
+  "release"
+ ],
+ "forbidden": [
+  {
+   "id": "index_before_clearance",
+   "why": "枪还在长桌上（接触或间距 ≤3 mm）时食指已经在护圈或扳机上（应先承重离桌、有净空再入孔）",
+   "when": {
+    "all": [
+     {
+      "any": [
+       {
+        "contact": [
+         "L_index",
+         "guard"
+        ]
+       },
+       {
+        "contact": [
+         "L_index",
+         "trigger"
+        ]
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "contact": [
+         "igniter",
+         "long_table"
+        ]
+       },
+       {
+        "near": [
+         "igniter",
+         "long_table",
+         3
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "min_frames": 3
+  },
+  {
+   "id": "guard_only",
+   "why": "点火的三个窗口里，食指碰护圈、却没碰扳机接触面（只碰护圈、没推动滑块）",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_index",
+       "guard"
+      ]
+     },
+     {
+      "no_contact": [
+       "L_index",
+       "trigger"
+      ]
+     }
+    ]
+   },
+   "min_frames": 10,
+   "window": [
+    "点蜡烛 3",
+    "转向蜡烛 2 并点亮",
+    "转向蜡烛 1 并点亮"
+   ]
+  },
+  {
+   "id": "candle_contact",
+   "why": "手或枪碰到烛台、蜡烛",
+   "when": {
+    "any": [
+     {
+      "contact": [
+       "L_hand",
+       "candles"
+      ]
+     },
+     {
+      "contact": [
+       "igniter",
+       "candles"
+      ]
+     }
+    ]
+   },
+   "min_frames": 1
+  },
+  {
+   "id": "hand_supported_after_place",
+   "why": "放下以后手还托着枪、枪却没碰桌面",
+   "when": {
+    "all": [
+     {
+      "contact": [
+       "L_hand",
+       "igniter"
+      ]
+     },
+     {
+      "not": {
+       "any": [
+        {
+         "contact": [
+          "igniter",
+          "round_table"
+         ]
+        },
+        {
+         "near": [
+          "igniter",
+          "round_table",
+          3
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "window": "放置、松手、退出",
+   "after": "table_support",
+   "min_frames": 10
+  },
+  {
+   "id": "unheld_rise",
+   "why": "枪在升高、左手却没碰着它（参考里没人碰却在动）",
+   "when": {
+    "all": [
+     {
+      "moving": [
+       "igniter",
+       20
+      ]
+     },
+     {
+      "lifted": [
+       "igniter",
+       3
+      ]
+     },
+     {
+      "no_contact": [
+       "L_hand",
+       "igniter"
+      ]
+     }
+    ]
+   },
+   "min_frames": 3,
+   "window": "左手取枪并调整抓姿"
+  }
+ ],
+ "report_pairs": [
+  [
+   "L_thumb",
+   "igniter"
+  ],
+  [
+   "L_index",
+   "igniter"
+  ],
+  [
+   "L_others",
+   "igniter"
+  ],
+  [
+   "L_index",
+   "guard"
+  ],
+  [
+   "L_index",
+   "trigger"
+  ],
+  [
+   "igniter",
+   "long_table"
+  ],
+  [
+   "igniter",
+   "round_table"
+  ]
+ ],
+ "not_checked": [
+  "外力或焊接移动点火枪：要在物理执行里查 xfrc_applied、等式约束与执行器名单，运动学参考查不了",
+  "撞倒烛台的冲量：静态体，只能看接触"
+ ],
+ "selftest": [
+  {
+   "id": "neg-guard-only",
+   "why": "点火窗口里把枪沿自身 x 轴挪 −12 mm：食指只碰到护圈、碰不到扳机",
+   "variants": [
+    {
+     "type": "shift_object",
+     "body": "igniter",
+     "local_mm": [
+      -12,
+      0,
+      0
+     ],
+     "windows": [
+      "点蜡烛 3",
+      "转向蜡烛 2 并点亮",
+      "转向蜡烛 1 并点亮"
+     ]
+    }
+   ],
+   "expect": {
+    "forbidden": {
+     "guard_only": "violated"
+    }
+   }
+  },
+  {
+   "id": "neg-hand-holds-after-place",
+   "why": "枪碰到圆桌以后，机器人基座、躯干与左臂都停在那一帧，枪又被抬高 15 mm：放下以后还靠手托着",
+   "variants": [
+    {
+     "type": "freeze_base",
+     "source_frame": 1068,
+     "source_frames": [
+      1069,
+      1099
+     ]
+    },
+    {
+     "type": "freeze_joints",
+     "prefixes": [
+      "torso",
+      "l_shoulder",
+      "l_elbow",
+      "l_wrist",
+      "L_J"
+     ],
+     "source_frame": 1068,
+     "source_frames": [
+      1069,
+      1099
+     ]
+    },
+    {
+     "type": "shift_object",
+     "body": "igniter",
+     "local_mm": [
+      0,
+      0,
+      15
+     ],
+     "source_frames": [
+      1072,
+      1099
+     ]
+    }
+   ],
+   "expect": {
+    "forbidden": {
+     "hand_supported_after_place": "violated"
+    },
+    "events": {
+     "release": "missing"
+    }
+   }
+  }
+ ],
+ "structure": [
+  {
+   "id": "trigger_joint",
+   "joint_exists": "trigger_slide",
+   "why": "扳机要是能滑动的关节（0–5 mm），不然策略不可能推动滑块"
+  },
+  {
+   "id": "no_trigger_motor",
+   "actuator_absent": "trigger_force",
+   "why": "不能有直接推扳机的电机（物体库里有一个 trigger_force，主场景不能带进来）"
+  }
+ ]
+}

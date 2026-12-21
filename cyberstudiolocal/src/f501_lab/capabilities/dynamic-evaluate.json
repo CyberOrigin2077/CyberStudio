@@ -1,0 +1,40 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "flow15-physics-1",
+  "algorithm_id": "ext.f501.dynamic-evaluate",
+  "entrypoint": "cmd:python -B -m f501_lab.dynamic_adapter evaluate",
+  "inputs": {
+    "snapshot": "F501Dynamics",
+    "policy": "F501Feedback"
+  },
+  "outputs": {
+    "report": "F501DynamicsReport",
+    "replay": "F501DynamicReplay"
+  },
+  "config": {},
+  "capability": "s2s/feedback-evaluate",
+  "capabilities": [
+    "evaluate",
+    "report"
+  ],
+  "stage": "evaluate",
+  "deterministic": true,
+  "evidence_kind": "sim",
+  "code_paths": [
+    "../__init__.py",
+    "../dynamic_adapter.py",
+    "../dynamic_cpu.py"
+  ],
+  "timeout_s": 420,
+  "changelog": "从在手短窗初始化，重积分物理状态。训练与配对复验使用分离的种子。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "只验证第一次按压附近的局部动力学。不能用来确认点亮、点火全程、拉椅或实机任务。"
+  ]
+}

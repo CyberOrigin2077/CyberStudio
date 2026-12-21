@@ -1,0 +1,725 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "version": 4,
+  "lesson_id": "f501-new-ignite-lift-before-index",
+  "title": "新 F501 点火：先承重离桌、有净空，再食指入孔（已确认：扳机孔从下方被桌面挡住）",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "人工判断：同事与示范者确认（任务定义、握枪照片、交接文档）；约 31 mm 穿桌是同事用研究代理做的历史分段实验实测",
+   "evidence": [
+    "Studio_F501/tasks/01_ignite/task.json:105-106（question_example、confirmed_answer）",
+    "Studio_F501/F501_PLAYBOOK.md:229（人指出开始时扳机孔从下方被挡住，要先由拇指及中、无名、小指提起再让食指入孔；提前摆好入孔姿势曾穿桌约 31 mm）",
+    "Studio_F501/F501_PLAYBOOK.md:244（提问示例：当前握法提前入孔会穿桌约 31 mm）",
+    "Studio_F501/F501_PLAYBOOK.md:228（握枪照片：拇指在对侧，其余三指同侧，用指腹承托）",
+    "Studio_F501/F501_PLAYBOOK.md:75-79、86（约束 lift_clear 先于 index_entry；“进入”按食指体积穿过护圈入口面判）",
+    "Studio_F501/F501_PLAYBOOK.md:323（初始孔宽约 20 mm、指宽约 16 mm，单边仅余 2 mm，附近还有桌面）",
+    "Studio_F501/F501_PLAYBOOK.md:335（推、松开、下托，拇指与中无名小指承重；枪离桌、有净空后食指才进入扳机前方）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/TASKS.md:10（用户确认：先拿起离开桌面，中、无名、小指包裹形成支撑，食指才扣扳机；无手内旋转）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:111-112（左手步骤与握法；世界系约 175° 翻转来自腕和臂）",
+    "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/HOOK.md:5-7（hook_lift 测出提前采用入孔准备姿势会穿桌 31 mm；待桌面下方空间释放才向上入孔）",
+    "CyberStudio_F501_Training/README.md:22（人工确认先抬枪再入孔，三指同侧指腹握持，拇指对握）",
+    "平台 physdiag event-check 对素材包 reference/robot_seed.npz（旧版运动学种子）的几何检查，12-21 复核"
+   ],
+   "evidence_kind": "human（人工确认）+ sim（同事历史分段仿真实测）+ 几何检查（运动学参考）",
+   "result_type": "人确认的动作顺序与原因；数值是历史姿态下的实测"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "01_ignite"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-new",
+    "F501"
+   ]
+  },
+  "trigger": "点火枪拿起来了却点不着；食指总是碰到护圈或桌面；问“食指什么时候入孔”",
+  "earliest_failure": "食指在枪离桌、有净空之前就到了扳机或护圈上。“进入”按食指体积首次穿过护圈入口面判定，不等扣动后才算（PLAYBOOK:86）",
+  "cause_hypothesis": "扳机孔从下方被桌面挡住（人确认的原因）：提前摆好入孔姿势会穿桌（同事那套姿态实测约 31 mm），只能先边缘取物、承重提起、离桌，再入孔。孔宽约 20 mm、指宽约 16 mm，单边只余约 2 mm，附近还有桌面，过早入孔尤其脆弱",
+  "human_judgment": "先用拇指和其余三指指腹承重，离桌有净空后食指入孔（已确认，不要再问）。完整的抓枪顺序：走近 → 从远侧按推让枪伸出桌沿 → 松指后撤（同事那套姿态约 15–25 mm）→ 下托 → 拇指对侧、中无名小指同侧指腹承重提起 → 离桌有净空 → 食指入孔扣压。拿住期间不做手内旋转，世界系约 175° 的翻转来自腕和臂；肘高、前臂向下、掌心朝下（PLAYBOOK:230）",
+  "checks": [
+   {
+    "name": "事件顺序",
+    "how": "left_lift → clearance → index_on_slider；禁止枪还碰着长桌时食指已在护圈或扳机上（index_before_clearance）",
+    "op": "ext.physdiag.event-check",
+    "threshold": "preset f501-apollo/01_ignite"
+   },
+   {
+    "name": "只碰护圈",
+    "how": "三个点火窗口里食指碰护圈、没碰扳机接触面 ≥10 帧，判 guard_only",
+    "op": "ext.physdiag.event-check",
+    "threshold": "preset f501-apollo/01_ignite"
+   },
+   {
+    "name": "入孔与承托",
+    "how": "核对食指体积首次穿过护圈入口面的时刻，以及此时拇指与中、无名、小指的指腹法向力与滑移；没有力记录时承重报未知",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "负例自检",
+    "how": "把枪沿自身 x 轴挪 −12 mm 造“只碰护圈”的负例，再让旧版提前入孔样本跑一次新检测器：都必须判出来，否则先修检测器",
+    "op": "ext.physdiag.spec-selftest",
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对参考或候选轨迹跑 event-check（单进程几何检查，秒级）；运动学参考上“点亮”与承重都是未知（没有滑块行程与受力）",
+  "recommended_fix": "只改“左手取枪并调整抓姿”这一窗，保留已认可的走近；淘汰提前入孔会穿桌的候选，保留先靠其他手指提起的方案（PLAYBOOK:156）；改完跑负例自检与下一段（点蜡烛 3）入口检查，再做物理短验证",
+  "boundary": "顺序与原因是人确认的，适用于这把枪在长桌上的取枪。数字（约 31 mm 穿桌、约 30 mm 伸出、四指余量、单边 2 mm）只属于同事那套姿态与场景，不是通用常数，换姿态或场景要重算",
+  "counterexamples": "平台检查器在素材包旧版运动学种子（reference/robot_seed.npz）上查到：食指 F294 就碰到扳机，比净空（F358）早——种子本身违反这条顺序，拿它做参考或初值要先修这一窗。确认过的错误抓法即使得分更高也不选（PLAYBOOK:275）",
+  "agents": [
+   "cyber-scribe",
+   "physics-diag",
+   "physics-eval",
+   "cyberagent-lead"
+  ],
+  "validity": "人确认的顺序；同事的历史分段控制按此顺序在旧场景完成取枪与三根点亮（PLAYBOOK:447），没有在合并场景里由策略验证过",
+  "tags": [
+   "igniter",
+   "grasp",
+   "order",
+   "confirmed"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "f501-new-chair-armrest",
+  "title": "新 F501 拉椅：弯腰双手各握一侧扶手向外拉，双手持续受力；抓靠背、腿顶、单手拖都不算",
+  "layer": "case",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "人工判断：同事与示范者确认；验收口径与历史数值来自同事用研究代理做的分段实验（另一个场景）",
+   "evidence": [
+    "Studio_F501/tasks/02_chair/task.json:84-90（forbidden、question_example、confirmed_answer）",
+    "Studio_F501/README.md:10（直立拉出约 35 cm，不能靠大腿推动或抓靠背，松手后保持稳定）",
+    "CyberStudio_F501_Training/README.md:22（拉椅须弯腰抓双扶手，腿不能推椅）",
+    "Studio_F501/F501_PLAYBOOK.md:233（人纠正搬椅要弯腰拿两个扶手；抓靠背、腰腿顶椅即使终点对也淘汰）",
+    "Studio_F501/F501_PLAYBOOK.md:344（最有信息量的时刻是两只手刚同时受力、椅脚刚开始移动；单手带动另一手悬空也淘汰）",
+    "Studio_F501/F501_PLAYBOOK.md:394（阶段转换证据：双手对指定扶手持续施力，椅子进入目标区，松手后稳定，身体无代偿撞击）",
+    "Studio_F501/F501_PLAYBOOK.md:450（历史：4 kg 椅子移动 35.93 cm，核心 5.12 秒双手每步均超 1 N，其他部位对椅接触力峰值为零，末秒已松手、椅静止）",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:34（同上，按 1 ms 物理步、核心 5120 步统计）",
+    "平台 physdiag event-check 对素材包 reference/robot_seed.npz（旧版运动学种子）的几何检查，12-21 复核",
+    "Studio_F501/assets/scene.xml：chair0 与 room_table 的 contype/conaffinity 都是 1024/561，互不碰撞（12-21 复核）"
+   ],
+   "evidence_kind": "human（人工确认）；sim（同事历史分段实验，另一个场景）；几何检查（运动学参考）",
+   "result_type": "人确认的做法 + 同事的验收口径 + 历史分段实验结果"
+  },
+  "applies_to": {
+   "tasks": [
+    "chair-pull",
+    "02_chair"
+   ],
+   "robots": [
+    "apollo-cyberhand",
+    "Apollo + CyberHand"
+   ],
+   "scenes": [
+    "F501-new",
+    "F501"
+   ]
+  },
+  "trigger": "让机器人像示范里一样把椅子拉出来；椅子到位了但动作不像；验收只看终点",
+  "earliest_failure": "双手没有同时落在左右扶手区，或者腿、躯干先碰到椅子；物理执行里看两只手刚同时受力、椅脚刚开始移动的那一刻（PLAYBOOK:344）",
+  "cause_hypothesis": "只看椅子终点会放过机制错误：腿把椅子推到终点、单手拖动、抓靠背，终点都可能对；双手只在开头承重、随后由其他部位推动，也可能到达终点",
+  "human_judgment": "弯腰双手分别握住左右扶手，向外拉，不抓靠背（已确认，不要再问）；腿不能推椅；抓靠背、腰腿顶椅、单手带动另一手悬空，即使终点对也淘汰",
+  "checks": [
+   {
+    "name": "双扶手接触",
+    "how": "左手在左扶手区、右手在右扶手区同时接触；扶手区在椅子局部系里划框，取自示范掌心均值，要对着几何确认",
+    "op": "ext.physdiag.event-check",
+    "threshold": "preset f501-apollo/02_chair（接触分区与禁止项）"
+   },
+   {
+    "name": "双手持续承重",
+    "how": "核心拉动段里每个物理步，两侧对椅子的法向力都 >1 N（同事按整手对整椅合力统计）；运动学参考没有受力，报未知；只要求若干帧或取子步最大值都比同事口径松（平台预设 f501-apollo/02_chair 目前仍是 5 帧，未按此口径实现）",
+    "op": null,
+    "threshold": "同事口径：核心段每个物理步两侧均 >1 N"
+   },
+   {
+    "name": "外拉与非手接触",
+    "how": "椅子主要沿地面向外拉约 35 cm（同事 35.93 cm，质心最高上移约 8.55 mm）；腿、躯干等非手部位对椅子的接触力峰值为零",
+    "op": null,
+    "threshold": "外拉约 35 cm；非手部位峰值 0 N"
+   },
+   {
+    "name": "机制负例",
+    "how": "手不在扶手、靠腿把椅子推到终点；只有一只手；抓靠背：都必须判出来",
+    "op": "ext.physdiag.spec-selftest",
+    "threshold": null
+   },
+   {
+    "name": "松手后稳定",
+    "how": "末段无手部接触后椅子静止、机器人站稳；机器人移开后，椅子从末帧位姿放 2 秒仍不动",
+    "op": "ext.physdiag.settle-check",
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对参考跑 event-check 与 spec-selftest（单进程几何检查，秒级）；确认接触分区后，再在物理里短验证双手承重",
+  "recommended_fix": "缺受力就先在物理里短验证承重；腿碰椅子的窗口交给参考代理修站位：先规划绕行与站位，再弯腰握两侧扶手，联合优化步点和双手分力；脚滑先查椅脚阻力与身体支撑（PLAYBOOK:344）",
+  "boundary": "限 Apollo + CyberHand、F501 合并场景这把 4 kg 椅子。椅子与圆桌的碰撞掩码不相交，椅子穿桌物理上挡不住，要另算几何间距。历史数值是另一个场景里分段算出的（1 ms 步、整手对整椅合力），只作口径参考，不能当本场景的成功证明",
+  "counterexamples": "平台在素材包旧版运动学种子上查到：F1238 起左膝（l_knee_fe_link）与椅子接触 17 帧（弯腰准备阶段）——种子本身有腿碰椅子。两手合力达标也不能证明所有触点复现（PLAYBOOK:450）",
+  "agents": [
+   "physics-diag",
+   "cyber-scribe",
+   "physics-eval"
+  ],
+  "validity": "人确认的做法与同事的验收口径；历史结果在另一个场景里分段算出，不能当这个场景的成功证明",
+  "tags": [
+   "chair-pull",
+   "grasp",
+   "confirmed",
+   "mechanism"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "ask-only-decisive-ambiguity",
+  "title": "只在两种解释会导致不同的物理动作、而数据分不出来时才问人；已确认的不再问",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook（提问准则，提炼自同事项目里的真实人工输入）；素材包 README",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:88（需要追问的时机：两种解释导致不同物理动作且数据无法区分）",
+    "Studio_F501/F501_PLAYBOOK.md:215-219（先识别缺少的是可测事实、动作意图、偏好、冲突还是物理参数）",
+    "Studio_F501/F501_PLAYBOOK.md:223-236（最值钱的人工输入与当时最值得问的一句）",
+    "Studio_F501/F501_PLAYBOOK.md:238（不要问人的反例：两个放枪落点用回投选）",
+    "Studio_F501/F501_PLAYBOOK.md:242-246（第一次看见语义分叉就问；答复后落成判据并重评先前误判为好的样本）",
+    "Studio_F501/README.md:45（两个样例已有答案，默认直接复用，不要让用户重复确认已有事实）"
+   ],
+   "evidence_kind": "设计建议 + 同事项目里的真实提问",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "想问用户“先抬还是先入孔”“抓扶手还是靠背”“哪个落点对”",
+  "earliest_failure": "",
+  "cause_hypothesis": "问多了浪费人的时间；该问的不问会走错方向：左右手、接触面、先后、何时放开任一项答错，后面整个搜索方向都会失效（PLAYBOOK:216）",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "先查已确认的回答",
+    "how": "任务定义的 confirmed_answer、研究项目备注、研究记忆",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "能否靠测量判定",
+    "how": "先查示范、标定、触觉、仿真接触对和失败日志；能用回投、重放、几何计算判定的，不把两个文件名丢给人选",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "查任务定义与研究记忆；可测的落点差异先回投到同一画面比较",
+  "recommended_fix": "能靠回投、重放、几何计算判定的不问。例如两个放枪落点相差约 10.8 cm，用鱼眼内参校正后把两套枪模型投回同一视角，主轨迹两端约偏 3 像素、旧布景偏 71–74 像素，直接选主轨迹。要问就在第一次出现语义分叉时问，只问一个能改变下一步的问题，附最能推翻当前方案的测量和两个有实际差别的选择；答复后记录适用对象、阶段、可测判据与反例，并用新判据重评一个先前误判为好的样本",
+  "boundary": "适用于动作意图类歧义。缺物理参数先做范围敏感性试验，只有区间跨过成败边界才请人称重或测量（PLAYBOOK:219）。回投的像素数是人工端点估读，不能当整体三维精度",
+  "counterexamples": "把两个候选文件直接丢给人选，会把可测事实当成偏好来问（PLAYBOOK:215）；反过来，人只认可某一段外观，不能推断后续动作也获认可",
+  "agents": [
+   "cyberagent-lead"
+  ],
+  "validity": "设计准则；提问方式提炼自同事项目里的真实人工输入，原文没有报告验证它的对照",
+  "tags": [
+   "playbook",
+   "ask-human"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "earliest-necessary-event-funnel",
+  "title": "从最早失败的必要事件倒查（事件漏斗），不只看末帧",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook；同事 T2a 训练的交接文档",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:251（找到第一次因果错误：掉枪通常是结果）",
+    "Studio_F501/F501_PLAYBOOK.md:255-262（信号、能区分原因的试验、何时换路）",
+    "Studio_F501/F501_PLAYBOOK.md:264（分清该换哪一层）",
+    "Studio_F501/F501_PLAYBOOK.md:423（事件漏斗：每级报通过数、上一级分母、首次失败时间和主要原因）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:125、279（v16 想放宽终止阈值，逐个查后发现 20/32 回合是点火器掉下桌）"
+   ],
+   "evidence_kind": "设计建议 + 历史调试观察",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "任务失败，想知道哪一步错了；平均回报提高，必要事件却没前移",
+  "earliest_failure": "按有效轨迹往前找第一次失去对向、接错面、掌内滚转、脚部失稳或碰到邻物的时刻；缺测和未到达分开报",
+  "cause_hypothesis": "末帧的误差掩盖了真正的起点：前面一个事件没成立，后面全错。只看失败末帧，往往会把补偿加在错误的地方",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "事件漏斗",
+    "how": "例如 32 回合里有多少接近、钩对远侧、推到可下托、松开仍平、托住、离桌、食指到滑块、触发、点亮、放稳、撤手；每级报通过数、上一级分母、首次失败时间和主要原因",
+    "op": "ext.physdiag.event-check",
+    "threshold": null
+   },
+   {
+    "name": "终止原因",
+    "how": "逐回合核对终止原因与时刻，不凭感觉放宽阈值；完全没到某级时，不能判定该级策略优劣",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对已有回放跑事件检查（秒级），按阶段读终止原因，再只对最早异常窗口复算",
+  "recommended_fix": "先修最早失败的那一步，后面的现象等它修好再看。分清该换哪一层：量不到正确事件先补测量；测得出来但做不到先换接触方式；做得到但很少遇到再改探索；遇得到却得不到分才修奖励；标称能过而扰动不过，才主攻反馈和泛化",
+  "boundary": "只比较事件定义、有效时间范围和分母相同的结果",
+  "counterexamples": "同事 T2a v16 想放宽“偏离参考”的终止阈值，逐个查后发现 20/32 回合是点火器掉下桌，问题不在那里；只统计存活回合会高估下游能力",
+  "agents": [
+   "physics-diag"
+  ],
+  "validity": "设计准则（PLAYBOOK:423 的漏斗是“例如”）；终止原因的教训来自同事的历史训练",
+  "tags": [
+   "diagnosis",
+   "playbook"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 4,
+  "lesson_id": "lowest-cost-experiment-ladder",
+  "title": "按 L0–L7 选能区分原因的最便宜实验：先数据与几何，再逆动力学与短物理，最后训练与独立验收",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook（实验调度）；同事 T2a 交接文档",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:93（每个候选记录“判断正确时哪个量应怎样变”；独立候选可在预算内并行）",
+    "Studio_F501/F501_PLAYBOOK.md:207（先看关键帧和短物理片段，再投入长训练）",
+    "Studio_F501/F501_PLAYBOOK.md:95-104（L0–L7 分级与升级、返回条件）",
+    "Studio_F501/F501_PLAYBOOK.md:106（两次不同机制的对照仍未改善首个失败事件时重新诊断，是实用提醒）",
+    "Studio_F501/F501_PLAYBOOK.md:358-362（先选能够检验假设的控制方式）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:277（ref v15 按压段要求 36 mm、开环物理推不到；加推的奖励后策略悬停或学别的办法）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:346（物体轨迹里手推物体的那段先用开环物理录一遍，录不出来就换接触方式）"
+   ],
+   "evidence_kind": "设计建议",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "要决定下一步做什么实验；同一异常有多种可能原因",
+  "earliest_failure": "",
+  "cause_hypothesis": "同事的分级理由：同一事件优先选能区分多个原因、成本低的实验，先看关键帧和短物理片段再投入长训练（PLAYBOOK:93、207）；很多原因在秒级的几何检查或短物理上就能分清。同事 T2a 的记录：v15–v17 跟的参考按压段要求伸出 36 mm、开环物理推不到，加推的奖励后策略悬停或学别的办法，同事据此写“先在物理里验证参考可行，再训练”（交接文档 5.2）",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "假设与预测",
+    "how": "对每个候选写出“如果判断正确，哪个量应发生什么变化”，按最早阻塞事件排序；同一事件优先选能区分多个原因、成本低、最少影响已通过动作的实验",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "写出两个候选解释对同一个量的不同预测，先查已有证据，缺判别力再做实验",
+  "recommended_fix": "L0 数据与资产（时间、尺度、左右、初态静置）→ L1 静态几何（多初值 IK、指腹与桌沿余量）→ L2 连续运动学（进入、保持、退出扫掠）→ L3 逆动力学（支撑力、摩擦、力矩余量）→ L4 短物理（从真实上游状态到下次稳定支撑）→ L5 局部试训（同预算同种子）→ L6 连续训练（合并相邻阶段）→ L7 独立验收（冻结候选、留出初态与扰动、负例）。按需要选级，证据不足不跳过必要条件；独立候选可以并行",
+  "boundary": "适用于物理交互任务的研究设计；平台不具备某级能力时标缺口",
+  "counterexamples": "单帧可达但路径被挡（L1 过、L2 不过），或几何成立而力矩不足（L2 过、L3 不过），都不宜直接扩训",
+  "agents": [
+   "cyberagent-lead",
+   "physics-diag"
+  ],
+  "validity": "设计准则；“两次不同机制的对照仍未改善就重新诊断”是同事写明的实用提醒，不是强制轮数",
+  "tags": [
+   "playbook",
+   "cost"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "preserve-accepted-scope",
+  "title": "最新纠正只覆盖它说到的范围；已认可的阶段锁定复用，只改相关窗口并回归",
+  "layer": "playbook",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook；真实的人工输入见 PLAYBOOK:231（人区分走近与站定，要求保留前段走路）",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:48（纠正只覆盖所指范围；记录认可的是外观、顺序还是物理结果）",
+    "Studio_F501/F501_PLAYBOOK.md:54（“走近很好”是设计表里的示例指令）",
+    "Studio_F501/F501_PLAYBOOK.md:231（真实人工输入：保留前段走路，站定后主要用左臂，允许自然平衡）",
+    "Studio_F501/F501_PLAYBOOK.md:154（停止扩大重算范围的条件；只比较最终姿态不够）",
+    "Studio_F501/F501_PLAYBOOK.md:311（只重解失败所在窗口，修正后从真实上游重跑）",
+    "Studio_F501/README.md:46（先展示旧候选首次入孔与离桌的先后，再只修改相关时间窗）"
+   ],
+   "evidence_kind": "人工判断 + 设计建议",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "用户说“前面的动作已经很好了，不要改”；要修改某一段",
+  "earliest_failure": "",
+  "cause_hypothesis": "整段重算会把认可过的部分改坏；位置相同仍可能因速度、接触预载、控制器历史不同而接不上",
+  "human_judgment": "PLAYBOOK:231：人区分走近与站定，要求保留前段走路、站定后主要用左臂，允许自然平衡",
+  "checks": [
+   {
+    "name": "锁定窗口不变",
+    "how": "修复后的参考在锁定窗口里与原来逐帧一致（关节差 ≤ 容差）",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "下游入口",
+    "how": "交接状态仍在下一段验证过的范围里：比较位置、速度、受力、相位、未释放物体与控制器历史，不只比最终姿态",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "先固定父参考，逐通道比较窗口外差分，再核对接回帧的速度、接触与下一段可达性",
+  "recommended_fix": "记下认可的是外观、顺序还是物理结果；只改相关窗口（从最后一个可靠支撑到下一次稳定承重之后）；改完从真实上游重跑，用负例与相邻段回归。新末态落在下游已验证的入口分布内、相邻段闭环通过，才停止扩大重算范围；发布前仍要从零重跑",
+  "boundary": "通用；模型或接触参数变化时，受影响窗口必须重验",
+  "counterexamples": "设计表里“走近很好”（PLAYBOOK:54）是示例指令，不是记录在案的人工认可；单段成功但从上游末态接上失败时，先测交接分布",
+  "agents": [
+   "cyber-scribe",
+   "cyberagent-lead"
+  ],
+  "validity": "设计准则；保留前段走路这一条是真实人工输入",
+  "tags": [
+   "playbook",
+   "reference-repair",
+   "lock"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 4,
+  "lesson_id": "regression-negative-samples",
+  "title": "判定器先在已知负例上判出错，再拿来评策略",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook（要构造的负例）；平台实现了自检",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:86（让旧版提前入孔样本跑一次新检测器，若还通过先修检测器）",
+    "Studio_F501/F501_PLAYBOOK.md:246（用新判据重评一个先前误判为好的样本）",
+    "Studio_F501/F501_PLAYBOOK.md:473（三个负例：碰护圈没压滑块、放枪后只靠手托着、用腿把椅子推到目标）",
+    "Studio_F501/F501_PLAYBOOK.md:477（整段成功的定义）",
+    "src/physdiag/adapter.py op_spec_selftest：只碰护圈、放下后手托着、腿推椅子到终点、单手拖椅都判出来了（fixture）",
+    "src/physdiag/specs/f501-apollo-02_chair.json source：12/20 案例里负例曾被原轨迹已有的左膝碰椅掩盖"
+   ],
+   "evidence_kind": "设计建议；平台负例是 fixture",
+   "result_type": "可执行的检查"
+  },
+  "applies_to": {
+   "tasks": [
+    "igniter",
+    "chair-pull",
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "改了判定器或事件规格；要拿检查器给候选打分",
+  "earliest_failure": "",
+  "cause_hypothesis": "判定器有盲区时，错误的候选会被判成功；负例若被原轨迹里已有的违规掩盖，新规则是否生效也看不出来",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "负例自检",
+    "how": "规格里的 selftest 全部通过，三个负例分别报出对应原因",
+    "op": "ext.physdiag.spec-selftest",
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "秒级：对规格跑一次 spec-selftest",
+  "recommended_fix": "每改一次规格或检查器就跑负例自检；负例覆盖每一条 forbidden，三个负例都必须失败且分别报出对应原因，否则先修评价；人纠正后，用新判据重评一个先前误判为好的样本，仍过关说明代码还没表达人的意思",
+  "boundary": "通用；fixture 负例不构成策略执行证据",
+  "counterexamples": "通过只说明这些负例判得出来，不说明别的错误也判得出来；12/20 案例里“腿推椅”负例曾被原轨迹已有的左膝碰椅掩盖，新规则是否生效看不出来",
+  "agents": [
+   "physics-eval",
+   "cyber-scribe"
+  ],
+  "validity": "平台实现并跑通（fixture）；负例清单来自同事的验收设计",
+  "tags": [
+   "evaluation",
+   "selftest"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "tactile-positive-only",
+  "title": "示范触觉只把可靠的正值当接触证据；零值与未覆盖记为未知；未标定读数不换算成牛顿",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的数据字典与 Playbook；人给的触觉说明（PLAYBOOK:232）；平台对素材包的统计",
+   "evidence": [
+    "Studio_F501/DATA.md:20（点位：前五路指端、六路掌面；机器人对应 site 未内置力传感器）",
+    "Studio_F501/DATA.md:24-25（历史归一化；左手 T9 跨度仅 540，全零不能解释为确定无接触；0.32 仅是历史候选阈值；只把可靠正点作为接触证据）",
+    "Studio_F501/F501_PLAYBOOK.md:192（按通道静息噪声和持续时间提取可信正事件；未标定读数只用于接触判断，不换算成牛顿）",
+    "Studio_F501/F501_PLAYBOOK.md:232（人：只把正信号当作接触证据，传感器可能偏位；未知区不加无接触惩罚）",
+    "Studio_F501/F501_PLAYBOOK.md:277（邻近皮肤可容纳偏位，不能用另一根手指、桌面或护圈的力替代）",
+    "Studio_F501/F501_PLAYBOOK.md:285（重建的枪曾在桌上悬空约 3–25 mm、倾斜约 5°）",
+    "Studio_F501/F501_PLAYBOOK.md:286（曾有输入含五个指端和六个掌点，损失却只取前五点）",
+    "Studio_F501/reference/sequence.npz tactile_signal、T_world_object（12-21 平台统计：左手 T9 全程为 0；右手 T8 约 90% 的帧 >0.32；左手第一个可信正触觉在 F315，重建枪高 F294 已比桌面高约 26 mm）"
+   ],
+   "evidence_kind": "human（示范数据）",
+   "result_type": "数据规则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "F501-new",
+    "F501"
+   ]
+  },
+  "trigger": "想用示范的触觉判断人手什么时候接触、有没有承重；想用触觉或重建高度定“离桌”时刻",
+  "earliest_failure": "",
+  "cause_hypothesis": "触觉通道有抑制、漂移与覆盖盲区：零不等于没接触；重建物体轨迹在桌上段有悬空误差，按高度阈值会把枪判早离桌",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "人手触觉",
+    "how": "tactile 谓词（证据是 human），只认正值",
+    "op": "ext.physdiag.event-check",
+    "threshold": null
+   },
+   {
+    "name": "通道覆盖",
+    "how": "核对原始通道有效位、采样偏移、抑制与漂移；全零通道（如左手 T9）标未知",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "对原始 adc 与 valid 统计各通道跨度和正值占比，再和支撑接触的时刻对照",
+  "recommended_fix": "提起事件用物体与支撑的接触状态判，不用触觉的零值，也不用重建高度的某一帧；只标注有对应物体和有效皮肤点的正向接触证据，缺测、全零或无覆盖保留未知；给每个有效通道注入一次单点测试信号，确认接触目标、日志和损失都会响应",
+  "boundary": "F501 样例包的人手触觉；机器人那边的受力要在仿真里查相应部位、指定物体和真实法向力",
+  "counterexamples": "左手 T9 跨度不够被抑制为全 0；右手 T8 几乎全程为正，原因未核对。重建枪高在 F294 已超过桌面约 26 mm（桌上悬空误差），早于左手第一个可信正触觉（F315），用高度阈值会误判离桌",
+  "agents": [
+   "cyber-data"
+  ],
+  "validity": "数据规则；左手 T9、右手 T8 与 F294/F315 由平台对素材包的统计印证，右手 T8 几乎全程为正的原因未核对",
+  "tags": [
+   "tactile",
+   "data"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "dangerous-improvements",
+  "title": "警惕四种“变好了”：学会等、学会拍、局部成功挤掉下游、平均更顺峰值更差",
+  "layer": "role",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook（历史调试里遇到的四种情况）；T2a 交接文档；Flow15 说明",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:431-434（四种最危险的“变好了”）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:172（普通物体项允许 30 步滞后，策略可以让点火器停着等，所以加了同一步的推项）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:277（v17 学会松手后用小指把点火器拍出桌沿，经常拍到地上）",
+    "CyberStudio_F501_Training/Flow15/flow/README.md:32（Flow15 腕速标准差与加速度 RMS 下降，1.956 秒附近短峰使最高腕速升高）"
+   ],
+   "evidence_kind": "sim（同事历史分段实验与训练）",
+   "result_type": "失败样例"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "某个指标变好了：回报上升、平均误差下降、某段成功率提高",
+  "earliest_failure": "",
+  "cause_hypothesis": "奖励允许滞后，策略学会等；追伸出量时小指松手后拍枪；某一帧接触或最后一帧位置替代了连续承重；腕速方差下降但峰值上升",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "下游与峰值",
+    "how": "看下一段入口、峰值与平均一起报；对每次改善都比较下一次接触的成功率",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "逐例归因",
+    "how": "逐例检查谁在何时推动物体，再决定是参考、探索还是奖励的问题",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "重看同一初态下成功与失败各一例，核对峰值、触点、实际推进和终止原因",
+  "recommended_fix": "审核时逐条查：①学会等——物体奖励允许约 30 步滞后，停着也能拿分；推的阶段另用同一步目标，要求正确侧面接触、定向进展和松手后稳定。②学会拍——追伸出量时小指在松手后拍枪，一次 32 回合中 20 次实际掉桌；先逐例归因谁在何时推动物体，放宽终止阈值会隐藏失败。③局部成功挤掉下游——约 5.966 s 已有三指接触，6.248 s 又失去受力；不用某一帧接触或最后一帧位置替代连续承重。④平均更顺峰值更差——腕速标准差 0.17454→0.16707 m/s、加速度 RMS 11.263→9.492 m/s²，最高腕速却 1.008→1.056 m/s；直接低通可能错过接触，先分清参考跳变、控制振荡、接触冲击和真实快速动作",
+  "boundary": "同一评价口径与覆盖范围内比较；不同频率或时间窗先对齐",
+  "counterexamples": "扩大接近奖励范围有助探索，但触点距离小仍需验真力（PLAYBOOK:431）",
+  "agents": [
+   "audit",
+   "physics-eval"
+  ],
+  "validity": "同事历史调试中的真实观察",
+  "tags": [
+   "audit",
+   "reward-hacking"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "evidence-tiers",
+  "title": "证据分层：参考预览、局部物理、全程闭环、留出测试分开报，说明控制输入从哪来",
+  "layer": "role",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook 与素材包、训练包 README",
+   "evidence": [
+    "Studio_F501/README.md:57（两条物理样例片来自既有分段实验，不能当新合并场景下策略的成功证明）",
+    "Studio_F501/README.md:60（加载测试不验证整段平衡、触发事件或训练收敛；合并场景需重新验证）",
+    "Studio_F501/F501_PLAYBOOK.md:9（案例经验来自分段控制、局部学习和标称仿真，尚无覆盖全部示范的统一策略成功证明）",
+    "Studio_F501/F501_PLAYBOOK.md:30（分列参考预览、局部物理通过、全程闭环通过和留出测试）",
+    "Studio_F501/F501_PLAYBOOK.md:438（对称扰动搜索反馈参数、固定时间序列优化、神经网络训练分别标注）",
+    "Studio_F501/F501_PLAYBOOK.md:443（先问控制输入从哪来）",
+    "Studio_F501/F501_PLAYBOOK.md:447-450（历史结果来自分段反馈和参数搜索；搬椅不能称为触觉闭环或端到端策略）",
+    "CyberStudio_F501_Training/README.md:50-52（交付的是控制指令与复验记录；分开展示人类参考、IK、策略评测、控制器执行和指令重放；未交付单一长程通关网络）"
+   ],
+   "evidence_kind": "设计建议",
+   "result_type": "经验准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "汇报结果；看板标注；引用历史成果",
+  "earliest_failure": "",
+  "cause_hypothesis": "不分层就会把分段控制的历史结果说成统一策略的成功；同一个视频里可以是参考移动的物体，画面到位证明不了实际受力",
+  "human_judgment": "",
+  "checks": [
+   {
+    "name": "控制输入来源",
+    "how": "逐段标明：保存的控制序列重放（说明该条件下可以这样执行）、状态反馈控制器（按实时偏差改动作）、学得的策略（训练对象、观测、频率、介入区间）",
+    "op": null,
+    "threshold": null
+   },
+   {
+    "name": "证据类型",
+    "how": "human / fixture / mock / sim / real 分开；运动学、短物理、连续执行、独立评测分开报",
+    "op": null,
+    "threshold": null
+   }
+  ],
+  "cheapest_validation": "核对运行编号、控制输入来源、参考版本、实际加载的模型摘要与采样时钟",
+  "recommended_fix": "每个结论标层级与证据类型；历史分段结果在新场景里要重新验证；闭环控制、局部学得的反馈和统一神经网络可以同时存在于一个工程，报告时逐段标明；不要用“agentic RL”一词掩盖执行时到底有没有读状态、输出动作",
+  "boundary": "通用",
+  "counterexamples": "同事点火与拉椅的历史成果是分段反馈加参数搜索得到的控制，验收是从初态重放或闭环复算，不是神经网络策略在线运行（PLAYBOOK:447、450；训练包 README:50-52）",
+  "agents": [
+   "physics-eval",
+   "audit",
+   "cyberagent-lead"
+  ],
+  "validity": "设计准则",
+  "tags": [
+   "evidence",
+   "evaluation"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "version": 3,
+  "lesson_id": "human-intent-code-split",
+  "title": "人定意图与允许变化的范围；代理选实验、提候选、审疑点；最终轨迹与判定交给代码",
+  "layer": "collaboration",
+  "source": {
+   "experiment": "f501-new-apollo",
+   "who": "同事的 Playbook（分工准则）",
+   "evidence": [
+    "Studio_F501/F501_PLAYBOOK.md:207（人决定任务意图与允许变化的范围，算法生成动作）",
+    "Studio_F501/F501_PLAYBOOK.md:217（人负责定义允许变化的部分，算法找满足定义的解；不要把求解器、权重、学习率交给人猜）",
+    "Studio_F501/F501_PLAYBOOK.md:311（agent 负责判断部件、提出候选和审阅疑点，最终轨迹由代码生成，保留配置和随机种子）",
+    "Studio_F501/F501_PLAYBOOK.md:39、41（无权为获得成功悄悄换任务或放宽测试；评估可读的真值不能泄漏给策略，训练回报不能替代验收）",
+    "Studio_F501/F501_PLAYBOOK.md:438（agent 负责实验选择：先写可被推翻的假设，生成少量合法候选）"
+   ],
+   "evidence_kind": "设计建议",
+   "result_type": "协作准则"
+  },
+  "applies_to": {
+   "tasks": [
+    "any"
+   ],
+   "robots": [
+    "any"
+   ],
+   "scenes": [
+    "any"
+   ]
+  },
+  "trigger": "组织研究团队、决定谁做什么",
+  "earliest_failure": "",
+  "cause_hypothesis": "让代理同时出方案又判成败，会放过自己的错；把求解器参数交给人猜，人的时间花错地方",
+  "human_judgment": "",
+  "checks": [],
+  "cheapest_validation": "",
+  "recommended_fix": "判定用确定性的检查器；评估方读冻结的协议，真值不给策略；计划方无权悄悄换任务或放宽测试；代理每轮先写可被推翻的假设，生成少量合法候选，短训或搜索，读实际接触与回报，淘汰坏机制，保留能复现的配置",
+  "boundary": "研究协作准则，不涉及平台的模块划分",
+  "counterexamples": "",
+  "agents": [
+   "cyberagent-lead",
+   "physics-eval"
+  ],
+  "validity": "设计建议，同事原文未报告验证",
+  "tags": [
+   "collaboration"
+  ]
+ }
+]

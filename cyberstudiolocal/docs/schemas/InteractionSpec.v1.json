@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "ContactEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "title": "Part",
+          "type": "string"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "t0": {
+          "title": "T0",
+          "type": "number"
+        },
+        "t1": {
+          "title": "T1",
+          "type": "number"
+        },
+        "confidence": {
+          "default": 1.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "region": {
+          "default": "",
+          "title": "Region",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "object_id",
+        "t0",
+        "t1"
+      ],
+      "title": "ContactEvent",
+      "type": "object"
+    },
+    "Phase": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "t0": {
+          "title": "T0",
+          "type": "number"
+        },
+        "t1": {
+          "title": "T1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "t0",
+        "t1"
+      ],
+      "title": "Phase",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "InteractionSpec.v1",
+      "default": "InteractionSpec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "episode_id": {
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "object_id": {
+      "default": "",
+      "title": "Object Id",
+      "type": "string"
+    },
+    "frame": {
+      "default": "",
+      "title": "Frame",
+      "type": "string"
+    },
+    "phases": {
+      "items": {
+        "$ref": "#/$defs/Phase"
+      },
+      "title": "Phases",
+      "type": "array"
+    },
+    "contacts": {
+      "items": {
+        "$ref": "#/$defs/ContactEvent"
+      },
+      "title": "Contacts",
+      "type": "array"
+    },
+    "confidence": {
+      "default": 1.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "reconstruction_source": {
+      "default": "",
+      "title": "Reconstruction Source",
+      "type": "string"
+    },
+    "observation_mask": {
+      "additionalProperties": true,
+      "title": "Observation Mask",
+      "type": "object"
+    }
+  },
+  "required": [
+    "episode_id"
+  ],
+  "title": "InteractionSpec",
+  "type": "object"
+}

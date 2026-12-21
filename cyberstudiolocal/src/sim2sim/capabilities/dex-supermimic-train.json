@@ -1,0 +1,43 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "algorithm_id": "ext.dex-supermimic.train",
+  "version": "0.1.0",
+  "revision": "upstream-9d70d455",
+  "owner": "platform",
+  "entrypoint": "cmd:python -m sim2sim.adapters.cyber_train",
+  "capability": "s2s/policy-training",
+  "runtime": {"env": "dex-supermimic-gpu"},
+  "inputs": {},
+  "outputs": {"checkpoint": "PolicyCheckpoint", "report": "TrainingReport"},
+  "capabilities": ["train"],
+  "stage": "train",
+  "supports": {"robots": ["wuji-hand1", "wuji-hand2"], "tasks": ["hand1-reorient", "hand2-reorient", "hand2-pen-spin"],
+               "backends": ["mjlab", "mujoco-warp"]},
+  "config": {
+    "upstream_task": {"type": "enum", "choices": ["hand2-reorient", "hand1-reorient", "hand2-pen-spin"], "default": "hand2-reorient",
+                      "stage": "train", "impact": ["policy"],
+                      "description": "上游训练入口的 --task。不叫 task，是因为平台把配置里的 task 保留给评测任务的登记 id"},
+    "seed": {"type": "integer", "range": [0, 1000000], "default": 42, "stage": "train", "impact": ["policy"]},
+    "max_iterations": {"type": "integer", "range": [1, 50000], "default": 8000, "stage": "train", "impact": ["policy", "cost"],
+                       "description": "训练迭代次数；上游发布的权重是 8000 次"},
+    "wm_only_iters": {"type": "integer", "range": [0, 50000], "default": null, "stage": "train", "impact": ["policy"],
+                      "description": "开头只训练世界模型的迭代数；不给即上游默认值"},
+    "save_interval": {"type": "integer", "range": [1, 50000], "default": null, "stage": "train",
+                      "description": "每隔多少次迭代存一个中间检查点（留在执行主机上）；不给即上游默认值"},
+    "log_interval": {"type": "integer", "range": [1, 10000], "default": null, "stage": "train",
+                     "description": "每隔多少次迭代输出一次日志，也是进度更新的间隔；不给即上游默认值"},
+    "num_envs": {"type": "integer", "range": [2, 16384], "default": null, "stage": "train", "impact": ["policy", "cost"],
+                 "description": "并行环境数；不给即上游默认值"}
+  },
+  "deterministic": false,
+  "evidence_kind": "sim",
+  "timeout_s": 28800,
+  "code_paths": ["../adapters/cyber_train.py"],
+  "changelog": "把上游 Dex-SuperMimic 的训练入口（dex-supermimic-train）接成平台能力：后台作业、进度、可取消，产出最终检查点与训练报告",
+  "known_limits": [
+    "算法是上游 CumulusAlpha/Dex-Supermimic 的实现（基于世界模型），这里只是封装；根目录代码与权重未声明许可（P-21）",
+    "需要带 NVIDIA 显卡的执行环境；GPU 上的仿真不是逐位确定的，同一配置两次训练结果不会完全相同",
+    "hand2-pen-spin 需要先在执行主机上下载动作数据，这里没有处理",
+    "只交回最终检查点；中间检查点与 TensorBoard 记录留在执行主机的作业目录里"
+  ]
+}

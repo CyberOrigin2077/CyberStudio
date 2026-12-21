@@ -1,0 +1,326 @@
+[
+  {
+    "schema_version": "Lesson.v1",
+    "version": 3,
+    "lesson_id": "locomotion-stance",
+    "title": "先让支撑解释动作：站定窗分部位看，全身浮基分配双足支撑，再加腰臂动作",
+    "layer": "skill",
+    "source": {
+      "experiment": "f501-apollo-locomotion",
+      "who": "同事的 Playbook 与放枪—拉椅、托枪实验说明；人对走近与站定的判断（PLAYBOOK:231）",
+      "evidence": [
+        "Studio_F501/F501_PLAYBOOK.md:231（人区分走近与站定：保留前段走路，站定后主要用左臂，允许自然平衡；划站定窗，固定机位分别看头、躯干、非操作臂、足底和腕，把稳定性加到控制回报里）",
+        "Studio_F501/F501_PLAYBOOK.md:309（让支撑解释动作：站立脚锁接触面，查脚跟、趾端、鞋底角点和滑移；单纯抬高脚或钉死骨盆会掩盖问题）",
+        "Studio_F501/F501_PLAYBOOK.md:310（用逆动力学指出下一项约束：非负法向力、摩擦锥、压力中心、力矩余量）",
+        "Studio_F501/F501_PLAYBOOK.md:208（固定骨盆和提高刚度仅供诊断，正式测试从头执行）",
+        "Studio_F501/README.md:38（独立试验加载关键帧初态；没有平衡控制器时机器人可能跌倒；不要把 XML 默认位置当任务初态）",
+        "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:17（returnstand.py 按全身浮基方程分配支撑力）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PLANT.md:5（右脚主动换步，单独提高关节跟踪强度无法消除）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PLANT.md:13（support_control.py 按浮动基座方程求接触力矩及目标关节控制）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/STANCE.md:7（运动学参考里脚底几乎不动、骨盆三轴峰峰值仍有约 19–101 mm，不能据此证明平衡）"
+      ],
+      "evidence_kind": "sim（同事历史仿真与控制说明）+ human（人工判断）",
+      "result_type": "历史控制方法与诊断准则，需在当前场景复验"
+    },
+    "applies_to": {
+      "tasks": [
+        "02_chair",
+        "chair-pull",
+        "locomotion"
+      ],
+      "robots": [
+        "Apollo + CyberHand",
+        "apollo-cyberhand"
+      ],
+      "scenes": [
+        "F501"
+      ]
+    },
+    "trigger": "起步前倾、回摆、初始冲击或双脚滑动；一提速度就抖；站定段头和躯干晃",
+    "earliest_failure": "同一物理起点先测无迈步站立，再加腰臂动作；若原地已失稳，先查初始足面、姿态和速度，再看承重脚、质心转移和下一落点",
+    "cause_hypothesis": "示范姿态与机器人物理初态不同；只跟踪关节角不会主动分配双足支撑力，压力中心落不到支撑面里；站立脚接触面、滑移和支撑力矩分配决定能否站稳",
+    "human_judgment": "人区分走近与站定：保留前段走路，站定后主要用左臂，允许自然平衡，希望通过学习改善稳定性；哪些身体动作是必要平衡、哪些是多余动作由人判断（PLAYBOOK:231）",
+    "checks": [
+      {
+        "name": "站定窗分部位",
+        "how": "划出本应静止的站定窗，固定机位分别看头、躯干、非操作臂、足底和腕；报脚底位移、骨盆与头部的峰峰值和二阶差分，不只报平均",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "支撑可行性",
+        "how": "在接触表下检查 M q̈ + b = Sᵀτ + Jᵀλ：非负法向力、摩擦锥、压力中心、关节力矩与速度余量，找残差最早超限处；脚下无可行力就改支撑时序或站位",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "足底接触",
+        "how": "站立脚锁接触面，检查脚跟、趾端、鞋底角点和滑移；分足测法向力与剪切，双足汇总载荷区分不出支撑侧",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "无迈步对照",
+        "how": "从任务关键帧初态（不是 XML 默认位置）先测原地站立，再逐步加入腰臂动作，比较首次失稳时刻",
+        "op": null,
+        "threshold": null
+      }
+    ],
+    "cheapest_validation": "同一物理起点先测无迈步站立，再加腰臂动作；逆动力学筛查通过后仍需自由接触仿真",
+    "recommended_fix": "用全身浮基方程求接触力与加速度，把支撑约束的解转成关节控制目标，随全身运动重新分配左右足载荷（同事的放枪站立与步态都这样做）；把稳定性加进控制回报，保留原参考做对照。若只有固定骨盆、单纯抬高脚或加大刚度才稳，回退并改支撑时序或站位",
+    "boundary": "同事在两种接触模型的历史场景里验证；当前合并场景的初态、足底几何、物体布置和时钟须重核；控制增益与步态参数只作方法依据，不照搬",
+    "counterexamples": "单独提高关节跟踪强度消除不了右脚的主动换步（PLANT.md:5）；运动学参考里脚底几乎不动时骨盆三轴峰峰值仍有约 19–101 mm，不能据此证明平衡（STANCE.md:7）；固定骨盆和加刚度只供诊断",
+    "agents": [
+      "physics-diag",
+      "cyber-scribe",
+      "cyber-mimic",
+      "physics-eval",
+      "audit"
+    ],
+    "validity": "同事历史仿真里的控制做法与人工判断；未在合并场景复验",
+    "tags": [
+      "locomotion",
+      "gait",
+      "dynamics",
+      "chair-pull",
+      "stance"
+    ]
+  },
+  {
+    "schema_version": "Lesson.v1",
+    "version": 3,
+    "lesson_id": "locomotion-transfer",
+    "title": "迈步前先换重：压力中心移到支撑脚、摆动脚卸载后再离地，分足检查支撑与摆动",
+    "layer": "skill",
+    "source": {
+      "experiment": "f501-apollo-locomotion",
+      "who": "同事的 Playbook 与放枪—拉椅说明；同事的步态控制源码",
+      "evidence": [
+        "Studio_F501/F501_PLAYBOOK.md:309（摆动脚按局部地形给净空，离地与落地渐变；转身不稳先查承重脚、质心转移和下一落点）",
+        "Studio_F501/F501_PLAYBOOK.md:137（身体环境交互：支撑面切换、步态与软接触优化；出口是新支撑可持续，四肢仍可执行下一段）",
+        "Studio_F501/F501_PLAYBOOK.md:310（脚下无可行力就改支撑时序或站位）",
+        "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:32（绕桌用人体接近方向和修过的搬椅起始脚位作为依据，自主搜索步点，步幅与时长不等于原片）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/steps.py:17-42（步态规划：换重、摆动、抬脚；压力中心在两脚间转移，质心目标由压力中心预览得到）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/steps.py:43-73（每个控制步用全身浮基方程同时求足底力与加速度，转成关节控制）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/around.py:35（换重与摆动时长先用小网格比较）"
+      ],
+      "evidence_kind": "sim（同事历史仿真与控制源码）",
+      "result_type": "历史控制方法，需在当前场景复验"
+    },
+    "applies_to": {
+      "tasks": [
+        "02_chair",
+        "chair-pull",
+        "locomotion"
+      ],
+      "robots": [
+        "Apollo + CyberHand",
+        "apollo-cyberhand"
+      ],
+      "scenes": [
+        "F501"
+      ]
+    },
+    "trigger": "骨盆向前移而双足钉地，或两脚同时滑动；拖脚；转身时失稳",
+    "earliest_failure": "逐步检查首次换脚：双足实测承重是否交换、摆动侧是否离地有净空、支撑侧是否滑移、向目标的推进和身体倾角",
+    "cause_hypothesis": "人体示范的根部平移不是机器人的驱动指令；两脚都承重时直接追关节角会拖脚；压力中心没先移到支撑脚，摆动脚就带着载荷离地",
+    "human_judgment": "保留绕行、双手扶手承重、向外拉、撤手的真实过程；步幅与时长允许机器人自己重排，不要求等于原片",
+    "checks": [
+      {
+        "name": "换重时序",
+        "how": "按预定落脚侧比较分足法向载荷：摆动脚离地前载荷应已转到支撑脚；记录换重开始、离地、落地和再次承重的时刻",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "摆动净空与落地",
+        "how": "摆动脚离地净空、落地速度与落地后滑移；离地与落地应渐变，不是瞬间跳变",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "质心跟踪",
+        "how": "质心相对由压力中心预览得到的目标的误差，以及足底位置误差；误差持续超限或身体碰到桌椅即判这一步失败",
+        "op": null,
+        "threshold": null
+      }
+    ],
+    "cheapest_validation": "从同一站稳状态只走前一两步，分足看载荷交换、净空、滑移和推进，再加后续步",
+    "recommended_fix": "先规划落脚点与朝向，用压力中心在两脚间的转移生成质心位置、速度、加速度目标，每步用全身浮基求解足底力与关节力矩；换重和摆动时长按需放慢或重排（同事历史量级：换重约 0.3 s、摆动约 0.47 s、抬脚约 5 cm，先用小网格选定）。步点必须从当前场景重新生成。只有摆动脚确实卸载、支撑脚不打滑且有净推进才保留候选，否则回退",
+    "boundary": "同事历史场景的接触模型与当前合并场景不同；时长与抬脚只作量级起点，落脚坐标不照搬",
+    "counterexamples": "单纯抬高摆动脚或钉死骨盆能让画面好看，但会掩盖支撑问题（PLAYBOOK:309）；双足汇总载荷区分不出支撑侧",
+    "agents": [
+      "physics-diag",
+      "cyber-scribe",
+      "cyber-mimic",
+      "physics-eval",
+      "audit"
+    ],
+    "validity": "同事历史仿真里的步态做法；未在合并场景复验",
+    "tags": [
+      "locomotion",
+      "gait",
+      "dynamics",
+      "chair-pull",
+      "transfer"
+    ]
+  },
+  {
+    "schema_version": "Lesson.v1",
+    "version": 3,
+    "lesson_id": "locomotion-search",
+    "title": "绕行步点按最早出错的那几步局部搜索，对整段行走打分；时长先定，从缓存续算，最终从零复核",
+    "layer": "skill",
+    "source": {
+      "experiment": "f501-apollo-locomotion",
+      "who": "同事的放枪—拉椅说明与 Playbook；同事的步点搜索源码",
+      "evidence": [
+        "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:17（探索行走时仅从缓存续算，最终需要从第零步重新复核）",
+        "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:32（绕桌依据人体接近方向和修过的起始脚位自主搜索步点，步幅与时长不等于原片）",
+        "Studio_F501/F501_PLAYBOOK.md:311（只重解失败所在窗口，修正后从真实上游重跑）",
+        "Studio_F501/F501_PLAYBOOK.md:259（一段反复修好、接下一段又坏时，用上一段真实末态替换理想起点）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/learn_around.py:4-18（每轮 8 个候选、Pool(8)，最多 65 轮；扰动集中在上次失败的那几步；第 9 行把换重、摆动、骨盆高度三项的方差设为 0）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/around.py:26-35（失败判据与打分；换重与摆动时长先用小网格比较）",
+        "CyberStudio_F501_Research/experiments_delta.zip!current/runs/wbrl/return_chair/finalturn.py:1-23、newturn.py:1-16、settle.py:1-16（只改末尾几步，从缓存前缀续算并断言前缀一致，每轮 6 个候选）"
+      ],
+      "evidence_kind": "sim（同事历史仿真与搜索源码）",
+      "result_type": "历史搜索方法，需在当前场景复验"
+    },
+    "applies_to": {
+      "tasks": [
+        "02_chair",
+        "chair-pull",
+        "locomotion"
+      ],
+      "robots": [
+        "Apollo + CyberHand",
+        "apollo-cyberhand"
+      ],
+      "scenes": [
+        "F501"
+      ]
+    },
+    "trigger": "前几步通过，但转弯、避桌或站定失败；绕行要走十几步",
+    "earliest_failure": "记录每个候选的失败步号与原因（质心偏离超限、跌倒、身体碰桌椅），以首个失败时刻定位要改的步",
+    "cause_hypothesis": "前一支撑期的速度和落脚朝向会把偏差带入下一步；只改终点往往破坏前段",
+    "human_judgment": "保留绕行、双手扶手承重、向外拉、撤手的真实过程；步幅与时长允许机器人自己重排，不要求等于原片",
+    "checks": [
+      {
+        "name": "打分口径",
+        "how": "整段行走前进到首次碰撞或质心误差超限的时刻为主，减去最大偏差；成功要求走完全程、无非足底接触、质心误差与末端误差在阈值内",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "前缀一致",
+        "how": "从缓存续算的候选，前缀状态要与缓存逐元素一致（同事用断言检查），否则续算结果不可比",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "从零复核",
+        "how": "选定后从第 0 步连续重放整条路线，核对路径与躯干、髋膝到桌椅的间距，以及末态能否接下一动作",
+        "op": null,
+        "threshold": null
+      }
+    ],
+    "cheapest_validation": "先在本机用一个候选的短前缀确认脚本与打分能跑，再上服务器做多候选并行搜索",
+    "recommended_fix": "以人体接近方向和起始脚位生成初始步点，每步参数是落脚 x、y、朝向；每轮在当前最好解附近高斯采样几到十个候选并行打分，扰动幅度集中在上次失败的那几步，并对初始路线限幅；换重与摆动时长先用小网格定好，搜索中固定；转弯和站定只改末尾几步，从缓存的前缀状态续算；失败候选和否决原因留档。若候选靠碰撞转向、牺牲前段或只延长原地等待，回退到上一最好解",
+    "boundary": "限同事那套落脚编码与场景；路线坐标、候选数与轮数不照搬，只用其做法",
+    "counterexamples": "此卡上一版写“扰动换重时长”是错的：同事搜索里换重、摆动与骨盆高度三项方差为 0（learn_around.py:9），时长是先用小网格比较后固定的（around.py:35）。同事后段把末尾若干步换成新初值再搜，总步数从 18 变成 20，不能把步数或轮数上限当实际迭代次数",
+    "agents": [
+      "physics-diag",
+      "cyber-scribe",
+      "cyber-mimic",
+      "physics-eval",
+      "audit"
+    ],
+    "validity": "同事历史仿真里的搜索做法；验收是从第 0 步重放核对（return_chair/README.md:32）",
+    "tags": [
+      "locomotion",
+      "gait",
+      "dynamics",
+      "chair-pull",
+      "search"
+    ]
+  },
+  {
+    "schema_version": "Lesson.v1",
+    "version": 3,
+    "lesson_id": "locomotion-handoff",
+    "title": "站定后检验能否接入下一动作：用真实到达状态试接弯腰抓扶手，站位不对就回退末几步",
+    "layer": "skill",
+    "source": {
+      "experiment": "f501-apollo-locomotion",
+      "who": "同事的 Playbook 与放枪—拉椅说明；平台对素材包旧版运动学种子的几何检查",
+      "evidence": [
+        "Studio_F501/F501_PLAYBOOK.md:5（能保持五秒不倒，却在下一步必须撞椅子，当前站位仍需改）",
+        "Studio_F501/F501_PLAYBOOK.md:259（用上一段真实末态替换理想起点，比较位置、速度、接触和稳定余量；只有理想起点成功时向前扩大优化窗口，约束交接的速度、受力和下一动作可达性）",
+        "Studio_F501/F501_PLAYBOOK.md:154（比较位置、速度、受力、相位、未释放物体、控制器历史；只比较最终姿态不够）",
+        "Studio_F501/F501_PLAYBOOK.md:344（拉椅先规划绕行与站位，再弯腰握两侧扶手，联合优化步点和双手分力；脚滑要查椅脚阻力与身体支撑）",
+        "Studio_F501/README.md:38（连续模式交接时传递实际机器人、物体、控制器及相位状态，不能跳转到预设关键帧）",
+        "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md:32（修过的搬椅起始脚位）",
+        "平台 physdiag event-check 对素材包 reference/robot_seed.npz（旧版运动学种子）的几何检查，12-21 复核：F1238 起左膝与椅子接触 17 帧"
+      ],
+      "evidence_kind": "sim（同事历史仿真）+ 设计建议 + 几何检查",
+      "result_type": "历史交接做法与诊断准则，需在当前场景复验"
+    },
+    "applies_to": {
+      "tasks": [
+        "02_chair",
+        "chair-pull",
+        "locomotion"
+      ],
+      "robots": [
+        "Apollo + CyberHand",
+        "apollo-cyberhand"
+      ],
+      "scenes": [
+        "F501"
+      ]
+    },
+    "trigger": "顺利绕到椅旁，弯腰或抬手时前倾、膝盖碰椅、够不到扶手，或转段冲击异常",
+    "earliest_failure": "用真实到达状态与理想起点分别试接下一段，比较首次支撑峰值、稳定时间、手到扶手的距离以及有无错误部位触椅",
+    "cause_hypothesis": "到达某点不保证有合适的朝向、脚宽、质心速度和承托余量；站位离椅太近或朝向不对，弯腰时膝盖或躯干先碰椅，或双手够不到扶手",
+    "human_judgment": "保留绕行、双手扶手承重、向外拉、撤手的真实过程；步幅与时长允许机器人自己重排，不要求等于原片；弯腰双手分别握两侧扶手，腿不能推椅",
+    "checks": [
+      {
+        "name": "交接状态",
+        "how": "记录末端双足位姿、质心速度、足底载荷、执行器命令、控制器内部状态与物体状态；以真实到达状态接下一段，不跳到预设关键帧",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "下一动作可达",
+        "how": "在到达状态下求弯腰抓扶手的可达性：手到左右扶手区的距离、膝和躯干到椅子的间距；必须撞椅才能抓到就是站位错了",
+        "op": null,
+        "threshold": null
+      },
+      {
+        "name": "下游回归",
+        "how": "交接后逐段查看接触冲击、手部载荷、椅子外移与释放；区分缺测、提前跌倒和完整任务失败",
+        "op": null,
+        "threshold": null
+      }
+    ],
+    "cheapest_validation": "对到达状态做一次静态可达性与间距检查（几何，秒级），再从同一状态跑短物理试接",
+    "recommended_fix": "上游优化时把下游可达性放进打分，按落脚稳定条件平滑过渡到弯腰抓扶手，保留肩臂及手部反馈；若末端站位让抓持退化或必须碰椅，回退末几步重新优化站位，而不是在抓椅阶段加补偿",
+    "boundary": "同事历史结果在两个场景间交接（见 f501-dynamics-scene-switch）；当前合并场景一次初始化，交接只发生在阶段之间，站位坐标不照搬",
+    "counterexamples": "素材包旧版运动学种子在弯腰准备段左膝碰椅 17 帧（F1238 起）：站到了椅旁不等于站位可用；单段从理想起点成功、从上游真实末态接上失败时，先测交接分布",
+    "agents": [
+      "physics-diag",
+      "cyber-scribe",
+      "cyber-mimic",
+      "physics-eval",
+      "audit"
+    ],
+    "validity": "同事历史做法与设计准则；未在合并场景复验",
+    "tags": [
+      "locomotion",
+      "gait",
+      "dynamics",
+      "chair-pull",
+      "handoff"
+    ]
+  }
+]

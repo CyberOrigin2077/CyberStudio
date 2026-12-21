@@ -1,0 +1,213 @@
+/* 研发管线（.pl-）：面板放得下全部阶段列时按阶段从左到右分列并用 SVG 画依赖关系（.is-graph），否则按阶段竖排。
+   宽屏：详情在流程图右侧，随页面吸顶、高度跟内容走（不在面板内滚动）；较窄：结果摘要在流程图上方，详情在流程图下方 */
+
+/* ---------------------------------------------------------------- 管线切换与运行背景条 */
+.pl-switch { margin: -8px 0 16px; flex-wrap: wrap; max-width: 100%; }
+.pl-switch a { white-space: normal; }
+.pl-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--hair); border-radius: var(--r-m); background: var(--sunk); font-size: 13.5px; color: var(--ink-2); }
+.pl-run-i { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; min-width: 0; }
+.pl-k { color: var(--ink-3); }
+.pl-run-prog { color: var(--ink-2); }
+.pl-run-fail { color: var(--red); }
+.pl-run-note { color: var(--ink-3); font-size: 13px; gap: 0 2px; }
+.pl-run-trace { margin-left: auto; }
+
+/* ---------------------------------------------------------------- 结果摘要（较窄布局：流程图上方） */
+.pl-top { margin: 0 0 20px; padding: 16px 18px; display: grid; gap: 14px; }
+.pl-top .pl-d-lede { max-width: 110ch; }
+
+/* ---------------------------------------------------------------- 布局：流程图 + 详情 */
+.pl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.pl-flow-panel { min-width: 0; padding: 16px 14px 12px; }
+.pl-flow-scroll { overflow-x: auto; overflow-y: hidden; }
+.pl-flow { position: relative; padding: 4px 4px 16px; }
+.pl-edges { display: none; }
+.pl-grid { position: relative; z-index: 1; display: grid; gap: 18px; }
+.pl-stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.pl-col-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink-2); line-height: 1.35; }
+.pl-col-n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-hi); font-size: 11.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pl-stage.is-pending .pl-col-head { color: var(--ink-3); }
+.pl-stage.is-pending .pl-col-n { border-style: dashed; }
+.pl-col-empty { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+
+/* 节点卡（窄屏：左名称右状态的横排卡） */
+.pl-node { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: start; min-width: 0;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--raise); color: var(--ink); text-decoration: none; }
+.pl-node:hover { border-color: var(--line-hi); }
+.pl-node[aria-current="true"] { border-color: var(--lime); background-image: linear-gradient(var(--lime-wash), var(--lime-wash)); box-shadow: 0 0 0 1px var(--lime-line); }
+.pl-node[aria-current="true"] .pl-node-name { color: var(--lime); }
+.pl-node-name { grid-column: 1; font-size: 13.5px; font-weight: 600; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.pl-node-impl { grid-column: 1; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.pl-node.is-stub .pl-node-impl { color: var(--amber); }
+.pl-node-st { grid-column: 2; grid-row: 1 / span 2; justify-self: end; max-width: 100%; }
+/* 两段式状态（“已跑通（占位实现）”）用共享的 .chip.wrap；只在“（”处断行，不把词拆开 */
+.pl-node-st .chip.wrap > span { word-break: keep-all; }
+.pl-node-note { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+.pl-node.is-failed { border-color: rgba(240, 133, 122, .55); }
+.pl-node.is-plan { border-style: dashed; border-color: var(--line-hi); background: var(--panel); }
+.pl-node.is-plan .pl-node-name { color: var(--ink-2); }
+.pl-node.is-plan[aria-current="true"] { border-color: var(--lime); border-style: dashed; }
+.pl-m { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 3px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.pl-m small { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.pl-m b { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; font-size: 14px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.pl-m-a { color: var(--ink-3); font-weight: 500; }
+.pl-m-b { color: var(--lime); }
+.pl-m-arrow { color: var(--ink-3); font-weight: 400; font-size: 12px; }
+.pl-m .pl-m-sub { flex-basis: 100%; }
+/* 链路含占位实现或合成数据（A 线）：卡片上的数字灰显，不当作研究结果突出 */
+.pl-flow-panel.is-selftest .pl-m b { color: var(--ink-2); font-weight: 500; }
+
+/* 连线（只在分列图中绘制） */
+.pl-edge { fill: none; stroke: var(--ink-3); stroke-opacity: .62; stroke-width: 1.5; stroke-linecap: round; marker-end: url(#plArrow); }
+.pl-edge.is-plan { stroke-dasharray: 4 4; marker-end: url(#plArrowPlan); }
+.pl-edge.is-on { stroke: var(--ink); stroke-opacity: 1; stroke-width: 2; marker-end: url(#plArrowOn); }
+.pl-edges.has-sel .pl-edge:not(.is-on) { stroke-opacity: .28; }
+.pl-mk path { fill: var(--ink-3); fill-opacity: .8; }
+.pl-mk.is-on path { fill: var(--ink); fill-opacity: 1; }
+
+.pl-legend { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin: 10px 0 0; padding: 10px 4px 0; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-3); }
+.pl-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.pl-ln { display: inline-block; width: 22px; height: 0; border-top: 1.5px solid var(--ink-3); opacity: .8; }
+.pl-ln.dash { width: 18px; height: 12px; border: 1.5px dashed var(--line-hi); border-radius: 3px; opacity: 1; }
+.pl-legend .pl-wide-only { display: none; }
+
+/* ---------------------------------------------------------------- 详情面板与摘要 */
+.pl-side { min-width: 0; padding: 16px 18px; display: grid; gap: 14px; align-content: start; }
+.pl-d-head { display: grid; gap: 4px; }
+.pl-d-stage { font-size: 12.5px; color: var(--ink-3); }
+.pl-d-title { font-size: 18px; line-height: 1.35; scroll-margin-top: 12px; }
+.pl-d-title:focus { outline: none; }
+.pl-d-title:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.pl-d-head .pl-d-badges { margin-top: 4px; }
+.pl-d-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pl-d-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(280px, 40%), 1fr)); gap: 14px 28px; align-items: start; }
+.pl-d-summary { grid-template-columns: minmax(0, 1fr); }
+.pl-d-sec { display: grid; gap: 7px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--hair); }
+.pl-d-h { font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.pl-d-hnote { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.pl-d-sec > p { font-size: 14px; line-height: 1.65; color: var(--ink); }
+.pl-d-sec > .pl-d-algo { font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+.pl-d-rule { font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.pl-d-lede { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.pl-d-mech { font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.pl-d-caveat { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; line-height: 1.55; color: var(--amber); }
+.pl-d-caveat .i { flex: none; margin-top: 2px; }
+.pl-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 14px; margin: 0; font-size: 13.5px; line-height: 1.55; }
+/* 标签列最宽约 9.5 字，长标签（如“模型预测误差（留出探测，校准后）”）换行，不把数值挤成窄条 */
+.pl-kv dt { color: var(--ink-3); max-width: 9.5em; }
+.pl-kv dt .tip { margin: -3px 0 -3px 1px; }
+.pl-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.pl-kv dd .chip { margin-left: 4px; vertical-align: 1px; }
+.pl-kv dd .tip { margin-left: 2px; vertical-align: -6px; }
+.pl-metrics dd { font-variant-numeric: tabular-nums; }
+.pl-io-from { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 5px; font-size: 12.5px; color: var(--ink-3); }
+.pl-io-opt { display: block; margin-top: 5px; font-size: 12.5px; color: var(--ink-3); }
+.pl-steplink { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); font-size: 12.5px; line-height: 20px; color: var(--ink); text-decoration: none; }
+.pl-steplink:hover { border-color: var(--line-hi); }
+.pl-list { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+.pl-d-eval { display: grid; gap: 8px; margin-top: 4px; }
+.pl-d-note, .pl-d-sec > .pl-d-note { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+.pl-d-note .i { flex: none; margin-top: 2px; }
+.pl-d-note .pl-steplink { margin: 0 3px; }
+.pl-d-err { color: var(--red); font-size: 13.5px; }
+.pl-d-hint { display: flex; gap: 7px; align-items: flex-start; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); padding-top: 12px; border-top: 1px solid var(--hair); }
+.pl-d-hint .i { flex: none; margin-top: 2px; }
+.pl-d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; }
+.pl-back { padding: 5px 10px; font-size: 13px; }
+
+/* 校准步骤：参数的校准前、后取值（默认收起） */
+.pl-d-more > summary { cursor: pointer; width: fit-content; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-hi); text-underline-offset: 3px; }
+.pl-d-more > summary:hover { color: var(--ink); }
+.pl-d-more[open] > summary { margin-bottom: 8px; }
+.pl-params { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; }
+.pl-params li { display: grid; gap: 1px; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
+.pl-params li:last-child { border-bottom: 0; }
+.pl-pa-name { color: var(--ink-2); }
+.pl-pa-vals { color: var(--ink-3); }
+.pl-pa-vals b { color: var(--ink); font-weight: 600; }
+
+/* 这次运行的结果 */
+.pl-res { list-style: none; margin: 0; padding: 0; }
+.pl-res li { display: grid; gap: 3px; padding: 10px 0; border-top: 1px solid var(--hair); }
+.pl-res li:first-child { border-top: 0; padding-top: 2px; }
+.pl-res-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pl-res-name { font-size: 14px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-hi); text-underline-offset: 3px; }
+.pl-res-name:hover { color: var(--ink); }
+.pl-res-vals { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pl-res-vals .a { color: var(--ink-3); font-size: 14px; }
+.pl-res-vals .b { color: var(--lime); font-size: 18px; font-weight: 600; }
+.pl-res-vals .v { color: var(--ink); font-size: 18px; font-weight: 600; }
+/* 链路自检的结果：不用大号字突出 */
+.pl-res.is-quiet .pl-res-vals .v { color: var(--ink-2); font-size: 14px; font-weight: 500; }
+.pl-res-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+
+/* ---------------------------------------------------------------- 两条管线怎么衔接 */
+.pl-bridge { display: grid; gap: 16px; }
+.pl-br-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pl-br-box { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--raise); }
+.pl-br-box b { font-size: 14px; font-weight: 600; }
+.pl-br-box small { font-size: 12.5px; color: var(--ink-3); }
+.pl-br-box.is-head { border-color: var(--line-hi); }
+.pl-br-link { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 4px 0 4px 16px; font-size: 12.5px; color: var(--ink-3); }
+.pl-br-line { position: relative; flex: none; width: 0; height: 26px; border-left: 1.5px solid var(--ink-3); }
+.pl-br-line::after { content: ""; position: absolute; left: -5.5px; bottom: -1px; border: 4.5px solid transparent; border-top: 7px solid var(--ink-3); border-bottom: 0; }
+.pl-br-link.is-cut { color: var(--amber); }
+.pl-br-link.is-cut .pl-br-line { border-left-style: dashed; border-left-color: var(--amber); }
+.pl-br-link.is-cut .pl-br-line::after { border-top-color: var(--amber); }
+.pl-br-text { font-size: 14px; line-height: 1.7; color: var(--ink-2); max-width: 120ch; }
+
+/* ---------------------------------------------------------------- 分列图（.is-graph 由脚本按面板宽度判断：放得下全部阶段列才用） */
+.is-graph .pl-legend .pl-wide-only { display: inline-flex; }
+.is-graph .pl-legend .pl-narrow-only { display: none; }
+.is-graph .pl-flow { min-width: calc(var(--pl-n) * 104px + (var(--pl-n) - 1) * 28px); }
+.is-graph .pl-edges { display: block; position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.is-graph .pl-grid { grid-template-columns: repeat(var(--pl-n), minmax(0, 1fr)); column-gap: 28px; row-gap: 30px; align-items: stretch; }
+.is-graph .pl-stage { display: contents; }
+.is-graph .pl-col-head { grid-column: var(--c); grid-row: 1; align-self: end; margin-bottom: -8px; padding-bottom: 8px; border-bottom: 1px solid var(--hair); font-size: 13px; }
+.is-graph .pl-stage.is-pending .pl-col-head { border-bottom-style: dashed; }
+.is-graph .pl-col-empty { grid-column: var(--c); grid-row: 2; }
+.is-graph .pl-node { grid-column: var(--c); grid-row: var(--r); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 11px 11px; }
+.is-graph .pl-node-st { max-width: 100%; }
+.is-graph .pl-m { align-self: stretch; margin-top: auto; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 1px; padding-top: 7px; }
+.is-graph .pl-m .pl-m-sub { flex-basis: auto; }
+
+@media (min-width: 861px) {
+  .pl-br-flow { grid-template-columns: minmax(0, 1fr) minmax(120px, .75fr) minmax(0, 1fr) minmax(120px, .75fr) minmax(0, 1fr); align-items: center; }
+  .pl-br-link { flex-direction: column-reverse; justify-content: center; gap: 5px; min-height: 0; padding: 0 10px; text-align: center; }
+  .pl-br-line { width: 100%; height: 0; border-left: 0; border-top: 1.5px solid var(--ink-3); }
+  .pl-br-line::after { left: auto; right: -1px; bottom: auto; top: -5.25px; border: 4.5px solid transparent; border-left: 7px solid var(--ink-3); border-right: 0; }
+  .pl-br-link.is-cut .pl-br-line { border-top-style: dashed; border-top-color: var(--amber); }
+  .pl-br-link.is-cut .pl-br-line::after { border-left-color: var(--amber); border-top-color: transparent; }
+  /* 流程图上方的结果摘要：几项结果并排成一行 */
+  .pl-top .pl-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 28px; }
+  .pl-top .pl-res li { border-top: 0; padding-top: 2px; }
+}
+
+/* 宽屏：详情在右侧，随页面吸顶；高度跟内容走（不固定高度、不在面板内滚动）。断点按列数定，与 pipeline.js 的 WIDE_Q 一致：
+   卡片至少约 118px 宽才放得下“已跑通（占位实现）”两行；更窄时摘要放到流程图上方、详情放到流程图下方 */
+@media (min-width: 1560px) {
+  .pl-layout.pl-n8 { grid-template-columns: minmax(0, 1fr) 340px; }
+  .pl-layout.pl-n8 .pl-side { position: sticky; top: 72px; }
+  .pl-layout.pl-n8 .pl-back { display: none; }
+}
+@media (min-width: 1440px) {
+  .pl-layout.pl-n6 { grid-template-columns: minmax(0, 1fr) 340px; }
+  .pl-layout.pl-n6 .pl-side { position: sticky; top: 72px; }
+  .pl-layout.pl-n6 .pl-back { display: none; }
+}
+
+@media (max-width: 640px) {
+  .pl-switch { display: flex; flex-direction: column; align-items: stretch; }
+  .pl-run { gap: 8px 14px; }
+  .pl-run-trace { margin-left: 0; }
+  .pl-run-more { display: none; }
+  .pl-side, .pl-top { padding: 14px; }
+  .pl-kv { grid-template-columns: 1fr; gap: 1px; }
+  .pl-kv dt { max-width: none; }
+  .pl-kv dd { margin-bottom: 7px; }
+  .pl-res-top { flex-wrap: wrap; }
+}
+@media (forced-colors: active) {
+  .pl-edge { stroke: CanvasText; }
+  .pl-node[aria-current="true"] { outline: 2px solid Highlight; }
+}

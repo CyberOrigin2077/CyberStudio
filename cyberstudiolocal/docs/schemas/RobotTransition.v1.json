@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "description": "数组本体存 NPZ：state, action, next_state, contact, dt, terminated, truncated。",
+  "properties": {
+    "schema_version": {
+      "const": "RobotTransition.v1",
+      "default": "RobotTransition.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "robot": {
+      "title": "Robot",
+      "type": "string"
+    },
+    "twin": {
+      "title": "Twin",
+      "type": "string"
+    },
+    "controller": {
+      "default": "",
+      "title": "Controller",
+      "type": "string"
+    },
+    "env": {
+      "title": "Env",
+      "type": "string"
+    },
+    "episode_id": {
+      "default": "",
+      "title": "Episode Id",
+      "type": "string"
+    },
+    "n": {
+      "title": "N",
+      "type": "integer"
+    },
+    "dt": {
+      "title": "Dt",
+      "type": "number"
+    },
+    "state_names": {
+      "items": {
+        "type": "string"
+      },
+      "title": "State Names",
+      "type": "array"
+    },
+    "action_names": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Action Names",
+      "type": "array"
+    },
+    "source": {
+      "const": "sim_executed",
+      "default": "sim_executed",
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "robot",
+    "twin",
+    "env",
+    "n",
+    "dt",
+    "state_names",
+    "action_names"
+  ],
+  "title": "RobotTransitionHeader",
+  "type": "object"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "colmap",
+  "name": "COLMAP",
+  "capabilities": [
+    "r2s/3d-reconstruction"
+  ],
+  "summary_zh": "通用的运动恢复结构（SfM）与多视图立体（MVS）重建流水线，带图形界面和命令行。常被用来给后续的 NeRF / 3D Gaussian Splatting 训练提供相机位姿。",
+  "url": "https://github.com/colmap/colmap",
+  "paper_url": null,
+  "license": {
+    "spdx": "BSD-3-Clause",
+    "source_url": "https://raw.githubusercontent.com/colmap/colmap/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "LICENSE 原文写明 COLMAP 本体采用 new BSD 许可（三条款）。同一段还提醒：依赖库各自单独许可，带这些依赖一起构建可能影响最终产物的许可。"
+  },
+  "inputs_zh": "有序或无序的图像集合。",
+  "outputs_zh": "SfM 阶段输出相机位姿与稀疏三维点；MVS 阶段输出稠密点云与网格。",
+  "runtime_notes_zh": "提供 Windows、Linux 等平台的二进制、conda 包、Docker 镜像和 Python 绑定 pycolmap；有 CUDA 版 wheel，从源码构建时可通过 HIP/ROCm 支持 AMD GPU。稠密重建是否必须有 GPU，本次读到的页面没有写明。README 只给了论文的 BibTeX、没有给链接，所以 paper_url 留空。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/colmap/colmap",
+    "https://raw.githubusercontent.com/colmap/colmap/HEAD/LICENSE",
+    "https://colmap.github.io/"
+  ]
+}

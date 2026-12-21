@@ -1,0 +1,27 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "asap",
+  "name": "ASAP",
+  "capabilities": [
+    "s2r/dynamics-adaptation",
+    "s2s/motion-imitation"
+  ],
+  "summary_zh": "通过对齐仿真与真实物理来训练人形机器人敏捷全身技能的研究代码（基于 HumanoidVerse，面向 Unitree G1）：先训练运动跟踪策略，再训练一个“增量动作模型”来补偿仿真与真实的动力学差异，并据此微调策略。",
+  "url": "https://github.com/LeCAR-Lab/ASAP",
+  "paper_url": "https://arxiv.org/pdf/2502.01143",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/LeCAR-Lab/ASAP/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明项目为 MIT。SMPL 与 AMASS 需自行从原站下载，它们的许可 README 没有说明。"
+  },
+  "inputs_zh": "重定向后的参考运动文件（.pkl）；训练增量动作模型时需要带动作记录的运动数据（README 有采集真机数据的示例脚本）。",
+  "outputs_zh": "运动跟踪策略检查点、增量动作模型检查点、微调后的策略；sim2sim 与 sim2real 使用 ONNX 模型。",
+  "runtime_notes_zh": "训练可用 IsaacGym、IsaacSim 4.2.0 加 IsaacLab，或 Genesis；sim2sim 用 MuJoCo；真机部署用 ROS 2 Humble 与 unitree_sdk2_python，需要 29 自由度配置的 Unitree G1。注意完成度：README 的待办清单里，MuJoCo sim2sim 与 UnitreeSDK sim2real 的发布仍是未勾选状态，尽管正文里已有对应章节。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/LeCAR-Lab/ASAP",
+    "https://raw.githubusercontent.com/LeCAR-Lab/ASAP/HEAD/LICENSE"
+  ]
+}

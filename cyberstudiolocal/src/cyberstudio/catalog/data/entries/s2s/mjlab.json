@@ -1,0 +1,30 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "mjlab",
+  "name": "mjlab",
+  "capabilities": [
+    "s2s/policy-training",
+    "s2s/motion-imitation"
+  ],
+  "summary_zh": "把 Isaac Lab 的 manager 式环境接口搬到 MuJoCo Warp 上的轻量强化学习框架，自带速度跟踪与参考运动模仿（跟踪）任务。BeyondMimic 的运动跟踪训练仓库已归档，并指明后续工作在这里继续。",
+  "url": "https://github.com/mujocolab/mjlab",
+  "paper_url": "https://arxiv.org/abs/2601.22074",
+  "license": {
+    "spdx": "Apache-2.0",
+    "source_url": "https://raw.githubusercontent.com/mujocolab/mjlab/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "README 写明 mjlab 为 Apache-2.0；src/mjlab/utils/lab_api/ 下的工具代码取自 NVIDIA Isaac Lab，保留其 BSD-3-Clause 许可（见各文件头）。"
+  },
+  "inputs_zh": "任务标识（如 Mjlab-Velocity-Flat-Unitree-G1、Mjlab-Tracking-Flat-Unitree-G1）与并行环境数；跟踪任务还需要参考运动数据集（通过 W&B registry 指定）。",
+  "outputs_zh": "训练好的策略检查点（示例保存到 Weights & Biases），可用 play 命令回放评估。",
+  "runtime_notes_zh": "训练需要 NVIDIA GPU；macOS 只支持评估；基于 MuJoCo Warp；用 uv 或 Docker 安装。README 里只点名了 Unitree G1。README 首页没有提到域随机化、ONNX 导出和所用的强化学习库（RSL-RL 的 README 把 mjlab 列为其配套环境框架之一）。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/mujocolab/mjlab",
+    "https://raw.githubusercontent.com/mujocolab/mjlab/HEAD/README.md",
+    "https://raw.githubusercontent.com/mujocolab/mjlab/HEAD/LICENSE",
+    "https://github.com/HybridRobotics/whole_body_tracking",
+    "https://github.com/leggedrobotics/rsl_rl"
+  ]
+}

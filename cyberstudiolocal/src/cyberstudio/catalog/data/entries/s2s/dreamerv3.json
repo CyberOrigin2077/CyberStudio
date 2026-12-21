@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "dreamerv3",
+  "name": "DreamerV3",
+  "capabilities": [
+    "s2s/world-model"
+  ],
+  "summary_zh": "基于世界模型的通用强化学习算法：从经验中学一个能预测未来表征与奖励的世界模型，再在模型“想象”出的轨迹上训练行动者-评论家策略。本仓库在 Danijar Hafner 的账号下（LICENSE 的版权人也是他），README 称其为重新实现，并声明与 Google / DeepMind 无关。",
+  "url": "https://github.com/danijar/dreamerv3",
+  "paper_url": "https://arxiv.org/pdf/2301.04104",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/danijar/dreamerv3/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": ""
+  },
+  "inputs_zh": "环境交互数据（观测、动作、奖励），通过配置选择环境（如 crafter、atari）。",
+  "outputs_zh": "训练出的世界模型与策略；训练指标输出到终端、JSON Lines 文件等。",
+  "runtime_notes_zh": "Python 3.11 以上，基于 JAX；在 Linux 与 Mac 上测试；默认用 GPU，也可切到 CPU 或 TPU；提供 Dockerfile。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/danijar/dreamerv3",
+    "https://raw.githubusercontent.com/danijar/dreamerv3/HEAD/LICENSE"
+  ]
+}

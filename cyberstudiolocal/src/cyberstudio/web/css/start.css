@@ -1,0 +1,30 @@
+/* 开始 */
+.st-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.st-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 16px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r-l); }
+.st-step h2 { font-size: 17px; margin-bottom: 10px; }
+.st-step > div > p { margin: 10px 0 6px; font-size: 14px; color: var(--ink-2); }
+.st-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-hi); color: var(--ink-2); font-size: 14px; }
+.st-step.done .st-n { border-color: var(--lime-line); color: var(--lime); background: var(--lime-wash); }
+.st-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.st-card { padding: 14px 16px; background: var(--sunk); border-radius: var(--r-m); min-width: 0; }
+.st-card header { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.st-card h3 { font-size: 15px; }
+.st-card p { margin: 6px 0; font-size: 13.5px; color: var(--ink-2); }
+.st-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.st-copy code { flex: 1; min-width: 0; padding: 8px 12px; background: var(--plane); border: 1px solid var(--hair); border-radius: 8px; font: 12.5px/1.6 var(--mono); overflow-wrap: anywhere; }
+.st-copy.block code { white-space: pre; overflow-x: auto; }
+.st-copy.say code { font: 14.5px/1.7 var(--sans); }
+.st-seen { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-2); }
+.st-seen .i { color: var(--lime); }
+.st-recent { margin: 0; padding: 0; list-style: none; background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r-m); }
+.st-recent li + li { border-top: 1px solid var(--hair); }
+.st-recent a { display: flex; gap: 12px; align-items: center; padding: 12px 16px; text-decoration: none; }
+.st-recent a:hover { background: var(--raise); }
+.st-recent .i { margin-left: auto; color: var(--ink-3); }
+.st-recent .chip .i { margin-left: 0; color: inherit; }
+.st-stages { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.st-stages > div { padding: 16px 18px; background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r-m); min-width: 0; }
+.st-stages h3 { font-size: 15px; margin-bottom: 10px; }
+.st-cap { margin-top: 10px; font-size: 14px; }
+.st-cap b { font-weight: 500; }
+.st-cap ul { margin: 3px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }

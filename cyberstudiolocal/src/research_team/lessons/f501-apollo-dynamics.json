@@ -1,0 +1,367 @@
+[
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "f501-dynamics-support",
+  "version": 1,
+  "title": "按压时枪柄先滑还是食指先偏？先测承托，再调扣压",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "F501 Apollo 同事的控制与训练归档，按证据复核后提炼",
+   "evidence": [
+    "CyberStudio_F501_Training/README.md 22",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/PRESS_SUPPORT.md 3–16",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/rescue_cases.json before、after",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_motion.py 5",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_loop/monitor.py 11–25",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_loop/roll2_audit.npz q[:,88]",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/hook_loop/roll3_audit.npz q[:,88]"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史对照与调参方法，未计入本次本机评测"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "食指碰到滑块，行程仍不足。受扰后枪在手里滚动，或参考能按下而实际跟踪失败。",
+  "earliest_failure": "按物理子步比较首次失去承托、枪掌相对姿态漂移、食指碰滑块及滑轨响应，注明未到达的阶段。",
+  "cause_hypothesis": "桌沿挡住入孔路径、中指或小指提前失力、食指侧向力过大、参考把目标行程直接写入都可能出现同一表象。",
+  "human_judgment": "承托指先提枪，净空足够后食指入孔。食指负责扣压。",
+  "checks": [
+   {
+    "name": "局部基线",
+    "how": "先用原始命令从相同真实前缀复验。记录接触部件、各承托指法向力、滑移、行程、限幅和碰撞。只有接触标签时承重未知。"
+   },
+   {
+    "name": "隔离承托",
+    "how": "保留身体、左臂、早期取枪和食指命令，先试承托时窗与幅度。若工具联动了其他参数，只报告组合效果。"
+   },
+   {
+    "name": "真实传力",
+    "how": "分别记录入孔、食指对滑块施力、沿滑轴的分量、实际行程、枪尖距对应灯芯距离。上限超程另报。"
+   }
+  ],
+  "cheapest_validation": "先比较同版固定命令与只调整承托的一组，观察失力是否先于行程回落。保持同样的扰动、时间窗和评价阈值。",
+  "recommended_fix": "准入须有可复验的基线和承托提前失效的证据。先小幅调整承托，若握持恢复但行程仍不足，再检查食指滑轴。原通过样本丢失、提前穿桌或控制饱和即回退，重新检查进孔和支撑。",
+  "boundary": "历史两批各剔除一条无扰动对照。后续轮同时改过较早的手指参数，不能归因到某一指。局部仿真不能证明从取枪到三烛的连续成功。",
+  "counterexamples": "运动学目标 4.16 mm。历史 roll2、roll3 虽有食指触发器接触，峰值仅 2.954、2.556 mm，均未过 4 mm。",
+  "validity": "历史承托扩展搜索在两批局部扰动中分别为 24/48→42/48、34/48→45/48。新运行须单独报告。",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "tags": [
+   "dynamics",
+   "control",
+   "grasp",
+   "support",
+   "diagnosis"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "f501-dynamics-index-feedback",
+  "version": 1,
+  "title": "食指力反馈是否值得保留？分开扣动和保持，用配对扰动检验",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "F501 Apollo 同事的控制与训练归档，按证据复核后提炼",
+   "evidence": [
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/INDEX_FEEDBACK.md 5–34",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/shear_bias.json fixed、feedback",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/candle_reward/loop/screen/support/pickup/span/push2/seat/turn/stance/plant/shear_holdout.json fixed、feedback",
+    "CyberStudio_F501_Training/Flow15/controller.py 10–25",
+    "CyberStudio_F501_Training/Flow15/flow/README.md 28–32"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史对照与调参方法，未计入本次本机评测"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "扣压时侧向力高，行程波动。调大增益后峰值升高，或一批扰动变好、另一批退化。",
+  "earliest_failure": "比较滑轨轴向力与侧向力，区分扣动段首次失去触发和保持段首次断握。用相同参考和实际起点。",
+  "cause_hypothesis": "侧向摩擦、反馈时延、输出限幅、承托不稳都可能导致波动。新版固定命令本身也可能已经改善。",
+  "human_judgment": "保持指腹握持，食指独立扣压，腕肘和转场尽量贴合示范。",
+  "checks": [
+   {
+    "name": "隔离反馈",
+    "how": "固定同版基础命令、前缀状态、增益以外的设置及偏差样本，比较关反馈与开反馈。单列无扰动复验。"
+   },
+   {
+    "name": "控制通道",
+    "how": "历史食指对照将接触力去除滑轴分量，再经雅可比转置映射到关节。先查方向、量纲、更新时钟与饱和率，再单独试增益或滤波。"
+   },
+   {
+    "name": "配对留出",
+    "how": "逐例报原有通过、救回、丢失、均失败。冻结候选后另换未参与选择的扰动，分别检查扣动、保持、碰撞和下游入口。"
+   }
+  ],
+  "cheapest_validation": "用同一实际初态先跑固定命令，再单开食指修正。观察行程和侧向力是否同时改善，分开检查峰值与持续时间。",
+  "recommended_fix": "承托仍在、食指作用面正确才准入反馈试验。若固定命令已能通过而反馈丢失旧样本、峰值越界或留出反转，回退固定命令，再按偏差强度排查。",
+  "boundary": "历史对照从固定起点施加食指偏差，只检查首根附近局部表现。Flow15/controller.py 另有基于历史力最小值的残差示例，不能从档案命令反推实际启用了哪种反馈。",
+  "counterexamples": "同版固定对反馈，种子 902617 为 28/48→34/48，救回 8、丢失 2。187923 为 25/48→23/48，救回 4、丢失 6。只看第一批会误选。",
+  "validity": "历史仿真未证实反馈能跨扰动稳定改善。新的本机控制器需独立对照。",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "tags": [
+   "dynamics",
+   "control",
+   "index",
+   "feedback",
+   "comparison",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "f501-dynamics-t2a",
+  "version": 2,
+  "title": "T2a 训练判读先截断无效步，分开末态持握、食指触发和三烛",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "F501 Apollo 同事的控制与训练归档，按证据复核后提炼",
+   "evidence": [
+    "CyberStudio_F501_Training/README.md 16、38、50–52",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/run.sh 10–22",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/task.py 530–536",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/eval.py 34–56",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/analysis_press/ignition/check.py 17–35",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/candle_reward/score.py 7–28",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/runs/candle_contact/check.txt",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/runs/t2a_wm_v17/NOTE.txt",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/runs/t2a_wm_v17/eval_5500/eval.json",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/runs/candle_contact/eval_500/eval.npz",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/runs/candle_base/eval_500/eval.npz",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/runs/t2a_wm_v17/eval_5500/eval.npz",
+    "Studio_F501/F501_PLAYBOOK.md:264、404、425（分层：做得到但很少遇到再改探索；冻结旧基线比较；事件前移再续训，总分涨而关键接触为零查奖励漏洞）",
+    "CyberStudio_F501_Research/dialogue/HANDOVER_T2a.md:278（探索问题：策略从没碰到远侧面，v18 加从按压段起步）"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史对照与调参方法，未计入本次本机评测"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "世界模型损失下降、训练回报上升，但有效持枪或触发不增加。准备跨检查点比较时也要先核对参考。",
+  "earliest_failure": "按首个终止之前的有效期统计到达下托、合拢、持枪、扳机各阶段的回合，分开未到达与到达后失败。",
+  "cause_hypothesis": "回报、末态 success 和点亮条件不同。终止后仍在滚动，动作参考、相位标签或加载权重也可能不一致。",
+  "human_judgment": "保留任务对握要求与食指扣压要求。",
+  "checks": [
+   {
+    "name": "绑定训练与评测",
+    "how": "保留原配参考的结果，记录实际加载摘要、热启动来源、归一化、动作缩放、时钟、初态与种子。新参考重评单列。"
+   },
+   {
+    "name": "有效前缀",
+    "how": "首终止步本身及以后无效，负值表示未终止。首次非有限姿态或高度起截断。按有效步计碰撞标签与阶段分母，碰撞标签不能换算法向力。"
+   },
+   {
+    "name": "事件口径",
+    "how": "末态 success 只测离桌、任三指及末位姿。另查触发阶段持枪与食指新触发。三烛还要逐根记录点亮、碰撞和时序。"
+   }
+  ],
+  "cheapest_validation": "先复核归档，若需要 GPU 先做预检和计划。学习对照固定参考、设备条件、种子、预算及评价器，保留不同版本失败回归。",
+  "recommended_fix": "准入训练前排除时钟、接触几何和不可达。同事 PLAYBOOK 的分层：做得到但很少遇到再改探索（:264）；总分涨而关键接触率为零先查奖励漏洞，必要事件稳定前移且前段没退化再续训，否则回退已核基线（:404、425）。同事 T2a 在 0/32 时也查过探索：手从没碰到把手远侧面，于是加了从按压段起步（交接文档 5.2）。不能更换评测阈值或丢弃失败回合。",
+  "boundary": "历史 V17 5500 使用 335 点 v15，Base 与 Contact 500 使用 423 点 candidate。后两份均从 V17 5500 热启动，不能冒充 V17 500 或 3000。三个片段均止于 F426，首烛窗口始于 F453。",
+  "counterexamples": "Contact 500 曾离桌超过 2 cm 的回合，含终止后为 22，有效期为 13。有效期内 2 回合曾任三指持枪，无一达到拇指加另两承托指的对握。",
+  "validity": "历史三组末态各 0/32。T2a 仅覆盖取枪与按压。Flow15 为分段控制与参数搜索，不能归功于 T2a。",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "tags": [
+   "dynamics",
+   "control",
+   "training",
+   "t2a",
+   "gpu",
+   "gates"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "f501-dynamics-chair-load",
+  "version": 1,
+  "title": "双手拉椅先看载荷传递，再调双手预载与站立反馈",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "F501 Apollo 同事的控制与训练归档，按证据复核后提炼",
+   "evidence": [
+    "CyberStudio_F501_Training/Studio_F501/tasks/02_chair/task.json 78–90",
+    "CyberStudio_F501_Training/F501/pipeline/chair/roll.py 84–165",
+    "CyberStudio_F501_Training/F501/pipeline/chair/policy.py 13–18、47–67",
+    "CyberStudio_F501_Training/F501/pipeline/chair/train.sh 5–7",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/trials/link2.75.json",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/trials/sole2000.json",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/finalaudit.py 21–22",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/soft2400.npz loads"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史对照与调参方法，未计入本次本机评测"
+  },
+  "applies_to": {
+   "tasks": [
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "两手都接触、椅子移动到位，仍出现一手掉力、脚滑、摇摆或身体碰椅。",
+  "earliest_failure": "按接触子步定位双侧扶手首次缺力、身体接触峰值、足底滑移和椅子开始外移的相对次序。",
+  "cause_hypothesis": "手椅相对位置偏差、预载时机、足底支撑或初态漂移均可造成位移。总合力可能来自错误区域。",
+  "human_judgment": "弯腰双手分别握住两侧扶手外拉，不抓靠背，不用腿推动。",
+  "checks": [
+   {
+    "name": "部位与时序",
+    "how": "按左右扶手、靠背及身体分组。保留单点峰值、整手合力、最长连续失力、非手部法向力与冲量。区分几何轻触和施力代偿。"
+   },
+   {
+    "name": "控制诊断",
+    "how": "历史 roll.py 将参考加速度、位置速度误差与足底支撑项组合成力矩，利用手椅相对位置修正。对齐阶段后，先分测足底和抓持，再按掌、指、预载分别对照。"
+   },
+   {
+    "name": "独立复验",
+    "how": "检查外拉投影、最大倾角、抬升、邻物、卸载次序、末次离手后的漂移。区分预置检查点、纯策略及 85% 上肢参考混合。"
+   }
+  ],
+  "cheapest_validation": "同一交接状态先测无手静置漂移，再看原控制是否能维持双侧指定区域。脚先滑就查站位和支撑，掌偏而指未加载才试相对位姿反馈。",
+  "recommended_fix": "有可信受力分区才准入双手控制比较。单独试预载时窗或掌部反馈，保持接触配置与动作时钟。回退任何靠新非手力、错误方向、失稳或撤手失败换得的改善。",
+  "boundary": "历史 soft2400 以整手对整椅合力统计，核心 5120 个 1 ms 步双手各 >1 N。扶手框单点力或 20 ms 均值不可替代。缺分区或冲量时，代偿保留未知。",
+  "counterexamples": "link2.75 双手比例约 99.98%，终点误差 11.44 mm，非手峰值 510.43 N。sole2000 双手 100%，非手峰值仍为 243.21 N。不能由此认定是腿推。",
+  "validity": "历史双扶手控制器与另行训练的拉椅策略分开登记。若实测工具不支持椅子，保留待验。",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "tags": [
+   "dynamics",
+   "control",
+   "chair-pull",
+   "contact",
+   "feedback",
+   "audit"
+  ]
+ },
+ {
+  "schema_version": "Lesson.v1",
+  "lesson_id": "f501-dynamics-handoff",
+  "version": 1,
+  "title": "从放枪到拉椅，先复核接力状态与接触模型，再改控制",
+  "layer": "skill",
+  "source": {
+   "experiment": "f501-apollo-dynamics",
+   "who": "F501 Apollo 同事的控制与训练归档，按证据复核后提炼",
+   "evidence": [
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/README.md 13、25、30–34",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/soft.py 4–15",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/verified.npz q、v",
+    "CyberStudio_F501_Training/F501/current/runs/wbrl/return_chair/soft2400.npz qpos、vinit、loads",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/drop.py 25–41",
+    "CyberStudio_F501_Research/experiments_delta.zip!/current/runs/wbrl/return_chair/released.npz f"
+   ],
+   "evidence_kind": "sim（同事历史仿真）与控制源码",
+   "result_type": "历史对照与调参方法，未计入本次本机评测"
+  },
+  "applies_to": {
+   "tasks": [
+    "01_ignite",
+    "igniter",
+    "02_chair",
+    "chair-pull"
+   ],
+   "robots": [
+    "Apollo + CyberHand",
+    "apollo-cyberhand"
+   ],
+   "scenes": [
+    "F501"
+   ]
+  },
+  "trigger": "放置后物体漂移，或控制器只在理想起点通过，接入前段后足底冲击或抓姿失效。",
+  "earliest_failure": "定位枪桌接触、手枪末触、支撑转移、换场与首次冲击。记录位置、速度、相位和控制器历史的断点。",
+  "cause_hypothesis": "落点参考不同、松手过早、切换时步长或脚底几何改变、滤波与积分状态丢失，都能让后段偏离。",
+  "human_judgment": "枪由桌面支撑后撤手。保持已认可的上游动作，检查真实交接。",
+  "checks": [
+   {
+    "name": "释放",
+    "how": "核对目标坐标与回投依据。分开几何贴近、桌面实际支撑、手部卸载和末次分离后的稳定。"
+   },
+   {
+    "name": "交接",
+    "how": "对齐前段末态和后段初态的机器人与物体状态、接触预载、步相和控制缓存。记录模型差异与第一个异常物理步。"
+   },
+   {
+    "name": "成对回归",
+    "how": "同一候选比较理想入口与真实上游末态。保持已认可前缀，重测接触切换、控制峰值和真实下游退出。"
+   }
+  ],
+  "cheapest_validation": "先查历史前缀是否重叠、物体状态如何续接。按相同末态复测切换前后几何、冲击与支撑，不给任一分支额外重置。",
+  "recommended_fix": "只有入口和模型条件已核才准入控制调参。若误差始于换场，先回查接触配置与过渡。控制器本身失稳再单改反馈或前馈。下游恶化即回退原控制并保留失败样本。",
+  "boundary": "改步长、摩擦、碰撞几何或接触软化属于新物理配置，不能计作纯控制收益。轨迹有共同前缀时去重。历史与本机新仿真分别标识。",
+  "counterexamples": "历史桌枪首触到手枪末触相隔 0.376 s，只是接触间隔。交接位置速度差为零，仍从 2 ms 改到 1 ms 并更换足底接触，使用 2.4 s 过渡。",
+  "validity": "57.972 s 已含 Flow15 前缀，另接 14.720 s。历史分段控制记录没有证明单一网络连续成功。",
+  "agents": [
+   "physics-diag",
+   "cyber-mimic",
+   "physics-eval",
+   "audit"
+  ],
+  "tags": [
+   "dynamics",
+   "control",
+   "handoff",
+   "release",
+   "diagnosis"
+  ]
+ }
+]

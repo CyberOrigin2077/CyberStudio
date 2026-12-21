@@ -1,0 +1,2619 @@
+{
+ "e15_report": {
+  "arms": [
+   {
+    "arm": "active",
+    "metrics": [
+     {
+      "a": [
+       3,
+       3,
+       3
+      ],
+      "b": [
+       3,
+       3,
+       3
+      ],
+      "category": "cost",
+      "delta": [
+       0,
+       0,
+       0
+      ],
+      "evidence": "sim",
+      "fixture_lineage": false,
+      "mean_delta": 0.0,
+      "metric": "cost.hidden_probes",
+      "n": 3,
+      "negative": 0,
+      "positive": 0,
+      "std_delta": 0.0,
+      "unit": ""
+     },
+     {
+      "a": [
+       0.00303447042708638,
+       0.0030390314133733726,
+       0.003032215869837271
+      ],
+      "b": [
+       0.003018770692812905,
+       0.00301728715436302,
+       0.003019766255576662
+      ],
+      "category": "model",
+      "delta": [
+       -1.5699734273475017e-05,
+       -2.174425901035242e-05,
+       -1.2449614260608838e-05
+      ],
+      "evidence": "sim",
+      "fixture_lineage": false,
+      "mean_delta": -1.663120251481209e-05,
+      "metric": "model.holdout_rmse_rad",
+      "n": 3,
+      "negative": 3,
+      "positive": 0,
+      "std_delta": 4.716813550422432e-06,
+      "unit": "rad"
+     },
+     {
+      "a": [
+       0.9562412028089973,
+       0.956175430780988,
+       0.9562737148125872
+      ],
+      "b": [
+       0.956467601946683,
+       0.9564889954186953,
+       0.9564532453628517
+      ],
+      "category": "model",
+      "delta": [
+       0.00022639913768573994,
+       0.0003135646377072643,
+       0.00017953055026453946
+      ],
+      "evidence": "sim",
+      "fixture_lineage": false,
+      "mean_delta": 0.0002398314418858479,
+      "metric": "model.holdout_improvement",
+      "n": 3,
+      "negative": 0,
+      "positive": 3,
+      "std_delta": 6.801914617403087e-05,
+      "unit": ""
+     }
+    ]
+   }
+  ],
+  "complete": true,
+  "runs": [
+   [
+    "active",
+    0,
+    "succeeded"
+   ],
+   [
+    "active",
+    1,
+    "succeeded"
+   ],
+   [
+    "active",
+    2,
+    "succeeded"
+   ],
+   [
+    "fixed",
+    0,
+    "succeeded"
+   ],
+   [
+    "fixed",
+    1,
+    "succeeded"
+   ],
+   [
+    "fixed",
+    2,
+    "succeeded"
+   ]
+  ]
+ },
+ "env": {
+  "mujoco": "4.1.0",
+  "numpy": "2.5.5",
+  "platform": "darwin-arm64",
+  "pydantic": "2.14.4",
+  "python": "3.13.5",
+  "scipy": "1.18.1"
+ },
+ "key": {
+  "e15/active/0": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.00016567740334807532,
+     "coupling": 0.7204695840159461,
+     "damping_mcp": 0.026516564119779977,
+     "damping_pip": 0.010637576216879073,
+     "delay": 0.033756810553877026,
+     "frictionloss": 0.0019346978110394996,
+     "kp_mcp": 0.6586638415780718,
+     "kp_pip": 0.3942305470505998,
+     "stiffness": 0.030448889971261696
+    },
+    "nfev": 76,
+    "residual_scale": 1.0046737586584062,
+    "std": {
+     "armature": 1.5888771420893148e-06,
+     "coupling": 0.000154260670251604,
+     "damping_mcp": 0.00022432549962411058,
+     "damping_pip": 8.494124513294583e-05,
+     "delay": 9.448714717395276e-05,
+     "frictionloss": 6.552745834248106e-05,
+     "kp_mcp": 0.00537990026992093,
+     "kp_pip": 0.0021596969052174696,
+     "stiffness": 0.00016675713910769294
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "prbs",
+     "step-high-pose",
+     "step-both-l"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.00016567740334807532,
+     "coupling": 0.7204695840159461,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.026516564119779977,
+     "damping_pip": 0.010637576216879073,
+     "delay": 0.033756810553877026,
+     "force_limit": 0.6,
+     "frictionloss": 0.0019346978110394996,
+     "kp_mcp": 0.6586638415780718,
+     "kp_pip": 0.3942305470505998,
+     "mass_scale": 1.0,
+     "stiffness": 0.030448889971261696
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.003018770692812905,
+    "relative_improvement": 0.956467601946683
+   }
+  },
+  "e15/active/1": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.00016570662832932588,
+     "coupling": 0.7205031856372857,
+     "damping_mcp": 0.02628590408229097,
+     "damping_pip": 0.01057685915032651,
+     "delay": 0.033725514716018465,
+     "frictionloss": 0.001896550726067336,
+     "kp_mcp": 0.6531377747751652,
+     "kp_pip": 0.3917679063971794,
+     "stiffness": 0.03029932731029631
+    },
+    "nfev": 76,
+    "residual_scale": 0.9923371994816271,
+    "std": {
+     "armature": 1.560024312014112e-06,
+     "coupling": 0.00015238339948341528,
+     "damping_mcp": 0.0002185322545350878,
+     "damping_pip": 8.305988342464223e-05,
+     "delay": 9.356078499139401e-05,
+     "frictionloss": 6.377942975067321e-05,
+     "kp_mcp": 0.005246715899353925,
+     "kp_pip": 0.002106620525331838,
+     "stiffness": 0.00016294171364933453
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "prbs",
+     "step-high-pose",
+     "step-both-l"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.00016570662832932588,
+     "coupling": 0.7205031856372857,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.02628590408229097,
+     "damping_pip": 0.01057685915032651,
+     "delay": 0.033725514716018465,
+     "force_limit": 0.6,
+     "frictionloss": 0.001896550726067336,
+     "kp_mcp": 0.6531377747751652,
+     "kp_pip": 0.3917679063971794,
+     "mass_scale": 1.0,
+     "stiffness": 0.03029932731029631
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.00301728715436302,
+    "relative_improvement": 0.9564889954186953
+   }
+  },
+  "e15/active/2": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.00016603560995293154,
+     "coupling": 0.7204839922225521,
+     "damping_mcp": 0.02655079284609222,
+     "damping_pip": 0.010627215419717912,
+     "delay": 0.033765735160133245,
+     "frictionloss": 0.001968205070972978,
+     "kp_mcp": 0.6593016234810626,
+     "kp_pip": 0.39356807825832735,
+     "stiffness": 0.030510085891106556
+    },
+    "nfev": 77,
+    "residual_scale": 1.0048789362451136,
+    "std": {
+     "armature": 1.589164669625322e-06,
+     "coupling": 0.00015433251119921563,
+     "damping_mcp": 0.00022478632773085213,
+     "damping_pip": 8.489613530564678e-05,
+     "delay": 9.4467181275031e-05,
+     "frictionloss": 6.598260218256142e-05,
+     "kp_mcp": 0.005391484468033775,
+     "kp_pip": 0.002157062119622096,
+     "stiffness": 0.00016730759014366072
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "prbs",
+     "step-high-pose",
+     "step-both-l"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.00016603560995293154,
+     "coupling": 0.7204839922225521,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.02655079284609222,
+     "damping_pip": 0.010627215419717912,
+     "delay": 0.033765735160133245,
+     "force_limit": 0.6,
+     "frictionloss": 0.001968205070972978,
+     "kp_mcp": 0.6593016234810626,
+     "kp_pip": 0.39356807825832735,
+     "mass_scale": 1.0,
+     "stiffness": 0.030510085891106556
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.003019766255576662,
+    "relative_improvement": 0.9564532453628517
+   }
+  },
+  "e15/fixed/0": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.00016857745826164773,
+     "coupling": 0.7203524040204017,
+     "damping_mcp": 0.027268757913787,
+     "damping_pip": 0.010822871273206941,
+     "delay": 0.03366472954830274,
+     "frictionloss": 0.0019309228966618939,
+     "kp_mcp": 0.6720070884502211,
+     "kp_pip": 0.39615411035336906,
+     "stiffness": 0.030597599129211995
+    },
+    "nfev": 82,
+    "residual_scale": 1.0079125485125142,
+    "std": {
+     "armature": 4.294884351916436e-06,
+     "coupling": 0.0002040601142550738,
+     "damping_mcp": 0.0005839249392758322,
+     "damping_pip": 0.00014629085389514427,
+     "delay": 0.00027037464209381495,
+     "frictionloss": 7.773868539670146e-05,
+     "kp_mcp": 0.013461778967843962,
+     "kp_pip": 0.0025985881488109954,
+     "stiffness": 0.00017103581064525203
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "step-mcp-s",
+     "step-pip-s",
+     "chirp-low"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.00016857745826164773,
+     "coupling": 0.7203524040204017,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.027268757913787,
+     "damping_pip": 0.010822871273206941,
+     "delay": 0.03366472954830274,
+     "force_limit": 0.6,
+     "frictionloss": 0.0019309228966618939,
+     "kp_mcp": 0.6720070884502211,
+     "kp_pip": 0.39615411035336906,
+     "mass_scale": 1.0,
+     "stiffness": 0.030597599129211995
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.00303447042708638,
+    "relative_improvement": 0.9562412028089973
+   }
+  },
+  "e15/fixed/1": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.0001581604808018758,
+     "coupling": 0.7206009002547759,
+     "damping_mcp": 0.026406125167678547,
+     "damping_pip": 0.010460991851843373,
+     "delay": 0.034214333861424064,
+     "frictionloss": 0.0019699788033597614,
+     "kp_mcp": 0.6678622848628825,
+     "kp_pip": 0.3923368221054635,
+     "stiffness": 0.030485657647087536
+    },
+    "nfev": 90,
+    "residual_scale": 0.9993155720972049,
+    "std": {
+     "armature": 4.15575546775593e-06,
+     "coupling": 0.00020242223236766518,
+     "damping_mcp": 0.0005654175467398527,
+     "damping_pip": 0.00014284082534799498,
+     "delay": 0.00026811673127295153,
+     "frictionloss": 7.731243196896276e-05,
+     "kp_mcp": 0.013337904299985522,
+     "kp_pip": 0.0025310281391169713,
+     "stiffness": 0.00016735258549989947
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "step-mcp-s",
+     "step-pip-s",
+     "chirp-low"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.0001581604808018758,
+     "coupling": 0.7206009002547759,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.026406125167678547,
+     "damping_pip": 0.010460991851843373,
+     "delay": 0.034214333861424064,
+     "force_limit": 0.6,
+     "frictionloss": 0.0019699788033597614,
+     "kp_mcp": 0.6678622848628825,
+     "kp_pip": 0.3923368221054635,
+     "mass_scale": 1.0,
+     "stiffness": 0.030485657647087536
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.0030390314133733726,
+    "relative_improvement": 0.956175430780988
+   }
+  },
+  "e15/fixed/2": {
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.0001664616081003881,
+     "coupling": 0.7204441200794592,
+     "damping_mcp": 0.026928207150880245,
+     "damping_pip": 0.010821652620188088,
+     "delay": 0.033751470076473035,
+     "frictionloss": 0.0019103556795277055,
+     "kp_mcp": 0.6658074143023522,
+     "kp_pip": 0.3966275990983979,
+     "stiffness": 0.030683783096873647
+    },
+    "nfev": 86,
+    "residual_scale": 1.00013730152486,
+    "std": {
+     "armature": 4.251284059389216e-06,
+     "coupling": 0.00020252314592996207,
+     "damping_mcp": 0.0005719214672958066,
+     "damping_pip": 0.00014537208736091953,
+     "delay": 0.00026852803405888183,
+     "frictionloss": 7.732582636928211e-05,
+     "kp_mcp": 0.01320915431940265,
+     "kp_pip": 0.002574387890876594,
+     "stiffness": 0.0001696747476513162
+    }
+   },
+   "fit.probes": {
+    "probes": [
+     "step-mcp-s",
+     "step-pip-s",
+     "chirp-low"
+    ]
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.0001664616081003881,
+     "coupling": 0.7204441200794592,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.026928207150880245,
+     "damping_pip": 0.010821652620188088,
+     "delay": 0.033751470076473035,
+     "force_limit": 0.6,
+     "frictionloss": 0.0019103556795277055,
+     "kp_mcp": 0.6658074143023522,
+     "kp_pip": 0.3966275990983979,
+     "mass_scale": 1.0,
+     "stiffness": 0.030683783096873647
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.06934538017215647,
+    "candidate_rmse": 0.003032215869837271,
+    "relative_improvement": 0.9562737148125872
+   }
+  },
+  "holdout_setup": {
+   "holdout_probes.probes": {
+    "probes": [
+     "ho-multisine",
+     "ho-step-mid",
+     "ho-chirp"
+    ]
+   }
+  },
+  "pipeline_b": {
+   "eval_fit.evaluation": {
+    "episodes": [
+     [
+      "s11-e01",
+      "success",
+      0.005836701956762731,
+      3.6109749437392953
+     ],
+     [
+      "s11-e02",
+      "success",
+      0.0074305292475070756,
+      4.940120197573369
+     ],
+     [
+      "s11-e03",
+      "success",
+      0.005499289873092515,
+      2.2824671023767906
+     ],
+     [
+      "s11-e04",
+      "success",
+      0.005375260895187292,
+      1.8638618576718413
+     ],
+     [
+      "s11-e05",
+      "success",
+      0.004932047592148846,
+      3.4095707139904645
+     ],
+     [
+      "s23-e01",
+      "success",
+      0.006052672419611278,
+      4.759118461348905
+     ],
+     [
+      "s23-e02",
+      "success",
+      0.004828769240413552,
+      0.9182490822959795
+     ],
+     [
+      "s23-e03",
+      "success",
+      0.0062963838752556935,
+      2.160375469522017
+     ],
+     [
+      "s23-e04",
+      "success",
+      0.005532028534956808,
+      5.824526937061247
+     ],
+     [
+      "s23-e05",
+      "success",
+      0.005159665642255673,
+      0.7211803166503677
+     ],
+     [
+      "s47-e01",
+      "success",
+      0.004998975254232051,
+      3.6588530309023333
+     ],
+     [
+      "s47-e02",
+      "success",
+      0.004753353227738204,
+      2.7410397519419067
+     ],
+     [
+      "s47-e03",
+      "success",
+      0.005296780541860278,
+      4.977453500281506
+     ],
+     [
+      "s47-e04",
+      "success",
+      0.005332272063806933,
+      2.1515382880649754
+     ],
+     [
+      "s47-e05",
+      "success",
+      0.007282712792259897,
+      9.054517735217814
+     ]
+    ],
+    "n_valid": 15,
+    "success_rate": 1.0
+   },
+   "eval_nominal.evaluation": {
+    "episodes": [
+     [
+      "s11-e01",
+      "failure",
+      0.03469791470784238,
+      40.07238849667764
+     ],
+     [
+      "s11-e02",
+      "failure",
+      0.03841148213776209,
+      40.93453646313337
+     ],
+     [
+      "s11-e03",
+      "failure",
+      0.032649243196347696,
+      41.46586218844355
+     ],
+     [
+      "s11-e04",
+      "failure",
+      0.036459102302203346,
+      40.06413349001882
+     ],
+     [
+      "s11-e05",
+      "failure",
+      0.027205275061433328,
+      37.09685601223824
+     ],
+     [
+      "s23-e01",
+      "failure",
+      0.030874045418449354,
+      40.43896612649069
+     ],
+     [
+      "s23-e02",
+      "failure",
+      0.02806970102472601,
+      39.712131236074555
+     ],
+     [
+      "s23-e03",
+      "failure",
+      0.036119463205638566,
+      40.60176203494617
+     ],
+     [
+      "s23-e04",
+      "failure",
+      0.02240572605831134,
+      40.660912080557225
+     ],
+     [
+      "s23-e05",
+      "failure",
+      0.030380533509859607,
+      40.28802038650062
+     ],
+     [
+      "s47-e01",
+      "failure",
+      0.02736007881792863,
+      40.20439332985065
+     ],
+     [
+      "s47-e02",
+      "failure",
+      0.027536752560310206,
+      41.338399704814286
+     ],
+     [
+      "s47-e03",
+      "failure",
+      0.023542135115541128,
+      39.670019226023086
+     ],
+     [
+      "s47-e04",
+      "failure",
+      0.03049055900281537,
+      37.6117069668212
+     ],
+     [
+      "s47-e05",
+      "failure",
+      0.03262476529701861,
+      44.623870831972575
+     ]
+    ],
+    "n_valid": 15,
+    "success_rate": 0.0
+   },
+   "fit.fit_report": {
+    "fit_params": {
+     "armature": 0.00016564764432367164,
+     "coupling": 0.7204853335254698,
+     "damping_mcp": 0.026569252600285472,
+     "damping_pip": 0.010664646126278907,
+     "delay": 0.033749716110276363,
+     "frictionloss": 0.0020160244231463434,
+     "kp_mcp": 0.6627059926923654,
+     "kp_pip": 0.3946360978696809,
+     "stiffness": 0.03050248127853525
+    },
+    "nfev": 170,
+    "residual_scale": 1.0185756276990447,
+    "std": {
+     "armature": 2.5717978908910734e-06,
+     "coupling": 0.00018165452999239888,
+     "damping_mcp": 0.0004075475247651827,
+     "damping_pip": 0.0001035064864551861,
+     "delay": 0.0001644467205847557,
+     "frictionloss": 7.231438206594563e-05,
+     "kp_mcp": 0.010189443253690204,
+     "kp_pip": 0.00210433612234294,
+     "stiffness": 0.0001342110880861021
+    }
+   },
+   "fit.twin_candidate": {
+    "params": {
+     "armature": 0.00016564764432367164,
+     "coupling": 0.7204853335254698,
+     "damping_dip": 0.006,
+     "damping_mcp": 0.026569252600285472,
+     "damping_pip": 0.010664646126278907,
+     "delay": 0.033749716110276363,
+     "force_limit": 0.6,
+     "frictionloss": 0.0020160244231463434,
+     "kp_mcp": 0.6627059926923654,
+     "kp_pip": 0.3946360978696809,
+     "mass_scale": 1.0,
+     "stiffness": 0.03050248127853525
+    }
+   },
+   "holdout.holdout_report": {
+    "accept": true,
+    "base_rmse": 0.0694139663936098,
+    "candidate_rmse": 0.0030236618946512532,
+    "relative_improvement": 0.9564401509992143
+   },
+   "holdout_probes.probes": {
+    "probes": [
+     "ho-multisine",
+     "ho-step-mid",
+     "ho-chirp"
+    ]
+   },
+   "probes.probes": {
+    "probes": [
+     "step-mcp-s",
+     "step-pip-s",
+     "chirp-low",
+     "multisine"
+    ]
+   }
+  }
+ },
+ "nominal_twin": "a-0f29c9a1513d484b",
+ "runs": {
+  "e15/active/0": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.0030089937140497947,
+    "holdout/model.holdout_improvement": 0.956467601946683,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.003018770692812905,
+    "model.fit_rmse_after_rad": 0.0030089937140497947,
+    "model.holdout_improvement": 0.956467601946683,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.003018770692812905
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "1a21ae1a5c40caab",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "933373f588d65d6c"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "a36136cb48778bdc"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "889c8c9ac9e300aa"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7f8b3b4c22d70c33"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "4a11ab80639ce373"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7af31473f32119e3"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "077d8e4b11f2cf75",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "0ad8314d2a296171",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "c8c2a55c0d5b472d",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "e15/active/1": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.0029720457708035213,
+    "holdout/model.holdout_improvement": 0.9564889954186953,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.00301728715436302,
+    "model.fit_rmse_after_rad": 0.0029720457708035213,
+    "model.holdout_improvement": 0.9564889954186953,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.00301728715436302
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "e2ace20b01cf03ae",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "933373f588d65d6c"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "fdfc1d6eb00435e0"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "889c8c9ac9e300aa"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "d244909211185ee9"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "4a11ab80639ce373"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "93ce683cc80c411d"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "077d8e4b11f2cf75",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "c3ee9e2c7a3cf0c6",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "60278e592538869e",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "e15/active/2": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.0030096082200656497,
+    "holdout/model.holdout_improvement": 0.9564532453628517,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.003019766255576662,
+    "model.fit_rmse_after_rad": 0.0030096082200656497,
+    "model.holdout_improvement": 0.9564532453628517,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.003019766255576662
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "ea91cee7701f5423",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "933373f588d65d6c"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "2ce7e96de361868b"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "889c8c9ac9e300aa"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "a87fb5da92fba5e2"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "4a11ab80639ce373"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "9b0a06abd7f74505"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "077d8e4b11f2cf75",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "3d2e3eea5f3d80f9",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "b08df22fd6735100",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "e15/fixed/0": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.0030186938761453523,
+    "holdout/model.holdout_improvement": 0.9562412028089973,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.00303447042708638,
+    "model.fit_rmse_after_rad": 0.0030186938761453523,
+    "model.holdout_improvement": 0.9562412028089973,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.00303447042708638
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "c9dea66e68b635e6",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "56672c672c101190"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "9e2f39d3d35931e8"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "6c8b91dfb994baad"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "df2eaf9b11034b8c"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "75e9673c043f5910"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "8790fabceca2a955"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "de2f8eb26b408b95",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "4152ac7afc91d23b",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "c65302bd75cb3cac",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "e15/fixed/1": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.0029929459676620624,
+    "holdout/model.holdout_improvement": 0.956175430780988,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.0030390314133733726,
+    "model.fit_rmse_after_rad": 0.0029929459676620624,
+    "model.holdout_improvement": 0.956175430780988,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.0030390314133733726
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "a827d710bbda1e25",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "56672c672c101190"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "615e657215392b58"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "6c8b91dfb994baad"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "61b772009091361e"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "75e9673c043f5910"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "430a44da65410e52"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "de2f8eb26b408b95",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "79c034903db39f62",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "ebf01c49e3a8d66c",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "e15/fixed/2": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "fit/cost.hidden_probes": 3,
+    "fit/model.fit_rmse_after_rad": 0.002995407043868298,
+    "holdout/model.holdout_improvement": 0.9562737148125872,
+    "holdout/model.holdout_rmse_base_rad": 0.06934538017215647,
+    "holdout/model.holdout_rmse_rad": 0.003032215869837271,
+    "model.fit_rmse_after_rad": 0.002995407043868298,
+    "model.holdout_improvement": 0.9562737148125872,
+    "model.holdout_rmse_base_rad": 0.06934538017215647,
+    "model.holdout_rmse_rad": 0.003032215869837271
+   },
+   "outputs": {
+    "fit.fit_report": {
+     "content": "e66d5e85b1c7648b",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "56672c672c101190"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "fc293fd83ffcbcd1"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "6c8b91dfb994baad"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "f3d0f0fa6880c983"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "75e9673c043f5910"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "f690c5aeb9d1bb01"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "fit.probes": {
+     "content": "de2f8eb26b408b95",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "fit.twin_candidate": {
+     "content": "44c45513461c365f",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "holdout.holdout_report": {
+     "content": "b6d4629f146b8a8d",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    }
+   }
+  },
+  "holdout_setup": {
+   "metrics": {
+    "cost.hidden_probes": 3,
+    "holdout_obs/cost.hidden_probes": 3
+   },
+   "outputs": {
+    "holdout_obs.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "4610ab0a67ca34c9"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "be98c132d5097b1a"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "a04f512ca39001aa"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "97b89da91c76518e"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "cf4658ee06e5bfc8"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "5ae5bf198b1a734f"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "holdout_probes.probes": {
+     "content": "f6385fc3be69d12d",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    }
+   }
+  },
+  "pipeline_b": {
+   "metrics": {
+    "compare/model.response_rmse_rad": 0.050983432055614064,
+    "cost.source_probes": 4,
+    "ctrl_fit/mimic.train_rmse_rad": 0.0051721670686453655,
+    "ctrl_nominal/mimic.train_rmse_rad": 0.0038562792155702307,
+    "eval_fit/control.mean_lag_ms": 3.5382564925759206,
+    "eval_fit/control.mean_rmse_rad": 0.005640496210472589,
+    "eval_fit/control.n_valid": 15,
+    "eval_fit/control.success_rate": 1.0,
+    "eval_fit/cost.hidden_episodes": 15,
+    "eval_nominal/control.mean_lag_ms": 40.318930571637516,
+    "eval_nominal/control.mean_rmse_rad": 0.030588451827745843,
+    "eval_nominal/control.n_valid": 15,
+    "eval_nominal/control.success_rate": 0.0,
+    "eval_nominal/cost.hidden_episodes": 15,
+    "fit/model.fit_rmse_after_rad": 0.0030519048342178565,
+    "fit/model.fit_rmse_before_rad": 0.05098343205561407,
+    "fit/model.residual_scale": 1.0185756276990447,
+    "hidden_obs/cost.hidden_probes": 4,
+    "holdout/model.holdout_improvement": 0.9564401509992143,
+    "holdout/model.holdout_rmse_base_rad": 0.0694139663936098,
+    "holdout/model.holdout_rmse_rad": 0.0030236618946512532,
+    "holdout_obs/cost.hidden_probes": 3,
+    "mock.interface_ok": true,
+    "mock/mock.interface_ok": true,
+    "model.fit_rmse_after_rad": 0.0030519048342178565,
+    "model.fit_rmse_before_rad": 0.05098343205561407,
+    "model.holdout_improvement": 0.9564401509992143,
+    "model.holdout_rmse_base_rad": 0.0694139663936098,
+    "model.holdout_rmse_rad": 0.0030236618946512532,
+    "model.residual_scale": 1.0185756276990447,
+    "model.response_rmse_rad": 0.050983432055614064,
+    "source_obs/cost.source_probes": 4
+   },
+   "outputs": {
+    "compare.comparison": {
+     "content": "3832e7303658f57f",
+     "evidence": "sim",
+     "kind": "ResponseComparison"
+    },
+    "compare.residuals": {
+     "arrays": {
+      "p00__residual": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "ddf6478b61b08995"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__residual": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "36396e10a84d4220"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__residual": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "8e84f75bbd22aa3c"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p03__residual": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "f06e9fe1091fc2de"
+      ],
+      "p03__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "Residuals"
+    },
+    "ctrl_fit.controller": {
+     "content": "ef087706da467a78",
+     "evidence": "sim",
+     "kind": "ControllerPackage"
+    },
+    "ctrl_nominal.controller": {
+     "content": "8a62b5ed12d254ea",
+     "evidence": "sim",
+     "kind": "ControllerPackage"
+    },
+    "eval_fit.evaluation": {
+     "content": "a4c69a20881e89f5",
+     "evidence": "sim",
+     "kind": "EvaluationReport"
+    },
+    "eval_fit.trajectories": {
+     "arrays": {
+      "s11-e01__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "334e2547c5baacb6"
+      ],
+      "s11-e01__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "ff978e5df82c6398"
+      ],
+      "s11-e01__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "807d9c8c6c4fb1c1"
+      ],
+      "s11-e01__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s11-e02__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "61103bfa2ea834f6"
+      ],
+      "s11-e02__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "20d58f67bdd1a72b"
+      ],
+      "s11-e02__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "7ba7bed5069f8d13"
+      ],
+      "s11-e02__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "TrajectoryBundle"
+    },
+    "eval_nominal.evaluation": {
+     "content": "11e30ccbd68d1058",
+     "evidence": "sim",
+     "kind": "EvaluationReport"
+    },
+    "eval_nominal.trajectories": {
+     "arrays": {
+      "s11-e01__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "1fd8247d3764099a"
+      ],
+      "s11-e01__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "6e155a7a0ea0a4ab"
+      ],
+      "s11-e01__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "807d9c8c6c4fb1c1"
+      ],
+      "s11-e01__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s11-e02__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "15520aa8a835c809"
+      ],
+      "s11-e02__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "362788db5db93622"
+      ],
+      "s11-e02__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "7ba7bed5069f8d13"
+      ],
+      "s11-e02__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s11-e03__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "6403b907f43025fa"
+      ],
+      "s11-e03__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "17e2ddbfa4fe8430"
+      ],
+      "s11-e03__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "9a7f0886a0062e58"
+      ],
+      "s11-e03__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s11-e04__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "0132d4388b6db4c7"
+      ],
+      "s11-e04__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "ab3d71030276ffe2"
+      ],
+      "s11-e04__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "08c65083b3d67775"
+      ],
+      "s11-e04__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s11-e05__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "ac81f85aaf6f2a9d"
+      ],
+      "s11-e05__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "803e0b49157998b3"
+      ],
+      "s11-e05__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "4d4df9e69df024ff"
+      ],
+      "s11-e05__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s23-e01__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "e9aa74c49220679a"
+      ],
+      "s23-e01__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "de77bb5ea3a3cbe6"
+      ],
+      "s23-e01__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "28917054f30b20fe"
+      ],
+      "s23-e01__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s23-e02__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "b816b4c72f08c87f"
+      ],
+      "s23-e02__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "284edebbd9a33af6"
+      ],
+      "s23-e02__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "c2a6d5bdfb0c9cdb"
+      ],
+      "s23-e02__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s23-e03__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "2b3efc4c89ab5e39"
+      ],
+      "s23-e03__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "3e4411d179ee3147"
+      ],
+      "s23-e03__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "3e7475cc4373c883"
+      ],
+      "s23-e03__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s23-e04__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "539927cc6135b59c"
+      ],
+      "s23-e04__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "4505565181112cd9"
+      ],
+      "s23-e04__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "03aed368c2727d2d"
+      ],
+      "s23-e04__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s23-e05__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "05dba46404e5cf9b"
+      ],
+      "s23-e05__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "af8c27c856656b20"
+      ],
+      "s23-e05__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "a1de8731cc84f4a4"
+      ],
+      "s23-e05__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s47-e01__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "5248873e6735568a"
+      ],
+      "s47-e01__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "6caeb989d4e02542"
+      ],
+      "s47-e01__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "eb19e15674eb9fdd"
+      ],
+      "s47-e01__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s47-e02__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "08adbc1cdd4b4251"
+      ],
+      "s47-e02__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "c36f68791194e315"
+      ],
+      "s47-e02__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "42d29e001a7623dc"
+      ],
+      "s47-e02__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s47-e03__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "43270eb5636fc656"
+      ],
+      "s47-e03__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "8845975a574547da"
+      ],
+      "s47-e03__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "2f637ee8a8693253"
+      ],
+      "s47-e03__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s47-e04__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "53bbd58714105b2d"
+      ],
+      "s47-e04__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "f9d5b47427f89701"
+      ],
+      "s47-e04__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "d0cb2f2442e20576"
+      ],
+      "s47-e04__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ],
+      "s47-e05__cmd": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "7325df1a166366ad"
+      ],
+      "s47-e05__q_obs": [
+       "float64",
+       [
+        400,
+        3
+       ],
+       "415461ddfe943ae3"
+      ],
+      "s47-e05__reference": [
+       "float64",
+       [
+        400,
+        2
+       ],
+       "98eeb24698faa9ba"
+      ],
+      "s47-e05__t": [
+       "float64",
+       [
+        400
+       ],
+       "3ac6121bc3f52ce6"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "TrajectoryBundle"
+    },
+    "fit.fit_report": {
+     "content": "10e43c2c8a467427",
+     "evidence": "sim",
+     "kind": "FitReport"
+    },
+    "fit.twin_candidate": {
+     "content": "95a55f49683d11b9",
+     "evidence": "sim",
+     "kind": "TwinSpec"
+    },
+    "freeze.candidate": {
+     "content": "5d6bb77aaeb05cc9",
+     "evidence": "sim",
+     "kind": "FreezeManifest"
+    },
+    "hidden_obs.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "56672c672c101190"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "d7539be5a8dac9b7"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "6c8b91dfb994baad"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "8277ffce657b4b47"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "75e9673c043f5910"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7ef56288cb9fd269"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p03__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "190aaa079702caa8"
+      ],
+      "p03__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "1c8c15cc02322867"
+      ],
+      "p03__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "holdout.holdout_report": {
+     "content": "995e3001a8e7efff",
+     "evidence": "sim",
+     "kind": "HoldoutReport"
+    },
+    "holdout_obs.observations": {
+     "arrays": {
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "4610ab0a67ca34c9"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "6449d867f877214c"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "a04f512ca39001aa"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "ccdac681aa26bbc7"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "cf4658ee06e5bfc8"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "b745b6afdaf6ce13"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    },
+    "holdout_probes.probes": {
+     "content": "f6385fc3be69d12d",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "mock.mock_log": {
+     "content": "812a7adaf3ec6d1d",
+     "evidence": "mock",
+     "kind": "MockLog"
+    },
+    "probes.probes": {
+     "content": "83cdc77fae02e0e0",
+     "evidence": "sim",
+     "kind": "ProbeSet"
+    },
+    "source_obs.observations": {
+     "arrays": {
+      "p00__act_force": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "9e64d872573dc7e7"
+      ],
+      "p00__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "56672c672c101190"
+      ],
+      "p00__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "3183fe91512426c9"
+      ],
+      "p00__q_true": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "3183fe91512426c9"
+      ],
+      "p00__qd": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "d8c7889eb516ea44"
+      ],
+      "p00__qpos_full": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "3183fe91512426c9"
+      ],
+      "p00__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p01__act_force": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "3a1475194c9f40d0"
+      ],
+      "p01__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "6c8b91dfb994baad"
+      ],
+      "p01__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "73c39c55fa585a2d"
+      ],
+      "p01__q_true": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "73c39c55fa585a2d"
+      ],
+      "p01__qd": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "5c2792e546c8a3b0"
+      ],
+      "p01__qpos_full": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "73c39c55fa585a2d"
+      ],
+      "p01__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p02__act_force": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "050c33ec9ef1fd02"
+      ],
+      "p02__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "75e9673c043f5910"
+      ],
+      "p02__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7a32e4189e7cd56f"
+      ],
+      "p02__q_true": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7a32e4189e7cd56f"
+      ],
+      "p02__qd": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "3eb700326da47bf3"
+      ],
+      "p02__qpos_full": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "7a32e4189e7cd56f"
+      ],
+      "p02__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ],
+      "p03__act_force": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "2cabd4730492242d"
+      ],
+      "p03__cmd": [
+       "float64",
+       [
+        300,
+        2
+       ],
+       "190aaa079702caa8"
+      ],
+      "p03__q_obs": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "075bbb21fa33057d"
+      ],
+      "p03__q_true": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "075bbb21fa33057d"
+      ],
+      "p03__qd": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "a5801aa530a21098"
+      ],
+      "p03__qpos_full": [
+       "float64",
+       [
+        300,
+        3
+       ],
+       "075bbb21fa33057d"
+      ],
+      "p03__t": [
+       "float64",
+       [
+        300
+       ],
+       "0d84e83188fa86e2"
+      ]
+     },
+     "evidence": "sim",
+     "kind": "ObservationSet"
+    }
+   }
+  }
+ },
+ "stack": "RS-2",
+ "task_digests": {
+  "T0": "3ce7ddadac562a6c0791cb3f90aad2a4b35d2eac717b72aa4db4eb9513b3322a",
+  "T1": "b96d34780c74caf129fea55695795af42b89ef600782e57af7d6e60b7bc6f9af",
+  "T2": "9c9c7e5c7df26dcd12242a7ef09409ee18d7c258710bd8d8113dcb542af404d6",
+  "T3": "eac43e7a65199b4bad78cd585ec8737e4ed997c248858f625af0206a01abc36d",
+  "T4": "4b57a14e126ed306e8da1e7cee3206af54118e169ea74b9e6bde131046b9136c",
+  "T5": "11e11430a616fc97dc5d393e0d084d9c590ed7252d44246068080bd52b60bf69",
+  "T6": "55910a8e8b5c0219add454ae54a47b21bab62057d5cbe2fcb53b16cdd5f4bc83"
+ },
+ "verified": {
+  "commit": "7746589822e5413356c01987e6cf60f9c0b17985",
+  "date": "2026-12-10",
+  "note": "在新的进程、新的实验库里各跑一遍，3 遍逐位一致",
+  "repeats": 3
+ },
+ "what": "scripts/rs2_fingerprint.py：init(种子 7) → 管线 B → 留出设置 → E15（3 次探测，种子 0–2）"
+}

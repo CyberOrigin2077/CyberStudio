@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "研究项目的内容，每改一次存一版（projects.py）。假设与结论不在这里：它们是挂在项目下的研究记忆。\n\n长度有上限：整份内容会交给接着做的会话，大段的材料写进研究记忆或文件。",
+  "properties": {
+    "schema_version": {
+      "const": "ResearchProject.v1",
+      "default": "ResearchProject.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "goal": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Goal",
+      "type": "string"
+    },
+    "notes": {
+      "default": "",
+      "maxLength": 3000,
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "goal"
+  ],
+  "title": "ResearchProject",
+  "type": "object"
+}

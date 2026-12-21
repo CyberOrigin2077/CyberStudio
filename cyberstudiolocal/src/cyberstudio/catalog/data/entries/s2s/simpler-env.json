@@ -1,0 +1,26 @@
+{
+  "schema_version": "CatalogEntry.v1",
+  "id": "simpler-env",
+  "name": "SimplerEnv",
+  "capabilities": [
+    "s2s/policy-evaluation"
+  ],
+  "summary_zh": "在仿真里评测真实机器人操作策略的框架：为 Google Robot 和 WidowX 搭建与真机评测对应的仿真环境，并提供衡量“仿真里的排名与真机排名是否一致”的指标。",
+  "url": "https://github.com/simpler-env/SimplerEnv",
+  "paper_url": "https://arxiv.org/abs/2405.05941",
+  "license": {
+    "spdx": "MIT",
+    "source_url": "https://raw.githubusercontent.com/simpler-env/SimplerEnv/HEAD/LICENSE",
+    "verified": true,
+    "notes_zh": "子模块 ManiSkill2_real2sim 的许可本次未核对。"
+  },
+  "inputs_zh": "待评测的策略（已支持 RT-1、RT-1-X、Octo，可自行接入新策略）与任务配置。",
+  "outputs_zh": "回合统计（成功与否等），以及 Mean Maximum Rank Violation、Pearson 相关系数等仿真-真机一致性指标。",
+  "runtime_notes_zh": "基于 SAPIEN 与 ManiSkill2；Python 3.10 / 3.11，numpy<2.0；需要 NVIDIA GPU（最好是 RTX）；完整安装需要 CUDA 11.8 以上且低于 13、TensorFlow 2.15、JAX。另有基于 ManiSkill3 的 GPU 并行分支。",
+  "status": "indexed",
+  "checked_at": "2026-12-08",
+  "sources": [
+    "https://github.com/simpler-env/SimplerEnv",
+    "https://raw.githubusercontent.com/simpler-env/SimplerEnv/HEAD/LICENSE"
+  ]
+}

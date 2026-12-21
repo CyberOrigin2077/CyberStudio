@@ -1,0 +1,68 @@
+{
+  "schema_version": "ThirdPartySource.v1",
+  "name": "dex_supermimic",
+  "role": "公开参考实现（不是 CyberHand）：Wuji Hand 2 方块翻转任务 hand2-reorient 的 mjlab 环境与预训练策略，用作首个真实 Sim2Sim 闭环的被试",
+  "checked_at": "2026-12-07",
+  "upstream": {
+    "repo": "https://github.com/CumulusAlpha/Dex-Supermimic",
+    "default_branch": "main",
+    "head_checked": {"commit": "2becb7380fed86171056f9bf4338b2a6a0c14b01", "date": "2026-10-30T14:43:36Z",
+                     "subject": "Fix pen-spin playback recovery after object loss (#1)"},
+    "pinned_commit": "9d70d45501b82ddf0a2d715c05e1d2f3db271979",
+    "pinned_reason": "发布标签 pretrained-wuji-v2 指向此 commit，其 Actor 用 RunningNorm，与权重一致。HEAD（2becb738）把 Actor 归一化层改为 EmpiricalNorm（键名 _mean/_var/_std、公式 (x-μ)/(σ+ε)），官方 play 入口严格载入该权重失败，证据见 var/sim2sim/evidence/s01a_head_entry.log。",
+    "pinned_vs_head_for_hand2_reorient": "tasks/dex_reorient/mdp、config/wuji_hand2、assets、uv.lock 均无改动；差异只在 Actor/归一化、cli 导出细节、PPO 基线、许可文件与 README",
+    "uv_lock_sha256": "cf077b018fd16480e011df36421099dfdd3fc3d9090d1ab45b0d87608b6d3943"
+  },
+  "checkpoint": {
+    "release_tag": "pretrained-wuji-v2",
+    "release_target_commit": "9d70d45501b82ddf0a2d715c05e1d2f3db271979",
+    "published_at": "2026-10-27T05:27:47Z",
+    "file": "model_hand2_reorient_8000.pt",
+    "url": "https://github.com/CumulusAlpha/Dex-Supermimic/releases/download/pretrained-wuji-v2/model_hand2_reorient_8000.pt",
+    "size": 116072932,
+    "sha256": "269144cc63858d04730f89a856ccadbc9a8a9a7a7961a21f993ff5aee03f1497",
+    "provenance": "上游 README：即先前发布的 Hand 2 方块翻转权重（pretrained-wuji-v1/model_8000.pt，sha256 1a057c32…，目标 commit 1fe2d744）改名。权重内 format_version=3、iteration=8000、训练 seed=42、num_envs=1024、control_hz=50、variant=fixed。",
+    "pickle_globals_checked": ["_codecs.encode", "collections.OrderedDict", "numpy._core.multiarray._reconstruct",
+                               "numpy.dtype", "numpy.ndarray", "torch.ByteStorage", "torch.DoubleStorage",
+                               "torch.FloatStorage", "torch._utils._rebuild_tensor_v2"],
+    "load_policy": "不执行 pickle：先静态列出全局引用（上表，无自定义类、无系统调用），再以 weights_only=True + numpy dtype 白名单载入（sim2sim/adapters/dex_supermimic.py）"
+  },
+  "assets": {
+    "wuji_description": {
+      "upstream": "https://github.com/wuji-technology/wuji-description",
+      "revision": "829c9aa27cb12c3a49d5b8d63c9869dd8f656702",
+      "vendored_in": "packages/wuji-description（Hand 2.2 右手 MJCF 与网格）",
+      "license": "MIT（Copyright (c) 2025 Wuji Technology；LICENSE 文件自 HEAD 起随包提供）"
+    },
+    "cube": {"file": "src/dex_supermimic/assets/resources/inhand_cube/xmls/cube.xml", "license": "未单独声明（随仓库）"},
+    "compiled_model": "实际仿真用的是 mjlab 在运行时组装并编译的模型（手 + 任务装配 + 方块 + 地面 + 原生接触传感器）；每个 Source 产物包都导出这份 MJB 并记录摘要，Deploy 直接载入它"
+  },
+  "dependencies_locked": {
+    "python": "3.13（uv 选择）",
+    "mjlab": "1.6.0（git tag v1.6.0）",
+    "mujoco": "3.11.0",
+    "mujoco-warp": "3.11.0",
+    "warp-lang": "1.14.0",
+    "torch": "2.10.0（Linux 为 cu128 构建）",
+    "onnx": "1.20.1",
+    "added_by_cyberagent": {"onnxruntime": "1.32.0（S02 推理一致性与 Deploy 推理；装在上游环境里，未改锁文件）"}
+  },
+  "licenses": {
+    "src/dex_supermimic/tasks/dex_reorient/**": "Apache-2.0（Wuji Technology；目录内 LICENSE + NOTICE。1fe2d744 与 HEAD 有许可文件，固定的 9d70d455 中该目录许可文件缺失，后续 commit 恢复）",
+    "src/dex_supermimic/tasks/pen_spin/**": "Apache-2.0",
+    "packages/wuji-description/**": "MIT",
+    "src/dex_supermimic/rl/dex_supermimic/common.py": "文件头注明改编自 SuperMimic（Chong Zhang / ETH Zurich，MIT）",
+    "其余代码（rl/ 下 runner、networks、cli 等与根目录）": "未声明：pyproject.toml 写 license = {file = \"LICENSE\"}，但 HEAD 与 9d70d455 的仓库根目录都没有 LICENSE 文件",
+    "预训练权重": "未声明（Release 说明无许可条款）"
+  },
+  "usage_policy": [
+    "上游源码、权重与由权重导出的 ONNX 只放在本机 third_party/dex_supermimic/checkout、weights 与 var/ 下（均已 gitignore），不进入本仓库，也不随产物包导出到仓库外。",
+    "Deploy 环境的观测、动作、目标状态机与笼式掉落判定移植自 Apache-2.0 的 tasks/dex_reorient（sim2sim/deploy/env.py 文件头注明），许可与 NOTICE 随附于本目录。",
+    "未声明许可的部分（Actor 网络定义、play/导出入口）只在运行时调用，不复制进本仓库。",
+    "对外发布结果、分发导出模型或把代码用于产品前，需先向上游作者确认许可（docs/PENDING.md P-21）。"
+  ],
+  "fetch": {
+    "script": "scripts/fetch_dex_supermimic.sh",
+    "verifies": ["pinned_commit", "checkpoint.sha256", "uv.lock sha256"]
+  }
+}

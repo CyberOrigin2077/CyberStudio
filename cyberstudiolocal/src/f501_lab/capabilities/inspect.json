@@ -1,0 +1,60 @@
+{
+  "schema_version": "AlgorithmManifest.v1",
+  "version": "0.1.0",
+  "owner": "platform",
+  "revision": "f501-lab-0.1",
+  "algorithm_id": "ext.f501.inspect",
+  "entrypoint": "cmd:python -B -m f501_lab.adapter inspect",
+  "inputs": {
+    "package": "ScenePackage",
+    "task": "TaskDefinition",
+    "next_task": "TaskDefinition",
+    "policy": "F501Policy",
+    "poses": "F501Poses"
+  },
+  "optional_inputs": [
+    "next_task",
+    "poses"
+  ],
+  "outputs": {
+    "report": "F501Inspection",
+    "details": "F501InspectionDetails"
+  },
+  "config": {},
+  "capability": "s2s/kinematic-inspection",
+  "capabilities": [
+    "infer",
+    "evaluate",
+    "report"
+  ],
+  "stage": "evaluate",
+  "deterministic": true,
+  "evidence_kind": "human",
+  "code_paths": [
+    "../__init__.py",
+    "../adapter.py",
+    "../learner.py",
+    "../../physdiag/__init__.py",
+    "../../physdiag/trace.py",
+    "../repair.py",
+    "../../physdiag/adapter.py",
+    "../../physdiag/events.py",
+    "../../physdiag/tracking.py",
+    "../../physdiag/compare.py",
+    "../../physdiag/settle.py",
+    "../../physdiag/specs/f501-apollo-01_ignite.json",
+    "../../physdiag/specs/f501-apollo-02_chair.json",
+    "../../physdiag/f501_acceptance.py"
+  ],
+  "timeout_s": 600,
+  "changelog": "重新加载 policy，按原帧预测并核查两套物体参考的运动学证据。给 poses 时额外核对末轮输出一致性。",
+  "supports": {
+    "robots": [
+      "Apollo + CyberHand"
+    ]
+  },
+  "known_limits": [
+    "只支持 F501 的 01_ignite 或 02_chair。组合时 task 为 01_ignite，next_task 为 02_chair。",
+    "human 派生的运动学证据。物体轨迹由示范给出，未执行动力学闭环或独立验收。"
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "$defs": {
+    "Compute": {
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runs"
+        },
+        "cpu_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Seconds"
+        },
+        "gpu_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Hours"
+        },
+        "tool_calls": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Calls"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens"
+        },
+        "wall_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Seconds"
+        }
+      },
+      "title": "Compute",
+      "type": "object"
+    },
+    "LessonUse": {
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Item Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "helped",
+            "no_effect",
+            "not_applicable",
+            "contradicted",
+            "considered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 600,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "verdict"
+      ],
+      "title": "LessonUse",
+      "type": "object"
+    },
+    "ReportEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 60,
+          "title": "Runs",
+          "type": "array"
+        },
+        "comparisons": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Comparisons",
+          "type": "array"
+        },
+        "artifacts": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 60,
+          "title": "Artifacts",
+          "type": "array"
+        },
+        "memory": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Memory",
+          "type": "array"
+        },
+        "reports": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Reports",
+          "type": "array"
+        },
+        "files": {
+          "description": "平台外的文件：平台登记时算摘要",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "title": "ReportEvidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "一次回报：做了什么、怎么做的、得到什么、证据在哪、花了多少、还有什么不确定、建议下一步。",
+  "properties": {
+    "schema_version": {
+      "const": "AgentReport.v1",
+      "default": "AgentReport.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "done",
+        "partial",
+        "blocked",
+        "failed",
+        "needs_help",
+        "needs_user"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "work_done": {
+      "maxLength": 3000,
+      "minLength": 1,
+      "title": "Work Done",
+      "type": "string"
+    },
+    "methods": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Methods",
+      "type": "array"
+    },
+    "results": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Results",
+      "type": "array"
+    },
+    "evidence": {
+      "$ref": "#/$defs/ReportEvidence"
+    },
+    "compute": {
+      "$ref": "#/$defs/Compute"
+    },
+    "uncertainty": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Uncertainty",
+      "type": "array"
+    },
+    "next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Next Steps",
+      "type": "array"
+    },
+    "hand_back": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "建议把问题交回哪个角色",
+      "title": "Hand Back"
+    },
+    "lessons_used": {
+      "items": {
+        "$ref": "#/$defs/LessonUse"
+      },
+      "maxItems": 40,
+      "title": "Lessons Used",
+      "type": "array"
+    },
+    "new_lessons": {
+      "description": "这次新记下的经验（研究记忆编号）",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "New Lessons",
+      "type": "array"
+    },
+    "roles_worth_keeping": {
+      "description": "值得沉淀的临时角色",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Roles Worth Keeping",
+      "type": "array"
+    },
+    "questions_for_user": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Questions For User",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "work_done"
+  ],
+  "title": "AgentReport",
+  "type": "object"
+}
