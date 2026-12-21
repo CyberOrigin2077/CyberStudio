@@ -1,0 +1,14 @@
+{
+  "schema": "cyberstudio.hub/v1",
+  "name": "CyberHub (bundled)",
+  "skills": [
+    "assembling-christmas",
+    "cut-tape",
+    "open-box",
+    "lift-box",
+    "pour-parts",
+    "tidy-up",
+    "glue-base",
+    "assemble-tree"
+  ]
+}

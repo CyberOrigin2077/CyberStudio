@@ -1,0 +1,111 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "cut-tape",
+  "version": "0.1.0",
+  "kind": "policy",
+  "name": "Cut Tape",
+  "name_cn": "划开胶带",
+  "category": "Unbox · Tool Use",
+  "description": "Grab the utility knife, cut the sealing tape while the left hand braces the box, then stow the knife.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "left",
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "2 x CyberDex v1 (23-DoF per hand)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist per hand (27 values per hand in references)"
+  },
+  "mode": "Simulation · stages 01-03",
+  "stages": [
+    "grab-knife",
+    "cut-tape",
+    "stow-knife"
+  ],
+  "failure_modes": [
+    "Knife handle rolls in the grip while it is lifted",
+    "Blade leaves the tape seam before the cut is complete",
+    "Knife is stowed where it blocks the next reach"
+  ],
+  "tactile_focus": [
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "palm_1"
+  ],
+  "surrogate": {
+    "target_params": [
+      0.62,
+      0.55,
+      0.72,
+      0.66,
+      0.58,
+      0.6
+    ],
+    "landing": {
+      "shift": 0.1,
+      "spread": 0.05
+    }
+  },
+  "reference": {
+    "path": "reference.npz",
+    "format": "cyberstudio.ref/v1",
+    "evidence": "teacher_replay",
+    "sha256": "4e47d2a559e621cce18d911c14c079c85fc7014a2775a085f466049ae66aee8c",
+    "covers_stages": [
+      "cut-tape"
+    ],
+    "source_file": "CyberMimic/src/dex_supermimic/tasks/track/data/ref_conn_cut.npz",
+    "note": "The cut only. The knife starts in the right hand, so grab-knife and stow-knife are not covered.",
+    "scene": {
+      "frame": "env: carton bottom-centre at the origin, x along the long side, z up, metres",
+      "carton": {
+        "size_m": [
+          0.187,
+          0.11,
+          0.13
+        ],
+        "flap_major_w_m": 0.0525,
+        "flap_minor_w_m": 0.055,
+        "tape_cells": 32,
+        "board_m": 0.003,
+        "tape_x_range_m": [
+          -0.0935,
+          0.0535
+        ]
+      },
+      "obj_internal": {
+        "tape_cells": [
+          0,
+          32
+        ],
+        "flap_angles_rad": [
+          32,
+          36
+        ],
+        "knife_held": 36,
+        "knife_pos": [
+          37,
+          40
+        ],
+        "knife_quat_wxyz": [
+          40,
+          44
+        ]
+      },
+      "flap_order": [
+        "major_py",
+        "major_ny",
+        "minor_px",
+        "minor_nx"
+      ]
+    }
+  },
+  "training": {
+    "backend": "mimic",
+    "task_id": "Dex-Track-ConnCut",
+    "reference_file": "ref_conn_cut.npz",
+    "episode_s": 20.0
+  }
+}

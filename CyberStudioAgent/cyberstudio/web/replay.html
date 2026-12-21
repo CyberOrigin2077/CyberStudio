@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:,">
+<title>CyberStudio · Teacher reference replay</title>
+<style>
+  :root {
+    --bg: #080b11; --panel: #0e131d; --panel-2: #131a27; --border: rgba(255,255,255,0.08);
+    --text: #e8eef8; --muted: #8a99b3; --cyan: #00d4ff; --violet: #a78bfa; --green: #10b981; --amber: #f59e0b; --orange: #ff7a1a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  header { flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: #0b0f18; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); flex: 0 0 auto; }
+  .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(245,158,11,0.16); color: #fcd34d; white-space: nowrap; }
+  select, button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  main { flex: 1 1 auto; display: flex; min-height: 0; }
+  #stage { flex: 1 1 auto; position: relative; min-width: 0; background: radial-gradient(circle at 50% 35%, #1a2233 0%, #0a0e16 75%); }
+  #stage canvas { display: block; }
+  .wm { position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: rgba(252,211,77,0.85); pointer-events: none; }
+  #phase { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.72); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
+  aside { flex: 0 0 300px; overflow-y: auto; padding: 10px; border-left: 1px solid var(--border); background: var(--panel); }
+  .card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; }
+  .card h4 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .fine { font-size: 11.5px; line-height: 1.5; color: #c4d0e4; }
+  .kv { display: grid; grid-template-columns: 86px 1fr; gap: 3px 8px; font-size: 11.5px; margin-top: 7px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .kv span:nth-child(even) { font-family: var(--mono); word-break: break-word; }
+  .bar-row { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; font-size: 11px; margin: 5px 0 1px; font-family: var(--mono); }
+  .bar-bg { height: 6px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--green); }
+  .tips { display: grid; grid-template-columns: 44px repeat(5, 1fr); gap: 6px; align-items: center; font-size: 11px; font-family: var(--mono); margin-top: 5px; }
+  .tip { height: 16px; border-radius: 5px; background: rgba(255,255,255,0.07); text-align: center; font-size: 9.5px; line-height: 16px; color: var(--muted); }
+  .tip.on { background: var(--orange); color: #1b0d02; font-weight: 700; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  footer { flex: 0 0 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #0b0f18; border-top: 1px solid var(--border); }
+  .track { position: relative; flex: 1 1 auto; height: 22px; }
+  .track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--amber); }
+  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--cyan); opacity: 0.8; pointer-events: none; }
+  #time { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 108px; text-align: right; }
+  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fca5a5; padding: 30px; text-align: center; }
+  @media (max-width: 760px) { aside { display: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span class="title" id="title">Teacher reference</span>
+      <span class="badge">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
+    </div>
+    <select id="skill-select" title="Skills that carry a teacher reference"></select>
+  </header>
+  <main>
+    <div id="stage">
+      <div class="wm">SIMULATION · TEACHER REPLAY</div>
+      <div id="phase">Loading the recorded reference...</div>
+      <div id="err"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h4>What you are looking at</h4>
+        <div class="fine" id="meaning"></div>
+        <div class="fine" id="note" style="margin-top:6px;"></div>
+        <div class="kv" id="facts"></div>
+      </div>
+      <div class="card">
+        <h4>Object state (recorded)</h4>
+        <div id="state-bars"></div>
+      </div>
+      <div class="card">
+        <h4>Fingertip contact flags (recorded)</h4>
+        <div class="tips" id="tips-l"></div>
+        <div class="tips" id="tips-r"></div>
+      </div>
+      <div class="card legend">
+        <h4>Legend</h4>
+        <div class="fine">
+          <div><i style="background:var(--cyan)"></i>Left hand: wrist frame and five fingertips</div>
+          <div><i style="background:var(--violet)"></i>Right hand: wrist frame and five fingertips</div>
+          <div><i style="background:var(--orange)"></i>Fingertip touching the object</div>
+          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <button id="btn-play">Pause</button>
+    <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
+    <span id="time">0.0 / 0.0 s</span>
+    <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+  </footer>
+</div>
+
+<script src="/assets/three.bundle.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
+let data = null, F = null, duration = 0, T = 0;
+let playing = FREEZE_T === null;
+let speed = Number(params.get('speed') || 2);
+
+/* ---------- scene ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+function resetCamera() { cam.position.set(0.0, 0.62, -0.86); controls.target.set(0, 0.13, 0); controls.update(); }
+resetCamera();
+new ResizeObserver(() => {
+  const w = stage.clientWidth || 640, h = stage.clientHeight || 480;
+  cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h);
+}).observe(stage);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+sun.position.set(0.5, 1.6, -0.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.2, far: 4 });
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+// The reference is recorded with z up. Everything recorded lives in this group so its coordinates are used as they are.
+const world = new THREE.Group();
+world.rotation.x = -Math.PI / 2;
+scene.add(world);
+
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0 }, extra, { color: lin(color) }));
+const box = (sx, sy, sz, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.castShadow = b.receiveShadow = true; return b; };
+
+const table = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), mat(0xc9ab82, { roughness: 0.95 }));
+table.receiveShadow = true;
+world.add(table);
+
+let carton = null, flaps = [], tapeCells = [], tapeGroup = null;
+const tapeOk = mat(0xe3c46a, { roughness: 0.5 }), tapeCut = mat(0x2a1208);
+
+function buildCarton(sc) {
+  if (carton) world.remove(carton);
+  carton = new THREE.Group(); flaps = []; tapeCells = [];
+  world.add(carton);
+  const c = sc.carton, [L, W, H] = c.size_m, t = c.board_m || 0.003;
+  const wall = mat(0xb98b58), inner = mat(0xa37848), flapM = mat(0xcfa46c);
+  const bottom = box(L, W, t, inner); bottom.position.z = t / 2;
+  carton.add(bottom);
+  for (const s of [1, -1]) {
+    const wy = box(L, t, H, wall); wy.position.set(0, s * (W / 2 - t / 2), H / 2);
+    const wx = box(t, W - 2 * t, H, wall); wx.position.set(s * (L / 2 - t / 2), 0, H / 2);
+    carton.add(wy, wx);
+  }
+  const make = {
+    major_py: () => flap(1, 'x'), major_ny: () => flap(-1, 'x'), minor_px: () => flap(1, 'y'), minor_nx: () => flap(-1, 'y'),
+  };
+  function flap(s, axis) {
+    const pivot = new THREE.Group();
+    let panel;
+    if (axis === 'x') {   // major flap: hinge on a long top edge, closed panel reaches to the centre seam
+      const fw = c.flap_major_w_m;
+      pivot.position.set(0, s * W / 2, H + 1.5 * t);
+      panel = box(L, fw, t, flapM); panel.position.set(0, -s * fw / 2, 0);
+      pivot.userData.set = (a) => { pivot.rotation.x = -s * a; };
+    } else {              // minor flap: hinge on a short top edge, one board below the majors
+      const fw = c.flap_minor_w_m;
+      pivot.position.set(s * L / 2, 0, H + 0.5 * t);
+      panel = box(fw, W - 2 * t - 0.002, t, flapM); panel.position.set(-s * fw / 2, 0, 0);
+      pivot.userData.set = (a) => { pivot.rotation.y = s * a; };
+    }
+    pivot.add(panel); carton.add(pivot);
+    return pivot;
+  }
+  flaps = (sc.flap_order || []).map(name => make[name]());
+  tapeGroup = new THREE.Group(); carton.add(tapeGroup);
+  const [x0, x1] = c.tape_x_range_m || [-L / 2, L / 2], n = c.tape_cells || 32, cell = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(cell * 0.96, 0.046, 0.0008), tapeOk);
+    m.position.set(x0 + (i + 0.5) * cell, 0, H + 2 * t + 0.0008);
+    tapeGroup.add(m); tapeCells.push(m);
+  }
+}
+
+// Knife: two recorded points. Blade between them, handle drawn as a straight extension.
+const UP = new THREE.Vector3(0, 1, 0);
+function rod(radius, m) { const r = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 16), m); r.castShadow = true; world.add(r); return r; }
+function placeRod(r, a, b) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length() || 1e-6;
+  r.position.copy(a).addScaledVector(d, 0.5);
+  r.quaternion.setFromUnitVectors(UP, d.normalize());
+  r.scale.set(1, len, 1);
+}
+const blade = rod(0.0022, mat(0xdfe6ee, { metalness: 0.7, roughness: 0.3 }));
+const handle = rod(0.0075, mat(0xf2a23a, { transparent: true, opacity: 0.75 }));
+const knifePts = [0, 1].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 12, 12), mat(0xffffff)); world.add(s); return s; });
+
+const HAND_COLOR = { l: 0x00d4ff, r: 0xa78bfa };
+const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 0.9 });
+function makeHand(c) {
+  const base = mat(HAND_COLOR[c], { roughness: 0.4 });
+  const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.011, 20, 20), base); wrist.castShadow = true;
+  const axes = new THREE.AxesHelper(0.035); wrist.add(axes);
+  const tips = [0, 1, 2, 3, 4].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0078, 16, 16), base); s.castShadow = true; world.add(s); return s; });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: lin(HAND_COLOR[c]), transparent: true, opacity: 0.55 }));
+  lines.frustumCulled = false;
+  world.add(wrist, lines);
+  return { wrist, tips, lines, base };
+}
+const hands = { l: makeHand('l'), r: makeHand('r') };
+
+/* ---------- playback ---------- */
+function row(key, T) {   // linear interpolation between the two recorded frames around time T
+  const f = Math.min(F.steps - 1, Math.max(0, T / F.dt)), i0 = Math.floor(f), i1 = Math.min(F.steps - 1, i0 + 1), a = f - i0;
+  const r0 = F[key][i0], r1 = F[key][i1];
+  return r0.map((v, k) => v + (r1[k] - v) * a);
+}
+function nearest(key, T) { return F[key][Math.min(F.steps - 1, Math.max(0, Math.round(T / F.dt)))]; }
+function setQuat(obj, q) { obj.quaternion.set(q[1], q[2], q[3], q[0]).normalize(); }   // recorded as w, x, y, z
+
+function apply(T) {
+  const pose = row('obj_pose', T);
+  carton.position.set(pose[0], pose[1], pose[2]);
+  setQuat(carton, pose.slice(3));
+  const internal = row('obj_internal', T), lay = data.scene.obj_internal;
+  const cells = nearest('obj_internal', T);
+  const [a0, a1] = lay.flap_angles_rad;
+  let maxMajor = 0;
+  flaps.forEach((f, i) => { const a = internal[a0 + i]; f.userData.set(a); if (i < 2) maxMajor = Math.max(maxMajor, a); });
+  tapeCells.forEach((m, i) => {
+    const cut = cells[lay.tape_cells[0] + i] > 0.5;
+    m.material = cut ? tapeCut : tapeOk;
+    m.scale.y = cut ? 0.14 : 1;
+  });
+  tapeGroup.visible = maxMajor < 0.03;   // once the flaps lift, the two tape halves travel with them and are not drawn
+
+  const hasKnife = !!F.tool_pts;
+  blade.visible = handle.visible = knifePts[0].visible = knifePts[1].visible = hasKnife;
+  if (hasKnife) {
+    const p = row('tool_pts', T);
+    const tip = new THREE.Vector3(p[0], p[1], p[2]), mid = new THREE.Vector3(p[3], p[4], p[5]);
+    const dir = new THREE.Vector3().subVectors(mid, tip).normalize();
+    placeRod(blade, tip, mid);
+    placeRod(handle, mid, mid.clone().addScaledVector(dir, 0.085));
+    knifePts[0].position.copy(tip); knifePts[1].position.copy(mid);
+  }
+
+  for (const c of ['l', 'r']) {
+    const h = hands[c], w = row('wrist_' + c, T), tp = row('tips_' + c, T), ct = nearest('contact_' + c, T);
+    h.wrist.position.set(w[0], w[1], w[2]);
+    setQuat(h.wrist, w.slice(3));
+    const pos = h.lines.geometry.attributes.position.array;
+    for (let i = 0; i < 5; i++) {
+      h.tips[i].position.set(tp[3 * i], tp[3 * i + 1], tp[3 * i + 2]);
+      h.tips[i].material = ct[i] ? contactMat : h.base;
+      pos.set([w[0], w[1], w[2], tp[3 * i], tp[3 * i + 1], tp[3 * i + 2]], 6 * i);
+    }
+    h.lines.geometry.attributes.position.needsUpdate = true;
+    const el = $('tips-' + c).children;
+    for (let i = 0; i < 5; i++) el[i + 1].classList.toggle('on', !!ct[i]);
+  }
+
+  const st = row('obj_state', T);
+  st.forEach((v, i) => {
+    $('sb-' + i).style.width = (100 * Math.max(0, Math.min(1, v))).toFixed(1) + '%';
+    $('sv-' + i).textContent = v.toFixed(2);
+  });
+  const step = T / data.source_dt;
+  let label = 'start';
+  for (const e of data.events) if (e.step <= step) label = e.label;
+  $('phase').textContent = `t = ${T.toFixed(1)} s · ${label.replace(/_/g, ' ')}`;
+  $('time').textContent = `${T.toFixed(1)} / ${duration.toFixed(1)} s`;
+  if (document.activeElement !== $('scrub')) $('scrub').value = String(Math.round(1000 * T / duration));
+}
+
+let lastMs = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dtMs = Math.min(100, now - lastMs); lastMs = now;
+  if (F) {
+    if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; $('btn-play').textContent = 'Replay'; } }
+    apply(T);
+  }
+  controls.update();
+  renderer.render(scene, cam);
+}
+requestAnimationFrame(animate);
+
+/* ---------- data ---------- */
+const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'];
+async function load(skillId) {
+  $('err').style.display = 'none';
+  const res = await fetch(`/api/reference?skill=${encodeURIComponent(skillId)}&stride=4`);
+  const d = await res.json();
+  if (!res.ok) { $('err').style.display = 'flex'; $('err').textContent = d.error || 'Could not load the reference'; return; }
+  data = d; F = d.frames; duration = (F.steps - 1) * F.dt;
+  T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
+  playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+  buildCarton(d.scene);
+  $('title').textContent = `Teacher reference · ${d.name}`;
+  $('meaning').textContent = d.evidence_meaning;
+  $('note').textContent = d.note;
+  const s = d.summary;
+  $('facts').innerHTML = [
+    ['Evidence', d.evidence], ['Covers', (d.covers_stages || []).join(', ')], ['Length', `${s.duration_s} s · ${s.steps} steps at ${Math.round(1 / s.dt)} Hz`],
+    ['Hands', s.hands.join(', ')], ['Object', s.object], ['Shown', `every ${d.stride}th step`], ['SHA-256', d.sha256.slice(0, 16) + '…'],
+  ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('');
+  $('state-bars').innerHTML = (s.object_state || []).map((n, i) =>
+    `<div class="bar-row"><span>${n}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
+  for (const [c, name] of [['l', 'Left'], ['r', 'Right']]) {
+    $('tips-' + c).innerHTML = `<span style="color:var(--muted);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
+  }
+  $('ticks').innerHTML = d.events.map(e => `<div class="tick" title="${e.label}" style="left:${(100 * e.step * d.source_dt / duration).toFixed(2)}%"></div>`).join('');
+  document.body.dataset.ready = skillId;
+}
+
+$('btn-play').onclick = () => {
+  if (!F) return;
+  if (!playing && T >= duration) T = 0;
+  playing = !playing; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+};
+$('scrub').oninput = () => { if (F) { T = duration * Number($('scrub').value) / 1000; } };
+$('speed').onchange = () => { speed = Number($('speed').value); };
+$('speed').value = String(speed);
+$('skill-select').onchange = () => load($('skill-select').value);
+
+(async function init() {
+  const meta = await (await fetch('/api/meta')).json();
+  const withRef = Object.values(meta.cyberhub).filter(s => s.reference);
+  $('skill-select').innerHTML = withRef.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const want = params.get('skill');
+  const pick = withRef.find(s => s.id === want) || withRef[0];
+  if (!pick) { $('err').style.display = 'flex'; $('err').textContent = 'No skill in this hub carries a teacher reference.'; return; }
+  $('skill-select').value = pick.id;
+  await load(pick.id);
+})();
+</script>
+</body>
+</html>

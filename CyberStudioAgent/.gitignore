@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+workspaces/
+real_eval_queue/
+config.json
+.ref/
+.DS_Store

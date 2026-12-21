@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:,">
+<title>CyberStudio · Assembling Christmas</title>
+<style>
+  :root {
+    --bg: #080b11;
+    --panel: #0e131d;
+    --panel-2: #131a27;
+    --border: rgba(255,255,255,0.08);
+    --border-hi: rgba(0,212,255,0.35);
+    --text: #e8eef8;
+    --muted: #8a99b3;
+    --cyan: #00d4ff;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 13px;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Top Header */
+  header {
+    height: 54px; flex: 0 0 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; gap: 12px;
+    background: linear-gradient(180deg, #101624 0%, #0b0f18 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 14px var(--cyan);
+  }
+  .brand-title { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
+  .brand-pkg {
+    font-family: var(--mono); font-size: 11px; color: var(--cyan);
+    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.28);
+    padding: 2px 8px; border-radius: 99px;
+  }
+  .body-switcher {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 8px;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+  }
+  .body-meta { font-size: 12px; color: var(--muted); }
+  .body-meta strong { color: var(--text); }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+
+  button, .btn {
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 11px; cursor: pointer; transition: 0.15s ease;
+  }
+  button:hover { border-color: rgba(255,255,255,0.24); background: #1a2335; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #00b8e6, #0080ff);
+    border-color: rgba(0,212,255,0.5); color: #04101c;
+  }
+  .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #00c8f8, #0d8cff); }
+  .btn-emerald {
+    background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #6ee7b7;
+  }
+  .btn-emerald:hover { background: rgba(16,185,129,0.24); }
+  .btn-cyan {
+    background: rgba(0,212,255,0.12); border-color: rgba(0,212,255,0.4); color: var(--cyan);
+  }
+
+  /* 3-Column Studio Grid */
+  main {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: 350px 1fr 355px;
+    overflow: hidden;
+  }
+  .col {
+    display: flex; flex-direction: column; min-height: 0;
+    background: var(--panel); border-right: 1px solid var(--border);
+  }
+  .col:last-child { border-right: none; border-left: 1px solid var(--border); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+    background: #0b1019; padding: 6px 8px 0; gap: 4px;
+  }
+  .tab {
+    flex: 1; padding: 8px 6px; text-align: center;
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    border-radius: 6px 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 600;
+  }
+  .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(0,212,255,0.06); }
+  .pane { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+  .pane.active { display: flex; }
+
+  /* Chat Pane */
+  .chat-list {
+    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    padding: 9px 11px; border-radius: 10px; line-height: 1.5;
+    border: 1px solid var(--border); font-size: 12.5px;
+  }
+  .msg-body { white-space: pre-wrap; }
+  .msg.agent { background: #121a29; border-color: rgba(0,212,255,0.18); align-self: flex-start; max-width: 96%; }
+  .msg.user { background: #17263f; border-color: rgba(59,130,246,0.35); align-self: flex-end; max-width: 88%; }
+  .msg-head { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+  .quick-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+    border-top: 1px solid var(--border); background: #0c111b;
+  }
+  .chip {
+    font-size: 11px; padding: 4px 8px; border-radius: 99px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #c7d4e8;
+  }
+  .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  .chat-input-row {
+    display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: #0b0f18;
+  }
+  .chat-input-row input {
+    flex: 1; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 7px; padding: 8px 10px; font-size: 12.5px; outline: none;
+  }
+  .chat-input-row input:focus { border-color: var(--cyan); }
+
+  /* CyberHub Skills */
+  .scroll-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .skill-card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+  }
+  .skill-card.active { border-color: var(--border-hi); box-shadow: 0 0 0 1px rgba(0,212,255,0.12); }
+  .skill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .skill-name { font-weight: 700; font-size: 13px; color: var(--text); }
+  .skill-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.07); color: var(--muted); white-space: nowrap;
+  }
+  .badge.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+  .badge.warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+  .badge.cyan { background: rgba(0,212,255,0.14); color: var(--cyan); }
+  .skill-desc { color: #b4c2d8; font-size: 11.8px; line-height: 1.45; margin: 7px 0; }
+  .skill-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* File Editor */
+  .file-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); background: #0c111b;
+  }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: var(--mono);
+  }
+  textarea.editor {
+    flex: 1; width: 100%; resize: none; border: none; outline: none;
+    background: #0a0e16; color: #dbe7fa; padding: 12px;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
+  }
+
+  /* Center 3D Viewport */
+  .stage-wrap {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(0, 145, 255, 0.14) 0%, rgba(11, 17, 30, 0.85) 48%, #070a10 100%);
+  }
+  #stage { position: absolute; inset: 0; }
+  .stage-hud-top {
+    position: absolute; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(11,16,25,0.82); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+  }
+  .hud-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .stage-bottom {
+    position: absolute; bottom: 12px; left: 14px; right: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .stage-bottom > * { pointer-events: auto; }
+  .stage-dock {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    background: rgba(11,16,25,0.86); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px;
+    max-width: 100%;
+  }
+  .dock-btn { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+  .dock-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.12); }
+
+  /* Right Telemetry & Practice Column */
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+  }
+  .card-title {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); font-weight: 700; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .kpi {
+    background: #0b1019; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px;
+  }
+  .kpi-label { font-size: 10px; color: var(--muted); }
+  .kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.cyan { color: var(--cyan); }
+
+  .chart-box {
+    background: #0a0f18; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; margin: 8px 0;
+  }
+  .diag-box {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; margin-top: 8px;
+  }
+  .diag-box strong { color: #fcd34d; }
+
+  /* Tactile bars */
+  .tactile-grid { display: flex; flex-direction: column; gap: 5px; }
+  .t-row { display: grid; grid-template-columns: 74px 1fr 48px; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; }
+  .t-bar-bg { height: 7px; background: #0a0e16; border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #00d4ff, #10b981); border-radius: 99px; transition: width 0.25s ease; }
+
+  /* Joints mini grid */
+  .joint-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-family: var(--mono); font-size: 10px; }
+  .j-cell { background: #0a0f18; border: 1px solid var(--border); border-radius: 5px; padding: 4px 5px; display: flex; justify-content: space-between; }
+  .j-cell span:first-child { color: var(--muted); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4,7,12,0.78); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 560px; max-width: calc(100vw - 32px);
+    background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; padding: 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 16px; }
+  .modal pre {
+    background: #080c13; border: 1px solid var(--border); border-radius: 8px; padding: 11px;
+    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: #b8f1ff; line-height: 1.5;
+  }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60;
+    background: #101929; border: 1px solid var(--cyan); color: var(--text);
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none;
+  }
+  /* Assembling Christmas stage timeline */
+  .stage-strip {
+    align-self: stretch;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px 4px;
+    background: rgba(11,16,25,0.86); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px 6px;
+  }
+  .stage-group {
+    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center;
+    color: var(--muted); border-bottom: 1px solid var(--border); padding: 0 0 3px;
+    background: none; border-radius: 0; border-width: 0 0 1px 0; font-weight: 700;
+  }
+  .stage-group:hover { color: var(--cyan); background: none; border-color: var(--cyan); }
+  .stage-cell {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 3px 0 0; background: none; border: none; min-width: 0;
+  }
+  .stage-cell:hover { background: none; }
+  .stage-dot {
+    width: 17px; height: 17px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.22); color: var(--muted);
+    font-family: var(--mono); font-size: 9px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage-label { font-size: 9.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .stage-cell.done .stage-dot { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+  .stage-cell.active .stage-dot { background: var(--cyan); border-color: var(--cyan); color: #04101c; box-shadow: 0 0 10px var(--cyan); }
+  .stage-cell.active .stage-label, .stage-cell:hover .stage-label { color: var(--text); }
+  @media (max-width: 1180px) { .stage-label { display: none; } }
+
+  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .round-row .rk { font-family: var(--mono); color: var(--muted); }
+  .round-row .rc { font-family: var(--mono); color: var(--muted); font-size: 10.5px; }
+  .round-row .rv { font-family: var(--mono); font-weight: 700; min-width: 46px; text-align: right; }
+  .break-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 54px; margin-top: 6px; }
+  .break-col { display: flex; gap: 1px; align-items: flex-end; height: 100%; }
+  .break-col i { flex: 1; display: block; border-radius: 2px 2px 0 0; min-height: 1px; }
+  .break-col i.a { background: var(--rose); opacity: 0.85; }
+  .break-col i.b { background: var(--green); }
+  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); text-align: center; margin-top: 2px; }
+  .fine { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .lr-switch { display: flex; gap: 3px; }
+  .lr-switch button { padding: 1px 7px; font-size: 10px; border-radius: 5px; }
+  .lr-switch button.active { border-color: var(--cyan); color: var(--cyan); }
+  .t-row { grid-template-columns: 66px 1fr 1fr; }</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div class="brand-title">CYBERSTUDIO</div>
+      <span class="brand-pkg">cyberstudio</span>
+      <div class="body-switcher">
+        <span class="status-dot"></span>
+        <span class="body-meta"><strong id="hdr-body-name">Adam</strong> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span>
+        <button id="btn-adopt" style="padding:3px 8px;font-size:11px;">+ Adopt</button>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn-cyan" id="btn-mcp">Connect OpenClaw / MCP</button>
+      <button class="btn-emerald" id="btn-feishu">Send Feishu Report</button>
+      <button class="btn-primary" id="btn-real-eval" title="Writes a ticket on this machine. No remote lab is connected in this build.">File Real-Eval Ticket</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT COLUMN: Chat / CyberHub / Hackable Files -->
+    <section class="col">
+      <div class="tabs">
+        <button class="tab active" data-tab="chat">Chat with Body</button>
+        <button class="tab" data-tab="hub">CyberHub Skills</button>
+        <button class="tab" data-tab="files">BODY &amp; MEMORY</button>
+      </div>
+
+      <div class="pane active" id="pane-chat">
+        <div class="chat-list" id="chat-list"></div>
+        <div class="quick-chips">
+          <button class="chip" data-msg="通宵练习组装圣诞树">通宵练习组装圣诞树</button>
+          <button class="chip" data-msg="它在哪一步断掉的？">它在哪一步断掉的？</button>
+          <button class="chip" data-msg="用 CyberGlove 示范再练一次">CyberGlove 示范再练</button>
+          <button class="chip" data-msg="回放 12 个阶段">回放 12 个阶段</button>
+          <button class="chip" data-msg="提交真机验证">提交真机验证</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
+          <button class="btn-primary" id="chat-send">Send</button>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-hub">
+        <div class="scroll-body" id="hub-list"></div>
+      </div>
+
+      <div class="pane" id="pane-files">
+        <div class="file-bar">
+          <select id="file-select"></select>
+          <div style="display:flex;gap:6px;">
+            <button id="file-reload" style="padding:4px 8px;font-size:11px;">Reload</button>
+            <button class="btn-primary" id="file-save" style="padding:4px 9px;font-size:11px;">Save to Disk</button>
+          </div>
+        </div>
+        <textarea class="editor" id="file-editor" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <!-- CENTER STAGE: two articulated CyberDex hands over the Christmas workbench -->
+    <section class="stage-wrap">
+      <div id="stage"></div>
+
+      <div class="stage-hud-top">
+        <div class="hud-pill">
+          <div class="hud-title">
+            <span id="stage-agent-title">Adam · Assembling Christmas</span>
+            <span class="badge cyan">SIMULATION · 2 × 23-DoF</span>
+          </div>
+          <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
+        </div>
+        <div class="hud-pill" style="text-align:right;">
+          <div style="font-size:11px;color:var(--muted);">MCP Live Sync</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--green);" id="sync-status">Connected · Polling 1.2s</div>
+        </div>
+      </div>
+
+      <div class="stage-bottom">
+      <div class="stage-strip" id="stage-strip"></div>
+      <div class="stage-dock">
+        <button class="dock-btn" id="btn-full-run" style="border-color:rgba(0,212,255,0.4);color:var(--cyan);">Play full run</button>
+        <button class="dock-btn" id="btn-replay">Replay</button>
+        <button class="dock-btn" id="btn-teacher" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;" title="Recorded physics-simulation reference: cut, knife down, four flaps">Teacher replay</button>
+        <button class="dock-btn" id="btn-clip" title="Record the full run as a video with the result and a SIMULATION watermark">Record clip</button>
+        <button class="dock-btn" data-pose="open">Open</button>
+        <button class="dock-btn" data-pose="grasp">Grasp</button>
+        <button class="dock-btn" data-pose="tree_pinch">Pinch</button>
+        <button class="dock-btn" data-pose="trigger_pull" data-hand="right">Trigger</button>
+        <button class="dock-btn" id="btn-glove">Hide Glove</button>
+        <button class="dock-btn" id="btn-reset-cam">Reset view</button>
+      </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: practice, tactile, queue, joints -->
+    <section class="col">
+      <div class="scroll-body">
+        <div class="card">
+          <div class="card-title">
+            <span>Overnight Practice · Simulation</span>
+            <span class="badge ok" id="budget-badge">$0.00 / $30</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select id="prac-skill" style="flex:1;min-width:0;"></select>
+            <select id="prac-rounds" style="flex:0 0 86px;">
+              <option value="4" selected>4 Rounds</option>
+              <option value="6">6 Rounds</option>
+              <option value="8">8 Rounds</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#b8c7de;margin-bottom:9px;cursor:pointer;">
+            <input type="checkbox" id="prac-demo" />
+            Include targeted CyberGlove (200 Hz) recovery demos
+          </label>
+          <button class="btn-primary" id="btn-practice" style="width:100%;padding:8px;">Start Practice</button>
+
+          <div id="report-panel" style="margin-top:10px;display:none;">
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label" id="kpi-sr-label">Sim Success</div>
+                <div class="kpi-val green" id="kpi-sr">--%</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">vs. Round 1</div>
+                <div class="kpi-val cyan" id="kpi-gain">+0 pp</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Sim Trials</div>
+                <div class="kpi-val" id="kpi-trials">0</div>
+              </div>
+            </div>
+            <div class="chart-box" id="prac-chart"></div>
+            <div id="round-list"></div>
+            <div id="break-box" style="display:none;margin-top:9px;">
+              <div style="font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;">
+                <span>Runs that finish each stage (of <span id="break-runs">256</span>)</span>
+                <span><span style="color:var(--rose);">■</span> R1 <span style="color:var(--green);">■</span> R4</span>
+              </div>
+              <div class="break-grid" id="break-grid"></div>
+              <div class="break-nums" id="break-nums"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:9px;">
+              <span id="fast-gate-badge" class="badge ok">PASS</span>
+              <span style="font-family:var(--mono);color:var(--muted);" id="cert-sha">cert: --</span>
+            </div>
+            <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row">Last clip: <a id="clip-link" style="color:var(--cyan);" href="#">download</a> <span id="clip-info" style="color:var(--muted);font-family:var(--mono);"></span></div>
+            <div class="diag-box" id="diag-box"></div>
+          </div>
+          <div class="fine" id="surrogate-note"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Tactile · 11-ch 200 Hz Raw ADC</span>
+            <span class="badge warn">calibrated_force: false</span>
+          </div>
+          <div class="t-row" style="color:var(--muted);margin-bottom:4px;"><span></span><span>Left hand</span><span>Right hand</span></div>
+          <div class="tactile-grid" id="tactile-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Real-Evaluation Tickets · local only</span>
+            <span class="badge" id="queue-count">0 tickets</span>
+          </div>
+          <div id="queue-list" style="font-size:11.5px;color:var(--muted);">
+            No tickets yet. A ticket is a request written to this machine; no remote lab is connected in this build, so nothing is sent or scheduled.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>23-DoF State (J0–J22 deg)</span>
+            <span class="lr-switch">
+              <button data-jhand="left">L</button>
+              <button data-jhand="right" class="active">R</button>
+            </span>
+          </div>
+          <div class="joint-grid" id="joint-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal-mcp">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>Connect Your AI Agent (OpenClaw / Claude Code / Cursor)</h3>
+      <button id="close-mcp">Close</button>
+    </div>
+    <p style="color:var(--muted);line-height:1.5;margin:6px 0 10px;">
+      Add <code style="color:var(--cyan);">cyberstudio</code> as a standard stdio MCP server. Tool calls such as <code style="color:var(--cyan);">practice_skill</code>, <code style="color:var(--cyan);">play_stage</code>, <code style="color:var(--cyan);">move_hand</code> and <code style="color:var(--cyan);">submit_real_eval</code> drive this live workspace.
+    </p>
+    <pre id="mcp-json-code"></pre>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+      <span style="font-size:11.5px;color:var(--muted);">OpenClaw Skill file: <code>openclaw/SKILL.md</code></span>
+      <button class="btn-primary" id="copy-mcp">Copy MCP Config</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-replay">
+  <div class="modal" style="width:min(1240px,95vw);max-width:none;height:88vh;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);">
+      <span style="font-weight:700;">Teacher reference replay <span style="color:var(--muted);font-weight:400;">· recorded in physics simulation, not a trained policy</span></span>
+      <button id="close-replay">Close</button>
+    </div>
+    <iframe id="replay-frame" title="Teacher reference replay" style="flex:1 1 auto;width:100%;border:0;background:#080b11;"></iframe>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-adopt">
+  <div class="modal" style="width:420px;">
+    <h3>Adopt a New Body</h3>
+    <p style="color:var(--muted);line-height:1.5;margin:6px 0 12px;">
+      Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.
+    </p>
+    <input id="adopt-name-input" placeholder="e.g. Eve, Nova" style="width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:8px;font-size:13px;" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button id="close-adopt">Cancel</button>
+      <button class="btn-primary" id="confirm-adopt">Adopt Body</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/three.bundle.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const urlParams = new URLSearchParams(location.search);
+const FREEZE_T = urlParams.has('t') ? Number(urlParams.get('t')) : null;  // hold the scene at one stage time, for previews
+let currentBody = "Adam";
+let meta = null;
+let lastState = null;
+let lastTrajectoryId = 0;
+let jointHand = 'right';
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+
+async function api(path, body = null) {
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ==================== 3D STAGE ==================== */
+const stage = $('stage');
+const scene = new THREE.Scene();
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.001, 8);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+stage.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.minZoom = 0.45;
+controls.maxZoom = 8;
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.5));
+for (const [x, y, z, intensity, shadow] of [[1.2, 3.2, -1.6, 0.55, true], [-2, 3, 3, 0.3, false], [-4, 2, -1, 0.2, false]]) {
+  const l = new THREE.DirectionalLight(0xffffff, intensity);
+  l.position.set(x, y, z);
+  if (shadow) {
+    l.castShadow = true;
+    l.shadow.mapSize.set(2048, 2048);
+    Object.assign(l.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.5, far: 8 });
+    l.shadow.bias = -0.0006;
+    l.shadow.normalBias = 0.004;
+    l.shadow.radius = 3;
+  }
+  scene.add(l);
+}
+
+function resizeStage() {
+  const w = stage.clientWidth || 640;
+  const h = stage.clientHeight || 480;
+  const a = w / h;
+  const k = Math.max(0.27, 0.39 / a);
+  Object.assign(cam, { left: -k * a, right: k * a, top: k, bottom: -k });
+  cam.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+function resetCamera() {
+  cam.position.set(0.3, 1.35, -1.3);
+  controls.target.set(0.05, 0.02, 0.09);
+  cam.zoom = 1;
+  cam.updateProjectionMatrix();
+  controls.update();
+}
+new ResizeObserver(resizeStage).observe(stage);
+resizeStage();
+resetCamera();
+
+/* ---- Workbench and props (stylized stand-ins for the five demo objects) ---- */
+// Hex colours are authored in sRGB; this three.js build expects linear values.
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+const mat = (color, extra = {}) => {
+  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75, metalness: 0.0, envMapIntensity: 0.12 }, extra, { color: lin(color) }));
+  if (extra.emissive !== undefined) m.emissive = lin(extra.emissive);
+  return m;
+};
+const shadowed = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+const box = (w, h, d, m) => shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m));
+const cyl = (rt, rb, h, m) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 40), m));
+
+const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), mat(0xc9ab82, { roughness: 0.95 }));
+table.rotation.x = -Math.PI / 2;
+table.receiveShadow = true;
+scene.add(table);
+
+const BOX = { w: 0.197, h: 0.111, d: 0.136, home: [-0.02, -0.06], aside: [-0.16, -0.16] };
+const cardboard = mat(0xb98b58);
+const cardboardIn = mat(0xa37848);
+const boxGroup = new THREE.Group();
+const boxTilt = new THREE.Group();
+boxGroup.add(boxTilt);
+scene.add(boxGroup);
+{
+  const t = 0.004;
+  const bottom = box(BOX.w, t, BOX.d, cardboardIn); bottom.position.y = t / 2;
+  const wf = box(BOX.w, BOX.h, t, cardboard); wf.position.set(0, BOX.h / 2, BOX.d / 2);
+  const wb = wf.clone(); wb.position.z = -BOX.d / 2;
+  const wl = box(t, BOX.h, BOX.d, cardboard); wl.position.set(-BOX.w / 2, BOX.h / 2, 0);
+  const wr = wl.clone(); wr.position.x = BOX.w / 2;
+  const label = box(0.07, 0.035, 0.001, mat(0xf2efe6)); label.position.set(0.03, BOX.h * 0.55, BOX.d / 2 + t / 2 + 0.0006);
+  boxTilt.add(bottom, wf, wb, wl, wr, label);
+}
+const flaps = [];
+function addFlap(axis, sign, w, d, yOff) {
+  const hinge = new THREE.Group();
+  const leaf = box(w, 0.003, d, cardboard);
+  if (axis === 'x') { hinge.position.set(0, BOX.h + yOff, sign * BOX.d / 2); leaf.position.z = -sign * d / 2; }
+  else { hinge.position.set(sign * BOX.w / 2, BOX.h + yOff, 0); leaf.position.x = -sign * w / 2; }
+  hinge.add(leaf);
+  boxTilt.add(hinge);
+  flaps.push({ hinge, axis, sign });
+}
+addFlap('z', 1, BOX.d / 2, BOX.d, -0.002);
+addFlap('z', -1, BOX.d / 2, BOX.d, -0.002);
+addFlap('x', 1, BOX.w, BOX.d / 2, 0.002);
+addFlap('x', -1, BOX.w, BOX.d / 2, 0.002);
+const tape = box(BOX.w, 0.0015, 0.03, mat(0xd9c7a0, { roughness: 0.35, transparent: true, opacity: 0.85 }));
+boxTilt.add(tape);
+
+const knife = new THREE.Group();
+{
+  const handle = box(0.115, 0.016, 0.03, mat(0xf2c21a, { roughness: 0.5 }));
+  const grip = box(0.05, 0.018, 0.032, mat(0x1c1f26)); grip.position.x = 0.02;
+  const blade = box(0.04, 0.002, 0.014, mat(0xcfd6de, { metalness: 0.8, roughness: 0.25 })); blade.position.x = -0.075;
+  knife.add(handle, grip, blade);
+}
+scene.add(knife);
+
+const gun = new THREE.Group();
+{
+  const white = mat(0xeef0f2, { roughness: 0.45 });
+  const body = box(0.11, 0.034, 0.03, white); body.position.set(-0.02, 0.085, 0);
+  const nozzle = cyl(0.004, 0.009, 0.03, mat(0xc96a2b, { metalness: 0.5, roughness: 0.4 })); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.09, 0.085, 0);
+  const handle = box(0.03, 0.075, 0.028, white); handle.position.set(0.012, 0.04, 0); handle.rotation.z = -0.22;
+  const trigger = box(0.008, 0.03, 0.012, mat(0xd94a3a)); trigger.position.set(-0.012, 0.055, 0); trigger.rotation.z = 0.25;
+  const stick = cyl(0.0045, 0.0045, 0.05, mat(0xf6f1df, { transparent: true, opacity: 0.8 })); stick.rotation.z = Math.PI / 2; stick.position.set(0.055, 0.088, 0);
+  gun.add(body, nozzle, handle, trigger, stick);
+  gun.userData.trigger = trigger;
+}
+scene.add(gun);
+
+const BASE_SPOT = [-0.03, 0.15];
+const BASE_H = 0.051;
+const baseObj = new THREE.Group();
+{
+  const red = cyl(0.026, 0.029, 0.034, mat(0xc0392b)); red.position.y = 0.017;
+  const cap = cyl(0.02, 0.024, 0.017, mat(0xf4f1ea)); cap.position.y = 0.0425;
+  const glue = cyl(0.011, 0.012, 0.003, mat(0xf0b24a, { transparent: true, opacity: 0.85, roughness: 0.2 })); glue.position.y = BASE_H + 0.0015;
+  baseObj.add(red, cap, glue);
+  baseObj.userData.glue = glue;
+}
+scene.add(baseObj);
+
+const TREE_SPOT = [0.15, 0.03];
+const TREE_H = 0.0744;
+const treeObj = new THREE.Group();
+{
+  const green = mat(0x1f8f4e), white = mat(0xf4f1ea);
+  const bands = 8, hBand = (TREE_H - 0.008) / bands;
+  for (let i = 0; i < bands; i++) {
+    const rb = 0.027 * (1 - i / bands) + 0.004, rt = 0.027 * (1 - (i + 1) / bands) + 0.004;
+    const b = cyl(rt, rb, hBand, i % 2 ? white : green);
+    b.position.y = hBand * (i + 0.5);
+    treeObj.add(b);
+  }
+  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 20, 14), mat(0xf5c542, { emissive: 0x7a5a00, roughness: 0.3 }));
+  star.position.y = TREE_H - 0.003;
+  treeObj.add(star);
+}
+scene.add(treeObj);
+
+/* ---- Two hands: the left one is the mirrored right-hand model ---- */
+const HAND_TILT = -Math.PI / 2 - 0.3;   // palm down, fingers pointing slightly below the horizon
+function makeHand(side) {
+  const mirror = new THREE.Group();
+  if (side === 'left') mirror.scale.x = -1;
+  const pivot = new THREE.Group();
+  const tilt = new THREE.Group();
+  const roll = new THREE.Group();
+  tilt.rotation.x = HAND_TILT;
+  mirror.add(pivot); pivot.add(tilt); tilt.add(roll); scene.add(mirror);
+  return { side, mirror, pivot, tilt, roll, joints: [], glove: null, cur: new Array(23).fill(0), target: new Array(23).fill(0), yaw: 0.35 };
+}
+const hands = { right: makeHand('right'), left: makeHand('left') };
+// Contact points in model space (fingers +y, palm -z, thumb -x).
+const GRIP_LOCAL = new THREE.Vector3(0.0, 0.085, -0.05);      // centre of an object held against the palm
+const PINCH_LOCAL = new THREE.Vector3(-0.022, 0.152, -0.042); // between the thumb and index fingertips
+const AXIS_X = new THREE.Vector3(1, 0, 0), AXIS_Y = new THREE.Vector3(0, 1, 0);
+
+// Place a hand so that its contact point sits at g. Coordinates are right-hand; the mirror group flips x for the left hand.
+// yaw > 0 turns the fingers toward the bench centre, roll > 0 turns the palm inward (thumb up),
+// pinch blends the contact point from the palm (0) to the fingertips (1).
+function placeHand(h, g, yaw, roll, pinch) {
+  const off = GRIP_LOCAL.clone().lerp(PINCH_LOCAL, pinch)
+    .applyAxisAngle(AXIS_Y, roll).applyAxisAngle(AXIS_X, HAND_TILT).applyAxisAngle(AXIS_Y, yaw);
+  h.pivot.position.set(g[0] - off.x, g[1] - off.y, g[2] - off.z);
+  h.pivot.rotation.y = yaw;
+  h.roll.rotation.y = roll;
+  h.yaw = yaw;
+  h.grip = g;
+}
+
+function applyJoints(h, q) {
+  for (let i = 0; i < 23; i++) {
+    const j = h.joints[i];
+    if (!j) continue;
+    const deg = Number.isFinite(q[i]) ? q[i] : 0;
+    j.o.quaternion.copy(j.rest).multiply(new THREE.Quaternion().setFromAxisAngle(j.axis, (deg % 360) * Math.PI / 180));
+  }
+}
+
+let handsLoaded = 0;
+function loadHand(h) {
+  new THREE.GLTFLoader().load('/assets/CyberDex.glb', (g) => {
+    if (!scene.environment) {
+      const env = new THREE.Scene();
+      env.background = new THREE.Color(0.05, 0.07, 0.11);
+      for (const [x, y, z, w, hh] of [[4,2,1,2,9], [-3,1,-2,1,8], [0,5,0,7,4], [1,-2,5,6,1], [-2,-2,-5,5,1]]) {
+        const light = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.4, 3.8), side: THREE.DoubleSide }));
+        light.position.set(x, y, z);
+        light.lookAt(0, 0, 0);
+        env.add(light);
+      }
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromScene(env).texture;
+      pm.dispose();
+    }
+    g.scene.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.material.envMapIntensity = 0.9;
+        o.frustumCulled = false;
+        o.castShadow = true;
+        if (o.material.map) o.material.map.anisotropy = 8;
+      }
+      if (o.userData && o.userData.joint) {
+        h.joints[+o.userData.joint.slice(1)] = { o, rest: o.quaternion.clone(), axis: new THREE.Vector3(...o.userData.axis).normalize() };
+      }
+    });
+    h.glove = g.scene.getObjectByName('Glove');
+    h.roll.add(g.scene);
+    applyJoints(h, h.cur);
+    handsLoaded++;
+    $('stage-status').textContent = handsLoaded === 2
+      ? 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready'
+      : 'Loading the second hand...';
+  }, undefined, (err) => {
+    $('stage-status').textContent = 'Failed to load CyberDex.glb: ' + err;
+  });
+}
+loadHand(hands.right);
+loadHand(hands.left);
+
+/* ---- Stage choreography: everything on the bench is a pure function of stage time T in [0, 12] ---- */
+const BASE_TOP = [BASE_SPOT[0], BASE_H + 0.006, BASE_SPOT[1]];
+const GUN_HANDLE = new THREE.Vector3(0.012, 0.04, 0), GUN_TIP = new THREE.Vector3(-0.105, 0.085, 0);
+const GLUE_YAW = 0.8, GLUE_PITCH = 0.55;
+// A pistol grip: the barrel points along the fingers, so the gun's heading follows the hand's yaw.
+const gunEuler = (yaw, pitch) => new THREE.Euler(0, yaw - Math.PI / 2, pitch);
+const gunPitchAt = (T) => GLUE_PITCH * smooth(7.0, 7.4, T) * (1 - smooth(8.0, 8.5, T));
+function gunPose(g, yaw, T) {
+  const e = gunEuler(yaw, gunPitchAt(T));
+  const h = GUN_HANDLE.clone().applyEuler(e);
+  return { pos: [g[0] - h.x, g[1] - h.y, g[2] - h.z], rot: e };
+}
+function knifePose(g, yaw) {
+  return { pos: [g[0] - 0.01, g[1] - 0.013, g[2]], rot: new THREE.Euler(0, yaw, 0) };
+}
+// Hand position that puts the nozzle tip on the base while gluing.
+const GLUE_GRIP = (() => {
+  const d = GUN_HANDLE.clone().sub(GUN_TIP).applyEuler(gunEuler(GLUE_YAW, GLUE_PITCH));
+  return [BASE_TOP[0] + d.x, BASE_TOP[1] + d.y, BASE_TOP[2] + d.z];
+})();
+
+// [T, x, y, z, yaw, roll, pinch] of the hand's contact point; x is right-hand and mirrored for the left hand.
+const REST = [0.25, 0.13, 0.25, 0.4, 0, 0];
+const KNIFE_PICK = [0.25, 0.024, 0.11, 0.15, 0, 0];
+const GUN_PICK = [0.29, 0.04, -0.04, 0.67, 1.3, 0];
+const WAY_R = [
+  [0.0, ...REST],
+  [1.0, ...KNIFE_PICK],
+  [1.3, 0.09, 0.132, -0.06, 0.5, 0, 0], [1.8, -0.01, 0.132, -0.06, 0.5, 0, 0], [2.0, 0.06, 0.2, 0.02, 0.4, 0, 0],
+  [2.6, ...KNIFE_PICK], [3.0, 0.22, 0.14, 0.12, 0.4, 0, 0],
+  [3.4, 0.07, 0.135, -0.05, 0.3, 0, 0], [4.0, 0.14, 0.17, -0.05, 0.3, 0, 0],
+  [4.2, 0.045, 0.075, -0.06, 0.3, 1.25, 0], [4.45, 0.045, 0.19, -0.04, 0.3, 1.25, 0], [4.8, 0.045, 0.2, -0.04, 0.3, 1.25, 0], [5.0, 0.045, 0.085, -0.06, 0.3, 1.25, 0],
+  [5.3, 0.05, 0.05, -0.06, 0.45, 1.2, 0], [6.0, -0.09, 0.05, -0.16, 0.45, 1.2, 0],
+  [6.4, 0.2, 0.15, 0.05, 0.4, 0.4, 0], [7.0, ...GUN_PICK],
+  [7.4, ...GLUE_GRIP, GLUE_YAW, 1.3, 0], [8.0, ...GLUE_GRIP, GLUE_YAW, 1.3, 0],
+  [8.7, ...GUN_PICK], [9.0, 0.2, 0.13, 0.12, 0.4, 0, 0.5],
+  [9.45, TREE_SPOT[0], 0.03, TREE_SPOT[1], 0.3, 0.2, 1],
+  [9.8, BASE_SPOT[0], 0.17, BASE_SPOT[1], 0.45, 0.9, 1], [10.0, BASE_SPOT[0], BASE_H + TREE_H / 2 + 0.006, BASE_SPOT[1], 0.45, 0.9, 1],
+  [11.0, BASE_SPOT[0], BASE_H + TREE_H / 2, BASE_SPOT[1], 0.45, 0.9, 1],
+  [11.5, 0.14, 0.17, 0.22, 0.4, 0.3, 0.3], [12.0, ...REST],
+];
+const WAY_L = [
+  [0.0, ...REST],
+  [1.0, 0.085, 0.1, -0.015, 0.2, 0, 0], [2.0, 0.085, 0.1, -0.015, 0.2, 0, 0], [3.0, 0.22, 0.14, 0.12, 0.4, 0, 0],
+  [3.4, 0.11, 0.135, -0.05, 0.3, 0, 0], [4.0, 0.18, 0.17, -0.05, 0.3, 0, 0],
+  [4.2, 0.085, 0.075, -0.06, 0.3, 1.25, 0], [4.45, 0.085, 0.19, -0.04, 0.3, 1.25, 0], [4.8, 0.085, 0.2, -0.04, 0.3, 1.25, 0], [5.0, 0.085, 0.085, -0.06, 0.3, 1.25, 0],
+  [5.4, 0.24, 0.13, 0.1, 0.4, 0, 0], [6.0, 0.24, 0.13, 0.14, 0.4, 0, 0],
+  [7.0, -BASE_SPOT[0], 0.03, BASE_SPOT[1], 0.45, 0.9, 1], [11.6, -BASE_SPOT[0], 0.03, BASE_SPOT[1], 0.45, 0.9, 1],
+  [12.0, ...REST],
+];
+function smooth(a, b, x) { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+function wayAt(way, T) {
+  if (T <= way[0][0]) return way[0].slice(1);
+  for (let i = 1; i < way.length; i++) {
+    if (T <= way[i][0]) {
+      const u = smooth(way[i - 1][0], way[i][0], T);
+      return way[i].slice(1).map((v, k) => way[i - 1][k + 1] + (v - way[i - 1][k + 1]) * u);
+    }
+  }
+  return way[way.length - 1].slice(1);
+}
+// Tools rest exactly where the hand picks them up, so nothing jumps at pick-up or put-down.
+const KNIFE_HOME = knifePose(KNIFE_PICK, KNIFE_PICK[3]);
+const GUN_HOME = gunPose(GUN_PICK, GUN_PICK[3], 0);
+const setPose = (obj, p) => { obj.position.set(...p.pos); obj.rotation.copy(p.rot); };
+
+let sceneT = 0;
+function layoutScene(T) {
+  const r = wayAt(WAY_R, T), l = wayAt(WAY_L, T);
+  placeHand(hands.right, [r[0], r[1], r[2]], r[3], r[4], r[5]);
+  placeHand(hands.left, [l[0], l[1], l[2]], l[3], l[4], l[5]);
+  const g = hands.right.grip;
+
+  // Carton: tape, flaps, lift and pour, then pushed aside.
+  const cut = smooth(1.3, 1.8, T);
+  tape.visible = cut < 0.98;
+  tape.scale.x = Math.max(0.02, 1 - cut);
+  tape.position.set(-BOX.w / 2 * cut, BOX.h + 0.005, 0);
+  const open = smooth(3.35, 4.0, T) * 2.05;
+  for (const f of flaps) {
+    if (f.axis === 'z') f.hinge.rotation.z = -f.sign * open; else f.hinge.rotation.x = f.sign * open;
+  }
+  const lift = smooth(4.2, 4.45, T) * (1 - smooth(4.8, 5.0, T));
+  const pour = smooth(4.4, 4.62, T) * (1 - smooth(4.78, 4.95, T));
+  const push = smooth(5.3, 6.0, T);
+  boxGroup.position.set(
+    BOX.home[0] + (BOX.aside[0] - BOX.home[0]) * push,
+    lift * 0.115,
+    BOX.home[1] + (BOX.aside[1] - BOX.home[1]) * push + lift * 0.02,
+  );
+  boxTilt.rotation.x = pour * 1.75;
+
+  // Knife and glue gun follow the right hand while held.
+  setPose(knife, T >= 1.0 && T < 2.6 ? knifePose(g, hands.right.yaw) : KNIFE_HOME);
+  setPose(gun, T >= 7.0 && T < 8.7 ? gunPose(g, hands.right.yaw, T) : GUN_HOME);
+  gun.userData.trigger.rotation.z = 0.25 + 0.33 * smooth(7.45, 7.7, T) * (1 - smooth(7.85, 8.0, T));
+
+  // Base and tree slide out of the carton, then the tree goes onto the glued base.
+  const out = smooth(4.55, 4.85, T);
+  baseObj.visible = treeObj.visible = T >= 4.55;
+  const mouth = [BOX.home[0], 0.13, BOX.home[1] + 0.09];
+  baseObj.position.set(mouth[0] + (BASE_SPOT[0] - mouth[0]) * out, mouth[1] * (1 - out) * (1 - out), mouth[2] + (BASE_SPOT[1] - mouth[2]) * out);
+  baseObj.userData.glue.scale.setScalar(Math.max(0.001, smooth(7.5, 8.0, T)));
+  if (T < 9.45) {
+    treeObj.position.set(mouth[0] + (TREE_SPOT[0] - mouth[0]) * out, 0.026 + mouth[1] * (1 - out) * (1 - out), mouth[2] + (TREE_SPOT[1] - mouth[2]) * out);
+    treeObj.rotation.set(0, 0.5, Math.PI / 2);
+  } else if (T < 10.0) {
+    const up = smooth(9.45, 9.75, T);
+    treeObj.position.set(g[0], g[1] - TREE_H / 2 * up - 0.004 * (1 - up), g[2]);
+    treeObj.rotation.set(0, 0.5, Math.PI / 2 * (1 - up));
+  } else {
+    treeObj.position.set(BASE_SPOT[0], BASE_H + 0.006 * (1 - smooth(10.0, 10.6, T)), BASE_SPOT[1]);
+    treeObj.rotation.set(0, 0.5, 0);
+  }
+}
+layoutScene(0);
+
+/* ---- Trajectory playback ---- */
+let play = { r: [], l: [], track: [], idx: 0, playing: false, tick: 0 };
+function stageIndex(id) { return meta ? meta.task.stages.findIndex(s => s.id === id) : -1; }
+function timeAtFrame(idx) {
+  for (const seg of play.track) {
+    if (idx >= seg.start && idx <= seg.end) {
+      const k = stageIndex(seg.stage_id);
+      return k + (seg.end > seg.start ? (idx - seg.start) / (seg.end - seg.start) : 1);
+    }
+  }
+  return null;
+}
+function frameAtTime(T) {
+  for (const seg of play.track) {
+    const k = stageIndex(seg.stage_id);
+    if (T >= k && T <= k + 1) return Math.round(seg.start + (seg.end - seg.start) * (T - k));
+  }
+  return null;
+}
+function startPlayback(r, l, track) {
+  play = { r, l: l && l.length === r.length ? l : r, track: track || [], idx: 0, playing: true, tick: 0 };
+  if (FREEZE_T !== null) {
+    const f = frameAtTime(FREEZE_T);
+    play.playing = false;
+    sceneT = FREEZE_T;
+    if (f !== null) { hands.right.target = play.r[f]; hands.left.target = play.l[f]; hands.right.cur = play.r[f].slice(); hands.left.cur = play.l[f].slice(); }
+  }
+}
+
+let shownStage = -2;
+function updateStageStrip() {
+  const active = play.playing || FREEZE_T !== null ? Math.min(11, Math.floor(sceneT)) : -1;
+  const key = active * 100 + Math.floor(sceneT);
+  if (key === shownStage) return;
+  shownStage = key;
+  document.querySelectorAll('.stage-cell').forEach((c, i) => {
+    c.classList.toggle('active', i === active);
+    c.classList.toggle('done', i < Math.floor(sceneT + 1e-6) && i !== active);
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (play.playing && play.r.length > 1) {
+    play.tick++;
+    if (play.tick % 3 === 0) {
+      hands.right.target = play.r[play.idx];
+      hands.left.target = play.l[play.idx];
+      const T = timeAtFrame(play.idx);
+      if (T !== null) sceneT = T;
+      play.idx++;
+      if (play.idx >= play.r.length) play.playing = false;
+    }
+  }
+  for (const h of [hands.right, hands.left]) {
+    for (let i = 0; i < 23; i++) h.cur[i] += (h.target[i] - h.cur[i]) * 0.25;
+    if (h.joints.length) applyJoints(h, h.cur);
+  }
+  layoutScene(sceneT);
+  updateStageStrip();
+  controls.update();
+  renderer.render(scene, cam);
+  tickClip();
+}
+
+/* ==================== SHAREABLE CLIP ==================== */
+// Each frame of a clip is composited here with the result and a SIMULATION watermark burned in, so the label travels with the video.
+const clip = { canvas: document.createElement('canvas'), rec: null, chunks: [], t0: 0, tail: 0 };
+clip.canvas.width = 1280; clip.canvas.height = 720;
+const clipCtx = clip.canvas.getContext('2d');
+const CLIP_FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif';
+
+function drawClipFrame() {
+  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
+  g.fillStyle = '#0d121c'; g.fillRect(0, 0, W, H);
+  const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
+  g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  const panel = (x, y, w, h) => { g.fillStyle = 'rgba(8,11,17,0.80)'; g.fillRect(x, y, w, h); };
+  const text = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
+
+  panel(24, 24, 560, 78);
+  text(`${lastState ? lastState.name : currentBody} · Assembling Christmas`, 42, 58, `700 25px ${CLIP_FONT}`, '#e8eef8');
+  text('2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 42, 86, `15px ${CLIP_FONT}`, '#8a99b3');
+
+  const stages = meta ? meta.task.stages : [];
+  const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(sceneT)));
+  if (stages.length) {
+    panel(24, H - 96, 420, 72);
+    text(`Stage ${String(idx + 1).padStart(2, '0')} / ${stages.length} · ${stages[idx].label}`, 42, H - 62, `700 22px ${CLIP_FONT}`, '#e8eef8');
+    const bw = 384 / stages.length;
+    stages.forEach((_, i) => { g.fillStyle = i < idx ? '#10b981' : i === idx ? '#00d4ff' : 'rgba(255,255,255,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
+  }
+
+  const rep = lastState && lastState.last_report;
+  if (rep && rep.chain) {
+    const rows = rep.chain.rounds;
+    panel(W - 404, 24, 380, 62 + rows.length * 30);
+    text('Full run, 12 stages, no reset', W - 386, 52, `700 17px ${CLIP_FONT}`, '#e8eef8');
+    rows.forEach((r, i) => {
+      text(`R${r.round_idx} ${r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c4d0e4');
+      text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#34d399' : r.success_rate >= 30 ? '#fbbf24' : '#fb7185', 'right');
+    });
+    text(`practice model (surrogate) · seed ${rep.seed}`, W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8a99b3');
+  }
+
+  panel(W - 524, H - 100, 508, 86);
+  text('SIMULATION', W - 28, H - 52, `800 40px ${CLIP_FONT}`, 'rgba(252,211,77,0.88)', 'right');
+  text('Surrogate practice numbers. Not a physics result. Not real hardware.', W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(232,238,248,0.82)', 'right');
+}
+
+async function recordClip() {
+  if (clip.rec) return;
+  const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+  const type = window.MediaRecorder && clip.canvas.captureStream ? types.find(t => MediaRecorder.isTypeSupported(t)) : null;
+  if (!type) { toast('This browser cannot record the canvas.'); return; }
+  const btn = $('btn-clip');
+  btn.disabled = true; btn.textContent = 'Recording...';
+  await playStage('all');
+  drawClipFrame();
+  const rec = new MediaRecorder(clip.canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 4000000 });
+  clip.chunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) clip.chunks.push(e.data); };
+  rec.onstop = async () => {
+    const blob = new Blob(clip.chunks, { type: type.split(';')[0] });
+    const label = (lastState && lastState.active_skill) || meta.task.id;
+    try {
+      const res = await fetch(`/api/clip?body=${encodeURIComponent(currentBody)}&label=${encodeURIComponent(label)}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      window.__lastClip = out;
+      toast(`Clip saved (${(blob.size / 1e6).toFixed(1)} MB): ${out.clip.path}`);
+      await refreshState();
+    } catch (e) {
+      toast('Clip failed: ' + e.message);
+    } finally {
+      clip.rec = null;
+      btn.disabled = false; btn.textContent = 'Record clip';
+    }
+  };
+  clip.t0 = performance.now(); clip.tail = 0; clip.rec = rec;
+  rec.start(250);
+}
+
+function tickClip() {
+  if (!clip.rec || clip.rec.state !== 'recording') return;
+  drawClipFrame();
+  const elapsed = performance.now() - clip.t0;
+  if (!play.playing) clip.tail++;   // hold the last pose for about a second before stopping
+  if ((clip.tail > 60 && elapsed > 1500) || elapsed > 90000) clip.rec.stop();
+}
+animate();
+
+/* ==================== UI RENDERERS ==================== */
+const SHORT = { 'grab-knife': 'Grab knife', 'cut-tape': 'Cut tape', 'stow-knife': 'Stow knife', 'open-box': 'Open box', 'pour-parts': 'Pour parts', 'push-box': 'Push box', 'grab-gun': 'Grab gun', 'glue-base': 'Glue', 'stow-gun': 'Stow gun', 'mount-tree': 'Mount', 'press-hold': 'Press', 'release-check': 'Release' };
+
+function buildStageStrip() {
+  const stages = meta.task.stages;
+  const groups = [];
+  for (const s of stages) {
+    if (!groups.length || groups[groups.length - 1].name !== s.group) groups.push({ name: s.group, n: 0 });
+    groups[groups.length - 1].n++;
+  }
+  $('stage-strip').innerHTML =
+    groups.map(g => `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="Replay ${g.name}">${g.name}</button>`).join('') +
+    stages.map(s => `
+      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${s.label} · ${s.label_cn}">
+        <span class="stage-dot">${s.idx}</span><span class="stage-label">${SHORT[s.id] || s.label}</span>
+      </button>`).join('');
+  document.querySelectorAll('#stage-strip [data-stage]').forEach(b => { b.onclick = () => playStage(b.dataset.stage); });
+}
+
+function renderState(state, files) {
+  lastState = state;
+  $('hdr-body-name').textContent = state.name;
+  $('stage-agent-title').textContent = `${state.name} · Assembling Christmas`;
+  $('budget-badge').textContent = `$${Number(state.budget_used_usd || 0).toFixed(2)} / $${state.budget_limit_usd || 30}`;
+
+  // New trajectory from the UI or from an external MCP tool call
+  if (state.trajectory_id && state.trajectory_id !== lastTrajectoryId) {
+    lastTrajectoryId = state.trajectory_id;
+    if (Array.isArray(state.trajectory) && state.trajectory.length > 2) {
+      startPlayback(state.trajectory, state.trajectory_left, state.stage_track);
+    } else {
+      play.playing = false;
+      hands.right.target = (state.joints_deg || []).slice(0, 23);
+      hands.left.target = (state.joints_deg_left || state.joints_deg || []).slice(0, 23);
+    }
+  }
+
+  document.querySelectorAll('.dock-btn[data-pose]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.pose === state.current_pose_name);
+  });
+
+  const cl = $('chat-list');
+  const msgs = state.chat_log || [];
+  if (msgs.length !== cl.children.length) {
+    cl.innerHTML = msgs.map(m =>
+      `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : 'You'}</span><span>${m.ts || ''}</span></div>` +
+      `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
+    cl.scrollTop = cl.scrollHeight;
+  }
+
+  const tr = state.tactile_adc || {}, tl = state.tactile_adc_left || {};
+  const bar = (val) => {
+    const pct = Math.max(4, Math.min(100, Math.round(((val - 10000) / 52000) * 100)));
+    return `<div class="t-bar-bg" title="${val}"><div class="t-bar-fill" style="width:${pct}%"></div></div>`;
+  };
+  $('tactile-grid').innerHTML = Object.keys(tr).map(ch => `
+    <div class="t-row"><span style="color:var(--muted);">${ch}</span>${bar(tl[ch] || 0)}${bar(tr[ch])}</div>
+  `).join('');
+
+  const q = (jointHand === 'left' ? state.joints_deg_left : state.joints_deg) || new Array(23).fill(0);
+  $('joint-grid').innerHTML = q.map((v, i) => `<div class="j-cell"><span>J${i}</span><span>${Number(v).toFixed(0)}°</span></div>`).join('');
+
+  renderReport(state.last_report);
+  if (state.last_clip) {
+    $('clip-row').style.display = 'block';
+    $('clip-link').href = `/api/clip?body=${encodeURIComponent(currentBody)}`;
+    $('clip-info').textContent = `${state.last_clip.path} · ${(state.last_clip.bytes / 1e6).toFixed(1)} MB`;
+  }
+
+  const tickets = state.real_eval_tickets || [];
+  $('queue-count').textContent = `${tickets.length} ticket${tickets.length === 1 ? '' : 's'}`;
+  if (tickets.length) {
+    $('queue-list').innerHTML = tickets.slice(0, 4).map(t => `
+      <div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-family:var(--mono);color:var(--cyan);font-weight:700;">${t.ticket_id} · ${t.skill_id}</div>
+          <div style="font-size:10.5px;color:var(--muted);">SHA-256: ${t.bundle_sha256.slice(0,14)}...</div>
+        </div>
+        <span class="badge warn">LOCAL</span>
+      </div>
+    `).join('');
+  }
+
+  if (files && files.length) {
+    const sel = $('file-select');
+    const cur = sel.value || 'MEMORY.md';
+    if (Array.from(sel.options).map(o => o.value).join(',') !== files.join(',')) {
+      sel.innerHTML = files.map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.value = files.includes(cur) ? cur : 'MEMORY.md';
+    }
+  }
+
+  if (meta) renderCyberHub(state.installed_skills || [], state.active_skill);
+}
+
+function renderReport(rep) {
+  if (!rep) return;
+  $('report-panel').style.display = 'block';
+  const chain = rep.chain;
+  $('kpi-sr-label').textContent = chain ? 'Full run, 12 stages' : 'Sim Success';
+  $('kpi-sr').textContent = `${pct(rep.final_success_rate)}%`;
+  $('kpi-gain').textContent = `${rep.improvement_pp >= 0 ? '+' : ''}${pct(rep.improvement_pp)} pp`;
+  $('kpi-trials').textContent = Number(rep.total_sim_trials).toLocaleString();
+  $('cert-sha').textContent = `cert: ${rep.cert_sha256}${rep.seed !== undefined ? ' · seed ' + rep.seed : ''}`;
+  const pass = (rep.cyberphysics_fast_gate || '').startsWith('PASS');
+  $('fast-gate-badge').className = 'badge ' + (pass ? 'ok' : 'warn');
+  $('fast-gate-badge').textContent = pass ? 'SURROGATE GATE: PASS' : 'SURROGATE GATE: HOLD';
+  $('fast-gate-badge').title = rep.cyberphysics_fast_gate || '';
+  $('prac-chart').innerHTML = renderSvgChart(rep.history || []);
+  if (chain) {
+    const rs = chain.randomized_start;
+    $('round-list').innerHTML = chain.rounds.map(r => `
+      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--green)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--rose)'};">${pct(r.success_rate)}%</span></div>
+    `).join('') + `
+      <div class="round-row"><span class="rk"></span><span style="color:var(--muted);">Randomized start</span><span class="rc">${rs.successes}/${rs.runs}</span><span class="rv" style="color:var(--muted);">${pct(rs.success_rate)}%</span></div>`;
+    const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1];
+    $('break-box').style.display = 'block';
+    $('break-runs').textContent = first.chain_runs;
+    $('break-grid').innerHTML = first.stage_done.map((n, i) => `
+      <div class="break-col" title="${chain.stage_labels[i]}: R1 ${n}, R${last.round_idx} ${last.stage_done[i]}">
+        <i class="a" style="height:${(100 * n / first.chain_runs).toFixed(1)}%"></i><i class="b" style="height:${(100 * last.stage_done[i] / last.chain_runs).toFixed(1)}%"></i>
+      </div>`).join('');
+    $('break-nums').innerHTML = first.stage_done.map((_, i) => `<span>${String(i + 1).padStart(2, '0')}</span>`).join('');
+  } else {
+    $('round-list').innerHTML = '';
+    $('break-box').style.display = 'none';
+  }
+  $('diag-box').innerHTML = `
+    <div><strong>CyberPhysics-Diag:</strong> ${formatInlineMd(rep.dominant_failure)}</div>
+    ${chain ? `<div style="margin-top:5px;"><strong>Still open:</strong> ${escapeHtml(chain.residual_failure)}</div>` : ''}
+    <div style="margin-top:5px;color:#cfe7ff;"><strong>CyberGlove Help:</strong> ${escapeHtml(rep.recommended_human_demo)}</div>
+  `;
+}
+
+function renderSvgChart(history) {
+  if (!history.length) return '';
+  const w = 296, h = 76, padX = 24, padY = 12;
+  const pts = history.map((d, i) => {
+    const x = history.length === 1 ? w / 2 : padX + (i / (history.length - 1)) * (w - padX * 2);
+    const y = h - padY - (Math.max(0, Math.min(100, d.success_rate)) / 100) * (h - padY * 2);
+    return { x, y, sr: d.success_rate, r: d.round_idx };
+  });
+  const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dots = pts.map(p => `
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#00d4ff" />
+    <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#b8f1ff" font-size="9" font-family="monospace">${pct(p.sr)}%</text>
+    <text x="${p.x.toFixed(1)}" y="${h - 1}" text-anchor="middle" fill="#7c8ea8" font-size="8.5" font-family="monospace">R${p.r}</text>
+  `).join('');
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
+      <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.06)" />
+      <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.1)" />
+      <polyline fill="none" stroke="#00d4ff" stroke-width="2.2" points="${poly}" />
+      ${dots}
+    </svg>
+  `;
+}
+
+function renderCyberHub(installed, activeSkill) {
+  const skills = Object.values(meta.cyberhub || {});
+  const evals = (lastState && lastState.physics_evals) || {};
+  $('hub-list').innerHTML = skills.map(s => {
+    const isInst = installed.includes(s.id);
+    const isTask = s.kind === 'task';
+    const tag = isTask ? '12 stages · no reset' : (s.reset_mode || '').split('· ').pop();
+    const evidence = (s.evidence || []).map(e =>
+      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
+    const pe = evals[s.id];
+    const physics = pe
+      ? `Physics evaluation · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
+      : (s.training ? `Physics task <code>${escapeHtml(s.training.task_id)}</code> · no evaluation recorded yet` : 'No physics task attached yet');
+    return `
+      <div class="skill-card ${activeSkill === s.id ? 'active' : ''}">
+        <div class="skill-top">
+          <div>
+            <div class="skill-name">${s.name}</div>
+            <div class="skill-sub">${s.name_cn} · <code>${s.id}</code></div>
+          </div>
+          <span class="badge ${isTask ? 'ok' : 'cyan'}">${tag}</span>
+        </div>
+        <div class="skill-desc">${s.description}</div>
+        <div style="font-size:10.5px;color:var(--muted);font-family:var(--mono);">${s.category}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${evidence}</div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:5px;">${physics}</div>
+        <div class="skill-actions">
+          <button onclick="installSkill('${s.id}')" ${isInst ? 'disabled' : ''}>${isInst ? 'Installed' : 'Install'}</button>
+          <button onclick="playStage('${isTask ? 'all' : s.id}')" title="Keyframe motion preview">Preview</button>
+          ${s.reference ? `<button onclick="openReplay('${s.id}')" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;" title="${escapeHtml(s.reference.note || '')}">Teacher replay</button>` : ''}
+          <button class="btn-cyan" onclick="quickPractice('${s.id}')">Practice</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+const pct = (v) => Number(v).toFixed(1);
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function formatInlineMd(str) {
+  return escapeHtml(str)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(0,212,255,0.12);color:#9eefff;padding:1px 4px;border-radius:4px;font-family:var(--mono);font-size:11px;">$1</code>');
+}
+
+/* ==================== ACTIONS ==================== */
+async function refreshState() {
+  const data = await api(`/api/state?body=${encodeURIComponent(currentBody)}`);
+  renderState(data.state, data.files);
+}
+
+async function loadSelectedFile() {
+  const p = $('file-select').value || 'MEMORY.md';
+  const data = await api(`/api/file?body=${encodeURIComponent(currentBody)}&path=${encodeURIComponent(p)}`);
+  $('file-editor').value = data.content || '';
+}
+
+window.installSkill = async (skillId) => {
+  const res = await api('/api/skills/install', { body: currentBody, skill_id: skillId });
+  renderState(res.state);
+  toast(`Installed CyberHub skill: ${skillId}`);
+};
+
+window.playStage = async (stage) => {
+  try {
+    const res = await api('/api/stage', { body: currentBody, stage });
+    renderState(res.state);
+  } catch (e) {
+    toast('Replay failed: ' + e.message);
+  }
+};
+
+window.quickPractice = async (skillId) => {
+  $('prac-skill').value = skillId;
+  await runPractice();
+};
+
+async function runPractice() {
+  const btn = $('btn-practice');
+  btn.disabled = true;
+  btn.textContent = 'Running simulation...';
+  try {
+    const res = await api('/api/practice', {
+      body: currentBody,
+      skill_id: $('prac-skill').value,
+      rounds: Number($('prac-rounds').value),
+      trials_per_round: 260,
+      human_demo_boost: $('prac-demo').checked ? 0.6 : 0.0,
+    });
+    renderState(res.state);
+    await loadSelectedFile();
+    toast(`Practice done: ${pct(res.report.initial_success_rate)}% -> ${pct(res.report.final_success_rate)}% (${res.report.skill_id})`);
+  } catch (e) {
+    toast('Practice failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Start Practice';
+  }
+}
+
+async function sendChat(text) {
+  const msg = (text || $('chat-input').value).trim();
+  if (!msg) return;
+  $('chat-input').value = '';
+  $('chat-send').disabled = true;
+  try {
+    const res = await api('/api/chat', { body: currentBody, message: msg });
+    renderState(res.state);
+    await loadSelectedFile();
+  } catch (e) {
+    toast('Chat error: ' + e.message);
+  } finally {
+    $('chat-send').disabled = false;
+  }
+}
+
+/* ==================== WIRE EVENTS ==================== */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('pane-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'files') loadSelectedFile();
+  };
+});
+
+document.querySelectorAll('.dock-btn[data-pose]').forEach(btn => {
+  btn.onclick = async () => {
+    const res = await api('/api/pose', { body: currentBody, pose: btn.dataset.pose, hand: btn.dataset.hand || 'both' });
+    renderState(res.state);
+  };
+});
+
+document.querySelectorAll('[data-jhand]').forEach(btn => {
+  btn.onclick = () => {
+    jointHand = btn.dataset.jhand;
+    document.querySelectorAll('[data-jhand]').forEach(b => b.classList.toggle('active', b === btn));
+    if (lastState) renderState(lastState);
+  };
+});
+
+$('btn-full-run').onclick = () => playStage('all');
+$('btn-replay').onclick = () => {
+  if (play.r.length > 2) {
+    play.idx = 0;
+    play.playing = true;
+  } else {
+    toast('Nothing to replay yet. Click "Play full run" or a stage.');
+  }
+};
+
+$('btn-glove').onclick = () => {
+  const gloves = [hands.right.glove, hands.left.glove].filter(Boolean);
+  if (!gloves.length) return;
+  const show = !gloves[0].visible;
+  gloves.forEach(g => { g.visible = show; });
+  $('btn-glove').textContent = show ? 'Hide Glove' : 'Show Glove';
+};
+
+$('btn-reset-cam').onclick = resetCamera;
+$('btn-clip').onclick = recordClip;
+window.openReplay = (skillId) => {
+  $('replay-frame').src = `/replay?skill=${encodeURIComponent(skillId)}`;
+  $('modal-replay').classList.add('open');
+};
+$('btn-teacher').onclick = () => openReplay(meta.task.id);
+$('close-replay').onclick = () => { $('modal-replay').classList.remove('open'); $('replay-frame').src = 'about:blank'; };
+$('btn-practice').onclick = runPractice;
+$('chat-send').onclick = () => sendChat();
+$('chat-input').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
+document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
+
+$('file-select').onchange = loadSelectedFile;
+$('file-reload').onclick = loadSelectedFile;
+$('file-save').onclick = async () => {
+  const path = $('file-select').value;
+  await api('/api/file', { body: currentBody, path, content: $('file-editor').value });
+  toast(`Saved ${path} to disk`);
+};
+
+$('btn-real-eval').onclick = async () => {
+  const sid = $('prac-skill').value || (lastState && lastState.active_skill) || meta.task.id;
+  const res = await api('/api/real_eval', { body: currentBody, skill_id: sid });
+  renderState(res.state);
+  toast(`Filed local ticket ${res.ticket.ticket_id}. No remote lab is connected in this build.`);
+};
+
+$('btn-feishu').onclick = async () => {
+  const btn = $('btn-feishu');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  try {
+    const res = await api('/api/feishu_report', { body: currentBody });
+    toast(res.ok ? `Morning Report sent to Feishu (${res.message_id || 'ok'})` : `Feishu error: ${res.error}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Feishu Report';
+  }
+};
+
+$('btn-mcp').onclick = () => $('modal-mcp').classList.add('open');
+$('close-mcp').onclick = () => $('modal-mcp').classList.remove('open');
+$('copy-mcp').onclick = () => {
+  navigator.clipboard.writeText($('mcp-json-code').textContent);
+  toast('Copied MCP config JSON');
+};
+
+$('btn-adopt').onclick = () => {
+  $('adopt-name-input').value = '';
+  $('modal-adopt').classList.add('open');
+  setTimeout(() => $('adopt-name-input').focus(), 40);
+};
+$('close-adopt').onclick = () => $('modal-adopt').classList.remove('open');
+$('confirm-adopt').onclick = async () => {
+  const name = $('adopt-name-input').value.trim();
+  if (!name) return;
+  const res = await api('/api/adopt', { name });
+  currentBody = res.state.name;
+  $('modal-adopt').classList.remove('open');
+  await refreshState();
+  await loadSelectedFile();
+  toast(`Adopted new body: ${currentBody}`);
+};
+
+/* ==================== BOOTSTRAP ==================== */
+(async function init() {
+  meta = await api('/api/meta');
+  const skills = Object.values(meta.cyberhub || {});
+  $('prac-skill').innerHTML = skills.map(s => `<option value="${s.id}">${s.kind === 'task' ? s.name : 'Policy · ' + s.name}</option>`).join('');
+  $('prac-skill').value = meta.task.id;
+  const ref = meta.task.demo_reference;
+  $('surrogate-note').textContent =
+    `Evidence level: surrogate. Practice here runs on a small parametric model, not a physics simulator, and the hands above play a keyframe preview. ` +
+    `Skills marked "teacher replay" in CyberHub also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ` +
+    `${ref.end_to_end_original_starts.split(' ')[0]} → ${ref.actual_handoffs_realigned_motion.split(' ')[0]} → ${ref.fixed_start_after_more_training.split(' ')[0]}.`;
+  $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
+  buildStageStrip();
+
+  await refreshState();
+  await loadSelectedFile();
+
+  // Live poll so MCP tool calls from an external agent update the scene
+  setInterval(async () => {
+    try {
+      const data = await api(`/api/state?body=${encodeURIComponent(currentBody)}`);
+      if (!lastState || data.state.updated_at !== lastState.updated_at) renderState(data.state, data.files);
+    } catch (_) {}
+  }, 1200);
+})();
+</script>
+</body>
+</html>

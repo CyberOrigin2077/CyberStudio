@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""
+CyberStudio — MCP (Model Context Protocol) JSON-RPC 2.0 stdio server.
+Zero external dependencies (Python 3.8+ stdlib).
+Compatible with OpenClaw, Claude Code, Cursor, Windsurf, and Factory Droid.
+"""
+
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict
+
+# Ensure package root is importable when invoked as a script
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from cyberstudio import __version__
+from cyberstudio.backends import get_backend, list_backends
+from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
+from cyberstudio.feishu import send_feishu_report
+from cyberstudio.report import build_report
+from cyberstudio.skillpack import EVIDENCE_LEVELS
+from cyberstudio.workspace import PhysicalWorkspace
+
+PROTOCOL_VERSION = "2024-11-05"
+
+TOOLS_SCHEMA = [
+    {
+        "name": "adopt_body",
+        "description": "Adopt or switch to a named body: two Virtual CyberDex v1 hands (23-DoF each). Initializes its hackable workspace (BODY.yaml, MEMORY.md, skills/) with the Assembling Christmas task installed.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Body name, e.g. Adam", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "get_body_status",
+        "description": "Inspect both Virtual CyberDex hands: J0-J22 angles per hand, 11-ch 200 Hz raw ADC tactile observations (tactile_calibrated_force: false), installed skills, and the latest practice report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "move_hand",
+        "description": f"Move one or both Virtual CyberDex hands (23-DoF each) to a named preset pose ({', '.join(POSES.keys())}) or a custom 23-element joint angle list in degrees. Syncs live with the 3D Web Workspace.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "pose": {"type": "string", "description": "Preset pose name"},
+                "hand": {"type": "string", "enum": ["right", "left", "both"], "default": "both"},
+                "joints_deg": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Optional explicit 23-DoF joint angles [J0..J22] in degrees",
+                },
+            },
+        },
+    },
+    {
+        "name": "play_stage",
+        "description": f"Replay stages of the Assembling Christmas task on both hands in the 3D workspace. 'stage' is a stage id ({', '.join(STAGE_IDS)}), a number 1-12, a group (Unbox, Glue, Assemble), a policy id, or 'all'. This is a keyframe motion preview, not a physics rollout.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "stage": {"type": "string", "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "list_cyberhub_skills",
+        "description": "Browse CyberHub: the Assembling Christmas task (12 stages, no reset) and its seven policies. Each entry says which evidence levels it carries (keyframe_preview, surrogate, teacher_replay) and whether a physics training task is attached.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "install_skill",
+        "description": "Install a CyberHub skill into the agent's workspace (skills/<id>/SKILL.md & policy.json).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+            },
+            "required": ["skill_id"],
+        },
+    },
+    {
+        "name": "practice_skill",
+        "description": "Practice a skill. With skill_id 'assembling-christmas' it runs the full 12-stage chain 256 times per round with no reset, over four rounds: original starts, actual hand-offs, hand-offs with realigned motion, and more training. It reports where the chain breaks (CyberPhysics-Diag), updates MEMORY.md and eval_cert.json, and replays both hands in the 3D workspace. With a policy id it practices that one policy. The default backend 'surrogate' is a parametric practice model, not a physics simulator: report its numbers as evidence level 'surrogate'. The result carries the seed, so the same call with that seed gives the same numbers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys()), "default": TASK_ID},
+                "rounds": {"type": "integer", "default": 4, "minimum": 2, "maximum": 12},
+                "trials_per_round": {"type": "integer", "default": 240, "minimum": 40, "maximum": 2000},
+                "budget_usd": {"type": "number", "default": 15.0, "description": "Most this one run may cost. The run is refused before it starts if its estimated cost is above this or above the body's remaining practice budget."},
+                "human_demo_boost": {"type": "number", "default": 0.0, "description": "Optional 0.0-1.0 boost simulating targeted CyberGlove recovery demos"},
+                "seed": {"type": "integer", "description": "Optional. Fix it to repeat a run exactly."},
+                "backend": {"type": "string", "enum": ["surrogate", "mimic"], "default": "surrogate", "description": "'mimic' is physics training on a CUDA machine; it is not runnable from here, use plan_physics_training."},
+            },
+        },
+    },
+    {
+        "name": "read_physical_memory",
+        "description": "Read the agent's human-readable hackable Physical Memory (MEMORY.md) and BODY.yaml.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "submit_real_eval",
+        "description": "File a real-hardware evaluation ticket: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine. No remote lab is connected in this build, so nothing is sent or scheduled. A ticket is a request, never a result.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+                "requester": {"type": "string", "default": "OpenClaw Agent"},
+            },
+            "required": ["skill_id"],
+        },
+    },
+    {
+        "name": "send_morning_report",
+        "description": "Optional convenience: send the latest practice report to Feishu via lark-cli. Needs a recipient (user_id, CYBERSTUDIO_FEISHU_USER_ID or config.json). For any other channel use get_morning_report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "user_id": {"type": "string", "description": "Optional Feishu open_id"},
+            },
+        },
+    },
+    {
+        "name": "get_morning_report",
+        "description": "The latest practice report as text, with its evidence level and the files that go with it (the newest recorded clip, watermarked SIMULATION, and the certificate). Send it through your own channel and keep the evidence line next to the numbers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "plan_physics_training",
+        "description": "The exact CyberMimic commands that train and evaluate a skill in physics simulation (needs Linux and an NVIDIA GPU), and how to record the result afterwards. Available for skills that carry a teacher reference.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+            },
+            "required": ["skill_id"],
+        },
+    },
+]
+
+
+def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    body_name = str(args.get("body") or args.get("name") or "Adam")
+    ws = PhysicalWorkspace(body_name)
+    ws.ensure_initialized()
+
+    if name == "adopt_body":
+        state = ws.load_state()
+        return {
+            "adopted": state["name"],
+            "embodiment": state["embodiment"],
+            "workspace_dir": str(ws.dir),
+            "files": ["BODY.yaml", "MEMORY.md", "skills/"],
+        }
+
+    if name == "get_body_status":
+        s = ws.load_state()
+        return {
+            "name": s["name"],
+            "embodiment": s["embodiment"],
+            "current_pose": s["current_pose_name"],
+            "joints_deg": {"right": s["joints_deg"], "left": s["joints_deg_left"]},
+            "tactile_adc": {"right": s["tactile_adc"], "left": s["tactile_adc_left"]},
+            "tactile_calibrated_force": False,
+            "installed_skills": s["installed_skills"],
+            "saved_methods": s.get("saved_methods", []),
+            "practice_runs": s["practice_runs"],
+            "total_sim_trials": s["total_sim_trials"],
+            "budget_used_usd": s["budget_used_usd"],
+            "last_report": s["last_report"],
+            "real_eval_tickets": s.get("real_eval_tickets", [])[:5],
+        }
+
+    if name == "move_hand":
+        return ws.set_pose(pose_name=args.get("pose"), joints_deg=args.get("joints_deg"), hand=str(args.get("hand") or "both"))
+
+    if name == "play_stage":
+        return ws.play_stage(args.get("stage"))
+
+    if name == "list_cyberhub_skills":
+        return {
+            "task": task_meta(),
+            "skills": [
+                {
+                    "id": k,
+                    "kind": v["kind"],
+                    "stages": v["stages"],
+                    "name": v["name"],
+                    "name_cn": v["name_cn"],
+                    "category": v["category"],
+                    "embodiment": v["embodiment"],
+                    "reset_mode": v["reset_mode"],
+                    "evidence": v["evidence"],
+                    "teacher_reference": v["reference"],
+                    "physics_training": v["training"],
+                }
+                for k, v in CYBERHUB_SKILLS.items()
+            ],
+            "evidence_levels": EVIDENCE_LEVELS,
+            "backends": list_backends(),
+        }
+
+    if name == "install_skill":
+        sk = ws.install_skill(args["skill_id"])
+        return {"installed": sk["id"], "skill_md": str(ws.skills_dir / sk["id"] / "SKILL.md")}
+
+    if name == "practice_skill":
+        return ws.practice(
+            skill_id=str(args.get("skill_id") or TASK_ID),
+            rounds=int(args.get("rounds", 4)),
+            trials_per_round=int(args.get("trials_per_round", 240)),
+            budget_usd=float(args.get("budget_usd", 15.0)),
+            human_demo_boost=float(args.get("human_demo_boost", 0.0)),
+            seed=int(args["seed"]) if args.get("seed") is not None else None,
+            backend=str(args.get("backend") or "surrogate"),
+        )
+
+    if name == "read_physical_memory":
+        return {
+            "body_yaml": ws.read_file("BODY.yaml"),
+            "memory_md": ws.read_file("MEMORY.md"),
+        }
+
+    if name == "submit_real_eval":
+        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester", "OpenClaw Agent")))
+
+    if name == "send_morning_report":
+        return send_feishu_report(ws.load_state(), user_id=args.get("user_id"))
+
+    if name == "get_morning_report":
+        return build_report(ws)
+
+    if name == "plan_physics_training":
+        return get_backend("mimic").plan(args["skill_id"])
+
+    raise ValueError(f"Unknown tool: {name}")
+
+
+def send_msg(obj: Dict[str, Any]) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def handle_request(req: Dict[str, Any]) -> None:
+    req_id = req.get("id")
+    method = req.get("method", "")
+    params = req.get("params") or {}
+
+    # Notifications have no id and expect no reply
+    if req_id is None and method.startswith("notifications/"):
+        return
+
+    try:
+        if method == "initialize":
+            result = {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "cyberstudio", "version": __version__},
+            }
+        elif method == "ping":
+            result = {}
+        elif method == "tools/list":
+            result = {"tools": TOOLS_SCHEMA}
+        elif method == "tools/call":
+            tname = params.get("name", "")
+            targs = params.get("arguments") or {}
+            out = execute_tool(tname, targs)
+            result = {
+                "content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}],
+                "isError": False,
+            }
+        else:
+            send_msg({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}})
+            return
+        send_msg({"jsonrpc": "2.0", "id": req_id, "result": result})
+    except Exception as exc:
+        if req_id is not None:
+            send_msg(
+                {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": f"Error: {exc}"}],
+                        "isError": True,
+                    },
+                }
+            )
+
+
+def serve_stdio() -> None:
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError as exc:
+            send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}})
+            continue
+        handle_request(req)
+
+
+if __name__ == "__main__":
+    serve_stdio()

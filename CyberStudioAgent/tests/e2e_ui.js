@@ -1,0 +1,120 @@
+// Browser end-to-end check with no dependencies: drives the real pages over the Chrome DevTools Protocol.
+//   node tests/e2e_ui.js            (server must be running: cyberstudio run --port 8791)
+// Env: BASE (default http://127.0.0.1:8791), CHROME (browser binary), OUT (screenshot folder), CDP_PORT.
+const { spawn } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:8791';
+const OUT = process.env.OUT || path.join(os.tmpdir(), 'cyberstudio-e2e');
+const PORT = Number(process.env.CDP_PORT || 9457);
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+fs.mkdirSync(OUT, { recursive: true });
+
+const chrome = spawn(CHROME, [
+  '--headless=new', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
+  '--window-size=1440,900', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'cyberstudio-e2e-profile')}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const getJson = (url) => new Promise((res, rej) => http.get(url, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(JSON.parse(d))); }).on('error', rej));
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (!ok) failures++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== '' ? '  [' + detail + ']' : ''}`);
+}
+
+(async () => {
+  let page;
+  for (let i = 0; i < 60 && !page; i++) {
+    try { page = (await getJson(`http://127.0.0.1:${PORT}/json`)).find(t => t.type === 'page'); } catch (e) {}
+    if (!page) await sleep(250);
+  }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise(r => ws.onopen = r);
+  let id = 0; const pending = new Map(); const errors = [];
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg.result || msg.error); pending.delete(msg.id); }
+    if (msg.method === 'Runtime.exceptionThrown') errors.push('EXC ' + JSON.stringify(msg.params.exceptionDetails).slice(0, 400));
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push('console.error ' + msg.params.args.map(a => a.value || a.description).join(' ').slice(0, 300));
+    if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') errors.push('LOG ' + msg.params.entry.text.slice(0, 300));
+  };
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result ? r.result.value : JSON.stringify(r); };
+  const shot = async (name) => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.data, 'base64')); };
+  const waitFor = async (expr, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expr)) return true; await sleep(300); } return false; };
+  await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+
+  // ---- workspace page ----
+  await send('Page.navigate', { url: BASE + '/' });
+  check('both hand models load', await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000),
+        await ev(`document.getElementById('stage-status').textContent`));
+  check('each hand exposes 23 joints from the model', await ev(`[hands.right, hands.left].every(h => h.joints.filter(Boolean).length === 23 && !!h.glove)`));
+  check('12 stage cells', await ev(`document.querySelectorAll('.stage-cell').length`) === 12);
+  await ev(`document.getElementById('btn-practice').click()`);
+  check('practice finishes and shows the surrogate gate', await waitFor(`/SURROGATE GATE/.test(document.getElementById('fast-gate-badge').textContent)`, 30000),
+        await ev(`document.getElementById('fast-gate-badge').textContent + ' | ' + document.getElementById('cert-sha').textContent`));
+  check('certificate line carries the seed', /seed \d+/.test(await ev(`document.getElementById('cert-sha').textContent`)));
+  await ev(`document.querySelector('.tab[data-tab="hub"]').click()`);
+  await sleep(400);
+  check('hub lists 8 skills', await ev(`document.querySelectorAll('#hub-list .skill-card').length`) === 8);
+  check('3 skills offer a teacher replay', await ev(`[...document.querySelectorAll('#hub-list button')].filter(b => b.textContent === 'Teacher replay').length`) === 3);
+  check('every card shows evidence badges', await ev(`[...document.querySelectorAll('#hub-list .skill-card')].every(c => /surrogate/.test(c.textContent) && /keyframe preview/.test(c.textContent))`));
+  await shot('workspace_hub');
+  await ev(`document.getElementById('btn-mcp').click()`);
+  check('MCP config names the cyberstudio server', /"cyberstudio"/.test(await ev(`document.getElementById('mcp-json-code').textContent`)));
+  await ev(`document.getElementById('close-mcp').click()`);
+
+  // ---- teacher replay inside the workspace ----
+  await ev(`openReplay('assembling-christmas')`);
+  check('replay opens in the workspace', await waitFor(`(() => { const f = document.getElementById('replay-frame'); return f.contentDocument && f.contentDocument.body && f.contentDocument.body.dataset.ready === 'assembling-christmas'; })()`));
+  await sleep(2500);
+  await shot('workspace_replay_modal');
+  await ev(`document.getElementById('close-replay').click()`);
+
+  // ---- shareable clip ----
+  await ev(`document.querySelector('.tab[data-tab="chat"]').click()`);
+  await ev(`window.__lastClip = null; document.getElementById('btn-clip').click()`);
+  await sleep(3000);
+  await shot('workspace_recording');
+  const clipOk = await waitFor(`!!window.__lastClip`, 60000);
+  const clip = clipOk ? await ev(`JSON.stringify(window.__lastClip)`) : '';
+  check('clip is recorded and stored', clipOk, clip.slice(0, 200));
+  if (clipOk) fs.writeFileSync(path.join(OUT, 'clip.json'), clip);
+  check('clip link appears', await ev(`document.getElementById('clip-row').style.display`) === 'block');
+  // The WebGL buffer is only readable in the task that rendered it, so render and composite in one evaluation.
+  const frame = await ev(`(() => { renderer.render(scene, cam); drawClipFrame(); return clip.canvas.toDataURL('image/png'); })()`);
+  if (frame) fs.writeFileSync(path.join(OUT, 'clip_frame.png'), Buffer.from(frame.split(',')[1], 'base64'));
+  check('clip frame contains the rendered scene', await ev(`(() => { const d = clip.canvas.getContext('2d').getImageData(500, 300, 280, 120).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 150) lit++; return lit / (d.length / 4); })()`) > 0.5);
+
+  // ---- standalone replay page, held at three moments ----
+  for (const [name, t, expr, want] of [
+    ['replay_cut', 13.0, `F.obj_state[Math.round(T / F.dt)][0]`, v => v > 0.2 && v < 0.95],
+    ['replay_knife_down', 20.0, `F.obj_internal[Math.round(T / F.dt)][36]`, v => v === 0],
+    ['replay_flaps', 40.0, `F.obj_state[Math.round(T / F.dt)][1]`, v => v > 0.9],
+  ]) {
+    await send('Page.navigate', { url: `${BASE}/replay?skill=assembling-christmas&t=${t}` });
+    const ready = await waitFor(`document.body.dataset.ready === 'assembling-christmas'`);
+    await sleep(1200);
+    const v = await ev(expr);
+    check(`${name}: page ready and recorded state matches`, ready && want(v), `t=${t}s value=${v} phase="${await ev(`document.getElementById('phase').textContent`)}"`);
+    await shot(name);
+  }
+  check('tape cells follow the recording', await ev(`(() => { apply(13.0); const cut = tapeCells.filter(m => m.material === tapeCut).length; apply(0); const none = tapeCells.filter(m => m.material === tapeCut).length; return cut > 3 && cut < 32 && none === 0; })()`));
+  check('flap pivots follow the recorded angles', await ev(`(() => { apply(duration); return flaps.every((f, i) => Math.abs(Math.abs(i < 2 ? f.rotation.x : f.rotation.y) - F.obj_internal[F.steps - 1][32 + i]) < 1e-6); })()`));
+  await send('Page.navigate', { url: `${BASE}/replay?skill=open-box&t=12` });
+  check('open-box reference loads without a knife', await waitFor(`document.body.dataset.ready === 'open-box'`) && await ev(`blade.visible`) === false);
+
+  // ---- workspace page held at one stage, for the preview image ----
+  await send('Page.navigate', { url: `${BASE}/?t=3.6` });
+  await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
+  await sleep(2000);
+  await shot('workspace_preview');
+
+  check('no console errors or exceptions', errors.length === 0, errors.slice(0, 4).join(' || '));
+  console.log(`\n${failures ? failures + ' check(s) failed' : 'all checks passed'} · screenshots in ${OUT}`);
+  ws.close(); chrome.kill();
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error(e); chrome.kill(); process.exit(1); });

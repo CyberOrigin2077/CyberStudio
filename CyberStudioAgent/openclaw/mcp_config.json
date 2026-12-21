@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cyberstudio": {
+      "command": "cyberstudio",
+      "args": ["mcp"]
+    }
+  }
+}
