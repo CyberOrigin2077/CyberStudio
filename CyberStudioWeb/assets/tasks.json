@@ -1,0 +1,261 @@
+[
+  {
+    "id": "01",
+    "title": "圣诞客厅",
+    "media": "front",
+    "fps": 30.105957527419182,
+    "tasks": [
+      {
+        "id": "01-01",
+        "title": "取放电话听筒",
+        "start": 0,
+        "end": 343
+      },
+      {
+        "id": "01-02",
+        "title": "取点火枪",
+        "start": 343,
+        "end": 570
+      },
+      {
+        "id": "01-03",
+        "title": "点燃蜡烛A",
+        "start": 570,
+        "end": 795
+      },
+      {
+        "id": "01-04",
+        "title": "点燃蜡烛B",
+        "start": 795,
+        "end": 877
+      },
+      {
+        "id": "01-05",
+        "title": "点燃蜡烛C",
+        "start": 877,
+        "end": 1035
+      },
+      {
+        "id": "01-06",
+        "title": "放回点火枪",
+        "start": 1035,
+        "end": 1222
+      },
+      {
+        "id": "01-07",
+        "title": "双手拉椅",
+        "start": 1222,
+        "end": 1515
+      },
+      {
+        "id": "01-08",
+        "title": "搬运叠盒",
+        "start": 1515,
+        "end": 2017
+      },
+      {
+        "id": "01-09",
+        "title": "调整盒子",
+        "start": 2017,
+        "end": 2201
+      },
+      {
+        "id": "01-10",
+        "title": "操作白色装置",
+        "start": 2201,
+        "end": 2558
+      },
+      {
+        "id": "01-11",
+        "title": "取下盒盖",
+        "start": 2558,
+        "end": 2850
+      },
+      {
+        "id": "01-12",
+        "title": "整理盒内零件",
+        "start": 2850,
+        "end": 3242
+      },
+      {
+        "id": "01-13",
+        "title": "移动白色装置",
+        "start": 3242,
+        "end": 4140
+      },
+      {
+        "id": "01-14",
+        "title": "拼装部件",
+        "start": 4140,
+        "end": 4331
+      },
+      {
+        "id": "01-15",
+        "title": "热熔枪涂胶",
+        "start": 4331,
+        "end": 4950
+      },
+      {
+        "id": "01-16",
+        "title": "安装底座",
+        "start": 4950,
+        "end": 5310
+      },
+      {
+        "id": "01-17",
+        "title": "取装饰品",
+        "start": 5310,
+        "end": 5475
+      },
+      {
+        "id": "01-18",
+        "title": "树饰入盒",
+        "start": 5475,
+        "end": 5565
+      },
+      {
+        "id": "01-19",
+        "title": "合盖",
+        "start": 5565,
+        "end": 5910
+      },
+      {
+        "id": "01-20",
+        "title": "换手倒两杯酒",
+        "start": 5910,
+        "end": 6585
+      },
+      {
+        "id": "01-21",
+        "title": "点火枪靠近蛋糕",
+        "start": 6585,
+        "end": 7020
+      },
+      {
+        "id": "01-22",
+        "title": "操作白色装置",
+        "start": 7020,
+        "end": 7335
+      },
+      {
+        "id": "01-23",
+        "title": "转身结束",
+        "start": 7335,
+        "end": 7486
+      }
+    ],
+    "skills": [
+      {
+        "start": 2,
+        "end": 6,
+        "title": "点燃三根蜡烛并放枪",
+        "implementations": {
+          "cyberdex": "cyberdex-flow",
+          "wuji2": "wuji2-01_ignite"
+        }
+      },
+      {
+        "start": 2,
+        "end": 7,
+        "title": "点火、放枪与拉椅",
+        "implementations": {
+          "cyberdex": "cyberdex-chain",
+          "wuji2": "wuji2-chain"
+        }
+      },
+      {
+        "start": 7,
+        "end": 7,
+        "title": "双手拉椅",
+        "implementations": {
+          "cyberdex": "cyberdex-02_chair",
+          "wuji2": "wuji2-02_chair"
+        }
+      },
+      {
+        "start": 8,
+        "end": 11,
+        "title": "搬盒至开盖",
+        "implementations": {
+          "cyberdex": "cyberdex-03_boxes",
+          "wuji2": "wuji2-03_boxes"
+        }
+      },
+      {
+        "start": 20,
+        "end": 20,
+        "title": "换手倒两杯酒",
+        "implementations": {
+          "cyberdex": "cyberdex-04_wine",
+          "wuji2": "wuji2-04_wine"
+        }
+      }
+    ],
+    "objects": [
+      {
+        "id": "chair",
+        "label": "扶手椅",
+        "body": "room_chair0",
+        "route": "cyberdex-02_chair",
+        "fields": [
+          [
+            "质量",
+            "kg",
+            3.35,
+            4.65,
+            0.05,
+            4
+          ],
+          [
+            "摩擦倍率",
+            "×",
+            0.82,
+            1.18,
+            0.01,
+            1
+          ],
+          [
+            "平移 X",
+            "mm",
+            -12,
+            12,
+            1,
+            0
+          ],
+          [
+            "平移 Y",
+            "mm",
+            -12,
+            12,
+            1,
+            0
+          ],
+          [
+            "转角",
+            "°",
+            -2.5,
+            2.5,
+            0.1,
+            0
+          ]
+        ]
+      }
+    ],
+    "gsOffset": 129,
+    "gsMedia": "room",
+    "gsFps": 30.10597302504817,
+    "experiments": [
+      {
+        "start": 2,
+        "end": 3,
+        "hand": "cyberdex",
+        "route": "cyberdex-01_ignite",
+        "title": "单根点火 · 网络推理"
+      }
+    ],
+    "robots": [
+      "cyberdex",
+      "wuji2"
+    ]
+  }
+]

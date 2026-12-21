@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>CyberStudio · 全身交互展示</title><link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<body class="choosing"><header><strong><svg width="30" height="32" viewBox="0 0 36 36" fill="none" stroke="#465df8" stroke-width="4" stroke-linejoin="round"><path d="M30 11 18 4 5 11v14l13 7 12-7M30 18 18 11l-7 4v6l7 4 7-4"/></svg>CyberStudio</strong><span class="sep">/</span><b>选择场景</b><nav><button id="share">复制链接</button></nav></header>
+<main>
+<aside><small>项目资源</small>
+<button data-tab="scene"><i>◇</i>场景库</button><button data-tab="robot"><i>⬡</i>机器人库</button><button data-tab="skills"><i>⌘</i>技能库</button>
+<hr><div class="asset"><small>当前配置</small><b>Apollo</b><span id="hand">待选择</span><br><span id="roomName">01 · 圣诞客厅</span></div>
+</aside>
+<section id="center">
+<div id="viewport"><div id="three"></div><video id="demo" muted playsinline hidden></video>
+<select id="views" aria-label="切换视图"><option value="space">交互 3D</option><option value="ego">第一人称视频</option><option value="demo">示范视频</option></select><div id="tag"><em></em><span id="source">仿真回放</span></div><div id="cam"><select id="quality" aria-label="画质"><option value="fast">高清流畅</option><option value="full">静止精细</option></select><button id="env" title="固定相机，旋转后自动切回网格">3DGS</button><button id="wide">全身</button><button id="close">手部</button></div>
+<div id="loader">加载原始场景网格…</div><div id="tip">拖动旋转 · 滚轮缩放 · 右键平移</div><div id="delta" hidden></div><div id="force"></div>
+<article id="drawer" hidden><button id="hide">×</button><h3 id="title"></h3><div id="list"></div></article></div>
+<div class="timeline"><div class="row"><button id="play">▶</button><input type="range" id="scrub" aria-label="仿真时间" min="0" max="368" value="0"><output id="clock"></output><select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option></select></div>
+<div id="state">准备中</div><progress id="progress" max="1" value="0"></progress></div>
+</section>
+<section id="right">
+<div id="details"><small id="kind"></small><h2 id="item"></h2><p id="desc"></p><div id="fields"></div><div id="verdict"></div><div class="actions"><button id="back">返回</button><button id="go">播放</button></div></div>
+</section></main><div id="toast" hidden></div>
+<script type="module" src="./app.js"></script></body></html>
