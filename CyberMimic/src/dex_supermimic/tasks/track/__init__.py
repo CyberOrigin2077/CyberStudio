@@ -32,3 +32,14 @@ register_mjlab_task(
     play_env_cfg=track_flap_cfg(play=True),
     rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=1500, experiment_name="track_flap"),
 )
+
+# phaseC C0 (2026-12-10): the connect scene replaying each sub-task reference (scene checks before stitching)
+from .track_cfg import track_connect_cfg  # noqa: E402
+for _tid, _ref, _ch, _ep in (("Dex-Track-ConnCut", "ref_conn_cut.npz", ("left",), 20.0), ("Dex-Track-ConnFlap", "ref_conn_flap.npz", ("left", "right"), 30.0),
+                         ("Dex-Track-Conn", "ref_conn.npz", ("left", "right"), 50.0)):
+    register_mjlab_task(
+        task_id=_tid,
+        env_cfg=track_connect_cfg(ref_file=_ref, contact_hands=_ch, episode_s=_ep),
+        play_env_cfg=track_connect_cfg(play=True, ref_file=_ref, contact_hands=_ch, episode_s=_ep),
+        rl_cfg=lunchbox_ppo_runner_cfg(init_std=0.2, entropy_coef=0.001, max_iterations=1500, experiment_name="track_" + _tid[10:].lower()),
+    )
