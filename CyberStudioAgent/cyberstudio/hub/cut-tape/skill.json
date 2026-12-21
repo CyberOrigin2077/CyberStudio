@@ -2,6 +2,9 @@
   "schema": "cyberstudio.skill/v1",
   "id": "cut-tape",
   "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
   "kind": "policy",
   "name": "Cut Tape",
   "name_cn": "划开胶带",

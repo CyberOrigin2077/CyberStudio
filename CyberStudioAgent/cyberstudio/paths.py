@@ -10,12 +10,15 @@ WEB_ROOT = PACKAGE_ROOT / "web"
 
 
 def home() -> Path:
-    """`CYBERSTUDIO_HOME`, else the source checkout this package runs from, else `~/.cyberstudio`."""
+    """`CYBERSTUDIO_HOME`, else the source checkout this package runs from, else `~/.cyberstudio`.
+
+    A copy installed as an agent plugin sets `CYBERSTUDIO_PLUGIN`. The client replaces that copy on every update,
+    so a plugin keeps its bodies in `~/.cyberstudio`, where every client on the machine finds the same ones."""
     env = os.environ.get("CYBERSTUDIO_HOME")
     if env:
         return Path(env).expanduser().resolve()
     checkout = PACKAGE_ROOT.parent
-    if (checkout / "run.py").exists() and (checkout / "pyproject.toml").exists():
+    if not os.environ.get("CYBERSTUDIO_PLUGIN") and (checkout / "run.py").exists() and (checkout / "pyproject.toml").exists():
         return checkout
     return Path.home() / ".cyberstudio"
 

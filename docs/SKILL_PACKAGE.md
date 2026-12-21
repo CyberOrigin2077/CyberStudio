@@ -18,7 +18,8 @@ Check a hub with `cyberstudio skill validate`. Inspect one package with `cyberst
 |---|---|---|
 | `schema` | yes | `cyberstudio.skill/v1` |
 | `id` | yes | Must equal the folder name |
-| `version` | | Package version |
+| `version` | | Package version. Copied to every certificate as `skill_version` |
+| `author` | | `{"name": "..."}`. Who wrote the skill. Copied to every certificate as `skill_author` and compared by `cyberstudio verify` |
 | `kind` | yes | `policy` (one skill) or `task` (a chain of policies) |
 | `name`, `description` | yes | Shown in the hub. `name_cn` and `category` are optional |
 | `embodiment` | yes | `robot` (`cyberdex-v1`), `hands` (`left`, `right`), `dof_per_hand` (23), and notes on the simulation model |

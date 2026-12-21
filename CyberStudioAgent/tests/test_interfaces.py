@@ -1,7 +1,9 @@
 import json
 import subprocess
 import sys
+import time
 import unittest
+import urllib.request
 from unittest import mock
 
 import _env
@@ -14,14 +16,7 @@ from cyberstudio.feishu import send_feishu_report
 from cyberstudio.report import build_report
 from cyberstudio.workspace import PhysicalWorkspace
 
-# Lines in the format scripts/cyberdex/eval_track.py prints (CyberMimic), one with a tool and one without.
-EVAL_LOG = """\
-Loading checkpoint ...
-nominal: n 1024 | causes {'success': 1001, 'object_dropped': 23, 'still alive': 0} | success 0.978 | obj err max median 4.2 mm p95 11.8 | tool-other min 6.1 cm, <3 cm 0.012 | left tip err median 5.5 mm | tool err median 3.1 mm | return median 412.6 | start k median 0
-nominal terms (mean per episode): track_obj 120.4, track_tips 88.0, action_rate -3.2
-train: n 1024 | causes {'success': 897, 'tip_far': 100, 'still alive': 27} | success 0.876 | obj err max median 6.0 mm p95 19.4 | tool-other min 5.8 cm, <3 cm 0.040 | left tip err median 6.9 mm | right tip err median 7.4 mm, p95 15.0 | return median 380.1 | start k median 12.0
-train terms (mean per episode): track_obj 110.0, track_tips 80.5
-"""
+EVAL_LOG = _env.EVAL_LOG
 
 
 class MimicBackendTests(unittest.TestCase):
@@ -131,7 +126,8 @@ def find_status(ticket):
 
 class McpStdioTests(unittest.TestCase):
     TOOLS = {"adopt_body", "get_body_status", "move_hand", "play_stage", "list_cyberhub_skills", "install_skill", "practice_skill",
-             "read_physical_memory", "submit_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training"}
+             "read_physical_memory", "submit_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training",
+             "open_workspace", "get_arena", "submit_to_arena"}
 
     @classmethod
     def setUpClass(cls):
@@ -190,6 +186,33 @@ class McpStdioTests(unittest.TestCase):
         self.assertFalse(err)
         self.assertEqual(_env.find_key(ticket, "status"), "LOCAL_TICKET_ONLY")
 
+    def test_certificate_names_the_connected_client_and_the_declared_model(self):
+        self.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "some-client", "version": "9.9"}})
+        err, out = self.call("practice_skill", body="McpAgent", skill_id="glue-base", seed=14, agent_model="model-x")
+        self.assertFalse(err, out)
+        cert = json.loads((PhysicalWorkspace("McpAgent").skills_dir / "glue-base" / "eval_cert.json").read_text(encoding="utf-8"))
+        self.assertEqual(cert["agent"], {"via": "mcp", "client": "some-client", "client_version": "9.9", "model": "model-x", "declared": True})
+        self.assertEqual(cert["skill_author"], {"name": "CyberOrigin"})
+        err, report = self.call("get_morning_report", body="McpAgent")
+        self.assertFalse(err)
+        self.assertIn("Directed by: model-x via some-client (declared, not checked)", _env.find_key(report, "text"))
+
+    def test_an_agent_can_read_the_arena_and_enter_it_once(self):
+        err, board = self.call("get_arena", unit="tidy-up")
+        self.assertFalse(err, board)
+        self.assertEqual(list(board["boards"]["surrogate"]), ["tidy-up"])
+        self.assertEqual(len(board["rules"]), 7)
+        self.assertIn("no ranking weight", board["note"])
+        self.assertTrue(self.call("submit_to_arena", body="McpArena", unit="tidy-up")[0])
+        self.assertFalse(self.call("practice_skill", body="McpArena", skill_id="tidy-up", seed=15)[0])
+        err, placed = self.call("submit_to_arena", body="McpArena", unit="tidy-up", author="alice", agent_model="model-x")
+        self.assertFalse(err, placed)
+        self.assertEqual((placed["unit"], placed["evidence"], placed["author"], placed["agent"]["model"]), ("tidy-up", "surrogate", "alice", "model-x"))
+        self.assertTrue(self.call("submit_to_arena", body="McpArena", unit="tidy-up", author="bob")[0])
+        err, physics = self.call("submit_to_arena", unit="cut-tape", physics_log=EVAL_LOG, checkpoint="m.pt", author="lab")
+        self.assertFalse(err, physics)
+        self.assertEqual(physics["evidence"], "policy_evaluation")
+        self.assertTrue(self.call("submit_to_arena", unit="cut-tape", physics_log=EVAL_LOG)[0])
     def test_failures_come_back_as_tool_errors(self):
         self.assertTrue(self.call("no_such_tool")[0])
         self.assertTrue(self.call("practice_skill", body="McpBody", skill_id="cut-tape", backend="mimic")[0])
@@ -197,6 +220,46 @@ class McpStdioTests(unittest.TestCase):
         err, _ = self.call("send_morning_report", body="McpBody")
         self.assertIsNotNone(err)
 
+
+class OpenWorkspaceTests(unittest.TestCase):
+    def test_the_page_an_agent_opens_stops_with_the_agent(self):
+        proc = subprocess.Popen([sys.executable, "-m", "cyberstudio", "mcp"], cwd=_env.ROOT, env=_env.child_env(),
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+        def call(**arguments):
+            proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "open_workspace", "arguments": arguments}}) + "\n")
+            proc.stdin.flush()
+            result = json.loads(proc.stdout.readline())["result"]
+            return result["isError"], result["content"][0]["text"]
+
+        try:
+            port = _env.free_port()
+            self.assertTrue(call(port=80)[0])
+            err, text = call(port=port)
+            self.assertFalse(err, text)
+            first = json.loads(text)
+            self.assertEqual((first["url"], first["started"]), (f"http://127.0.0.1:{port}", True))
+            status, meta = _env.http_json(first["url"] + "/api/meta")
+            self.assertEqual(status, 200)
+            self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
+            with urllib.request.urlopen(first["arena_url"], timeout=20) as res:
+                self.assertIn(b"CyberStudio \xc2\xb7 Arena", res.read())
+            again = json.loads(call(port=port)[1])
+            self.assertEqual((again["url"], again["started"]), (first["url"], False))
+        finally:
+            proc.stdin.close()
+            proc.wait(timeout=10)
+            proc.stdout.close()
+            proc.stderr.close()
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            try:
+                urllib.request.urlopen(first["url"] + "/api/meta", timeout=1).read()
+                time.sleep(0.2)
+            except OSError:
+                break
+        else:
+            self.fail("the workspace page outlived the MCP server that started it")
 
 class HttpTests(unittest.TestCase):
     @classmethod
@@ -219,9 +282,9 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(len(meta["task"]["stages"]), 12)
         self.assertNotIn("project_root", meta)
         self.assertIn("cyberstudio", meta["mcp_config"]["mcpServers"])
+        self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
 
     def test_pages_and_assets_are_served(self):
-        import urllib.request
         for path, marker in (("/", b"cyberstudio"), ("/replay", b"TEACHER REPLAY")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
@@ -257,6 +320,36 @@ class HttpTests(unittest.TestCase):
         status, doc = _env.http_json(self.base + "/api/ingest_eval", {"body": "HttpBody", "skill_id": "cut-tape", "log": EVAL_LOG, "checkpoint": "m.pt"})
         self.assertEqual(status, 200)
         self.assertEqual(_env.find_key(doc, "evidence"), "policy_evaluation")
+
+    def test_arena_page_and_api(self):
+        with urllib.request.urlopen(self.base + "/arena", timeout=20) as res:
+            self.assertIn(b"NO RANKING WEIGHT", res.read())
+        status, board = _env.http_json(self.base + "/api/arena")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(board["units"]), 8)
+        self.assertEqual(sorted(board["boards"]), ["policy_evaluation", "surrogate"])
+        self.assertEqual(board["rejected"], [])
+        status, one = _env.http_json(self.base + "/api/arena?unit=chain")
+        self.assertEqual((status, list(one["boards"]["surrogate"])), (200, ["chain"]))
+        status, out = _env.http_json(self.base + "/api/arena?unit=nope")
+        self.assertEqual(status, 400)
+        self.assertIn("not open", out["error"])
+
+    def test_arena_entry_over_http(self):
+        status, out = _env.http_json(self.base + "/api/arena/submit", {"body": "HttpArena", "unit": "lift-box"})
+        self.assertEqual(status, 400)
+        self.assertIn("has not practiced", out["error"])
+        status, _ = _env.http_json(self.base + "/api/practice", {"body": "HttpArena", "skill_id": "lift-box", "seed": 33, "agent_model": "model-y"})
+        self.assertEqual(status, 200)
+        status, out = _env.http_json(self.base + "/api/arena/submit", {"body": "HttpArena", "unit": "lift-box", "author": "alice", "agent_model": "model-y"})
+        self.assertEqual(status, 200, out)
+        placed = out["placement"]
+        self.assertEqual((placed["author"], placed["agent"]["via"], placed["agent"]["client"], placed["agent"]["model"]), ("alice", "http", "web-workspace", "model-y"))
+        status, out = _env.http_json(self.base + "/api/arena/submit", {"body": "HttpArena", "unit": "lift-box", "author": "bob"})
+        self.assertEqual(status, 400)
+        self.assertIn("listed once", out["error"])
+        status, board = _env.http_json(self.base + "/api/arena?unit=lift-box")
+        self.assertIn(placed["entry_id"], [r["entry_id"] for r in board["boards"]["surrogate"]["lift-box"]])
 
 
 if __name__ == "__main__":

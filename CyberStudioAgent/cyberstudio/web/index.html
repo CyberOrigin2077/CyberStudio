@@ -325,7 +325,8 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button class="btn-cyan" id="btn-mcp">Connect OpenClaw / MCP</button>
+      <button id="btn-arena" onclick="location.href='/arena'" title="Stage-level arena: boards per policy and for the chain">Arena</button>
+      <button class="btn-cyan" id="btn-mcp">Connect an Agent</button>
       <button class="btn-emerald" id="btn-feishu">Send Feishu Report</button>
       <button class="btn-primary" id="btn-real-eval" title="Writes a ticket on this machine. No remote lab is connected in this build.">File Real-Eval Ticket</button>
     </div>
@@ -500,7 +501,7 @@
 <div class="modal-bg" id="modal-mcp">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3>Connect Your AI Agent (OpenClaw / Claude Code / Cursor)</h3>
+      <h3>Connect Your AI Agent (plugin or MCP)</h3>
       <button id="close-mcp">Close</button>
     </div>
     <p style="color:var(--muted);line-height:1.5;margin:6px 0 10px;">
@@ -508,7 +509,7 @@
     </p>
     <pre id="mcp-json-code"></pre>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-      <span style="font-size:11.5px;color:var(--muted);">OpenClaw Skill file: <code>openclaw/SKILL.md</code></span>
+      <span style="font-size:11.5px;color:var(--muted);">Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code></span>
       <button class="btn-primary" id="copy-mcp">Copy MCP Config</button>
     </div>
   </div>

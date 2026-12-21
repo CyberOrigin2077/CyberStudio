@@ -2,6 +2,9 @@
   "schema": "cyberstudio.skill/v1",
   "id": "glue-base",
   "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
   "kind": "policy",
   "name": "Glue Base",
   "name_cn": "底座打胶",

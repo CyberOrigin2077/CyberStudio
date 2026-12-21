@@ -2,6 +2,9 @@
   "schema": "cyberstudio.skill/v1",
   "id": "assembling-christmas",
   "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
   "kind": "task",
   "name": "Assembling Christmas (12 stages, no reset)",
   "name_cn": "组装圣诞树（12 个阶段，中途不重置）",

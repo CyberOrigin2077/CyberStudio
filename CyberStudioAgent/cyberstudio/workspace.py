@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 
 from .backends import get_backend
 from .backends.mimic import parse_eval_log
+from .certs import ATTRIBUTION_NOTE, agent_block
 from .engine import (
     CYBERHUB_SKILLS, HUB, POLICY_ORDER, POSES, STAGE_BY_ID, STAGE_IDS, STAGES, SURROGATE_GATE_PCT, TASK_ID,
     BudgetExceeded, PracticeReport, build_stage_trajectory, clamp_joints, simulate_tactile_raw_adc,
@@ -317,8 +318,10 @@ class PhysicalWorkspace:
     def practice(
         self, skill_id: str = TASK_ID, rounds: int = 4, trials_per_round: int = 240,
         budget_usd: float = 15.0, human_demo_boost: float = 0.0, seed: Optional[int] = None, backend: str = "surrogate",
+        agent: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Run a practice within this body's budget and record it. Refuses before any trial runs if it cannot be paid for."""
+        """Run a practice within this body's budget and record it. Refuses before any trial runs if it cannot be paid for.
+        `agent` is what the caller says about itself; it goes on the certificate and changes nothing about the run."""
         engine = get_backend(backend)
         state = self.load_state()
         limit = float(state.get("budget_limit_usd", 30.0))
@@ -333,11 +336,12 @@ class PhysicalWorkspace:
             skill_id=skill_id, body_name=self.display_name, rounds=rounds, trials_per_round=trials_per_round,
             budget_usd=budget_usd, human_demo_boost=human_demo_boost, seed=seed,
         )
-        return self.record_practice(report)
+        return self.record_practice(report, agent=agent)
 
-    def record_practice(self, report: PracticeReport) -> Dict[str, Any]:
-        self.install_skill(report.skill_id)
+    def record_practice(self, report: PracticeReport, agent: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        skill = self.install_skill(report.skill_id)
         sdir = self.skills_dir / report.skill_id
+        directed_by = agent_block(agent)
         policy_doc: Dict[str, Any] = {
             "skill_id": report.skill_id,
             "trained_at": report.timestamp_utc,
@@ -355,6 +359,10 @@ class PhysicalWorkspace:
             "result_sha256": report.result_sha256,
             "reproduce": f"cyberstudio verify workspaces/{self.slug}/skills/{report.skill_id}/eval_cert.json",
             "skill_id": report.skill_id,
+            "skill_version": skill.get("version"),
+            "skill_author": skill.get("author"),
+            "agent": directed_by,
+            "attribution_note": ATTRIBUTION_NOTE,
             "body": f"{self.display_name} · {EMBODIMENT}",
             "sim_trials": report.total_sim_trials,
             "initial_success_rate_pct": report.initial_success_rate,
@@ -366,6 +374,7 @@ class PhysicalWorkspace:
         }
         bullets = [
             f"Backend `{report.backend}` · evidence `{report.evidence}` · seed {report.seed}",
+            f"Directed by (declared): {directed_by['model'] or 'model not declared'} via {directed_by['client'] or directed_by['via']}",
             f"Practice trials: {report.total_sim_trials:,} across {report.rounds} rounds (est. ${report.estimated_cost_usd:.2f})",
         ]
         chain_summary = None
@@ -454,6 +463,8 @@ class PhysicalWorkspace:
             "evidence": report.evidence,
             "seed": report.seed,
             "config": report.config,
+            "skill_author": skill.get("author"),
+            "agent": directed_by,
             "timestamp_utc": report.timestamp_utc,
         }
         self.save_state(state)

@@ -3,7 +3,7 @@
 ## Components
 
 ```text
- agent (OpenClaw, any MCP client)        person (browser, terminal)
+ agent (plugin or any MCP client)        person (browser, terminal)
             │  MCP over stdio                     │  HTTP / CLI
             ▼                                     ▼
  ┌──────────────────────────── CyberStudioAgent ────────────────────────────┐
@@ -12,7 +12,7 @@
  │                 workspace.py     one folder per body: BODY.yaml,         │
  │                       │          MEMORY.md, state.json, skills/, clips/  │
  │          ┌────────────┼──────────────┐                                   │
- │   backends/        skillpack.py    report.py, certs.py                   │
+ │   backends/        skillpack.py    report.py, certs.py, arena.py         │
  │   surrogate        hub/ (CyberHub)                                       │
  │   mimic ─ ─ ─ ─ ─ ─ plan + ingest only                                   │
  └──────│───────────────────────────────────────────────────────────────────┘
@@ -26,17 +26,32 @@
 
 | Module | Role |
 |---|---|
-| `paths.py` | Where state lives: `CYBERSTUDIO_HOME`, else the source checkout, else `~/.cyberstudio` |
+| `paths.py` | Where state lives: `CYBERSTUDIO_HOME`, else the source checkout, else `~/.cyberstudio`. A copy installed as a plugin always uses `~/.cyberstudio` |
 | `skillpack.py` | Reads and validates skill packages and teacher references. Standard library only, including the `.npz` reader |
 | `engine.py` | The surrogate practice model, the 12-stage chain, hand-off diagnosis, result hashing |
 | `backends/` | `surrogate` runs locally. `mimic` writes the training plan and parses the evaluator's output |
 | `workspace.py` | One body: files, practice records, certificates, clips, physics evaluations, local tickets |
-| `certs.py` | Re-runs a certificate and compares the result and the printed numbers |
+| `certs.py` | Re-runs a certificate and compares the result, the printed numbers, and the skill author and version |
+| `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API, the workspace page and the teacher replay page |
-| `mcp_server.py` | JSON-RPC over stdio, 12 tools |
+| `server.py`, `web/` | Local HTTP API, the workspace page, the teacher replay page and the arena page |
+| `mcp_server.py` | JSON-RPC over stdio, 15 tools. Records the connected client's name from the handshake |
 | `cli.py` | The `cyberstudio` command |
+
+## Plugin shell
+
+The folder `CyberStudioAgent/` is also an agent plugin. Every manifest starts the same server, `python3 run.py mcp`, with `CYBERSTUDIO_PLUGIN=1`.
+
+| File | Read by | How the plugin folder is found |
+|---|---|---|
+| `plugin.json`, `mcp.json` | Clients that follow the Agent Plugins layout | `${PLUGIN_ROOT}` |
+| `.claude-plugin/plugin.json` | Claude Code | `${CLAUDE_PLUGIN_ROOT}` |
+| `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Codex | Codex substitutes no variable, so the server sets `"cwd": "."`, which Codex resolves against the plugin folder |
+| `gemini-extension.json` | Gemini CLI | `${extensionPath}` |
+| `skills/cyberstudio/SKILL.md` | All of them | The skill file that tells an agent what the tools are and what it may claim |
+
+The marketplaces that list the plugin are at the repository root: `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
 
 ## Evidence levels
 
@@ -61,6 +76,8 @@ An ingested evaluation without a checkpoint name is the zero-residual reference 
 | `cyberstudio.ref/v1` | `hub/<id>/reference.npz` | Recorded teacher states |
 | `cyberstudio.cert/v1` | `workspaces/<body>/skills/<id>/eval_cert.json` | What is needed to repeat a practice run |
 | `cyberstudio.eval/v1` | `workspaces/<body>/skills/<id>/physics_eval.json` | A physics evaluation parsed from a log |
+| `cyberstudio.arena-season/v1` | `seasons/<id>/season.json` | Which units a season opens and how many trials each gets |
+| `cyberstudio.arena-entry/v1` | `seasons/<id>/entries/*.json`, `arena/<id>/entries/*.json` | One arena entry: the settings, who declares them, the score computed where it was made |
 
 ### Practice certificate
 
@@ -70,6 +87,11 @@ A surrogate run is fully determined by the skill, the settings and the seed. The
 - `result_sha256`: hash of everything the run decided. Timings, the body name and the clock are left out, so the same run gives the same hash on any machine.
 
 `cyberstudio verify <cert>` re-runs the practice and fails if the result hash differs or if any number printed on the certificate does not match the re-run.
+
+Attribution on a certificate has two parts with different standing:
+
+- `skill_author` and `skill_version` come from the skill package. `verify` compares them with the package when the certificate was made with the same code and hub.
+- `agent` (`via`, `client`, `client_version`, `model`, `declared: true`) is what the caller said about itself. It is never checked and is not part of `result_sha256`.
 
 ## Skills and physics tasks
 
@@ -92,6 +114,7 @@ A CyberDex hand has 23 degrees of freedom: 21 finger joints and a 2-DoF wrist (`
 $CYBERSTUDIO_HOME/
 ├── config.json                 optional, untracked (for example feishu_user_id)
 ├── real_eval_queue/            local ticket files; nothing is sent anywhere
+├── arena/<season>/entries/     arena entries made or added on this machine
 └── workspaces/<body>/
     ├── BODY.yaml  MEMORY.md  state.json
     ├── clips/                  recorded clips, watermark burned in

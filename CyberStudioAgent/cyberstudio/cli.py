@@ -3,13 +3,14 @@ cyberstudio — command line.
 
   cyberstudio init                      Create a body and print the MCP config for your agent
   cyberstudio run [--port 8791]         Open the 3D workspace and the HTTP API
-  cyberstudio mcp                       Serve MCP over stdio (OpenClaw, Claude Code, Cursor, Factory Droid)
+  cyberstudio mcp                       Serve MCP over stdio (any MCP client; also packaged as an agent plugin)
   cyberstudio practice [--seed N]       Practice the Assembling Christmas chain or one of its policies
   cyberstudio verify <eval_cert.json>   Re-run a practice from its certificate and compare
   cyberstudio skill list|info|validate  Inspect and check skill packages
   cyberstudio plan <skill>              Commands that train and evaluate a skill in physics (CUDA machine)
   cyberstudio ingest-eval ...           Record a physics evaluation that ran elsewhere
   cyberstudio report                    Print the latest practice report
+  cyberstudio arena rules|board|submit|verify|add   Stage-level arena, scored by the environment
 """
 
 import argparse
@@ -50,12 +51,14 @@ def _cmd_run(args) -> int:
 
 
 def _cmd_practice(args) -> int:
+    from . import __version__
     from .feishu import send_feishu_report
     from .workspace import PhysicalWorkspace
     ws = PhysicalWorkspace(args.body)
     ws.ensure_initialized()
     summary = ws.practice(skill_id=args.skill, rounds=args.rounds, trials_per_round=args.trials,
-                          human_demo_boost=0.6 if args.glove_demo else 0.0, seed=args.seed, backend=args.backend)
+                          human_demo_boost=0.6 if args.glove_demo else 0.0, seed=args.seed, backend=args.backend,
+                          agent={"via": "cli", "client": "cyberstudio-cli", "client_version": __version__, "model": args.agent_model})
     if args.json:
         _print(summary)
     else:
@@ -139,6 +142,74 @@ def _cmd_verify(args) -> int:
     return 0 if out["ok"] else 1
 
 
+def _cmd_arena(args) -> int:
+    from . import __version__, arena
+    from .workspace import PhysicalWorkspace
+    if args.action == "rules":
+        if args.json:
+            _print({"season": arena.load_season(args.season), "units": arena.units(args.season), "rules": arena.RULES, "limits": arena.LIMITS})
+            return 0
+        season = arena.load_season(args.season)
+        print(f"{season['title']}  [{season['status']}]\n\nUnits")
+        for u in arena.units(args.season):
+            print(f"  {u['id']:14s} {u['kind']:6s} {u['trials']:5d} trials from {u['starts_from']}")
+        print("\nRules")
+        for i, rule in enumerate(arena.RULES, 1):
+            print(f"  {i}. {rule['en']}")
+        print("\nKnown limits")
+        for limit in arena.LIMITS:
+            print(f"  - {limit['en']}")
+        return 0
+    if args.action == "board":
+        b = arena.board(args.season, args.unit)
+        if args.json:
+            _print(b)
+            return 0
+        print(f"{b['season']['title']}  [{b['season']['status']}]  environment {b['env_sha256'][:16]}")
+        for evidence in arena.BOARDS:
+            print(f"\n== evidence: {evidence} · {b['evidence_levels'][evidence]}")
+            for uid, rows in b["boards"][evidence].items():
+                if not rows:
+                    continue
+                print(f"\n  {uid}")
+                for r in rows:
+                    who = f"{r['author']} / {r['agent']['model'] or 'model not declared'}"
+                    tags = ("  baseline" if r["baseline"] else "") + ("  tied with the leader" if r["rank"] > 1 and r["tied_with_leader"] else "")
+                    print(f"   {r['rank']:2d}. {r['success_rate_pct']:5.1f}% ±{r['noise_pp']:<4} {r['successes']:4d}/{r['trials']:<5d} {r['entry_id']}  {who}{tags}")
+            if not any(b["boards"][evidence].values()):
+                print("  no entries")
+        if b["rejected"]:
+            print(f"\n{len(b['rejected'])} entry file(s) refused:")
+            for rej in b["rejected"]:
+                print(f"  {rej['file']}: {rej['reason']}")
+        print("\n" + arena.LIMITS[0]["en"])
+        return 0
+    if args.action == "submit":
+        if not args.unit:
+            print("usage: cyberstudio arena submit --unit <unit> [--body Adam] [--author NAME] [--agent-model MODEL]", file=sys.stderr)
+            return 2
+        agent = {"via": "cli", "client": "cyberstudio-cli", "client_version": __version__, "model": args.agent_model}
+        if args.physics_log:
+            log = sys.stdin.read() if args.physics_log == "-" else Path(args.physics_log).read_text(encoding="utf-8")
+            entry = arena.make_entry(args.unit, physics_log=log, checkpoint=args.checkpoint, author=args.author, agent=agent, season=args.season)
+            _print(arena.add_entry(entry))
+        else:
+            ws = PhysicalWorkspace(args.body)
+            ws.ensure_initialized()
+            _print(arena.submit_from_body(ws, args.unit, author=args.author, agent=agent, season=args.season))
+        return 0
+    if not args.file:
+        print(f"usage: cyberstudio arena {args.action} <entry.json>", file=sys.stderr)
+        return 2
+    doc = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    if args.action == "verify":
+        out = arena.verify_entry(doc)
+        _print(out)
+        return 0 if out["ok"] else 1
+    _print(arena.add_entry(doc))
+    return 0
+
+
 def _cmd_report(args) -> int:
     from .report import build_report
     from .workspace import PhysicalWorkspace
@@ -189,6 +260,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--trials", type=int, default=240)
     p.add_argument("--seed", type=int, default=None, help="Fix it to repeat a run exactly")
     p.add_argument("--backend", default="surrogate")
+    p.add_argument("--agent-model", default="", help="The model that directed this practice. Recorded on the certificate as declared, not checked")
     p.add_argument("--glove-demo", action="store_true", help="Include targeted CyberGlove recovery demos")
     p.add_argument("--feishu", action="store_true", help="Also send the report to Feishu via lark-cli")
     p.add_argument("--json", action="store_true")
@@ -214,6 +286,19 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("verify", help="Re-run a practice from its certificate and compare the result")
     p.add_argument("cert")
     p.set_defaults(fn=_cmd_verify)
+
+    p = sub.add_parser("arena", help="Stage-level arena: rules, boards, submit, verify or add an entry")
+    p.add_argument("action", choices=["rules", "board", "submit", "verify", "add"])
+    p.add_argument("file", nargs="?", help="Entry file (verify, add)")
+    p.add_argument("--unit", default=None, help="A policy id, or 'chain' for the full chain")
+    p.add_argument("--body", default="Adam")
+    p.add_argument("--author", default="", help="Who enters. Declared, not checked")
+    p.add_argument("--agent-model", default="", help="The model that directed the practice. Declared, not checked")
+    p.add_argument("--physics-log", default=None, help="Evaluator output for a physics entry, or - for stdin")
+    p.add_argument("--checkpoint", default=None, help="Name of the evaluated checkpoint (physics entries)")
+    p.add_argument("--season", default="s0")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=_cmd_arena)
 
     p = sub.add_parser("report", help="Print the latest practice report")
     p.add_argument("--body", default="Adam")

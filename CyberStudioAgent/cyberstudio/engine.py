@@ -117,7 +117,7 @@ def _skill_view(pkg) -> dict:
     sur = m.get("surrogate") or {}
     ref = m.get("reference")
     view = {
-        "id": m["id"], "kind": m["kind"], "version": m.get("version", "0.0.0"),
+        "id": m["id"], "kind": m["kind"], "version": m.get("version", "0.0.0"), "author": m.get("author"),
         "name": m["name"], "name_cn": m.get("name_cn", m["name"]),
         "category": m.get("category", ""), "embodiment": m["embodiment"].get("label", m["embodiment"]["robot"]),
         "reset_mode": m.get("mode", "Simulation"), "description": m["description"],

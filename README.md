@@ -12,11 +12,11 @@ Every robot result in this repository is simulation. None was measured on a phys
 
 | Folder | What it is | Runs on |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 12 tools, the bundled skill hub (CyberHub), practice backends and reproducible practice certificates. Python standard library only. | Any laptop, Python 3.9+ |
+| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools that installs as a plugin in Claude Code, Codex and Gemini CLI, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
 | [`CyberStudioWeb/`](CyberStudioWeb/) | The offline researcher showcase: recorded whole-body skills, first-person and demonstration video. Read [`PRODUCT.md`](CyberStudioWeb/PRODUCT.md) first. | Any laptop, Python 3.9+ |
 
-How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The skill package format is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md). The plan is in [`MILESTONES.md`](MILESTONES.md).
+How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The skill package format is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md). The arena is in [`docs/ARENA.md`](docs/ARENA.md). The plan is in [`MILESTONES.md`](MILESTONES.md).
 
 ## Quick start
 
@@ -30,6 +30,16 @@ cyberstudio practice         # practice the 12-stage chain once and write a cert
 ```
 
 Without installing: `cd CyberStudioAgent && python3 run.py run --open`.
+
+### As an agent plugin (no install step)
+
+```bash
+claude plugin marketplace add /path/to/CyberStudio && claude plugin install cyberstudio@cyberstudio   # Claude Code
+codex plugin marketplace add /path/to/CyberStudio && codex plugin add cyberstudio@cyberstudio         # Codex
+gemini extensions link /path/to/CyberStudio/CyberStudioAgent                                          # Gemini CLI
+```
+
+The plugin starts the same MCP server and keeps its bodies in `~/.cyberstudio`. What was checked in each client is listed in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
 
 The built-in task is **Assembling Christmas**: two CyberDex hands (23-DoF each) turn a sealed carton into a standing Christmas tree in 12 stages with no reset, using 7 policies.
 
@@ -67,8 +77,10 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Works today | Not built yet |
 |---|---|
 | One-command workspace, CLI and MCP server | Launching physics training from the workspace |
+| Agent plugin for Claude Code, Codex and Gemini CLI (install and server start checked) | A full model session in each client; Windows and Linux |
 | Skill packages loaded from a file registry, with validation | Running a trained policy in the browser or on the laptop |
-| Practice certificates that anyone can re-run and check (`cyberstudio verify`) | Cloud training backend |
+| Practice certificates that anyone can re-run and check (`cyberstudio verify`), naming the skill author and the directing agent | Cloud training backend |
+| Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
 | Channel-neutral report (Feishu is one optional channel) | Real-hardware evaluation |
@@ -77,9 +89,9 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 50 tests: hub, practice, certificates, MCP over stdio, HTTP
+python3 -m unittest discover -s tests      # 87 tests: hub, practice, certificates, arena, plugin, MCP over stdio, HTTP
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 20 browser checks
+node tests/e2e_ui.js                       # 32 browser checks
 ```
 
 ## Hardware notes

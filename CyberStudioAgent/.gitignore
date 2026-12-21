@@ -5,6 +5,7 @@ build/
 dist/
 workspaces/
 real_eval_queue/
+/arena/
 config.json
 .ref/
 .DS_Store

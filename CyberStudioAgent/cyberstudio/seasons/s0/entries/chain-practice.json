@@ -1,0 +1,77 @@
+{
+  "schema": "cyberstudio.arena-entry/v1",
+  "season": "s0",
+  "unit": "chain",
+  "evidence": "surrogate",
+  "policies": {
+    "cut-tape": [
+      0.6214,
+      0.5524,
+      0.7121,
+      0.6556,
+      0.5774,
+      0.5958
+    ],
+    "open-box": [
+      0.4997,
+      0.6752,
+      0.6311,
+      0.7392,
+      0.5198,
+      0.5824
+    ],
+    "lift-box": [
+      0.654,
+      0.606,
+      0.5859,
+      0.6984,
+      0.6217,
+      0.5229
+    ],
+    "pour-parts": [
+      0.5802,
+      0.6921,
+      0.5998,
+      0.623,
+      0.6615,
+      0.5615
+    ],
+    "tidy-up": [
+      0.514,
+      0.5856,
+      0.6622,
+      0.5931,
+      0.7075,
+      0.6276
+    ],
+    "glue-base": [
+      0.6689,
+      0.6267,
+      0.7467,
+      0.5956,
+      0.6,
+      0.6574
+    ],
+    "assemble-tree": [
+      0.5833,
+      0.642,
+      0.7065,
+      0.7113,
+      0.5556,
+      0.6265
+    ]
+  },
+  "author": {
+    "name": "CyberOrigin",
+    "declared": true
+  },
+  "agent": {
+    "via": "cli",
+    "client": "cyberstudio-cli",
+    "client_version": "",
+    "model": "",
+    "declared": true
+  },
+  "label": "Practice baseline: four rounds with default settings, seed 2026.",
+  "submitted_utc": "2026-12-22T00:00:00Z"
+}

@@ -26,7 +26,9 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 
 ### Day 2: harden (done)
 - [x] Hand model reduced from 29.6 MB to 6.7 MB, so a plain `git clone` is enough.
-- [x] 50 unit and interface tests, 20 browser checks, install tested in a fresh virtual environment.
+- [x] 87 unit and interface tests, 32 browser checks, install tested in a fresh virtual environment.
+- [x] Agent plugin for Claude Code, Codex and Gemini CLI: install and server start checked in each. No full model session run yet.
+- [x] Certificates name the skill author and the directing agent. Arena skeleton (season 0, practice model, no ranking weight).
 - [x] README, architecture, skill package format, milestones.
 
 ### Day 3: first users
@@ -36,7 +38,7 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 
 ## What to send an invited user
 
-- The repository link and the three commands: `pip install ./CyberStudioAgent`, `cyberstudio init`, `cyberstudio run --open`.
+- The repository link and the three commands: `pip install ./CyberStudioAgent`, `cyberstudio init`, `cyberstudio run --open`. For someone who lives in an agent client, the plugin install lines from the README instead.
 - One clip recorded from the workspace. It already carries the watermark and the result panel.
 - One sentence on scope: simulation only, surrogate practice, physics training is the next milestone.
 
@@ -48,13 +50,15 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 | Are the success rates real? | They come from a practice model without physics and are labelled as such. Physics training runs in CyberMimic on a GPU machine; no trained-policy result is published yet. |
 | Can I run my policy on your hardware? | Not yet. The ticket button writes a local file. |
 | Can I check your numbers? | Yes. Every run writes a certificate, and `cyberstudio verify` re-runs it. |
+| Does the arena ranking mean anything? | Not yet. Season 0 runs on the practice model, whose best settings are public. It tests the mechanics. A season that counts needs physics evidence and a hosted arena. |
+| Which model is best at this? | Unknown. The model on a certificate is declared, not checked, and on the practice model it only matters through the settings it chose. |
 
 ## Before a public launch
 
 1. At least one skill with a `policy_evaluation` result that a second person reproduced.
 2. A hosted read-only showcase, so nobody has to install anything to see it.
 3. A decision on the licence and on when the repository becomes public.
-4. A first public challenge with a certificate-only leaderboard.
+4. A first arena season with ranking weight: physics evidence only, scored by a hosted arena with held-back seeds.
 5. No offer to run community policies on real hardware until real training stands behind it.
 
 ## 60-second video storyboard (for the public launch, not the seed release)

@@ -4,7 +4,7 @@ import unittest
 
 import _env
 from cyberstudio.certs import verify_cert
-from cyberstudio.engine import BudgetExceeded, GATE_HOLD, GATE_PASS, TASK_ID, estimate_practice, run_cem_practice
+from cyberstudio.engine import BudgetExceeded, CYBERHUB_SKILLS, GATE_HOLD, GATE_PASS, TASK_ID, estimate_practice, run_cem_practice
 from cyberstudio.workspace import PhysicalWorkspace
 
 
@@ -107,6 +107,42 @@ class CertificateTests(unittest.TestCase):
         self.assertFalse(out["ok"])
         self.assertIn("evidence", out["edited_fields"])
 
+    def test_certificate_names_the_skill_author_and_who_directed_the_run(self):
+        self.assertEqual(self.cert["skill_author"], {"name": "CyberOrigin"})
+        self.assertEqual(self.cert["skill_version"], CYBERHUB_SKILLS[TASK_ID]["version"])
+        self.assertEqual(self.cert["agent"], {"via": "direct", "client": "", "client_version": "", "model": "", "declared": True})
+        self.assertIn("agent is what the caller said about itself", self.cert["attribution_note"])
+        out = verify_cert(self.cert)
+        self.assertTrue(out["skill_author_checked"])
+        self.assertIs(out["agent_checked"], False)
+
+    def test_who_directed_a_run_does_not_change_its_result(self):
+        ws = PhysicalWorkspace("agentbody")
+        ws.ensure_initialized()
+        path = ws.skills_dir / "cut-tape" / "eval_cert.json"
+        ws.practice("cut-tape", seed=8, agent={"via": "mcp", "client": "client-a", "client_version": "1.0", "model": "model-a\x00\n" + "x" * 200})
+        first = json.loads(path.read_text(encoding="utf-8"))
+        ws.practice("cut-tape", seed=8, agent={"via": "mcp", "client": "client-b", "model": "model-b"})
+        second = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(first["result_sha256"], second["result_sha256"])
+        self.assertEqual((first["agent"]["client"], second["agent"]["client"], second["agent"]["model"]), ("client-a", "client-b", "model-b"))
+        self.assertEqual(len(first["agent"]["model"]), 80)
+        self.assertNotRegex(first["agent"]["model"], r"[\x00-\x1f]")
+        self.assertTrue(verify_cert(first)["ok"])
+        self.assertEqual(ws.load_state()["last_report"]["agent"]["model"], "model-b")
+        self.assertIn("Directed by (declared)", ws.read_file("MEMORY.md"))
+
+    def test_edited_skill_author_or_version_is_detected(self):
+        for change in ({"skill_author": {"name": "Someone Else"}}, {"skill_version": "9.9.9"}):
+            out = verify_cert(self.edited(**change))
+            self.assertFalse(out["ok"], change)
+            self.assertEqual(out["edited_fields"], list(change))
+
+    def test_the_declared_agent_is_shown_but_not_checked(self):
+        out = verify_cert(self.edited(agent=dict(self.cert["agent"], model="another-model")))
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["agent"]["model"], "another-model")
+        self.assertIs(out["agent_checked"], False)
     def test_other_documents_are_refused(self):
         self.assertFalse(verify_cert({"schema": "something-else"})["ok"])
         self.assertFalse(verify_cert(self.edited(backend="mimic"))["ok"])

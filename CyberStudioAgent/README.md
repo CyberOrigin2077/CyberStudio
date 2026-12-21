@@ -2,7 +2,7 @@
 
 > **While you sleep, your robot learns.**
 
-`cyberstudio` gives any AI agent two **Virtual CyberDex** hands (23-DoF each), a skill hub, a practice loop and a report it can hand back to you. It is one Python package with no third-party dependencies. It runs on a laptop.
+`cyberstudio` gives any AI agent two **Virtual CyberDex** hands (23-DoF each), a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run and a stage-level arena. It installs as a plugin in Claude Code, Codex and Gemini CLI, or as a plain MCP server. It is one Python package with no third-party dependencies. It runs on a laptop.
 
 ![Workspace](docs/workspace_preview.png)
 
@@ -27,11 +27,39 @@ cyberstudio run --open       # http://127.0.0.1:8791
 
 Or without installing: `python3 run.py run --open`.
 
-State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py` and an installed package uses `~/.cyberstudio`.
+State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 
 ### Connect an agent
 
-`cyberstudio init` prints the exact block for your machine. It looks like this:
+**As a plugin.** The folder is an agent plugin: one MCP server, one skill file, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
+
+```bash
+# Claude Code
+claude plugin marketplace add /path/to/CyberStudio
+claude plugin install cyberstudio@cyberstudio
+
+# Codex
+codex plugin marketplace add /path/to/CyberStudio
+codex plugin add cyberstudio@cyberstudio
+
+# Gemini CLI
+gemini extensions link /path/to/CyberStudio/CyberStudioAgent
+```
+
+Once you have access to the repository on GitHub, `CyberOrigin2077/CyberStudio` can stand in for the local path, and inside Claude Code `/plugin install cyberstudio --marketplace CyberOrigin2077/CyberStudio` does both steps. Only the local path was tested.
+
+A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine sees the same ones. The agent calls `open_workspace` when you want to watch; the page stops when the agent session ends.
+
+| Client | Manifest | Checked on macOS |
+|---|---|---|
+| Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists 15 tools |
+| Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
+| Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
+
+No client was driven through a full model session in these checks. Publishing to a plugin directory needs a licence and an icon, which the folder does not have yet.
+
+**As a plain MCP server.** `cyberstudio init` prints the exact block for your machine. It looks like this:
 
 ```json
 {
@@ -41,7 +69,7 @@ State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps
 }
 ```
 
-This works with OpenClaw, Claude Code, Cursor, Factory Droid and any other MCP client. For OpenClaw you can also drop [`openclaw/SKILL.md`](openclaw/SKILL.md) into your skills folder. Tool calls and the web page share one state file, so an agent's `play_stage` or `move_hand` call shows up in the browser.
+This works with any MCP client. The skill file for agents is [`skills/cyberstudio/SKILL.md`](skills/cyberstudio/SKILL.md). Tool calls and the web page share one state file, so an agent's `play_stage` or `move_hand` call shows up in the browser.
 
 ## The task: sealed carton to standing tree, no reset
 
@@ -68,12 +96,14 @@ The demo reference for these conditions (256 full runs each, simulation with kno
 cyberstudio practice                         # the 12-stage chain; writes a certificate
 cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
+cyberstudio practice --agent-model <model>   # record who directed the run (declared)
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio backends                         # which practice backends work on this machine
 cyberstudio plan cut-tape                    # commands for physics training with CyberMimic
 cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
+cyberstudio arena rules | board | submit | verify | add
 cyberstudio mcp                              # MCP server over stdio
 ```
 
@@ -86,6 +116,20 @@ cyberstudio verify workspaces/adam/skills/assembling-christmas/eval_cert.json
 ```
 
 The command re-runs the practice and fails if the result differs or if a number printed on the certificate was edited.
+
+A certificate also says who was involved:
+
+- `skill_author` and `skill_version` are copied from the skill package. `verify` compares them with the package and fails if they were edited.
+- `agent` is who directed the run: the client name and version from the MCP handshake, and the model the agent says it is (`agent_model`, or `--agent-model` on the command line). It is marked `declared` and is not checked. It is left out of the result hash, so the same seed gives the same result whoever runs it.
+
+## Arena
+
+```bash
+cyberstudio arena board --unit chain         # boards per policy and for the full chain
+cyberstudio arena submit --unit chain --author <name>
+```
+
+Each policy and the full chain has its own board. The environment recomputes every score from the entry's settings, with a seed derived from those settings, and refuses identical settings a second time. Practice-model scores and physics evaluations sit on separate boards. Season 0 runs on the practice model and carries no ranking weight: it exists to test the mechanics. Rules, the entry format and the known limits are in [`docs/ARENA.md`](../docs/ARENA.md). The page is at `/arena`.
 
 ## Teacher replay
 
@@ -113,12 +157,15 @@ Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyb
 | `play_stage` | Replay one stage, one group (`Unbox`, `Glue`, `Assemble`) or the whole chain |
 | `list_cyberhub_skills` | The skills in the hub, with the evidence each one can back |
 | `install_skill` | Install the task or one policy into the body |
-| `practice_skill` | Practice, diagnose the hand-offs, update `MEMORY.md`, write the report and certificate. Takes `seed` and `backend` |
+| `practice_skill` | Practice, diagnose the hand-offs, update `MEMORY.md`, write the report and certificate. Takes `seed`, `backend` and `agent_model` |
 | `read_physical_memory` | Read `BODY.yaml` and `MEMORY.md` |
 | `get_morning_report` | The latest report as text, with its evidence level and attachments |
 | `send_morning_report` | Send that report to Feishu through `lark-cli` |
 | `plan_physics_training` | The CyberMimic commands that train and evaluate a skill in physics simulation |
 | `submit_real_eval` | Write a local ticket. Status is `LOCAL_TICKET_ONLY` |
+| `open_workspace` | Start the local 3D page if it is not running and return its URL. It stops with the agent session |
+| `get_arena` | The arena's rules, known limits, units and boards |
+| `submit_to_arena` | Enter a unit with the settings the body last practiced. The environment scores them |
 
 ## Files of a body
 
@@ -135,12 +182,14 @@ workspaces/adam/
     └── eval_cert.json         practice certificate
 ```
 
+Arena entries made on this machine are in `arena/s0/entries/` next to `workspaces/`.
+
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 50 tests, a few seconds
+python3 -m unittest discover -s tests        # 87 tests, a few seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 20 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 32 browser checks; needs Chrome and Node 22+
 ```
 
 ## Hardware notes

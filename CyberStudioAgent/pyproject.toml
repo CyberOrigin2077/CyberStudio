@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberstudio"
-version = "0.2.0"
+version = "0.3.0"
 description = "Give your AI agent a body: two Virtual CyberDex hands, a skill hub and a practice loop, over MCP."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,4 +17,4 @@ cyberstudio = "cyberstudio.cli:main"
 include = ["cyberstudio*"]
 
 [tool.setuptools.package-data]
-cyberstudio = ["web/*.html", "web/assets/*", "hub/index.json", "hub/*/*"]
+cyberstudio = ["web/*.html", "web/assets/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]

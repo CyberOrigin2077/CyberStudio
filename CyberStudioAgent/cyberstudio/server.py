@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
-CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay and the JSON API behind them.
+CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay, the arena page and the JSON API behind them.
 Zero external dependencies (Python 3.8+ stdlib ThreadingHTTPServer).
 """
 
+import hashlib
 import json
 import mimetypes
 import os
 import shutil
+import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__
+from cyberstudio import __version__, arena
 from cyberstudio.backends import list_backends
 from cyberstudio.engine import (
     CYBERHUB_SKILLS, HUB, JOINT_SPECS, POSES, STAGE_BY_ID, TACTILE_CHANNELS, TASK_ID, BudgetExceeded, task_meta,
@@ -30,6 +34,44 @@ from cyberstudio.workspace import PhysicalWorkspace
 
 REPLAY_KEYS = ["t", "wrist_l", "wrist_r", "tips_l", "tips_r", "contact_l", "contact_r", "obj_pose", "obj_state", "obj_internal", "tool_pts"]
 _REPLAY_CACHE: dict = {}
+# Tells two workspace servers apart by the bodies they serve without putting a local path on the wire.
+HOME_ID = hashlib.sha256(str(HOME.resolve()).encode("utf-8")).hexdigest()[:12]
+
+
+def _probe(url: str) -> str:
+    """'ours' when a workspace server for this home answers at `url`, 'free' when nothing listens there, else 'other'."""
+    try:
+        with urllib.request.urlopen(url + "/api/meta", timeout=1.5) as res:
+            meta = json.loads(res.read().decode("utf-8"))
+        return "ours" if isinstance(meta, dict) and meta.get("home_id") == HOME_ID else "other"
+    except urllib.error.HTTPError:
+        return "other"
+    except urllib.error.URLError as exc:
+        return "free" if isinstance(exc.reason, ConnectionRefusedError) else "other"
+    except (OSError, ValueError):
+        return "other"
+
+
+def ensure_workspace(port: int = 8791, host: str = "127.0.0.1") -> dict:
+    """URL of a workspace page that serves this home. Starts one when none is running; the caller owns that process."""
+    for p in range(port, port + 10):
+        url = f"http://{host}:{p}"
+        state = _probe(url)
+        if state == "ours":
+            return {"url": url, "started": False, "process": None}
+        if state != "free":
+            continue
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(x for x in (str(PACKAGE_ROOT.parent), os.environ.get("PYTHONPATH")) if x))
+        proc = subprocess.Popen([sys.executable, "-m", "cyberstudio", "run", "--host", host, "--port", str(p)], env=env,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + 15.0
+        while time.time() < deadline and proc.poll() is None:
+            if _probe(url) == "ours":
+                return {"url": url, "started": True, "process": proc}
+            time.sleep(0.2)
+        if proc.poll() is None:
+            proc.terminate()
+    raise RuntimeError(f"No free port between {port} and {port + 9} for the workspace page.")
 
 
 def mcp_config() -> dict:
@@ -164,7 +206,8 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
         boost = 0.6 if any(k in low for k in ["手套", "demo", "glove", "示范"]) else 0.0
         rounds = 5 if any(k in low for k in ["通宵", "overnight", "深度"]) else 4
         try:
-            summary = ws.practice(skill_id=sid, rounds=rounds, trials_per_round=280, human_demo_boost=boost)
+            summary = ws.practice(skill_id=sid, rounds=rounds, trials_per_round=280, human_demo_boost=boost,
+                                  agent={"via": "http", "client": "web-workspace-chat"})
         except BudgetExceeded as exc:
             summary = None
             st = ws.load_state()
@@ -242,7 +285,7 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
             "3. **只练一个策略**：「练习开箱」「练习打胶」「用 CyberGlove 示范再练一次」\n"
             "4. **回放**：「回放 12 个阶段」\n"
             "5. **闭环**：「发飞书晨报」「提交真机验证」\n"
-            "左侧可以直接改 `BODY.yaml` 和 `MEMORY.md`，也可以用 MCP 接入 OpenClaw / Claude Code。"
+            "左侧可以直接改 `BODY.yaml` 和 `MEMORY.md`，也可以用 MCP 或插件接入 Claude Code、Codex、OpenClaw 等智能体。"
         )
 
     state = ws.load_state()
@@ -299,6 +342,13 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._serve_file(WEB_ROOT / "index.html")
         if parsed.path in ("/replay", "/replay.html"):
             return self._serve_file(WEB_ROOT / "replay.html")
+        if parsed.path in ("/arena", "/arena.html"):
+            return self._serve_file(WEB_ROOT / "arena.html")
+        if parsed.path == "/api/arena":
+            try:
+                return self._send_json(arena.board((qs.get("season") or [arena.DEFAULT_SEASON])[0], (qs.get("unit") or [None])[0]))
+            except Exception as exc:
+                return self._send_json({"error": str(exc)}, status=400)
         if parsed.path == "/api/reference":
             try:
                 return self._send_json(reference_replay((qs.get("skill") or [TASK_ID])[0], int((qs.get("stride") or ["4"])[0])))
@@ -323,6 +373,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     "evidence_levels": EVIDENCE_LEVELS,
                     "backends": list_backends(),
                     "hub_fingerprint": hub_fingerprint(),
+                    "home_id": HOME_ID,
                     "mcp_config": mcp_config(),
                 }
             )
@@ -417,8 +468,16 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     human_demo_boost=float(payload.get("human_demo_boost", 0.0)),
                     seed=int(payload["seed"]) if payload.get("seed") is not None else None,
                     backend=str(payload.get("backend") or "surrogate"),
+                    agent={"via": "http", "client": payload.get("agent_client") or "web-workspace", "model": payload.get("agent_model")},
                 )
                 return self._send_json({"ok": True, "report": summary, "state": ws.load_state()})
+
+            if parsed.path == "/api/arena/submit":
+                placement = arena.submit_from_body(
+                    ws, str(payload.get("unit") or ""), author=str(payload.get("author") or ""),
+                    agent={"via": "http", "client": payload.get("agent_client") or "web-workspace", "model": payload.get("agent_model")},
+                )
+                return self._send_json({"ok": True, "placement": placement})
 
             if parsed.path == "/api/ingest_eval":
                 doc = ws.ingest_eval(str(payload["skill_id"]), str(payload["log"]), checkpoint=payload.get("checkpoint"))

@@ -44,6 +44,11 @@ def format_morning_report(state: Dict[str, Any]) -> str:
         f"Human help request: {rep['recommended_human_demo']}",
         f"Cert: {rep['cert_sha256']} · seed {rep.get('seed', 'n/a')} · est. compute ${rep['estimated_cost_usd']:.2f}",
     ]
+    author = (rep.get("skill_author") or {}).get("name")
+    agent = rep.get("agent") or {}
+    if author or agent:
+        who = " via ".join(x for x in (agent.get("model") or "model not declared", agent.get("client") or agent.get("via")) if x)
+        lines.append(f"Skill author: {author or 'not stated'} · Directed by: {who} (declared, not checked)")
     for sid, ev in (state.get("physics_evals") or {}).items():
         what = f"checkpoint {ev['checkpoint']}" if ev.get("checkpoint") else "zero-residual reference run, not a trained policy"
         lines.append(f"Physics evaluation `{sid}` ({ev.get('task_id')}) · evidence {ev.get('evidence')} · {what} · ingested from a log, not re-run here:")

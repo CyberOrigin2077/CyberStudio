@@ -18,6 +18,15 @@ os.environ.pop("CYBERSTUDIO_FEISHU_USER_ID", None)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Lines in the format scripts/cyberdex/eval_track.py prints (CyberMimic), one with a tool and one without.
+EVAL_LOG = """\
+Loading checkpoint ...
+nominal: n 1024 | causes {'success': 1001, 'object_dropped': 23, 'still alive': 0} | success 0.978 | obj err max median 4.2 mm p95 11.8 | tool-other min 6.1 cm, <3 cm 0.012 | left tip err median 5.5 mm | tool err median 3.1 mm | return median 412.6 | start k median 0
+nominal terms (mean per episode): track_obj 120.4, track_tips 88.0, action_rate -3.2
+train: n 1024 | causes {'success': 897, 'tip_far': 100, 'still alive': 27} | success 0.876 | obj err max median 6.0 mm p95 19.4 | tool-other min 5.8 cm, <3 cm 0.040 | left tip err median 6.9 mm | right tip err median 7.4 mm, p95 15.0 | return median 380.1 | start k median 12.0
+train terms (mean per episode): track_obj 110.0, track_tips 80.5
+"""
+
 
 def child_env(home: Path = HOME, **extra) -> dict:
     env = dict(os.environ, CYBERSTUDIO_HOME=str(home), PYTHONPATH=str(ROOT))

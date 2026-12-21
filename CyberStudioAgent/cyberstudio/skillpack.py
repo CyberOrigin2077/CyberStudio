@@ -230,6 +230,9 @@ class SkillPackage:
             problems.append("'failure_modes' must be a list")
         if m.get("kind") == "task" and not (isinstance(m.get("policies"), list) and m["policies"]):
             problems.append("a task must list its 'policies' in execution order")
+        author = m.get("author")
+        if author is not None and not (isinstance(author, dict) and isinstance(author.get("name"), str) and author["name"].strip()):
+            problems.append("'author' must be an object with a 'name'")
 
         ref = m.get("reference")
         if ref is not None:

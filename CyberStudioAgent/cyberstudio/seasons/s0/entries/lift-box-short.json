@@ -1,0 +1,27 @@
+{
+  "schema": "cyberstudio.arena-entry/v1",
+  "season": "s0",
+  "unit": "lift-box",
+  "evidence": "surrogate",
+  "params": [
+    0.5804,
+    0.5449,
+    0.6193,
+    0.7541,
+    0.5743,
+    0.4957
+  ],
+  "author": {
+    "name": "CyberOrigin",
+    "declared": true
+  },
+  "agent": {
+    "via": "cli",
+    "client": "cyberstudio-cli",
+    "client_version": "",
+    "model": "",
+    "declared": true
+  },
+  "label": "Short practice: two rounds of 40 trials, seed 2026.",
+  "submitted_utc": "2026-12-22T00:00:00Z"
+}

@@ -2,10 +2,11 @@
 """
 CyberStudio — MCP (Model Context Protocol) JSON-RPC 2.0 stdio server.
 Zero external dependencies (Python 3.8+ stdlib).
-Compatible with OpenClaw, Claude Code, Cursor, Windsurf, and Factory Droid.
+Works with any MCP client. The same server is what the agent plugin (plugin.json, mcp.json) starts.
 """
 
 import json
+import signal
 import sys
 from pathlib import Path
 from typing import Any, Dict
@@ -13,11 +14,12 @@ from typing import Any, Dict
 # Ensure package root is importable when invoked as a script
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__
+from cyberstudio import __version__, arena
 from cyberstudio.backends import get_backend, list_backends
 from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
 from cyberstudio.feishu import send_feishu_report
 from cyberstudio.report import build_report
+from cyberstudio.server import ensure_workspace
 from cyberstudio.skillpack import EVIDENCE_LEVELS
 from cyberstudio.workspace import PhysicalWorkspace
 
@@ -102,6 +104,7 @@ TOOLS_SCHEMA = [
                 "budget_usd": {"type": "number", "default": 15.0, "description": "Most this one run may cost. The run is refused before it starts if its estimated cost is above this or above the body's remaining practice budget."},
                 "human_demo_boost": {"type": "number", "default": 0.0, "description": "Optional 0.0-1.0 boost simulating targeted CyberGlove recovery demos"},
                 "seed": {"type": "integer", "description": "Optional. Fix it to repeat a run exactly."},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user. Recorded on the certificate as declared; it does not change the run."},
                 "backend": {"type": "string", "enum": ["surrogate", "mimic"], "default": "surrogate", "description": "'mimic' is physics training on a CUDA machine; it is not runnable from here, use plan_physics_training."},
             },
         },
@@ -124,7 +127,7 @@ TOOLS_SCHEMA = [
             "properties": {
                 "body": {"type": "string", "default": "Adam"},
                 "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
-                "requester": {"type": "string", "default": "OpenClaw Agent"},
+                "requester": {"type": "string", "description": "Defaults to the name of the connected client"},
             },
             "required": ["skill_id"],
         },
@@ -161,7 +164,59 @@ TOOLS_SCHEMA = [
             "required": ["skill_id"],
         },
     },
+    {
+        "name": "open_workspace",
+        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the arena page at /arena. A page started here stops when this agent session ends.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "port": {"type": "integer", "default": 8791, "description": "First port to try. The next nine are tried if it is taken."},
+            },
+        },
+    },
+    {
+        "name": "get_arena",
+        "description": "The stage-level arena: its rules, its known limits, the units that can be entered (each policy and the full chain) and the boards. Scores are recomputed by the environment from each entry's settings. Season 0 runs on the practice model (evidence 'surrogate') and is a pipeline test: do not present a place on it as an achievement.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unit": {"type": "string", "description": "Optional. One policy id or 'chain'. Without it every board is returned."},
+            },
+        },
+    },
+    {
+        "name": "submit_to_arena",
+        "description": "Enter a unit in the arena with the settings this body last practiced. The environment scores them from a seed derived from the settings themselves, so the score cannot be chosen. Identical settings are listed once. 'author' and 'agent_model' are recorded as declared, not checked. For a physics entry pass 'physics_log' (the evaluator output) and 'checkpoint' instead; it goes on a separate board and is marked as not re-run.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "unit": {"type": "string", "description": "A policy id (cut-tape, open-box, lift-box, pour-parts, tidy-up, glue-base, assemble-tree) or 'chain'"},
+                "author": {"type": "string", "description": "Who enters: a person, a team or a handle"},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user"},
+                "physics_log": {"type": "string", "description": "Optional. Output of CyberMimic's eval_track.py for a physics entry"},
+                "checkpoint": {"type": "string", "description": "Name of the evaluated checkpoint. Required with physics_log"},
+            },
+            "required": ["unit"],
+        },
+    },
 ]
+
+
+# What the connected client said about itself in the MCP handshake. Recorded on certificates as declared.
+_CLIENT: Dict[str, str] = {}
+_WORKSPACE_PROC = None
+
+
+def _agent(args: Dict[str, Any]) -> Dict[str, Any]:
+    return {"via": "mcp", "client": _CLIENT.get("name", ""), "client_version": _CLIENT.get("version", ""), "model": args.get("agent_model")}
+
+
+def _stop_workspace() -> None:
+    global _WORKSPACE_PROC
+    if _WORKSPACE_PROC is not None and _WORKSPACE_PROC.poll() is None:
+        _WORKSPACE_PROC.terminate()
+    _WORKSPACE_PROC = None
 
 
 def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
@@ -238,6 +293,7 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             human_demo_boost=float(args.get("human_demo_boost", 0.0)),
             seed=int(args["seed"]) if args.get("seed") is not None else None,
             backend=str(args.get("backend") or "surrogate"),
+            agent=_agent(args),
         )
 
     if name == "read_physical_memory":
@@ -247,7 +303,7 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     if name == "submit_real_eval":
-        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester", "OpenClaw Agent")))
+        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester") or _CLIENT.get("name") or "MCP agent"))
 
     if name == "send_morning_report":
         return send_feishu_report(ws.load_state(), user_id=args.get("user_id"))
@@ -257,6 +313,33 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
 
     if name == "plan_physics_training":
         return get_backend("mimic").plan(args["skill_id"])
+
+    if name == "open_workspace":
+        global _WORKSPACE_PROC
+        port = int(args.get("port") or 8791)
+        if not 1024 <= port <= 65500:
+            raise ValueError("port must be between 1024 and 65500")
+        res = ensure_workspace(port)
+        if res["process"] is not None:
+            _stop_workspace()
+            _WORKSPACE_PROC = res["process"]
+        return {
+            "url": res["url"], "arena_url": res["url"] + "/arena", "started": res["started"],
+            "note": "Started for this agent session; it stops when the session ends." if res["started"] else "A workspace page for these bodies was already running.",
+        }
+
+    if name == "get_arena":
+        out = arena.board(unit=args.get("unit") or None)
+        out["note"] = arena.LIMITS[0]["en"]
+        return out
+
+    if name == "submit_to_arena":
+        unit = str(args.get("unit") or "")
+        if args.get("physics_log"):
+            entry = arena.make_entry(unit, physics_log=str(args["physics_log"]), checkpoint=args.get("checkpoint"),
+                                     author=str(args.get("author") or ""), agent=_agent(args))
+            return arena.add_entry(entry)
+        return arena.submit_from_body(ws, unit, author=str(args.get("author") or ""), agent=_agent(args))
 
     raise ValueError(f"Unknown tool: {name}")
 
@@ -277,6 +360,9 @@ def handle_request(req: Dict[str, Any]) -> None:
 
     try:
         if method == "initialize":
+            info = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
+            _CLIENT.clear()
+            _CLIENT.update({k: str(info[k]) for k in ("name", "version") if info.get(k)})
             result = {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
@@ -313,16 +399,21 @@ def handle_request(req: Dict[str, Any]) -> None:
 
 
 def serve_stdio() -> None:
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            req = json.loads(line)
-        except json.JSONDecodeError as exc:
-            send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}})
-            continue
-        handle_request(req)
+    # A client that stops the server with SIGTERM must not leave the workspace page it asked for running.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                req = json.loads(line)
+            except json.JSONDecodeError as exc:
+                send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}})
+                continue
+            handle_request(req)
+    finally:
+        _stop_workspace()
 
 
 if __name__ == "__main__":

@@ -66,6 +66,7 @@ function check(name, ok, detail = '') {
   await ev(`document.getElementById('btn-mcp').click()`);
   check('MCP config names the cyberstudio server', /"cyberstudio"/.test(await ev(`document.getElementById('mcp-json-code').textContent`)));
   await ev(`document.getElementById('close-mcp').click()`);
+  check('workspace links to the arena', await ev(`!!document.getElementById('btn-arena')`));
 
   // ---- teacher replay inside the workspace ----
   await ev(`openReplay('assembling-christmas')`);
@@ -106,6 +107,30 @@ function check(name, ok, detail = '') {
   check('flap pivots follow the recorded angles', await ev(`(() => { apply(duration); return flaps.every((f, i) => Math.abs(Math.abs(i < 2 ? f.rotation.x : f.rotation.y) - F.obj_internal[F.steps - 1][32 + i]) < 1e-6); })()`));
   await send('Page.navigate', { url: `${BASE}/replay?skill=open-box&t=12` });
   check('open-box reference loads without a knife', await waitFor(`document.body.dataset.ready === 'open-box'`) && await ev(`blade.visible`) === false);
+
+  // ---- arena page ----
+  await send('Page.navigate', { url: BASE + '/arena' });
+  check('arena page loads', await waitFor(`document.body.dataset.ready === 'arena'`, 30000));
+  check('arena opens the 7 policies and the chain', await ev(`[...document.querySelectorAll('#units .unit')].map(b => b.dataset.unit).join(',')`) === 'cut-tape,open-box,lift-box,pour-parts,tidy-up,glue-base,assemble-tree,chain');
+  check('season badge says the place carries no weight', /NO RANKING WEIGHT/.test(await ev(`document.getElementById('season-badge').textContent`)));
+  check('practice-model board lists the four baselines', await ev(`document.querySelectorAll('#board-surrogate tr').length`) >= 5);
+  check('physics board is empty and says what an entry needs', /No physics entries yet/.test(await ev(`document.getElementById('board-policy_evaluation').textContent`)));
+  check('7 rules and 5 known limits are shown', await ev(`document.querySelectorAll('#rules li').length + '/' + document.querySelectorAll('#limits li').length`) === '7/5');
+  await ev(`document.querySelector('#units .unit[data-unit="chain"]').click()`);
+  const rowsBefore = await ev(`document.querySelectorAll('#board-surrogate tr').length`);
+  await ev(`document.getElementById('in-author').value = 'e2e'; document.getElementById('in-model').value = 'e2e-model'; document.getElementById('btn-submit').click()`);
+  check('chain entry from the practiced body is scored and placed', await waitFor(`document.getElementById('msg').dataset.state === 'ok'`, 30000), (await ev(`document.getElementById('msg').textContent`)).slice(0, 70));
+  check('entry appears on the chain board', await ev(`document.querySelectorAll('#board-surrogate tr').length`) === rowsBefore + 1);
+  check('declared model is on the model board', /e2e-model/.test(await ev(`document.getElementById('models').textContent`)));
+  await shot('arena_chain');
+  const errorsBefore = errors.length;
+  await ev(`document.getElementById('btn-submit').click()`);
+  check('same settings are refused the second time', await waitFor(`document.getElementById('msg').dataset.state === 'error'`, 30000) && /listed once/.test(await ev(`document.getElementById('msg').textContent`)));
+  // The refusal is an HTTP 400 by design; the browser logs it as a failed resource.
+  for (let i = errors.length - 1; i >= errorsBefore; i--) if (/status of 400/.test(errors[i])) errors.splice(i, 1);
+  await ev(`document.getElementById('lang').click()`);
+  check('arena switches to Chinese', /规则/.test(await ev(`document.getElementById('rules-title').textContent`)) && /名次不作数/.test(await ev(`document.getElementById('season-badge').textContent`)));
+  await shot('arena_cn');
 
   // ---- workspace page held at one stage, for the preview image ----
   await send('Page.navigate', { url: `${BASE}/?t=3.6` });

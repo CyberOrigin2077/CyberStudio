@@ -2,6 +2,9 @@
   "schema": "cyberstudio.skill/v1",
   "id": "lift-box",
   "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
   "kind": "policy",
   "name": "Lift Box",
   "name_cn": "抬起纸箱",
