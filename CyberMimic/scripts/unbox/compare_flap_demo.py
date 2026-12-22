@@ -1,9 +1,9 @@
 """Side by side: sim top view (left) vs demo hand skeleton + sim fingertips in the carton frame (right).
 Usage: python compare_flap_demo.py LOG.npz SIM.mp4 OUT.mp4 (LOG/SIM from demo_flap.py LOG= OUT=)."""
-import sys, numpy as np, imageio, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+import os, sys, numpy as np, imageio, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import font_manager
 font_manager.fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"); plt.rcParams["font.family"] = "Noto Sans CJK JP"
-D = np.load("/home/youxin/dexhand/demo/demo_flap_v1.npz"); TD = D["T"]; FD = np.degrees(D["flap_angles"])
+D = np.load(os.path.expanduser("~/dexhand/demo/demo_flap_v1.npz")); TD = D["T"]; FD = np.degrees(D["flap_angles"])
 Lg = np.load(sys.argv[1]); vid = imageio.get_reader(sys.argv[2]); fps = vid.get_meta_data()["fps"]
 BONES = [(0,1),(1,2),(2,3),(3,4),(0,5),(5,6),(6,7),(7,8),(0,9),(9,10),(10,11),(11,12),(0,13),(13,14),(14,15),(15,16),(0,17),(17,18),(18,19),(19,20),(5,9),(9,13),(13,17)]
 sx, sy, sz = D["carton_size"] * 100

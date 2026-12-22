@@ -15,7 +15,7 @@ from dex_supermimic.assets.unbox_scene import FLAP_NAMES
 
 _g = os.environ.get
 GATE, PRE, EP = float(_g("GATE", 1.0)), float(_g("PRE", 4.0)), float(_g("EP", 40.0))
-D = np.load(_g("DEMO", "/home/youxin/dexhand/demo/demo_flap_v1.npz")); TD = D["T"]
+D = np.load(_g("DEMO", os.path.expanduser("~/dexhand/demo/demo_flap_v1.npz"))); TD = D["T"]
 # demo 0-0.4 s is the right hand still putting the knife down (tips at z 1-3 cm beside the carton): start at the lift
 TD0 = float(_g("TD0", 0.4))
 cfg = load_env_cfg("Dex-Flap-Cyberdex", play=True); cfg.scene.num_envs = 1; cfg.episode_length_s = EP + 1

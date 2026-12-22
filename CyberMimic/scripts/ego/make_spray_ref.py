@@ -1,10 +1,10 @@
 """spray_ref_fix.npz（30 fps，世界=首帧地面）-> tasks/track/data/ref_spray.npz（50 Hz，env 坐标：瓶子初始位置在原点、桌面 z=0）。
 运动学参考：qs = q（物理回放拿不起来，残差 RL 去补）；接触 = 触觉（抓取段内 >50% 时间接触的手指，整段固定，同 spray_regrasp.py）。"""
-import json, numpy as np, mujoco as mj
+import json, os, numpy as np, mujoco as mj
 from scipy.spatial.transform import Rotation as Rot, Slerp
 from dex_supermimic.assets.cyberdex import get_floating_cyberdex_spec
 from dex_supermimic.tasks.ego import track_mdp as tm
-D = "/home/youxin/dexhand/ego_tactile/3204-2/"; z = np.load(D + "spray_ref_fix.npz")
+D = os.path.expanduser("~/dexhand/ego_tactile/3204-2/"); z = np.load(D + "spray_ref_fix.npz")
 import os; SLOW = float(os.environ.get("SLOW", 2))   # 参考放慢（零残差原速：空中手跟不上，k 34 就手偏离，2026-12-11）
 T = (z["T"] - z["T"][0]) * SLOW; DT = 0.02; t = np.arange(0, T[-1], DT); K = len(t)
 SHIFT = z["obj_p"][0].copy()                                   # 瓶底初始中心 -> 原点，桌面 z = 0
