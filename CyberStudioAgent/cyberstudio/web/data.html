@@ -133,7 +133,7 @@ function notes() {
     el('details', { class: 'fold', style: 'margin-top:2px' }, [el('summary', { text: 'Not in this workspace' }), el('ul', { class: 'plain warn' }, [
       li('The permission check and de-duplication described in the paper are not implemented here. This workspace reads one bundled recording.'),
       li('Five scene types have no recording here.'),
-      li('The head-camera video is kept outside the package, in the Studio home under media/.'),
+      li('The full head-camera video comes with the repository and not with the installers. It plays from media/ in the Studio home.'),
     ])]),
   ]);
 }

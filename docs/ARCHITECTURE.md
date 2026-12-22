@@ -157,7 +157,7 @@ A CyberDex hand has 23 degrees of freedom: 21 finger joints and a 2-DoF wrist (`
 ```text
 $CYBERSTUDIO_HOME/
 ├── config.json                 optional, untracked (for example feishu_user_id)
-├── media/                      large recordings kept outside the package, for example ego_full.mp4
+├── media/                      large recordings kept out of the installers; the repository carries ego_full.mp4
 ├── real_eval_queue/            local ticket files; nothing is sent anywhere
 ├── arena/<season>/entries/     arena entries made or added on this machine
 └── workspaces/<body>/

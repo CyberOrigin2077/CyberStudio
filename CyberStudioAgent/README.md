@@ -52,7 +52,7 @@ The pinch (Pinch, Fit, and the last row of unit B):
 
 Nothing ran on a real hand.
 
-The head-camera video of the recording (14 MB) is not in the package. Put it at `media/ego_full.mp4` in the home folder and the CyberScribe screen plays it; without it the screen says so and shows the data tracks.
+The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry it: an installed Studio plays it once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video shows a real person at work, so ask before it leaves the team.
 
 The run is one command. It needs numpy, scipy and mujoco, and the CyberDex model from `CyberMimic/`; the Studio itself needs none of these and only reads what the run writes.
 

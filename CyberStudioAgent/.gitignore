@@ -12,4 +12,5 @@ config.json
 .DS_Store
 tools/pipeline/out/
 MUJOCO_LOG.TXT
-media/
+media/*
+!media/ego_full.mp4
