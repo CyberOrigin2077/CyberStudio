@@ -1,0 +1,20 @@
+{
+  "name": "cyberstudio",
+  "interface": {
+    "displayName": "CyberStudio"
+  },
+  "plugins": [
+    {
+      "name": "cyberstudio",
+      "source": {
+        "source": "local",
+        "path": "./CyberStudioAgent"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

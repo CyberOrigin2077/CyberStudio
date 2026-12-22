@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 324">
+  <defs>
+    <linearGradient id="sw-digit-body">
+      <stop stop-color="#b37e65"/><stop offset=".11" stop-color="#e5b79c"/>
+      <stop offset=".30" stop-color="#f7d6bb"/><stop offset=".65" stop-color="#eec5a9"/>
+      <stop offset=".87" stop-color="#d29d81"/><stop offset="1" stop-color="#a06b55"/>
+    </linearGradient>
+    <radialGradient id="sw-digit-pad" cx=".43" cy=".37" r=".68">
+      <stop stop-color="#fff0dd" stop-opacity=".65"/><stop offset=".55" stop-color="#ffe5ce" stop-opacity=".37"/>
+      <stop offset="1" stop-color="#ffe0c4" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="sw-palm-base" x1="0" y1=".23" x2="1" y2=".67">
+      <stop stop-color="#fbe1c7"/><stop offset=".17" stop-color="#e1b092"/>
+      <stop offset=".37" stop-color="#f2c6a9"/><stop offset=".54" stop-color="#e8b89a"/>
+      <stop offset=".75" stop-color="#d49d82"/><stop offset="1" stop-color="#a36d57"/>
+    </linearGradient>
+    <radialGradient id="sw-palm-light">
+      <stop stop-color="#ffe6cf" stop-opacity=".75"/><stop offset=".6" stop-color="#ffdbc1" stop-opacity=".39"/>
+      <stop offset="1" stop-color="#ffd4b1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sw-cupped">
+      <stop stop-color="#995b46" stop-opacity=".57"/><stop offset="1" stop-color="#b66e56" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sw-digit-fade" x1="0" x2="0" y1="0" y2="157" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="sw-wrist-fade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset=".78" stop-color="white"/><stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <mask id="sw-hand-bottom"><rect width="218" height="330" fill="url(#sw-wrist-fade)"/></mask>
+    <path id="sw-palm-form" d="M61 137 Q76 133 92 139 Q96 135 96 131 L124 130 Q125 141 129 138
+      Q141 137 157 142 Q157 153 163 154 Q171 157 186 154
+      C187 173 188 182 186 203 Q184 236 170 260 Q163 277 170 330 H77
+      C80 302 87 280 69 257 Q56 236 46 222 Q37 211 31 203
+      C20 192 1 178 8 165 Q11 155 24 159 Q36 163 46 176 Q56 187 63 183
+      Q67 180 61 137 Z"/>
+    <clipPath id="sw-palm-cut"><use href="#sw-palm-form"/></clipPath>
+    <g id="sw-palm-art" mask="url(#sw-hand-bottom)">
+       <g id="sw-fingers"><g transform="translate(77 148) rotate(-9) scale(0.969 0.950)">
+    <path d="M-16 16 Q-16 2 -15.6 -16 Q-14 -32 -15.2 -42 Q-15.9 -50 -14 -60 L-13 -78 Q-13 -83 -13.3 -88 Q-13 -101 -11 -110 C-8 -123 8 -123 11.3 -111 Q14 -103 13 -88 Q12.7 -81 13.2 -77 L14.5 -57 Q16 -48 15 -42 Q14 -28 15.7 -17 L16 16Z"
+        fill="url(#sw-digit-body)" stroke="#f8ddc7" stroke-opacity=".55" stroke-width=".8"/>
+    <ellipse cy="-102" rx="12.6" ry="18" fill="url(#sw-digit-pad)"/>
+    <ellipse cy="-65" rx="14.8" ry="20" fill="url(#sw-digit-pad)" opacity=".5"/>
+    <ellipse cy="-22" rx="15" ry="27" fill="url(#sw-digit-pad)" opacity=".7"/>
+    <path d="M-10 -84 Q-3 -88 10 -84 M-11 -81 Q-2 -84 7 -82 M-12 -46 Q-5 -50 11 -46 M-10 -41 Q0 -44 9 -41 M-11 -5 Q0 -11 11 -5"
+        stroke="#9b5c46" stroke-opacity=".42" stroke-width="1.5" fill="none"/>
+    <path d="M-11 -83 Q0 -86 9 -83 M-12 -44 Q0 -48 11 -44 M-10 -3 Q0 -9 10 -3"
+        stroke="#fff0dd" stroke-opacity=".52" fill="none"/>
+    <path d="M-10 -108 C-8 -118 5 -122 10 -111" fill="none" stroke="#ffefdd" stroke-width="1.4" opacity=".62"/>
+    </g><g transform="translate(110 143) rotate(-1.5) scale(1.000 1.108)">
+    <path d="M-16 16 Q-16 2 -15.6 -16 Q-14 -32 -15.2 -42 Q-15.9 -50 -14 -60 L-13 -78 Q-13 -83 -13.3 -88 Q-13 -101 -11 -110 C-8 -123 8 -123 11.3 -111 Q14 -103 13 -88 Q12.7 -81 13.2 -77 L14.5 -57 Q16 -48 15 -42 Q14 -28 15.7 -17 L16 16Z"
+        fill="url(#sw-digit-body)" stroke="#f8ddc7" stroke-opacity=".55" stroke-width=".8"/>
+    <ellipse cy="-102" rx="12.6" ry="18" fill="url(#sw-digit-pad)"/>
+    <ellipse cy="-65" rx="14.8" ry="20" fill="url(#sw-digit-pad)" opacity=".5"/>
+    <ellipse cy="-22" rx="15" ry="27" fill="url(#sw-digit-pad)" opacity=".7"/>
+    <path d="M-10 -84 Q-3 -88 10 -84 M-11 -81 Q-2 -84 7 -82 M-12 -46 Q-5 -50 11 -46 M-10 -41 Q0 -44 9 -41 M-11 -5 Q0 -11 11 -5"
+        stroke="#9b5c46" stroke-opacity=".42" stroke-width="1.5" fill="none"/>
+    <path d="M-11 -83 Q0 -86 9 -83 M-12 -44 Q0 -48 11 -44 M-10 -3 Q0 -9 10 -3"
+        stroke="#fff0dd" stroke-opacity=".52" fill="none"/>
+    <path d="M-10 -108 C-8 -118 5 -122 10 -111" fill="none" stroke="#ffefdd" stroke-width="1.4" opacity=".62"/>
+    </g><g transform="translate(142 146) rotate(6) scale(0.938 1.017)">
+    <path d="M-16 16 Q-16 2 -15.6 -16 Q-14 -32 -15.2 -42 Q-15.9 -50 -14 -60 L-13 -78 Q-13 -83 -13.3 -88 Q-13 -101 -11 -110 C-8 -123 8 -123 11.3 -111 Q14 -103 13 -88 Q12.7 -81 13.2 -77 L14.5 -57 Q16 -48 15 -42 Q14 -28 15.7 -17 L16 16Z"
+        fill="url(#sw-digit-body)" stroke="#f8ddc7" stroke-opacity=".55" stroke-width=".8"/>
+    <ellipse cy="-102" rx="12.6" ry="18" fill="url(#sw-digit-pad)"/>
+    <ellipse cy="-65" rx="14.8" ry="20" fill="url(#sw-digit-pad)" opacity=".5"/>
+    <ellipse cy="-22" rx="15" ry="27" fill="url(#sw-digit-pad)" opacity=".7"/>
+    <path d="M-10 -84 Q-3 -88 10 -84 M-11 -81 Q-2 -84 7 -82 M-12 -46 Q-5 -50 11 -46 M-10 -41 Q0 -44 9 -41 M-11 -5 Q0 -11 11 -5"
+        stroke="#9b5c46" stroke-opacity=".42" stroke-width="1.5" fill="none"/>
+    <path d="M-11 -83 Q0 -86 9 -83 M-12 -44 Q0 -48 11 -44 M-10 -3 Q0 -9 10 -3"
+        stroke="#fff0dd" stroke-opacity=".52" fill="none"/>
+    <path d="M-10 -108 C-8 -118 5 -122 10 -111" fill="none" stroke="#ffefdd" stroke-width="1.4" opacity=".62"/>
+    </g><g transform="translate(171 162) rotate(14) scale(0.781 0.783)">
+    <path d="M-16 16 Q-16 2 -15.6 -16 Q-14 -32 -15.2 -42 Q-15.9 -50 -14 -60 L-13 -78 Q-13 -83 -13.3 -88 Q-13 -101 -11 -110 C-8 -123 8 -123 11.3 -111 Q14 -103 13 -88 Q12.7 -81 13.2 -77 L14.5 -57 Q16 -48 15 -42 Q14 -28 15.7 -17 L16 16Z"
+        fill="url(#sw-digit-body)" stroke="#f8ddc7" stroke-opacity=".55" stroke-width=".8"/>
+    <ellipse cy="-102" rx="12.6" ry="18" fill="url(#sw-digit-pad)"/>
+    <ellipse cy="-65" rx="14.8" ry="20" fill="url(#sw-digit-pad)" opacity=".5"/>
+    <ellipse cy="-22" rx="15" ry="27" fill="url(#sw-digit-pad)" opacity=".7"/>
+    <path d="M-10 -84 Q-3 -88 10 -84 M-11 -81 Q-2 -84 7 -82 M-12 -46 Q-5 -50 11 -46 M-10 -41 Q0 -44 9 -41 M-11 -5 Q0 -11 11 -5"
+        stroke="#9b5c46" stroke-opacity=".42" stroke-width="1.5" fill="none"/>
+    <path d="M-11 -83 Q0 -86 9 -83 M-12 -44 Q0 -48 11 -44 M-10 -3 Q0 -9 10 -3"
+        stroke="#fff0dd" stroke-opacity=".52" fill="none"/>
+    <path d="M-10 -108 C-8 -118 5 -122 10 -111" fill="none" stroke="#ffefdd" stroke-width="1.4" opacity=".62"/>
+    </g></g>
+       <use href="#sw-palm-form" fill="url(#sw-palm-base)" stroke="#fbdecb" stroke-opacity=".48" stroke-width=".9"/>
+       <g clip-path="url(#sw-palm-cut)">
+       <ellipse cx="122" cy="146" rx="92" ry="47" fill="url(#sw-palm-light)"/>
+       <ellipse cx="125" cy="199" rx="53" ry="46" fill="url(#sw-cupped)" transform="rotate(23 125 199)"/>
+       <ellipse cx="157" cy="222" rx="28" ry="63" fill="url(#sw-palm-light)" transform="rotate(18 157 222)"/>
+       <ellipse cx="86" cy="225" rx="32" ry="62" fill="url(#sw-palm-light)" transform="rotate(-36 86 225)"/>
+       <ellipse cx="44" cy="194" rx="17" ry="52" fill="url(#sw-palm-light)" transform="rotate(-41 44 194)"/>
+       <ellipse cx="21" cy="173" rx="16" ry="20" fill="url(#sw-digit-pad)" transform="rotate(-36 21 173)"/>
+       <ellipse cx="107" cy="290" rx="14" ry="62" fill="url(#sw-palm-light)" opacity=".54" transform="rotate(5 107 290)"/>
+       <ellipse cx="133" cy="284" rx="8" ry="53" fill="url(#sw-palm-light)" opacity=".38" transform="rotate(5 133 284)"/>
+       <path d="M9 179 Q11 153 28 162 M63 150 L68 180 M70 189 Q112 199 115 248 M124 221 Q144 199 178 194 M86 268 Q118 279 158 268" stroke="#ffefdc" stroke-width="1.2" opacity=".45" fill="none"/>
+       <path d="M22 192 Q26 182 39 180 M27 196 Q30 186 39 185 M44 214 Q48 201 55 201 M65 185 C109 193 116 221 118 247 M68 176 Q111 179 148 204 M104 160 C126 178 144 185 185 181 M144 257 Q127 269 90 261 M83 270 Q125 279 155 271 M90 279 Q117 286 145 280" stroke="#91533d" stroke-width="1.5" opacity=".38" fill="none"/>
+       </g>
+       <use href="#sw-fingers" mask="url(#sw-fingers-mask)"/>
+    </g>
+    <mask id="sw-fingers-mask"><rect width="218" height="330" fill="url(#sw-digit-fade)"/></mask>
+  </defs>
+  <use href="#sw-palm-art"/>
+</svg>

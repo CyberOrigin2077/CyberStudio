@@ -1,0 +1,51 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "tidy-up",
+  "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
+  "kind": "policy",
+  "name": "Tidy Up",
+  "category": "Unbox · Non-Prehensile Push",
+  "description": "Push the empty carton aside so the work area is clear for gluing.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "left",
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "2 x CyberDex v1 (23-DoF per hand)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist per hand (27 values per hand in references)"
+  },
+  "mode": "Simulation · stage 06",
+  "stages": [
+    "push-box"
+  ],
+  "failure_modes": [
+    "The carton sweeps the base along with it",
+    "The carton stops inside the work area",
+    "The push tips the carton over the parts"
+  ],
+  "tactile_focus": [
+    "palm_0",
+    "palm_1",
+    "palm_2",
+    "palm_3"
+  ],
+  "surrogate": {
+    "target_params": [
+      0.54,
+      0.58,
+      0.66,
+      0.6,
+      0.7,
+      0.62
+    ],
+    "landing": {
+      "shift": 0.28,
+      "spread": 0.08
+    }
+  }
+}

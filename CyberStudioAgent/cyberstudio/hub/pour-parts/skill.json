@@ -1,0 +1,52 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "pour-parts",
+  "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
+  "kind": "policy",
+  "name": "Pour Parts",
+  "category": "Unbox · Bimanual Tilt",
+  "description": "Tilt the carton so the base and the tree slide out onto the table.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "left",
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "2 x CyberDex v1 (23-DoF per hand)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist per hand (27 values per hand in references)"
+  },
+  "mode": "Simulation · stage 05",
+  "stages": [
+    "pour-parts"
+  ],
+  "failure_modes": [
+    "Parts stay wedged inside the carton",
+    "The base rolls and comes to rest on its side",
+    "Parts scatter past the reachable area"
+  ],
+  "tactile_focus": [
+    "thumb_tip",
+    "palm_0",
+    "palm_1",
+    "palm_4"
+  ],
+  "surrogate": {
+    "target_params": [
+      0.58,
+      0.7,
+      0.6,
+      0.62,
+      0.66,
+      0.56
+    ],
+    "landing": {
+      "shift": 0.24,
+      "spread": 0.08,
+      "tip_prob": 0.14
+    }
+  }
+}

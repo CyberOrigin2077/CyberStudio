@@ -1,0 +1,129 @@
+@import url("/assets/shell.css");
+
+/* The stage screens of CyberStudio: Pipeline, CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory.
+   They are screens of one application, like the workspace: the window is filled, panes are docked around a
+   stage, and each pane scrolls on its own. Nothing here is laid out as a document. */
+
+/* The desk holds the panes. Each screen sets its own columns and rows. */
+.desk { display: grid; gap: 8px; min-height: 0; min-width: 0; }
+.pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 14px; overflow: hidden; animation: pane-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+.pane:nth-child(2) { animation-delay: .05s; } .pane:nth-child(3) { animation-delay: .1s; } .pane:nth-child(4) { animation-delay: .15s; } .pane:nth-child(5) { animation-delay: .2s; } .pane:nth-child(6) { animation-delay: .25s; }
+@keyframes pane-in { from { opacity: 0; transform: translateY(10px) scale(.992); } }
+.pane-h { display: flex; align-items: center; gap: 10px; padding: 13px 18px 9px; flex: none; min-height: 44px; }
+.pane-h h3 { margin: 0; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.pane-h .sp { flex: 1; }
+.pane-h .count { font: 500 10.5px var(--mono); color: var(--ink-4); }
+.pane-b { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 18px 18px; }
+.pane-b.flush { padding: 0; }
+.stagepane { background: linear-gradient(180deg, rgb(8 14 11 / .78), rgb(5 9 7 / .9)); }
+
+/* Status bar: what kind of thing each colour is, and what this screen is showing. */
+.statusbar { display: flex; align-items: center; gap: 16px; padding: 5px 14px; min-height: 28px; border-radius: 10px; font: 500 10.5px var(--mono); color: var(--ink-4); white-space: nowrap; overflow: hidden; }
+.statusbar .sp { flex: 1; }
+.statusbar .key { display: inline-flex; align-items: center; gap: 6px; }
+.statusbar .key::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.statusbar .real { color: var(--ac-hi); } .statusbar .calc { color: var(--data-2); } .statusbar .sim { color: var(--amber); } .statusbar .none { color: var(--ink-4); }
+.statusbar .none::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+.statusbar .note { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+
+/* Segmented switch: the modes of a screen, the tabs of a pane. */
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; border: 1px solid var(--hair-2); background: rgb(5 9 7 / .6); }
+.seg button, .seg a { border: 0; background: none; border-radius: 7px; padding: 5px 12px; font: 500 12px var(--sans); color: var(--ink-3); white-space: nowrap; cursor: pointer; transition: all .16s ease; }
+.seg a:hover, .seg button:hover { text-decoration: none; color: var(--ink); background: var(--fill); }
+.seg .on { background: var(--ac-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ac-line), 0 0 12px rgb(var(--ac-rgb) / .16); }
+.seg b { font: 500 10px var(--mono); color: var(--ink-4); margin-left: 5px; }
+
+/* Rows of a list pane: scenes, sub-clips, references, memory entries. */
+.rows { display: flex; flex-direction: column; gap: 4px; }
+.row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid transparent; background: none; color: var(--ink-2); font: inherit; cursor: pointer; transition: all .16s ease;
+}
+.row:hover { background: var(--fill); transform: translateX(2px); text-decoration: none; }
+.row.on { background: var(--ac-soft); border-color: var(--ac-line); color: var(--ink); box-shadow: 0 0 16px rgb(var(--ac-rgb) / .12); }
+.row .grow { flex: 1; min-width: 0; }
+.row .t1 { display: block; font-size: 13px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t2 { display: block; font-size: 11.5px; color: var(--ink-4); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .n { font: 500 11px var(--mono); color: var(--ink-4); flex: none; }
+.row svg.ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.row.on svg.ico { stroke: var(--ac-hi); opacity: 1; }
+.group { font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); padding: 14px 12px 6px; }
+
+/* Inspector parts. */
+.kvs { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; font-size: 12.5px; align-items: baseline; }
+.kvs dt, .kvs > span:nth-child(odd) { color: var(--ink-4); white-space: nowrap; }
+.kvs dd, .kvs > span:nth-child(even) { margin: 0; color: var(--ink); text-align: right; font-family: var(--mono); font-size: 12px; }
+.sec { margin-top: 22px; }
+.sec > h4 { margin: 0 0 10px; font: 500 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+.big { font: 560 46px/1 var(--sans); letter-spacing: -0.04em; font-feature-settings: "tnum" 1; }
+.big small { font-size: 16px; font-weight: 500; color: var(--ink-4); margin-left: 4px; letter-spacing: -0.01em; }
+.big.good { color: var(--ac-hi); } .big.warn { color: var(--amber); } .big.bad { color: var(--red); }
+.cap { font-size: 12.5px; line-height: 1.5; color: var(--ink-4); margin-top: 8px; }
+.say { font-size: 13px; line-height: 1.6; color: var(--ink-3); margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags i { font-style: normal; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--fill); border: 1px solid var(--hair); color: var(--ink-2); }
+
+/* A check list of gates or steps: passed, with a caveat, failed, not run. */
+.checks { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.checks li { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--ink-2); }
+.checks li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--ac); box-shadow: 0 0 9px rgb(var(--ac-rgb) / .8); }
+.checks li.warn::before { background: var(--amber); box-shadow: 0 0 9px rgb(var(--amber-rgb) / .7); }
+.checks li.bad::before { background: var(--red); box-shadow: 0 0 9px rgb(var(--red-rgb) / .7); }
+.checks li.off { color: var(--ink-4); } .checks li.off::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
+.checks li em { font-style: normal; margin-left: auto; font: 500 11px var(--mono); color: var(--ink-4); text-align: right; }
+.checks li.bad em { color: var(--red); } .checks li.warn em { color: var(--amber); }
+
+/* What a number is: recorded from a person, computed from the recording here, produced by a simulation, or not there. */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; font: 500 10px/1.3 var(--mono); letter-spacing: 0.03em; padding: 3px 8px;
+  border-radius: 99px; border: 1px solid var(--hair-2); color: var(--ink-3); background: var(--fill); white-space: nowrap;
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.chip.real { color: var(--ac-hi); border-color: rgb(var(--ac-rgb) / .36); background: var(--ac-soft); }
+.chip.calc { color: var(--data-2); border-color: rgb(159 198 232 / .34); background: rgb(159 198 232 / .08); }
+.chip.sim { color: var(--amber); border-color: rgb(var(--amber-rgb) / .36); background: rgb(var(--amber-rgb) / .1); }
+.chip.fail { color: var(--red); border-color: rgb(var(--red-rgb) / .4); background: rgb(var(--red-rgb) / .09); }
+.chip.none { border-style: dashed; color: var(--ink-4); background: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Sits on a viewer and says what kind of picture it is. */
+.tagline { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.tagline .chip { background-color: rgb(7 12 10 / .78); backdrop-filter: blur(8px); }
+
+/* What one side of the learning pair hands to the other, and what it gets back. */
+.xchg { display: flex; flex-direction: column; gap: 6px; }
+.xchg > h4 { margin-bottom: 4px; }
+.x-row { display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--fill); color: inherit; transition: all .16s ease; }
+.x-row:hover { text-decoration: none; border-color: var(--ac-line); background: var(--ac-soft); }
+.x-row i { flex: none; width: 15px; font: 500 13px/1.35 var(--mono); font-style: normal; color: var(--ac-hi); }
+.x-row.warn i { color: var(--amber); }
+.x-row b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.x-row small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); }
+
+.mono { font-family: var(--mono); }
+.dim { color: var(--ink-4); }
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%; min-height: 220px; text-align: center; color: var(--ink-4); padding: 24px; }
+.empty svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.empty b { font-size: 16px; font-weight: 560; color: var(--ink-2); }
+.empty p { margin: 0; max-width: 380px; font-size: 13px; line-height: 1.6; }
+.err { color: var(--red); font-size: 12px; white-space: pre-wrap; }
+.btn-lg { padding: 10px 18px; font-size: 13px; border-radius: 10px; }
+details.fold { margin-top: 18px; }
+details.fold summary { list-style: none; cursor: pointer; font-size: 12.5px; color: var(--ink-3); padding: 6px 0; }
+details.fold summary::-webkit-details-marker { display: none; }
+details.fold summary::before { content: "+  "; color: var(--ink-4); }
+details.fold[open] summary::before { content: "−  "; }
+details.fold summary:hover { color: var(--ac-hi); }
+ul.plain { margin: 6px 0 0; padding-left: 16px; }
+ul.plain li { margin-bottom: 9px; line-height: 1.6; font-size: 12.5px; color: var(--ink-3); }
+ul.plain li::marker { color: var(--ac-hi); }
+ul.plain.warn li::marker { color: var(--amber); }
+
+/* A window too small for docked panes falls back to stacking them. */
+@media (max-width: 1080px), (max-height: 600px) {
+  .desk { display: flex !important; flex-direction: column; }
+  .pane { min-height: 340px; flex: none; }
+  .statusbar { flex-wrap: wrap; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .pane { animation: none; } }
+/* A pane whose 3D room is still loading says so. */
+[data-wait]::before { content: attr(data-wait); position: absolute; left: 50%; top: 44%; z-index: 1; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 99px; background: rgb(7 12 10 / .82); border: 1px solid var(--hair-3); color: var(--ink-2); font: 500 12px var(--sans); white-space: nowrap; pointer-events: none; }

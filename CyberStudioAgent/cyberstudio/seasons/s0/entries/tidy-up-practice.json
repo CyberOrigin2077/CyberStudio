@@ -1,0 +1,27 @@
+{
+  "schema": "cyberstudio.arena-entry/v1",
+  "season": "s0",
+  "unit": "tidy-up",
+  "evidence": "surrogate",
+  "params": [
+    0.4703,
+    0.6014,
+    0.6504,
+    0.6138,
+    0.6682,
+    0.6081
+  ],
+  "author": {
+    "name": "CyberOrigin",
+    "declared": true
+  },
+  "agent": {
+    "via": "cli",
+    "client": "cyberstudio-cli",
+    "client_version": "",
+    "model": "",
+    "declared": true
+  },
+  "label": "Practice baseline: default settings, seed 2026.",
+  "submitted_utc": "2026-12-22T00:00:00Z"
+}

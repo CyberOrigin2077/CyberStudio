@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · Pipeline</title>
+<style>
+  .desk { grid-template-columns: minmax(0, 1fr) 340px; }
+  /* The canvas: the stages wired in the order the data moves. CyberPhysics and CyberMimic are one step done by
+     two, so they sit in one frame and trade with each other; one wire comes back from memory. */
+  #canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #canvas::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(var(--cr) / .075) 1px, transparent 1.4px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); }
+  .title { position: absolute; left: 26px; top: 22px; z-index: 3; }
+  .title small { font: 500 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
+  .title h1 { margin: 7px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -0.022em; }
+  .keys { position: absolute; right: 24px; top: 26px; z-index: 3; display: flex; gap: 16px; font-size: 11.5px; color: var(--ink-4); white-space: nowrap; }
+  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--ac); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .8); }
+  .led.warn { background: var(--amber); box-shadow: 0 0 8px rgb(var(--amber-rgb) / .7); }
+  .led.bad { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); }
+  .led.off { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
+  #graph { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.72fr) minmax(0, 1fr) minmax(0, .88fr); column-gap: 30px; align-items: center; padding: 74px 24px 62px; }
+  #wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #wire .line { fill: none; stroke-width: 1.3; opacity: .42; }
+  #wire .flow { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 2 20; animation: run 2.4s linear infinite; }
+  #wire .back { fill: none; stroke-width: 1.2; stroke-dasharray: 3 7; opacity: .6; animation: run 3.6s linear infinite; }
+  #wire .later { fill: none; stroke: var(--hair-3); stroke-width: 1.1; stroke-dasharray: 3 6; }
+  #wire .port { fill: var(--bg); stroke-width: 1.3; }
+  #wire .port.later { stroke: var(--hair-3); }
+  @keyframes run { to { stroke-dashoffset: -22; } }
+  .node {
+    position: relative; z-index: 1; justify-self: stretch; display: flex; flex-direction: column; min-width: 0; container-type: inline-size;
+    --c: var(--cr);
+    padding: 15px 16px 14px; border-radius: 14px; color: inherit;
+    background: linear-gradient(180deg, rgb(var(--c) / .1), rgb(var(--c) / .025) 40%, transparent 72%), linear-gradient(180deg, rgb(14 23 19 / .97), rgb(9 15 12 / .98));
+    border: 1px solid rgb(var(--c) / .28); box-shadow: 0 16px 40px -20px rgb(0 0 0 / .85), 0 0 26px rgb(var(--c) / .05);
+    transition: transform .24s cubic-bezier(.2, .8, .2, 1), box-shadow .24s ease, border-color .18s ease;
+    animation: node-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .06s + .05s);
+  }
+  @keyframes node-in { from { opacity: 0; transform: translateY(10px); } }
+  /* Each module has its colour: along the top edge, on its icon and its number, and on the wires that leave it. */
+  .node::before { content: ""; position: absolute; left: 14px; right: 14px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--c)), rgb(var(--c) / .12)); }
+  a.node:hover { text-decoration: none; transform: translateY(-3px); border-color: rgb(var(--c) / .75); box-shadow: 0 24px 48px -20px rgb(0 0 0 / .9), 0 0 34px rgb(var(--c) / .16); }
+  .node .hd { display: flex; align-items: center; gap: 9px; }
+  .node .hd .ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; background: rgb(var(--c) / .13); border: 1px solid rgb(var(--c) / .32); }
+  .node .hd svg { width: 15px; height: 15px; fill: none; stroke: rgb(var(--c)); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .node .hd > i { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: 0.08em; color: rgb(var(--c)); }
+  .node .hd .st { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-4); white-space: nowrap; }
+  @container (max-width: 215px) { .node .hd .st span { display: none; } }
+  #graph > .node { min-height: 232px; }
+  #graph > .node .role { white-space: normal; }
+  .node b.name { font-size: 15.5px; font-weight: 620; letter-spacing: -0.018em; margin-top: 11px; }
+  .node .role { font-size: 11.5px; color: var(--ink-4); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node .fig { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--hair); font: 540 30px/1 var(--sans); letter-spacing: -0.035em; color: var(--ink); white-space: nowrap; }
+  .node .fig small { font-size: 15px; font-weight: 450; color: var(--ink-4); letter-spacing: -0.01em; margin-right: 3px; }
+  .node .what { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--ink-4); }
+  .ports { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .ports span { font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--hair-2); color: var(--ink-3); cursor: pointer; transition: all .16s ease; white-space: nowrap; }
+  .ports span:hover { border-color: var(--ac-line); color: var(--ac-hi); background: var(--ac-soft); }
+  .node.soon { border-style: dashed; border-color: var(--hair-3); background: none; box-shadow: none; }
+  .node.soon::before { display: none; }
+  .node.soon .hd .ico { background: none; border-color: var(--hair-2); } .node.soon .hd svg { stroke: var(--ink-4); } .node.soon .hd > i { color: var(--ink-4); }
+  .node.soon b.name, .node.soon .fig { color: var(--ink-3); }
+  /* The step done by two. */
+  .loop { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 12px 12px 12px; border-radius: 20px; border: 1px solid var(--hair-2); background: linear-gradient(180deg, rgb(var(--p) / .06), rgb(var(--m) / .06)); animation: node-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: .17s; }
+  .loop-h { display: flex; align-items: baseline; gap: 8px; padding: 1px 5px 10px; white-space: nowrap; min-width: 0; overflow: hidden; }
+  .loop-h i { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: 0.08em; color: var(--ink-3); flex: none; }
+  .loop-h b { font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em; flex: none; }
+  .loop-h span { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+  .loop .node { animation: none; }
+  .xch { display: flex; justify-content: space-around; gap: 8px; padding: 10px 2px; min-width: 0; }
+  .xch a { --c: var(--cr); position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 9px; border-radius: 99px; font-size: 11px; color: var(--ink-2); background: var(--bg); border: 1px solid rgb(var(--c) / .42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all .16s ease; }
+  .xch a:hover { text-decoration: none; border-color: rgb(var(--c) / .9); color: var(--ink); }
+  .xch a i { font: 500 11px var(--mono); font-style: normal; color: rgb(var(--c)); flex: none; }
+  .back-note { position: absolute; z-index: 2; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11.5px; color: var(--ink-3); background: var(--bg); padding: 4px 12px; border-radius: 99px; border: 1px solid var(--hair-2); }
+  /* Inspector: the one sub-clip that was followed through. */
+  .clipbox { position: relative; border-radius: 12px; overflow: hidden; background: var(--well); border: 1px solid var(--hair-2); aspect-ratio: 16 / 9; }
+  .clipbox video, .clipbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .clipbox { display: block; aspect-ratio: 8 / 5; } a.clipbox:hover { border-color: var(--ac-line); }
+  .clipbox .ego { position: absolute; right: 9px; bottom: 9px; z-index: 2; width: 34%; aspect-ratio: 8 / 5; border-radius: 8px; overflow: hidden; border: 1px solid var(--hair-3); background: var(--well); }
+  .clipbox .ego .chip { position: absolute; left: 5px; top: 5px; z-index: 1; font-size: 8.5px; padding: 2px 6px; background-color: rgb(7 12 10 / .78); }
+  /* The 22 steps as one bar: which one plays, and which have a policy. */
+  #run-bar { display: grid; grid-template-columns: repeat(22, 1fr); gap: 3px; margin-top: 10px; }
+  #run-bar button { height: 18px; padding: 0; border: 0; background: none; } #run-bar button::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--ac); opacity: .45; transition: all .16s ease; }
+  #run-bar button.warn::before { background: var(--amber); } #run-bar button.off::before { background: none; box-shadow: inset 0 0 0 1px var(--ink-4); }
+  #run-bar button:hover::before, #run-bar button.on::before { opacity: 1; height: 9px; margin-top: -2px; }
+  .runname { font-size: 15px; font-weight: 600; margin: 14px 0 2px; letter-spacing: -0.01em; }
+  #run-steps { margin-top: 14px; }
+  #run-steps li { padding: 6px 8px; font-size: 12.5px; }
+  #run-steps li em { white-space: nowrap; padding-left: 8px; }
+  /* A short window keeps the numbers and drops what explains them. */
+  @media (max-height: 860px) { .loop .ports { display: none; } }
+  @media (max-height: 760px) { .loop .role { display: none; } .loop .node { padding: 12px 14px; } .loop .node .fig { margin-top: 10px; padding-top: 9px; font-size: 26px; } .loop .node b.name { margin-top: 8px; } .xch { padding: 8px 2px; } #graph { padding-top: 64px; padding-bottom: 52px; } #graph > .node { min-height: 0; } }
+  @media (max-height: 700px) { .loop .what { display: none; } .loop .node .fig { border-top: 0; padding-top: 0; margin-top: 8px; } }
+  @media (max-width: 1320px) { #graph { column-gap: 22px; padding-inline: 18px; } .keys { display: none; } }
+  @media (max-width: 1200px) { .desk { grid-template-columns: minmax(0, 1fr) 292px; } #graph { column-gap: 18px; padding-inline: 14px; } .node { padding-inline: 13px; } .node b.name { font-size: 14px; } #graph > .node .role { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { #canvas { min-height: 1280px; } #graph { grid-template-columns: 1fr; row-gap: 16px; position: relative; padding: 96px 22px 30px; } #wire, .back-note { display: none; } .keys { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #wire .flow, #wire .back, .node, .loop { animation: none; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit stagepane" aria-label="Pipeline">
+    <div id="canvas">
+      <div class="title"><small>Pipeline</small><h1>From a person's hands to a CyberDex hand</h1></div>
+      <div class="keys" aria-label="What the dots mean"><span><i class="led"></i>done</span><span><i class="led warn"></i>done, with a caveat</span><span><i class="led bad"></i>failed</span><span><i class="led off"></i>not run or not built</span></div>
+      <svg id="wire" aria-hidden="true"></svg>
+      <div id="graph"></div>
+      <div class="back-note" id="back-note">what is kept comes back to the next annotation</div>
+    </div>
+  </section>
+  <aside class="pane glass lit" aria-label="Run">
+    <div class="pane-h"><h3>This run</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
+    <div class="pane-b">
+      <a class="clipbox" id="clip" href="/measure" aria-label="Open this step in the chain"><div class="tagline" id="clip-tag"></div><div class="ego" id="clip-ego"><span class="chip real">RECORDED</span></div></a>
+      <div id="run-bar" role="group" aria-label="Steps"></div>
+      <div class="runname" id="run-name"></div>
+      <p class="cap" id="run-sub" style="margin-top:2px"></p>
+      <ul class="checks" id="run-steps"></ul>
+      <details class="fold"><summary>What is real</summary><ul class="plain" id="real"></ul></details>
+      <details class="fold" style="margin-top:2px"><summary>Not done yet</summary><ul class="plain warn" id="notdone"></ul></details>
+      <details class="fold" style="margin-top:2px"><summary>Names in the paper</summary><div class="kvs" id="paper" style="margin-top:8px"></div></details>
+      <div class="err" id="err"></div>
+    </div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script src="/assets/f501.js"></script>
+<script>
+const { el } = Flow;
+let seg = null, sim = null, mem = null, fit = null, flow = null, f501 = null, reel = null;
+const ICON = {
+  data: '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>',
+  scribe: '<path d="M3 12h2.5l2-6 3 12 2.5-9 2 5 1.5-2H21"/>',
+  mimic: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.6 14a1.6 1.6 0 0 1 2.7-1.7L8 13"/>',
+  physics: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/><path d="M4 17h16M7.5 9.5l1 1M12 7v1.5M16.5 9.5l-1 1"/>',
+  memory: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8.1 7.6h7.8M7.2 8.9l3.6 6.3M16.8 8.9l-3.6 6.3"/>',
+  deploy: '<path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>',
+};
+const carried = () => fit ? `${Math.round(fit.fitted.carried_share * fit.grid.starts)} of ${fit.grid.starts}` : '';
+
+// One number and its meaning for each stage. The numbers are read from the files of the last run.
+function nodes() {
+  const t = seg && seg.totals, all = f501 && f501.totals, left = all && all.steps - all.trained, chain = mem && (mem.chains.find(c => c.id === 'f501-steps') || mem.chains[0]), sops = mem ? mem.chains.filter(c => c.kind === 'sop') : [], learned = sops.reduce((n, c) => n + c.rules.length, 0), lost = sim && !sim.outcome.success, tone = id => flow && flow.stages[id] ? flow.stages[id].tone : '';
+  return {
+    data: { tone: tone('data'), state: 'recorded', fig: '1', what: 'real recording in this workspace, of 6 scene types', ports: [] },
+    scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `sub-clips cut by touch, ${all.steps} steps moved onto CyberDex` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
+    mimic: { tone: tone('mimic') || 'warn', state: all ? (left ? `${left} still open` : 'trained') : 'no policy yet', fig: all ? [String(all.trained), el('small', { text: ' of ' + all.steps, style: 'margin-left:5px' })] : '0',
+      what: all ? `steps have a trained policy. Half of them took under ${Math.ceil(all.minutes_median)} min.` : 'policies trained. The reference is replayed as it is.',
+      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/measure', 'Chain']] },
+    physics: fit
+      ? { tone: tone('physics') || 'warn', state: 'fitted in simulation', fig: [el('small', { text: fit.baseline.pad_friction + ' →' }), String(fit.fitted.pad_friction)],
+          what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] }
+      : { tone: tone('physics') || (lost ? 'bad' : ''), state: lost ? 'not lifted' : 'measured', fig: sim ? sim.agreement.toFixed(2) : '—',
+          what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] },
+    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules the agent found and keeps', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
+      what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
+    deploy: { tone: 'off', state: 'not built', fig: '—', what: 'This module is not built yet.', ports: [] },
+  };
+}
+
+function card(s, d, i) {
+  const icon = el('span', { class: 'ico' });
+  icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[s.id]}</svg>`;
+  return el(s.href ? 'a' : 'div', { class: 'node' + (s.href ? '' : ' soon'), href: s.href, id: 'node-' + s.id, style: `--i:${i}${s.rgb ? ';--c:' + s.rgb : ''}`, title: s.href ? null : s.role }, [
+    el('span', { class: 'hd' }, [icon, el('i', { text: s.n }), el('span', { class: 'st' }, [el('i', { class: 'led ' + (d.tone === 'ok' ? '' : d.tone || 'off') }), el('span', { text: d.state })])]),
+    el('b', { class: 'name', text: s.name }), el('span', { class: 'role', text: s.role }),
+    el('span', { class: 'fig' }, d.fig), el('span', { class: 'what', text: d.what }),
+    d.ports.length ? el('span', { class: 'ports' }, d.ports.map(([href, text]) => el('span', { text, 'data-href': href, onclick: e => { e.preventDefault(); location.href = href; } }))) : null,
+  ]);
+}
+
+function draw() {
+  const N = nodes(), S = id => Flow.STAGES.find(s => s.id === id), loop = flow && flow.loop || {};
+  const swap = (id, arrow, x, href, fallback, from) => el('a', { id, href, style: '--c:' + S(from).rgb, title: x ? x.note : '' }, [el('i', { text: arrow }), x ? x.short : fallback]);
+  document.getElementById('graph').replaceChildren(
+    card(S('data'), N.data, 0), card(S('scribe'), N.scribe, 1),
+    el('div', { class: 'loop', id: 'loop', style: `--m:${S('mimic').rgb};--p:${S('physics').rgb}` }, [
+      el('div', { class: 'loop-h' }, [el('i', { text: S('physics').n }), el('b', { text: 'Learning loop' }), el('span', { text: 'parameters, then trajectories' })]),
+      card(S('physics'), N.physics, 2),
+      el('div', { class: 'xch' }, [swap('x-down', '↓', loop.to_mimic, '/fit', 'fitted parameters', 'physics'), swap('x-up', '↑', loop.to_physics, '/measure', 'reference replay', 'mimic')]),
+      card(S('mimic'), N.mimic, 3),
+    ]),
+    card(S('memory'), N.memory, 4), card(Flow.DEPLOY, N.deploy, 5));
+
+  const lost = sim && !sim.outcome.success, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]), all = f501 && f501.totals;
+  document.getElementById('run-id').textContent = seg ? seg.recording : '';
+  document.getElementById('run-steps').replaceChildren(...[
+    li('', 'Recorded', f501 ? Flow.clock(f501.steps[0].window_s[0]) + ' – ' + Flow.clock(f501.steps[f501.steps.length - 1].window_s[1]) : ''), li('', 'Annotated and cut', all ? all.steps + ' steps' : ''), li('', 'Moved onto CyberDex', all ? 'both hands' : ''),
+    all ? li(all.trained < all.steps ? 'warn' : '', 'Policy trained', `${all.trained} of ${all.steps}`) : li('off', 'Policy trained', 'not run'),
+    all ? li('warn', 'Runs on without a reset', `${all.joins_ok} of ${all.joins} joins`) : null,
+    fit ? li('warn', 'Fingertip friction fitted', `${fit.baseline.pad_friction} → ${fit.fitted.pad_friction}`) : li('off', 'Fingertip friction fitted', 'not run'),
+    li('', 'Kept in memory'),
+    li('off', 'Deployed on a CyberDex hand', 'not built')].filter(Boolean));
+  const item = t => el('li', { text: t });
+  document.getElementById('real').replaceChildren(...[
+    item('One real recording: first-person video, body and hand tracking, an 11-site tactile glove on each hand.'),
+    item('Its CyberScribe labels: subtasks, actions, and what each hand does.'),
+    all ? item(`${all.trained} policies trained on a GPU, one per step, and their runs in physics simulation.`) : null,
+    item('Contact events, sub-clips, the CyberDex reference of the pinch, its comparison and the fit are computed here.')].filter(Boolean));
+  document.getElementById('notdone').replaceChildren(...[
+    all ? item(`${all.steps - all.trained} steps have no policy yet: ${f501.steps.filter(s => !s.policy).map(s => s.name.toLowerCase()).join(' and ')}.`) : item('No policy was trained. What CyberMimic hands to CyberPhysics is the reference replay.'),
+    all ? item(`The recording does not run through in one go: ${all.joins - all.joins_ok} of ${all.joins} joins between steps still need a reset.`) : null,
+    item('The fitted friction is a fit in simulation to one recording. The pads of a real CyberDex were not measured.'),
+    lost ? item('With the hand model\'s own friction, the replayed pinch does not lift the piece.') : null,
+    item('Nothing was run on a real hand, and the deployment module is not built. The gloves are not calibrated to force.'),
+    item('Five of the six scene types are coming soon. They have no recording yet.')].filter(Boolean));
+  document.getElementById('paper').replaceChildren(...[
+    ['CyberData', 'Human PPU: episode replay'], ['CyberScribe', 'Annotation, Real2Sim'],
+    ['CyberPhysics', 'Measurement: Diag, Eval'], ['CyberMimic', 'Policies from references'],
+    ['CyberMemory', 'Experience Memory'],
+  ].flatMap(r => [el('span', { text: r[0] }), el('span', { text: r[1], style: 'font-family:var(--sans)' })]));
+  requestAnimationFrame(wire);
+}
+
+// The steps of the recording, one after the other: CyberDex in the 3D room, with the person in the corner.
+let room = null;
+async function playSteps() {
+  if (!f501 || playSteps.on) return;
+  playSteps.on = true;
+  const steps = f501.steps, at = id => document.getElementById(id), ego = { host: at('clip-ego'), src: n => F501.clip('person', n) };
+  room = await F501.Room(at('clip'), 'steps');
+  reel = F501.Reel([ego], { room, step: n => n, onend: () => go(reel.key % steps.length + 1) });
+  const go = async n => {
+    const s = steps[n - 1];
+    if (!await reel.show(n)) return;
+    at('clip').href = '/measure?step=' + n;
+    at('clip-tag').replaceChildren(s.policy ? Flow.chip('sim', 'TRAINED POLICY') : Flow.chip('none', 'PLANNED MOTION'));
+    at('run-name').textContent = `${n} · ${s.name}`;
+    at('run-sub').textContent = s.policy ? `Trained in ${F501.minutes(s.minutes_total)}. The ${s.object} stays within ${F501.mm(s.error_peak_mm)} mm of its path.` : 'No policy yet. What plays is the planned motion.';
+    document.querySelectorAll('#run-bar button').forEach((b, i) => b.classList.toggle('on', i === n - 1));
+    reel.prepare(n % steps.length + 1);
+  };
+  at('run-bar').replaceChildren(...steps.map(s => el('button', { type: 'button', class: F501.tone(s), title: `${s.n} · ${s.name}`, 'aria-label': `Step ${s.n}: ${s.name}`, onclick: () => go(s.n) })));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  go(4).then(() => reel.play(!still));
+  (function tick() { reel.tick(); requestAnimationFrame(tick); })();
+}
+
+// Wires: data to annotation, a fork into the two that learn, a merge into memory, a dashed line to what is not
+// built, the trade between the two (parameters down, rollouts up), and the way back from CyberMemory to CyberScribe.
+function wire() {
+  const canvas = document.getElementById('canvas'), box = canvas.getBoundingClientRect(), svg = document.getElementById('wire');
+  const R = id => { const n = document.getElementById(id); if (!n) return null; const r = n.getBoundingClientRect();
+    return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, cx: (r.left + r.right) / 2 - box.left, cy: (r.top + r.bottom) / 2 - box.top }; };
+  const [d, s, m, p, k, y, loop, xd, xu] = ['node-data', 'node-scribe', 'node-mimic', 'node-physics', 'node-memory', 'node-deploy', 'loop', 'x-down', 'x-up'].map(R);
+  if (!d || !y || !box.width || getComputedStyle(svg).display === 'none') return;
+  const C = id => Flow.STAGES.find(x => x.id === id).rgb.split(' ').join(',');
+  const curve = (x0, y0, x1, y1) => { const c = Math.max(18, (x1 - x0) * .62); return `M${x0},${y0} C${x0 + c},${y0} ${x1 - c},${y1} ${x1},${y1}`; };
+  // Every wire runs from the colour of where it leaves to the colour of where it arrives.
+  const defs = [], paint = (from, to, x0, y0, x1, y1) => { defs.push(`<linearGradient id="g${defs.length}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"><stop offset="0" stop-color="rgb(${C(from)})"/><stop offset="1" stop-color="rgb(${C(to)})"/></linearGradient>`); return `url(#g${defs.length - 1})`; };
+  const link = (from, to, a, b, y0, y1) => { const q = curve(a.r, y0, b.l, y1), ink = paint(from, to, a.r, y0, b.l, y1); return `<path class="line" d="${q}" stroke="${ink}"/><path class="flow" d="${q}" stroke="${ink}"/>`; };
+  const fwd = link('data', 'scribe', d, s, d.cy, s.cy) + link('scribe', 'physics', s, p, s.cy, p.cy) + link('scribe', 'mimic', s, m, s.cy, m.cy) + link('physics', 'memory', p, k, p.cy, k.cy) + link('mimic', 'memory', m, k, m.cy, k.cy);
+  const trade = [[xd.cx, p.b, m.t, 'physics'], [xu.cx, m.t, p.b, 'mimic']].map(([x, y0, y1, who]) => { const dir = y1 > y0 ? 1 : -1;
+    return `<path class="line" d="M${x},${y0} V${y1}" stroke="rgb(${C(who)})"/><path class="flow" d="M${x},${y0} V${y1}" stroke="rgb(${C(who)})"/><polygon fill="rgb(${C(who)})" points="${x},${y1} ${x - 4},${y1 - 7 * dir} ${x + 4},${y1 - 7 * dir}"/>`; }).join('');
+  const floor = Math.min(box.height - 22, loop.b + 30);
+  const back = `M${k.cx},${k.b} V${floor - 14} Q${k.cx},${floor} ${k.cx - 14},${floor} H${s.cx + 14} Q${s.cx},${floor} ${s.cx},${floor - 14} V${s.b + 8}`;
+  const port = (x, yy, who) => `<circle class="port${who ? '' : ' later'}" r="3.2" cx="${x}" cy="${yy}"${who ? ` stroke="rgb(${C(who)})"` : ''}/>`;
+  const body = fwd + trade
+    + `<path class="later" d="M${k.r},${k.cy} H${y.l}"/>`
+    + `<path class="back" d="${back}" stroke="${paint('memory', 'scribe', k.cx, floor, s.cx, floor)}"/><polygon fill="rgb(${C('scribe')})" points="${s.cx},${s.b + 1} ${s.cx - 4.5},${s.b + 10} ${s.cx + 4.5},${s.b + 10}"/>`
+    + [[d.r, d.cy, 'data'], [s.l, s.cy, 'scribe'], [s.r, s.cy, 'scribe'], [m.l, m.cy, 'mimic'], [p.l, p.cy, 'physics'], [m.r, m.cy, 'mimic'], [p.r, p.cy, 'physics'], [k.l, k.cy, 'memory'], [k.r, k.cy, 'memory']].map(q => port(q[0], q[1], q[2])).join('') + port(y.l, y.cy);
+  svg.innerHTML = `<defs>${defs.join('')}</defs>` + body;
+  const note = document.getElementById('back-note');
+  note.style.left = (k.cx + s.cx) / 2 + 'px'; note.style.top = floor + 'px';
+}
+
+Flow.header('home', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' });
+const bar = Flow.status('1 real recording · nothing ran on a real hand');
+addEventListener('resize', wire);
+(async () => {
+  draw();
+  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/api/memory'), Flow.run(), Flow.json('/assets/scribe/scribe-fit.json'), F501.load()]);
+  const val = i => got[i].status === 'fulfilled' ? got[i].value : null;
+  seg = val(0); sim = val(1); mem = val(2); flow = val(3); fit = val(4); f501 = val(5);
+  const failed = got.slice(0, 3).filter(g => g.status === 'rejected').map(g => String(g.reason.message || g.reason));
+  if (failed.length) document.getElementById('err').textContent = 'Some numbers are missing: ' + failed.join('; ');
+  draw();
+  if (f501) bar.set(`1 real recording · ${f501.totals.steps} steps, ${f501.totals.trained} with a trained policy · nothing ran on a real hand`);
+  else document.getElementById('clip').hidden = true;
+  playSteps();
+  document.fonts.ready.then(wire);
+  setTimeout(wire, 700);
+  document.body.dataset.ready = 'home';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "assemble-tree",
+  "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
+  "kind": "policy",
+  "name": "Assemble Tree",
+  "category": "Assemble · Bimanual Insertion",
+  "description": "The left hand steadies the base, the right hand mounts the tree, presses, holds, then lets go first.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "left",
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "2 x CyberDex v1 (23-DoF per hand)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist per hand (27 values per hand in references)"
+  },
+  "mode": "Simulation · stages 10-12",
+  "stages": [
+    "mount-tree",
+    "press-hold",
+    "release-check"
+  ],
+  "failure_modes": [
+    "Tree misses the base socket because the base moved during gluing",
+    "Right hand releases before the left-hand hold is stable",
+    "Tree tilts after release"
+  ],
+  "tactile_focus": [
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "palm_0"
+  ],
+  "surrogate": {
+    "target_params": [
+      0.6,
+      0.66,
+      0.7,
+      0.72,
+      0.56,
+      0.64
+    ],
+    "landing": {
+      "shift": 0.0,
+      "spread": 0.05
+    }
+  }
+}

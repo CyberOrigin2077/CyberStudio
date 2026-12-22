@@ -36,11 +36,20 @@ _RZ180 = np.diag([-1.0, -1.0, 1.0])
 ATTACH = {"right": cdx.PALM_DOWN_QUAT, "left": cdx._quat(_RZ180 @ cdx._PALM_DOWN)}  # left fingers -x
 
 
+def _flap_hand_spec(side: str):
+    spec = cdx.get_floating_cyberdex_spec(side, attach_quat=ATTACH[side])
+    # phaseC (2026-12-10): FLAP_LEFT_STRONG=1 gives the left hand the clamp-strength finger servos of the connect scene,
+    # to record a flap reference that replays there (the x10 servos pushed a major open early on the old reference)
+    if side == "left" and __import__("os").environ.get("FLAP_LEFT_STRONG") == "1":
+        cdx._scale_finger_servos(spec, cdx.LEFT_CLAMP_KP_SCALE, cdx.LEFT_CLAMP_FORCE_SCALE)
+    return spec
+
+
 def _hand(side: str) -> EntityCfg:
     return EntityCfg(
         init_state=EntityCfg.InitialStateCfg(pos=FLAP_START[side], rot=(1.0, 0.0, 0.0, 0.0),
                                              joint_pos={f"{side}_finger.*": 0.0, "wrist_.*": 0.0}, joint_vel={".*": 0.0}),
-        spec_fn=lambda: cdx.get_floating_cyberdex_spec(side, attach_quat=ATTACH[side]),
+        spec_fn=lambda: _flap_hand_spec(side),
         articulation=EntityArticulationInfoCfg(actuators=(XmlActuatorCfg(target_names_expr=(".*_finger.*_joint.*", "wrist_.*")),),
                                                soft_joint_pos_limit_factor=0.95),
     )

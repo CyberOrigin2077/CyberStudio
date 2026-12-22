@@ -1,0 +1,265 @@
+{
+ "schema": "cyberstudio.memory.chain/v1",
+ "id": "f501-L02761",
+ "title": "One pinch from the recording to CyberDex in simulation",
+ "episode": "L02761",
+ "recording": "F501",
+ "hand": "left",
+ "outcome": "failure",
+ "skills": [
+  "three-finger-pinch-base-left"
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "stage": "data",
+   "status": "ok",
+   "what": "Take one recording from CyberData",
+   "decision": "F501 is the recording here that has head-camera video, body and hand tracking and both gloves on one clock.",
+   "numbers": {
+    "frames": 7357,
+    "duration_s": 244.37,
+    "tactile_channels": 22
+   },
+   "link": "/data"
+  },
+  {
+   "n": 2,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Annotate: labels and touch on one time axis",
+   "decision": "Labels are imported as CyberScribe wrote them. Contact events are read from each glove site with a hysteresis threshold, as touch, stable and release. Slip is left out because the gloves carry no shear and are not calibrated.",
+   "numbers": {
+    "subtasks": 23,
+    "actions": 298,
+    "actions_vision_only": 103,
+    "threshold_on": 0.008,
+    "threshold_off": 0.005
+   },
+   "link": "/scribe"
+  },
+  {
+   "n": 3,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Cut the recording into sub-clips by touch",
+   "decision": "A sub-clip is a span in which any site of one hand is in contact. L02761 was chosen: one hand, 3 pads, a small rigid part, no palm contact.",
+   "numbers": {
+    "sub_clips": 39,
+    "episode": "L02761",
+    "held_s": 1.462,
+    "pads": [
+     "thumb",
+     "index",
+     "middle"
+    ]
+   },
+   "link": "/scribe?clip=L02761"
+  },
+  {
+   "n": 4,
+   "stage": "scribe",
+   "status": "warn",
+   "what": "Place the hand path in the scene",
+   "decision": "The recorded palm path is registered to the published scene by one yaw and one shift. The residual is centimetre level, so the scene alone cannot say where the pads touch.",
+   "numbers": {
+    "residual_median_mm": 14.9,
+    "residual_max_mm": 41.3
+   },
+   "link": null
+  },
+  {
+   "n": 5,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Solve where the object rests from touch",
+   "decision": "With the published resting pose the hand touches the piece when the glove does in only part of the frames. The pose is solved again so that the pads the glove reports are the pads that touch, with thumb and fingers opposed.",
+   "numbers": {
+    "plan_match_before": 0.755,
+    "plan_match_after": 0.966,
+    "tilt_published_deg": 25.2,
+    "tilt_from_touch_deg": 83.2,
+    "object_moved_mm": 44.8
+   },
+   "link": null
+  },
+  {
+   "n": 6,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Retarget to CyberDex with the contact plan",
+   "decision": "Matching fingertip positions alone leaves the pinch off axis and misses contacts. The tactile solve presses the pads the glove says are pressing and keeps the others clear, at the cost of a few millimetres of fingertip position.",
+   "numbers": {
+    "plan_match_plain": 0.901,
+    "plan_match_tactile": 1.0,
+    "pinch_off_axis_plain_deg": 11.0,
+    "pinch_off_axis_tactile_deg": 3.6,
+    "fingertip_error_mm_max": 2.2
+   },
+   "link": null
+  },
+  {
+   "n": 7,
+   "stage": "scribe",
+   "status": "warn",
+   "what": "Build the reference in phases",
+   "decision": "Approach, close, carry, retreat. While the glove reports held contact the holding fingers are frozen and the piece moves with the palm. The recorded fingertips moved 4.0-8.9 mm over the piece during the hold; the reference does not reproduce that.",
+   "numbers": {
+    "steps": 293,
+    "lift_step": 110,
+    "release_step": 232,
+    "largest_joint_step_rad": 0.1114,
+    "recorded_fingertip_travel_mm": {
+     "thumb": 8.9,
+     "index": 4.0,
+     "middle": 8.4
+    }
+   },
+   "link": null
+  },
+  {
+   "n": 8,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Replay the reference in simulation, no policy",
+   "decision": "CPU MuJoCo, CyberDex joint servos follow the reference with zero residual. The gift box the piece sits in is not simulated, so the piece is pinned where it rests until the recorded lift.",
+   "numbers": {
+    "unpin_step": 110,
+    "object_mass_kg": 0.05,
+    "fingertip_friction": 0.3
+   },
+   "link": "/mimic#pinch"
+  },
+  {
+   "n": 9,
+   "stage": "physics",
+   "status": "fail",
+   "what": "Measure simulated contact against the glove",
+   "decision": "Same six sites, same clock. Every planned pad makes contact within 10 ms of the glove, and the grasp holds the piece when the hand is kept still. Once the hand moves the piece is lost: it is not lifted, so the reference fails the Fast Gate.",
+   "numbers": {
+    "contact_agreement": 0.788,
+    "onset_error_ms": {
+     "thumb": 10,
+     "index": 0,
+     "middle": 0
+    },
+    "static_hold_force": "thumb 5.61 N, index 3.68 N, middle 1.94 N",
+    "static_hold_drift_mm": 1.4,
+    "lifted": false,
+    "object_error_at_release_mm": 154.7
+   },
+   "link": "/pinch"
+  },
+  {
+   "n": 10,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Fit fingertip friction and object mass to the recording",
+   "decision": "The replay is run again over 12 values of fingertip friction and 8 of object mass, from 9 starts each. At the assumed mass the piece is carried from a fingertip friction of 0.7 up, in 6 of 9 starts, and in none at the hand model's 0.3. Friction and mass trade off, so this is a lower bound on friction and not a measurement.",
+   "numbers": {
+    "rollouts": 900,
+    "fingertip_friction_model": 0.3,
+    "fingertip_friction_needed": 0.7,
+    "at_mass_kg": 0.05,
+    "carried_share_model": 0.0,
+    "carried_share_fitted": 0.667,
+    "contact_agreement_model": 0.796,
+    "contact_agreement_fitted": 0.904
+   },
+   "link": "/fit"
+  },
+  {
+   "n": 11,
+   "stage": "mimic",
+   "status": "not_run",
+   "what": "Train a residual policy",
+   "decision": "Not run. The reference alone carries the piece from 6 of 9 starts at the fitted friction and from none at the hand model's. Holding it from every start is what a policy is for. No training was run here.",
+   "numbers": {},
+   "link": "/mimic#pinch"
+  },
+  {
+   "n": 12,
+   "stage": "memory",
+   "status": "ok",
+   "what": "Deposit the skill and this chain",
+   "decision": "Kept as a mechanics module with its gates, and filed as a failure at task level so that retrieval can tell it from a success.",
+   "numbers": {
+    "skill": "three-finger-pinch-base-left",
+    "outcome": "failure"
+   },
+   "link": "/memory"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "from_step": 5,
+   "when": "The published object pose makes the hand touch the object in under nine tenths of the frames the glove does",
+   "then": "Solve the resting pose again from touch before retargeting. Touch is the tighter constraint on where the object is.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R2",
+   "from_step": 6,
+   "when": "A grasp is retargeted to a hand with different proportions",
+   "then": "Solve for the contact plan and an opposing pinch, and let fingertip positions drift a few millimetres. Positions alone do not reproduce contact.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R3",
+   "from_step": 7,
+   "when": "The glove has no shear signal",
+   "then": "Treat held contact as rigid with the hand, and report how far the recorded fingertips moved over the object as the part that is not explained.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R4",
+   "from_step": 8,
+   "when": "A support in the recording is not in the simulation",
+   "then": "Pin the object until the recorded lift and say so. Nothing before the lift is then evidence about the support.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R5",
+   "from_step": 9,
+   "when": "Simulated contact starts and ends when the glove says",
+   "then": "Do not read it as a working grasp. Check in order: contact plan, onset timing, static hold, then carry.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R6",
+   "from_step": 9,
+   "when": "The static hold passes and the carry fails",
+   "then": "Look at the hand's motion after the lift first: the wrist path, servo lag and the friction margin. Leave the grasp geometry alone until those are ruled out.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R7",
+   "from_step": 10,
+   "when": "The static hold passes, the carry fails, and friction and mass were assumed rather than measured",
+   "then": "Sweep friction and mass before changing the reference. Here the carry holds from a fingertip friction of 0.7 up at 50 g, and never at the model's 0.3.",
+   "support": {
+    "episodes": 1
+   }
+  }
+ ],
+ "open": [
+  "Measure the friction of the real CyberDex pads. The fit asks for at least 0.7 at 50 g.",
+  "Weigh the object.",
+  "Train a residual policy so that the carry holds from every start, then evaluate it on its own.",
+  "Run a second episode so that each rule rests on more than one case."
+ ],
+ "written_by": "tools/pipeline/run.py"
+}

@@ -1,0 +1,170 @@
+/* Shared by every screen: the title bar with the stages of the flow, the bar of the current stage with its
+   views, the status bar, and small DOM helpers. The title bar names the stages without the "Cyber" they all
+   share; the bar under it gives the full name. */
+(function () {
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const query = new URLSearchParams(location.search);
+
+  // The flow. The overview screen and every title bar are drawn from this list. CyberPhysics and CyberMimic are one
+  // step done by two: the physical parameters are checked first, then the trajectories that rely on them, and
+  // each feeds the other, so they carry the same number and name each other as `pair`. The first view of a stage
+  // is where it opens.
+  // `pages` are screens opened from a view rather than from the bar: the bar lights the view they sit `under`
+  // and names the page after it.
+  // `rgb` is the colour a stage is drawn in wherever the stages are told apart.
+  // The bench (/workspace), the teacher replay (/replay) and the arena (/arena) are not in the flow: they show the
+  // practice model and not the recording. The command line and the MCP tools still open them.
+  const STAGES = [
+    { id: 'data', n: '01', rgb: '126 170 255', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [
+      { id: 'library', name: 'Library', href: '/data', hint: 'Scene types and the recordings filed under them' },
+      { id: 'scene', name: 'Scene', href: '/scene', hint: 'The room of the recording in 3D: the person as recorded, the room and its objects as a twin' },
+    ] },
+    { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
+    { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/pinch', role: 'Physical parameter learning', views: [
+      { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'The measure of the stage: one grasp, the glove against simulated contact, touch by touch' },
+      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets' },
+      { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
+    ], pages: [
+      { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
+    ] },
+    { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning from references', views: [
+      { id: 'hands', name: 'Hands', href: '/mimic#hand', hint: 'The 22 steps of the recording as references for two CyberDex hands, and the policy learned for each' },
+      { id: 'body', name: 'Whole body', href: '/mimic#body', hint: 'Four whole-body tasks of the same recording, replayed with planned control' },
+      { id: 'chain', name: 'Chain', href: '/measure', hint: 'The steps in the order of the recording: each policy against the person, and which steps run on into the next' },
+    ], pages: [   // the practice model: named in the bar, under no view, and linked from no screen
+      { id: 'bench', name: 'Bench · practice model', hint: 'Two CyberDex hands in 3D on the practice model, opened by the command line and the MCP tools' },
+      { id: 'teacher', name: 'Teacher replay · practice model', hint: 'The recorded reference a skill of the bench learns from' },
+      { id: 'arena', name: 'Score boards · practice model', hint: 'What each agent reached on the practice model, per skill and for the chain' },
+    ] },
+    { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
+  ];
+  // What comes after memory. It is named so that the flow does not look finished; nothing of it exists yet.
+  const DEPLOY = { id: 'deploy', n: '05', name: 'Deploy', role: 'Deployment on the CyberDex hand', note: 'not built yet' };
+  // The steps in order; a step holds one stage, or the two that run in parallel.
+  const STEPS = STAGES.reduce((steps, s) => {
+    const last = steps[steps.length - 1];
+    if (last && last[0].pair === s.id) last.push(s); else steps.push([s]);
+    return steps;
+  }, []);
+  const short = s => s.name.replace(/^Cyber/, '');
+  // Finger pads first, as the glove orders them. The simulation tells the five pads and the palm apart.
+  const SITES = ['thumb', 'index', 'middle', 'ring', 'little', 'inner_palm', 'center_palm', 'outer_palm', 'palm_edge', 'palm_heel', 'thumb_base'];
+  const SITE_NAMES = ['Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Inner palm', 'Center palm', 'Outer palm', 'Palm edge', 'Palm heel', 'Thumb base', 'Palm'];
+
+  function el(tag, props, kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k === 'html') n.innerHTML = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    for (const k of [].concat(kids || [])) if (k != null && k !== false) n.appendChild(typeof k === 'object' ? k : document.createTextNode(String(k)));
+    return n;
+  }
+  function chip(kind, text) { return el('span', { class: 'chip ' + kind, text }); }
+  function siteName(i) { return SITE_NAMES[typeof i === 'number' ? i : i === 'palm' ? 11 : SITES.indexOf(i)]; }
+
+  // How the followed sub-clip stands at each stage: passed, passed with a caveat, failed, or not run. Asked once
+  // per screen; the last answer is kept so that the title bar is coloured before the answer arrives.
+  let asked = null;
+  function run() {
+    if (!asked) asked = fetch('/api/flow').then(r => r.ok ? r.json() : null).then(doc => { if (doc) store.set('cyberstudio.flow', JSON.stringify(doc)); return doc; }).catch(() => null);
+    return asked;
+  }
+  function paint(doc) {
+    if (!doc || !doc.stages) return;
+    for (const s of STAGES) {
+      const a = document.getElementById('rail-' + s.id), st = doc.stages[s.id];
+      if (!a || !st) continue;
+      a.dataset.tone = st.tone;
+      a.title = s.name + ' · ' + s.role + ' · ' + st.note;
+    }
+  }
+
+  /* current: a stage id, or 'home' for the overview. badge: { kind, text } says what kind of result the screen
+     shows. opts.view picks the view of the stage; opts.tools are the controls of that view. */
+  function header(current, badge, opts) {
+    opts = opts || {};
+    const stage = STAGES.find(s => s.id === current) || null, at = STEPS.findIndex(step => step.includes(stage));
+    const link = s => el('a', { href: s.href, id: 'rail-' + s.id, class: s === stage ? 'on' : STEPS.findIndex(step => step.includes(s)) < at ? 'past' : '', title: s.name + ' · ' + s.role }, [el('i'), el('span', { text: short(s) })]);
+    const nav = el('nav', { class: 'stages', 'aria-label': 'Flow' }, [el('a', { href: '/', class: 'home' + (stage ? '' : ' on'), text: 'Pipeline' })]);
+    STEPS.forEach((step, i) => {
+      nav.appendChild(el('span', { class: 'sep' + (!stage || i <= at ? ' lit' : ''), style: `--d:${(i * .22).toFixed(2)}s` }));
+      if (step.length === 1) nav.appendChild(link(step[0]));
+      else nav.appendChild(el('span', { class: 'pair' + (i === at ? ' on' : ''), id: 'rail-pair', title: 'Learned side by side: each feeds the other' },
+        [link(step[0]), el('span', { class: 'x', 'aria-label': 'in parallel with', html: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 5.5h10m0 0L10 3m2.5 2.5L10 8M13.5 10.5h-10m0 0L6 8m-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }), link(step[1])]));
+    });
+    nav.appendChild(el('span', { class: 'sep dash' }));
+    nav.appendChild(el('span', { class: 'soon', id: 'rail-deploy', title: DEPLOY.role + ' · ' + DEPLOY.note }, [el('i'), el('span', { text: DEPLOY.name })]));
+    const name = step => step.map(short).join(' ⇄ ');
+    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1].at(-1).href, name: name(STEPS[at - 1]) };
+    const next = !stage ? STEPS[0] : STEPS[at + 1] || null;
+    const other = stage && stage.pair ? STAGES.find(s => s.id === stage.pair) : null;
+    const head = el('header', { class: 'top glass lit' }, [
+      el('div', { class: 'brand' }, [
+        el('a', { class: 'brand-home', href: '/', title: 'Pipeline' }, [
+          el('img', { class: 'co-logo', src: '/assets/cyberorigin-logo.svg', alt: 'CyberOrigin' }),
+          el('span', { class: 'brand-sep' }), el('span', { class: 'brand-title', 'aria-label': 'CyberStudio' }, [el('span', { text: 'Cyber' }), el('b', { text: 'Studio' })]),
+        ]),
+      ]),
+      nav,
+      el('div', { class: 'right' }, [
+        back ? el('a', { class: 'btn step prev', id: 'flow-back', href: back.href, title: 'Back to ' + back.name, 'aria-label': 'Back to ' + back.name, text: '←' }) : null,
+        next ? el('a', { class: 'btn btn-line step', id: 'flow-next', href: next[0].href, title: next.map(s => s.role).join(' · '), text: name(next) + ' →' })
+          : el('a', { class: 'btn btn-line step', id: 'flow-next', href: '/scribe', title: 'What is kept comes back to the next annotation', text: 'Scribe ↺' }),
+      ]),
+    ]);
+    const views = stage ? stage.views : [], sub = stage && (stage.pages || []).find(p => p.id === opts.view) || null;
+    const view = sub ? sub.under || null : opts.view || (views[0] && views[0].id);
+    const bar = el('div', { class: 'viewbar' + (opts.tools && opts.tools.length ? ' tools' : ''), id: 'viewbar' }, [
+      el('div', { class: 'vb-stage' }, [el('i', { text: stage ? stage.n : '00' }), el('b', { text: stage ? stage.name : 'Pipeline' }),
+        el('span', { text: stage ? stage.role + (other ? ' · in parallel with ' + other.name : '') : 'One recording, followed from capture to deployment' })]),
+      views.length > 1 ? el('nav', { class: 'views', id: 'views', 'aria-label': stage.name + ' views' }, views.map(v =>
+        el('a', { href: v.href, 'data-view': v.id, class: v.id === view ? 'on' : '', title: v.hint, text: v.name }))) : null,
+      sub ? el('span', { class: 'vb-crumb', id: 'crumb', 'data-page': sub.id, title: sub.hint }, [el('i', { text: '›' }), sub.name]) : null,
+      el('span', { class: 'vb-sp' }),
+      el('div', { class: 'vb-tools', id: 'vb-tools' }, opts.tools || []),
+      badge ? el('span', { class: 'badge ' + (badge.kind || 'warn'), id: 'page-badge', text: badge.text }) : null,
+    ]);
+    if (stage) document.documentElement.style.setProperty('--stage', stage.rgb);
+    document.body.prepend(head, bar);
+    try { paint(JSON.parse(store.get('cyberstudio.flow') || 'null')); } catch (e) {}
+    run().then(paint);
+    return head;
+  }
+
+  /* What one side of the pair hands to the other, and what it gets back. side: 'mimic' or 'physics'. */
+  function exchange(side) {
+    const me = STAGES.find(s => s.id === side), other = STAGES.find(s => s.id === me.pair);
+    const box = el('div', { class: 'sec xchg', id: 'exchange' }, [el('h4', { text: 'In parallel with ' + other.name })]);
+    run().then(doc => {
+      const loop = doc && doc.loop;
+      if (!loop) return;
+      const out = side === 'mimic' ? loop.to_physics : loop.to_mimic, back = side === 'mimic' ? loop.to_mimic : loop.to_physics;
+      // Each row opens the other side: where what is sent arrives, or where what is received was made.
+      const row = (dir, arrow, x, href) => x ? el('a', { class: 'x-row ' + (x.tone || ''), href: href || other.href }, [
+        el('i', { text: arrow }), el('span', {}, [el('b', { text: dir + ' ' + x.what }), el('small', { text: x.note })])]) : null;
+      box.append(...[row('Sends', '→', out, out && out.to), row('Gets', '←', back, back && back.from)].filter(Boolean));
+    });
+    return box;
+  }
+
+  async function json(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(url + ' · HTTP ' + res.status);
+    return res.json();
+  }
+  // The bar along the bottom: what each colour means, then what this screen is showing.
+  function status(note) {
+    const text = el('span', { class: 'note', id: 'status-note', text: note });
+    document.body.appendChild(el('footer', { class: 'statusbar glass' }, [
+      el('span', { class: 'key real', text: 'RECORDED' }), el('span', { class: 'key calc', text: 'COMPUTED HERE' }),
+      el('span', { class: 'key sim', text: 'SIMULATION' }), el('span', { class: 'key none', text: 'NOT RUN' }),
+      el('span', { class: 'sp' }), text,
+    ]));
+    return { set(next) { text.textContent = next; } };
+  }
+  const clock = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
+
+  window.Flow = { el, chip, siteName, header, exchange, run, status, json, clock, store, query, STAGES, STEPS, DEPLOY, SITES };
+})();

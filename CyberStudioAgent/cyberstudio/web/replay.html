@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<title>CyberStudio · Reference replay</title>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  /* The scene fills the view. The side panel and the transport bar float over it as glass. */
+  .app { position: relative; height: 100vh; }
+  header.own {
+    position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px; border-radius: var(--r-lg);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 16px;
+  }
+  .brand .badge { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .brand-page { flex: none; }
+  /* Inside the workspace the page is a panel of the workspace, which already carries the logo. */
+  .embedded .brand-home, .embedded .brand-home + .brand-sep { display: none; }
+  main, #stage { position: absolute; inset: 0; }
+  #stage { background: var(--bg); }
+  #stage canvas { display: block; }
+  #stage::before, #stage::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  #stage::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  #stage::after { bottom: 0; height: 170px; background: linear-gradient(0deg, rgb(7 12 10 / .85), transparent); }
+  .wm { z-index: 2; }
+  body.shell .wm { top: 16px; }
+  body.shell aside { top: 12px; }
+  #phase {
+    position: absolute; z-index: 2; left: 24px; bottom: 76px; pointer-events: none; font-family: var(--mono); font-size: 12px; color: var(--ink);
+    background: var(--glass-flat); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hair-2); padding: 5px 10px; border-radius: 8px;
+  }
+  aside { position: absolute; z-index: 4; top: 72px; right: 12px; bottom: 74px; width: 304px; overflow-y: auto; padding: 10px; border-radius: var(--r-lg); }
+  .card { padding: 11px 12px; margin-bottom: 9px; }
+  .card:last-child { margin-bottom: 0; }
+  .card h4 { margin-bottom: 8px; }
+  .kv { grid-template-columns: 86px 1fr; }
+  .bar-row { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; font-size: 11px; margin: 5px 0 2px; font-family: var(--mono); }
+  .bar-bg { height: 6px; background: var(--fill-2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ac), var(--ac-hi)); }
+  .tips { display: grid; grid-template-columns: 44px repeat(5, 1fr); gap: 6px; align-items: center; font-size: 11px; font-family: var(--mono); margin-top: 5px; }
+  .tip { height: 17px; border-radius: 5px; background: var(--fill-2); text-align: center; font-size: 9.5px; line-height: 17px; color: var(--ink-4); }
+  .tip.on { background: var(--contact); color: #1b0d02; font-weight: 700; box-shadow: 0 0 10px rgb(255 122 26 / .45); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  #btn-play { min-width: 68px; }
+  .track { position: relative; flex: 1 1 auto; height: 22px; }
+  .track input { position: absolute; inset: 0; width: 100%; margin: 0; }
+  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--ink-2); border-radius: 1px; pointer-events: none; }
+  #time { font-family: var(--mono); font-size: 12px; color: var(--ink-4); min-width: 108px; text-align: right; }
+  #err { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; color: var(--red); padding: 30px; text-align: center; }
+  .head-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+  .scene-switch { display: inline-flex; }
+  .scene-switch button:first-child { border-radius: 8px 0 0 8px; }
+  .scene-switch button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  .scene-switch button.active { position: relative; }
+  @media (max-width: 1000px) { .brand .badge { display: none; } }
+  @media (max-width: 760px) { aside { display: none; } }
+  @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
+</style>
+</head>
+<body>
+<script src="/assets/flow.js"></script>
+<div class="app">
+  <header class="glass lit own" id="own-head">
+    <div class="brand">
+      <a class="brand-home" href="/workspace" target="_top" title="Back to the workspace">
+        <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
+        <span class="brand-sep"></span>
+        <span class="brand-title" aria-label="CyberStudio"><span>Cyber</span><b>Studio</b></span>
+      </a>
+      <span class="brand-sep"></span>
+      <span class="brand-page" id="title">Reference</span>
+      <span class="badge warn">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
+    </div>
+    <div class="head-tools">
+      <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
+        <button data-scene="lab">Lab</button><button data-scene="xmas">Christmas</button>
+      </span>
+      <select id="skill-select" title="Skills that carry a reference"></select>
+    </div>
+  </header>
+  <script>
+  // On its own the replay is a page under the Bench view of CyberMimic and the shell carries its tools. Inside the
+  // workspace it is a panel of the bench and keeps the header above.
+  if (window.parent === window) {
+    const own = document.getElementById('own-head');
+    document.body.classList.add('shell');
+    Flow.header('mimic', { kind: 'warn', text: own.querySelector('.badge').textContent }, { view: 'teacher', tools: [...own.querySelector('.head-tools').children] });
+    own.remove();
+  }
+  </script>
+  <main>
+    <div id="stage">
+      <div class="wm" id="wm">SIMULATION · TEACHER REPLAY</div>
+      <div id="phase">Loading the recorded reference...</div>
+      <div id="err"></div>
+    </div>
+    <aside class="glass">
+      <div class="card">
+        <h4>What you are looking at</h4>
+        <div class="fine" id="meaning"></div>
+        <div class="fine" id="note" style="margin-top:6px;"></div>
+        <div class="kv" id="facts"></div>
+      </div>
+      <div class="card" id="state-card">
+        <h4>Object state (recorded)</h4>
+        <div id="state-bars"></div>
+      </div>
+      <div class="card">
+        <h4 id="tips-title">Fingertip contact flags (recorded)</h4>
+        <div class="tips" id="tips-l"></div>
+        <div class="tips" id="tips-r"></div>
+      </div>
+      <div class="card legend">
+        <h4>Legend</h4>
+        <div class="fine">
+          <div id="leg-l"><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
+          <div id="leg-r"><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
+          <div><i style="background:var(--contact)"></i>Fingertip touching the object</div>
+          <div style="margin-top:6px;color:var(--ink-4);" id="leg-note"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer class="glass">
+    <button id="btn-play" class="btn-line">Pause</button>
+    <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
+    <span id="time">0.0 / 0.0 s</span>
+    <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+  </footer>
+</div>
+
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
+let data = null, F = null, duration = 0, T = 0;
+let playing = FREEZE_T === null;
+let speed = Number(params.get('speed') || 2);
+
+/* ---------- scene ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
+const HOME = { pos: new THREE.Vector3(0.0, 0.62, -0.86), target: new THREE.Vector3(0, 0.13, 0) };
+const HOME_CARTON = { pos: HOME.pos.clone(), target: HOME.target.clone() };
+function resetCamera() { cam.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
+resetCamera();
+// A reference may name its own view, in its own frame (z up). The page looks from there instead of from the carton view.
+function setHome(view) {
+  const v = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
+  HOME.pos.copy(view ? v(view.eye_m) : HOME_CARTON.pos);
+  HOME.target.copy(view ? v(view.target_m) : HOME_CARTON.target);
+  resetCamera();
+}
+
+// Same studio as the workspace page: lights, post chain and the printed mat.
+CyberStage.setup(renderer, scene, [0, 0, 0]);
+const post = CyberStage.post(renderer, scene, cam);
+CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 });
+
+// The part of the view that the header of the panel, the side panel and the transport bar leave free, in CSS pixels.
+function freeRegion() {
+  const s = stage.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect();
+  const t = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top);
+  const b = Math.max(0, s.bottom - document.querySelector('footer').getBoundingClientRect().top);
+  const r = side.width ? Math.max(0, s.right - side.left) : 0;
+  return { x: 0, y: t, w: Math.max(240, s.width - r), h: Math.max(200, s.height - t - b) };
+}
+const HALF_FOV = Math.tan(15 * Math.PI / 180);
+function resizeStage() {
+  const w = stage.clientWidth || 640, h = stage.clientHeight || 480, free = freeRegion();
+  // Keep the framing of the free region: 30 degrees tall, opened further when the region is narrow so the bench stays in view.
+  cam.aspect = w / h;
+  cam.fov = 2 * Math.atan(Math.max(HALF_FOV, 0.5 * free.h / free.w) * h / free.h) * 180 / Math.PI;
+  cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
+  renderer.setSize(w, h);
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  post.resize(s.x, s.y);
+}
+new ResizeObserver(resizeStage).observe(stage);
+addEventListener('resize', resizeStage);
+resizeStage();
+
+// The camera settles in from further out when the page opens; steering it ends the move.
+let intro = FREEZE_T === null && !matchMedia('(prefers-reduced-motion: reduce)').matches ? { t0: performance.now(), ms: 2600 } : null;
+for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, () => { intro = null; }, { passive: true });
+function playIntro(now) {
+  const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
+  const dir = new THREE.Vector3().subVectors(HOME.pos, HOME.target), dist = dir.length();
+  dir.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.55 * rest);
+  dir.y += 0.2 * rest;
+  cam.position.copy(HOME.target).addScaledVector(dir.normalize(), dist * (1 + 0.45 * rest));
+  if (u >= 1) intro = null;
+}
+
+// The reference is recorded with z up. Everything recorded lives in this group so its coordinates are used as they are.
+const world = new THREE.Group();
+world.rotation.x = -Math.PI / 2;
+scene.add(world);
+
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0, envMapIntensity: 0.2 }, extra, { color: lin(color) }));
+const box = (sx, sy, sz, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.castShadow = b.receiveShadow = true; return b; };
+
+// The object of the reference: a carton with flaps and tape, or a bottle. `carton` is null when the object is not a carton.
+let object = null, carton = null, flaps = [], tapeCells = [], tapeGroup = null;
+const tapeOk = mat(0xe3c46a, { roughness: 0.5 }), tapeCut = mat(0x2a1208);
+
+function buildObject(sc) {
+  if (object) world.remove(object);
+  carton = null; flaps = []; tapeCells = []; tapeGroup = null;
+  object = sc.carton ? buildCarton(sc) : sc.bottle ? buildBottle(sc.bottle) : new THREE.Group();
+  world.add(object);
+}
+
+// Body cylinder standing on the origin of the object frame, head box on top of it.
+function buildBottle(b) {
+  const g = new THREE.Group(), [hx, hy, hz] = b.head_half_m;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(b.body_radius_m, b.body_radius_m, b.body_height_m, 40).rotateX(Math.PI / 2),
+    mat(0xb9dcf5, { transparent: true, opacity: 0.72, roughness: 0.25 }));
+  body.position.z = b.body_height_m / 2; body.castShadow = body.receiveShadow = true;
+  const head = box(2 * hx, 2 * hy, 2 * hz, mat(0xc9cac2, { roughness: 0.5 }));
+  head.position.z = b.body_height_m + hz;
+  g.add(body, head);
+  return g;
+}
+
+function buildCarton(sc) {
+  carton = new THREE.Group();
+  const c = sc.carton, [L, W, H] = c.size_m, t = c.board_m || 0.003;
+  const wall = mat(0xb98b58), inner = mat(0xa37848), flapM = mat(0xc29660);
+  const bottom = box(L, W, t, inner); bottom.position.z = t / 2;
+  carton.add(bottom);
+  for (const s of [1, -1]) {
+    const wy = box(L, t, H, wall); wy.position.set(0, s * (W / 2 - t / 2), H / 2);
+    const wx = box(t, W - 2 * t, H, wall); wx.position.set(s * (L / 2 - t / 2), 0, H / 2);
+    carton.add(wy, wx);
+  }
+  const make = {
+    major_py: () => flap(1, 'x'), major_ny: () => flap(-1, 'x'), minor_px: () => flap(1, 'y'), minor_nx: () => flap(-1, 'y'),
+  };
+  function flap(s, axis) {
+    const pivot = new THREE.Group();
+    let panel;
+    if (axis === 'x') {   // major flap: hinge on a long top edge, closed panel reaches to the centre seam
+      const fw = c.flap_major_w_m;
+      pivot.position.set(0, s * W / 2, H + 1.5 * t);
+      panel = box(L, fw, t, flapM); panel.position.set(0, -s * fw / 2, 0);
+      pivot.userData.set = (a) => { pivot.rotation.x = -s * a; };
+    } else {              // minor flap: hinge on a short top edge, one board below the majors
+      const fw = c.flap_minor_w_m;
+      pivot.position.set(s * L / 2, 0, H + 0.5 * t);
+      panel = box(fw, W - 2 * t - 0.002, t, flapM); panel.position.set(-s * fw / 2, 0, 0);
+      pivot.userData.set = (a) => { pivot.rotation.y = s * a; };
+    }
+    pivot.add(panel); carton.add(pivot);
+    return pivot;
+  }
+  flaps = (sc.flap_order || []).map(name => make[name]());
+  tapeGroup = new THREE.Group(); carton.add(tapeGroup);
+  const [x0, x1] = c.tape_x_range_m || [-L / 2, L / 2], n = c.tape_cells || 32, cell = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(cell * 0.96, 0.046, 0.0008), tapeOk);
+    m.position.set(x0 + (i + 0.5) * cell, 0, H + 2 * t + 0.0008);
+    tapeGroup.add(m); tapeCells.push(m);
+  }
+  return carton;
+}
+
+// Knife: two recorded points. Blade between them, handle drawn as a straight extension.
+const UP = new THREE.Vector3(0, 1, 0);
+function rod(radius, m) { const r = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 16), m); r.castShadow = true; world.add(r); return r; }
+function placeRod(r, a, b) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length() || 1e-6;
+  r.position.copy(a).addScaledVector(d, 0.5);
+  r.quaternion.setFromUnitVectors(UP, d.normalize());
+  r.scale.set(1, len, 1);
+}
+const blade = rod(0.0022, mat(0xdfe6ee, { metalness: 0.7, roughness: 0.3 }));
+const handle = rod(0.0075, mat(0xf2a23a, { transparent: true, opacity: 0.75 }));
+const knifePts = [0, 1].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 12, 12), mat(0xffffff)); world.add(s); return s; });
+
+const HAND_COLOR = { l: 0x69edac, r: 0x9fc6e8 };
+// Markers glow so that the recorded points read against the dark bench; a touching fingertip flares orange.
+const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 1.7 });
+function makeHand(c) {
+  const base = mat(HAND_COLOR[c], { roughness: 0.4, emissive: lin(HAND_COLOR[c]), emissiveIntensity: 0.55 });
+  const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.011, 20, 20), base); wrist.castShadow = true;
+  const axes = CyberStage.decor(new THREE.AxesHelper(0.035)); wrist.add(axes);
+  const tips = [0, 1, 2, 3, 4].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0078, 16, 16), base); s.castShadow = true; world.add(s); return s; });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: lin(HAND_COLOR[c]).multiplyScalar(1.8), transparent: true, opacity: 0.7 }));
+  lines.frustumCulled = false;
+  CyberStage.decor(lines);   // guides: drawn, but they leave no contact shadow on the mat
+  world.add(wrist, lines);
+  return { wrist, tips, lines, base };
+}
+const hands = { l: makeHand('l'), r: makeHand('r') };
+let present = ['l', 'r'];   // the hands the loaded reference has
+function showHands() {
+  for (const c of ['l', 'r']) {
+    const on = present.includes(c), h = hands[c];
+    h.wrist.visible = h.lines.visible = on;
+    h.tips.forEach(t => { t.visible = on; });
+    $('tips-' + c).style.display = on ? '' : 'none';
+    $('leg-' + c).style.display = on ? '' : 'none';
+  }
+}
+
+/* ---------- playback ---------- */
+function row(key, T) {   // linear interpolation between the two recorded frames around time T
+  const f = Math.min(F.steps - 1, Math.max(0, T / F.dt)), i0 = Math.floor(f), i1 = Math.min(F.steps - 1, i0 + 1), a = f - i0;
+  const r0 = F[key][i0], r1 = F[key][i1];
+  return r0.map((v, k) => v + (r1[k] - v) * a);
+}
+function nearest(key, T) { return F[key][Math.min(F.steps - 1, Math.max(0, Math.round(T / F.dt)))]; }
+function setQuat(obj, q) { obj.quaternion.set(q[1], q[2], q[3], q[0]).normalize(); }   // recorded as w, x, y, z
+
+function apply(T) {
+  const pose = row('obj_pose', T);
+  object.position.set(pose[0], pose[1], pose[2]);
+  setQuat(object, pose.slice(3));
+  if (carton) {
+    const internal = row('obj_internal', T), lay = data.scene.obj_internal;
+    const cells = nearest('obj_internal', T);
+    const [a0, a1] = lay.flap_angles_rad;
+    let maxMajor = 0;
+    flaps.forEach((f, i) => { const a = internal[a0 + i]; f.userData.set(a); if (i < 2) maxMajor = Math.max(maxMajor, a); });
+    tapeCells.forEach((m, i) => {
+      const cut = cells[lay.tape_cells[0] + i] > 0.5;
+      m.material = cut ? tapeCut : tapeOk;
+      m.scale.y = cut ? 0.14 : 1;
+    });
+    tapeGroup.visible = maxMajor < 0.03;   // once the flaps lift, the two tape halves travel with them and are not drawn
+  }
+
+  const hasKnife = !!F.tool_pts;
+  blade.visible = handle.visible = knifePts[0].visible = knifePts[1].visible = hasKnife;
+  if (hasKnife) {
+    const p = row('tool_pts', T);
+    const tip = new THREE.Vector3(p[0], p[1], p[2]), mid = new THREE.Vector3(p[3], p[4], p[5]);
+    const dir = new THREE.Vector3().subVectors(mid, tip).normalize();
+    placeRod(blade, tip, mid);
+    placeRod(handle, mid, mid.clone().addScaledVector(dir, 0.085));
+    knifePts[0].position.copy(tip); knifePts[1].position.copy(mid);
+  }
+
+  for (const c of present) {
+    const h = hands[c], w = row('wrist_' + c, T), tp = row('tips_' + c, T), ct = nearest('contact_' + c, T);
+    h.wrist.position.set(w[0], w[1], w[2]);
+    setQuat(h.wrist, w.slice(3));
+    const pos = h.lines.geometry.attributes.position.array;
+    for (let i = 0; i < 5; i++) {
+      h.tips[i].position.set(tp[3 * i], tp[3 * i + 1], tp[3 * i + 2]);
+      h.tips[i].material = ct[i] ? contactMat : h.base;
+      pos.set([w[0], w[1], w[2], tp[3 * i], tp[3 * i + 1], tp[3 * i + 2]], 6 * i);
+    }
+    h.lines.geometry.attributes.position.needsUpdate = true;
+    const el = $('tips-' + c).children;
+    for (let i = 0; i < 5; i++) el[i + 1].classList.toggle('on', !!ct[i]);
+  }
+
+  const st = stateNames.length ? row('obj_state', T) : [];
+  st.forEach((v, i) => {
+    $('sb-' + i).style.width = (100 * Math.max(0, Math.min(1, v))).toFixed(1) + '%';
+    $('sv-' + i).textContent = v.toFixed(2);
+  });
+  const step = T / data.source_dt;
+  let label = 'start';
+  for (const e of data.events) if (e.step <= step) label = e.label;
+  $('phase').textContent = `t = ${T.toFixed(1)} s · ${label.replace(/_/g, ' ')}`;
+  $('time').textContent = `${T.toFixed(1)} / ${duration.toFixed(1)} s`;
+  if (document.activeElement !== $('scrub')) $('scrub').value = String(Math.round(1000 * T / duration));
+}
+
+let lastMs = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dtMs = Math.min(100, now - lastMs); lastMs = now;
+  if (F) {
+    if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; $('btn-play').textContent = 'Replay'; } }
+    apply(T);
+  }
+  if (intro) playIntro(now);
+  controls.update();
+  post.focus = cam.position.distanceTo(controls.target);
+  post.aperture = 1.6 * Math.min(1, Math.pow(HOME.pos.distanceTo(HOME.target) / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
+  post.render();
+}
+requestAnimationFrame(animate);
+
+/* ---------- data ---------- */
+const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'];
+let stateNames = [];
+const BACKDROP = 'The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and are not part of the reference.';
+// What each kind of reference is, in the badge, on the picture and in the legend.
+const KINDS = {
+  teacher_replay: {
+    badge: 'TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY', wm: 'SIMULATION · TEACHER REPLAY', tips: 'Fingertip contact flags (recorded)',
+    note: 'Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. ',
+  },
+  kinematic_reference: {
+    badge: 'KINEMATIC REFERENCE · A PERSON\'S MOTION ON THE ROBOT HAND · NO PHYSICS', wm: 'KINEMATIC REFERENCE · NO PHYSICS', tips: 'Fingertip contact flags (from the glove)',
+    note: 'Only what the reference holds is drawn: the wrist pose and the fingertip positions of the robot hand fitted to the person\'s hand, the contact flags of the glove, and the object pose. No simulator ran, so nothing here shows that the hand can hold the object. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The bottle is drawn from an estimated size: a cylinder for the body, a box for the head. ',
+  },
+};
+async function load(skillId) {
+  $('err').style.display = 'none';
+  const res = await fetch(`/api/reference?skill=${encodeURIComponent(skillId)}&stride=4`);
+  const d = await res.json();
+  if (!res.ok) { $('err').style.display = 'flex'; $('err').textContent = d.error || 'Could not load the reference'; return; }
+  data = d; F = d.frames; duration = (F.steps - 1) * F.dt;
+  T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
+  playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+  buildObject(d.scene);
+  setHome(d.scene.view);
+  present = d.summary.hands.map(h => h[0]);
+  showHands();
+  const kind = KINDS[d.evidence] || KINDS.teacher_replay;
+  document.querySelectorAll('#page-badge, #own-head .badge').forEach(b => { b.textContent = kind.badge; });
+  $('wm').textContent = kind.wm;
+  $('tips-title').textContent = kind.tips;
+  $('leg-note').textContent = kind.note + BACKDROP;
+  document.title = `CyberStudio · Reference · ${d.name}`;
+  $('meaning').textContent = d.evidence_meaning;
+  $('note').textContent = d.note;
+  const s = d.summary;
+  $('facts').innerHTML = [
+    ['Evidence', d.evidence], ['Covers', (d.covers_stages || []).join(', ') || 'none of the 12 stages'], ['Length', `${s.duration_s} s · ${s.steps} steps at ${Math.round(1 / s.dt)} Hz`],
+    ['Hands', s.hands.join(', ')], ['Object', s.object], ['Shown', `every ${d.stride}th step`], ['SHA-256', d.sha256.slice(0, 16) + '…'],
+  ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('');
+  stateNames = (s.object_state || []).filter(n => n !== 'none');   // 'none' is how a rigid object says it has no state
+  $('state-card').style.display = stateNames.length ? '' : 'none';
+  $('state-bars').innerHTML = stateNames.map((n, i) =>
+    `<div class="bar-row"><span>${n}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
+  for (const [c, name] of [['l', 'Left'], ['r', 'Right']].filter(([c]) => present.includes(c))) {
+    $('tips-' + c).innerHTML = `<span style="color:var(--ink-4);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
+  }
+  $('ticks').innerHTML = d.events.map(e => `<div class="tick" title="${e.label}" style="left:${(100 * e.step * d.source_dt / duration).toFixed(2)}%"></div>`).join('');
+  document.body.dataset.ready = skillId;
+}
+
+$('btn-play').onclick = () => {
+  if (!F) return;
+  if (!playing && T >= duration) T = 0;
+  playing = !playing; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+};
+$('scrub').oninput = () => { if (F) { T = duration * Number($('scrub').value) / 1000; } };
+$('speed').onchange = () => { speed = Number($('speed').value); };
+$('speed').value = String(speed);
+$('skill-select').onchange = () => load($('skill-select').value);
+// Inside the workspace the replay follows the workspace's backdrop, so the switch is offered on the standalone page only.
+if (window.parent !== window) { $('scene-switch').style.display = 'none'; document.body.classList.add('embedded'); }
+document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
+  const on = b.dataset.scene === CyberStage.theme();
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => { if (!on) CyberStage.setTheme(b.dataset.scene); };
+});
+
+(async function init() {
+  const meta = await (await fetch('/api/meta')).json();
+  const withRef = Object.values(meta.cyberhub).filter(s => s.reference);
+  $('skill-select').innerHTML = withRef.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const want = params.get('skill');
+  const pick = withRef.find(s => s.id === want) || withRef[0];
+  if (!pick) { $('err').style.display = 'flex'; $('err').textContent = 'No skill in this hub carries a reference.'; return; }
+  $('skill-select').value = pick.id;
+  await load(pick.id);
+})();
+</script>
+</body>
+</html>

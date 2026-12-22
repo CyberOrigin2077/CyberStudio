@@ -1,0 +1,202 @@
+{
+ "schema": "cyberstudio.memory.chain/v1",
+ "id": "f501-steps",
+ "title": "22 steps from the recording to trained policies",
+ "episode": "22 steps",
+ "recording": "F501",
+ "hand": "both",
+ "outcome": "partial",
+ "skills": [],
+ "steps": [
+  {
+   "n": 1,
+   "stage": "data",
+   "status": "ok",
+   "what": "Take one recording from CyberData",
+   "decision": "The same recording as the pinch, F501: a person lights candles, moves a chair, opens a gift box, glues a decoration and puts everything back.",
+   "numbers": {
+    "recording": "F501",
+    "duration_s": 244.37
+   },
+   "link": "/data"
+  },
+  {
+   "n": 2,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Cut the recording into steps, one object each",
+   "decision": "A step is one thing done to one object. What lies between two steps is walking and reaching, and it is not part of any step.",
+   "numbers": {
+    "steps": 22,
+    "joins_between_steps": 21
+   },
+   "link": "/scribe"
+  },
+  {
+   "n": 3,
+   "stage": "scribe",
+   "status": "warn",
+   "what": "Move both hands onto CyberDex",
+   "decision": "Every step gets a reference: the path of the object and of two CyberDex hands. Some differ from the recording: the chair starts 6 cm away, the tree in step 15 starts 10 cm higher, and one box is carried where the person carried three.",
+   "numbers": {
+    "hands": 2,
+    "arms": "none",
+    "differ_from_the_recording": "steps 3, 4 and 15"
+   },
+   "link": "/mimic#step-4"
+  },
+  {
+   "n": 4,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Train one policy for each step",
+   "decision": "One policy per step, each on one GPU, checked every 200 rounds. 20 are kept: 15 passed the project's automatic check, 5 stayed over its 10 mm limit, by 0.6 to 13 mm, and were passed on agent review of the replay.",
+   "numbers": {
+    "policies": 20,
+    "minutes_fastest": 8.1,
+    "minutes_median": 28.8,
+    "minutes_longest": 461.1
+   },
+   "link": "/mimic#hand"
+  },
+  {
+   "n": 5,
+   "stage": "mimic",
+   "status": "fail",
+   "what": "Light the candles",
+   "decision": "Ten runs never got through this step. In the last one no episode reaches the end from the recorded start: the lighter's centre is 24 mm off and the points on it 58 mm.",
+   "numbers": {
+    "runs": 10,
+    "rounds_of_the_last_run": 6000,
+    "reach_the_end": 0,
+    "center_error_mm": 24.3,
+    "error_mm": 57.7
+   },
+   "link": "/mimic#step-2"
+  },
+  {
+   "n": 6,
+   "stage": "mimic",
+   "status": "fail",
+   "what": "Aim the glue gun at the base",
+   "decision": "Three runs, the last of 6,000 rounds. Most episodes reach the end, with the base 11.6 mm off. The limit is 10 mm, so no policy is kept.",
+   "numbers": {
+    "runs": 3,
+    "rounds_of_the_last_run": 6000,
+    "hours_of_all_runs": 6.5,
+    "reach_the_end": 0.871,
+    "error_mm": 11.6
+   },
+   "link": "/mimic#step-14"
+  },
+  {
+   "n": 7,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Replay every policy against the person",
+   "decision": "Each policy runs once from the recorded start, on the clock of the recording. The error is the distance between the object and its path. 15 stay under 10.0 mm all the way.",
+   "numbers": {
+    "followed_to_the_end": 20,
+    "under_10_mm": 15,
+    "largest_error_mm": 23.22,
+    "in": "step 20, when the bottle lands"
+   },
+   "link": "/measure"
+  },
+  {
+   "n": 8,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Run neighbouring steps without a reset",
+   "decision": "7 of 21 joins hold: steps 3 to 7, 17 to 19, and 21 to 22. The others stop because something drifts, or because the next step starts with an object that nothing holds. A joined run was stopped only above 50 mm: the object was up to 17.9 mm off in steps 3 to 7, 49.1 mm in steps 17 to 19 and 37.6 mm in steps 21 to 22, more than when each step runs alone.",
+   "numbers": {
+    "joins_that_hold": 7,
+    "joins": 21,
+    "steps_in_a_run": 10
+   },
+   "link": "/measure?step=3"
+  },
+  {
+   "n": 9,
+   "stage": "physics",
+   "status": "ok",
+   "what": "Move what is in the way",
+   "decision": "In steps 3 to 7 the fingers hit the glue gun while they pulled the box closer. With the gun moved before the start, and the targets of its own step moved with it, the five steps run through, also from 8 starts shifted by up to 1 mm. No policy was trained again.",
+   "numbers": {
+    "glue_gun_moved_mm": [
+     40,
+     50
+    ],
+    "starts_that_run_through": "9 of 9"
+   },
+   "link": "/measure?step=6"
+  },
+  {
+   "n": 10,
+   "stage": "memory",
+   "status": "ok",
+   "what": "Keep the policies and this chain",
+   "decision": "The chain is kept as partly done: two steps have no policy, and the recording does not run through in one go. The weights stay with the training project and are not in this package.",
+   "numbers": {
+    "policies": 20,
+    "outcome": "partial"
+   },
+   "link": "/memory#chains"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "from_step": 4,
+   "when": "Every episode reaches the end",
+   "then": "Look at the error before stopping. Reaching the end only says that the object was never 50 mm off. Step 15 did so in every episode after 200 rounds, with the tree still 21.6 mm off.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R2",
+   "from_step": 4,
+   "when": "A policy holds from the recorded start",
+   "then": "Test it from starts along the reference as well, and ask for both. Then require the same result twice in a row, 200 rounds apart.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R3",
+   "from_step": 5,
+   "when": "An object turns while it is held",
+   "then": "Measure its error on points spread over it, not at its centre. The lighter was 24 mm off at the centre and 58 mm at its points.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R4",
+   "from_step": 8,
+   "when": "The next step starts with an object in the air or in the hand",
+   "then": "Give it a support, or add the reach and the grasp, before joining the two steps. 6 of the 14 joins that fail do so here.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R5",
+   "from_step": 9,
+   "when": "Fingers hit something the step does not use",
+   "then": "Move it for the whole run before the start, and move the targets of its own step with it. The policies kept working without new training.",
+   "support": {
+    "episodes": 1
+   }
+  }
+ ],
+ "open": [
+  "Train the two steps that have no policy: light the candles and aim at the base.",
+  "Give the parts a support, or train reaching and grasping, so that more steps run on without a reset.",
+  "Land the wine bottle without the bounce, and keep hold of it when it changes hands.",
+  "Weigh the objects and measure the friction of the pads. Both are assumed in every step.",
+  "Run one step on a real CyberDex hand."
+ ],
+ "written_by": "tools/pipeline/steps.py"
+}

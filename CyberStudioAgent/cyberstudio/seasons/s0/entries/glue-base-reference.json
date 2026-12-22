@@ -1,0 +1,27 @@
+{
+  "schema": "cyberstudio.arena-entry/v1",
+  "season": "s0",
+  "unit": "glue-base",
+  "evidence": "surrogate",
+  "params": [
+    0.64,
+    0.62,
+    0.74,
+    0.58,
+    0.6,
+    0.68
+  ],
+  "author": {
+    "name": "CyberOrigin",
+    "declared": true
+  },
+  "agent": {
+    "via": "cli",
+    "client": "cyberstudio-cli",
+    "client_version": "",
+    "model": "",
+    "declared": true
+  },
+  "label": "Reference settings, published in the skill package. This is the known ceiling.",
+  "submitted_utc": "2026-12-22T00:00:00Z"
+}

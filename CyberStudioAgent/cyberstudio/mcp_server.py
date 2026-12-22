@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""
+CyberStudio — MCP (Model Context Protocol) JSON-RPC 2.0 server, over stdio and over HTTP.
+Zero external dependencies (Python 3.9+ stdlib).
+Works with any MCP client. The stdio server is what the agent plugin (plugin.json, mcp.json), the Claude Desktop bundle
+and `cyberstudio connect` start. The workspace page serves the same tools at /mcp (Streamable HTTP) for clients that
+take a URL instead of a command.
+"""
+
+import ipaddress
+import json
+import secrets
+import signal
+import sys
+import threading
+from collections import OrderedDict
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional, Tuple
+from urllib.parse import urlparse
+
+# Ensure package root is importable when invoked as a script
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from cyberstudio import __version__, arena
+from cyberstudio.backends import get_backend, list_backends
+from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
+from cyberstudio.feishu import send_feishu_report
+from cyberstudio.report import build_report
+from cyberstudio.server import ensure_workspace
+from cyberstudio.skillpack import EVIDENCE_LEVELS
+from cyberstudio.workspace import PhysicalWorkspace
+
+# Revisions this server speaks. It answers with the one the client asked for, or the newest it knows.
+PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18")
+PROTOCOL_VERSION = PROTOCOL_VERSIONS[-1]
+
+# Sent in the handshake, so a client that never loads the skill file still gets the rules for quoting a number.
+INSTRUCTIONS = (
+    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. Everything is simulation; nothing here "
+    "comes from a physical robot. Practice numbers come from a parametric practice model with no physics: report them "
+    "as evidence 'surrogate', never as physics or real-hardware results. play_stage and move_hand show a keyframe "
+    "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-evaluation ticket is a "
+    "local file and a request, never a result. Arena season 0 tests the pipeline and has no ranking weight. "
+    "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
+    "then get_morning_report. open_workspace gives the user a 3D page to watch."
+)
+
+TOOLS_SCHEMA = [
+    {
+        "name": "adopt_body",
+        "description": "Adopt or switch to a named body: two Virtual CyberDex v1 hands (23-DoF each). Initializes its hackable workspace (BODY.yaml, MEMORY.md, skills/) with the Assembling Christmas task installed.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Body name, e.g. Adam", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "get_body_status",
+        "description": "Inspect both Virtual CyberDex hands: J0-J22 angles per hand, 11-ch 200 Hz raw ADC tactile observations (tactile_calibrated_force: false), installed skills, and the latest practice report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "move_hand",
+        "description": f"Move one or both Virtual CyberDex hands (23-DoF each) to a named preset pose ({', '.join(POSES.keys())}) or a custom 23-element joint angle list in degrees. Syncs live with the 3D Web Workspace.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "pose": {"type": "string", "description": "Preset pose name"},
+                "hand": {"type": "string", "enum": ["right", "left", "both"], "default": "both"},
+                "joints_deg": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Optional explicit 23-DoF joint angles [J0..J22] in degrees",
+                },
+            },
+        },
+    },
+    {
+        "name": "play_stage",
+        "description": f"Replay stages of the Assembling Christmas task on both hands in the 3D workspace. 'stage' is a stage id ({', '.join(STAGE_IDS)}), a number 1-12, a group (Unbox, Glue, Assemble), a policy id, or 'all'. This is a keyframe motion preview, not a physics rollout.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "stage": {"type": "string", "default": "all"},
+            },
+        },
+    },
+    {
+        "name": "list_cyberhub_skills",
+        "description": "Browse CyberHub: the Assembling Christmas task (12 stages, no reset), its seven policies, and skills that stand alone. Each entry says which evidence levels it carries (keyframe_preview, surrogate, kinematic_reference, teacher_replay) and whether a physics training task is attached. A standalone skill can be installed and planned, not practiced.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "install_skill",
+        "description": "Install a CyberHub skill into the agent's workspace (skills/<id>/SKILL.md & policy.json).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+            },
+            "required": ["skill_id"],
+        },
+    },
+    {
+        "name": "practice_skill",
+        "description": "Practice a skill. With skill_id 'assembling-christmas' it runs the full 12-stage chain 256 times per round with no reset, over four rounds: original starts, actual hand-offs, hand-offs with realigned motion, and more training. It reports where the chain breaks (CyberPhysics-Diag), updates MEMORY.md and eval_cert.json, and replays both hands in the 3D workspace. With a policy id it practices that one policy. The default backend 'surrogate' is a parametric practice model, not a physics simulator: report its numbers as evidence level 'surrogate'. The result carries the seed, so the same call with that seed gives the same numbers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys()), "default": TASK_ID},
+                "rounds": {"type": "integer", "default": 4, "minimum": 2, "maximum": 12},
+                "trials_per_round": {"type": "integer", "default": 240, "minimum": 40, "maximum": 2000},
+                "budget_usd": {"type": "number", "default": 15.0, "description": "Most this one run may cost. The run is refused before it starts if its estimated cost is above this or above the body's remaining practice budget."},
+                "human_demo_boost": {"type": "number", "default": 0.0, "description": "Optional 0.0-1.0 boost simulating targeted CyberGlove recovery demos"},
+                "seed": {"type": "integer", "description": "Optional. Fix it to repeat a run exactly."},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user. Recorded on the certificate as declared; it does not change the run."},
+                "backend": {"type": "string", "enum": ["surrogate", "mimic"], "default": "surrogate", "description": "'mimic' is physics training on a CUDA machine; it is not runnable from here, use plan_physics_training."},
+            },
+        },
+    },
+    {
+        "name": "read_physical_memory",
+        "description": "Read the agent's human-readable hackable Physical Memory (MEMORY.md) and BODY.yaml.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "submit_real_eval",
+        "description": "File a real-hardware evaluation ticket: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine. No remote lab is connected in this build, so nothing is sent or scheduled. A ticket is a request, never a result.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+                "requester": {"type": "string", "description": "Defaults to the name of the connected client"},
+            },
+            "required": ["skill_id"],
+        },
+    },
+    {
+        "name": "send_morning_report",
+        "description": "Optional convenience: send the latest practice report to Feishu via lark-cli. Needs a recipient (user_id, CYBERSTUDIO_FEISHU_USER_ID or config.json). For any other channel use get_morning_report.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "user_id": {"type": "string", "description": "Optional Feishu open_id"},
+            },
+        },
+    },
+    {
+        "name": "get_morning_report",
+        "description": "The latest practice report as text, with its evidence level and the files that go with it (the newest recorded clip, watermarked SIMULATION, and the certificate). Send it through your own channel and keep the evidence line next to the numbers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+            },
+        },
+    },
+    {
+        "name": "plan_physics_training",
+        "description": "The exact CyberMimic commands that train and evaluate a skill in physics simulation (needs Linux and an NVIDIA GPU), and how to record the result afterwards. Available for skills that carry a teacher reference.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "skill_id": {"type": "string", "enum": list(CYBERHUB_SKILLS.keys())},
+            },
+            "required": ["skill_id"],
+        },
+    },
+    {
+        "name": "open_workspace",
+        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the five screens of the flow from recording to memory (pipeline_url) and the arena page at /arena. A page started here stops when this agent session ends.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "port": {"type": "integer", "default": 8791, "description": "First port to try. The next nine are tried if it is taken."},
+            },
+        },
+    },
+    {
+        "name": "get_arena",
+        "description": "The stage-level arena: its rules, its known limits, the units that can be entered (each policy and the full chain) and the boards. Scores are recomputed by the environment from each entry's settings. Season 0 runs on the practice model (evidence 'surrogate') and is a pipeline test: do not present a place on it as an achievement.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unit": {"type": "string", "description": "Optional. One policy id or 'chain'. Without it every board is returned."},
+            },
+        },
+    },
+    {
+        "name": "submit_to_arena",
+        "description": "Enter a unit in the arena with the settings this body last practiced. The environment scores them from a seed derived from the settings themselves, so the score cannot be chosen. Identical settings are listed once. 'author' and 'agent_model' are recorded as declared, not checked. For a physics entry pass 'physics_log' (the evaluator output) and 'checkpoint' instead; it goes on a separate board and is marked as not re-run.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "body": {"type": "string", "default": "Adam"},
+                "unit": {"type": "string", "description": "A policy id (cut-tape, open-box, lift-box, pour-parts, tidy-up, glue-base, assemble-tree) or 'chain'"},
+                "author": {"type": "string", "description": "Who enters: a person, a team or a handle"},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user"},
+                "physics_log": {"type": "string", "description": "Optional. Output of CyberMimic's eval_track.py for a physics entry"},
+                "checkpoint": {"type": "string", "description": "Name of the evaluated checkpoint. Required with physics_log"},
+            },
+            "required": ["unit"],
+        },
+    },
+]
+
+# What each tool does to the machine, for apps that ask their user before a tool that changes something.
+# Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
+# so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
+READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena")
+OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
+for _tool in TOOLS_SCHEMA:
+    _tool["annotations"] = {"readOnlyHint": _tool["name"] in READ_ONLY_TOOLS, "destructiveHint": False,
+                            "openWorldHint": _tool["name"] in OPEN_WORLD_TOOLS}
+
+
+# What the connected client said about itself in the MCP handshake. Recorded on certificates as declared.
+_CLIENT: Dict[str, str] = {}
+_WORKSPACE_PROC = None
+
+
+def _agent(args: Dict[str, Any], client: Mapping[str, str]) -> Dict[str, Any]:
+    return {"via": "mcp", "client": client.get("name", ""), "client_version": client.get("version", ""), "model": args.get("agent_model")}
+
+
+def _stop_workspace() -> None:
+    global _WORKSPACE_PROC
+    if _WORKSPACE_PROC is not None and _WORKSPACE_PROC.poll() is None:
+        _WORKSPACE_PROC.terminate()
+    _WORKSPACE_PROC = None
+
+
+def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, str]] = None, workspace_url: Optional[str] = None) -> Dict[str, Any]:
+    """Run one tool. `client` is what the caller said about itself in its handshake. `workspace_url` is set when the
+    workspace page itself is serving the call, so `open_workspace` has nothing to start."""
+    client = _CLIENT if client is None else client
+    body_name = str(args.get("body") or args.get("name") or "Adam")
+    ws = PhysicalWorkspace(body_name)
+    if name not in READ_ONLY_TOOLS:
+        ws.ensure_initialized()
+
+    if name == "adopt_body":
+        state = ws.load_state()
+        return {
+            "adopted": state["name"],
+            "embodiment": state["embodiment"],
+            "workspace_dir": str(ws.dir),
+            "files": ["BODY.yaml", "MEMORY.md", "skills/"],
+        }
+
+    if name == "get_body_status":
+        s = ws.load_state()
+        return {
+            "name": s["name"],
+            "embodiment": s["embodiment"],
+            "current_pose": s["current_pose_name"],
+            "joints_deg": {"right": s["joints_deg"], "left": s["joints_deg_left"]},
+            "tactile_adc": {"right": s["tactile_adc"], "left": s["tactile_adc_left"]},
+            "tactile_calibrated_force": False,
+            "installed_skills": s["installed_skills"],
+            "saved_methods": s.get("saved_methods", []),
+            "practice_runs": s["practice_runs"],
+            "total_sim_trials": s["total_sim_trials"],
+            "budget_used_usd": s["budget_used_usd"],
+            "last_report": s["last_report"],
+            "real_eval_tickets": s.get("real_eval_tickets", [])[:5],
+        }
+
+    if name == "move_hand":
+        return ws.set_pose(pose_name=args.get("pose"), joints_deg=args.get("joints_deg"), hand=str(args.get("hand") or "both"))
+
+    if name == "play_stage":
+        return ws.play_stage(args.get("stage"))
+
+    if name == "list_cyberhub_skills":
+        return {
+            "task": task_meta(),
+            "skills": [
+                {
+                    "id": k,
+                    "kind": v["kind"],
+                    "stages": v["stages"],
+                    "name": v["name"],
+                    "category": v["category"],
+                    "embodiment": v["embodiment"],
+                    "reset_mode": v["reset_mode"],
+                    "evidence": v["evidence"],
+                    "standalone": v["standalone"],
+                    "teacher_reference": v["reference"],
+                    "physics_training": v["training"],
+                }
+                for k, v in CYBERHUB_SKILLS.items()
+            ],
+            "evidence_levels": EVIDENCE_LEVELS,
+            "backends": list_backends(),
+        }
+
+    if name == "install_skill":
+        sk = ws.install_skill(args["skill_id"])
+        return {"installed": sk["id"], "skill_md": str(ws.skills_dir / sk["id"] / "SKILL.md")}
+
+    if name == "practice_skill":
+        return ws.practice(
+            skill_id=str(args.get("skill_id") or TASK_ID),
+            rounds=int(args.get("rounds", 4)),
+            trials_per_round=int(args.get("trials_per_round", 240)),
+            budget_usd=float(args.get("budget_usd", 15.0)),
+            human_demo_boost=float(args.get("human_demo_boost", 0.0)),
+            seed=int(args["seed"]) if args.get("seed") is not None else None,
+            backend=str(args.get("backend") or "surrogate"),
+            agent=_agent(args, client),
+        )
+
+    if name == "read_physical_memory":
+        return {
+            "body_yaml": ws.read_file("BODY.yaml"),
+            "memory_md": ws.read_file("MEMORY.md"),
+        }
+
+    if name == "submit_real_eval":
+        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester") or client.get("name") or "MCP agent"))
+
+    if name == "send_morning_report":
+        return send_feishu_report(ws.load_state(), user_id=args.get("user_id"))
+
+    if name == "get_morning_report":
+        return build_report(ws)
+
+    if name == "plan_physics_training":
+        return get_backend("mimic").plan(args["skill_id"])
+
+    if name == "open_workspace":
+        if workspace_url:
+            return {"url": workspace_url + "/workspace", "pipeline_url": workspace_url + "/", "arena_url": workspace_url + "/arena", "started": False,
+                    "note": "This call was served by the workspace page itself; it is already running."}
+        global _WORKSPACE_PROC
+        port = int(args.get("port") or 8791)
+        if not 1024 <= port <= 65500:
+            raise ValueError("port must be between 1024 and 65500")
+        res = ensure_workspace(port)
+        if res["process"] is not None:
+            _stop_workspace()
+            _WORKSPACE_PROC = res["process"]
+        return {
+            "url": res["url"] + "/workspace", "pipeline_url": res["url"] + "/", "arena_url": res["url"] + "/arena", "started": res["started"],
+            "note": "Started for this agent session; it stops when the session ends." if res["started"] else "A workspace page for these bodies was already running.",
+        }
+
+    if name == "get_arena":
+        out = arena.board(unit=args.get("unit") or None)
+        out["note"] = arena.LIMITS[0]["text"]
+        return out
+
+    if name == "submit_to_arena":
+        unit = str(args.get("unit") or "")
+        if args.get("physics_log"):
+            entry = arena.make_entry(unit, physics_log=str(args["physics_log"]), checkpoint=args.get("checkpoint"),
+                                     author=str(args.get("author") or ""), agent=_agent(args, client))
+            return arena.add_entry(entry)
+        return arena.submit_from_body(ws, unit, author=str(args.get("author") or ""), agent=_agent(args, client))
+
+    raise ValueError(f"Unknown tool: {name}")
+
+
+def send_msg(obj: Dict[str, Any]) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def _rpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Answer one JSON-RPC message from either transport. None for a notification or a response: those expect no reply.
+    `client` is filled in by `initialize` and read by the tool calls that follow it."""
+    if not isinstance(req, dict):
+        return _rpc_error(None, -32600, "Invalid request: expected a JSON object")
+    req_id = req.get("id")
+    method = req.get("method")
+    params = req.get("params") if isinstance(req.get("params"), dict) else {}
+    if req_id is None or not isinstance(method, str):
+        return None
+
+    if method == "initialize":
+        info = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
+        client.clear()
+        client.update({k: str(info[k]) for k in ("name", "version") if info.get(k)})
+        asked = params.get("protocolVersion")
+        result: Dict[str, Any] = {
+            "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSION,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "cyberstudio", "version": __version__},
+            "instructions": INSTRUCTIONS,
+        }
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": TOOLS_SCHEMA}
+    elif method == "tools/call":
+        try:
+            out = execute_tool(str(params.get("name") or ""), params.get("arguments") or {}, client, workspace_url)
+            result = {"content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}], "isError": False}
+        except Exception as exc:   # a failed tool is an answer the model can read and act on, not a protocol error
+            result = {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}
+    else:
+        return _rpc_error(req_id, -32601, f"Method not found: {method}")
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+def serve_stdio() -> None:
+    # A client that stops the server with SIGTERM must not leave the workspace page it asked for running.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                req = json.loads(line)
+            except json.JSONDecodeError as exc:
+                send_msg(_rpc_error(None, -32700, str(exc)))
+                continue
+            reply = handle_message(req, _CLIENT)
+            if reply is not None:
+                send_msg(reply)
+    finally:
+        _stop_workspace()
+
+
+# ---- Streamable HTTP: the same messages, one POST each, answered as plain JSON ----
+
+MAX_SESSIONS = 256
+_SESSIONS: "OrderedDict[str, Dict[str, str]]" = OrderedDict()
+_SESSIONS_LOCK = threading.Lock()
+_LOOPBACK = ("localhost", "127.0.0.1", "::1")
+
+
+def origin_allowed(origin: Optional[str], host: Optional[str]) -> bool:
+    """Whether a browser page at `origin` may call /mcp. Programs that are not browsers send no Origin and pass.
+    A page passes when it runs on this machine, or on the same literal IP address the request was sent to. Any other
+    name could be an outside site pointed at this machine (DNS rebinding), so it is refused."""
+    if not origin:
+        return True
+    try:
+        name = urlparse(origin).hostname or ""
+    except ValueError:
+        return False
+    if name in _LOOPBACK:
+        return True
+    try:
+        ipaddress.ip_address(name)
+        return name == urlparse("//" + (host or "")).hostname
+    except ValueError:
+        return False
+
+
+def handle_http(method: str, headers: Mapping[str, str], body: bytes, workspace_url: Optional[str] = None) -> Tuple[int, Dict[str, str], Any]:
+    """One HTTP request to /mcp as (status, response headers, JSON payload or None).
+    The server never opens a stream of its own, so GET is refused, as the transport allows."""
+    if not origin_allowed(headers.get("Origin"), headers.get("Host")):
+        return 403, {}, _rpc_error(None, -32600, "Origin not allowed. Call /mcp from this machine.")
+    session = headers.get("Mcp-Session-Id") or ""
+    if method == "DELETE":
+        with _SESSIONS_LOCK:
+            _SESSIONS.pop(session, None)
+        return 200, {}, None
+    if method != "POST":
+        return 405, {"Allow": "POST, DELETE"}, _rpc_error(None, -32600, "Send JSON-RPC messages to /mcp with POST.")
+    try:
+        message = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return 400, {}, _rpc_error(None, -32700, f"Parse error: {exc}")
+    version = headers.get("MCP-Protocol-Version")
+    if version and version not in PROTOCOL_VERSIONS:
+        return 400, {}, _rpc_error(None, -32600, f"Unsupported MCP-Protocol-Version '{version}'. Supported: {', '.join(PROTOCOL_VERSIONS)}.")
+    batch = message if isinstance(message, list) else [message]
+    if not batch:
+        return 400, {}, _rpc_error(None, -32600, "Invalid request: empty batch")
+
+    out_headers: Dict[str, str] = {}
+    starts_session = any(isinstance(m, dict) and m.get("method") == "initialize" for m in batch)
+    if starts_session:
+        session = secrets.token_urlsafe(24)
+        out_headers["Mcp-Session-Id"] = session
+        client: Dict[str, str] = {}
+    else:
+        # A session this process does not know (it restarted since) is served without a client name instead of being
+        # refused: the tools keep no other state per session, and not every client starts over after a 404.
+        with _SESSIONS_LOCK:
+            client = dict(_SESSIONS.get(session) or {})
+    replies = [r for r in (handle_message(m, client, workspace_url) for m in batch) if r is not None]
+    if starts_session:
+        with _SESSIONS_LOCK:
+            _SESSIONS[session] = client
+            while len(_SESSIONS) > MAX_SESSIONS:
+                _SESSIONS.popitem(last=False)
+    if not replies:
+        return 202, out_headers, None
+    return 200, out_headers, replies if isinstance(message, list) else replies[0]
+
+
+if __name__ == "__main__":
+    serve_stdio()

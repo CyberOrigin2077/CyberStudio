@@ -1,0 +1,33 @@
+MuJoCo WebAssembly bindings
+Google DeepMind, @mujoco/mujoco 3.6.1
+
+Copyright 2021 DeepMind Technologies Limited.
+WASM build scripts copyright 2025 DeepMind Technologies Limited.
+Box collision code copyright 2016 Svetoslav Kolev.
+This is not an officially supported Google product.
+
+This directory redistributes the unmodified single-threaded mujoco.js and
+mujoco.wasm from the published npm archive. The simulator and its bindings
+are licensed under Apache License 2.0. See MUJOCO-LICENSE.txt.
+The Emscripten runtime's notices are in EMSCRIPTEN-LICENSE.txt.
+The other dependencies and runtime notices are listed in
+MUJOCO-THIRD-PARTY-NOTICES.txt.
+
+Published package
+https://registry.npmjs.org/@mujoco/mujoco/-/mujoco-3.6.1.tgz
+
+Upstream source and license
+https://github.com/google-deepmind/mujoco/blob/4b1667e4ce4878fb89c2ba678e5da4f76d809169/README.md#license-and-disclaimer
+https://github.com/google-deepmind/mujoco/blob/4b1667e4ce4878fb89c2ba678e5da4f76d809169/LICENSE
+https://github.com/google-deepmind/mujoco/blob/4b1667e4ce4878fb89c2ba678e5da4f76d809169/wasm
+
+WebAssembly toolchain
+https://github.com/emscripten-core/emscripten/blob/4.0.10/LICENSE
+https://github.com/google-deepmind/mujoco/blob/4b1667e4ce4878fb89c2ba678e5da4f76d809169/.github/workflows/build_steps.sh
+
+npm archive integrity
+sha512-K6w6WaV/poQqMNUNqTNvof5/4BASkO6/S9+b7xj4g4FF322v3DeAraKxvCVLqma66G6EiEY4qdFp03r3TZj3ow==
+
+Unmodified file hashes (SHA-256)
+mujoco.js  29384933d28c3ce500c28347221fb1695f52114c02b53755297d690677800161
+mujoco.wasm  2cc92fb09dc69f617f310ea94d22da4a40ccf203135598a58c15e4f4f779a63f

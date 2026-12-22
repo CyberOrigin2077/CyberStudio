@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<title>CyberStudio · CyberPhysics · Diag</title>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  .app { position: relative; height: 100vh; }
+  main, #stage { position: absolute; inset: 0; }
+  #stage { background: var(--bg); }
+  #stage canvas { display: block; }
+  /* Soft fades keep the labels legible over the lit bench. */
+  #stage::before, #stage::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  #stage::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  #stage::after { bottom: 0; height: 170px; background: linear-gradient(0deg, rgb(7 12 10 / .85), transparent); }
+  .wm { z-index: 2; top: 16px; }
+  #probes { position: absolute; z-index: 4; left: 24px; top: 52px; display: flex; flex-direction: column; gap: 6px; width: 232px; }
+  #probes button {
+    text-align: left; padding: 8px 11px; border-radius: var(--r-md); font-weight: 600; font-size: 12.5px;
+    background: var(--glass-flat); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  #probes button:hover { border-color: var(--ac-line); }
+  #probes button.on { background: rgb(9 30 19 / .9); border-color: var(--ac-line); box-shadow: inset 2px 0 0 var(--ac), 0 0 18px rgb(var(--ac-rgb) / .2); }
+  #probes small { display: block; color: var(--ink-4); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  #phase, #scale {
+    position: absolute; z-index: 2; left: 24px; pointer-events: none; font-family: var(--mono);
+    background: var(--glass-flat); border: 1px solid var(--hair-2); border-radius: 8px; padding: 5px 10px;
+  }
+  #phase { bottom: 76px; font-size: 12px; color: var(--ink); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #scale { bottom: 110px; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+  #scale i { display: inline-block; width: 22px; height: 3px; vertical-align: 3px; margin-right: 6px; border-radius: 2px; }
+  #scale .ramp { display: inline-block; width: 90px; height: 7px; vertical-align: -1px; margin: 0 6px; border-radius: 3px; }
+  aside { position: absolute; z-index: 4; top: 12px; right: 12px; bottom: 74px; width: 330px; overflow-y: auto; padding: 10px; border-radius: var(--r-lg); }
+  .card { padding: 11px 12px; margin-bottom: 9px; }
+  .card:last-child { margin-bottom: 0; }
+  .card h4 { margin-bottom: 8px; }
+  .clips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .clips a { flex: 1; padding: 7px 2px; text-align: center; }
+  .mat { border-top: 1px solid var(--hair); padding-top: 8px; margin-top: 8px; }
+  .mat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .mat-name { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12px; }
+  .mat-name i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgb(var(--cr) / .28); flex: none; }
+  .mat-name small { color: var(--ink-4); font-weight: 400; }
+  .tag { font: 600 9.5px var(--mono); letter-spacing: 0.04em; padding: 2px 6px; border-radius: 5px; margin-left: auto; white-space: nowrap; }
+  .tag.typical { background: rgb(var(--amber-rgb) / .12); color: var(--amber); }
+  .tag.observed { background: var(--ac-soft); color: var(--ac-hi); }
+  .tag.assumed { background: rgb(var(--cr) / .08); color: var(--ink-3); }
+  #probes .group { font: 600 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); margin: 8px 2px 0; }
+  .plot { margin-top: 9px; }
+  .plot:first-of-type { margin-top: 0; }
+  .plot-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); margin-bottom: 3px; }
+  .plot canvas { width: 100%; height: 78px; display: block; border-radius: 6px; background: var(--well); border: 1px solid var(--hair); }
+  .plot-legend { font-family: var(--mono); font-size: 10.5px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .check { display: grid; grid-template-columns: 16px 1fr; gap: 2px 6px; font-size: 11.5px; line-height: 1.45; margin-top: 7px; }
+  .check:first-of-type { margin-top: 0; }
+  .check b { font-family: var(--mono); }
+  .check .ok { color: var(--ac-hi); } .check .bad { color: var(--red); }
+  .check .num { grid-column: 2; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+  .check .note { grid-column: 2; font-size: 10.5px; color: var(--ink-4); }
+  ul.limits { margin: 0; padding-left: 16px; }
+  ul.limits li { margin-bottom: 4px; }
+  ul.limits li::marker { color: var(--amber); }
+  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  #btn-play { min-width: 68px; }
+  .track { position: relative; flex: 1 1 auto; height: 22px; }
+  .track input { position: absolute; inset: 0; width: 100%; margin: 0; }
+  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--ink-2); border-radius: 1px; pointer-events: none; }
+  #time { font-family: var(--mono); font-size: 12px; color: var(--ink-4); min-width: 96px; text-align: right; }
+  footer label { font-size: 12px; color: var(--ink-3); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  #err { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; color: var(--red); padding: 30px; text-align: center; }
+  @media (max-width: 900px) { aside, #probes small { display: none; } #probes { width: 164px; } }
+</style>
+</head>
+<body class="shell">
+<div id="lab-tools">
+  <span class="vb-title" id="title">Material probes</span>
+  <select id="scene-select" title="Scene"><option value="lab">Chemistry lab</option><option value="xmas">Christmas living room</option></select>
+</div>
+<script src="/assets/flow.js"></script>
+<script>
+// The probes are the Diag view of CyberPhysics: the shell draws the flow and the views, and takes these tools.
+(function () {
+  const tools = document.getElementById('lab-tools');
+  Flow.header('physics', { kind: 'warn', text: 'RECORDED PHYSICS SIMULATION · SCRIPTED PROBE · NOT A POLICY · NOT REAL HARDWARE' }, { view: 'diag', tools: [...tools.children] });
+  tools.remove();
+})();
+</script>
+<div class="app">
+  <main>
+    <div id="stage">
+      <div class="wm">PHYSICS SIMULATION · SCRIPTED PROBE</div>
+      <div id="probes"></div>
+      <div id="scale"></div>
+      <div id="phase">Loading the recording...</div>
+      <div id="err"></div>
+    </div>
+    <aside class="glass">
+      <div class="card">
+        <h4>What you are looking at</h4>
+        <div class="fine" id="summary"></div>
+        <div class="kv" id="facts"></div>
+      </div>
+      <div class="card">
+        <h4>Interactive objects · CyberDex</h4>
+        <nav class="clips" aria-label="Open an interactive scene">
+          <a class="btn" href="/physics/recordings?scene=pour">Pour</a>
+          <a class="btn" href="/physics/recordings?scene=scoop">Scoop</a>
+          <a class="btn" href="/physics/recordings?scene=onset">Flask</a>
+          <a class="btn" href="/physics/recordings?scene=bottle">Bottle</a>
+          <a class="btn" href="/physics/recordings?scene=bread">Bread</a>
+          <a class="btn" href="/physics/recordings?scene=eggplant">Eggplant</a>
+          <a class="btn" href="/physics/recordings?scene=box">Box</a>
+          <a class="btn" href="/physics/recordings?scene=spatula">Spatula</a>
+          <a class="btn" href="/physics/recordings?scene=plate">Plate</a>
+          <a class="btn" href="/physics/recordings?scene=key">Keys</a>
+        </nav>
+        <a class="fine" href="/api/physics/parameters" download>Download all physical parameters · ZIP ↓</a>
+      </div>
+      <div class="card">
+        <h4>Materials in this probe</h4>
+        <div id="materials"></div>
+      </div>
+      <div class="card">
+        <h4>Recorded signals</h4>
+        <div id="plots"></div>
+      </div>
+      <div class="card">
+        <h4>Checks against known numbers</h4>
+        <div id="checks"></div>
+      </div>
+      <div class="card">
+        <h4>What this is not</h4>
+        <div class="fine"><ul class="limits" id="limits"></ul>
+          <div style="color:var(--ink-4);margin-top:6px;">The bench or table, the room and everything else around the probe, the lighting, the reflections and the soft shadows are a backdrop drawn by this page. They were not simulated.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <footer class="glass">
+    <button id="btn-play" class="btn-line">Pause</button>
+    <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
+    <span id="time">0.0 / 0.0 s</span>
+    <label><input type="checkbox" id="show-forces" checked />Forces</label>
+    <label><input type="checkbox" id="show-mesh" checked />Mesh</label>
+    <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  </footer>
+</div>
+
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
+const SCENE = (params.get('scene') || CyberStage.theme()) === 'xmas' ? 'xmas' : 'lab';
+let data = null, doc = null, probes = [], P = null, duration = 0, T = 0;   // `doc` is the recording the shown probe comes from
+let playing = FREEZE_T === null;
+let speed = Number(params.get('speed') || 1);
+
+/* ---------- scene ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+const HOME = { pos: new THREE.Vector3(0.3, 0.3, -0.5), target: new THREE.Vector3(0, 0.03, 0) };
+
+// The backdrop of the scene the recording belongs to.
+CyberStage.setup(renderer, scene, [0, 0, 0], SCENE);
+const post = CyberStage.post(renderer, scene, cam);
+CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 }, [], { theme: SCENE });
+
+function freeRegion() {
+  const s = stage.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect(), list = $('probes').getBoundingClientRect();
+  const b = Math.max(0, s.bottom - document.querySelector('footer').getBoundingClientRect().top);
+  const r = side.width ? Math.max(0, s.right - side.left) : 0, l = s.width > 1100 ? list.right - s.left : 0;
+  return { x: l, y: 0, w: Math.max(240, s.width - r - l), h: Math.max(200, s.height - b) };
+}
+const HALF_FOV = Math.tan(15 * Math.PI / 180);
+function resizeStage() {
+  const w = stage.clientWidth || 640, h = stage.clientHeight || 480, free = freeRegion();
+  cam.aspect = w / h;
+  cam.fov = 2 * Math.atan(Math.max(HALF_FOV, 0.5 * free.h / free.w) * h / free.h) * 180 / Math.PI;
+  cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
+  renderer.setSize(w, h);
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  post.resize(s.x, s.y);
+}
+new ResizeObserver(resizeStage).observe(stage);
+addEventListener('resize', resizeStage);
+resizeStage();
+
+// The recording has z up, in metres. Everything recorded lives in this group so its coordinates are used as they are.
+const world = new THREE.Group();
+world.rotation.x = -Math.PI / 2;
+scene.add(world);
+const probeGroup = new THREE.Group();   // what belongs to the probe on show
+world.add(probeGroup);
+
+const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+function setQuat(obj, q, o = 0) { obj.quaternion.set(q[o + 1], q[o + 2], q[o + 3], q[o]).normalize(); }   // recorded as w, x, y, z
+function f32(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float32Array(u.buffer); }
+function u16(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Uint16Array(u.buffer); }
+
+/* ---------- the hand: the links the simulation ran on, posed by forward kinematics ---------- */
+const hand = { ready: false, bodies: [], groups: [], rest: [] };
+const _axis = new THREE.Vector3(), _q = new THREE.Quaternion();
+async function loadHand() {
+  const head = await (await fetch('/assets/physics/hand_right.json')).json();
+  const buf = await (await fetch('/assets/physics/' + head.bin)).arrayBuffer();
+  hand.bodies = head.bodies;
+  hand.groups = head.bodies.map(() => new THREE.Group());
+  head.bodies.forEach((b, i) => {
+    const g = hand.groups[i];
+    (b.parent < 0 ? world : hand.groups[b.parent]).add(g);
+    if (b.parent >= 0) { g.position.set(...b.pos); setQuat(g, b.quat); }
+    hand.rest.push(g.quaternion.clone());
+  });
+  for (const m of head.meshes) {
+    const u = new Uint16Array(buf, m.offset, m.count * 3), n8 = new Int8Array(buf, m.offset + m.count * 6, m.count * 3);
+    const pos = new Float32Array(m.count * 3), nor = new Float32Array(m.count * 3);
+    for (let i = 0; i < pos.length; i++) { pos[i] = m.origin[i % 3] + u[i] * m.scale; nor[i] = n8[i] / 127; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    const shade = m.color[0] > 0.8 ? 0x7b8189 : 0x555b63;
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: lin(shade), metalness: 0.35, roughness: 0.55, envMapIntensity: 0.45 }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    hand.groups[m.body].add(mesh);
+  }
+  hand.fk = head.fk_check;
+  hand.ready = true;
+  // Self-test of the forward kinematics against fingertip positions computed by the simulator.
+  poseHand(head.fk_check.frame, 0);
+  world.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(world.matrixWorld).invert();
+  let worst = 0;
+  for (const tip of head.fk_check.tips) {
+    const p = new THREE.Vector3(...tip.pos).applyMatrix4(hand.groups[tip.body].matrixWorld).applyMatrix4(inv);
+    worst = Math.max(worst, p.distanceTo(new THREE.Vector3(...tip.world)));
+  }
+  document.body.dataset.fkErrorMm = (worst * 1000).toFixed(3);
+  if (worst > 5e-4) console.warn('hand forward kinematics is off by', worst, 'm');
+}
+function poseHand(frame, o) {
+  const root = hand.groups[0];
+  root.position.set(frame[o], frame[o + 1], frame[o + 2]);
+  setQuat(root, frame, o + 3);
+  hand.bodies.forEach((b, i) => {
+    if (!b.joint) return;
+    _q.setFromAxisAngle(_axis.set(...b.joint.axis), frame[o + 7 + b.joint.q]);
+    hand.groups[i].quaternion.copy(hand.rest[i]).multiply(_q);
+  });
+}
+
+/* ---------- materials and bodies ---------- */
+function look(id, color) {
+  const m = id ? doc.materials[id] : null;
+  const o = { color: lin(m ? m.color : (color || '#808890')), roughness: m ? m.rough : 0.6, metalness: (m && m.metal) || 0, envMapIntensity: m && m.metal ? 0.9 : 0.35 };
+  if (m && m.opacity) Object.assign(o, { transparent: true, opacity: m.opacity, envMapIntensity: 1.1 });
+  return new THREE.MeshStandardMaterial(o);
+}
+function boxMesh(half, material) {
+  const geo = new THREE.BoxGeometry(2 * half[0], 2 * half[1], 2 * half[2]);
+  const b = new THREE.Mesh(geo, material);
+  b.castShadow = b.receiveShadow = true;
+  if (material.transparent) {   // an outline, so a clear object still reads against the backdrop
+    b.add(CyberStage.decor(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xf3f2ec, transparent: true, opacity: 0.55 }))));
+  }
+  return b;
+}
+
+/* ---------- force arrows and friction cones ---------- */
+const UP = new THREE.Vector3(0, 1, 0);
+const coneGeo = new THREE.ConeGeometry(1, 1, 28, 1, true); coneGeo.rotateX(Math.PI); coneGeo.translate(0, 0.5, 0);   // apex at the origin, opening along +y
+const shaftGeo = new THREE.CylinderGeometry(1, 1, 1, 12); shaftGeo.translate(0, 0.5, 0);
+const headGeo = new THREE.ConeGeometry(1, 1, 16); headGeo.translate(0, 0.5, 0);
+const overlay = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+const C_HOLD = new THREE.Color(0.12, 2.1, 0.8), C_SLIDE = new THREE.Color(2.4, 0.9, 0.15);
+const arrows = [];
+function arrow() {
+  const g = new THREE.Group();
+  const m = overlay(C_HOLD.clone(), 0.95);
+  const shaft = new THREE.Mesh(shaftGeo, m), head = new THREE.Mesh(headGeo, m), cone = new THREE.Mesh(coneGeo, overlay(new THREE.Color(0.45, 1.0, 0.7), 0.16));
+  for (const o of [shaft, head, cone]) { o.renderOrder = 20; o.frustumCulled = false; }
+  cone.renderOrder = 19;
+  g.add(shaft, head);
+  const set = { g, cone, m, shaft, head };
+  world.add(CyberStage.decor(g), CyberStage.decor(cone));
+  arrows.push(set);
+  return set;
+}
+const _f = new THREE.Vector3(), _n = new THREE.Vector3();
+function drawContacts(list, show) {
+  let k = 0, top = 0;
+  for (const c of list) top = Math.max(top, c[9]);
+  if (show) for (const c of list) {
+    const fn = c[9], ft = c[10], mu = c[11];
+    if (fn < 0.02) continue;
+    const a = arrows[k] || arrow(); k++;
+    _f.set(c[3], c[4], c[5]);
+    const len = Math.min(0.09, _f.length() * P.forceScale), r = Math.min(0.0016, Math.max(0.0007, len * 0.05));
+    a.g.visible = a.cone.visible = true;
+    a.g.position.set(c[0], c[1], c[2]);
+    a.g.quaternion.setFromUnitVectors(UP, _f.normalize());
+    const headLen = Math.min(len * 0.4, r * 5);
+    a.shaft.scale.set(r, Math.max(1e-6, len - headLen), r);
+    a.head.position.y = len - headLen; a.head.scale.set(r * 2.4, headLen, r * 2.4);
+    a.m.color.copy(C_HOLD).lerp(C_SLIDE, Math.min(1, Math.max(0, (ft / (mu * fn) - 0.6) / 0.38)));   // orange as the force nears the edge of the cone
+    const h = Math.min(0.05, 0.6 * fn * P.forceScale);
+    a.cone.visible = fn >= 0.3 * top;   // a cone for every small contact turns into a blob
+    a.cone.position.set(c[0], c[1], c[2]);
+    a.cone.quaternion.setFromUnitVectors(UP, _n.set(c[6], c[7], c[8]).normalize());
+    a.cone.scale.set(mu * h, h, mu * h);
+  }
+  for (; k < arrows.length; k++) arrows[k].g.visible = arrows[k].cone.visible = false;
+}
+
+/* ---------- one probe ---------- */
+const HOT = [lin('#ff7a1a'), lin('#fff1c9')];
+function buildProbe(p) {
+  while (probeGroup.children.length) probeGroup.remove(probeGroup.children[0]);
+  P = { p, hand: f32(p.hand), bodies: [], flex: [], n: p.frames, dt: 1 / p.fps };
+  for (const s of p.statics) {
+    const m = boxMesh(s.half, look(s.material, s.color));
+    m.position.set(...s.pos); setQuat(m, s.quat);
+    probeGroup.add(m);
+  }
+  for (const b of p.bodies) {
+    const g = new THREE.Group(), m = boxMesh(b.half, look(b.material, b.color));
+    if (b.offset) m.position.set(...b.offset);
+    g.add(m); probeGroup.add(g);
+    P.bodies.push({ g, pose: f32(p.objects[b.name]) });
+  }
+  for (const [name, fx] of Object.entries(p.flex)) {
+    const verts = u16(fx.verts), n = fx.nvert, base = lin(doc.materials[fx.material].color);
+    const geo = new THREE.BufferGeometry();
+    const pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3), col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+    geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setIndex(fx.triangles);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: doc.materials[fx.material].rough, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide }));
+    mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+    // The edges of the surface triangles, to show the mesh the solver works on.
+    const seen = new Set(), edges = [];
+    for (let i = 0; i < fx.triangles.length; i += 3) for (let k = 0; k < 3; k++) {
+      const a = fx.triangles[i + k], b = fx.triangles[i + (k + 1) % 3], key = a < b ? a * 65536 + b : b * 65536 + a;
+      if (!seen.has(key)) { seen.add(key); edges.push(a, b); }
+    }
+    const wireGeo = new THREE.BufferGeometry(); wireGeo.setAttribute('position', pos); wireGeo.setIndex(edges);
+    const wire = CyberStage.decor(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })));
+    wire.frustumCulled = false;
+    probeGroup.add(mesh, wire);
+    const rest = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) rest[i] = fx.origin[i % 3] + verts[fx.rest_frame * n * 3 + i] * fx.scale;
+    P.flex.push({ fx, verts, n, pos, col, geo, wire, rest, base, peak: Math.max(1e-5, (p.facts.peak_disp_mm || 1) / 1000) });
+  }
+  // Arrow length per newton: the 95th percentile of the load-bearing contact forces is drawn 4.5 cm long.
+  const mags = [];
+  for (const cs of p.contacts) for (const c of cs) if (c[9] > 0.05) mags.push(Math.hypot(c[3], c[4], c[5]));
+  mags.sort((a, b) => a - b);
+  P.forceScale = 0.045 / (mags.length ? mags[Math.floor(0.95 * (mags.length - 1))] : 1);
+  world.position.set(-p.focus[0], 0, p.focus[1]);
+  // Camera: distance, azimuth and elevation about the focus, in the frame of the recording (z up, azimuth from +x towards +y).
+  const v = p.view || {}, num = (key, d) => params.has(key) ? Number(params.get(key)) : (v[key] !== undefined ? v[key] : d);
+  const dist = num('distance', 0.45), az = num('azimuth', 54) * Math.PI / 180, el = num('elevation', 29) * Math.PI / 180;
+  HOME.target.set(0, p.focus[2], 0);
+  HOME.pos.copy(HOME.target).add(new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)).multiplyScalar(dist * 1.2));
+  cam.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update();
+  duration = (P.n - 1) * P.dt;
+}
+
+function apply(T) {
+  const f = Math.min(P.n - 1, Math.max(0, T / P.dt)), i0 = Math.floor(f), i1 = Math.min(P.n - 1, i0 + 1), a = f - i0;
+  if (hand.ready) {
+    const fr = new Float32Array(28), h = P.hand;
+    for (let k = 0; k < 28; k++) fr[k] = h[i0 * 28 + k] + (h[i1 * 28 + k] - h[i0 * 28 + k]) * a;
+    poseHand(fr, 0);
+  }
+  for (const b of P.bodies) {
+    const q = b.pose, r = new Float32Array(7);
+    for (let k = 0; k < 7; k++) r[k] = q[i0 * 7 + k] + (q[i1 * 7 + k] - q[i0 * 7 + k]) * a;
+    b.g.position.set(r[0], r[1], r[2]); setQuat(b.g, r, 3);
+  }
+  for (const s of P.flex) {
+    const arr = s.pos.array, col = s.col.array, n3 = s.n * 3, o0 = i0 * n3, o1 = i1 * n3, fx = s.fx;
+    for (let i = 0; i < n3; i++) arr[i] = fx.origin[i % 3] + (s.verts[o0 + i] + (s.verts[o1 + i] - s.verts[o0 + i]) * a) * fx.scale;
+    for (let v = 0; v < s.n; v++) {
+      const d = Math.hypot(arr[3 * v] - s.rest[3 * v], arr[3 * v + 1] - s.rest[3 * v + 1], arr[3 * v + 2] - s.rest[3 * v + 2]) / s.peak;
+      const u = Math.min(1, d), c = u < 0.6 ? s.base.clone().lerp(HOT[0], u / 0.6) : HOT[0].clone().lerp(HOT[1], (u - 0.6) / 0.4);
+      col[3 * v] = c.r; col[3 * v + 1] = c.g; col[3 * v + 2] = c.b;
+    }
+    s.pos.needsUpdate = s.col.needsUpdate = true;
+    s.geo.computeVertexNormals();
+    s.wire.visible = $('show-mesh').checked;
+  }
+  const near = Math.round(f);
+  drawContacts(P.p.contacts[near] || [], $('show-forces').checked);
+  let label = 'start';
+  for (const e of P.p.events) if (e.t <= T) label = e.label;
+  $('phase').textContent = `t = ${T.toFixed(2)} s · ${label}`;
+  $('time').textContent = `${T.toFixed(1)} / ${duration.toFixed(1)} s`;
+  if (document.activeElement !== $('scrub')) $('scrub').value = String(Math.round(1000 * T / duration));
+  drawPlots(near);
+}
+
+/* ---------- plots ---------- */
+const SERIES = ['#2fe07a', '#f0c35a'];
+let plots = [];
+function buildPlots(p) {
+  $('plots').innerHTML = p.plots.map((pl, i) => `<div class="plot"><div class="plot-head"><span>${pl.title}</span><span>${pl.unit}</span></div><canvas id="plot-${i}"></canvas><div class="plot-legend" id="legend-${i}"></div></div>`).join('');
+  plots = p.plots.map((pl, i) => {
+    const cv = $('plot-' + i), series = pl.series.map(([key, name]) => ({ key, name, v: p.channels[key] }));
+    let lo = 0, hi = 1e-9;
+    for (const s of series) for (const v of s.v) if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    return { cv, series, lo, hi: hi + (hi - lo) * 0.08, unit: pl.unit, legend: $('legend-' + i) };
+  });
+}
+function drawPlots(frame) {
+  for (const pl of plots) {
+    const cv = pl.cv, w = cv.clientWidth * 2, h = cv.clientHeight * 2;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const g = cv.getContext('2d'), n = P.n;
+    g.clearRect(0, 0, w, h);
+    const X = (i) => 4 + (w - 8) * i / (n - 1), Y = (v) => h - 5 - (h - 10) * (v - pl.lo) / (pl.hi - pl.lo);
+    g.strokeStyle = 'rgba(243,242,236,0.16)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    pl.series.forEach((s, k) => {
+      g.strokeStyle = SERIES[k]; g.lineWidth = 2.4; g.setLineDash(k ? [7, 5] : []);
+      g.beginPath();
+      let pen = false;
+      for (let i = 0; i < n; i++) { const v = s.v[i]; if (v === null) { pen = false; continue; } if (pen) g.lineTo(X(i), Y(v)); else { g.moveTo(X(i), Y(v)); pen = true; } }
+      g.stroke();
+    });
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(243,242,236,0.8)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(X(frame), 0); g.lineTo(X(frame), h); g.stroke();
+    pl.legend.innerHTML = pl.series.map((s, k) => { const v = s.v[frame]; return `<span style="color:${SERIES[k]}">${s.name}: ${v === null || v === undefined ? '–' : v.toFixed(Math.abs(v) < 10 ? 3 : 1)}${pl.unit ? ' ' + pl.unit : ''}</span>`; }).join('');
+  }
+}
+
+/* ---------- side panel ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function modulus(v) { return v >= 1e9 ? (v / 1e9).toFixed(v < 1e10 ? 1 : 0) + ' GPa' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' MPa' : (v / 1e3).toFixed(0) + ' kPa'; }
+const FACT_LABEL = { mass_g: ['Mass', 'g'], weight_N: ['Weight', 'N'], hold_grip_N: ['Thumb force, holding', 'N'], hold_use: ['Friction used, holding', '× limit'], slide_thumb_N: ['Thumb force at slide', 'N'],
+  slip_grip_N: ['Weight / 2μ', 'N'], slides_at_s: ['Starts to slide at', 's'], peak_indent_mm: ['Deepest dent', 'mm'],
+  peak_disp_mm: ['Peak displacement', 'mm'], tip_stiffness_N_per_mm: ['Stiffness at fingertip', 'N/mm'], vertices: ['Mesh vertices', ''], elements: ['Tetrahedra', ''], footprint_cell_mm2: ['Footprint resolution', 'mm²'],
+  residual_mm: ['Shape change left, whole block', 'mm'], dent_left_mm: ['Dent left after release', 'mm'], hold_ripple_pct: ['Force ripple while holding', '% of command'], crease_friction_mNm: ['Crease friction', 'mN·m'], flap_mass_g: ['Flap mass', 'g'], final_angle_deg: ['Flap left at', 'deg'],
+  free_length_mm: ['Free length', 'mm'], sag_mm: ['Sag under own weight', 'mm'], push_mm: ['Pushed down by', 'mm'], hold_force_mN: ['Fingertip force, holding', 'mN'], load_arm_mm: ['Clamp to fingertip', 'mm'],
+  finger_stiffness_N_per_m: ['Stiffness felt at the fingertip', 'N/m'], level_stiffness_N_per_m: ['Level beam, same place', 'N/m'], pinch_N: ['Pinch force, holding', 'N'], squeeze_mm: ['Squeeze under the pads', 'mm'],
+  squeeze_pct: ['Squeeze, share of thickness', '%'], bend_mm: ['Top edge carried by', 'mm'], bend_force_N: ['Force that bends it, peak', 'N'], clamp_N: ['Carried by the clamp, holding', 'N'], cells: ['Elastic cells', ''], nodes: ['Cell nodes', ''] };
+function fillPanel(p) {
+  $('title').textContent = p.title;
+  $('summary').textContent = p.summary;
+  const facts = [['Engine', `${doc.engine.name} ${doc.engine.version} · ${doc.engine.device}`], ['Time step', `${(p.engine.timestep * 1000).toFixed(2)} ms · ${p.engine.integrator}`],
+    ['Recording', `${p.duration} s · ${p.frames} frames at ${p.fps} Hz`], ['Control', 'fixed script, no policy']];
+  for (const [k, v] of Object.entries(p.facts || {})) if (v !== null && FACT_LABEL[k]) facts.push([FACT_LABEL[k][0], `${typeof v === 'number' ? +v.toFixed(3) : v} ${FACT_LABEL[k][1]}`]);
+  if (doc.coarse) facts.push(['Resolution', 'coarse preview build']);
+  $('facts').innerHTML = facts.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('');
+  $('materials').innerHTML = p.materials.map(id => {
+    const m = doc.materials[id], rows = [];
+    if (m.density) rows.push(['Density', `${m.density} kg/m³`]);
+    if (m.young) rows.push(["Young's modulus", modulus(m.young)]);
+    if (m.poisson !== null && m.poisson !== undefined) rows.push(["Poisson's ratio", m.poisson.toFixed(2)]);
+    rows.push(['Friction, pad on it', `μ = ${m.mu.toFixed(2)}`], ['Simulated as', m.kind === 'soft' ? (p.facts && p.facts.cells ? 'soft body (quadratic cells)' : 'soft body (tetrahedra)') : 'rigid body']);
+    return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.name)}</span><span class="tag ${m.source}" title="${esc(doc.sources[m.source])}">${m.source.toUpperCase()}</span></div>
+      <div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>${m.note ? `<div class="fine" style="color:var(--ink-4);margin-top:5px;">${esc(m.note)}</div>` : ''}</div>`;
+  }).join('') + `<div class="fine" style="color:var(--ink-4);margin-top:8px;">${[...new Set(p.materials.map(id => doc.materials[id].source))].map(k => k.toUpperCase() + ': ' + esc(doc.sources[k])).join('<br>')}</div>`;
+  $('checks').innerHTML = p.checks.map(c => {
+    const tol = c.tolerance_kind === 'rel' ? `±${(c.tolerance * 100).toFixed(0)}%` : c.tolerance_kind === 'max' ? 'upper limit' : `±${+c.tolerance.toFixed(3)} ${c.unit}`;
+    return `<div class="check"><b class="${c.pass ? 'ok' : 'bad'}">${c.pass ? '✓' : '✗'}</b><span>${esc(c.label)}</span>
+      <span class="num">expected ${c.expected} ${c.unit} · simulated ${c.measured} ${c.unit} · ${tol}</span>${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</div>`;
+  }).join('');
+  $('limits').innerHTML = doc.limits.map(l => `<li>${esc(l)}</li>`).join('');
+  $('ticks').innerHTML = p.events.map(e => `<div class="tick" title="${esc(e.label)}" style="left:${(100 * e.t / duration).toFixed(2)}%"></div>`).join('');
+  const mm = (0.01 / P.forceScale);
+  $('scale').innerHTML = `<div><i style="background:#2fe07a"></i>contact force on the hand · 10 mm = ${mm.toFixed(mm < 1 ? 2 : 1)} N</div><div><i style="background:#ff9a3d"></i>same, at the edge of its friction cone (sliding)</div><div><i style="background:rgba(105,237,172,0.4);height:8px;vertical-align:0"></i>friction cone, half-angle atan μ</div>`
+    + (P.flex.length ? `<div>displacement 0<span class="ramp" style="background:linear-gradient(90deg, ${doc.materials[P.flex[0].fx.material].color}, #ff7a1a 60%, #fff1c9)"></span>${(P.flex[0].peak * 1000).toFixed(1)} mm</div>` : '');
+}
+
+function show(id) {
+  const p = probes.find(x => x.id === id) || probes[0];
+  doc = p.doc;
+  buildProbe(p); buildPlots(p); fillPanel(p);
+  for (const b of $('probes').querySelectorAll('button')) b.classList.toggle('on', b.dataset.id === p.id);
+  T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
+  playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+  const q = new URLSearchParams(location.search); q.set('scene', SCENE); q.set('probe', p.id);
+  history.replaceState(null, '', '?' + q.toString());
+  document.body.dataset.ready = SCENE + '/' + p.id;
+}
+
+let lastMs = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dtMs = Math.min(100, now - lastMs); lastMs = now;
+  if (P) {
+    if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; $('btn-play').textContent = 'Replay'; } }
+    apply(T);
+  }
+  controls.update();
+  post.focus = cam.position.distanceTo(controls.target);
+  post.aperture = 1.6 * Math.min(1, Math.pow(0.9 / post.focus, 2));
+  post.render();
+}
+
+$('btn-play').onclick = () => {
+  if (!P) return;
+  if (!playing && T >= duration) T = 0;
+  playing = !playing; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+};
+$('scrub').oninput = () => { if (P) T = duration * Number($('scrub').value) / 1000; };
+$('speed').onchange = () => { speed = Number($('speed').value); };
+$('speed').value = String(speed);
+$('scene-select').value = SCENE;
+$('scene-select').onchange = () => { location.search = '?scene=' + $('scene-select').value; };
+
+(async function init() {
+  try {
+    const res = await fetch(`/assets/physics/${SCENE}.json.gz`);
+    if (!res.ok) throw new Error(`No recording for scene ${SCENE} (HTTP ${res.status}). Run tools/physics/build.py.`);
+    data = await res.json();
+    // The deformable-object probes are one recording, listed under both scenes.
+    const soft = await fetch('/assets/physics/soft.json.gz').then(r => r.ok ? r.json() : null).catch(() => null);
+    const button = (p) => `<button data-id="${p.id}">${esc(p.title)}</button>`;
+    let list = '';
+    for (const d of [data, soft]) {
+      if (!d) continue;
+      for (const p of d.probes) { p.doc = d; probes.push(p); }
+      list += (d === soft ? `<div class="group">${esc(d.title)}</div>` : '') + d.probes.map(button).join('');
+    }
+    await loadHand();
+    $('probes').innerHTML = list;
+    for (const b of $('probes').querySelectorAll('button')) b.onclick = () => show(b.dataset.id);
+    resizeStage();
+    show(params.get('probe'));
+    requestAnimationFrame(animate);
+  } catch (e) {
+    $('err').style.display = 'flex'; $('err').textContent = String(e.message || e); $('phase').textContent = 'Could not load the recording';
+  }
+})();
+</script>
+</body>
+</html>

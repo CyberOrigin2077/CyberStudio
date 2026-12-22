@@ -1,0 +1,346 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "assembling-christmas",
+  "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
+  "kind": "task",
+  "name": "Assembling Christmas (12 stages, no reset)",
+  "category": "Long-Horizon Bimanual Assembly",
+  "description": "Two hands unbox, glue and assemble a small Christmas tree: cut the tape, open four flaps, pour the parts, glue the base, mount the tree and let go. Seven policies run back to back.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "left",
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "2 x CyberDex v1 (23-DoF per hand)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist per hand (27 values per hand in references)"
+  },
+  "mode": "Simulation · no reset between stages",
+  "stages": [
+    "grab-knife",
+    "cut-tape",
+    "stow-knife",
+    "open-box",
+    "pour-parts",
+    "push-box",
+    "grab-gun",
+    "glue-base",
+    "stow-gun",
+    "mount-tree",
+    "press-hold",
+    "release-check"
+  ],
+  "policies": [
+    "cut-tape",
+    "open-box",
+    "lift-box",
+    "pour-parts",
+    "tidy-up",
+    "glue-base",
+    "assemble-tree"
+  ],
+  "objects": [
+    "Box",
+    "Utility knife",
+    "Glue gun",
+    "Base",
+    "Tree"
+  ],
+  "stage_defs": [
+    {
+      "id": "grab-knife",
+      "group": "Unbox",
+      "label": "Grab knife",
+      "right": [
+        "tool_grip"
+      ],
+      "left": [
+        "flat_brace"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip",
+        "middle_tip",
+        "palm_1"
+      ]
+    },
+    {
+      "id": "cut-tape",
+      "group": "Unbox",
+      "label": "Cut tape",
+      "right": [
+        "tool_cut",
+        "tool_grip"
+      ],
+      "left": [
+        "flat_brace",
+        "flat_brace"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip",
+        "palm_0",
+        "palm_1"
+      ]
+    },
+    {
+      "id": "stow-knife",
+      "group": "Unbox",
+      "label": "Stow knife",
+      "right": [
+        "open"
+      ],
+      "left": [
+        "open"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip"
+      ]
+    },
+    {
+      "id": "open-box",
+      "group": "Unbox",
+      "label": "Open box",
+      "right": [
+        "flap_hook",
+        "flap_lift"
+      ],
+      "left": [
+        "flap_hook",
+        "flap_lift"
+      ],
+      "tactile_focus": [
+        "index_tip",
+        "middle_tip",
+        "ring_tip",
+        "pinky_tip"
+      ]
+    },
+    {
+      "id": "pour-parts",
+      "group": "Unbox",
+      "label": "Pour parts",
+      "right": [
+        "box_hold",
+        "box_tilt"
+      ],
+      "left": [
+        "box_hold",
+        "box_tilt"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "palm_0",
+        "palm_1",
+        "palm_4"
+      ]
+    },
+    {
+      "id": "push-box",
+      "group": "Unbox",
+      "label": "Push box",
+      "right": [
+        "push_flat",
+        "push_through"
+      ],
+      "left": [
+        "open",
+        "open"
+      ],
+      "tactile_focus": [
+        "palm_0",
+        "palm_1",
+        "palm_2",
+        "palm_3"
+      ]
+    },
+    {
+      "id": "grab-gun",
+      "group": "Glue",
+      "label": "Grab glue gun",
+      "right": [
+        "gun_grip"
+      ],
+      "left": [
+        "base_hold"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "middle_tip",
+        "ring_tip",
+        "palm_1"
+      ]
+    },
+    {
+      "id": "glue-base",
+      "group": "Glue",
+      "label": "Glue base",
+      "right": [
+        "trigger_pull",
+        "gun_grip"
+      ],
+      "left": [
+        "base_hold",
+        "base_hold"
+      ],
+      "tactile_focus": [
+        "index_tip",
+        "thumb_tip",
+        "palm_1"
+      ]
+    },
+    {
+      "id": "stow-gun",
+      "group": "Glue",
+      "label": "Stow glue gun",
+      "right": [
+        "open"
+      ],
+      "left": [
+        "base_hold"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "middle_tip"
+      ]
+    },
+    {
+      "id": "mount-tree",
+      "group": "Assemble",
+      "label": "Mount tree",
+      "right": [
+        "tree_pinch"
+      ],
+      "left": [
+        "base_hold"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip",
+        "middle_tip"
+      ]
+    },
+    {
+      "id": "press-hold",
+      "group": "Assemble",
+      "label": "Press & hold",
+      "right": [
+        "press_hold"
+      ],
+      "left": [
+        "base_hold"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip",
+        "middle_tip",
+        "palm_0"
+      ]
+    },
+    {
+      "id": "release-check",
+      "group": "Assemble",
+      "label": "Release & check",
+      "right": [
+        "open",
+        "open"
+      ],
+      "left": [
+        "base_hold",
+        "open"
+      ],
+      "tactile_focus": [
+        "thumb_tip",
+        "index_tip"
+      ]
+    }
+  ],
+  "failure_modes": [
+    "A policy starts from a state the previous policy never left behind (hand-off mismatch)",
+    "The base lands on its side or out of reach after the parts are poured",
+    "The right hand releases the tree before the left-hand hold on the base is stable"
+  ],
+  "tactile_focus": [
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "palm_1"
+  ],
+  "surrogate": {
+    "target_params": [
+      0.6,
+      0.6,
+      0.7,
+      0.7,
+      0.55,
+      0.65
+    ]
+  },
+  "reference": {
+    "path": "reference.npz",
+    "format": "cyberstudio.ref/v1",
+    "evidence": "teacher_replay",
+    "sha256": "487f7b939a1fe695279a353b8237e129972c14eed7ad36a7e8e94dc91bf17661",
+    "covers_stages": [
+      "cut-tape",
+      "stow-knife",
+      "open-box"
+    ],
+    "source_file": "CyberMimic/src/dex_supermimic/tasks/track/data/ref_conn.npz",
+    "note": "Cut, put the knife down, open the four flaps, in one run with no reset. The knife starts in the right hand; stages 05-12 have no recorded reference yet.",
+    "scene": {
+      "frame": "env: carton bottom-centre at the origin, x along the long side, z up, metres",
+      "carton": {
+        "size_m": [
+          0.187,
+          0.11,
+          0.13
+        ],
+        "flap_major_w_m": 0.0525,
+        "flap_minor_w_m": 0.055,
+        "tape_cells": 32,
+        "board_m": 0.003,
+        "tape_x_range_m": [
+          -0.0935,
+          0.0535
+        ]
+      },
+      "obj_internal": {
+        "tape_cells": [
+          0,
+          32
+        ],
+        "flap_angles_rad": [
+          32,
+          36
+        ],
+        "knife_held": 36,
+        "knife_pos": [
+          37,
+          40
+        ],
+        "knife_quat_wxyz": [
+          40,
+          44
+        ]
+      },
+      "flap_order": [
+        "major_py",
+        "major_ny",
+        "minor_px",
+        "minor_nx"
+      ]
+    }
+  },
+  "training": {
+    "backend": "mimic",
+    "task_id": "Dex-Track-Conn",
+    "reference_file": "ref_conn.npz",
+    "episode_s": 50.0
+  }
+}

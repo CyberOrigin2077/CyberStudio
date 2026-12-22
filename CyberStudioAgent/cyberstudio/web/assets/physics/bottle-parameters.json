@@ -1,0 +1,2573 @@
+{
+  "version": "1.2.0",
+  "scene": "bottle",
+  "scope": "run",
+  "description": "Physical inputs, effective parameters and numerical settings used by the recorded or simulator stage.",
+  "records": [
+    {
+      "id": "run.bottle.bottle.base_center_coordinate",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "base_center_coordinate",
+      "unit": "m",
+      "value": 0.1774,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "fluid/forcing.py:5-10",
+      "evidence": "Recessed floor at the central axis.",
+      "confidence": "low",
+      "bounds": [
+        0.1774,
+        0.1774
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.body_radius",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "body_radius",
+      "unit": "m",
+      "value": 0.0298,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "cap/solve.py:61-75",
+      "evidence": "Stereo label contours at F430 and F750 anchored the fixed fitting radius.",
+      "confidence": "medium",
+      "bounds": [
+        0.0298,
+        0.0298
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.cap_center_to_base",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "cap_center_to_base",
+      "unit": "m",
+      "value": 0.184,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "cap/solve.py:61-75",
+      "evidence": "Rounded fixed distance from stereo estimates of 182.5 and 187.7 mm.",
+      "confidence": "medium",
+      "bounds": [
+        0.184,
+        0.184
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.cavity_volume",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "cavity_volume",
+      "unit": "m^3",
+      "value": 0.0003909764343958459,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/config.json#estimated_envelope_ml",
+      "evidence": "Integrated rotating cavity profile with a recessed base. No direct volume measurement.",
+      "confidence": "medium",
+      "bounds": [
+        0.0003909764343958459,
+        0.0003909764343958459
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "bottle",
+      "name": "center_of_mass_x",
+      "value": 5.9884918280632237e-05,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_x",
+      "bounds": [
+        5.9884918280632237e-05,
+        5.9884918280632237e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "center_of_mass_y",
+      "value": 0.00023481571542923902,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_y",
+      "bounds": [
+        0.00023481571542923902,
+        0.00023481571542923902
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "center_of_mass_z",
+      "value": 0.10570094964999545,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_z",
+      "bounds": [
+        0.10570094964999545,
+        0.10570094964999545
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xx",
+      "value": 4.1506901861284666e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xx",
+      "bounds": [
+        4.1506901861284666e-05,
+        4.1506901861284666e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xy",
+      "value": -4.4663035356888656e-09,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xy",
+      "bounds": [
+        -4.4663035356888656e-09,
+        -4.4663035356888656e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xz",
+      "value": -1.0705587967224435e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xz",
+      "bounds": [
+        -1.0705587967224435e-08,
+        -1.0705587967224435e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_yy",
+      "value": 4.122908074278677e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_yy",
+      "bounds": [
+        4.122908074278677e-05,
+        4.122908074278677e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_yz",
+      "value": -8.896733525014318e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_yz",
+      "bounds": [
+        -8.896733525014318e-08,
+        -8.896733525014318e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_zz",
+      "value": 1.257497932397372e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_zz",
+      "bounds": [
+        1.257497932397372e-05,
+        1.257497932397372e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "mass",
+      "value": 0.016,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.mass",
+      "bounds": [
+        0.016,
+        0.016
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.bottle.maximum_inner_radius",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "maximum_inner_radius",
+      "unit": "m",
+      "value": 0.029,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "fluid/forcing.py:5-10",
+      "evidence": "Peak profile radius, not uniform wall thickness.",
+      "confidence": "low",
+      "bounds": [
+        0.029,
+        0.029
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.neck_inner_radius",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "neck_inner_radius",
+      "unit": "m",
+      "value": 0.0109,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "fluid/forcing.py:5-10",
+      "evidence": "Inner profile at local axial coordinate zero.",
+      "confidence": "low",
+      "bounds": [
+        0.0109,
+        0.0109
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.outer_floor_coordinate",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "outer_floor_coordinate",
+      "unit": "m",
+      "value": 0.1815,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "fluid/forcing.py:5-10",
+      "evidence": "Deepest floor in the radial profile.",
+      "confidence": "low",
+      "bounds": [
+        0.1815,
+        0.1815
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.bottle.sealed_top_coordinate",
+      "scene": "bottle",
+      "asset": "bottle",
+      "name": "sealed_top_coordinate",
+      "unit": "m",
+      "value": -0.004,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "fluid/forcing.py:5-10",
+      "evidence": "Axial inner boundary, positive axis toward base.",
+      "confidence": "low",
+      "bounds": [
+        -0.004,
+        -0.004
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "bottle",
+      "name": "sliding_friction",
+      "value": 0.4,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.sliding_friction",
+      "bounds": [
+        0.4,
+        0.4
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_x",
+      "value": -6.224891481687224e-07,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_x",
+      "bounds": [
+        -6.224891481687224e-07,
+        -6.224891481687224e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_y",
+      "value": 0.0002412555445678185,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_y",
+      "bounds": [
+        0.0002412555445678185,
+        0.0002412555445678185
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_z",
+      "value": -0.0015200979488534008,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_z",
+      "bounds": [
+        -0.0015200979488534008,
+        -0.0015200979488534008
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.cap.contact_radius",
+      "scene": "bottle",
+      "asset": "cap",
+      "name": "contact_radius",
+      "unit": "m",
+      "value": 0.01584,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "cap/contacts.py:8",
+      "evidence": "Analytical contact profile around cap grooves.",
+      "confidence": "low",
+      "bounds": [
+        0.01584,
+        0.01584
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.cap.fitting_radius",
+      "scene": "bottle",
+      "asset": "cap",
+      "name": "fitting_radius",
+      "unit": "m",
+      "value": 0.0158,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "cap/solve.py:61",
+      "evidence": "Rounded cap radius used by the tracking surface, distinct from its contact envelope.",
+      "confidence": "medium",
+      "bounds": [
+        0.0158,
+        0.0158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.cap.height",
+      "scene": "bottle",
+      "asset": "cap",
+      "name": "height",
+      "unit": "m",
+      "value": 0.01595,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "cap/model.py:63",
+      "evidence": "Profile extends from -8.30 to +7.65 mm in cap coordinates.",
+      "confidence": "low",
+      "bounds": [
+        0.01595,
+        0.01595
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_xx",
+      "value": 2.7626433607508335e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xx",
+      "bounds": [
+        2.7626433607508335e-07,
+        2.7626433607508335e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_xy",
+      "value": -4.786441772321854e-12,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xy",
+      "bounds": [
+        -4.786441772321854e-12,
+        -4.786441772321854e-12
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_xz",
+      "value": -1.1144494976809155e-11,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xz",
+      "bounds": [
+        -1.1144494976809155e-11,
+        -1.1144494976809155e-11
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_yy",
+      "value": 2.759260378826139e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_yy",
+      "bounds": [
+        2.759260378826139e-07,
+        2.759260378826139e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_yz",
+      "value": 3.650264120761672e-09,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_yz",
+      "bounds": [
+        3.650264120761672e-09,
+        3.650264120761672e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_zz",
+      "value": 4.1867352561156425e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_zz",
+      "bounds": [
+        4.1867352561156425e-07,
+        4.1867352561156425e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.cap.inner_radius",
+      "scene": "bottle",
+      "asset": "cap",
+      "name": "inner_radius",
+      "unit": "m",
+      "value": 0.0134,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "cap/model.py:63",
+      "evidence": "Profile interior. The thread stops are handled separately.",
+      "confidence": "low",
+      "bounds": [
+        0.0134,
+        0.0134
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "cap",
+      "name": "mass",
+      "value": 0.0022,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.mass",
+      "bounds": [
+        0.0022,
+        0.0022
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "sliding_friction",
+      "value": 0.43,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.sliding_friction",
+      "bounds": [
+        0.43,
+        0.43
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.environment.studio_floor_y",
+      "scene": "bottle",
+      "asset": "environment",
+      "name": "studio_floor_y",
+      "unit": "m",
+      "value": 0.585,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/setup.py",
+      "evidence": "setup.py, lower bound for an uncalibrated studio backdrop below the reconstructed sleeve.",
+      "confidence": "high",
+      "bounds": [
+        0.585,
+        0.585
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.acceleration_filter_sigma",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "acceleration_filter_sigma",
+      "unit": "s",
+      "value": 0.07971840000000001,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/forcing.py:15-28",
+      "evidence": "Pose second derivative filter width.",
+      "confidence": "high",
+      "bounds": [
+        0.07971840000000001,
+        0.07971840000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.angular_filter_sigma",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "angular_filter_sigma",
+      "unit": "s",
+      "value": 0.06144960000000001,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/forcing.py:15-28",
+      "evidence": "Angular velocity filter width.",
+      "confidence": "high",
+      "bounds": [
+        0.06144960000000001,
+        0.06144960000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.cell_activation_threshold",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "cell_activation_threshold",
+      "unit": "1",
+      "value": 2.75,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Threshold on weighted particle count for active fluid cells.",
+      "confidence": "high",
+      "bounds": [
+        2.75,
+        2.75
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.crowding_speed_gain",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "crowding_speed_gain",
+      "unit": "m/s",
+      "value": 0.033,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Divergence correction per excess weighted particle.",
+      "confidence": "high",
+      "bounds": [
+        0.033,
+        0.033
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.crowding_threshold",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "crowding_threshold",
+      "unit": "1",
+      "value": 6.4,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Weighted particle occupancy threshold for divergence bias.",
+      "confidence": "high",
+      "bounds": [
+        6.4,
+        6.4
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.flip_fraction",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "flip_fraction",
+      "unit": "1",
+      "value": 0.9,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Velocity transfer weight. The PIC contribution produces numerical dissipation.",
+      "confidence": "high",
+      "bounds": [
+        0.9,
+        0.9
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.gravity_magnitude",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "gravity_magnitude",
+      "unit": "m/s^2",
+      "value": 9.81,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json#gravity_m_s2",
+      "evidence": "World gravity applied down the Y axis and transformed into the accelerating bottle frame.",
+      "confidence": "high",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.grid_count_x",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "grid_count_x",
+      "unit": "1",
+      "value": 16,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Grid resolution in the first transverse direction.",
+      "confidence": "high",
+      "bounds": [
+        16,
+        16
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.grid_count_y",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "grid_count_y",
+      "unit": "1",
+      "value": 16,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Grid resolution in the second transverse direction.",
+      "confidence": "high",
+      "bounds": [
+        16,
+        16
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.grid_count_z",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "grid_count_z",
+      "unit": "1",
+      "value": 38,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Grid resolution along the bottle.",
+      "confidence": "high",
+      "bounds": [
+        38,
+        38
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.grid_spacing",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "grid_spacing",
+      "unit": "m",
+      "value": 0.006,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Staggered pressure and velocity grid spacing.",
+      "confidence": "high",
+      "bounds": [
+        0.006,
+        0.006
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.initial_lattice_spacing",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "initial_lattice_spacing",
+      "unit": "m",
+      "value": 0.0032,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/forcing.py:15-28",
+      "evidence": "Seed spacing before selecting the lowest particles in effective gravity.",
+      "confidence": "high",
+      "bounds": [
+        0.0032,
+        0.0032
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.particle_count",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "particle_count",
+      "unit": "1",
+      "value": 10152,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Number of equal-weight particles.",
+      "confidence": "high",
+      "bounds": [
+        10152,
+        10152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.particle_separation",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "particle_separation",
+      "unit": "m",
+      "value": 0.003,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Trigger radius for pairwise separation every second step.",
+      "confidence": "high",
+      "bounds": [
+        0.003,
+        0.003
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.particle_wall_inset",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "particle_wall_inset",
+      "unit": "m",
+      "value": 0.0012,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Particle-centre offset. It is unrelated to PET wall thickness.",
+      "confidence": "high",
+      "bounds": [
+        0.0012,
+        0.0012
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.pic_fraction",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "pic_fraction",
+      "unit": "1",
+      "value": 0.09999999999999998,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:19-54",
+      "evidence": "Complement of the FLIP fraction. This coefficient does not represent viscosity.",
+      "confidence": "high",
+      "bounds": [
+        0.09999999999999998,
+        0.09999999999999998
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.pressure_memory",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "pressure_memory",
+      "unit": "1",
+      "value": 0.995,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Warm-start carryover for previous pressure correction.",
+      "confidence": "high",
+      "bounds": [
+        0.995,
+        0.995
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.pressure_sweeps",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "pressure_sweeps",
+      "unit": "1",
+      "value": 26,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Pressure correction iterations per substep.",
+      "confidence": "high",
+      "bounds": [
+        26,
+        26
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.projection_relaxation",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "projection_relaxation",
+      "unit": "1",
+      "value": 1.75,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Relaxation numerator divided by the count of open neighbours.",
+      "confidence": "high",
+      "bounds": [
+        1.75,
+        1.75
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.reconstruction_voxel",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "reconstruction_voxel",
+      "unit": "m",
+      "value": 0.002,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "fluid/surface.py:9",
+      "evidence": "Density field for isosurface extraction, separate from the pressure grid.",
+      "confidence": "high",
+      "bounds": [
+        0.002,
+        0.002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.seed_inset",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "seed_inset",
+      "unit": "m",
+      "value": 0.00135,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/forcing.py:15-28",
+      "evidence": "Initial wall exclusion distance.",
+      "confidence": "high",
+      "bounds": [
+        0.00135,
+        0.00135
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.separation_gain",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "separation_gain",
+      "unit": "1",
+      "value": 0.33,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Fraction of the short-range pair correction per particle.",
+      "confidence": "high",
+      "bounds": [
+        0.33,
+        0.33
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.settling_steps",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "settling_steps",
+      "unit": "1",
+      "value": 95,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Pre-roll before storing the initial liquid state.",
+      "confidence": "high",
+      "bounds": [
+        95,
+        95
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.speed_limit",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "speed_limit",
+      "unit": "m/s",
+      "value": 1.2,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:31-121",
+      "evidence": "Cap on particle velocity. Advection uses interpolated grid velocity.",
+      "confidence": "high",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.substeps",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "substeps",
+      "unit": "1",
+      "value": 6,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/config.json",
+      "evidence": "Substeps per captured interval.",
+      "confidence": "high",
+      "bounds": [
+        6,
+        6
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.fluid_solver.time_step",
+      "scene": "bottle",
+      "asset": "fluid_solver",
+      "name": "time_step",
+      "unit": "s",
+      "value": 0.005536,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "fluid/flip.cpp:19-54",
+      "evidence": "Camera interval divided by six.",
+      "confidence": "high",
+      "bounds": [
+        0.005536,
+        0.005536
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.coarse_projection_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "coarse_projection_margin",
+      "unit": "m",
+      "value": 8.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/hands.py",
+      "evidence": "hands.py L66-68, final pass on control points.",
+      "confidence": "high",
+      "bounds": [
+        8.5e-05,
+        8.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.final_cage_reprojection_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "final_cage_reprojection_margin",
+      "unit": "m",
+      "value": 6.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/final_fix.py",
+      "evidence": "final_fix.py, numerical guard during the last Blender diagonal-specific collision check.",
+      "confidence": "high",
+      "bounds": [
+        6.5e-05,
+        6.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.maximum_surface_sweeps",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "maximum_surface_sweeps",
+      "unit": "1",
+      "value": 16,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/hands.py",
+      "evidence": "hands.py L71, upper bound for contact sweeps through the subdivision stencil.",
+      "confidence": "high",
+      "bounds": [
+        16,
+        16
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.occluded_patch_trigger",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "occluded_patch_trigger",
+      "unit": "m",
+      "value": 0.0079,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/patch.py",
+      "evidence": "patch.py L13, conservative guard violation threshold for a coherent local motion search.",
+      "confidence": "high",
+      "bounds": [
+        0.0079,
+        0.0079
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.patch_displacement_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "patch_displacement_weight",
+      "unit": "1",
+      "value": 0.047,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/patch.py",
+      "evidence": "patch.py L14, weight on the squared displacement from the observed pose.",
+      "confidence": "high",
+      "bounds": [
+        0.047,
+        0.047
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.patch_search_limit",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "patch_search_limit",
+      "unit": "m",
+      "value": 0.033,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/patch.py",
+      "evidence": "patch.py L10, maximum proposal length for the initial search only.",
+      "confidence": "high",
+      "bounds": [
+        0.033,
+        0.033
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.patch_search_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "patch_search_margin",
+      "unit": "m",
+      "value": 0.00064,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/patch.py",
+      "evidence": "patch.py L26, seed clearance only, before fine projection.",
+      "confidence": "high",
+      "bounds": [
+        0.00064,
+        0.00064
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.patch_transition_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "patch_transition_weight",
+      "unit": "1",
+      "value": 0.059,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/patch.py",
+      "evidence": "patch.py L14, weight on squared inter-frame displacement changes.",
+      "confidence": "high",
+      "bounds": [
+        0.059,
+        0.059
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.proximal_iterations",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "proximal_iterations",
+      "unit": "1",
+      "value": 15,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/hands.py",
+      "evidence": "hands.py L60, proximal pass count.",
+      "confidence": "high",
+      "bounds": [
+        15,
+        15
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.proximal_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "proximal_margin",
+      "unit": "m",
+      "value": 0.00023,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/hands.py",
+      "evidence": "hands.py L60-65, spatially and temporally regularized contact stage.",
+      "confidence": "high",
+      "bounds": [
+        0.00023,
+        0.00023
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.self_contact_reprojection_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "self_contact_reprojection_margin",
+      "unit": "m",
+      "value": 8.1e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/project_self.py",
+      "evidence": "project_self.py, terminal clearance target after resolving finger contacts.",
+      "confidence": "high",
+      "bounds": [
+        8.1e-05,
+        8.1e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.self_local_graph_radius",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "self_local_graph_radius",
+      "unit": "1",
+      "value": 6,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/self.cpp",
+      "evidence": "self.cpp, graph-distance threshold in control-cage edges for classifying local folds.",
+      "confidence": "high",
+      "bounds": [
+        6,
+        6
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.self_local_smoothing_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "self_local_smoothing_weight",
+      "unit": "1",
+      "value": 0.54,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/project_self.py",
+      "evidence": "project_self.py, local curvature update weight at affected joints.",
+      "confidence": "high",
+      "bounds": [
+        0.54,
+        0.54
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.self_maximum_iterations",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "self_maximum_iterations",
+      "unit": "1",
+      "value": 13,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/project_self.py",
+      "evidence": "project_self.py, first pass alternating between finger separation, local fold smoothing and rigid clearance.",
+      "confidence": "high",
+      "bounds": [
+        13,
+        13
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.self_temporal_regularization_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "self_temporal_regularization_weight",
+      "unit": "1",
+      "value": 0.28,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/project_self.py",
+      "evidence": "project_self.py, temporal smoothing weight during the first four steps.",
+      "confidence": "high",
+      "bounds": [
+        0.28,
+        0.28
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.shape_contact_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "shape_contact_margin",
+      "unit": "m",
+      "value": 0.000103,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/elastic.py",
+      "evidence": "elastic.py, conservative clearance target while minimizing local edge distortion.",
+      "confidence": "high",
+      "bounds": [
+        0.000103,
+        0.000103
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.shape_patch_displacement_trigger",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "shape_patch_displacement_trigger",
+      "unit": "m",
+      "value": 0.003,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/elastic.py",
+      "evidence": "elastic.py, displacement threshold for shape regularization inside the selected high-occlusion windows.",
+      "confidence": "high",
+      "bounds": [
+        0.003,
+        0.003
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.shape_reference_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "shape_reference_weight",
+      "unit": "1",
+      "value": 0.55,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/elastic.py",
+      "evidence": "elastic.py, sequence median edge length weight. The remaining weight uses the recorded hand mesh for the current frame.",
+      "confidence": "high",
+      "bounds": [
+        0.55,
+        0.55
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.shape_strain_step_weight",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "shape_strain_step_weight",
+      "unit": "1",
+      "value": 0.66,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/elastic.py",
+      "evidence": "elastic.py, projected local edge-length relaxation weight.",
+      "confidence": "high",
+      "bounds": [
+        0.66,
+        0.66
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.surface_projection_margin",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "surface_projection_margin",
+      "unit": "m",
+      "value": 0.000115,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bottle/hands.py",
+      "evidence": "hands.py L71-79, unilateral margin on the final level-2 mesh relative to the conservative bottle profile.",
+      "confidence": "high",
+      "bounds": [
+        0.000115,
+        0.000115
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.hand.vertex_correction_limit",
+      "scene": "bottle",
+      "asset": "hand",
+      "name": "vertex_correction_limit",
+      "unit": "m",
+      "value": 0.0075,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "cap/contacts.py:36-39",
+      "evidence": "Cap applied to each hand vertex correction in the cached meshes.",
+      "confidence": "high",
+      "bounds": [
+        0.0075,
+        0.0075
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "axial_damping",
+      "value": 0.004,
+      "unit": "N*s/m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive axial guide damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.axial_damping",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "axial_travel_per_radian",
+      "value": 0.0006366197723675814,
+      "unit": "m/rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Lead divided by two pi. Positive local Z points toward the bottle base.",
+      "source": "fluid/drive.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.axial_travel_per_radian",
+      "bounds": [
+        0.0006366197723675814,
+        0.0006366197723675814
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "dry_torque",
+      "value": 0.00175,
+      "unit": "N*m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Coulomb resistance default. No measured breakaway torque.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.dry_torque",
+      "bounds": [
+        0.00175,
+        0.00175
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "hinge_damping",
+      "value": 0.00028,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive dry screw damping. No torque transducer.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.hinge_damping",
+      "bounds": [
+        0.00028,
+        0.00028
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "initial_angle",
+      "value": -0.55,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Zero denotes the tight stop. Negative angles represent opening.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.initial_angle",
+      "bounds": [
+        -0.55,
+        -0.55
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "lead_per_turn",
+      "value": 0.004,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Axial travel per full turn of the engaged cap. No thread gauge was available.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.lead_per_turn",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "limit_time_constant",
+      "value": 0.00062,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Soft limits on both screw coordinates.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.limit_time_constant",
+      "bounds": [
+        0.00062,
+        0.00062
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "maximum_angle",
+      "value": 0.0,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Tight stop. The sign convention follows the constrained integrator.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.maximum_angle",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "minimum_angle",
+      "value": -6.283185307179586,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Single-turn limit. The cap stays engaged.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.minimum_angle",
+      "bounds": [
+        -6.283185307179586,
+        -6.283185307179586
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "orientation_at_seat",
+      "value": 2.264625746136304,
+      "unit": "rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Constant rotation between the cap print frame and the bottle frame at zero opening.",
+      "source": "fluid/drive.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.orientation_at_seat",
+      "bounds": [
+        2.264625746136304,
+        2.264625746136304
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.solver.sample_period",
+      "scene": "bottle",
+      "asset": "solver",
+      "name": "sample_period",
+      "unit": "s",
+      "value": 0.033216,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "timing",
+      "source": "cap/model.npz#t",
+      "evidence": "Time between consecutive aligned acquisition frames.",
+      "confidence": "high",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.1,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_x",
+      "bounds": [
+        0.1,
+        0.1
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.585,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_y",
+      "bounds": [
+        0.585,
+        0.585
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.8,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_z",
+      "bounds": [
+        0.8,
+        0.8
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_x",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_y",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.45,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.span_u",
+      "bounds": [
+        1.45,
+        1.45
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.2,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.span_v",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.thread.angular_gain",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "angular_gain",
+      "unit": "1",
+      "value": 1.15,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#gain",
+      "evidence": "Relative hand angular increment multiplier. It does not measure torque. Grid selection used 119 four-frame pairs. The 79 held-out pairs had 14.26 deg median error vs 10.01 deg from raw hand increments.",
+      "confidence": "low",
+      "bounds": [
+        0.55,
+        1.3
+      ],
+      "bounds_source": "cap/fit_candidates.csv, marginal limits of the 1512 tested combinations."
+    },
+    {
+      "id": "run.bottle.thread.contact_gate_threshold",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "contact_gate_threshold",
+      "unit": "1",
+      "value": 0,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#adc_threshold",
+      "evidence": "Normalised tactile gate onset, with a finite ramp even at zero. Grid selection used 119 four-frame pairs. The 79 held-out pairs had 14.26 deg median error vs 10.01 deg from raw hand increments.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.33
+      ],
+      "bounds_source": "cap/fit_candidates.csv, marginal limits of the 1512 tested combinations."
+    },
+    {
+      "id": "run.bottle.thread.discrete_lag",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "discrete_lag",
+      "unit": "1",
+      "value": 0.23,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#lag",
+      "evidence": "Previous angular increment coefficient in a first-order recurrence. Grid selection used 119 four-frame pairs. The 79 held-out pairs had 14.26 deg median error vs 10.01 deg from raw hand increments.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.69
+      ],
+      "bounds_source": "cap/fit_candidates.csv, marginal limits of the 1512 tested combinations."
+    },
+    {
+      "id": "run.bottle.thread.drive_smoothing_time",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "drive_smoothing_time",
+      "unit": "s",
+      "value": 0.024912000000000004,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:20-22",
+      "evidence": "Gaussian sigma applied to angular increments.",
+      "confidence": "high",
+      "bounds": [
+        0.024912000000000004,
+        0.024912000000000004
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.drive_time_shift",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "drive_time_shift",
+      "unit": "s",
+      "value": 0.0,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#frame_shift",
+      "evidence": "Grid lag in frames converted using the acquisition period. Grid selection used 119 four-frame pairs. The 79 held-out pairs had 14.26 deg median error vs 10.01 deg from raw hand increments.",
+      "confidence": "low",
+      "bounds": [
+        -0.033216,
+        0.033216
+      ],
+      "bounds_source": "cap/fit_candidates.csv, marginal limits of the 1512 tested combinations."
+    },
+    {
+      "id": "run.bottle.thread.finger_motion_weight",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "finger_motion_weight",
+      "unit": "1",
+      "value": 1,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#finger_weight",
+      "evidence": "Finger vs palm rotation mixture. Grid selection used 119 four-frame pairs. The 79 held-out pairs had 14.26 deg median error vs 10.01 deg from raw hand increments.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        1.0
+      ],
+      "bounds_source": "cap/fit_candidates.csv, marginal limits of the 1512 tested combinations."
+    },
+    {
+      "id": "run.bottle.thread.gate_transition_width",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "gate_transition_width",
+      "unit": "1",
+      "value": 0.155,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:20-22",
+      "evidence": "Normalised tactile activation ramp.",
+      "confidence": "high",
+      "bounds": [
+        0.155,
+        0.155
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.initial_angle",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "initial_angle",
+      "unit": "rad",
+      "value": -0.55,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:37-41",
+      "evidence": "Zero denotes the tight stop. Negative angles represent opening.",
+      "confidence": "low",
+      "bounds": [
+        -0.55,
+        -0.55
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.lead_per_turn",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "lead_per_turn",
+      "unit": "m",
+      "value": 0.004,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:37-41",
+      "evidence": "Axial travel per full turn of the engaged cap. No thread gauge was available.",
+      "confidence": "low",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.maximum_angle",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "maximum_angle",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:37-41",
+      "evidence": "Tight stop. The sign convention follows the constrained integrator.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.minimum_angle",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "minimum_angle",
+      "unit": "rad",
+      "value": -6.283185307179586,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/dynamics.py:37-41",
+      "evidence": "Single-turn limit. The cap stays engaged.",
+      "confidence": "low",
+      "bounds": [
+        -6.283185307179586,
+        -6.283185307179586
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.thread.print_phase_reference",
+      "scene": "bottle",
+      "asset": "thread",
+      "name": "print_phase_reference",
+      "unit": "rad",
+      "value": 0.17117503380223525,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "cap/twist_fit.json#angle0_deg",
+      "evidence": "Initial logo phase from F142–168, independent of the assumed thread offset.",
+      "confidence": "medium",
+      "bounds": [
+        0.17117503380223525,
+        0.17117503380223525
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "common/mj_inputs/bottle/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "id": "run.bottle.water.density",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "density",
+      "unit": "kg/m^3",
+      "value": 998.2,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "mass_accounting",
+      "source": "fluid/forcing.py:29",
+      "evidence": "Mass conversion only. No density-dependent feedback on the bottle or pressure projection.",
+      "confidence": "medium",
+      "bounds": [
+        998.2,
+        998.2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.initial_fill_fraction",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "initial_fill_fraction",
+      "unit": "1",
+      "value": 0.93,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/config.json#initial_fill_fraction",
+      "evidence": "Three right-wrist frames selected 0.93. Five held-out readings gave 5.36 mm mean error. The Python fallback of 0.915 was overridden.",
+      "confidence": "medium",
+      "bounds": [
+        0.895,
+        0.94
+      ],
+      "bounds_source": "fluid/fit.csv tests exactly 0.895, 0.915, 0.93 and 0.94."
+    },
+    {
+      "id": "run.bottle.water.inner_cavity_guard_margin",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "inner_cavity_guard_margin",
+      "unit": "m",
+      "value": 3.5e-06,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bottle/water.py",
+      "evidence": "water.py L7, numerical clearance for all triangle-slab intersections at the wall, recess and opening.",
+      "confidence": "high",
+      "bounds": [
+        3.5e-06,
+        3.5e-06
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.level_reference_f132",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "level_reference_f132",
+      "unit": "m",
+      "value": 0.0314,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "fluid/audit.json#manual_axis_mm",
+      "evidence": "Hand-picked right-wrist liquid-level distance from the cap centre, along the bottle axis. Refraction is uncorrected.",
+      "confidence": "low",
+      "bounds": [
+        0.0314,
+        0.0314
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.level_reference_f140",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "level_reference_f140",
+      "unit": "m",
+      "value": 0.032299999999999995,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "fluid/audit.json#manual_axis_mm",
+      "evidence": "Hand-picked right-wrist liquid-level distance from the cap centre, along the bottle axis. Refraction is uncorrected.",
+      "confidence": "low",
+      "bounds": [
+        0.032299999999999995,
+        0.032299999999999995
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.level_reference_f205",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "level_reference_f205",
+      "unit": "m",
+      "value": 0.0337,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "fluid/audit.json#manual_axis_mm",
+      "evidence": "Hand-picked right-wrist liquid-level distance from the cap centre, along the bottle axis. Refraction is uncorrected.",
+      "confidence": "low",
+      "bounds": [
+        0.0337,
+        0.0337
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.mass",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "mass",
+      "unit": "kg",
+      "value": 0.3629535894369581,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "mass_accounting",
+      "source": "fluid/config.json#liquid_mass_g",
+      "evidence": "Reported mass from the fitted volume and assumed density. No two-way coupling.",
+      "confidence": "medium",
+      "bounds": [
+        0.3629535894369581,
+        0.3629535894369581
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.maximum_volume_correction_residual",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "maximum_volume_correction_residual",
+      "unit": "m^3",
+      "value": 2.5e-10,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bottle/water.py",
+      "evidence": "water.py L22, stopping tolerance for free surface volume recovery before export.",
+      "confidence": "high",
+      "bounds": [
+        2.5e-10,
+        2.5e-10
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.surface_recovery_boundary_offset",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "surface_recovery_boundary_offset",
+      "unit": "m",
+      "value": 0.00042,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bottle/water.py",
+      "evidence": "water.py L17, excludes the wall contact strip from volume recovery.",
+      "confidence": "high",
+      "bounds": [
+        0.00042,
+        0.00042
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.surface_recovery_transition_width",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "surface_recovery_transition_width",
+      "unit": "m",
+      "value": 0.003,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bottle/water.py",
+      "evidence": "water.py L17, smooth transition to full free-surface displacement.",
+      "confidence": "high",
+      "bounds": [
+        0.003,
+        0.003
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bottle.water.volume",
+      "scene": "bottle",
+      "asset": "water",
+      "name": "volume",
+      "unit": "m^3",
+      "value": 0.0003636080839881367,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "initialization",
+      "source": "fluid/config.json#water_ml",
+      "evidence": "Cavity volume multiplied by fitted fill fraction. Used in surface-volume matching.",
+      "confidence": "medium",
+      "bounds": [
+        0.0003636080839881367,
+        0.0003636080839881367
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · Fit</title>
+<style>
+  .desk { grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "map insp" "dock insp"; }
+  #mappane { grid-area: map; } #dock { grid-area: dock; } #insp { grid-area: insp; }
+  /* The map: every cell is one pair of friction and mass, replayed from nine starts. */
+  #map { flex: 1; min-height: 0; display: grid; grid-template-columns: 58px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 46px; padding: 4px 22px 14px 14px; }
+  #cells { display: grid; gap: 3px; min-height: 0; }
+  .cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 6px; border: 1px solid transparent; font: 500 11px var(--mono); color: var(--ink); cursor: default;
+    background: rgb(var(--tone) / calc(.05 + var(--v) * .62)); transition: transform .14s ease, border-color .14s ease; }
+  .cell:hover, .cell.on { border-color: var(--ink); transform: scale(1.04); z-index: 2; }
+  .cell.dim { color: var(--ink-4); }
+  .cell.model { box-shadow: inset 0 0 0 2px var(--red); }
+  .cell.fitted { box-shadow: inset 0 0 0 2px var(--ac-hi), 0 0 18px rgb(var(--ac-rgb) / .5); }
+  .cell.need::after { content: ""; position: absolute; left: -3px; top: 2px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--ink); opacity: .75; }
+  .ax-y { display: grid; gap: 3px; padding-right: 10px; font: 500 10.5px var(--mono); color: var(--ink-4); text-align: right; }
+  .ax-y span { display: grid; align-items: center; }
+  .ax-y span.on, .ax-x span.on { color: var(--ink); }
+  .ax-x { display: grid; gap: 3px; padding-top: 8px; font: 500 10.5px var(--mono); color: var(--ink-4); text-align: center; align-content: start; }
+  .ax-x b { grid-column: 1 / -1; margin-top: 7px; font: 500 11.5px var(--sans); color: var(--ink-3); }
+  .ax-corner { display: flex; align-items: flex-start; justify-content: flex-end; padding: 8px 10px 0 0; font: 500 10px var(--mono); color: var(--ink-4); }
+  .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+  .legend .bar { width: 2px; background: var(--ink); opacity: .75; }
+  /* Before and after, on the same three numbers. */
+  .delta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 2px 18px 18px; }
+  .delta .d { padding: 13px 15px; border-radius: 12px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .7); }
+  .delta .d h5 { margin: 0; font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+  .delta .d div { display: flex; align-items: baseline; gap: 9px; margin-top: 9px; font: 540 26px/1 var(--sans); letter-spacing: -0.03em; white-space: nowrap; }
+  .delta .d div s { text-decoration: none; font-size: 16px; font-weight: 450; color: var(--red); }
+  .delta .d div em { font-style: normal; font-size: 14px; color: var(--ink-4); }
+  .delta .d div b { font-weight: 540; color: var(--ac-hi); }
+  .delta .d p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-4); }
+  .params { display: flex; flex-direction: column; gap: 8px; }
+  .param { padding: 12px 13px; border-radius: 11px; border: 1px solid var(--hair-2); background: var(--fill); }
+  .param .h { display: flex; align-items: baseline; gap: 8px; }
+  .param .h b { font-size: 13px; font-weight: 600; }
+  .param .h span { margin-left: auto; font: 500 10px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-4); white-space: nowrap; }
+  .param.hit { border-color: rgb(var(--ac-rgb) / .45); } .param.hit .h span { color: var(--ac-hi); }
+  .param .v { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font: 540 20px/1 var(--sans); letter-spacing: -0.02em; }
+  .param .v s { text-decoration: none; font-size: 14px; font-weight: 450; color: var(--ink-4); }
+  .param .v em { font-style: normal; font-size: 13px; color: var(--ink-4); }
+  .param p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); }
+  @media (max-width: 1080px), (max-height: 600px) { #mappane { min-height: 520px; } .delta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit stagepane" id="mappane" aria-label="Parameter map">
+    <div class="pane-h">
+      <h3>Parameter map</h3>
+      <div class="seg" id="layers"><button type="button" data-layer="carried_share" class="on">Carried</button><button type="button" data-layer="agreement">Contact agreement</button><button type="button" data-layer="object_error_mm">Object error</button></div>
+      <span class="sp"></span>
+      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span><i class="bar"></i>friction needed at this mass</span></div>
+    </div>
+    <div id="map">
+      <div class="ax-y" id="ax-y"></div><div id="cells"></div>
+      <div class="ax-corner">mass</div><div class="ax-x" id="ax-x"></div>
+    </div>
+  </section>
+  <section class="pane glass lit" id="dock" aria-label="Before and after">
+    <div class="pane-h"><h3>Hand model against fit</h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
+    <div class="delta" id="delta"></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Fit">
+    <div class="pane-h"><h3 id="insp-title">Fitted to the recording</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-b" id="inspb"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const { el, chip } = Flow;
+let fit = null, layer = 'carried_share', held = null;
+const LAYER = {
+  carried_share: { tone: '--ac-rgb', v: x => x, text: (x, n) => Math.round(x * n) + '/' + n, what: n => `starts out of ${n} in which the piece is still in the hand at the recorded release` },
+  agreement: { tone: '159 198 232', v: x => Math.max(0, (x - .78) / .2), text: x => x.toFixed(2), what: () => 'share of the time the simulated pads agree with the glove, mean over the starts' },
+  object_error_mm: { tone: '--red-rgb', v: x => Math.min(1, x / 110), text: x => x > 999 ? '>1 m' : Math.round(x), what: () => 'distance in mm between the piece and where the recording has it while held, mean over the starts' },
+};
+const grams = kg => (kg * 1000) + ' g';
+
+function drawMap() {
+  const g = fit.grid, L = LAYER[layer], mus = g.pad_friction, masses = g.mass_kg, rows = masses.map((_, i) => masses.length - 1 - i);   // light pieces at the bottom
+  const cells = document.getElementById('cells'), tone = L.tone.startsWith('--') ? `var(${L.tone})` : L.tone;
+  cells.style.gridTemplateColumns = `repeat(${mus.length}, minmax(0, 1fr))`; cells.style.gridTemplateRows = `repeat(${masses.length}, minmax(0, 1fr))`;
+  cells.replaceChildren(...rows.flatMap(r => mus.map((mu, c) => {
+    const x = g[layer][r][c], need = fit.needed_pad_friction[String(masses[r])];
+    const cls = ['cell', mu === fit.baseline.pad_friction && masses[r] === fit.baseline.mass_kg ? 'model' : '', mu === fit.fitted.pad_friction && masses[r] === fit.fitted.mass_kg ? 'fitted' : '',
+      need === mu ? 'need' : '', L.v(x) < .12 ? 'dim' : '', held && held[0] === r && held[1] === c ? 'on' : ''].join(' ');
+    return el('div', { class: cls, style: `--tone:${tone};--v:${L.v(x).toFixed(3)}`, text: L.text(x, g.starts), onmouseenter: () => pick(r, c), onclick: () => pick(r, c) });
+  })));
+  const ay = document.getElementById('ax-y'), ax = document.getElementById('ax-x');
+  ay.style.gridTemplateRows = cells.style.gridTemplateRows; ax.style.gridTemplateColumns = cells.style.gridTemplateColumns;
+  ay.replaceChildren(...rows.map(r => el('span', { class: held && held[0] === r ? 'on' : '', text: grams(masses[r]) })));
+  ax.replaceChildren(...mus.map((mu, c) => el('span', { class: held && held[1] === c ? 'on' : '', text: mu.toFixed(1) })), el('b', { text: 'Fingertip friction' }));
+  document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('on', b.dataset.layer === layer));
+  bar.set(`${fit.rollouts} replays in ${fit.seconds} s on CPU · each cell: ${L.what(g.starts)}`);
+}
+function pick(r, c) { held = [r, c]; drawMap(); drawCell(); }
+
+function drawCell() {
+  const g = fit.grid, [r, c] = held || [g.mass_kg.indexOf(fit.fitted.mass_kg), g.pad_friction.indexOf(fit.fitted.pad_friction)], n = g.starts;
+  const box = document.getElementById('cell');
+  if (!box) return;
+  const isModel = g.pad_friction[c] === fit.baseline.pad_friction && g.mass_kg[r] === fit.baseline.mass_kg, isFit = g.pad_friction[c] === fit.fitted.pad_friction && g.mass_kg[r] === fit.fitted.mass_kg;
+  box.replaceChildren(el('h4', { text: 'This cell' + (isModel ? ' · hand model' : isFit ? ' · fitted' : '') }), el('div', { class: 'kvs' }, [
+    el('span', { text: 'Fingertip friction' }), el('span', { text: g.pad_friction[c].toFixed(1) }),
+    el('span', { text: 'Object mass' }), el('span', { text: grams(g.mass_kg[r]) }),
+    el('span', { text: 'Carried' }), el('span', { text: `${Math.round(g.carried_share[r][c] * n)} of ${n} starts` }),
+    el('span', { text: 'Lifted' }), el('span', { text: `${Math.round(g.lifted_share[r][c] * n)} of ${n} starts` }),
+    el('span', { text: 'Contact agreement' }), el('span', { text: g.agreement[r][c].toFixed(3) }),
+    el('span', { text: 'Object error' }), el('span', { text: g.object_error_mm[r][c] > 999 ? 'over 1 m, thrown clear' : g.object_error_mm[r][c].toFixed(1) + ' mm' }),
+  ]));
+}
+
+function drawSide() {
+  const b = fit.baseline, f = fit.fitted, n = fit.grid.starts, rep = fit.replay;
+  document.getElementById('ep').textContent = fit.episode;
+  document.getElementById('dock-note').textContent = `same reference, same ${n} starts, object mass ${grams(f.mass_kg)}`;
+  const d = (title, before, after, unit, note) => el('div', { class: 'd' }, [el('h5', { text: title }), el('div', {}, [el('s', { text: before }), el('em', { text: '→' }), el('b', { text: after }), unit ? el('em', { text: unit }) : null]), el('p', { text: note })]);
+  document.getElementById('delta').replaceChildren(
+    d('Carried', Math.round(b.carried_share * n) + '/' + n, Math.round(f.carried_share * n) + '/' + n, 'starts', `friction ${b.pad_friction} → ${f.pad_friction}. The ${n - Math.round(f.carried_share * n)} starts still lost are left for a policy.`),
+    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the recorded start alone it is ${rep.agreement.toFixed(2)}.`),
+    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the recorded start alone it is ${rep.object_error_mm.mean_while_held} mm.`));
+  const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
+  document.getElementById('inspb').replaceChildren(
+    el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'NOT MEASURED ON HARDWARE')]),
+    el('p', { class: 'say', style: 'margin-top:14px', text: 'The reference is replayed over a grid of fingertip friction and object mass. What the recording can check is kept as the score: the piece is carried, and the pads touch when the glove says.' }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Parameters' }), el('div', { class: 'params' }, fit.parameters.map(p => el('div', { class: 'param' + (p.fitted != null ? ' hit' : '') }, [
+      el('div', { class: 'h' }, [el('b', { text: p.name }), el('span', { text: p.identified })]),
+      el('div', { class: 'v' }, p.fitted != null ? [el('s', { text: unit(p)(p.model_value) }), el('em', { text: '→' }), '≥ ' + unit(p)(p.fitted)] : [unit(p)(p.model_value), el('em', { text: 'kept' })]),
+      el('p', { text: `${p.model_source[0].toUpperCase() + p.model_source.slice(1)}. ${p.note[0].toUpperCase() + p.note.slice(1)}.` })])))]),
+    el('div', { class: 'sec', id: 'cell' }),
+    Flow.exchange('physics'),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/pinch?fit=1', text: 'Watch the replay at the fitted friction →' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What this fit is not' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
+  drawCell();
+}
+
+document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { layer = b.dataset.layer; drawMap(); });
+document.getElementById('cells').addEventListener('mouseleave', () => { held = null; drawMap(); drawCell(); });
+Flow.header('physics', { kind: 'warn', text: 'FIT IN SIMULATION · NOT MEASURED ON HARDWARE' }, { view: 'fit' });
+const bar = Flow.status('CyberPhysics · Fit');
+(async () => {
+  try {
+    fit = await Flow.json('/assets/scribe/scribe-fit.json');
+    drawSide(); drawMap();
+  } catch (e) {
+    document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'Run tools/pipeline/run.py to fit friction and mass to the recording. ' + String(e.message || e) })]));
+  }
+  document.body.dataset.ready = 'fit';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "schema": "cyberstudio.arena-season/v1",
+  "id": "s0",
+  "title": "Season 0 · Assembling Christmas, stage by stage",
+  "status": "skeleton",
+  "task": "assembling-christmas",
+  "open_units": [
+    "cut-tape",
+    "open-box",
+    "lift-box",
+    "pour-parts",
+    "tidy-up",
+    "glue-base",
+    "assemble-tree",
+    "chain"
+  ],
+  "policy_trials": 1536,
+  "chain_runs": 512
+}

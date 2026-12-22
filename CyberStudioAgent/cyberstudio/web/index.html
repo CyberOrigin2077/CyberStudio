@@ -1,0 +1,1953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<title>CyberStudio · Assembling Christmas</title>
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  .app { position: relative; height: 100vh; overflow: hidden; --side-l: 350px; --side-r: 355px; }
+  /* Narrower windows: slimmer side panels, so the bench keeps a usable strip between them. */
+  @media (max-width: 1240px) { .app { --side-l: 300px; --side-r: 312px; } }
+  @media (max-width: 1040px) { .app { --side-l: 252px; --side-r: 272px; } }
+
+  /* The tools of the bench, shown in the bar of the stage: which body, and what to do with it. */
+  .body-switcher {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: var(--fill); border: 1px solid var(--hair); padding: 3px 4px 3px 10px; border-radius: 9px;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex: none;
+    background: var(--ac); box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .6);
+    animation: ping 2.4s ease-out infinite;
+  }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .55); } 70%, 100% { box-shadow: 0 0 0 8px rgb(var(--ac-rgb) / 0); } }
+  .body-meta { font-size: 12px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .body-meta strong { color: var(--ink); font-weight: 600; }
+  .hdr-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .hdr-actions .hdr-sep { width: 1px; height: 18px; background: var(--hair-2); margin: 0 3px; }
+  .hdr-quiet { background: transparent; border-color: transparent; color: var(--ink-3); padding: 6px 9px; }
+  .hdr-quiet:hover { color: var(--ink); }
+  @media (max-width: 1680px) { .body-meta .body-detail { display: none; } }
+  @media (max-width: 1240px) { #btn-real-eval, #btn-guide { display: none; } }
+
+  /* The 3D stage fills the bench; the side panels float over it as glass. */
+  main { position: absolute; inset: 0; overflow: hidden; }
+  .col {
+    position: absolute; top: 12px; bottom: 12px; left: 12px; width: var(--side-l); z-index: 3;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: var(--r-lg);
+  }
+  .col:last-child { left: auto; right: 12px; width: var(--side-r); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; margin: 9px 9px 0; padding: 3px; border-radius: 10px; background: var(--fill); flex: none; }
+  .tab {
+    flex: 1; padding: 6px 6px; text-align: center; background: transparent; border-color: transparent;
+    border-radius: 7px; color: var(--ink-4); font-size: 12px;
+  }
+  .tab:not(.active):hover { background: transparent; border-color: transparent; color: var(--ink); }
+  .pane { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+  .pane.active { display: flex; }
+
+  /* Chat */
+  .chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 9px 12px 10px; border-radius: 10px; line-height: 1.55; font-size: 12.5px; }
+  .msg-body { white-space: pre-wrap; }
+  .msg-body code { background: var(--ac-soft); padding: 1px 4px; border-radius: 4px; font-size: 11px; }
+  .msg.agent {
+    background: linear-gradient(180deg, rgb(16 28 22 / .92), rgb(11 19 15 / .92));
+    box-shadow: inset 0 0 0 1px rgb(var(--ac-rgb) / .18), inset 2px 0 0 var(--ac);
+    align-self: flex-start; max-width: 96%; border-top-left-radius: 4px;
+  }
+  .msg.user { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hair); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px; }
+  .msg-head { font: 500 10px var(--mono); color: var(--ink-4); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+  .chat-hint { padding: 8px 12px 0; font-size: 11px; color: var(--ink-4); border-top: 1px solid var(--hair); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px 9px; }
+  .chip { font-size: 11.5px; font-weight: 450; padding: 4px 9px; border-radius: 7px; border-color: var(--hair); color: var(--ink-2); }
+  .chip:hover { border-color: var(--ac-line); color: var(--ac-hi); background: var(--ac-soft); }
+  .chat-input-row { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--hair); }
+  .chat-input-row input, .text-input {
+    flex: 1; min-width: 0; background: var(--well); border: 1px solid var(--hair-2);
+    color: var(--ink); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12.5px; outline: none;
+  }
+  .chat-input-row input:focus, .text-input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
+
+  /* Skills */
+  .scroll-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .skill-card, .card { position: relative; padding: 12px; }
+  .skill-card { background: var(--fill); border: 1px solid var(--hair); border-radius: var(--r-md); }
+  .skill-card.active { background: rgb(var(--ac-rgb) / .07); border-color: var(--ac-line); box-shadow: var(--glow); }
+  .skill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .skill-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .skill-sub { font-size: 11px; color: var(--ink-4); margin-top: 2px; }
+  .skill-desc { color: var(--ink-3); font-size: 11.8px; line-height: 1.45; margin: 7px 0; }
+  .skill-meta { font-size: 10.5px; color: var(--ink-4); }
+  .skill-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* Files */
+  .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--hair); }
+  .file-bar select { flex: 1 1 auto; min-width: 0; }
+  .file-bar > div { flex: none; }
+  .file-hint { padding: 8px 12px; font-size: 11px; line-height: 1.45; color: var(--ink-4); border-bottom: 1px solid var(--hair); }
+  textarea.editor {
+    flex: 1; width: 100%; resize: none; border: none; outline: none;
+    background: var(--well); color: var(--ink-2); padding: 12px;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
+  }
+
+  /* Center 3D viewport */
+  .stage-wrap { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+  #stage { position: absolute; inset: 0; }
+  /* Soft fades keep the HUD legible over the lit bench. */
+  .stage-wrap::before, .stage-wrap::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  .stage-wrap::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgb(7 12 10 / .9), transparent); }
+  .stage-hud-top {
+    position: absolute; top: 24px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+  }
+  .hud-pill { pointer-events: auto; border-radius: var(--r-md); padding: 9px 13px; }
+  .hud-title { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+  .hud-k { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); }
+  .hud-v { font-family: var(--mono); font-size: 11px; color: var(--ac-hi); margin-top: 2px; }
+  .stage-bottom {
+    position: absolute; bottom: 14px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .stage-bottom > * { pointer-events: auto; }
+  .stage-dock { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; border-radius: 12px; padding: 7px 10px; max-width: 100%; }
+  .dock-group { display: flex; align-items: center; gap: 5px; }
+  .dock-btn { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+  .dock-k { font: 500 9px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); margin: 0 1px 0 2px; }
+  .scene-switch { display: inline-flex; }
+  .scene-switch .dock-btn:first-child { border-radius: 7px 0 0 7px; }
+  .scene-switch .dock-btn:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
+  .scene-switch .dock-btn.active { position: relative; }
+  @media (max-width: 1320px) { .dock-k { display: none; } }
+
+  /* Lower third: which stage the hands are showing right now */
+  .stage-now {
+    align-self: flex-start; pointer-events: none; display: flex; align-items: flex-end; gap: 12px;
+    opacity: 0; transform: translateY(8px); transition: opacity 0.35s ease, transform 0.35s ease;
+    text-shadow: 0 2px 18px rgb(0 0 0 / .85);
+  }
+  .stage-now.on { opacity: 1; transform: none; }
+  .sn-idx {
+    font-family: var(--mono); font-weight: 700; font-size: 58px; line-height: 0.86; letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #ffffff 8%, var(--ac-hi) 45%, var(--ac) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgb(var(--ac-rgb) / .5));
+  }
+  .sn-label { font-size: 21px; font-weight: 600; letter-spacing: -0.005em; line-height: 1.15; text-shadow: 0 1px 10px rgb(4 9 6 / .85), 0 0 2px rgb(4 9 6 / .9); }
+  .sn-sub {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
+    margin-top: 5px; padding: 4px 8px; border-radius: 5px; background: rgb(7 12 10 / .82); border: 1px solid var(--hair-2);
+  }
+  .sn-sub b { color: var(--ac-hi); font-weight: 600; }
+
+  /* Right column: guide, practice, signals */
+  .card-title { margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title .badge { text-transform: none; letter-spacing: 0.02em; }
+  .card-sub { font-size: 11px; line-height: 1.45; color: var(--ink-4); margin: -3px 0 9px; }
+  .opt-row { display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); margin-bottom: 9px; cursor: pointer; }
+  .opt-row input { margin: 1px 0 0; }
+
+  /* Start here: three steps for a first visit */
+  .guide { background: linear-gradient(160deg, rgb(var(--ac-rgb) / .13), rgb(var(--ac-rgb) / .03) 58%), var(--face); border-color: rgb(var(--ac-rgb) / .34); box-shadow: var(--glow); }
+  .guide .card-title { color: var(--ac-hi); }
+  .guide-x { padding: 1px 7px; font-size: 10.5px; border-radius: 5px; background: transparent; color: var(--ink-4); }
+  .guide-intro { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .step { display: grid; grid-template-columns: 22px 1fr auto; gap: 9px; align-items: center; padding: 8px 9px; border-radius: 9px; background: rgb(5 9 7 / .55); border: 1px solid var(--hair); }
+  .step-n {
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: 600 11px var(--mono); color: var(--ac-hi); border: 1.5px solid var(--ac-line); background: var(--ac-deep);
+  }
+  .step.done .step-n { background: var(--ac); border-color: var(--ac); color: var(--ac-ink); }
+  .step b { display: block; font-size: 12.5px; font-weight: 600; }
+  .step small { display: block; font-size: 11px; line-height: 1.4; color: var(--ink-4); margin-top: 1px; }
+  .step button { padding: 5px 10px; font-size: 11.5px; white-space: nowrap; }
+  .guide-foot { margin-top: 9px; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+
+  /* Result in one sentence, above the numbers */
+  .plain { font-size: 12.5px; line-height: 1.55; color: var(--ink); margin: 0 0 9px; padding: 9px 11px; border-radius: 9px; background: var(--ac-soft); border: 1px solid rgb(var(--ac-rgb) / .26); }
+  .plain small { display: block; margin-top: 4px; font-size: 11px; color: var(--amber); }
+  .plain b { color: var(--ac-hi); font-weight: 600; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .7); } 100% { box-shadow: 0 0 0 12px rgb(var(--ac-rgb) / 0); } }
+  .plain.flash { animation: flash 0.9s ease-out 2; }
+
+  .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+  .kpi { background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 8px 10px; }
+  .kpi:first-child {
+    grid-column: 1 / -1; position: relative; overflow: hidden; padding: 11px 12px 12px;
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgb(var(--ac-rgb) / .2), transparent 55%),
+      radial-gradient(rgb(var(--cr) / .05) 1px, transparent 1.2px) 0 0 / 12px 12px,
+      var(--well);
+    border-color: rgb(var(--ac-rgb) / .32);
+  }
+  .kpi-label { font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); }
+  .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+  .kpi-val.pos { color: var(--ac-hi); }
+  .kpi:first-child .kpi-val {
+    font-size: 42px; line-height: 1.05; letter-spacing: -0.04em; margin-top: 3px;
+    background: linear-gradient(92deg, #d9ffe9 0%, var(--ac-hi) 40%, var(--ac) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgb(var(--ac-rgb) / .38));
+  }
+  .kpi-tag {
+    display: inline-block; margin-top: 8px; font: 500 9.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--amber); background: rgb(var(--amber-rgb) / .1); border: 1px solid rgb(var(--amber-rgb) / .3); border-radius: 5px; padding: 2px 6px;
+  }
+  .chart-box { background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 6px 6px 2px; margin: 8px 0; }
+  .diag-box {
+    background: linear-gradient(180deg, rgb(var(--amber-rgb) / .09), rgb(var(--amber-rgb) / .03)); border: 1px solid rgb(var(--amber-rgb) / .28);
+    border-radius: 9px; padding: 9px 11px; font-size: 11.5px; line-height: 1.5; margin-top: 9px; color: var(--ink-2);
+  }
+  .diag-box strong { color: var(--amber); font-weight: 600; }
+  .diag-box div + div { margin-top: 5px; }
+
+  /* Touch bars */
+  .tactile-grid { display: flex; flex-direction: column; gap: 5px; }
+  .t-row { display: grid; grid-template-columns: 66px 1fr 1fr; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; }
+  .t-row > span:first-child { color: var(--ink-4); }
+  .t-head { color: var(--ink-4); margin-bottom: 4px; }
+  .t-bar-bg { height: 6px; background: var(--well); border-radius: 99px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); }
+  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #0a8f40, var(--ac) 60%, var(--ac-hi)); border-radius: 99px; transition: width 0.25s ease; box-shadow: 0 0 8px rgb(var(--ac-rgb) / .5); }
+
+  /* Joint grid */
+  .joint-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-family: var(--mono); font-size: 10px; }
+  .j-cell { background: var(--well); border: 1px solid var(--hair); border-radius: 6px; padding: 4px 6px; display: flex; justify-content: space-between; }
+  .j-cell span:first-child { color: var(--ink-4); }
+
+  .ticket { padding: 6px 0; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 8px; }
+  .ticket b { display: block; font: 600 11.5px var(--mono); color: var(--ac-hi); }
+  .ticket small { font-size: 10.5px; color: var(--ink-4); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgb(3 6 4 / .74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    position: relative; width: 560px; max-width: calc(100vw - 32px);
+    background: linear-gradient(180deg, #0f1a15, #0a110d); border: 1px solid rgb(var(--ac-rgb) / .36); border-radius: var(--r-lg); padding: 18px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / .7), 0 0 60px rgb(var(--ac-rgb) / .1);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .modal p { color: var(--ink-3); line-height: 1.5; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 11.5px; color: var(--ink-4); }
+  .modal pre {
+    background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 11px; margin: 0;
+    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: var(--ac-hi); line-height: 1.5;
+  }
+  #modal-mcp .modal { width: 680px; }
+  .connect-rows { display: grid; gap: 6px; margin: 0 0 10px; }
+  .connect-row {
+    display: grid; grid-template-columns: 148px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+    padding: 8px 10px; background: var(--well); border: 1px solid var(--hair); border-radius: 9px;
+  }
+  .connect-row .who { font-size: 11.5px; color: var(--ink-4); line-height: 1.35; }
+  .connect-row .who b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .connect-row > code { font: 11.5px/1.5 var(--mono); color: var(--ac-hi); overflow-wrap: anywhere; min-width: 0; }
+  .connect-note { grid-column: 2 / -1; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+  .connect-note code, .modal-foot code { font-family: var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .modal details { margin-top: 2px; }
+  .modal summary { cursor: pointer; padding: 4px 0 8px; font-size: 12px; color: var(--ink-3); }
+  .modal summary:hover { color: var(--ink); }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60;
+    background: rgb(11 19 15 / .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ac-line); color: var(--ink);
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgb(0 0 0 / .5), 0 0 30px rgb(var(--ac-rgb) / .18); display: none;
+  }
+
+  /* Assembling Christmas stage timeline */
+  .stage-strip {
+    align-self: stretch;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px 0;
+    border-radius: 12px; padding: 8px 10px 7px;
+  }
+  .stage-group {
+    font: 500 9px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+    color: var(--ink-4); border-bottom: 1px solid var(--hair-2); padding: 0 0 4px; margin: 0 3px;
+    background: none; border-radius: 0; border-width: 0 0 1px 0;
+  }
+  .stage-group:hover { color: var(--ac-hi); background: none; border-color: var(--ac-line); }
+  .stage-cell {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 4px 0 0; background: none; border: none; min-width: 0;
+  }
+  .stage-cell:hover { background: none; }
+  /* Rail between the dots; it fills in as stages complete. */
+  .stage-cell::before {
+    content: ""; position: absolute; top: 13px; left: 50%; width: 100%; height: 2px; border-radius: 2px;
+    background: var(--hair-2);
+  }
+  .stage-cell:last-child::before { display: none; }
+  .stage-cell.done::before { background: linear-gradient(90deg, var(--ac), rgb(var(--ac-rgb) / .55)); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .45); }
+  .stage-dot {
+    position: relative; width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--hair-3); color: var(--ink-4); background: #0c1410;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; transition: 0.2s ease;
+  }
+  .stage-label { font-size: 9.5px; font-weight: 500; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .stage-cell.done .stage-dot { background: var(--ac-deep); border-color: var(--ac); color: var(--ac-hi); }
+  .stage-cell.active .stage-dot {
+    background: var(--ac); border-color: #c9ffe0; color: var(--ac-ink); transform: scale(1.18);
+    box-shadow: 0 0 0 4px rgb(var(--ac-rgb) / .2), 0 0 18px rgb(var(--ac-rgb) / .9);
+  }
+  .stage-cell.active .stage-label, .stage-cell:hover .stage-label { color: var(--ink); }
+  .stage-cell:hover .stage-dot { border-color: var(--ac); }
+  @media (max-width: 1180px) { .stage-label { display: none; } }
+
+  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 4px 0; border-bottom: 1px solid var(--hair); }
+  .round-row .rk { font-family: var(--mono); color: var(--ink-4); }
+  .round-row .rc { font-family: var(--mono); color: var(--ink-4); font-size: 10.5px; }
+  .round-row .rv { font-family: var(--mono); font-weight: 600; min-width: 46px; text-align: right; }
+  .break-head { font-size: 10.5px; color: var(--ink-4); display: flex; justify-content: space-between; gap: 8px; }
+  .break-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 58px; margin-top: 6px; }
+  .break-col { display: flex; gap: 1px; align-items: flex-end; height: 100%; }
+  .break-col i { flex: 1; display: block; border-radius: 3px 3px 0 0; min-height: 1px; }
+  .break-col i.a { background: linear-gradient(180deg, var(--red), rgb(var(--red-rgb) / .4)); }
+  .break-col i.b { background: linear-gradient(180deg, var(--ac-hi), rgb(var(--ac-rgb) / .55)); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .35); }
+  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--ink-4); text-align: center; margin-top: 3px; }
+  .gate-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; margin-top: 9px; }
+  .gate-row .mono-fine, .mono-fine { font-family: var(--mono); color: var(--ink-4); font-size: 10px; }
+  .fine-note { font-size: 10.5px; color: var(--ink-4); line-height: 1.45; margin-top: 8px; }
+  .lr-switch { display: flex; gap: 3px; }
+  .lr-switch button { padding: 1px 7px; font: 500 10px var(--mono); border-radius: 5px; }
+  @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }
+</style>
+</head>
+<body class="shell">
+<div id="bench-tools">
+  <div class="body-switcher" data-i18n-title="body.tip" title="The body you are working with: a pair of virtual robot hands with its own memory and skills.">
+    <span class="status-dot"></span>
+    <span class="body-meta"><strong id="hdr-body-name">Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
+    <button id="btn-adopt" style="padding:3px 8px;font-size:11px;" data-i18n="body.adopt" data-i18n-title="body.adoptTip" title="Create another pair of hands with its own memory">+ New body</button>
+  </div>
+  <div class="hdr-actions">
+    <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
+    <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
+    <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.">Request real-robot test</button>
+    <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
+  </div>
+</div>
+<script src="/assets/flow.js"></script>
+<script>
+// The bench belongs to CyberMimic: the shell draws the flow and takes these tools.
+(function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
+</script>
+<div class="app">
+  <main>
+    <!-- LEFT COLUMN: chat, skills, files -->
+    <section class="col glass lit">
+      <div class="tabs">
+        <button class="tab active" data-tab="chat" data-i18n="tab.chat">Chat</button>
+        <button class="tab" data-tab="hub" data-i18n="tab.hub" data-i18n-title="tab.hubTip" title="CyberHub: skills these hands can install and practice">Skills</button>
+        <button class="tab" data-tab="files" data-i18n="tab.files" data-i18n-title="tab.filesTip" title="The body's own files: what it is, what it remembers">Files</button>
+      </div>
+
+      <div class="pane active" id="pane-chat">
+        <div class="chat-list" id="chat-list"></div>
+        <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion.</div>
+        <div class="quick-chips" id="quick-chips"></div>
+        <div class="chat-input-row">
+          <input id="chat-input" data-i18n-ph="chat.ph" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
+          <button class="btn-primary" id="chat-send" data-i18n="chat.send">Send</button>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-hub">
+        <div class="scroll-body" id="hub-list"></div>
+      </div>
+
+      <div class="pane" id="pane-files">
+        <div class="file-hint" data-i18n="files.hint">These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.</div>
+        <div class="file-bar">
+          <select id="file-select"></select>
+          <div style="display:flex;gap:6px;">
+            <button id="file-reload" style="padding:4px 8px;font-size:11px;" data-i18n="files.reload">Reload</button>
+            <button class="btn-primary" id="file-save" style="padding:4px 9px;font-size:11px;" data-i18n="files.save">Save</button>
+          </div>
+        </div>
+        <textarea class="editor" id="file-editor" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <!-- CENTER STAGE: two articulated CyberDex hands over the workbench -->
+    <section class="stage-wrap">
+      <div id="stage"></div>
+
+      <div class="stage-hud-top">
+        <div class="hud-pill glass">
+          <div class="hud-title">
+            <span id="stage-agent-title">Adam · Assembling Christmas</span>
+            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="Everything in this view is simulation. No real robot is moving.">SIMULATION · 2 × 23-DoF</span>
+          </div>
+          <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
+        </div>
+        <div class="hud-pill glass" style="text-align:right;white-space:nowrap;flex:0 0 auto;margin-left:8px;" data-i18n-title="hud.linkTip" title="When an AI assistant connected over MCP moves the hands, this view follows within about a second.">
+          <div class="hud-k" data-i18n="hud.link">Live sync</div>
+          <div class="hud-v" id="sync-status" data-i18n="hud.linkOn">On · checks every 1.2 s</div>
+        </div>
+      </div>
+
+      <div class="stage-bottom">
+      <div class="stage-now" id="stage-now">
+        <span class="sn-idx" id="sn-idx">01</span>
+        <div>
+          <div class="sn-label" id="sn-label"></div>
+          <div class="sn-sub"><b id="sn-group"></b> · <span data-i18n="now.sub">keyframe preview · not a policy rollout</span></div>
+        </div>
+      </div>
+      <div class="stage-strip glass" id="stage-strip"></div>
+      <div class="stage-dock glass">
+        <span class="dock-group">
+          <button class="dock-btn btn-line" id="btn-full-run" data-i18n="dock.play" data-i18n-title="dock.playTip" title="Play all 12 stages of the task from the start">▶ Play the task</button>
+          <button class="dock-btn" id="btn-replay" data-i18n="dock.replay" data-i18n-title="dock.replayTip" title="Play the last motion again">Again</button>
+          <button class="dock-btn btn-amber" id="btn-teacher" data-i18n="dock.teacher" data-i18n-title="dock.teacherTip" title="Recorded physics-simulation reference: cut, knife down, four flaps">Teacher replay</button>
+          <button class="dock-btn" id="btn-clip" data-i18n="dock.clip" data-i18n-title="dock.clipTip" title="Record the full run as a video with the result and a SIMULATION watermark">Record clip</button>
+        </span>
+        <span class="dock-group">
+          <span class="dock-k" data-i18n="dock.pose">Pose</span>
+          <button class="dock-btn" data-pose="open" data-i18n="pose.open">Open</button>
+          <button class="dock-btn" data-pose="grasp" data-i18n="pose.grasp">Grasp</button>
+          <button class="dock-btn" data-pose="tree_pinch" data-i18n="pose.pinch">Pinch</button>
+          <button class="dock-btn" data-pose="trigger_pull" data-hand="right" data-i18n="pose.trigger">Trigger</button>
+        </span>
+        <span class="dock-group">
+          <span class="dock-k" data-i18n="dock.view">View</span>
+          <button class="dock-btn" id="btn-glove">Hide glove</button>
+          <button class="dock-btn" id="btn-reset-cam" data-i18n="dock.reset">Reset view</button>
+          <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" data-i18n-title="dock.sceneTip" title="Backdrop of the 3D view. Changing it reloads the page.">
+            <button class="dock-btn" data-scene="lab" data-i18n="scene.lab">Lab</button><button class="dock-btn" data-scene="xmas" data-i18n="scene.xmas">Christmas</button>
+          </span>
+        </span>
+      </div>      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: guide, practice, signals -->
+    <section class="col glass lit">
+      <div class="scroll-body" id="right-scroll">
+        <div class="card guide" id="guide">
+          <div class="card-title">
+            <span data-i18n="g.title">Start here · 3 steps</span>
+            <button class="guide-x" id="guide-close" data-i18n="g.hide">Hide</button>
+          </div>
+          <p class="guide-intro" data-i18n="g.intro">This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.</p>
+          <ol class="steps">
+            <li class="step" id="g-step-1">
+              <span class="step-n">1</span>
+              <div><b data-i18n="g.s1">Watch the task</b><small data-i18n="g.s1d">Two hands unbox, glue and assemble a small Christmas tree in 12 stages.</small></div>
+              <button id="g-btn-1" data-i18n="g.s1b">Play</button>
+            </li>
+            <li class="step" id="g-step-2">
+              <span class="step-n">2</span>
+              <div><b data-i18n="g.s2">Let them practice</b><small data-i18n="g.s2d">They try the whole task many times in a simplified practice model. It takes a few seconds.</small></div>
+              <button id="g-btn-2" data-i18n="g.s2b">Practice</button>
+            </li>
+            <li class="step" id="g-step-3">
+              <span class="step-n">3</span>
+              <div><b data-i18n="g.s3">Read the result</b><small data-i18n="g.s3d">How often they finished, and the stage where they fail most.</small></div>
+              <button id="g-btn-3" data-i18n="g.s3b">Show</button>
+            </li>
+          </ol>
+          <div class="guide-foot" data-i18n="g.foot">You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.</div>
+        </div>
+
+        <div class="card" id="practice-card">
+          <div class="card-title">
+            <span data-i18n="prac.title">Practice · simulation</span>
+            <span class="badge ok" id="budget-badge" data-i18n-title="prac.budgetTip" title="Practice budget of this body: used / limit">$0.00 / $30</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select id="prac-skill" style="flex:1;min-width:0;" data-i18n-title="prac.skillTip" title="What to practice: the whole task, or one skill"></select>
+            <select id="prac-rounds" style="flex:0 0 96px;" data-i18n-title="prac.roundsTip" title="More rounds: more attempts and more adjustment"></select>
+          </div>
+          <label class="opt-row">
+            <input type="checkbox" id="prac-demo" />
+            <span data-i18n="prac.demo">Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.</span>
+          </label>
+          <button class="btn-primary" id="btn-practice" style="width:100%;padding:8px;" data-i18n="prac.start">Start practice</button>
+
+          <div id="report-panel" style="margin-top:10px;display:none;">
+            <div class="plain" id="plain-result"></div>
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label" id="kpi-sr-label">Success in practice</div>
+                <div class="kpi-val" id="kpi-sr">--%</div>
+                <span class="kpi-tag" data-i18n="kpi.tag" data-i18n-title="kpi.tagTip" title="This number comes from the practice model, not from a physics simulator or a robot.">practice model · not physics</span>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpi.gain">Gain since round 1</div>
+                <div class="kpi-val pos" id="kpi-gain">+0 pp</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label" data-i18n="kpi.trials">Practice attempts</div>
+                <div class="kpi-val" id="kpi-trials">0</div>
+              </div>
+            </div>
+            <div class="chart-box" id="prac-chart"></div>
+            <div id="round-list"></div>
+            <div id="break-box" style="display:none;margin-top:9px;">
+              <div class="break-head">
+                <span><span data-i18n="break.title">Runs that finish each stage</span> (<span data-i18n="break.of">of</span> <span id="break-runs">256</span>)</span>
+                <span><span style="color:var(--red);">■</span> R1 <span style="color:var(--ac-hi);">■</span> <span id="break-last">R4</span></span>
+              </div>
+              <div class="break-grid" id="break-grid"></div>
+              <div class="break-nums" id="break-nums"></div>
+            </div>
+            <div class="gate-row">
+              <span id="fast-gate-badge" class="badge ok">PASS</span>
+              <span class="mono-fine" style="text-align:right;" id="cert-sha" data-i18n-title="cert.tip" title="Fingerprint of this practice run, so the same run can be checked and repeated">cert: --</span>
+            </div>
+            <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row"><span data-i18n="clip.last">Last clip:</span> <a id="clip-link" href="#" data-i18n="clip.dl">download</a> <span id="clip-info" class="mono-fine"></span></div>
+            <div class="diag-box" id="diag-box"></div>
+          </div>
+          <div class="fine-note" id="surrogate-note"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="tac.title">Touch signals</span>
+            <span class="badge warn" data-i18n-title="tac.badgeTip" title="These are raw sensor counts. They are not forces.">calibrated_force: false</span>
+          </div>
+          <div class="card-sub" data-i18n="tac.sub">11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.</div>
+          <div class="t-row t-head"><span></span><span data-i18n="tac.left">Left hand</span><span data-i18n="tac.right">Right hand</span></div>
+          <div class="tactile-grid" id="tactile-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="tk.title">Real-robot test requests</span>
+            <span class="badge" id="queue-count">0</span>
+          </div>
+          <div class="card-sub" data-i18n="tk.sub">Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.</div>
+          <div id="queue-list" style="font-size:11.5px;color:var(--ink-4);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="jt.title">Joint angles</span>
+            <span class="lr-switch">
+              <button data-jhand="left" data-i18n-title="tac.left" title="Left hand">L</button>
+              <button data-jhand="right" class="active" data-i18n-title="tac.right" title="Right hand">R</button>
+            </span>
+          </div>
+          <div class="card-sub" data-i18n="jt.sub">The 23 joints of one hand (J0–J22), in degrees.</div>
+          <div class="joint-grid" id="joint-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal-mcp">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="mcp.title">Connect your AI assistant</h3>
+      <button id="close-mcp" data-i18n="close">Close</button>
+    </div>
+    <p style="margin:6px 0 10px;" data-i18n-html="mcp.body">
+      Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.
+    </p>
+    <div class="connect-rows">
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.claude"><b>Claude</b>desktop app</span>
+        <code id="cmd-claude"></code>
+        <button class="btn-line" data-copy="cmd-claude" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.chatgpt"><b>ChatGPT</b>desktop app, and Codex</span>
+        <code id="cmd-chatgpt"></code>
+        <button class="btn-line" data-copy="cmd-chatgpt" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.claudeCode"><b>Claude Code</b>in a terminal</span>
+        <code id="cmd-claude-code"></code>
+        <button class="btn-line" data-copy="cmd-claude-code" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.web"><b>ChatGPT</b>in a browser</span>
+        <code id="mcp-url"></code>
+        <button class="btn-line" data-copy="mcp-url" data-i18n="mcp.copyLine">Copy</button>
+        <span class="connect-note" data-i18n-html="mcp.webNote">A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.</span>
+      </div>
+    </div>
+    <details>
+      <summary data-i18n="mcp.other">Any other MCP client: the config block</summary>
+      <pre id="mcp-json-code"></pre>
+      <div class="modal-foot" style="margin-top:8px;">
+        <span data-i18n-html="mcp.otherNote">A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.</span>
+        <button class="btn-line" id="copy-mcp" data-i18n="mcp.copy" style="flex:none;">Copy config</button>
+      </div>
+    </details>
+    <div class="modal-foot">
+      <span data-i18n-html="mcp.foot">Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-replay">
+  <div class="modal" style="width:min(1240px,95vw);max-width:none;height:88vh;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+    <div class="modal-head" style="padding:8px 12px;border-bottom:1px solid var(--hair-2);">
+      <span style="font-weight:600;"><span data-i18n="rp.title">Teacher reference replay</span> <span style="color:var(--ink-4);font-weight:400;" data-i18n="rp.sub">· recorded in physics simulation, not a trained policy</span></span>
+      <button id="close-replay" data-i18n="close">Close</button>
+    </div>
+    <iframe id="replay-frame" title="Teacher reference replay" style="flex:1 1 auto;width:100%;border:0;background:#070c0a;"></iframe>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-adopt">
+  <div class="modal" style="width:420px;">
+    <h3 data-i18n="ad.title">Create a new body</h3>
+    <p style="margin:6px 0 12px;" data-i18n-html="ad.body">
+      Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.
+    </p>
+    <input id="adopt-name-input" class="text-input" data-i18n-ph="ad.ph" placeholder="A name, e.g. Eve, Nova" style="width:100%;padding:9px 11px;font-size:13px;" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button id="close-adopt" data-i18n="cancel">Cancel</button>
+      <button class="btn-primary" id="confirm-adopt" data-i18n="ad.ok">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const urlParams = new URLSearchParams(location.search);
+const FREEZE_T = urlParams.has('t') ? Number(urlParams.get('t')) : null;  // hold the scene at one stage time, for previews
+let currentBody = "Adam";
+let meta = null;
+let lastState = null;
+let lastTrajectoryId = 0;
+let jointHand = 'right';
+
+/* ==================== TEXT AND FIRST-VISIT GUIDE ==================== */
+// Every label on the page is looked up here by key.
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const TEXT = {
+  'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
+  'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
+  'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
+  'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
+  'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
+  'hdr.real': 'Request real-robot test', 'hdr.realTip': 'Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.',
+  'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
+  'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
+  'chat.hint': 'Tell the hands what to do, or tap a suggestion.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
+  'chips': [
+    ['Practice the whole task', 'practice assembling the christmas tree overnight'],
+    ['Where does it break?', 'where does it break?'],
+    ['Practice with glove demos', 'practice assembling the christmas tree again with glove demos'],
+    ['Replay the 12 stages', 'replay the 12 stages'],
+    ['Request a real-robot test', 'request a real robot test'],
+  ],
+  'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
+  'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'Everything in this view is simulation. No real robot is moving.',
+  'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
+  'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
+  'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
+  'now.sub': 'keyframe preview · not a policy rollout',
+  'dock.play': '▶ Play the task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
+  'dock.teacher': 'Teacher replay', 'dock.teacherTip': 'Recorded physics-simulation reference: cut, knife down, four flaps',
+  'dock.clip': 'Record clip', 'dock.clipTip': 'Record the full run as a video with the result and a SIMULATION watermark', 'clip.recording': 'Recording...',
+  'dock.pose': 'Pose', 'pose.open': 'Open', 'pose.grasp': 'Grasp', 'pose.pinch': 'Pinch', 'pose.trigger': 'Trigger',
+  'dock.view': 'View', 'glove.hide': 'Hide glove', 'glove.show': 'Show glove', 'dock.reset': 'Reset view',
+  'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
+  'strip.groupTip': (name) => `Replay ${name}`,
+  'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
+  'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.',
+  'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
+  'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
+  'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
+  'g.foot': 'You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.',
+  'prac.title': 'Practice · simulation', 'prac.budgetTip': 'Practice budget of this body: used / limit',
+  'prac.skillTip': 'What to practice: the whole task, or one skill', 'prac.roundsTip': 'More rounds: more attempts and more adjustment',
+  'prac.optTask': 'Whole task · 12 stages', 'prac.optSkill': (name) => `Skill · ${name}`, 'prac.rounds': (n) => `${n} rounds`,
+  'prac.demo': 'Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.',
+  'prac.start': 'Start practice', 'prac.running': 'Practising...',
+  'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
+  'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
+  'plain.note': 'This number comes from the practice model. It is not a physics simulation and not a real robot.',
+  'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model · not physics', 'kpi.tagTip': 'This number comes from the practice model, not from a physics simulator or a robot.',
+  'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
+  'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
+  'gate.pass': 'SURROGATE GATE: PASS', 'gate.hold': 'SURROGATE GATE: HOLD',
+  'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
+  'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
+  'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ${a} → ${b} → ${c}.`,
+  'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
+  'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
+  'tk.title': 'Real-robot test requests', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
+  'tk.count': (n) => `${n} saved`, 'tk.empty': 'No requests yet.', 'tk.local': 'LOCAL',
+  'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
+  'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.reference': 'Reference replay', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
+  'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
+  'mcp.title': 'Connect your AI assistant',
+  'mcp.body': 'Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.',
+  'mcp.claude': '<b>Claude</b>desktop app', 'mcp.chatgpt': '<b>ChatGPT</b>desktop app, and Codex', 'mcp.claudeCode': '<b>Claude Code</b>in a terminal', 'mcp.web': '<b>ChatGPT</b>in a browser',
+  'mcp.webNote': 'A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.',
+  'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
+  'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.',
+  'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
+  'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
+  'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
+  'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
+  'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Surrogate practice numbers. Not a physics result. Not real hardware.',
+  'toast.norec': 'This browser cannot record the canvas.', 'toast.clipSaved': (mb, path) => `Clip saved (${mb} MB): ${path}`, 'toast.clipFail': (m) => 'Clip failed: ' + m,
+  'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
+  'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
+  'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
+  'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
+  'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Saved request ${id} on this computer. No real-robot lab is connected in this build.`,
+  'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
+};
+function tr(key, ...args) {
+  const v = TEXT[key];
+  return typeof v === 'function' ? v(...args) : (v === undefined ? key : v);
+}
+
+let stageStatus = ['st.loading'];
+function showStageStatus() { $('stage-status').textContent = tr(...stageStatus); }
+function showGloveButton() {
+  const g = hands.right.glove;
+  $('btn-glove').textContent = tr(!g || g.visible ? 'glove.hide' : 'glove.show');
+}
+function fillSkillSelect() {
+  const sel = $('prac-skill'), keep = sel.value || meta.task.id;
+  sel.innerHTML = Object.values(meta.cyberhub || {}).filter(s => !s.standalone).map(s =>
+    `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', s.name)}</option>`).join('');
+  sel.value = keep;
+}
+function renderNote() {
+  const ref = meta.task.demo_reference, first = (s) => s.split(' ')[0];
+  $('surrogate-note').textContent = tr('note', first(ref.end_to_end_original_starts), first(ref.actual_handoffs_realigned_motion), first(ref.fixed_start_after_more_training));
+}
+// The result of a practice run in one sentence, for someone who does not read the numbers below it.
+function plainResult(rep) {
+  const chain = rep.chain;
+  let s;
+  if (chain) {
+    const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1], done = last.stage_done;
+    let worst = -1, drop = 0;
+    done.forEach((n, i) => { const d = (i ? done[i - 1] : last.chain_runs) - n; if (d > drop) { drop = d; worst = i; } });
+    const st = worst >= 0 && meta ? meta.task.stages[worst] : null;
+    s = tr('plain.chain', chain.rounds.length, pct(last.success_rate), last.chain_successes, last.chain_runs, pct(first.success_rate),
+      st ? String(st.idx).padStart(2, '0') : '', st ? escapeHtml(st.label) : '');
+  } else {
+    const sk = meta && meta.cyberhub[rep.skill_id];
+    s = tr('plain.one', escapeHtml(sk ? sk.name : rep.skill_name), rep.rounds, pct(rep.initial_success_rate), pct(rep.final_success_rate));
+  }
+  return `${s}<small>${tr('plain.note')}</small>`;
+}
+
+// Three first steps. What has been done is remembered in this browser.
+function renderGuide() {
+  $('guide').style.display = store.get('cs.guide.hidden') === '1' ? 'none' : '';
+  const done = [store.get('cs.guide.watched') === '1', !!(lastState && lastState.last_report), store.get('cs.guide.read') === '1'];
+  const next = done.indexOf(false);
+  done.forEach((d, i) => {
+    const li = $('g-step-' + (i + 1));
+    li.classList.toggle('done', d);
+    li.querySelector('.step-n').textContent = d ? '✓' : String(i + 1);
+    $('g-btn-' + (i + 1)).classList.toggle('btn-primary', i === next);
+  });
+}
+function markGuide(key, value = '1') { store.set('cs.guide.' + key, value); renderGuide(); }
+
+function applyText() {
+  document.title = tr('title');
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = tr(n.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = tr(n.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = tr(n.dataset.i18nPh); });
+  $('quick-chips').innerHTML = tr('chips').map(([label, msg]) => `<button class="chip" data-msg="${msg}">${label}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
+  const rounds = $('prac-rounds'), keep = rounds.value || '4';
+  rounds.innerHTML = [4, 6, 8].map(n => `<option value="${n}">${tr('prac.rounds', n)}</option>`).join('');
+  rounds.value = keep;
+  showStageStatus();
+  showGloveButton();
+  if (meta) { fillSkillSelect(); renderNote(); buildStageStrip(); }
+  if (lastState) { $('chat-list').innerHTML = ''; renderState(lastState); }
+  renderGuide();
+}
+$('guide-close').onclick = () => markGuide('hidden');
+$('btn-guide').onclick = () => { markGuide('hidden', '0'); $('right-scroll').scrollTo({ top: 0, behavior: 'smooth' }); };
+$('g-btn-1').onclick = () => { markGuide('watched'); playStage('all'); };
+$('g-btn-2').onclick = () => { $('prac-skill').value = meta.task.id; runPractice(); };
+$('g-btn-3').onclick = () => {
+  if (!lastState || !lastState.last_report) { toast(tr('toast.noResult')); return; }
+  markGuide('read');
+  const p = $('plain-result');
+  p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+};
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, Math.max(3400, msg.length * 60));
+}
+
+async function api(path, body = null) {
+  const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ==================== 3D STAGE ==================== */
+const { lin, prng, MONO, roundedRect } = CyberStage;
+const stage = $('stage');
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+stage.appendChild(renderer.domElement);
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.minDistance = 0.5;
+controls.maxDistance = 3.2;
+controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastSteer = -1e9;
+controls.addEventListener('start', () => { lastSteer = performance.now(); });
+
+CyberStage.setup(renderer, scene, [0.03, 0, 0.05]);
+const post = CyberStage.post(renderer, scene, cam);
+// Every frame on screen goes through here, so recorded clips and screenshots match what is shown.
+function renderFrame() {
+  post.focus = cam.position.distanceTo(controls.target);
+  post.aperture = 1.6 * Math.min(1, Math.pow(VIEW.dist / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
+  post.render();
+}
+
+const VIEW = { target: [0.04, 0.03, 0.05], dir: new THREE.Vector3(0.2, 1.0, -1.12).normalize(), dist: 1.55 };
+// The canvas fills the bench. The two side panels float over it; this is the part they leave free, in CSS pixels.
+const sidePanels = document.querySelectorAll('main > .col');
+function freeRegion() {
+  const s = stage.getBoundingClientRect();
+  const l = Math.max(0, sidePanels[0].getBoundingClientRect().right - s.left);
+  const r = Math.max(0, s.right - sidePanels[1].getBoundingClientRect().left);
+  const w = Math.max(240, s.width - l - r);
+  return { x: Math.min(l, s.width - w), y: 0, w, h: Math.max(240, s.height) };
+}
+function resizeStage() {
+  const w = stage.clientWidth || 640;
+  const h = stage.clientHeight || 480;
+  const free = freeRegion();
+  const k = Math.max(0.27, 0.41 * free.h / free.w);   // half-height of the bench that must stay in the free region
+  cam.fov = 2 * Math.atan(k * h / free.h / VIEW.dist) * 180 / Math.PI;
+  // Shift the picture so that the view axis runs through the middle of the free region, not of the window.
+  cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  // Full-window frames cost more than a column did, so the resolution is capped at about four megapixels.
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
+  renderer.setSize(w, h);
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  post.resize(s.x, s.y);
+}
+function resetCamera() {
+  controls.target.set(...VIEW.target);
+  cam.position.copy(controls.target).addScaledVector(VIEW.dir, VIEW.dist);
+  controls.update();
+}
+new ResizeObserver(resizeStage).observe(stage);
+addEventListener('resize', resizeStage);
+resizeStage();
+resetCamera();
+// The camera pulls in from further out and to the side when the page opens.
+let intro = FREEZE_T === null && !REDUCED_MOTION ? { t0: performance.now(), ms: 3200 } : null;
+function playIntro(now) {
+  const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
+  const dir = VIEW.dir.clone().applyAxisAngle(AXIS_Y, -0.7 * rest);
+  dir.y -= 0.42 * rest;
+  cam.position.copy(controls.target).addScaledVector(dir.normalize(), VIEW.dist * (1 + 0.75 * rest));
+  if (u >= 1 || lastSteer > intro.t0) intro = null;
+}
+
+/* ---- Workbench and props (stylized stand-ins for the five demo objects) ---- */
+const mat = (color, extra = {}) => {
+  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75, metalness: 0.0, envMapIntensity: 0.3 }, extra, { color: lin(color) }));
+  if (extra.emissive !== undefined) m.emissive = lin(extra.emissive);
+  return m;
+};
+const shadowed = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+const box = (w, h, d, m) => shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m));
+const cyl = (rt, rb, h, m) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 56), m));
+// A box with every edge rounded, so that edges catch a highlight.
+function rbox(w, h, d, m, r) {
+  const b = r === undefined ? Math.min(w, h, d) * 0.2 : r;
+  const s = new THREE.Shape();
+  roundedRect(s, -w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b, Math.min(b, (Math.min(w, h) - 2 * b) * 0.45));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 6 });
+  geo.translate(0, 0, -(d - 2 * b) / 2);
+  return shadowed(new THREE.Mesh(geo, m));
+}
+const canvasTexture = (w, h, draw) => CyberStage.canvasTexture(renderer, w, h, draw);
+
+const BOX = { w: 0.197, h: 0.111, d: 0.136, home: [-0.02, -0.06], aside: [-0.16, -0.16] };
+const kraft = canvasTexture(256, 256, (g, w, h) => {
+  const rnd = prng(11);
+  g.fillStyle = '#c0935f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    g.strokeStyle = rnd() < 0.5 ? 'rgba(255,236,205,0.07)' : 'rgba(72,42,12,0.07)';
+    const x = rnd() * w, y = rnd() * h;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 + rnd() * 34, y + (rnd() - 0.5) * 2); g.stroke();
+  }
+});
+const cardboard = mat(0xffffff, { map: kraft, roughness: 0.86 });
+const cardboardIn = mat(0xd9c2a4, { map: kraft, roughness: 0.92 });
+const boxGroup = new THREE.Group();
+const boxTilt = new THREE.Group();
+boxGroup.add(boxTilt);
+scene.add(boxGroup);
+{
+  const t = 0.004;
+  const bottom = box(BOX.w, t, BOX.d, cardboardIn); bottom.position.y = t / 2;
+  const wf = box(BOX.w, BOX.h, t, cardboard); wf.position.set(0, BOX.h / 2, BOX.d / 2);
+  const wb = wf.clone(); wb.position.z = -BOX.d / 2;
+  const wl = box(t, BOX.h, BOX.d, cardboard); wl.position.set(-BOX.w / 2, BOX.h / 2, 0);
+  const wr = wl.clone(); wr.position.x = BOX.w / 2;
+  // Shipping label on the wall that faces the viewer.
+  const labelTex = canvasTexture(512, 256, (g, w, h) => {
+    g.fillStyle = '#f3f0e8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1c7a45';
+    g.beginPath(); g.moveTo(70, 34); g.lineTo(116, 128); g.lineTo(24, 128); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(70, 84); g.lineTo(126, 186); g.lineTo(14, 186); g.closePath(); g.fill();
+    g.fillRect(60, 186, 20, 26);
+    g.fillStyle = '#15181d';
+    g.font = `700 40px ${MONO}`; g.fillText('TREE KIT', 156, 76);
+    g.font = `500 22px ${MONO}`; g.fillText('BASE + TREE · 2 PCS', 156, 112);
+    const rnd = prng(5);
+    for (let x = 156; x < 480;) { const bw = 2 + Math.floor(rnd() * 3) * 2; g.fillRect(x, 140, bw, 62); x += bw + 2 + Math.floor(rnd() * 3) * 2; }
+    g.font = `500 17px ${MONO}`; g.fillText('SIMULATION PROP', 156, 228);
+  });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.042), mat(0xffffff, { map: labelTex, roughness: 0.6 }));
+  label.rotation.y = Math.PI;
+  label.position.set(0.04, BOX.h * 0.5, -BOX.d / 2 - t / 2 - 0.0006);
+  label.receiveShadow = true;
+  boxTilt.add(bottom, wf, wb, wl, wr, label);
+}
+const flaps = [];
+function addFlap(axis, sign, w, d, yOff) {
+  const hinge = new THREE.Group();
+  const leaf = box(w, 0.003, d, cardboard);
+  if (axis === 'x') { hinge.position.set(0, BOX.h + yOff, sign * BOX.d / 2); leaf.position.z = -sign * d / 2; }
+  else { hinge.position.set(sign * BOX.w / 2, BOX.h + yOff, 0); leaf.position.x = -sign * w / 2; }
+  hinge.add(leaf);
+  boxTilt.add(hinge);
+  flaps.push({ hinge, axis, sign });
+}
+addFlap('z', 1, BOX.d / 2, BOX.d, -0.002);
+addFlap('z', -1, BOX.d / 2, BOX.d, -0.002);
+addFlap('x', 1, BOX.w, BOX.d / 2, 0.002);
+addFlap('x', -1, BOX.w, BOX.d / 2, 0.002);
+const tape = box(BOX.w, 0.0015, 0.03, mat(0xe2d2ae, { roughness: 0.18, transparent: true, opacity: 0.82, envMapIntensity: 0.9 }));
+boxTilt.add(tape);
+
+const knife = new THREE.Group();
+{
+  const handle = rbox(0.115, 0.016, 0.03, mat(0xeab308, { roughness: 0.4, envMapIntensity: 0.5 }), 0.004);
+  const grip = rbox(0.05, 0.019, 0.033, mat(0x15181e, { roughness: 0.7 }), 0.004); grip.position.x = 0.02;
+  const slider = rbox(0.014, 0.004, 0.012, mat(0x2a2f38, { roughness: 0.5 }), 0.0015); slider.position.set(-0.03, 0.009, 0);
+  const blade = box(0.04, 0.0012, 0.014, mat(0xdfe6ee, { metalness: 0.95, roughness: 0.16, envMapIntensity: 1.2 })); blade.position.x = -0.075;
+  knife.add(handle, grip, slider, blade);
+}
+scene.add(knife);
+
+const gun = new THREE.Group();
+{
+  const white = mat(0xdfe3e8, { roughness: 0.32, envMapIntensity: 0.5 });
+  const body = rbox(0.11, 0.034, 0.03, white, 0.008); body.position.set(-0.02, 0.085, 0);
+  const collar = cyl(0.012, 0.014, 0.012, mat(0x23272e, { roughness: 0.5 })); collar.rotation.z = Math.PI / 2; collar.position.set(-0.079, 0.085, 0);
+  const nozzle = cyl(0.0035, 0.009, 0.026, mat(0xd2742f, { metalness: 0.85, roughness: 0.3, envMapIntensity: 1.1, emissive: 0xff7a1a, emissiveIntensity: 0 })); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.097, 0.085, 0);
+  const handle = rbox(0.03, 0.075, 0.028, white, 0.007); handle.position.set(0.012, 0.04, 0); handle.rotation.z = -0.22;
+  const trigger = rbox(0.008, 0.03, 0.012, mat(0xe0473a, { roughness: 0.4 }), 0.002); trigger.position.set(-0.012, 0.055, 0); trigger.rotation.z = 0.25;
+  const stick = cyl(0.0045, 0.0045, 0.05, mat(0xf6f1df, { transparent: true, opacity: 0.8, roughness: 0.25 })); stick.rotation.z = Math.PI / 2; stick.position.set(0.055, 0.088, 0);
+  gun.add(body, collar, nozzle, handle, trigger, stick);
+  gun.userData.trigger = trigger;
+  gun.userData.nozzle = nozzle;
+}
+scene.add(gun);
+
+const BASE_SPOT = [-0.03, 0.15];
+const BASE_H = 0.051;
+const baseObj = new THREE.Group();
+{
+  const red = cyl(0.026, 0.029, 0.034, mat(0xc7372a, { roughness: 0.34, envMapIntensity: 0.6 })); red.position.y = 0.017;
+  const cap = cyl(0.02, 0.024, 0.017, mat(0xf4f1ea, { roughness: 0.4, envMapIntensity: 0.5 })); cap.position.y = 0.0425;
+  const glue = cyl(0.011, 0.012, 0.003, mat(0xf0b24a, { transparent: true, opacity: 0.9, roughness: 0.2, emissive: 0xff8a1f, emissiveIntensity: 0 })); glue.position.y = BASE_H + 0.0015;
+  baseObj.add(red, cap, glue);
+  baseObj.userData.glue = glue;
+}
+scene.add(baseObj);
+
+const TREE_SPOT = [0.15, 0.03];
+const TREE_H = 0.0744;
+const treeObj = new THREE.Group();
+{
+  const green = mat(0x1f9a54, { roughness: 0.36, envMapIntensity: 0.6 }), white = mat(0xf4f1ea, { roughness: 0.4, envMapIntensity: 0.5 });
+  const bands = 8, hBand = (TREE_H - 0.008) / bands;
+  for (let i = 0; i < bands; i++) {
+    const rb = 0.027 * (1 - i / bands) + 0.004, rt = 0.027 * (1 - (i + 1) / bands) + 0.004;
+    const b = cyl(rt, rb, hBand, i % 2 ? white : green);
+    b.position.y = hBand * (i + 0.5);
+    treeObj.add(b);
+  }
+  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 24, 16), mat(0xf5c542, { metalness: 0.9, roughness: 0.25, envMapIntensity: 1.2 }));
+  star.position.y = TREE_H - 0.003;
+  treeObj.add(star);
+}
+scene.add(treeObj);
+
+const BENCH = { cx: 0.03, cz: 0.04, w: 0.84, d: 0.68, r: 0.012, t: 0.003 };
+
+/* ---- Two hands: the left one is the mirrored right-hand model ---- */
+const HAND_TILT = -Math.PI / 2 - 0.3;   // palm down, fingers pointing slightly below the horizon
+function makeHand(side) {
+  const mirror = new THREE.Group();
+  if (side === 'left') mirror.scale.x = -1;
+  const pivot = new THREE.Group();
+  const tilt = new THREE.Group();
+  const roll = new THREE.Group();
+  tilt.rotation.x = HAND_TILT;
+  mirror.add(pivot); pivot.add(tilt); tilt.add(roll); scene.add(mirror);
+  return { side, mirror, pivot, tilt, roll, joints: [], glove: null, cur: new Array(23).fill(0), target: new Array(23).fill(0), yaw: 0.35 };
+}
+const hands = { right: makeHand('right'), left: makeHand('left') };
+// Contact points in model space (fingers +y, palm -z, thumb -x).
+const GRIP_LOCAL = new THREE.Vector3(0.0, 0.085, -0.05);      // centre of an object held against the palm
+const PINCH_LOCAL = new THREE.Vector3(-0.022, 0.152, -0.042); // between the thumb and index fingertips
+const AXIS_X = new THREE.Vector3(1, 0, 0), AXIS_Y = new THREE.Vector3(0, 1, 0);
+
+// Place a hand so that its contact point sits at g. Coordinates are right-hand; the mirror group flips x for the left hand.
+// yaw > 0 turns the fingers toward the bench centre, roll > 0 turns the palm inward (thumb up),
+// pinch blends the contact point from the palm (0) to the fingertips (1).
+function placeHand(h, g, yaw, roll, pinch) {
+  const off = GRIP_LOCAL.clone().lerp(PINCH_LOCAL, pinch)
+    .applyAxisAngle(AXIS_Y, roll).applyAxisAngle(AXIS_X, HAND_TILT).applyAxisAngle(AXIS_Y, yaw);
+  h.pivot.position.set(g[0] - off.x, g[1] - off.y, g[2] - off.z);
+  h.pivot.rotation.y = yaw;
+  h.roll.rotation.y = roll;
+  h.yaw = yaw;
+  h.grip = g;
+}
+
+function applyJoints(h, q) {
+  for (let i = 0; i < 23; i++) {
+    const j = h.joints[i];
+    if (!j) continue;
+    const deg = Number.isFinite(q[i]) ? q[i] : 0;
+    j.o.quaternion.copy(j.rest).multiply(new THREE.Quaternion().setFromAxisAngle(j.axis, (deg % 360) * Math.PI / 180));
+  }
+}
+
+/* ---- Fingertip trails: the recent path of each fingertip in the keyframe preview. A still hand leaves none. ---- */
+const TRAIL_N = 48, TIP_NODES = [7, 11, 15, 19, 23];
+const trailMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+function makeTrail(rgb) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(TRAIL_N * 6), col = new Float32Array(TRAIL_N * 6), idx = [];
+  for (let i = 0; i < TRAIL_N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setIndex(idx);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  const mesh = new THREE.Mesh(geo, trailMat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 5;
+  scene.add(CyberStage.decor(mesh));
+  return { geo, pos, col, rgb, pts: [] };
+}
+function pushTrails(h) {
+  if (!h.trails) return;
+  h.mirror.updateMatrixWorld(true);
+  h.tips.forEach((node, k) => {
+    const pts = h.trails[k].pts;
+    const p = pts.length >= TRAIL_N ? pts.pop() : new THREE.Vector3();
+    pts.unshift(node.localToWorld(p.set(0.022, 0, 0)));
+  });
+}
+const _tan = new THREE.Vector3(), _view = new THREE.Vector3(), _side = new THREE.Vector3();
+function drawTrails(h) {
+  if (!h.trails) return;
+  for (const tr of h.trails) {
+    const pts = tr.pts, n = pts.length;
+    if (n < 2) continue;
+    let len = 0;
+    for (let i = 1; i < n; i++) len += pts[i].distanceTo(pts[i - 1]);
+    const gain = Math.pow(Math.max(0, Math.min(1, (len - 0.015) / 0.09)), 2);
+    for (let i = 0; i < TRAIL_N; i++) {
+      const j = Math.min(i, n - 1), p = pts[j];
+      _tan.subVectors(pts[Math.min(n - 1, j + 1)], pts[Math.max(0, j - 1)]);
+      _side.crossVectors(_tan, _view.subVectors(cam.position, p));
+      const L = _side.length(), u = 1 - i / (TRAIL_N - 1);
+      _side.multiplyScalar(L > 1e-9 ? 0.0016 * (0.15 + 0.85 * u) / L : 0);
+      const c = gain * u * u;
+      tr.pos.set([p.x + _side.x, p.y + _side.y, p.z + _side.z, p.x - _side.x, p.y - _side.y, p.z - _side.z], i * 6);
+      tr.col.set([tr.rgb[0] * c, tr.rgb[1] * c, tr.rgb[2] * c, tr.rgb[0] * c, tr.rgb[1] * c, tr.rgb[2] * c], i * 6);
+    }
+    tr.geo.attributes.position.needsUpdate = true;
+    tr.geo.attributes.color.needsUpdate = true;
+  }
+}
+
+let handsLoaded = 0;
+function loadHand(h) {
+  new THREE.GLTFLoader().load('/assets/CyberDex.glb', (g) => {
+    g.scene.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.material.envMapIntensity = 1.15;
+        o.frustumCulled = false;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (o.material.map) o.material.map.anisotropy = MAX_ANISO;
+      }
+      if (o.userData && o.userData.joint) {
+        h.joints[+o.userData.joint.slice(1)] = { o, rest: o.quaternion.clone(), axis: new THREE.Vector3(...o.userData.axis).normalize() };
+      }
+    });
+    h.glove = g.scene.getObjectByName('Glove');
+    h.tips = TIP_NODES.map(n => g.scene.getObjectByName('P' + n)).filter(Boolean);
+    h.trails = h.tips.map(() => makeTrail(h.side === 'left' ? [0.3, 2.2, 1.1] : [0.75, 1.45, 2.4]));
+    h.roll.add(g.scene);
+    applyJoints(h, h.cur);
+    handsLoaded++;
+    stageStatus = [handsLoaded === 2 ? 'st.ready' : 'st.second'];
+    showStageStatus();
+  }, undefined, (err) => {
+    stageStatus = ['st.fail', String(err)];
+    showStageStatus();
+  });
+}
+loadHand(hands.right);
+loadHand(hands.left);
+
+/* ---- Stage choreography: everything on the bench is a pure function of stage time T in [0, 12] ---- */
+const BASE_TOP = [BASE_SPOT[0], BASE_H + 0.006, BASE_SPOT[1]];
+const GUN_HANDLE = new THREE.Vector3(0.012, 0.04, 0), GUN_TIP = new THREE.Vector3(-0.105, 0.085, 0);
+const GLUE_YAW = 0.8, GLUE_PITCH = 0.55;
+// A pistol grip: the barrel points along the fingers, so the gun's heading follows the hand's yaw.
+const gunEuler = (yaw, pitch) => new THREE.Euler(0, yaw - Math.PI / 2, pitch);
+const gunPitchAt = (T) => GLUE_PITCH * smooth(7.0, 7.4, T) * (1 - smooth(8.0, 8.5, T));
+function gunPose(g, yaw, T) {
+  const e = gunEuler(yaw, gunPitchAt(T));
+  const h = GUN_HANDLE.clone().applyEuler(e);
+  return { pos: [g[0] - h.x, g[1] - h.y, g[2] - h.z], rot: e };
+}
+function knifePose(g, yaw) {
+  return { pos: [g[0] - 0.01, g[1] - 0.013, g[2]], rot: new THREE.Euler(0, yaw, 0) };
+}
+// Hand position that puts the nozzle tip on the base while gluing.
+const GLUE_GRIP = (() => {
+  const d = GUN_HANDLE.clone().sub(GUN_TIP).applyEuler(gunEuler(GLUE_YAW, GLUE_PITCH));
+  return [BASE_TOP[0] + d.x, BASE_TOP[1] + d.y, BASE_TOP[2] + d.z];
+})();
+
+// [T, x, y, z, yaw, roll, pinch] of the hand's contact point; x is right-hand and mirrored for the left hand.
+const REST = [0.25, 0.13, 0.25, 0.4, 0, 0];
+const KNIFE_PICK = [0.25, 0.024, 0.11, 0.15, 0, 0];
+const GUN_PICK = [0.29, 0.04, -0.04, 0.67, 1.3, 0];
+const WAY_R = [
+  [0.0, ...REST],
+  [1.0, ...KNIFE_PICK],
+  [1.3, 0.09, 0.132, -0.06, 0.5, 0, 0], [1.8, -0.01, 0.132, -0.06, 0.5, 0, 0], [2.0, 0.06, 0.2, 0.02, 0.4, 0, 0],
+  [2.6, ...KNIFE_PICK], [3.0, 0.22, 0.14, 0.12, 0.4, 0, 0],
+  [3.4, 0.07, 0.135, -0.05, 0.3, 0, 0], [4.0, 0.14, 0.17, -0.05, 0.3, 0, 0],
+  [4.2, 0.045, 0.075, -0.06, 0.3, 1.25, 0], [4.45, 0.045, 0.19, -0.04, 0.3, 1.25, 0], [4.8, 0.045, 0.2, -0.04, 0.3, 1.25, 0], [5.0, 0.045, 0.085, -0.06, 0.3, 1.25, 0],
+  [5.3, 0.05, 0.05, -0.06, 0.45, 1.2, 0], [6.0, -0.09, 0.05, -0.16, 0.45, 1.2, 0],
+  [6.4, 0.2, 0.15, 0.05, 0.4, 0.4, 0], [7.0, ...GUN_PICK],
+  [7.4, ...GLUE_GRIP, GLUE_YAW, 1.3, 0], [8.0, ...GLUE_GRIP, GLUE_YAW, 1.3, 0],
+  [8.7, ...GUN_PICK], [9.0, 0.2, 0.13, 0.12, 0.4, 0, 0.5],
+  [9.45, TREE_SPOT[0], 0.03, TREE_SPOT[1], 0.3, 0.2, 1],
+  [9.8, BASE_SPOT[0], 0.17, BASE_SPOT[1], 0.45, 0.9, 1], [10.0, BASE_SPOT[0], BASE_H + TREE_H / 2 + 0.006, BASE_SPOT[1], 0.45, 0.9, 1],
+  [11.0, BASE_SPOT[0], BASE_H + TREE_H / 2, BASE_SPOT[1], 0.45, 0.9, 1],
+  [11.5, 0.14, 0.17, 0.22, 0.4, 0.3, 0.3], [12.0, ...REST],
+];
+const WAY_L = [
+  [0.0, ...REST],
+  [1.0, 0.085, 0.1, -0.015, 0.2, 0, 0], [2.0, 0.085, 0.1, -0.015, 0.2, 0, 0], [3.0, 0.22, 0.14, 0.12, 0.4, 0, 0],
+  [3.4, 0.11, 0.135, -0.05, 0.3, 0, 0], [4.0, 0.18, 0.17, -0.05, 0.3, 0, 0],
+  [4.2, 0.085, 0.075, -0.06, 0.3, 1.25, 0], [4.45, 0.085, 0.19, -0.04, 0.3, 1.25, 0], [4.8, 0.085, 0.2, -0.04, 0.3, 1.25, 0], [5.0, 0.085, 0.085, -0.06, 0.3, 1.25, 0],
+  [5.4, 0.24, 0.13, 0.1, 0.4, 0, 0], [6.0, 0.24, 0.13, 0.14, 0.4, 0, 0],
+  [7.0, -BASE_SPOT[0], 0.03, BASE_SPOT[1], 0.45, 0.9, 1], [11.6, -BASE_SPOT[0], 0.03, BASE_SPOT[1], 0.45, 0.9, 1],
+  [12.0, ...REST],
+];
+function smooth(a, b, x) { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+function wayAt(way, T) {
+  if (T <= way[0][0]) return way[0].slice(1);
+  for (let i = 1; i < way.length; i++) {
+    if (T <= way[i][0]) {
+      const u = smooth(way[i - 1][0], way[i][0], T);
+      return way[i].slice(1).map((v, k) => way[i - 1][k + 1] + (v - way[i - 1][k + 1]) * u);
+    }
+  }
+  return way[way.length - 1].slice(1);
+}
+// Tools rest exactly where the hand picks them up, so nothing jumps at pick-up or put-down.
+const KNIFE_HOME = knifePose(KNIFE_PICK, KNIFE_PICK[3]);
+const GUN_HOME = gunPose(GUN_PICK, GUN_PICK[3], 0);
+const setPose = (obj, p) => { obj.position.set(...p.pos); obj.rotation.copy(p.rot); };
+
+const benchGroup = CyberStage.bench(renderer, scene, BENCH, [
+  { x: BOX.home[0], z: BOX.home[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'CARTON' },
+  { x: BOX.aside[0], z: BOX.aside[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'STOW', dashed: true },
+  { x: BASE_SPOT[0], z: BASE_SPOT[1], r: 0.043, label: 'BASE' },
+  { x: TREE_SPOT[0], z: TREE_SPOT[1], r: 0.052, label: 'TREE', dashed: true },
+  { x: KNIFE_HOME.pos[0], z: KNIFE_HOME.pos[2], yaw: KNIFE_HOME.rot.y, ox: -0.019, w: 0.176, d: 0.052, label: 'KNIFE' },
+  { x: GUN_HOME.pos[0], z: GUN_HOME.pos[2], yaw: GUN_HOME.rot.y, ox: -0.0125, w: 0.21, d: 0.052, label: 'GLUE GUN' },
+]);
+
+
+/* ---- Ground markers: where each hand's contact point sits over the mat in the keyframe preview. The ring closes as the hand comes down. ---- */
+function makeMarker(rgb) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Vector3(...rgb) }, uA: { value: 0 }, uR: { value: 0.5 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uA, uR; varying vec2 vUv;
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float d = length(p), ang = atan(p.y, p.x);
+        float ring = smoothstep(0.035, 0.0, abs(d - uR));
+        float dot = smoothstep(0.06, 0.02, d);
+        float ticks = smoothstep(0.03, 0.0, abs(d - uR)) * 0.0 + smoothstep(0.012, 0.0, abs(sin(ang * 2.0))) * step(uR + 0.05, d) * step(d, uR + 0.16) * 0.8;
+        float halo = smoothstep(uR, 0.0, d) * 0.07;
+        gl_FragColor = vec4(uColor * uA * (ring + dot + ticks + halo), 1.0);
+      }`,
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.0016;
+  m.renderOrder = 4;
+  benchGroup.add(CyberStage.decor(m));
+  return m;
+}
+const markers = { right: makeMarker([0.6, 1.15, 1.9]), left: makeMarker([0.2, 1.7, 0.85]) };
+function updateMarkers(show) {
+  for (const side of ['right', 'left']) {
+    const g = hands[side].grip, m = markers[side], u = m.material.uniforms;
+    if (!g) continue;
+    m.position.x = side === 'left' ? -g[0] : g[0];
+    m.position.z = g[2];
+    const hgt = Math.max(0, Math.min(1, g[1] / 0.24));
+    u.uR.value = 0.2 + 0.62 * hgt;
+    u.uA.value += ((show ? 1.15 - 0.75 * hgt : 0) - u.uA.value) * 0.12;
+  }
+}
+let sceneT = FREEZE_T !== null ? Math.max(0, Math.min(12, FREEZE_T)) : 0;
+function layoutScene(T) {
+  const r = wayAt(WAY_R, T), l = wayAt(WAY_L, T);
+  placeHand(hands.right, [r[0], r[1], r[2]], r[3], r[4], r[5]);
+  placeHand(hands.left, [l[0], l[1], l[2]], l[3], l[4], l[5]);
+  const g = hands.right.grip;
+
+  // Carton: tape, flaps, lift and pour, then pushed aside.
+  const cut = smooth(1.3, 1.8, T);
+  tape.visible = cut < 0.98;
+  tape.scale.x = Math.max(0.02, 1 - cut);
+  tape.position.set(-BOX.w / 2 * cut, BOX.h + 0.005, 0);
+  const open = smooth(3.35, 4.0, T) * 2.05;
+  for (const f of flaps) {
+    if (f.axis === 'z') f.hinge.rotation.z = -f.sign * open; else f.hinge.rotation.x = f.sign * open;
+  }
+  const lift = smooth(4.2, 4.45, T) * (1 - smooth(4.8, 5.0, T));
+  const pour = smooth(4.4, 4.62, T) * (1 - smooth(4.78, 4.95, T));
+  const push = smooth(5.3, 6.0, T);
+  boxGroup.position.set(
+    BOX.home[0] + (BOX.aside[0] - BOX.home[0]) * push,
+    lift * 0.115,
+    BOX.home[1] + (BOX.aside[1] - BOX.home[1]) * push + lift * 0.02,
+  );
+  boxTilt.rotation.x = pour * 1.75;
+
+  // Knife and glue gun follow the right hand while held.
+  setPose(knife, T >= 1.0 && T < 2.6 ? knifePose(g, hands.right.yaw) : KNIFE_HOME);
+  setPose(gun, T >= 7.0 && T < 8.7 ? gunPose(g, hands.right.yaw, T) : GUN_HOME);
+  gun.userData.trigger.rotation.z = 0.25 + 0.33 * smooth(7.45, 7.7, T) * (1 - smooth(7.85, 8.0, T));
+
+  // Base and tree slide out of the carton, then the tree goes onto the glued base.
+  const out = smooth(4.55, 4.85, T);
+  baseObj.visible = treeObj.visible = T >= 4.55;
+  const mouth = [BOX.home[0], 0.13, BOX.home[1] + 0.09];
+  baseObj.position.set(mouth[0] + (BASE_SPOT[0] - mouth[0]) * out, mouth[1] * (1 - out) * (1 - out), mouth[2] + (BASE_SPOT[1] - mouth[2]) * out);
+  baseObj.userData.glue.scale.setScalar(Math.max(0.001, smooth(7.5, 8.0, T)));
+  // Hot glue glows while it is laid down and cools once the tree is pressed on.
+  baseObj.userData.glue.material.emissiveIntensity = 2.6 * smooth(7.5, 7.8, T) * (1 - smooth(8.6, 10.4, T));
+  gun.userData.nozzle.material.emissiveIntensity = 1.8 * smooth(7.3, 7.6, T) * (1 - smooth(8.0, 8.6, T));
+  if (T < 9.45) {
+    treeObj.position.set(mouth[0] + (TREE_SPOT[0] - mouth[0]) * out, 0.026 + mouth[1] * (1 - out) * (1 - out), mouth[2] + (TREE_SPOT[1] - mouth[2]) * out);
+    treeObj.rotation.set(0, 0.5, Math.PI / 2);
+  } else if (T < 10.0) {
+    const up = smooth(9.45, 9.75, T);
+    treeObj.position.set(g[0], g[1] - TREE_H / 2 * up - 0.004 * (1 - up), g[2]);
+    treeObj.rotation.set(0, 0.5, Math.PI / 2 * (1 - up));
+  } else {
+    treeObj.position.set(BASE_SPOT[0], BASE_H + 0.006 * (1 - smooth(10.0, 10.6, T)), BASE_SPOT[1]);
+    treeObj.rotation.set(0, 0.5, 0);
+  }
+}
+layoutScene(0);
+
+/* ---- Trajectory playback ---- */
+let play = { r: [], l: [], track: [], idx: 0, playing: false, tick: 0 };
+function stageIndex(id) { return meta ? meta.task.stages.findIndex(s => s.id === id) : -1; }
+function timeAtFrame(idx) {
+  for (const seg of play.track) {
+    if (idx >= seg.start && idx <= seg.end) {
+      const k = stageIndex(seg.stage_id);
+      return k + (seg.end > seg.start ? (idx - seg.start) / (seg.end - seg.start) : 1);
+    }
+  }
+  return null;
+}
+function framePosAtTime(T) {
+  for (const seg of play.track) {
+    const k = stageIndex(seg.stage_id);
+    if (T >= k && T <= k + 1) return seg.start + (seg.end - seg.start) * (T - k);
+  }
+  return null;
+}
+function frameAtTime(T) { const f = framePosAtTime(T); return f === null ? null : Math.round(f); }
+function startPlayback(r, l, track) {
+  play = { r, l: l && l.length === r.length ? l : r, track: track || [], idx: 0, playing: true, tick: 0 };
+  if (FREEZE_T !== null) {
+    const f = frameAtTime(FREEZE_T);
+    play.playing = false;
+    sceneT = FREEZE_T;
+    if (f !== null) { hands.right.target = play.r[f]; hands.left.target = play.l[f]; hands.right.cur = play.r[f].slice(); hands.left.cur = play.l[f].slice(); }
+    trailsPrimed = false;
+  }
+}
+// A held frame has no motion history, so replay the moments before it once to draw the trails.
+let trailsPrimed = true;
+function primeTrails() {
+  for (const h of [hands.right, hands.left]) h.trails.forEach(t => { t.pts.length = 0; });
+  for (let k = TRAIL_N - 1; k >= 0; k--) {
+    const T = Math.max(0, FREEZE_T - k * 0.009);
+    const f = framePosAtTime(T);
+    if (f !== null) {
+      const i0 = Math.floor(f), i1 = Math.min(play.r.length - 1, i0 + 1), u = f - i0;
+      const between = (q) => q[i0].map((v, j) => v + (q[i1][j] - v) * u);
+      applyJoints(hands.right, between(play.r)); applyJoints(hands.left, between(play.l));
+    }
+    layoutScene(T);
+    pushTrails(hands.right); pushTrails(hands.left);
+  }
+  trailsPrimed = true;
+}
+
+let shownStage = -2;
+function updateStageStrip() {
+  const active = play.playing || FREEZE_T !== null ? Math.min(11, Math.floor(sceneT)) : -1;
+  const key = active * 100 + Math.floor(sceneT);
+  if (key === shownStage) return;
+  shownStage = key;
+  document.querySelectorAll('.stage-cell').forEach((c, i) => {
+    c.classList.toggle('active', i === active);
+    c.classList.toggle('done', i < Math.floor(sceneT + 1e-6) && i !== active);
+  });
+  const s = meta && active >= 0 ? meta.task.stages[active] : null;
+  $('stage-now').classList.toggle('on', !!s);
+  if (s) {
+    $('sn-idx').textContent = String(s.idx).padStart(2, '0');
+    $('sn-label').textContent = s.label;
+    $('sn-group').textContent = s.group;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (play.playing && play.r.length > 1) {
+    play.tick++;
+    if (play.tick % 3 === 0) {
+      hands.right.target = play.r[play.idx];
+      hands.left.target = play.l[play.idx];
+      play.idx++;
+      if (play.idx >= play.r.length) play.playing = false;
+    }
+    // The trajectory advances every third frame; the bench moves on every frame in between.
+    const a = timeAtFrame(play.idx - 1), b = timeAtFrame(Math.min(play.idx, play.r.length - 1));
+    if (a !== null) sceneT = b !== null && b > a && b - a < 0.5 ? a + (b - a) * ((play.tick % 3) / 3) : a;
+  }
+  for (const h of [hands.right, hands.left]) {
+    for (let i = 0; i < 23; i++) h.cur[i] += (h.target[i] - h.cur[i]) * 0.25;
+    if (h.joints.length) applyJoints(h, h.cur);
+  }
+  if (FREEZE_T === null) {
+    layoutScene(sceneT);
+    pushTrails(hands.right); pushTrails(hands.left);
+  } else {
+    if (!trailsPrimed && handsLoaded === 2) primeTrails();
+    layoutScene(sceneT);
+  }
+  drawTrails(hands.right); drawTrails(hands.left);
+  updateMarkers(play.playing || FREEZE_T !== null);
+  updateStageStrip();
+  // A slow sway keeps depth readable while nobody is steering the camera.
+  controls.autoRotate = FREEZE_T === null && !REDUCED_MOTION && performance.now() - lastSteer > 6000;
+  controls.autoRotateSpeed = 0.22 * Math.cos(performance.now() / 4200);
+  if (intro) playIntro(performance.now());
+  controls.update();
+  renderFrame();
+  tickClip();
+}
+
+/* ==================== SHAREABLE CLIP ==================== */
+// Each frame of a clip is composited here with the result and a SIMULATION watermark burned in, so the label travels with the video.
+const clip = { canvas: document.createElement('canvas'), rec: null, chunks: [], t0: 0, tail: 0 };
+clip.canvas.width = 1280; clip.canvas.height = 720;
+const clipCtx = clip.canvas.getContext('2d');
+const CLIP_FONT = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+const clipLogo = new Image();
+clipLogo.src = '/assets/cyberorigin-logo.svg';
+
+function drawClipFrame() {
+  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
+  g.fillStyle = '#070c0a'; g.fillRect(0, 0, W, H);
+  // Only the part of the canvas that the panels leave free goes into the clip.
+  const free = freeRegion(), q = src.width / stage.clientWidth;
+  const sw = free.w * q, sh = free.h * q, k = Math.max(W / sw, H / sh), dw = sw * k, dh = sh * k;
+  g.drawImage(src, free.x * q, free.y * q, sw, sh, (W - dw) / 2, (H - dh) * 0.36, dw, dh);   // the hands work in the upper half of the view, so crop a little high
+  const panel = (x, y, w, h) => {
+    g.beginPath(); roundedRect(g, x, y, w, h, 12);
+    g.fillStyle = 'rgba(7,12,10,0.8)'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(243,242,236,0.16)'; g.stroke();
+  };
+  const text = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
+
+  panel(24, 24, 560, 108);
+  let x = 42;
+  if (clipLogo.complete && clipLogo.naturalWidth) {
+    const lw = 15 * clipLogo.naturalWidth / clipLogo.naturalHeight;
+    g.drawImage(clipLogo, x, 41, lw, 15);
+    x += lw + 14;
+  }
+  text('CYBERSTUDIO', x, 53.5, `600 12px ${MONO}`, '#69edac');
+  text(`${lastState ? lastState.name : currentBody} · ${tr('task.name')}`, 42, 90, `700 25px ${CLIP_FONT}`, '#f3f2ec');
+  text(tr('clip.sub'), 42, 116, `15px ${CLIP_FONT}`, '#8f9b94');
+
+  const stages = meta ? meta.task.stages : [];
+  const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(sceneT)));
+  if (stages.length) {
+    panel(24, H - 96, 420, 72);
+    text(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, stages[idx].label), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
+    const bw = 384 / stages.length;
+    stages.forEach((_, i) => { g.fillStyle = i < idx ? 'rgba(0,198,82,0.6)' : i === idx ? '#69edac' : 'rgba(243,242,236,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
+  }
+
+  const rep = lastState && lastState.last_report;
+  if (rep && rep.chain) {
+    const rows = rep.chain.rounds;
+    panel(W - 404, 24, 380, 62 + rows.length * 30);
+    text(tr('clip.full'), W - 386, 52, `700 17px ${CLIP_FONT}`, '#f3f2ec');
+    rows.forEach((r, i) => {
+      text(`R${r.round_idx} ${r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c9cec8');
+      text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#69edac' : r.success_rate >= 30 ? '#f0c35a' : '#ff6b5e', 'right');
+    });
+    text(tr('clip.seed', rep.seed), W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8f9b94');
+  }
+
+  panel(W - 524, H - 100, 508, 86);
+  text('SIMULATION', W - 28, H - 52, `800 40px ${CLIP_FONT}`, 'rgba(240,195,90,0.9)', 'right');
+  text(tr('clip.note'), W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(243,242,236,0.82)', 'right');
+}
+
+async function recordClip() {
+  if (clip.rec) return;
+  const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+  const type = window.MediaRecorder && clip.canvas.captureStream ? types.find(t => MediaRecorder.isTypeSupported(t)) : null;
+  if (!type) { toast(tr('toast.norec')); return; }
+  const btn = $('btn-clip');
+  btn.disabled = true; btn.textContent = tr('clip.recording');
+  await playStage('all');
+  drawClipFrame();
+  const rec = new MediaRecorder(clip.canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 4000000 });
+  clip.chunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) clip.chunks.push(e.data); };
+  rec.onstop = async () => {
+    const blob = new Blob(clip.chunks, { type: type.split(';')[0] });
+    const label = (lastState && lastState.active_skill) || meta.task.id;
+    try {
+      const res = await fetch(`/api/clip?body=${encodeURIComponent(currentBody)}&label=${encodeURIComponent(label)}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      window.__lastClip = out;
+      toast(tr('toast.clipSaved', (blob.size / 1e6).toFixed(1), out.clip.path));
+      await refreshState();
+    } catch (e) {
+      toast(tr('toast.clipFail', e.message));
+    } finally {
+      clip.rec = null;
+      btn.disabled = false; btn.textContent = tr('dock.clip');
+    }
+  };
+  clip.t0 = performance.now(); clip.tail = 0; clip.rec = rec;
+  rec.start(250);
+}
+
+function tickClip() {
+  if (!clip.rec || clip.rec.state !== 'recording') return;
+  drawClipFrame();
+  const elapsed = performance.now() - clip.t0;
+  if (!play.playing) clip.tail++;   // hold the last pose for about a second before stopping
+  if ((clip.tail > 60 && elapsed > 1500) || elapsed > 90000) clip.rec.stop();
+}
+animate();
+
+/* ==================== UI RENDERERS ==================== */
+const SHORT = { 'grab-knife': 'Grab knife', 'cut-tape': 'Cut tape', 'stow-knife': 'Stow knife', 'open-box': 'Open box', 'pour-parts': 'Pour parts', 'push-box': 'Push box', 'grab-gun': 'Grab gun', 'glue-base': 'Glue', 'stow-gun': 'Stow gun', 'mount-tree': 'Mount', 'press-hold': 'Press', 'release-check': 'Release' };
+
+function buildStageStrip() {
+  const stages = meta.task.stages;
+  const groups = [];
+  for (const s of stages) {
+    if (!groups.length || groups[groups.length - 1].name !== s.group) groups.push({ name: s.group, n: 0 });
+    groups[groups.length - 1].n++;
+  }
+  $('stage-strip').innerHTML =
+    groups.map(g => { const name = g.name; return `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="${tr('strip.groupTip', name)}">${name}</button>`; }).join('') +
+    stages.map(s => `
+      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${s.label}">
+        <span class="stage-dot">${s.idx}</span><span class="stage-label">${SHORT[s.id] || s.label}</span>
+      </button>`).join('');
+  document.querySelectorAll('#stage-strip [data-stage]').forEach(b => { b.onclick = () => playStage(b.dataset.stage); });
+  shownStage = -2;   // the cells are new, so mark the current stage again
+}
+
+function renderState(state, files) {
+  lastState = state;
+  $('hdr-body-name').textContent = state.name;
+  $('stage-agent-title').textContent = `${state.name} · ${tr('task.name')}`;
+  $('budget-badge').textContent = `$${Number(state.budget_used_usd || 0).toFixed(2)} / $${state.budget_limit_usd || 30}`;
+
+  // New trajectory from the UI or from an external MCP tool call
+  if (state.trajectory_id && state.trajectory_id !== lastTrajectoryId) {
+    lastTrajectoryId = state.trajectory_id;
+    if (Array.isArray(state.trajectory) && state.trajectory.length > 2) {
+      startPlayback(state.trajectory, state.trajectory_left, state.stage_track);
+    } else {
+      play.playing = false;
+      hands.right.target = (state.joints_deg || []).slice(0, 23);
+      hands.left.target = (state.joints_deg_left || state.joints_deg || []).slice(0, 23);
+    }
+  }
+
+  document.querySelectorAll('.dock-btn[data-pose]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.pose === state.current_pose_name);
+  });
+
+  const cl = $('chat-list');
+  const msgs = state.chat_log || [];
+  if (msgs.length !== cl.children.length) {
+    cl.innerHTML = msgs.map(m =>
+      `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : tr('chat.you')}</span><span>${m.ts || ''}</span></div>` +
+      `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
+    cl.scrollTop = cl.scrollHeight;
+  }
+
+  const tacR = state.tactile_adc || {}, tacL = state.tactile_adc_left || {};
+  const bar = (val) => {
+    const pct = Math.max(4, Math.min(100, Math.round(((val - 10000) / 52000) * 100)));
+    return `<div class="t-bar-bg" title="${val}"><div class="t-bar-fill" style="width:${pct}%"></div></div>`;
+  };
+  $('tactile-grid').innerHTML = Object.keys(tacR).map(ch => `
+    <div class="t-row"><span>${ch}</span>${bar(tacL[ch] || 0)}${bar(tacR[ch])}</div>
+  `).join('');
+
+  const q = (jointHand === 'left' ? state.joints_deg_left : state.joints_deg) || new Array(23).fill(0);
+  $('joint-grid').innerHTML = q.map((v, i) => `<div class="j-cell"><span>J${i}</span><span>${Number(v).toFixed(0)}°</span></div>`).join('');
+
+  renderReport(state.last_report);
+  if (state.last_clip) {
+    $('clip-row').style.display = 'block';
+    $('clip-link').href = `/api/clip?body=${encodeURIComponent(currentBody)}`;
+    $('clip-info').textContent = `${state.last_clip.path} · ${(state.last_clip.bytes / 1e6).toFixed(1)} MB`;
+  }
+
+  const tickets = state.real_eval_tickets || [];
+  $('queue-count').textContent = tr('tk.count', tickets.length);
+  $('queue-list').innerHTML = tickets.length ? tickets.slice(0, 4).map(t => `
+    <div class="ticket">
+      <div><b>${t.ticket_id} · ${t.skill_id}</b><small>SHA-256: ${t.bundle_sha256.slice(0, 14)}...</small></div>
+      <span class="badge warn">${tr('tk.local')}</span>
+    </div>`).join('') : tr('tk.empty');
+
+  if (files && files.length) {
+    const sel = $('file-select');
+    const cur = sel.value || 'MEMORY.md';
+    if (Array.from(sel.options).map(o => o.value).join(',') !== files.join(',')) {
+      sel.innerHTML = files.map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.value = files.includes(cur) ? cur : 'MEMORY.md';
+    }
+  }
+
+  if (meta) renderCyberHub(state.installed_skills || [], state.active_skill);
+  renderGuide();
+}
+
+function renderReport(rep) {
+  if (!rep) return;
+  $('report-panel').style.display = 'block';
+  const chain = rep.chain;
+  $('plain-result').innerHTML = plainResult(rep);
+  $('kpi-sr-label').textContent = tr(chain ? 'kpi.full' : 'kpi.one');
+  $('kpi-sr').textContent = `${pct(rep.final_success_rate)}%`;
+  $('kpi-gain').textContent = `${rep.improvement_pp >= 0 ? '+' : ''}${pct(rep.improvement_pp)} pp`;
+  $('kpi-trials').textContent = Number(rep.total_sim_trials).toLocaleString();
+  $('cert-sha').textContent = `cert: ${rep.cert_sha256}${rep.seed !== undefined ? ' · seed ' + rep.seed : ''}`;
+  const pass = (rep.cyberphysics_fast_gate || '').startsWith('PASS');
+  $('fast-gate-badge').className = 'badge ' + (pass ? 'ok' : 'warn');
+  $('fast-gate-badge').textContent = tr(pass ? 'gate.pass' : 'gate.hold');
+  $('fast-gate-badge').title = rep.cyberphysics_fast_gate || '';
+  $('prac-chart').innerHTML = renderSvgChart(rep.history || []);
+  if (chain) {
+    const rs = chain.randomized_start;
+    $('round-list').innerHTML = chain.rounds.map(r => `
+      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--ac-hi)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--red)'};">${pct(r.success_rate)}%</span></div>
+    `).join('') + `
+      <div class="round-row"><span class="rk"></span><span style="color:var(--ink-4);">${tr('rand')}</span><span class="rc">${rs.successes}/${rs.runs}</span><span class="rv" style="color:var(--ink-4);">${pct(rs.success_rate)}%</span></div>`;
+    const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1];
+    const labels = chain.stage_labels;
+    $('break-box').style.display = 'block';
+    $('break-runs').textContent = first.chain_runs;
+    $('break-last').textContent = 'R' + last.round_idx;
+    $('break-grid').innerHTML = first.stage_done.map((n, i) => `
+      <div class="break-col" title="${labels[i]}: R1 ${n}, R${last.round_idx} ${last.stage_done[i]}">
+        <i class="a" style="height:${(100 * n / first.chain_runs).toFixed(1)}%"></i><i class="b" style="height:${(100 * last.stage_done[i] / last.chain_runs).toFixed(1)}%"></i>
+      </div>`).join('');
+    $('break-nums').innerHTML = first.stage_done.map((_, i) => `<span>${String(i + 1).padStart(2, '0')}</span>`).join('');
+  } else {
+    $('round-list').innerHTML = '';
+    $('break-box').style.display = 'none';
+  }
+  $('diag-box').innerHTML = `
+    <div><strong>${tr('diag.main')}</strong> ${formatInlineMd(rep.dominant_failure)}</div>
+    ${chain ? `<div><strong>${tr('diag.open')}</strong> ${escapeHtml(chain.residual_failure)}</div>` : ''}
+    <div><strong>${tr('diag.demo')}</strong> ${escapeHtml(rep.recommended_human_demo)}</div>
+  `;
+}
+
+function renderSvgChart(history) {
+  if (!history.length) return '';
+  const w = 296, h = 96, padX = 26, top = 20, base = h - 16;
+  const yOf = (v) => base - (Math.max(0, Math.min(100, v)) / 100) * (base - top);
+  const pts = history.map((d, i) => ({
+    x: history.length === 1 ? w / 2 : padX + (i / (history.length - 1)) * (w - padX * 2),
+    y: yOf(d.success_rate), sr: d.success_rate, r: d.round_idx,
+  }));
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${line} L${pts[pts.length - 1].x.toFixed(1)},${base} L${pts[0].x.toFixed(1)},${base} Z`;
+  const grid = [0, 50, 100].map(v => `
+    <line x1="${padX}" y1="${yOf(v)}" x2="${w - padX}" y2="${yOf(v)}" stroke="rgba(243,242,236,${v ? 0.07 : 0.16})" stroke-dasharray="${v ? '2 4' : ''}" />
+    <text x="${padX - 5}" y="${yOf(v) + 3}" text-anchor="end" fill="#8f9b94" font-size="8" font-family="JetBrains Mono, monospace">${v}</text>`).join('');
+  const dots = pts.map(p => `
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="rgba(0,198,82,0.2)" />
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#050907" stroke="#69edac" stroke-width="1.8" />
+    <text x="${p.x.toFixed(1)}" y="${Math.max(9, p.y - 9).toFixed(1)}" text-anchor="middle" fill="#eafff3" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${pct(p.sr)}%</text>
+    <text x="${p.x.toFixed(1)}" y="${h - 3}" text-anchor="middle" fill="#8f9b94" font-size="8.5" font-family="JetBrains Mono, monospace">R${p.r}</text>
+  `).join('');
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
+      <defs>
+        <linearGradient id="cg-line" gradientUnits="userSpaceOnUse" x1="${padX}" y1="0" x2="${w - padX}" y2="0"><stop offset="0" stop-color="#00c652" /><stop offset="1" stop-color="#69edac" /></linearGradient>
+        <linearGradient id="cg-area" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${base}"><stop offset="0" stop-color="rgba(0,198,82,0.32)" /><stop offset="1" stop-color="rgba(0,198,82,0)" /></linearGradient>
+        <filter id="cg-glow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.8" /></filter>
+      </defs>
+      ${grid}
+      <path d="${area}" fill="url(#cg-area)" />
+      <path d="${line}" fill="none" stroke="url(#cg-line)" stroke-width="4.5" opacity="0.6" filter="url(#cg-glow)" />
+      <path d="${line}" fill="none" stroke="url(#cg-line)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+      ${dots}
+    </svg>
+  `;
+}
+function renderCyberHub(installed, activeSkill) {
+  const skills = Object.values(meta.cyberhub || {});
+  const evals = (lastState && lastState.physics_evals) || {};
+  $('hub-list').innerHTML = skills.map(s => {
+    const isInst = installed.includes(s.id);
+    const isTask = s.kind === 'task';
+    const range = (s.reset_mode || '').split('· ').pop();
+    const tag = isTask ? tr('hub.tagTask') : range;
+    const evidence = (s.evidence || []).map(e =>
+      `<span class="badge ${e === 'teacher_replay' || e === 'kinematic_reference' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
+    const pe = evals[s.id];
+    const physics = pe
+      ? `${tr('hub.physEval')} · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
+      : (s.training ? tr('hub.physNone', escapeHtml(s.training.task_id)) : tr('hub.physNo'));
+    return `
+      <div class="skill-card ${activeSkill === s.id ? 'active' : ''}">
+        <div class="skill-top">
+          <div>
+            <div class="skill-name">${s.name}</div>
+            <div class="skill-sub"><code>${s.id}</code></div>
+          </div>
+          <span class="badge ${isTask ? 'ok' : ''}">${tag}</span>
+        </div>
+        <div class="skill-desc">${escapeHtml(s.description)}</div>
+        <div class="skill-meta" style="font-family:var(--mono);">${escapeHtml(s.category)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${evidence}</div>
+        <div class="skill-meta" style="margin-top:5px;">${physics}</div>
+        <div class="skill-actions">
+          <button onclick="installSkill('${s.id}')" ${isInst ? 'disabled' : ''}>${tr(isInst ? 'hub.installed' : 'hub.install')}</button>
+          ${s.standalone ? '' : `<button onclick="playStage('${isTask ? 'all' : s.id}')" title="${tr('hub.previewTip')}">${tr('hub.preview')}</button>`}
+          ${s.reference ? `<button class="btn-amber" onclick="openReplay('${s.id}')" title="${escapeHtml(s.reference.note || '')}">${tr(s.reference.evidence === 'kinematic_reference' ? 'hub.reference' : 'dock.teacher')}</button>` : ''}
+          ${s.standalone ? '' : `<button class="btn-line" onclick="quickPractice('${s.id}')">${tr('hub.practice')}</button>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+const pct = (v) => Number(v).toFixed(1);
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function formatInlineMd(str) {
+  return escapeHtml(str)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+/* ==================== ACTIONS ==================== */
+async function refreshState() {
+  const data = await api(`/api/state?body=${encodeURIComponent(currentBody)}`);
+  renderState(data.state, data.files);
+}
+
+async function loadSelectedFile() {
+  const p = $('file-select').value || 'MEMORY.md';
+  const data = await api(`/api/file?body=${encodeURIComponent(currentBody)}&path=${encodeURIComponent(p)}`);
+  $('file-editor').value = data.content || '';
+}
+
+window.installSkill = async (skillId) => {
+  const res = await api('/api/skills/install', { body: currentBody, skill_id: skillId });
+  renderState(res.state);
+  toast(tr('toast.installed', skillId));
+};
+
+window.playStage = async (stage) => {
+  try {
+    const res = await api('/api/stage', { body: currentBody, stage });
+    renderState(res.state);
+  } catch (e) {
+    toast(tr('toast.replayFail', e.message));
+  }
+};
+
+window.quickPractice = async (skillId) => {
+  $('prac-skill').value = skillId;
+  await runPractice();
+};
+
+async function runPractice() {
+  const btn = $('btn-practice');
+  btn.disabled = true;
+  btn.textContent = tr('prac.running');
+  try {
+    const res = await api('/api/practice', {
+      body: currentBody,
+      skill_id: $('prac-skill').value,
+      rounds: Number($('prac-rounds').value),
+      trials_per_round: 260,
+      human_demo_boost: $('prac-demo').checked ? 0.6 : 0.0,
+    });
+    renderState(res.state);
+    await loadSelectedFile();
+    toast(tr('toast.pracDone', pct(res.report.initial_success_rate), pct(res.report.final_success_rate), res.report.skill_id));
+  } catch (e) {
+    toast(/budget/i.test(e.message) ? tr('toast.budget') : tr('toast.pracFail', e.message));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr('prac.start');
+  }
+}
+
+async function sendChat(text) {
+  const msg = (text || $('chat-input').value).trim();
+  if (!msg) return;
+  $('chat-input').value = '';
+  $('chat-send').disabled = true;
+  try {
+    const res = await api('/api/chat', { body: currentBody, message: msg });
+    renderState(res.state);
+    await loadSelectedFile();
+  } catch (e) {
+    toast(tr('toast.chatErr', e.message));
+  } finally {
+    $('chat-send').disabled = false;
+  }
+}
+
+/* ==================== WIRE EVENTS ==================== */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('pane-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'files') loadSelectedFile();
+  };
+});
+
+document.querySelectorAll('.dock-btn[data-pose]').forEach(btn => {
+  btn.onclick = async () => {
+    const res = await api('/api/pose', { body: currentBody, pose: btn.dataset.pose, hand: btn.dataset.hand || 'both' });
+    renderState(res.state);
+  };
+});
+
+document.querySelectorAll('[data-jhand]').forEach(btn => {
+  btn.onclick = () => {
+    jointHand = btn.dataset.jhand;
+    document.querySelectorAll('[data-jhand]').forEach(b => b.classList.toggle('active', b === btn));
+    if (lastState) renderState(lastState);
+  };
+});
+
+$('btn-full-run').onclick = () => { markGuide('watched'); playStage('all'); };
+$('btn-replay').onclick = () => {
+  if (play.r.length > 2) {
+    play.idx = 0;
+    play.playing = true;
+  } else {
+    toast(tr('toast.nothing'));
+  }
+};
+
+$('btn-glove').onclick = () => {
+  const gloves = [hands.right.glove, hands.left.glove].filter(Boolean);
+  if (!gloves.length) return;
+  const show = !gloves[0].visible;
+  gloves.forEach(g => { g.visible = show; });
+  showGloveButton();
+};
+
+$('btn-reset-cam').onclick = resetCamera;
+document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
+  const on = b.dataset.scene === CyberStage.theme();
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => { if (!on) CyberStage.setTheme(b.dataset.scene); };
+});
+$('btn-clip').onclick = recordClip;
+window.openReplay = (skillId) => {
+  $('replay-frame').src = `/replay?skill=${encodeURIComponent(skillId)}&scene=${CyberStage.theme()}`;
+  $('modal-replay').classList.add('open');
+};
+$('btn-teacher').onclick = () => openReplay(meta.task.id);
+$('close-replay').onclick = () => { $('modal-replay').classList.remove('open'); $('replay-frame').src = 'about:blank'; };
+$('btn-practice').onclick = runPractice;
+$('chat-send').onclick = () => sendChat();
+$('chat-input').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
+
+$('file-select').onchange = loadSelectedFile;
+$('file-reload').onclick = loadSelectedFile;
+$('file-save').onclick = async () => {
+  const path = $('file-select').value;
+  await api('/api/file', { body: currentBody, path, content: $('file-editor').value });
+  toast(tr('toast.saved', path));
+};
+
+$('btn-real-eval').onclick = async () => {
+  const sid = $('prac-skill').value || (lastState && lastState.active_skill) || meta.task.id;
+  const res = await api('/api/real_eval', { body: currentBody, skill_id: sid });
+  renderState(res.state);
+  toast(tr('toast.ticket', res.ticket.ticket_id));
+};
+
+$('btn-feishu').onclick = async () => {
+  const btn = $('btn-feishu');
+  btn.disabled = true;
+  btn.textContent = tr('feishu.sending');
+  try {
+    const res = await api('/api/feishu_report', { body: currentBody });
+    toast(res.ok ? tr('toast.feishuOk', res.message_id || 'ok') : tr('toast.feishuErr', res.error));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr('hdr.feishu');
+  }
+};
+
+$('btn-mcp').onclick = () => $('modal-mcp').classList.add('open');
+$('close-mcp').onclick = () => $('modal-mcp').classList.remove('open');
+// The clipboard API only exists on https and on localhost. The page is also opened by address on a local network.
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.cssText = 'position:fixed;opacity:0;';
+  document.body.appendChild(box);
+  box.select();
+  try { document.execCommand('copy'); } finally { box.remove(); }
+  return Promise.resolve();
+}
+$('copy-mcp').onclick = () => {
+  copyText($('mcp-json-code').textContent);
+  toast(tr('toast.copied'));
+};
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.onclick = () => { copyText($(btn.dataset.copy).textContent); toast(tr('toast.copiedLine')); };
+});
+
+$('btn-adopt').onclick = () => {
+  $('adopt-name-input').value = '';
+  $('modal-adopt').classList.add('open');
+  setTimeout(() => $('adopt-name-input').focus(), 40);
+};
+$('close-adopt').onclick = () => $('modal-adopt').classList.remove('open');
+$('confirm-adopt').onclick = async () => {
+  const name = $('adopt-name-input').value.trim();
+  if (!name) return;
+  const res = await api('/api/adopt', { name });
+  currentBody = res.state.name;
+  $('modal-adopt').classList.remove('open');
+  await refreshState();
+  await loadSelectedFile();
+  toast(tr('toast.adopted', currentBody));
+};
+
+/* ==================== BOOTSTRAP ==================== */
+(async function init() {
+  applyText();
+  meta = await api('/api/meta');
+  $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
+  for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;
+  $('mcp-url').textContent = location.origin + '/mcp';
+  applyText();   // the skill list, the note under the result and the stage strip need meta
+
+  await refreshState();
+  await loadSelectedFile();
+
+  // Live poll so MCP tool calls from an external agent update the scene
+  setInterval(async () => {
+    try {
+      const data = await api(`/api/state?body=${encodeURIComponent(currentBody)}`);
+      if (!lastState || data.state.updated_at !== lastState.updated_at) renderState(data.state, data.files);
+    } catch (_) {}
+  }, 1200);
+})();
+</script>
+</body>
+</html>

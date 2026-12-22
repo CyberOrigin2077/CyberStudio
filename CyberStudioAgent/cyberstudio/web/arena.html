@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<title>CyberStudio · CyberMimic · Arena</title>
+<style>
+  /* Two docked panes under the shell: the boards, and what it takes to enter. Each scrolls on its own. */
+  body.shell > main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 8px; min-height: 0; min-width: 0; }
+  .dock { min-width: 0; min-height: 0; overflow: auto; border-radius: 14px; padding: 16px 20px 22px; animation: dock-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .dock + .dock { animation-delay: .06s; padding: 6px 18px 18px; }
+  @keyframes dock-in { from { opacity: 0; transform: translateY(10px) scale(.992); } }
+  input {
+    background: var(--well); color: var(--ink); border: 1px solid var(--hair-2); border-radius: 8px; padding: 7px 10px; font: inherit; outline: none;
+  }
+  input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
+  /* Inside a pane a card is a section: a rule above it, no box of its own. */
+  .card { background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 18px 0 16px; margin: 0; }
+  .dock > .card:first-child { border-top: 0; }
+  .card h4 { margin-bottom: 8px; }
+  .fine { font-size: 12px; line-height: 1.55; }
+  .units { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .unit { padding: 8px 12px; border-radius: 10px; text-align: left; font-weight: 600; background: rgb(11 19 16 / .82); transition: transform .18s ease, border-color .18s ease; }
+  .unit:hover { transform: translateY(-2px); }
+  .unit small { display: block; color: var(--ink-4); font: 400 10px var(--mono); margin-top: 2px; }
+  .unit.on small { color: var(--ac-hi); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  th { text-align: left; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); padding: 6px 8px; border-bottom: 1px solid var(--hair-2); }
+  td { padding: 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tr:hover td { background: rgb(var(--cr) / .02); }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  td .sub { display: block; color: var(--ink-4); font-size: 11px; margin-top: 2px; }
+  td .badge { margin-left: 2px; }
+  .bar { height: 5px; background: var(--fill-2); border-radius: 4px; overflow: hidden; margin-top: 5px; min-width: 90px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac-hi)); }
+  .mono { font-family: var(--mono); }
+  .empty { color: var(--ink-4); padding: 14px 8px; line-height: 1.55; }
+  ol.rules { margin: 0; padding-left: 18px; }
+  ol.rules li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: var(--ink-3); }
+  ol.rules li::marker { color: var(--ac-hi); font-family: var(--mono); }
+  ul.limits { margin: 0; padding-left: 16px; }
+  ul.limits li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: var(--ink-3); }
+  ul.limits li::marker { color: var(--amber); }
+  .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .row input { flex: 1 1 110px; min-width: 0; }
+  #msg { margin-top: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+  #msg[data-state="ok"] { color: var(--ac-hi); }
+  #msg[data-state="error"] { color: var(--red); }
+  @media (max-width: 1080px), (max-height: 600px) { body.shell { height: auto; min-height: 100vh; overflow: auto; grid-template-rows: none; } body.shell > main { grid-template-columns: 1fr; } .dock { overflow: visible; } }
+  @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
+</style>
+</head>
+<body class="shell">
+<div id="arena-tools">
+  <span class="vb-title" id="season-title">Season</span>
+  <span class="badge warn" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
+</div>
+<script src="/assets/flow.js"></script>
+<script>
+// The boards are a page under the Bench view of CyberMimic: the shell draws the flow and the views, and takes these labels.
+(function () { const tools = document.getElementById('arena-tools'); Flow.header('mimic', null, { view: 'arena', tools: [...tools.children] }); tools.remove(); })();
+</script>
+<main>
+  <section class="dock glass lit" aria-label="Boards">
+    <div class="units" id="units"></div>
+    <div class="card">
+      <h4 id="b1-title">Practice-model board · evidence: surrogate</h4>
+      <div class="fine" id="b1-meaning"></div>
+      <div id="board-surrogate"></div>
+    </div>
+    <div class="card">
+      <h4 id="b2-title">Physics board · evidence: policy_evaluation</h4>
+      <div class="fine" id="b2-meaning"></div>
+      <div id="board-policy_evaluation"></div>
+    </div>
+    <div class="card">
+      <h4 id="models-title">By directing model (declared, not checked)</h4>
+      <div class="fine" id="models-note"></div>
+      <div id="models"></div>
+    </div>
+  </section>
+  <aside class="dock glass lit" aria-label="Enter and rules">
+    <div class="card">
+      <h4 id="enter-title">Enter this unit</h4>
+      <div class="fine" id="enter-note"></div>
+      <div class="row">
+        <input id="in-body" value="Adam" aria-label="Body" />
+        <input id="in-author" placeholder="Author (declared)" aria-label="Author" />
+      </div>
+      <div class="row">
+        <input id="in-model" placeholder="Directing model (declared, optional)" aria-label="Directing model" />
+        <button class="primary" id="btn-submit">Submit</button>
+      </div>
+      <div id="msg" class="fine"></div>
+    </div>
+    <div class="card"><h4 id="rules-title">Rules</h4><ol class="rules" id="rules"></ol></div>
+    <div class="card"><h4 id="limits-title">Known limits</h4><ul class="limits" id="limits"></ul></div>
+    <div class="card"><h4>Environment</h4><div class="fine mono" id="env" style="word-break:break-all;"></div><div class="fine" id="rejected"></div></div>
+  </aside>
+</main>
+<script>
+const T = {
+  enterNote: u => `Takes the settings ${u.kind === 'chain' ? 'of all seven policies' : 'of this policy'} from the body's last practice and lets the environment score them: ${u.trials} trials from ${u.starts_from}.`,
+  cols: ['#', 'Author', 'Directed by', 'Score', '95% noise', 'Entry'], noPhysics: 'No physics entries yet. A physics entry needs a policy trained and evaluated in physics simulation on a GPU machine, then `cyberstudio arena submit --unit <unit> --physics-log eval.log --checkpoint <name>`.',
+  noRows: 'No entries.', tie: 'tied with the leader', base: 'baseline', notDeclared: 'not declared', differs: 'stated score differs, ignored', notRerun: 'parsed from a log, not re-run',
+  fixed: 'fixed start', breaks: 'breaks most at', mcols: ['Model', 'Entries', 'Units', 'Top or tied'], rejected: n => `${n} entry file(s) refused. See \`cyberstudio arena board --json\`.`,
+};
+let data = null, unit = new URLSearchParams(location.search).get('unit');
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, kids = []) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); }
+  for (const k of [].concat(kids)) if (k) n.appendChild(typeof k === 'string' ? document.createTextNode(k) : k);
+  return n;
+}
+function table(cols, rows) {
+  const t = el('table');
+  t.appendChild(el('tr', {}, cols.map((c, i) => el('th', { text: c, class: i >= 3 && i <= 4 ? 'num' : '' }))));
+  rows.forEach(r => t.appendChild(r));
+  return t;
+}
+function who(agent) {
+  const model = agent.model || T.notDeclared;
+  const client = [agent.client, agent.client_version].filter(Boolean).join(' ');
+  return [model, client ? el('span', { class: 'sub', text: client }) : null];
+}
+function boardTable(rows, physics) {
+  if (!rows.length) return el('div', { class: 'empty', text: physics ? T.noPhysics : T.noRows });
+  return table(T.cols, rows.map(r => {
+    const tags = [];
+    if (r.baseline) tags.push(el('span', { class: 'badge', text: T.base }));
+    if (r.rank > 1 && r.tied_with_leader) tags.push(el('span', { class: 'badge ok', text: T.tie }));
+    if (r.stated_score_differs) tags.push(el('span', { class: 'badge warn', text: T.differs }));
+    if (!r.rerun) tags.push(el('span', { class: 'badge warn', text: T.notRerun }));
+    const detail = [];
+    if (r.fixed_start) detail.push(`${T.fixed} ${r.fixed_start.success_rate_pct}%`);
+    if (r.top_break_stage) detail.push(`${T.breaks} ${r.top_break_stage}`);
+    if (r.modes) detail.push(r.modes.map(m => `${m.mode} ${m.successes}/${m.n}`).join(' · '));
+    return el('tr', {}, [
+      el('td', { class: 'mono', text: String(r.rank) }),
+      el('td', {}, [r.author, ' ', ...tags, r.label ? el('span', { class: 'sub', text: r.label }) : null]),
+      el('td', {}, who(r.agent)),
+      el('td', { class: 'num' }, [`${r.success_rate_pct.toFixed(1)}%`, el('span', { class: 'sub', text: `${r.successes}/${r.trials}` }), el('div', { class: 'bar' }, el('i', { style: `width:${r.success_rate_pct}%` }))]),
+      el('td', { class: 'num', text: `±${r.noise_pp.toFixed(1)} pp` }),
+      el('td', {}, [el('span', { class: 'mono', text: r.entry_id }), detail.length ? el('span', { class: 'sub', text: detail.join(' · ') }) : null]),
+    ]);
+  }));
+}
+function render() {
+  $('season-title').textContent = data.season.title;
+  const current = data.units.find(u => u.id === unit) || data.units[0];
+  unit = current.id;
+  $('units').replaceChildren(...data.units.map(u => {
+    const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id }, [u.name, el('small', { text: `${u.id} · ${u.stages.length} stages` })]);
+    b.onclick = () => { unit = u.id; const q = new URLSearchParams(location.search); q.set('unit', u.id); history.replaceState(null, '', '?' + q.toString()); render(); };
+    return b;
+  }));
+  $('b1-meaning').textContent = data.evidence_levels.surrogate + ' ' + data.limits[0].text;
+  $('b2-meaning').textContent = data.evidence_levels.policy_evaluation + ' ' + data.limits[3].text;
+  $('board-surrogate').replaceChildren(boardTable(data.boards.surrogate[unit] || [], false));
+  $('board-policy_evaluation').replaceChildren(boardTable(data.boards.policy_evaluation[unit] || [], true));
+  $('models-note').textContent = data.limits[4].text;
+  $('models').replaceChildren(table(T.mcols, data.by_model.map(m => el('tr', {}, [
+    el('td', { text: m.name === '(not declared)' ? T.notDeclared : m.name }), el('td', { class: 'mono', text: String(m.entries) }),
+    el('td', { class: 'mono', text: String(m.units.length) }), el('td', { class: 'num', text: String(m.top_or_tied) }),
+  ]))));
+  $('enter-note').textContent = T.enterNote(current);
+  $('rules').replaceChildren(...data.rules.map(r => el('li', { text: r.text })));
+  $('limits').replaceChildren(...data.limits.map(r => el('li', { text: r.text })));
+  $('env').textContent = 'env ' + data.env_sha256.slice(0, 16) + ' · ' + data.entries + ' entries';
+  $('rejected').textContent = data.rejected.length ? T.rejected(data.rejected.length) : '';
+}
+async function load() {
+  data = await (await fetch('/api/arena')).json();
+  render();
+  document.body.dataset.ready = 'arena';
+}
+$('btn-submit').onclick = async () => {
+  $('msg').textContent = '...';
+  const res = await fetch('/api/arena/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body: $('in-body').value || 'Adam', unit, author: $('in-author').value, agent_model: $('in-model').value }) });
+  const out = await res.json();
+  if (out.error) { $('msg').textContent = out.error; $('msg').dataset.state = 'error'; return; }
+  const p = out.placement;
+  $('msg').textContent = `${p.entry_id}: ${p.score.success_rate_pct}% (±${p.score.noise_pp} pp), place ${p.rank} of ${p.of}.\n${p.note}`;
+  $('msg').dataset.state = 'ok';
+  await load();
+};
+load().catch(e => { $('msg').textContent = String(e); });
+</script>
+</body>
+</html>
