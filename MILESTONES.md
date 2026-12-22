@@ -1,147 +1,147 @@
-# CyberStudio 里程碑
+# CyberStudio milestones
 
 > While you sleep, your robot learns. · Give Your AI a Body.
 
-本文是 CyberStudio 的目标与节奏。T 指 max 分支开工日。时间用相对值，方便整体顺延。
+This document sets out the goals and the pace of CyberStudio. T is the day work started on the max branch. Times are relative, so the whole plan can shift together.
 
-## 目标
+## Goal
 
-CyberStudio 是数字智能体的物理对应物：智能体通过一组标准工具领养一个虚拟身体（2 × Virtual CyberDex，每只手 23-DoF），反复练习一项灵巧操作技能，并交回一份每个数字都标明证据等级的报告。
+CyberStudio is the physical counterpart of a digital agent. Through a standard set of tools, an agent adopts a virtual body (2 × Virtual CyberDex, 23-DoF per hand), practices a dexterous manipulation skill over and over, and hands back a report in which every number is marked with its evidence level.
 
-三天能做出来的是面向约 100 位受邀用户的**种子版**，不是公开发布。公开发布放在物理证据到位之后。
+What three days can produce is a **seed release** for about 100 invited users, not a public launch. The public launch comes after the physics evidence is in place.
 
-## 定位：大模型接管了大脑，手还没有人接管
+## Positioning: large models have taken over the brain, nobody has taken over the hands
 
-通用大模型和各家智能体平台正在把“通用智能体 + 仿真工作台”做成标配。CyberStudio 不在这一层竞争，而是做它们都需要、又都没有的那一层：**身体、技能、证据**。
+General-purpose large models and the agent platforms are turning "general agent + simulation workbench" into a standard offering. CyberStudio does not compete at that layer. It builds the layer they all need and none of them has: **body, skills, evidence**.
 
-- 一个内核，多个薄壳。内核是技能包、练习后端、证书和擂台；壳是各生态的插件。任何一家的智能体都能装上同一个身体。
-- 接口是“运行一个技能”，不是“转动一个关节”。大模型指挥已训练好的策略，比直接输出底层动作可靠得多。
-- 证书记录是哪个模型指挥的、技能是谁写的。这样每一次调用都在给技能作者和模型各记一笔。
+- One core, many thin shells. The core is skill packages, practice backends, certificates and the Arena. The shells are plugins for each ecosystem. Any vendor's agent can put on the same body.
+- The interface is "run a skill", not "turn a joint". A large model that directs trained policies is far more reliable than one that emits low-level actions.
+- The certificate records which model directed the run and who wrote the skill. Every call then adds to the record of both the skill author and the model.
 
-## 四个核心亮点
+## Four highlights
 
-| # | 亮点 | 一句话 | 现在到哪一步 |
+| # | Highlight | In one sentence | Where it stands |
 |---|---|---|---|
-| 1 | 技能上架 | 技能放进 CyberHub，带作者署名，任何主流大模型都能调用 | 插件壳已做出，Claude Code、Codex、Gemini CLI 三家装得上、连得通；8 个技能包带作者字段。外部技能包入库未开始（M2） |
-| 2 | 按阶段开放的公开擂台 | 不必做完整条链才能上榜：每个策略一张榜，全链条一张榜，环境打分，防刷分 | 第 0 季骨架已做出：环境重算成绩、种子不可自选、同参数只上榜一次、证据等级分榜。跑在练习模型上，名次不作数。物理榜、托管擂台未开始（M1） |
-| 3 | 证书就是履历 | 证书写明证据等级、种子、技能版本、技能作者、指挥模型 | 已实现。技能作者和版本会被 `verify` 核对；指挥模型和客户端是“声明”，不核验 |
-| 4 | 给大模型补上触觉 | 用接触信号判断“这一步到底做成了没有”，而不是看画面猜 | 未开始（M1）。只使用原始接触观测，不是标定过的力 |
+| 1 | Skills on the shelf | Skills go into CyberHub with the author's name, and any mainstream large model can call them | Plugin shells are built; they install and connect in Claude Code, Codex and Gemini CLI; 8 skill packages carry an author field. Accepting outside skill packages has not started (M2) |
+| 2 | A public Arena that opens stage by stage | You do not have to finish the whole chain to get on a board: one board per policy, one for the full chain, scored by the environment, hard to game | The season 0 skeleton is built: the environment recomputes scores, seeds cannot be chosen, the same parameters are listed only once, and boards are split by evidence level. It runs on the practice model, so rankings do not count. The physics board and the hosted Arena have not started (M1) |
+| 3 | The certificate is the track record | A certificate states the evidence level, seed, skill version, skill author and directing model | Done. Skill author and version are checked by `verify`; the directing model and client are declared, not checked |
+| 4 | Give large models a sense of touch | Use contact signals to judge whether a step really succeeded, instead of guessing from the picture | Not started (M1). Uses raw contact observations only, not calibrated forces |
 
-## 衡量标准
+## Measures
 
-| 指标 | 定义 |
+| Metric | Definition |
 |---|---|
-| 北极星：被独立复现的证书数 | 第二个人在自己的机器上用同一份证书重跑（`cyberstudio verify`），得到相同结果 |
-| 从安装到首份证书的时间 | 新机器上从获取代码到拿到第一份练习证书的中位时间 |
-| 带物理证据的技能数 | 至少有一次物理策略评测记录（`policy_evaluation`）的技能包数量 |
-| 接入的智能体生态数 | 插件能装上、服务能连通的智能体客户端数量（现在是 3） |
+| North star: certificates reproduced independently | A second person re-runs the same certificate on their own machine (`cyberstudio verify`) and gets the same result |
+| Time from install to first certificate | Median time on a new machine from getting the code to the first practice certificate |
+| Skills with physics evidence | Number of skill packages with at least one physics policy evaluation record (`policy_evaluation`) |
+| Agent ecosystems connected | Number of agent clients where the plugin installs and the server connects (now 3) |
 
-GitHub star 只作为公开挑战的目标，不作为预测，也不作为任何里程碑的退出标准。
+GitHub stars are only a target for the public challenge. They are not a forecast, and they are not an exit criterion for any milestone.
 
-## 里程碑
+## Milestones
 
-### M0 · T+3 天 · 种子版
+### M0 · T+3 days · Seed release
 
-约 100 位受邀用户能装、能跑、能复现。
+About 100 invited users can install, run and reproduce.
 
-- [x] MVP 迁入本仓库成为 `CyberStudioAgent/`，包名 `cyberstudio`
-- [x] 技能包格式与文件注册表（CyberHub），8 个包全部通过校验
-- [x] 练习后端接口：`surrogate` 可用，`mimic` 给出确切命令并可导入评测日志
-- [x] 可复现证书：种子、配置、代码哈希、结果哈希，`cyberstudio verify` 可重跑比对
-- [x] 教师回放页（只画录下来的仿真状态）、带 SIMULATION 水印的可分享短片、渠道中立的报告
-- [x] 手部模型从 29.6 MB 减到 6.7 MB
-- [x] 插件壳：Claude Code、Codex、Gemini CLI 三家的清单，加一份通用清单；装上即用，不需要 `pip install`
-- [x] 证书署名：技能作者、技能版本、指挥模型与客户端
-- [x] 擂台骨架（第 0 季）：命令行、MCP 工具、HTTP 接口、页面，32 个内置基线条目
-- [x] 安装包：离线安装脚本（macOS、Linux）、wheel、Claude 桌面版的 `.mcpb` 扩展包；`cyberstudio connect` 一条命令接入 Claude 桌面版、ChatGPT 桌面版（与 Codex 共用设置）和 Claude Code，保留原设置的副本，可撤销
-- [x] MCP 服务同时支持 stdio 和 HTTP（工作台的 `/mcp` 地址），握手里带上引用数字的规则，每个工具标明是否只读
-- [x] 测试：175 项单元与接口测试（含 MCP stdio 与 HTTP、接入命令、打包、插件启动、擂台、命令行会话、物理探测记录），50 项浏览器检查，64 项安装包检查（在空的用户目录里用系统自带 Python 安装、运行、接入、卸载）
-- [x] 文档：README、架构说明、技能包规范、擂台说明、本文
-- [ ] 在一台干净机器上从头走一遍
-- [ ] 在各家客户端里各跑一次完整的模型会话（Codex 已跑通一次：领身体、练习、按 surrogate 汇报；Claude Code 和 Gemini CLI 只验证了安装和服务连通；Claude 桌面版和 ChatGPT 桌面版还没有在应用里点过）
-- [ ] 在 Windows 和 Linux 上验证安装包；给 `.mcpb` 签名；给 `/mcp` 加访问口令后再考虑公网地址
-- [ ] 种子用户邀请材料；先请 5 到 10 人试用，再放开到约 100 人
+- [x] MVP moved into this repository as `CyberStudioAgent/`, package name `cyberstudio`
+- [x] Skill package format and file registry (CyberHub); all 8 packages pass validation
+- [x] Practice backend interface: `surrogate` works; `mimic` gives the exact commands and can import evaluation logs
+- [x] Reproducible certificates: seed, configuration, code hash, result hash; `cyberstudio verify` re-runs and compares
+- [x] Teacher replay page (draws only recorded simulation states), shareable clips with a SIMULATION watermark, channel-neutral reports
+- [x] Hand model reduced from 29.6 MB to 6.7 MB
+- [x] Plugin shells: manifests for Claude Code, Codex and Gemini CLI, plus a generic one; they work on install, with no `pip install`
+- [x] Certificate attribution: skill author, skill version, directing model and client
+- [x] Arena skeleton (season 0): command line, MCP tools, HTTP interface, page, 32 built-in baseline entries
+- [x] Packages: offline install script (macOS, Linux), wheel, `.mcpb` extension for Claude Desktop; `cyberstudio connect` connects Claude Desktop, ChatGPT Desktop (which shares its settings with Codex) and Claude Code in one command, keeps a copy of the original settings, and can be undone
+- [x] MCP server over both stdio and HTTP (the workspace's `/mcp` address); the handshake carries the rules for quoting numbers, and every tool states whether it is read-only
+- [x] Tests: 189 unit and interface tests (including MCP over stdio and HTTP, the connect command, packaging, plugin start-up, the Arena, the command-line session, physics probe records, memory deposits and the English-only guard), 71 browser checks, 64 package checks (install, run, connect and uninstall with the system Python in an empty user folder)
+- [x] Docs: README, architecture, skill package spec, Arena guide, this document
+- [ ] Walk through everything from scratch on a clean machine
+- [ ] Run one full model session in each client (Codex has done one: adopt a body, practice, report as surrogate; Claude Code and Gemini CLI are only verified for install and server connection; Claude Desktop and ChatGPT Desktop have not been clicked through in the app)
+- [ ] Verify the packages on Windows and Linux; sign the `.mcpb`; add an access token to `/mcp` before considering a public address
+- [ ] Invitation material for seed users; try with 5 to 10 people first, then open to about 100
 
-退出标准：新机器从获取代码到首份证书不超过 10 分钟；同种子复现结果一致；界面上每个数字都带证据标签。
+Exit criteria: a new machine goes from getting the code to the first certificate in no more than 10 minutes; the same seed reproduces the same result; every number on screen carries an evidence label.
 
-### M1 · T+3 周 · 物理证据闭环
+### M1 · T+3 weeks · Physics evidence loop
 
-至少一个技能有物理策略评测证据，擂台有第一张物理榜。
+At least one skill has physics policy evaluation evidence, and the Arena has its first physics board.
 
-- [ ] CyberMimic 在 GPU 上跑通 `Dex-Track-ConnCut`、`Dex-Track-ConnFlap`、`Dex-Track-Conn` 的训练与评测，结果导入工作台
-- [ ] 合并进来的链式任务提交在 GPU 上复跑确认
-- [ ] 补齐第 05 到 12 阶段的教师参考
-- [ ] 异步训练任务：提交、查询、取回
-- [ ] 只读的托管展示页
-- [ ] 擂台物理榜：首批物理条目；由擂台重跑评测，而不是只解析日志
-- [ ] 接触层面的成功判定（例如把纸箱碰倒不算开箱成功），依据物理仿真的接触记录
-- [ ] 完成判定工具（亮点 4）：智能体问“这一步做成了吗”，回答来自接触信号
-- [ ] “运行技能”接口：智能体调用已训练的策略，不直接输出关节动作
-- [ ] 托管擂台：保留种子重新打分、每位作者的提交次数上限
-- [ ] 对外之前清理 CyberMimic 文档里的第三方名称
+- [ ] CyberMimic runs training and evaluation of `Dex-Track-ConnCut`, `Dex-Track-ConnFlap` and `Dex-Track-Conn` on a GPU, and the results are imported into the workspace
+- [ ] The merged chained-task commits are re-run on a GPU to confirm them
+- [ ] Teacher references for stages 05 to 12
+- [ ] Asynchronous training jobs: submit, query, fetch
+- [ ] A read-only hosted showcase page
+- [ ] Arena physics board: the first physics entries; the Arena re-runs the evaluation instead of only parsing logs
+- [ ] Success judged at the contact level (for example, knocking the carton over does not count as opening it), based on the contact records of the physics simulation
+- [ ] A completion-check tool (highlight 4): the agent asks "did this step succeed?", and the answer comes from contact signals
+- [ ] A "run skill" interface: the agent calls a trained policy and does not emit joint actions directly
+- [ ] Hosted Arena: held-out seeds for re-scoring, and a cap on submissions per author
+- [ ] Remove third-party names from the CyberMimic docs before going public
 
-退出标准：至少 1 个技能的物理策略评测能被第二个人复现；晨报里练习模型数字和物理评测数字并列，且分别标注；擂台物理榜至少有 1 个条目。
+Exit criteria: the physics policy evaluation of at least 1 skill can be reproduced by a second person; the morning report shows practice-model numbers and physics evaluation numbers side by side, each labelled; the Arena physics board has at least 1 entry.
 
-### M2 · T+8 周 · 公开发布
+### M2 · T+8 weeks · Public launch
 
-公开发布，启动第一个算数的赛季。
+Launch in public and start the first season that counts.
 
-- [ ] 云端训练后端（cloud PPU）
-- [ ] 本地物理推理：在笔记本上回放训练出的策略
-- [ ] CyberHub 接受外部技能包，作者署名随技能进入每一份证书
-- [ ] 第 1 季公开擂台：按阶段开放，只收物理证据，模型榜和技能榜分开
-- [ ] 插件提交到各家的插件目录（需要先定许可证）
+- [ ] Cloud training backend (cloud PPU)
+- [ ] Local physics inference: replay a trained policy on a laptop
+- [ ] CyberHub accepts outside skill packages, and the author's name travels with the skill into every certificate
+- [ ] Season 1 public Arena: opens stage by stage, accepts physics evidence only, separate boards for models and skills
+- [ ] Plugins submitted to each vendor's plugin directory (a licence has to be chosen first)
 
-退出标准：有外部提交的证书被独立复现；外部贡献的技能包进入注册表；第 1 季至少有 1 个外部条目。
+Exit criteria: a certificate submitted from outside has been reproduced independently; a skill package contributed from outside is in the registry; season 1 has at least 1 outside entry.
 
-### M3 · T+12 周起 · 真机闭环
+### M3 · from T+12 weeks · Real-hardware loop
 
-仿真结果与真机结果并列。
+Simulation results and real-hardware results side by side.
 
-- [ ] 真机评测工单接入真实排队（目前只是本地文件）
-- [ ] CyberDex 与 CyberGlove 的数据回流
-- [ ] 仿真与真机对照报告
+- [ ] Real-hardware evaluation tickets go into a real queue (today they are only local files)
+- [ ] Data flows back from CyberDex and CyberGlove
+- [ ] A report that compares simulation with real hardware
 
-退出标准：首个技能有真机评测记录，并与同一技能的仿真评测并列展示。
+Exit criteria: the first skill has a real-hardware evaluation record, shown next to the simulation evaluation of the same skill.
 
-## 目标数字（建议值，待确认）
+## Target numbers (suggested, to be confirmed)
 
-| 阶段 | 产品指标 |
+| Stage | Product metrics |
 |---|---|
-| M0 | 受邀约 100 人；完成首次练习的不少于 40 人；安装到首份证书的中位时间不超过 10 分钟 |
-| M1 | 带物理策略评测证据的技能不少于 1 个；第二人复现不少于 1 次；物理榜条目不少于 1 个 |
-| M2 | 外部技能包不少于 10 个；被独立复现的证书不少于 30 份；挑战目标 1,000 star |
-| M3 | 有真机评测记录的技能不少于 1 个 |
+| M0 | About 100 invited; at least 40 complete a first practice; median time from install to first certificate no more than 10 minutes |
+| M1 | At least 1 skill with physics policy evaluation evidence; at least 1 reproduction by a second person; at least 1 physics board entry |
+| M2 | At least 10 outside skill packages; at least 30 certificates reproduced independently; challenge target of 1,000 stars |
+| M3 | At least 1 skill with a real-hardware evaluation record |
 
-## 六项优化的进度
+## Progress on the six improvements
 
-| # | 优化项 | 状态 |
+| # | Improvement | Status |
 |---|---|---|
-| 1 | 统一的技能包格式 | 已实现，新增作者字段 |
-| 2 | 可替换的练习后端 | surrogate 可用；mimic 只做规划与结果导入；云端未开始 |
-| 3 | 本地物理推理 + 云端训练 | 未开始（M2） |
-| 4 | 可分享短片 + 渠道中立报告 | 已实现 |
-| 5 | 轻入口 | 命令行、安装包、模型瘦身、三家智能体插件已完成；托管展示页未做（M1） |
-| 6 | 注册表 + 可复现证书 + 首个公开挑战 | 注册表、证书、擂台骨架已实现；算数的赛季未开始（M2） |
+| 1 | One skill package format | Done, with a new author field |
+| 2 | Replaceable practice backends | surrogate works; mimic only plans and imports results; cloud not started |
+| 3 | Local physics inference + cloud training | Not started (M2) |
+| 4 | Shareable clips + channel-neutral reports | Done |
+| 5 | A light way in | Command line, packages, slimmer model and plugins for three agents are done; the hosted showcase page is not (M1) |
+| 6 | Registry + reproducible certificates + first public challenge | Registry, certificates and the Arena skeleton are done; the season that counts has not started (M2) |
 
-## 尚未验证的事项
+## Not yet verified
 
-- `mimic` 后端从未在 GPU 上实跑，目前只验证了命令生成和日志解析。这仍是第一优先级。
-- 合并进来的链式任务提交（割胶带、放刀、开箱）未在 GPU 上复跑。
-- 干净机器上的完整安装走查还没做（已在本机的全新虚拟环境里验证过安装和首次练习）。
-- 插件只在 macOS 上验证过安装和服务连通，没有在任何客户端里跑过完整的模型会话；Windows 和 Linux 未验证。
-- 擂台第 0 季跑在练习模型上，最优参数是公开的，单策略榜大多顶到 100%。它只验证流程。
-- 擂台完全在本机运行、完全可复现，反复提交相近参数可以刷误差。名次要算数，必须有保留种子的托管擂台。
-- 擂台里的作者和指挥模型是提交者声明的，没有核验。
-- 物理条目的成绩来自日志解析，擂台没有重跑。目前没有任何物理条目。
+- The `mimic` backend has never run on a GPU. Only command generation and log parsing are verified. This is still the first priority.
+- The merged chained-task commits (cut the tape, stow the knife, open the box) have not been re-run on a GPU.
+- The full install walk-through on a clean machine has not been done (install and first practice were verified in a fresh virtual environment on this machine).
+- The plugins are only verified on macOS for install and server connection. No client has run a full model session with them. Windows and Linux are not verified.
+- Arena season 0 runs on the practice model. The best parameters are public, and most single-policy boards reach 100%. It only verifies the process.
+- The Arena runs entirely on the local machine and is fully reproducible, so repeated submissions with nearby parameters can farm the noise. For rankings to count, there must be a hosted Arena with held-out seeds.
+- The author and the directing model in the Arena are declared by the submitter and are not checked.
+- The score of a physics entry comes from log parsing; the Arena does not re-run it. There are no physics entries yet.
 
-## 待决策
+## Open decisions
 
-1. 仓库何时公开，用什么许可证。没有许可证，插件进不了各家的插件目录。
-2. M1 的 GPU 机时从哪里来。这是 M1 能否按时完成的前提。
-3. 托管展示页和托管擂台放在哪个域名。
-4. 第 1 季的任务和规则。
-5. 种子用户名单。
-6. 上面的目标数字。
-7. `cyberstudiolocal/`（另一条分支上的本地版）和 `CyberStudioAgent/` 的关系，是否需要对齐。
-8. 是否申请各家模型厂商的机器人研究预览或合作计划。
+1. When the repository goes public, and under which licence. Without a licence, the plugins cannot enter the vendors' plugin directories.
+2. Where the GPU time for M1 comes from. M1 cannot finish on time without it.
+3. Which domain hosts the showcase page and the hosted Arena.
+4. The tasks and rules of season 1.
+5. The list of seed users.
+6. The target numbers above.
+7. How `cyberstudiolocal/` (the local version on another branch) relates to `CyberStudioAgent/`, and whether the two need to be aligned.
+8. Whether to apply for the model vendors' robotics research previews or partner programs.
