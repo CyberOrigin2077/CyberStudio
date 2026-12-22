@@ -1,5 +1,7 @@
 # CyberStudio
 
+[CyberPhysics assets](CyberPhysicsAssets/README.md) on this branch include ten interaction studies, editable Blender projects, simulation packages and a chaptered demonstration film. Use Git LFS for the binary files.
+
 **Give your AI a body.** CyberStudio lets a researcher, or an AI agent working for one, pick a dexterous-manipulation skill, practice it, and get back a report in which every number says what kind of evidence it is.
 
 > While you sleep, your robot learns.

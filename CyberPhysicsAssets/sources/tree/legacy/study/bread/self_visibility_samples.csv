@@ -1,0 +1,10 @@
+frame,object,nonadjacent_intersections,incident_faces,primary_camera_visible_centroids,sum_area_of_selected_faces_mm2
+988,loaf,322,321,31,125.217
+260,loaf,62,62,0,0.0
+1574,left,706,684,11,34.237
+1431,right,781,778,25,60.747
+128,left,166,150,2,4.189
+128,right,374,376,2,2.292
+1657,loaf,2,3,0,0.0
+1657,left,501,496,8,7.963
+1657,right,468,465,1,0.385

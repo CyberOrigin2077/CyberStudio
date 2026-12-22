@@ -1,0 +1,37 @@
+{
+  "scope": "Blender 4.5.16 BVHTree.FromObject, evaluated Catmull-Clark level 2 on all cached objects with sleeves, all six inter-object pairs including the tabletop. Sampled frames only. No self-contact, swept-time or strict solid-containment guarantee.",
+  "start": 128,
+  "end": 1775,
+  "frames": 1648,
+  "before": {
+    "hand_hand_frames": 4,
+    "left_loaf_frames": 379,
+    "right_loaf_frames": 380,
+    "hand_loaf_frames": 661,
+    "table_frames": 0,
+    "minimum_table_clearance_mm": 2.3817999999999984,
+    "triangle_overlap_reports": 27441
+  },
+  "after": {
+    "hand_hand_frames": 0,
+    "left_loaf_frames": 0,
+    "right_loaf_frames": 0,
+    "hand_loaf_frames": 0,
+    "table_frames": 0,
+    "minimum_table_clearance_mm": 2.3817999999999984,
+    "triangle_overlap_reports": 0,
+    "flagged_frames": []
+  },
+  "loaf_mdd_unchanged": true,
+  "hand_vertex_displacement_mm_max": 5.033601168557712,
+  "sleeve_displacement_mm_max": 2.726254353601135,
+  "hand_vertex_displacement_mm_p95": 0.004103293271442394,
+  "peak_frame": 1487,
+  "frames_with_adjustment_above_0_01mm": 1282,
+  "sha256": {
+    "hand_0.mdd": "060f9abf30128ee48a7f9221a11a7f7bf921094a84921b2c7af332699aeb4eb2",
+    "scene.blend": "fd9e0838b1ac321cb2906a6b7f0fac35b133defa02c4d610b6a876f70693363f",
+    "hand_1.mdd": "3bd5c33fd7e7977a7081ea54305f981f4c4ea52aea26dbf873fecafd471a6718",
+    "loaf.mdd": "4c7bcbb1b1132a7162b63cd4c5fec8d51c7cf65a12a477a18055022370282ba9"
+  }
+}

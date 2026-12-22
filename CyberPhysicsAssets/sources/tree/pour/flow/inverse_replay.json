@@ -1,0 +1,33 @@
+{
+  "task": "pour",
+  "extracted": true,
+  "settings_exact": true,
+  "events_exact": true,
+  "windows": [
+    [
+      303,
+      350
+    ],
+    [
+      502,
+      578
+    ],
+    [
+      589,
+      650
+    ],
+    [
+      795,
+      1020
+    ],
+    [
+      1060,
+      1215
+    ],
+    [
+      1254,
+      1490
+    ]
+  ],
+  "search_trials": 10
+}

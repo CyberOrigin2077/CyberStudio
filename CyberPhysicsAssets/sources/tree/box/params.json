@@ -1,0 +1,167 @@
+[
+  {
+    "asset": "table",
+    "name": "height_at_anchor",
+    "value": 0.7779079744484112,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 45549 inliers in 136 frame pairs. Median absolute plane residual 2.17 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "box/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "table",
+    "name": "slope_x",
+    "value": 0.003018540409876129,
+    "unit": "1",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 45549 inliers in 136 frame pairs. Median absolute plane residual 2.17 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "box/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "table",
+    "name": "slope_z",
+    "value": 0.01284351447012191,
+    "unit": "1",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 45549 inliers in 136 frame pairs. Median absolute plane residual 2.17 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "box/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "time_step",
+    "value": 0.033216,
+    "unit": "s",
+    "kind": "measured",
+    "used_in_run": true,
+    "evidence": "Aligned camera timestamps.",
+    "source": "box/camera.npz",
+    "confidence": "high"
+  },
+  {
+    "asset": "container",
+    "name": "long_span",
+    "value": 0.1925,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Rounded-rectangle extents estimated from the rectified bright outer rim on the support at spatula F365 and F699. Both captures use a visually matching box.",
+    "source": "spatula/rig/dimensions.json",
+    "confidence": "medium"
+  },
+  {
+    "asset": "container",
+    "name": "short_span",
+    "value": 0.1215,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Rounded-rectangle extents estimated from the rectified bright outer rim on the support at spatula F365 and F699. Both captures use a visually matching box.",
+    "source": "spatula/rig/dimensions.json",
+    "confidence": "medium"
+  },
+  {
+    "asset": "container",
+    "name": "corner_radius",
+    "value": 0.0375,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Nominal wall fillet. A single unconstrained whole-outline circular fillet fit gave approximately 54 mm and also absorbed the curved end walls. The profile instead uses a smaller local radius.",
+    "source": "spatula/rig/dimensions.json",
+    "confidence": "low"
+  },
+  {
+    "asset": "container",
+    "name": "rim_elevation",
+    "value": 0.051500000000000004,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Table-referenced stereo height of closed panel minus an assumed 5.7 mm raised panel.",
+    "source": "spatula/rig/dimensions.json",
+    "confidence": "medium"
+  },
+  {
+    "asset": "container",
+    "name": "wall_thickness",
+    "value": 0.0021,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Nominal molded profile, variable at the rim and recessed base. The true thickness is not resolved.",
+    "source": "box/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "lid",
+    "name": "ridge_height",
+    "value": 0.010199999999999999,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Stepped cover profile from the visible raised band. Ridge height is approximate.",
+    "source": "box/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "solver",
+    "name": "support_margin",
+    "value": 0.0001,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Table minimum signed separation.",
+    "source": "box/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "body_margin",
+    "value": 0.00018,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Minimum object separation used by the half-space contact projection.",
+    "source": "box/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "lid",
+    "name": "seat_clearance",
+    "value": 0.00018,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Normal offset from rim while closed.",
+    "source": "box/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "fit_smoothing_width",
+    "value": 0.0465024,
+    "unit": "s",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Temporal kernel width before unilateral projection.",
+    "source": "box/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "stereo_contour_scale",
+    "value": 0.003,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Nominal robust edge aperture at approximately 0.61 m depth. Actual fitting cut-off is 3 image pixels.",
+    "source": "box/solve.py",
+    "confidence": "medium"
+  }
+]

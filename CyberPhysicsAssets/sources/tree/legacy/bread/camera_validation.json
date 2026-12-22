@@ -1,0 +1,78 @@
+{
+  "frames": 1648,
+  "focal_px": 480.0,
+  "lens_mm": 34.56,
+  "temporal_zoom_ratio": 1.0,
+  "resolution": [
+    500,
+    400
+  ],
+  "intrinsics": [
+    [
+      480.0,
+      0.0,
+      249.5
+    ],
+    [
+      0.0,
+      480.0,
+      199.5
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "projection_model_discrepancy_px": {
+    "mean": 1.199937890303656e-08,
+    "p50": 6.87429441225494e-13,
+    "p95": 1.1597311278764644e-12,
+    "max": 5.275964173332665e-06
+  },
+  "blender_model_discrepancy_px": {
+    "mean": 2.4274418321614377e-06,
+    "p50": 1.91172518756152e-06,
+    "p95": 6.111383465710364e-06,
+    "max": 2.3212624484069257e-05
+  },
+  "inverse_map_roundtrip_px": {
+    "mean": 2.130962717645435e-05,
+    "p50": 1.9320760777897336e-05,
+    "p95": 4.475003264465663e-05,
+    "max": 5.976206169701834e-05
+  },
+  "left_eye_sampling_bounds": [
+    659.5226440429688,
+    1398.3382568359375,
+    102.39849853515625,
+    813.5162353515625
+  ],
+  "hand": {
+    "num_frames_outside": 0,
+    "point_count": 2564288,
+    "point_outside_count": 0,
+    "xmin_ymin": [
+      10.280806325399993,
+      74.1991325113731
+    ],
+    "xmax_ymax": [
+      483.50074190759926,
+      384.49334676306273
+    ]
+  },
+  "bread": {
+    "num_frames_outside": 0,
+    "point_count": 964080,
+    "point_outside_count": 0,
+    "xmin_ymin": [
+      84.95697980604672,
+      15.354072492801748
+    ],
+    "xmax_ymax": [
+      384.31765458611227,
+      292.4764204427269
+    ]
+  },
+  "note": "Internal projection consistency, not the uncertainty of the measured MANO pose or actual bread."
+}

@@ -1,0 +1,73 @@
+{
+  "objects": [
+    {
+      "id": "tray",
+      "materials": [
+        {
+          "name": "Ivory satin ceramic",
+          "color": [
+            0.88,
+            0.75,
+            0.62
+          ],
+          "metallic": 0,
+          "roughness": 0.245
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "dispenser",
+      "materials": [
+        {
+          "name": "Chalk white polymer",
+          "color": [
+            0.87,
+            0.87,
+            0.865
+          ],
+          "metallic": 0,
+          "roughness": 0.235
+        },
+        {
+          "name": "Amber glass",
+          "color": [
+            0.18,
+            0.057,
+            0.014
+          ],
+          "metallic": 0.09,
+          "roughness": 0.17,
+          "transmission": 0.62
+        },
+        {
+          "name": "Ochre latch",
+          "color": [
+            0.92,
+            0.56,
+            0.1
+          ],
+          "metallic": 0,
+          "roughness": 0.26
+        }
+      ],
+      "hand_collision": true
+    }
+  ],
+  "support": {
+    "point": [
+      830,
+      620,
+      210
+    ],
+    "normal": [
+      0,
+      1,
+      0
+    ],
+    "size": [
+      1450,
+      1200
+    ]
+  }
+}

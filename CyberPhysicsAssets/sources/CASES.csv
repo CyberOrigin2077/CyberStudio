@@ -1,0 +1,11 @@
+scene,type,first_frame,last_frame,frames,bodies,simulation_motion,blender_scene,max_translation_roundtrip_mm,max_rotation_element_roundtrip
+bottle,rigid + fluid,116,1095,980,bottle cap,bottle/trajectory.npz,Bottle/release/scene.blend,2.27374e-13,0
+box,rigid,259,1069,811,container lid,box/trajectory.npz,box/scene.blend,1.13687e-13,0
+bread,deformable,128,1775,1648,loaf,bread/assets/controls.npz,Bread_project/project/scene.blend,,
+eggplant,deformable cutting,24,3893,3870,fruit knife board,eggplant/assets/drives.npz,project/production.blend,,
+key,rigid,591,1150,560,blade_a blade_b blade_c wire_ring,key/trajectory.npz,key/scene.blend,1.13687e-13,0
+onset,rigid + fluid,90,1205,1116,basin flask closure protector tube,onset/trajectory.npz,onset/scene.blend,2.27374e-13,0
+plate,rigid,54,843,790,plate,plate/trajectory.npz,plate/scene.blend,2.27374e-13,0
+pour,rigid + fluid,81,1800,1720,tray dispenser,pour/trajectory.npz,pour/scene.blend,2.27374e-13,0
+scoop,rigid + fluid,87,1192,1106,tray ladle,scoop/trajectory.npz,scoop/scene.blend,2.27374e-13,0
+spatula,rigid,157,730,574,container lid spatula,spatula/trajectory.npz,spatula/scene.blend,1.13687e-13,0

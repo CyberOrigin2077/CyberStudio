@@ -1,0 +1,124 @@
+{
+  "objects": [
+    {
+      "id": "blade_a",
+      "materials": [
+        {
+          "name": "Brushed nickel",
+          "color": [
+            0.73,
+            0.68,
+            0.55
+          ],
+          "metallic": 0.84,
+          "roughness": 0.33
+        },
+        {
+          "name": "Milled groove",
+          "color": [
+            0.21,
+            0.19,
+            0.17
+          ],
+          "metallic": 0.78,
+          "roughness": 0.36
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "blade_b",
+      "materials": [
+        {
+          "name": "Brushed nickel",
+          "color": [
+            0.62,
+            0.57,
+            0.46
+          ],
+          "metallic": 0.84,
+          "roughness": 0.33
+        },
+        {
+          "name": "Milled groove",
+          "color": [
+            0.21,
+            0.19,
+            0.17
+          ],
+          "metallic": 0.78,
+          "roughness": 0.36
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "blade_c",
+      "materials": [
+        {
+          "name": "Brushed nickel",
+          "color": [
+            0.64,
+            0.61,
+            0.54
+          ],
+          "metallic": 0.84,
+          "roughness": 0.33
+        },
+        {
+          "name": "Milled groove",
+          "color": [
+            0.21,
+            0.19,
+            0.17
+          ],
+          "metallic": 0.78,
+          "roughness": 0.36
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "wire_ring",
+      "materials": [
+        {
+          "name": "Brushed nickel",
+          "color": [
+            0.65,
+            0.64,
+            0.6
+          ],
+          "metallic": 0.84,
+          "roughness": 0.33
+        },
+        {
+          "name": "Milled groove",
+          "color": [
+            0.21,
+            0.19,
+            0.17
+          ],
+          "metallic": 0.78,
+          "roughness": 0.36
+        }
+      ],
+      "hand_collision": true
+    }
+  ],
+  "support": {
+    "point": [
+      800.0,
+      776.4734498169619,
+      240.0
+    ],
+    "normal": [
+      0.0020505830373521434,
+      0.9999957240634575,
+      -0.0020849374111418756
+    ],
+    "size": [
+      1300.0,
+      1000.0
+    ]
+  }
+}
