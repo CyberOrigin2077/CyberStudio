@@ -358,7 +358,7 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 194 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 198 tests, about 15 seconds
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 102 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop

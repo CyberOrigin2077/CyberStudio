@@ -247,7 +247,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/measure' });
   check('CyberPhysics loads', await waitFor(`document.body.dataset.ready === 'measure'`, 30000));
   check('CyberPhysics says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
-  check('CyberPhysics has Eval and Diag as its two views', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'eval*,fit,diag');
+  check('CyberPhysics lists its views with Eval open', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'eval*,fit,diag,recordings');
   check('CyberPhysics plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
   check('Eval shows the recording, the hand twin and CyberDex side by side', await waitFor(`document.getElementById('v-rec').readyState >= 2`, 15000) && await ev(`document.body.dataset.twin`) === '3d'
         && await ev(`['gl-twin', 'gl-dex'].every(id => { const c = document.getElementById(id); return !!c && c.width > 200 && c.height > 200; })`));
@@ -262,7 +262,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/fit' });
   check('Fit loads', await waitFor(`document.body.dataset.ready === 'fit'`, 30000));
-  check('Fit is a view of CyberPhysics and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'eval,fit*,diag true');
+  check('Fit is a view of CyberPhysics and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'eval,fit*,diag,recordings true');
   const grid = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ cells: f.grid.pad_friction.length * f.grid.mass_kg.length, starts: f.grid.starts, base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Fit maps every cell of the grid', await ev(`document.querySelectorAll('#cells > *').length`) === grid.cells, JSON.stringify(grid));
   check('Fit states the before and after, and what is left for a policy', new RegExp(`friction ${grid.base} → ${grid.best}.*left for a policy`).test(await ev(`document.getElementById('delta').textContent`)), (await ev(`document.getElementById('delta').textContent`)).slice(0, 90));
