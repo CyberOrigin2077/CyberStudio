@@ -260,6 +260,7 @@ function result() {
     el('p', { class: 'say sec', text: lost
       ? `The pads touch when the glove says, and the grasp holds while the hand is still. Once the hand moves the piece is left behind: ${Math.round(sim.object_error_mm.at_release)} mm away at release.`
       : `With the fitted friction the piece is lifted, carried and set down. This is a fit of the simulation to one recording, not a measurement of the real pads.` }),
+    fitCard(),
     Flow.exchange('physics'),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory#skills', text: 'See what was kept in CyberMemory →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'Per pad' }), el('table', { class: 'pads' }, [
@@ -274,8 +275,15 @@ function result() {
       el('li', { text: 'The gift box is not simulated. The piece is pinned where it rests until the recorded lift; the dashed outline marks that support.' }),
       el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one, and their place on the twin is approximate.' }),
       el('li', { text: 'No policy, no GPU, no real hand.' }),
-    ])]),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/fit', text: 'How the friction was fitted' }));
+    ])]));
+}
+// What this grasp taught: the friction that carries the piece. The map of friction against mass is one step away.
+function fitCard() {
+  if (!(fit && fit.fitted)) return null;
+  const n = fit.grid.starts, b = fit.baseline, f = fit.fitted;
+  return el('div', { class: 'sec xchg', id: 'fitted' }, [el('h4', { text: 'Fitted to this grasp' }), el('a', { class: 'x-row', href: '/fit' }, [el('i', { text: '≥' }), el('span', {}, [
+    el('b', { text: `Fingertip friction ${b.pad_friction} → ${f.pad_friction}` }),
+    el('small', { text: `Carries the piece from ${Math.round(f.carried_share * n)} of ${n} starts instead of ${Math.round(b.carried_share * n)}, at ${f.mass_kg * 1000} g. Open the map of friction against mass.` })])])]);
 }
 function setRun(next) {
   if (!runs[next]) next = 'model';

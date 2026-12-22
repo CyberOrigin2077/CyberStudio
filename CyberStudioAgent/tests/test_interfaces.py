@@ -294,7 +294,7 @@ class HttpTests(unittest.TestCase):
     def test_pages_and_assets_are_served(self):
         for path, marker in (("/workspace", b"Connect your AI"), ("/index.html", b"Connect your AI"), ("/replay", b"TEACHER REPLAY"), ("/", b"CyberStudio \xc2\xb7 Pipeline"),
                              ("/data", b"CyberStudio \xc2\xb7 CyberData"), ("/scene", b"CyberStudio \xc2\xb7 CyberData \xc2\xb7 Scene"), ("/scribe", b"CyberStudio \xc2\xb7 CyberScribe"), ("/mimic", b"CyberStudio \xc2\xb7 CyberMimic"),
-                             ("/measure", b"CyberStudio \xc2\xb7 CyberPhysics"), ("/memory", b"CyberStudio \xc2\xb7 CyberMemory")):
+                             ("/measure", b"CyberStudio \xc2\xb7 CyberMimic \xc2\xb7 Chain"), ("/pinch", b"CyberStudio \xc2\xb7 CyberPhysics"), ("/memory", b"CyberStudio \xc2\xb7 CyberMemory")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
                 self.assertIn(marker, res.read())
@@ -335,7 +335,8 @@ class HttpTests(unittest.TestCase):
         self.assertRegex(flow["stages"]["mimic"]["note"], r"^20 of 22 steps have a trained policy, 2 have none yet$")   # an open step stays visible
         self.assertIn("does not lift it", flow["stages"]["physics"]["note"])     # the fit is a caveat, the hand model's own friction still fails
         self.assertRegex(flow["stages"]["physics"]["note"], r"carries the piece from \d of \d starts")
-        self.assertEqual((flow["loop"]["to_physics"]["to"], flow["loop"]["to_mimic"]["from"]), ("/measure", "/fit"))   # the two exchange what they have
+        self.assertEqual((flow["loop"]["to_physics"]["from"], flow["loop"]["to_physics"]["to"]), ("/measure", "/pinch"))   # the two exchange what they have
+        self.assertEqual((flow["loop"]["to_mimic"]["from"], flow["loop"]["to_mimic"]["to"]), ("/fit", "/mimic#pinch"))
         self.assertEqual(flow["deploy"], {"tone": "off", "note": "not built yet"})
         self.assertIn("with steps still open", flow["stages"]["memory"]["note"])
         self.assertEqual(flow["loop"]["to_physics"]["what"], "policy rollouts")
@@ -364,8 +365,9 @@ class HttpTests(unittest.TestCase):
     def test_every_stage_view_sits_in_the_shared_shell(self):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
-        for stage, view, href in (("physics", "eval", "/measure"), ("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
-                                  ("physics", "recordings", "/physics/recordings")):
+        self.assertLess(flow.index("id: 'physics'"), flow.index("id: 'mimic'"))   # the parameters are checked first, then the trajectories
+        for stage, view, href in (("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
+                                  ("physics", "recordings", "/physics/recordings"), ("mimic", "chain", "/measure")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
             with urllib.request.urlopen(self.base + href, timeout=20) as res:

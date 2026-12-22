@@ -74,8 +74,8 @@ header.top .step.prev { color: var(--ink-3); padding: 6px 10px; }
 .viewbar .views a { display: flex; align-items: baseline; gap: 6px; border-radius: 7px; padding: 5px 12px; font: 500 12px var(--sans); color: var(--ink-3); white-space: nowrap; transition: all .16s ease; }
 .viewbar .views a:hover { text-decoration: none; color: var(--ink); background: var(--fill); }
 .viewbar .views a.on { background: var(--ac-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ac-line), 0 0 12px rgb(var(--ac-rgb) / .16); }
-.viewbar .views a i { font: 500 9.5px var(--mono); font-style: normal; color: var(--ink-4); }
-.viewbar .views a.on i { color: var(--ac-hi); }
+.viewbar .vb-crumb { display: flex; align-items: baseline; gap: 9px; flex: none; margin-left: -4px; font: 500 12px var(--sans); color: var(--ink-2); white-space: nowrap; }
+.viewbar .vb-crumb i { font-style: normal; color: var(--ink-4); }
 .viewbar .vb-sp { flex: 1 1 0; min-width: 0; }
 .viewbar .vb-tools { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .viewbar .vb-title { font-weight: 600; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

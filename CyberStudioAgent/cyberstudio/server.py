@@ -314,7 +314,7 @@ PAGES = {
     "/": "home.html", "/home": "home.html",
     "/workspace": "index.html", "/index.html": "index.html",
     "/data": "data.html", "/scene": "scene.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
-    "/mimic": "mimic.html", "/measure": "eval.html", "/cyberphysics": "eval.html", "/pinch": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
+    "/mimic": "mimic.html", "/measure": "eval.html", "/cyberphysics": "measure.html", "/pinch": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
@@ -341,7 +341,8 @@ PHYSICS_COMPONENTS = {
 def flow_state() -> dict:
     """How the recording stands at each stage of the flow: its 22 steps, and the one sub-clip that was followed by touch.
     The title bar of every screen colours its steps from this: passed, passed with a caveat, failed, or not run.
-    CyberMimic and CyberPhysics are one step done by two, so `loop` says what each hands to the other."""
+    CyberPhysics and CyberMimic are one step done by two, so `loop` says what each hands to the other: `from` is the
+    screen where it is made, `to` the screen of the other side where it is used."""
     def read(name: str, folder: str = "scribe"):
         try:
             return json.loads((WEB_ROOT / "assets" / folder / name).read_text(encoding="utf-8"))
@@ -379,7 +380,7 @@ def flow_state() -> dict:
     if steps:
         loop["to_physics"] = {"tone": "ok", "short": f"{steps['trained']} policies", "what": "policy rollouts",
                               "note": f"{steps['trained']} trained policies, each replayed against the person's motion. {steps['joins_ok']} of {steps['joins']} joins between steps run on without a reset.",
-                              "from": "/mimic#hand", "to": "/measure"}
+                              "from": "/measure", "to": "/pinch"}
     if sim and fit:
         base, best, starts = fit["baseline"], fit["fitted"], fit["grid"]["starts"]
         carried = round(best["carried_share"] * starts)

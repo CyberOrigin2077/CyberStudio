@@ -19,7 +19,7 @@
   .track button { padding: 0 8px; border: 0; border-radius: 7px; font: 500 11px var(--mono); color: var(--ink); background: rgb(var(--ac-rgb) / calc(.12 + var(--k) * .1)); overflow: hidden; white-space: nowrap; min-width: 0; }
   .track button:hover { background: rgb(var(--ac-rgb) / .5); }
   .track i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 8px rgb(var(--cr) / .7); pointer-events: none; }
-  /* The steps of a unit, in order, with what happened at each. */
+  /* What happened to the reference on show, in order. */
   .proc { display: flex; align-items: stretch; gap: 0; padding: 4px 18px 20px; }
   .proc .p { flex: 1 1 0; min-width: 0; position: relative; padding: 14px 14px 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .7); }
   .proc .p + .p { margin-left: 26px; }
@@ -30,25 +30,7 @@
   .proc .p.warn { border-color: rgb(var(--amber-rgb) / .35); } .proc .p.warn b::before { background: var(--amber); box-shadow: 0 0 8px rgb(var(--amber-rgb) / .7); } .proc .p.warn span { color: var(--amber); }
   .proc .p.bad { border-color: rgb(var(--red-rgb) / .4); } .proc .p.bad b::before { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); } .proc .p.bad span { color: var(--red); }
   .proc .p.off { border-style: dashed; } .proc .p.off b { color: var(--ink-3); } .proc .p.off b::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
-  /* Unit A: the chain of units, and the board of the one that is picked. */
-  #chainview { flex: 1; min-height: 0; overflow: auto; padding: 52px 28px 24px; background: var(--well); }
-  .units { display: flex; align-items: center; gap: 0; }
-  .unit { flex: 1 1 0; min-width: 0; text-align: left; padding: 14px 12px; border-radius: 14px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .9); color: inherit; transition: all .22s cubic-bezier(.2, .8, .2, 1); }
-  .unit + .unit { margin-left: 18px; position: relative; }
-  .unit + .unit::before { content: ""; position: absolute; left: -19px; top: 50%; width: 18px; height: 1px; background: rgb(var(--amber-rgb) / .5); }
-  .unit:hover { transform: translateY(-3px); border-color: rgb(var(--amber-rgb) / .6); background: rgb(11 19 16 / .9); }
-  .unit.on { border-color: rgb(var(--amber-rgb) / .8); box-shadow: 0 0 24px rgb(var(--amber-rgb) / .16); }
-  .unit b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .unit em { display: block; font: 560 22px/1 var(--sans); font-style: normal; letter-spacing: -0.03em; margin-top: 10px; color: var(--amber); }
-  .unit small { display: block; font: 500 10px var(--mono); color: var(--ink-4); margin-top: 5px; }
-  .board { margin-top: 30px; max-width: 760px; }
-  .board h2 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin: 0 0 4px; }
-  .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 64px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 13px; }
-  .entry .bar { height: 6px; border-radius: 6px; background: var(--fill-2); overflow: hidden; }
-  .entry .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgb(var(--amber-rgb) / .5), var(--amber)); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
-  .entry .pc { text-align: right; font-family: var(--mono); }
-  .entry .who small { display: block; font-size: 11.5px; color: var(--ink-4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* Units B and C: the robot fills the stage, the person is an inset on the same clock. */
+  /* A step or a task: the robot fills the stage, the person is an inset on the same clock. */
   #runview { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
   #runview .host { position: absolute; inset: 0; }
   #runview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -75,8 +57,8 @@
 </head>
 <body class="app">
 <main class="desk">
-  <nav class="pane glass lit" id="list" aria-label="Units">
-    <div class="pane-h"><div class="seg" id="unit-tabs"><button type="button" data-unit="chain">A · Chain</button><button type="button" data-unit="hand">B · Hands</button><button type="button" data-unit="body">C · Body</button></div></div>
+  <nav class="pane glass lit" id="list" aria-label="References">
+    <div class="pane-h"><h3>References</h3><span class="sp"></span><span class="count" id="list-note"></span></div>
     <div class="pane-b" style="padding-inline:10px"><div class="rows" id="rows"></div></div>
   </nav>
   <section class="pane glass lit" id="main" aria-label="Stage">
@@ -86,7 +68,6 @@
       <div class="track" id="track"></div>
     </div>
     <div id="runview" hidden><div class="host ofsteps" id="s-robot"></div><div class="host ofbody" id="s-body"></div><button type="button" class="reset sm" id="reset" hidden>Reset view</button><button type="button" class="hold sm" id="hold"></button><div class="ego"><div class="ofsteps" id="ego-step"></div><div class="ofbody" id="ego-body"></div><span class="chip real">RECORDED</span></div><div class="bar"><i id="run-bar"></i></div></div>
-    <div id="chainview" hidden></div>
   </section>
   <section class="pane glass lit" id="dock" aria-label="Steps">
     <div class="pane-h"><h3 id="dock-title"></h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
@@ -109,35 +90,34 @@ let twin = null, sim = null, fit = null, runId = 'model', clock = 0, span = 1, l
 const rowsNow = () => runId === 'fit' && fit && fit.replay ? fit.replay.rows : sim ? sim.rows : null;
 const page = { get s() { return clock; }, get run() { return runId; }, get rows() { return rowsNow(); }, hot: -1, setHot() {},
   get peak() { return Math.max(1, ...[sim, fit && fit.replay].filter(Boolean).flatMap(d => d.rows.map(r => r.peak_force_n))); } };
-let ref = null, seg = null, arena = null, unit = 'hand', pickedUnit = 'chain';
-// Unit B shows a step of the recording with the policy trained for it, or the pinch that was only replayed.
-// Unit C shows a whole-body task with one of two pairs of hands.
+let ref = null, seg = null, unit = 'hand';
+// Hands shows a step of the recording with the policy trained for it, or the pinch that was only replayed.
+// Whole body shows a task with one of two pairs of hands. The chain of the steps has its own screen.
 let f501 = null, picked = null, task = null, hands = 'cyberdex', reel = null, showing = null;
 const reels = {}, making = {}, rooms = {};
 let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function route() {
   const h = location.hash.slice(1), n = /^step-(\d+)$/.exec(h), t = /^body(?:-(\w+))?$/.exec(h);
-  unit = h === 'chain' ? 'chain' : t ? 'body' : 'hand';
+  if (h === 'chain') return location.replace('/measure');
+  unit = t ? 'body' : 'hand';
   picked = h === 'pinch' || !f501 ? 'pinch' : n && f501.steps[n[1] - 1] ? Number(n[1]) : typeof picked === 'number' ? picked : 4;
   if (f501) task = (t && f501.body.find(b => b.id === t[1])) || task || f501.body[1];
 }
 const isPinch = () => unit === 'hand' && picked === 'pinch', isRun = () => unit === 'body' || (unit === 'hand' && !isPinch());
 const setHash = h => { history.replaceState(null, '', '#' + h); route(); draw(); };
 const video = document.getElementById('replay');
-const pretty = id => id.replace(/-/g, ' ');
-const best = id => arena ? Math.max(0, ...(arena.boards.surrogate[id] || []).map(e => e.success_rate_pct)) : 0;
 
 function draw() {
-  document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === unit));
+  document.querySelectorAll('#views a').forEach(a => a.classList.toggle('on', a.dataset.view === (unit === 'body' ? 'body' : 'hands')));
   document.getElementById('handview').hidden = !isPinch();
   pick.hidden = !isPinch() || !(fit && fit.replay);
   pickHands.hidden = unit !== 'body';
   document.getElementById('handview').style.display = isPinch() ? 'flex' : 'none';
-  document.getElementById('chainview').hidden = unit !== 'chain';
   document.getElementById('runview').hidden = !isRun();
   document.getElementById('runview').classList.toggle('body', unit === 'body');
   document.body.dataset.unit = isPinch() ? 'pinch' : unit;
-  unit === 'chain' ? drawChain() : unit === 'body' ? drawBody() : isPinch() ? drawHand() : drawStep();
+  document.getElementById('list-note').textContent = !f501 ? '' : unit === 'body' ? `${f501.body.length} tasks` : `${f501.totals.steps} steps`;
+  unit === 'body' ? drawBody() : isPinch() ? drawHand() : drawStep();
   play();
 }
 // A step or a whole-body task: the room in 3D and the person in the corner on one clock.
@@ -162,7 +142,7 @@ async function play() {
   if (shown && reel === own) own.play(moving);
 }
 
-// ---- the list of unit B: every step of the recording, then what was only replayed ---------------------------
+// ---- the list of Hands: every step of the recording, then what was only replayed -----------------------------
 function stepRows() {
   const row = s => el('button', { class: 'row' + (s.n === picked ? ' on' : ''), type: 'button', 'data-step': s.n, onclick: () => setHash('step-' + s.n) }, [
     el('span', { class: 'num', text: s.n }), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name })]),
@@ -184,6 +164,7 @@ function curve(s) {
   return box;
 }
 const procStep = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
+const grams = kg => kg >= 1 ? kg.toFixed(2) + ' kg' : Math.round(kg * 1000) + ' g';
 function drawStep() {
   const s = f501.steps[picked - 1], tone = F501.tone(s);
   document.getElementById('tagline').replaceChildren(s.policy ? chip('sim', 'SIMULATION · TRAINED POLICY') : chip('none', 'PLANNED MOTION · NO POLICY YET'));
@@ -205,19 +186,23 @@ function drawStep() {
     el('div', { class: 'sec' }, [el('h4', { text: 'Episodes that reach the end, %' }), curve(s)]),
     el('div', { class: 'cap', text: 'Recorded while it trained. Reaching the end comes first; getting close enough takes the rest of the time.' }),
     s.note ? el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('p', { class: 'say', text: s.note })]) : null,
-    el('div', { class: 'sec kvs' }, [
-      el('span', { text: 'Fastest step' }), el('span', { text: F501.minutes(f501.totals.minutes_fastest) }),
-      el('span', { text: 'Half are done in' }), el('span', { text: F501.minutes(f501.totals.minutes_median) }),
-      el('span', { text: 'Longest step' }), el('span', { text: F501.minutes(f501.totals.minutes_longest) })]),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/measure?step=' + s.n, text: 'Compare with the person →' }),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Train a step yourself' }), el('ul', { class: 'plain' }, [
+    // What a training agent starts from: the reference to follow, the thing to move and the check to pass.
+    el('div', { class: 'sec', id: 'agent' }, [el('h4', { text: 'What an agent gets' }), el('div', { class: 'kvs' }, [
+      el('span', { text: 'Reference' }), el('span', { text: `${s.frames} frames · two hands` }),
+      el('span', { text: 'Object' }), el('span', { text: `${s.object} · ${grams(s.mass_kg)} · friction ${s.friction}` }),
+      el('span', { text: 'Passes when' }), el('span', { text: `within ${f501.limit_mm} mm, to the end` }),
+      el('span', { text: 'Spent so far' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds · ${F501.minutes(s.minutes_total)}` })]),
+      el('p', { class: 'cap', text: 'Mass and friction are assumed. The scene files of these steps are not in this package yet; until they are, the command line and the MCP tools drive the practice model.' })]),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/measure?step=' + s.n, text: 'Verify the trajectory in Chain →' }),
+    Flow.exchange('mimic'),
+    el('details', { class: 'fold' }, [el('summary', { text: 'How these were trained' }), el('ul', { class: 'plain' }, [
+      el('li', { text: `The fastest step took ${F501.minutes(f501.totals.minutes_fastest)}, half are done in ${F501.minutes(f501.totals.minutes_median)}, the longest took ${F501.minutes(f501.totals.minutes_longest)}.` }),
       el('li', { text: 'You need one NVIDIA GPU, the reference of the step and the trainer in CyberMimic (scripts/ego/train.py).' }),
       el('li', { text: 'Thousands of copies of the scene run at once. The policy is checked every 200 rounds and has to pass twice in a row, so 400 rounds is the shortest run.' }),
-      el('li', { text: 'The trained weights and the scene files of these steps are not in this package, so training cannot be started from this screen yet.' })])]),
-    Flow.exchange('mimic')].filter(Boolean));
+      el('li', { text: 'The trained weights and the scene files of these steps are not in this package, so training cannot be started from this screen yet.' })])])].filter(Boolean));
 }
 
-// ---- C: the whole body ---------------------------------------------------------------------------------------
+// ---- Whole body ----------------------------------------------------------------------------------------------
 // Where a thing was put, seen from above. One map for each thing; a place counts for all things of the run together.
 function movedMaps(r) {
   const NS = 'http://www.w3.org/2000/svg', R = r.range_mm + 4, svg = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
@@ -234,7 +219,7 @@ function movedMaps(r) {
 function drawBody() {
   const h = task.hands[hands], name = hands === 'cyberdex' ? 'CyberDex' : 'Wuji2', r = hands === 'cyberdex' ? task.moved : null, recipe = hands === 'cyberdex' ? task.recipe : null;
   document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · PLANNED CONTROL · NO POLICY'));
-  document.getElementById('rows').replaceChildren(el('div', { class: 'group', text: 'Whole body · 4 tasks' }), ...f501.body.map(b => el('button', { class: 'row' + (b === task ? ' on' : ''), type: 'button', 'data-task': b.id, onclick: () => setHash('body-' + b.id) }, [
+  document.getElementById('rows').replaceChildren(el('div', { class: 'group', text: 'Whole body · planned control' }), ...f501.body.map(b => el('button', { class: 'row' + (b === task ? ' on' : ''), type: 'button', 'data-task': b.id, onclick: () => setHash('body-' + b.id) }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: b.name }), el('span', { class: 't2', text: `${Flow.clock(b.window_s[0])} – ${Flow.clock(b.window_s[1])}` })]), el('span', { class: 'n', text: b.hands[hands].figure })])));
   document.getElementById('dock-title').textContent = task.name;
   document.getElementById('dock-note').textContent = `Apollo body with ${name} hands`;
@@ -259,7 +244,7 @@ function drawBody() {
     el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe', text: 'See the recording in CyberScribe' })].filter(Boolean));
 }
 
-// ---- B: one hand, one object ------------------------------------------------------------------------------
+// ---- the pinch: one hand, one object ------------------------------------------------------------------------
 function drawHand() {
   const rows = document.getElementById('rows'), insp = document.getElementById('inspb');
   document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · REFERENCE REPLAY · NO POLICY'));
@@ -318,47 +303,6 @@ function head(now) {
   requestAnimationFrame(head);
 }
 
-// ---- A: many objects, chained -----------------------------------------------------------------------------
-function drawChain() {
-  const rows = document.getElementById('rows'), insp = document.getElementById('inspb'), view = document.getElementById('chainview');
-  document.getElementById('tagline').replaceChildren(chip('sim', 'PRACTICE MODEL · NOT PHYSICS'));
-  document.getElementById('insp-title').textContent = 'Chained task';
-  document.getElementById('dock-title').textContent = 'Many objects, chained';
-  document.getElementById('dock-note').textContent = 'scores are from the practice model';
-  const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
-  document.getElementById('proc').replaceChildren(
-    step('', 'Units', 'one skill each, then the chain'),
-    step('warn', 'Practice', 'practice model, not physics'),
-    step('warn', 'Board', 'scored by the environment'),
-    step('off', 'Physics evaluation', 'not run'));
-  if (!arena) { view.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'The arena could not be read' })])); rows.replaceChildren(); insp.replaceChildren(); return; }
-  const u = arena.units.find(x => x.id === pickedUnit) || arena.units[arena.units.length - 1];
-  const choose = id => { pickedUnit = id; drawChain(); };
-  rows.replaceChildren(el('div', { class: 'group', text: 'Units' }), ...arena.units.map(x => el('button', { class: 'row' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
-    el('span', { class: 'grow' }, [el('span', { class: 't1', text: x.name }), el('span', { class: 't2', text: `${x.stages.length} stages` })]), el('span', { class: 'n', text: best(x.id).toFixed(0) + '%' })])));
-  const all = (arena.boards.surrogate[u.id] || []).slice().sort((a, b) => b.success_rate_pct - a.success_rate_pct), entries = all.slice(0, 3);
-  view.replaceChildren(
-    el('div', { class: 'units' }, arena.units.filter(x => x.kind === 'policy').map(x => el('button', { class: 'unit' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
-      el('b', { text: x.name }), el('em', { text: best(x.id).toFixed(0) + '%' }), el('small', { text: `${x.stages.length} stages` })]))),
-    el('div', { class: 'board' }, [el('h2', { text: u.name }), el('p', { class: 'cap', style: 'margin:0 0 14px', text: u.stages.map(pretty).join('  →  ') }),
-      ...entries.map((e, i) => el('div', { class: 'entry' }, [el('span', { class: 'mono dim', text: i + 1 }),
-        el('span', { class: 'who' }, [e.label || e.author, el('small', { text: `${e.author} · directed by ${(e.agent && e.agent.model) || 'not declared'}` })]),
-        el('span', { class: 'bar' }, [el('i', { style: `width:${e.success_rate_pct}%` })]), el('span', { class: 'pc', text: e.success_rate_pct.toFixed(1) + '%' })])),
-      all.length > entries.length ? el('p', { class: 'cap', text: `The best ${entries.length} of ${all.length} entries.` }) : null]));
-  insp.replaceChildren(
-    el('div', { class: 'big warn' }, [best('chain').toFixed(0), el('small', { text: '%' })]),
-    el('div', { class: 'cap', text: 'best full chain on the practice model. This is not a physics result.' }),
-    el('div', { class: 'sec kvs' }, [
-      el('span', { text: 'Season' }), el('span', { text: arena.season.id + ' · ' + arena.season.status }),
-      el('span', { text: 'Units' }), el('span', { text: arena.units.length }),
-      el('span', { text: 'Entries' }), el('span', { text: arena.entries }),
-      el('span', { text: 'Trials per unit' }), el('span', { text: arena.season.policy_trials }),
-      el('span', { text: 'Physics entries' }), el('span', { text: Object.values(arena.boards.policy_evaluation).reduce((n, a) => n + a.length, 0) }),
-    ]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'What these numbers are' }), el('p', { class: 'say', text: 'A parametric stand-in for practice. No physics, and the best settings are published, so the ceiling is known. Author and directing model are declared, not checked.' })]));
-}
-
-document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => setHash(b.dataset.unit));
 addEventListener('hashchange', () => { route(); draw(); });
 document.getElementById('reset').onclick = () => rooms[showing].reset();
 const hold = document.getElementById('hold'), word = () => { hold.textContent = moving ? 'Pause' : 'Play'; };
@@ -371,15 +315,15 @@ const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameter
   el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
   el('button', { type: 'button', 'data-run': 'fit' }, ['From CyberPhysics', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; document.body.dataset.run = runId; pick.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); if (twin) twin.invalidate(); draw(); });
-Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: 'overview', tools: [pick, pickHands] });
-Flow.status('CyberMimic · A: chained task on the practice model · B: two hands, one policy per step · C: whole body, planned control');
+Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
+Flow.status('CyberMimic · hands: one reference and one policy for each step of the recording · whole body: planned control');
 (async () => {
-  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/api/arena'),
+  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'),
     Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-fit.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
   f501 = await F501.load();
   route();
   let twinDoc = null;
-  [ref, seg, arena, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  [ref, seg, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
   if (fit && fit.replay) document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction);
   if (ref && twinDoc) {
     try {

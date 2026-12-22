@@ -15,6 +15,64 @@ const vec = (...p) => new THREE.Vector3(...p), mix = (a, b, t) => a + (b - a) * 
 const srgb = (...c) => c.length === 1 ? new THREE.Color(c[0]) : new THREE.Color().setRGB(...c, THREE.SRGBColorSpace);
 const once = {}, get = (url, how) => once[url] = once[url] || fetch(url).then(r => { if (!r.ok) throw new Error(url); return r[how](); }).catch(e => { delete once[url]; throw e; });
 
+/* How the room is lit and graded. It is a set at night around a lit stage: the run stands in a pool of light, the room falls
+   off into the dark green of the Studio, and what is bright (bulbs, flames, edges of metal) glows. */
+const LOOK = { fill: .04, rim: .14, lamps: .55, environment: .05, haze: 0x0a1410, exposure: 1.1, bloom: .9, vignette: .5, knee: 1.25,
+  bulbs: 2.2, discs: 2.2, flame: 3, hands: { far: 2.5, lux: 3, cone: .21, soft: 1, fog: .32 }, tasks: { far: 4.2, lux: 1.7, cone: .27, soft: 1, fog: .13 }, sheen: .35, edge: .5 };
+
+/* The picture is drawn in linear light into a float target, then one pass adds the glow of what is bright, darkens the
+   corners, maps the range to the screen (ACES, as before) and dithers. Null where float targets are missing; the room is
+   then drawn straight to the canvas. */
+function Post(renderer) {
+  if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) return null;
+  const tri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)));
+  tri.frustumCulled = false;
+  const stage = new THREE.Scene(), eye = new THREE.Camera(); stage.add(tri);
+  const pass = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ uniforms, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 at; void main() { at = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }' });
+  const target = samples => new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples, depthBuffer: samples > 0 });
+  const main = target(4), blur = [0, 1, 2, 3, 4].map(() => target(0));
+  // Each level is half the one before. Four taps a texel apart take in sixteen texels, which is enough to stay smooth.
+  const down = pass(`uniform sampler2D map; uniform vec2 px; uniform float knee; varying vec2 at;
+    void main() {
+      vec3 c = (texture2D(map, at + px * vec2(-1., -1.)).rgb + texture2D(map, at + px * vec2(1., -1.)).rgb + texture2D(map, at + px * vec2(-1., 1.)).rgb + texture2D(map, at + px).rgb) * .25;
+      if (knee > 0.) { float l = max(c.r, max(c.g, c.b)); c = min(c * smoothstep(knee, knee * 2.4, l), vec3(14.)); }
+      gl_FragColor = vec4(c, 1.);
+    }`, { map: { value: null }, px: { value: new THREE.Vector2() }, knee: { value: 0 } });
+  const out = pass(`uniform sampler2D map, b1, b2, b3, b4; uniform vec2 p1, p2, p3, p4; uniform float bloom, exposure, vignette; varying vec2 at;
+    vec3 soft(sampler2D t, vec2 px) { return (texture2D(t, at + px * vec2(-.5, -.5)).rgb + texture2D(t, at + px * vec2(.5, -.5)).rgb + texture2D(t, at + px * vec2(-.5, .5)).rgb + texture2D(t, at + px * .5).rgb) * .25; }
+    vec3 fit(vec3 v) { return (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081); }
+    void main() {
+      vec3 c = texture2D(map, at).rgb + (soft(b1, p1) * .36 + soft(b2, p2) * .3 + soft(b3, p3) * .2 + soft(b4, p4) * .14) * bloom;
+      vec2 d = (at - .5) * vec2(1., .9);
+      c *= mix(1. - vignette, 1., smoothstep(.86, .3, length(d)));
+      c = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * (c * exposure / .6);
+      c = clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * fit(c), 0., 1.);
+      c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
+      c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+      gl_FragColor = vec4(c, 1.);
+    }`, { map: { value: main.texture }, b1: { value: blur[1].texture }, b2: { value: blur[2].texture }, b3: { value: blur[3].texture }, b4: { value: blur[4].texture },
+      p1: { value: new THREE.Vector2() }, p2: { value: new THREE.Vector2() }, p3: { value: new THREE.Vector2() }, p4: { value: new THREE.Vector2() },
+      bloom: { value: LOOK.bloom }, exposure: { value: LOOK.exposure }, vignette: { value: LOOK.vignette } });
+  renderer.info.autoReset = false;   // one picture is several draws; the count is of all of them
+  return {
+    size(w, h) {
+      main.setSize(w, h);
+      blur.forEach((t, i) => { t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))); if (i) out.uniforms['p' + i].value.set(1 / t.width, 1 / t.height); });
+    },
+    render(scene, cam) {
+      renderer.info.reset();
+      renderer.setRenderTarget(main); renderer.render(scene, cam);
+      let from = main;
+      for (const [i, t] of blur.entries()) {
+        down.uniforms.map.value = from.texture; down.uniforms.px.value.set(1 / from.width, 1 / from.height); down.uniforms.knee.value = i ? 0 : LOOK.knee;
+        tri.material = down; renderer.setRenderTarget(t); renderer.render(stage, eye); from = t;
+      }
+      tri.material = out; renderer.setRenderTarget(null); renderer.render(stage, eye);
+    },
+  };
+}
+
 /* The room, on the axes of the whole-body runs. `hands` turns it onto the axes of the hand steps, where the mantel is lower
    and deeper and where a few pieces would stand in the way of the hands. */
 async function salon(renderer, kind) {
@@ -44,11 +102,12 @@ async function salon(renderer, kind) {
     if (m.name.startsWith('Mat_SnowFlockedPine') || m.name === 'Mat_SnowWhiteFur') { m.map = null; m.color.set(0x174133); m.roughness = .85; }
     if (m.name === 'Mat_EastWallPaint') { m.map = null; m.color.set(0x345950); }
     if (m.name === 'Mat_BoiserieWhite') m.color.set(0xb1ae93);
-    if (/FairyLight|Glow/.test(m.name)) { m.emissive.set('#ffbb65'); m.emissiveIntensity = 3; }
+    if (/FairyLight|Glow/.test(m.name)) { m.emissive.set('#ffbb65'); m.emissiveIntensity = LOOK.bulbs; }
   });
-  const fill = new THREE.HemisphereLight(0xc5ecff, 0x6c6274, .61); fill.position.set(0, 0, 5); set.add(fill);
-  const rim = new THREE.DirectionalLight(0xaddfff, .83); rim.position.set(1, -3, 2); set.add(rim, rim.target);
-  const lamp = (p, color, power, range) => { const l = new THREE.PointLight(color, power, range, 2); l.position.copy(p); set.add(l); };
+  // An evening room: little light from above, warm lamps, and a cool edge from the window side. The run itself is lit by Room.
+  const fill = new THREE.HemisphereLight(0xa9d9cb, 0x2b2531, LOOK.fill); fill.position.set(0, 0, 5); set.add(fill);
+  const rim = new THREE.DirectionalLight(0x9fd4ff, LOOK.rim); rim.position.set(1, -3, 2); set.add(rim, rim.target);
+  const lamp = (p, color, power, range) => { const l = new THREE.PointLight(color, power * LOOK.lamps, range * 1.25, 2); l.position.copy(p); set.add(l); };
   lamp(at(4.05, 3.4, 1.6), 0xffad4c, 1.12, 2.9); lamp(at(2.75, 3.42, 2.08), 0xffc280, 3.15, 4.3); lamp(vec(-1.1, -2.4, 2.18), 0xffcb86, 1.15, 2.4);
   lamp(vec(-1.74, -1.62, 1.86), 0xb0e9ff, 1.3, 2.3); lamp(at(4.85, 2.81, 1.91), 0xffb662, .52, 1.4); lamp(vec(-.86, .86, 2.1), 0xa3dbff, 1.34, 2.5); lamp(vec(-1.25, -.4, 1.9), 0xffd6a1, 1.33, 2.5);
   // Tree lights: a soft disc for each bulb.
@@ -56,7 +115,7 @@ async function salon(renderer, kind) {
   const shade = g.createRadialGradient(48, 48, 0, 48, 48, 48);
   for (const [s, c] of [[0, '#fff'], [.08, '#ffebbd'], [.22, '#ffb44a66'], [.6, '#ff92291a'], [1, '#fb751000']]) shade.addColorStop(s, c);
   g.fillStyle = shade; g.fillRect(0, 0, 96, 96);
-  const map = new THREE.CanvasTexture(disc), glow = size => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); s.scale.setScalar(size); return s; };
+  const map = new THREE.CanvasTexture(disc), glow = size => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: new THREE.Color().setScalar(LOOK.discs), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.scale.setScalar(size); return s; };
   for (let i = 0; i < 140; i++) {
     const h = .22 + 2.04 * i / 140, r = .74 * (1 - (h - .25) / 2.58), s = glow(.08 + .058 * (i % 4) / 4);
     s.position.copy(at(4.715 + Math.cos(i * 2.4) * r, 3.63 + Math.sin(i * 2.4) * r, h)); set.add(s);
@@ -105,17 +164,26 @@ export function Room(host, kind) {
   const tasks = kind === 'tasks', canvas = document.createElement('canvas'); canvas.className = 'room'; canvas.setAttribute('aria-label', 'The simulated run in its room, in 3D. Drag to turn.');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  const post = Post(renderer);
+  if (!post) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = LOOK.exposure; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1.6, .012, 32), reach = tasks ? 2 : 1.1;
-  scene.background = new THREE.Color(0x18251f); cam.up.copy(UP);
-  const sun = new THREE.DirectionalLight(0xffe5cb, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.00014; sun.shadow.normalBias = .0018;
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: .2, far: 12 }); scene.add(sun, sun.target);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1.6, .012, 32);
+  scene.background = new THREE.Color(LOOK.haze); scene.fog = new THREE.FogExp2(LOOK.haze, LOOK[tasks ? 'tasks' : 'hands'].fog); cam.up.copy(UP);
+  // The stage light: one warm cone on what the run is about, from above and behind the left shoulder. It is the only light with a shadow.
+  const KEY = LOOK[tasks ? 'tasks' : 'hands'];
+  const sun = new THREE.SpotLight(0xffe6cc, KEY.lux * KEY.far * KEY.far, 0, KEY.cone, KEY.soft, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0002; sun.shadow.normalBias = .0022;
+  Object.assign(sun.shadow.camera, { near: .25, far: KEY.far * 2.4 }); scene.add(sun, sun.target);
   const std = o => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .59, metalness: .07 }, o));
   const MATERIAL = {
     solid: std(), robot: std({ roughness: .34, metalness: .34 }), clear: std({ transparent: true, opacity: .31, roughness: .12, depthWrite: false }), sleeve: std({ transparent: true, opacity: .07, depthWrite: false }),
     glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lamp: new THREE.MeshBasicMaterial({ color: 0x213030 }),
   };
+  // The edge of the robot catches a little of the Studio's green, so its outline reads against the dark of the room.
+  MATERIAL.robot.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(.1, .52, .34) * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.4) * ' + LOOK.edge.toFixed(3) + ';'); };
+  // Where the forearm would be is only hinted at: the shell shows at its edge and is clear where it faces the eye.
+  MATERIAL.sleeve.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+    'float edge = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);\n  outgoingLight = mix(min(outgoingLight, vec3(.9)), vec3(.62, .9, .8), .35);\n  diffuseColor.a = .015 + .14 * edge;\n  #include <opaque_fragment>'); };
   const LAMP = [new THREE.Color(0x213030), new THREE.Color(0x2bff5a)];
   let doc = null, bodies = [], shell = [], flames = [], plan = null, world = null, run = null, view = null, track = null, power = null, poured = null, dirty = true, at = 0, asked = 0, lost = false;
   const turn = { az: 0, el: 0, zoom: 1 }, want = { az: 0, el: 0, zoom: 1 };
@@ -133,12 +201,13 @@ export function Room(host, kind) {
     const [room, shapes, own, robot, place] = await Promise.all([get(DATA + 'room.json', 'json'), get(DATA + 'room.bin', 'arrayBuffer'),
       ...(tasks ? [get(DATA + 'body.json', 'json'), get(DATA + 'body.bin', 'arrayBuffer')] : [null, null]), salon(renderer, kind)]);
     doc = own || room; plan = place.plan; world = place.world; shell = place.shell;
-    scene.environment = place.environment; scene.environmentIntensity = .17; scene.add(place.set);
+    scene.environment = place.environment; scene.environmentIntensity = LOOK.environment; scene.add(place.set);
+    if (LOOK.sheen) { MATERIAL.robot.envMap = place.environment; MATERIAL.robot.envMapIntensity = LOOK.sheen; }
     bodies = doc.bodies.map(() => { const g = new THREE.Group(); g.visible = false; scene.add(g); return g; });
     const from = new Map(doc.bodies.map((b, i) => [tasks ? b.room : i, i]));
     for (const p of room.parts) if (p.body < 0 ? !tasks : from.has(p.body)) add(p, shapes, p.body < 0 ? scene : bodies[from.get(p.body)], !tasks && p.body >= 0 && room.bodies[p.body].hand);
     if (tasks) for (const p of own.parts) add(p, robot, bodies[p.body], own.bodies[p.body].robot);
-    const drop = new THREE.LatheGeometry([[0, -1], [.76, -.82], [1, -.47], [.9, -.08], [.58, .34], [.25, .8], [0, 1.27]].map(p => new THREE.Vector2(...p)), 16).rotateX(Math.PI / 2), hot = new THREE.MeshBasicMaterial({ color: 0xfff2af, toneMapped: false });
+    const drop = new THREE.LatheGeometry([[0, -1], [.76, -.82], [1, -.47], [.9, -.08], [.58, .34], [.25, .8], [0, 1.27]].map(p => new THREE.Vector2(...p)), 16).rotateX(Math.PI / 2), hot = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2af).multiplyScalar(LOOK.flame), toneMapped: false });
     doc.bodies.forEach((b, i) => {
       if (!b.name.startsWith('burn')) return;
       const flame = new THREE.Mesh(drop, hot), halo = place.glow(.098), light = new THREE.PointLight(0xffa444, 0, .7, 2);   // the light stays in the scene: taking lights away would build every material again
@@ -150,7 +219,8 @@ export function Room(host, kind) {
 
   const size = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(w, h, false);
+    const ratio = Math.min(1.5, devicePixelRatio || 1); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    if (post) post.size(Math.round(w * ratio), Math.round(h * ratio));
     cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan((doc ? doc.fov : 45) * Math.PI / 360) * Math.min(1, 1.6 / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix(); dirty = true;
     if (run) api.pose(at);   // a new size clears the canvas, and this comes after the frame was drawn
   };
@@ -197,7 +267,7 @@ export function Room(host, kind) {
     const az = (v(4) + turn.az) * Math.PI / 180, tilt = Math.min(-3, Math.max(-88.5, el0 + turn.el)) * Math.PI / 180, dist = v(3) * turn.zoom;
     look.set(v(0), v(1), v(2)); eye.set(look.x - dist * Math.cos(tilt) * Math.cos(az), look.y - dist * Math.cos(tilt) * Math.sin(az), look.z - dist * Math.sin(tilt));
     inside(); cam.position.copy(eye); cam.lookAt(look);
-    sun.target.position.copy(look); sun.position.set(-2.35, 2.8, 5.7).applyAxisAngle(UP, tasks ? 0 : -YAW).add(look);
+    sun.target.position.copy(look); sun.position.set(-2.35, 2.8, 5.7).setLength(KEY.far).applyAxisAngle(UP, tasks ? 0 : -YAW).add(look);
   }
   const api = {
     canvas, turned: false, loaded,
@@ -217,7 +287,7 @@ export function Room(host, kind) {
     },
     prepare(key) { motion(key); },
     seconds: key => tasks && doc && doc.runs[key] ? doc.runs[key].frames / doc.fps : 0,
-    pose(f) { if (f !== at) { at = f; dirty = true; } if (!run || !dirty || lost || !host.clientWidth) return; dirty = false; apply(); if (turn.az !== want.az || turn.el !== want.el || turn.zoom !== want.zoom) dirty = true; renderer.render(scene, cam); },
+    pose(f) { if (f !== at) { at = f; dirty = true; } if (!run || !dirty || lost || !host.clientWidth) return; dirty = false; apply(); if (turn.az !== want.az || turn.el !== want.el || turn.zoom !== want.zoom) dirty = true; post ? post.render(scene, cam) : renderer.render(scene, cam); },
     reset() { Object.assign(want, { az: 0, el: 0, zoom: 1 }); turn.az = ((turn.az + 180) % 360 + 360) % 360 - 180; api.turned = false; dirty = true; },
     get step() { return run && run.key; }, get camera() { return cam; }, get info() { return renderer.info.render; },
   };

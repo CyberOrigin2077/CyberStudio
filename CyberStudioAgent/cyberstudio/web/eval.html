@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/flow.css">
-<title>CyberStudio · CyberPhysics · Eval</title>
+<title>CyberStudio · CyberMimic · Chain</title>
 <style>
   :root { --simc: 64 208 232; }
   .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "rec dex insp" "scope scope insp"; }
@@ -71,7 +71,7 @@
     <div class="pane-b"><canvas id="plot"></canvas></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Result">
-    <div class="pane-h"><h3>Result</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-h"><h3>Trajectory check</h3><span class="sp"></span><span class="count" id="ep"></span></div>
     <div class="pane-b" id="result"></div>
   </aside>
 </main>
@@ -116,22 +116,32 @@ function paint() {
   $('dex-tag').replaceChildren(s.policy ? Flow.chip('sim', 'SIMULATION · TRAINED POLICY') : Flow.chip('none', 'PLANNED MOTION · NO POLICY YET'));
   $('dex-sub').textContent = s.policy ? `the policy trained for this step, frame by frame with the person` : 'the motion the policy was meant to learn, played back';
   const li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
-  const spent = F501.minutes(s.minutes_total), run = doc.joined.runs.find(r => s.n >= r.steps[0] && s.n <= r.steps[1]);
+  const t = doc.totals, spent = F501.minutes(s.minutes_total), run = doc.joined.runs.find(r => s.n >= r.steps[0] && s.n <= r.steps[1]), under = s.policy && s.error_peak_mm < doc.limit_mm;
+  const grams = kg => kg >= 1 ? kg.toFixed(2) + ' kg' : Math.round(kg * 1000) + ' g';
   $('result').replaceChildren(...[
     el('div', { class: 'verdict' }, s.policy
       ? [el('div', { class: 'big' }, [mm(s.error_peak_mm), el('small', { text: 'mm' })]), el('div', { class: 'v2' }, [el('b', { style: `color:var(--${tone ? 'amber' : 'ac-hi'})`, text: 'Followed to the end' }), el('span', { text: 'largest error of the ' + s.object })])]
       : [el('div', { class: 'big', style: 'color:var(--ink-4)', text: '—' }), el('div', { class: 'v2' }, [el('b', { style: 'color:var(--ink-3)', text: 'No policy yet' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds, not passed` })])]),
     s.note ? el('div', { class: 'fact', text: s.note }) : null,
-    el('div', { class: 'sec' }, [el('h4', { text: 'This step' }), el('ul', { class: 'checks' }, [
-      li(s.policy ? '' : 'bad', 'Policy trained', s.policy ? spent : 'not passed'),
-      s.policy ? li(tone, 'Passed', s.passed === 'automatic' ? 'automatic check' : 'a person watched it') : null,
-      s.policy ? li(s.error_peak_mm < doc.limit_mm ? '' : 'warn', `Error under ${doc.limit_mm} mm`, s.error_peak_mm < doc.limit_mm ? 'yes' : mm(s.error_peak_mm) + ' mm') : null,
+    el('div', { class: 'sec' }, [el('h4', { text: 'Against the recording' }), el('ul', { class: 'checks' }, [
+      s.policy ? li(under ? '' : 'warn', `The ${s.object} stays on its path`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
       s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
       next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
+      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', s.policy ? (s.passed === 'automatic' ? 'automatic check' : 'a person watched it') + ' · ' + spent : 'not passed'),
       li('off', 'On a real hand', 'not run')])]),
     s.break ? el('p', { class: 'cap', text: `Step ${next.n} starts from a reset: ${s.break}.` }) : null,
+    // Where this step sits in the chain, and the physical parameters its trajectory relies on.
+    el('div', { class: 'sec', id: 'chain' }, [el('h4', { text: 'The chain' }), el('div', { class: 'kvs' }, [
+      el('span', { text: 'Policies' }), el('span', { text: `${t.trained} of ${t.steps} steps` }),
+      el('span', { text: 'Joins that hold' }), el('span', { text: `${t.joins_ok} of ${t.joins}` }),
+      el('span', { text: 'This step' }), el('span', { text: run ? `in one run, steps ${run.steps[0]} – ${run.steps[1]}` : 'on its own' })])]),
+    el('div', { class: 'sec', id: 'physics' }, [el('h4', { text: 'Physical parameters' }), el('div', { class: 'kvs' }, [
+      el('span', { text: 'Object' }), el('span', { text: s.object }),
+      el('span', { text: 'Mass' }), el('span', { text: grams(s.mass_kg) + ' · assumed' }),
+      el('span', { text: 'Friction' }), el('span', { text: s.friction + ' · assumed' })])]),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/mimic#step-' + s.n, text: s.policy ? 'See how it was trained →' : 'See the training so far →' }),
-    Flow.exchange('physics'),
+    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: 'Check the contact in CyberPhysics' }),
+    Flow.exchange('mimic'),
     el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
       el('li', { text: `Everything on the right is simulated: two CyberDex hands with no arms, one step at a time. The ${s.object} weighs ${s.mass_kg * 1000 >= 1000 ? s.mass_kg.toFixed(2) + ' kg' : Math.round(s.mass_kg * 1000) + ' g'} and friction is ${s.friction}; both are assumed.` }),
       el('li', { text: `The simulation runs at ${s.slow === 2 ? 'half' : '1/' + s.slow} the person's speed. It is shown here at the person's speed.` }),
@@ -190,8 +200,8 @@ new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.wi
 const reach = el('div', { class: 'seg', id: 'reach', title: 'Repeat the step on show, or play the recording from step to step' }, [
   el('button', { type: 'button', 'data-reach': 'all', text: 'All steps' }), el('button', { type: 'button', 'data-reach': 'one', text: 'This step' })]);
 reach.querySelectorAll('button').forEach(b => b.onclick = () => { setThrough(b.dataset.reach === 'all'); if (step) paint(); });
-Flow.header('physics', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: 'eval', tools: [reach] });
-const status = Flow.status('CyberPhysics · Eval');
+Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: 'chain', tools: [reach] });
+const status = Flow.status('CyberMimic · Chain');
 (async () => {
   doc = await F501.load();
   if (!doc) $('result').replaceChildren(el('div', { class: 'err', text: 'The steps of the recording are not in this package.' }));

@@ -9,7 +9,7 @@
 <title>CyberStudio · Pipeline</title>
 <style>
   .desk { grid-template-columns: minmax(0, 1fr) 340px; }
-  /* The canvas: the stages wired in the order the data moves. CyberMimic and CyberPhysics are one step done by
+  /* The canvas: the stages wired in the order the data moves. CyberPhysics and CyberMimic are one step done by
      two, so they sit in one frame and trade with each other; one wire comes back from memory. */
   #canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   #canvas::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(var(--cr) / .075) 1px, transparent 1.4px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); }
@@ -65,7 +65,7 @@
   .node.soon .hd .ico { background: none; border-color: var(--hair-2); } .node.soon .hd svg { stroke: var(--ink-4); } .node.soon .hd > i { color: var(--ink-4); }
   .node.soon b.name, .node.soon .fig { color: var(--ink-3); }
   /* The step done by two. */
-  .loop { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 12px 12px 12px; border-radius: 20px; border: 1px solid var(--hair-2); background: linear-gradient(180deg, rgb(var(--m) / .06), rgb(var(--p) / .06)); animation: node-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: .17s; }
+  .loop { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 12px 12px 12px; border-radius: 20px; border: 1px solid var(--hair-2); background: linear-gradient(180deg, rgb(var(--p) / .06), rgb(var(--m) / .06)); animation: node-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: .17s; }
   .loop-h { display: flex; align-items: baseline; gap: 8px; padding: 1px 5px 10px; white-space: nowrap; min-width: 0; overflow: hidden; }
   .loop-h i { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: 0.08em; color: var(--ink-3); flex: none; }
   .loop-h b { font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em; flex: none; }
@@ -115,7 +115,7 @@
   <aside class="pane glass lit" aria-label="Run">
     <div class="pane-h"><h3>This run</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
     <div class="pane-b">
-      <a class="clipbox" id="clip" href="/measure" aria-label="Compare this step with the person"><div class="tagline" id="clip-tag"></div><div class="ego" id="clip-ego"><span class="chip real">RECORDED</span></div></a>
+      <a class="clipbox" id="clip" href="/measure" aria-label="Open this step in the chain"><div class="tagline" id="clip-tag"></div><div class="ego" id="clip-ego"><span class="chip real">RECORDED</span></div></a>
       <div id="run-bar" role="group" aria-label="Steps"></div>
       <div class="runname" id="run-name"></div>
       <p class="cap" id="run-sub" style="margin-top:2px"></p>
@@ -150,12 +150,12 @@ function nodes() {
     scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `sub-clips cut by touch, ${all.steps} steps moved onto CyberDex` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
     mimic: { tone: tone('mimic') || 'warn', state: all ? (left ? `${left} still open` : 'trained') : 'no policy yet', fig: all ? [String(all.trained), el('small', { text: ' of ' + all.steps, style: 'margin-left:5px' })] : '0',
       what: all ? `steps have a trained policy. Half of them took under ${Math.ceil(all.minutes_median)} min.` : 'policies trained. The reference is replayed as it is.',
-      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/mimic#chain', 'Chain']] },
+      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/measure', 'Chain']] },
     physics: fit
       ? { tone: tone('physics') || 'warn', state: 'fitted in simulation', fig: [el('small', { text: fit.baseline.pad_friction + ' →' }), String(fit.fitted.pad_friction)],
-          what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/measure', 'Eval'], ['/pinch', 'Pinch'], ['/fit', 'Fit'], ['/physics', 'Diag']] }
+          what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] }
       : { tone: tone('physics') || (lost ? 'bad' : ''), state: lost ? 'not lifted' : 'measured', fig: sim ? sim.agreement.toFixed(2) : '—',
-          what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/measure', 'Eval'], ['/pinch', 'Pinch'], ['/fit', 'Fit'], ['/physics', 'Diag']] },
+          what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] },
     memory: { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
       what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
     deploy: { tone: 'off', state: 'not built', fig: '—', what: 'This module is not built yet.', ports: [] },
@@ -179,10 +179,10 @@ function draw() {
   document.getElementById('graph').replaceChildren(
     card(S('data'), N.data, 0), card(S('scribe'), N.scribe, 1),
     el('div', { class: 'loop', id: 'loop', style: `--m:${S('mimic').rgb};--p:${S('physics').rgb}` }, [
-      el('div', { class: 'loop-h' }, [el('i', { text: S('mimic').n }), el('b', { text: 'Learning loop' }), el('span', { text: 'in parallel' })]),
-      card(S('mimic'), N.mimic, 2),
-      el('div', { class: 'xch' }, [swap('x-down', '↓', loop.to_physics, '/measure', 'reference replay', 'mimic'), swap('x-up', '↑', loop.to_mimic, '/fit', 'fitted parameters', 'physics')]),
-      card(S('physics'), N.physics, 3),
+      el('div', { class: 'loop-h' }, [el('i', { text: S('physics').n }), el('b', { text: 'Learning loop' }), el('span', { text: 'parameters, then trajectories' })]),
+      card(S('physics'), N.physics, 2),
+      el('div', { class: 'xch' }, [swap('x-down', '↓', loop.to_mimic, '/fit', 'fitted parameters', 'physics'), swap('x-up', '↑', loop.to_physics, '/measure', 'reference replay', 'mimic')]),
+      card(S('mimic'), N.mimic, 3),
     ]),
     card(S('memory'), N.memory, 4), card(Flow.DEPLOY, N.deploy, 5));
 
@@ -210,7 +210,7 @@ function draw() {
     item('Five of the six scene types have no recording here.')].filter(Boolean));
   document.getElementById('paper').replaceChildren(...[
     ['CyberData', 'Human PPU: episode replay'], ['CyberScribe', 'Annotation, Real2Sim'],
-    ['CyberMimic', 'Policies from references'], ['CyberPhysics', 'Measurement: Diag, Eval'],
+    ['CyberPhysics', 'Measurement: Diag, Eval'], ['CyberMimic', 'Policies from references'],
     ['CyberMemory', 'Experience Memory'],
   ].flatMap(r => [el('span', { text: r[0] }), el('span', { text: r[1], style: 'font-family:var(--sans)' })]));
   requestAnimationFrame(wire);
@@ -241,7 +241,7 @@ async function playSteps() {
 }
 
 // Wires: data to annotation, a fork into the two that learn, a merge into memory, a dashed line to what is not
-// built, the trade between the two, and the way back from CyberMemory to CyberScribe.
+// built, the trade between the two (parameters down, rollouts up), and the way back from CyberMemory to CyberScribe.
 function wire() {
   const canvas = document.getElementById('canvas'), box = canvas.getBoundingClientRect(), svg = document.getElementById('wire');
   const R = id => { const n = document.getElementById(id); if (!n) return null; const r = n.getBoundingClientRect();
@@ -253,8 +253,8 @@ function wire() {
   // Every wire runs from the colour of where it leaves to the colour of where it arrives.
   const defs = [], paint = (from, to, x0, y0, x1, y1) => { defs.push(`<linearGradient id="g${defs.length}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"><stop offset="0" stop-color="rgb(${C(from)})"/><stop offset="1" stop-color="rgb(${C(to)})"/></linearGradient>`); return `url(#g${defs.length - 1})`; };
   const link = (from, to, a, b, y0, y1) => { const q = curve(a.r, y0, b.l, y1), ink = paint(from, to, a.r, y0, b.l, y1); return `<path class="line" d="${q}" stroke="${ink}"/><path class="flow" d="${q}" stroke="${ink}"/>`; };
-  const fwd = link('data', 'scribe', d, s, d.cy, s.cy) + link('scribe', 'mimic', s, m, s.cy, m.cy) + link('scribe', 'physics', s, p, s.cy, p.cy) + link('mimic', 'memory', m, k, m.cy, k.cy) + link('physics', 'memory', p, k, p.cy, k.cy);
-  const trade = [[xd.cx, m.b, p.t, 'mimic'], [xu.cx, p.t, m.b, 'physics']].map(([x, y0, y1, who]) => { const dir = y1 > y0 ? 1 : -1;
+  const fwd = link('data', 'scribe', d, s, d.cy, s.cy) + link('scribe', 'physics', s, p, s.cy, p.cy) + link('scribe', 'mimic', s, m, s.cy, m.cy) + link('physics', 'memory', p, k, p.cy, k.cy) + link('mimic', 'memory', m, k, m.cy, k.cy);
+  const trade = [[xd.cx, p.b, m.t, 'physics'], [xu.cx, m.t, p.b, 'mimic']].map(([x, y0, y1, who]) => { const dir = y1 > y0 ? 1 : -1;
     return `<path class="line" d="M${x},${y0} V${y1}" stroke="rgb(${C(who)})"/><path class="flow" d="M${x},${y0} V${y1}" stroke="rgb(${C(who)})"/><polygon fill="rgb(${C(who)})" points="${x},${y1} ${x - 4},${y1 - 7 * dir} ${x + 4},${y1 - 7 * dir}"/>`; }).join('');
   const floor = Math.min(box.height - 22, loop.b + 30);
   const back = `M${k.cx},${k.b} V${floor - 14} Q${k.cx},${floor} ${k.cx - 14},${floor} H${s.cx + 14} Q${s.cx},${floor} ${s.cx},${floor - 14} V${s.b + 8}`;

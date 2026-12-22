@@ -5,9 +5,12 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const query = new URLSearchParams(location.search);
 
-  // The flow. The overview screen and every title bar are drawn from this list. CyberMimic and CyberPhysics are one
-  // step done by two: the policy and the physical parameters are learned side by side and each feeds the other,
-  // so they carry the same number and name each other as `pair`. The first view of a stage is its summary.
+  // The flow. The overview screen and every title bar are drawn from this list. CyberPhysics and CyberMimic are one
+  // step done by two: the physical parameters are checked first, then the trajectories that rely on them, and
+  // each feeds the other, so they carry the same number and name each other as `pair`. The first view of a stage
+  // is where it opens.
+  // `pages` are screens opened from a view rather than from the bar: the bar lights the view they sit `under`
+  // and names the page after it.
   // `rgb` is the colour a stage is drawn in wherever the stages are told apart.
   // The bench (/workspace), the teacher replay (/replay) and the arena (/arena) are not in the flow: they show the
   // practice model and not the recording. The command line and the MCP tools still open them.
@@ -17,15 +20,21 @@
       { id: 'scene', name: 'Scene', href: '/scene', hint: 'The room of the recording in 3D: the person as recorded, the room and its objects as a twin' },
     ] },
     { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
-    { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning', views: [
-      { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The units and where each one stands' },
+    { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/pinch', role: 'Physical parameter learning', views: [
+      { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'The measure of the stage: one grasp, the glove against simulated contact, touch by touch' },
+      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets' },
+      { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
+    ], pages: [
+      { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
     ] },
-    { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/measure', role: 'Physical parameter learning', views: [
-      { id: 'eval', name: 'Eval', href: '/measure', hint: 'Every step of the recording: the person and the policy that was trained for it, on one clock' },
-      { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'One sub-clip up close: glove, hand twin and CyberDex, touch by touch' },
-      { id: 'fit', name: 'Fit', href: '/fit', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
-      { id: 'diag', name: 'Diag', href: '/physics', hint: 'Material probes: friction, contact force, soft objects' },
-      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'Grasp objects with CyberDex, compare captured motion and download simulation assets' },
+    { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning from references', views: [
+      { id: 'hands', name: 'Hands', href: '/mimic#hand', hint: 'The 22 steps of the recording as references for two CyberDex hands, and the policy learned for each' },
+      { id: 'body', name: 'Whole body', href: '/mimic#body', hint: 'Four whole-body tasks of the same recording, replayed with planned control' },
+      { id: 'chain', name: 'Chain', href: '/measure', hint: 'The steps in the order of the recording: each policy against the person, and which steps run on into the next' },
+    ], pages: [   // the practice model: named in the bar, under no view, and linked from no screen
+      { id: 'bench', name: 'Bench · practice model', hint: 'Two CyberDex hands in 3D on the practice model, opened by the command line and the MCP tools' },
+      { id: 'teacher', name: 'Teacher replay · practice model', hint: 'The recorded reference a skill of the bench learns from' },
+      { id: 'arena', name: 'Score boards · practice model', hint: 'What each agent reached on the practice model, per skill and for the chain' },
     ] },
     { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
   ];
@@ -88,7 +97,7 @@
     nav.appendChild(el('span', { class: 'sep dash' }));
     nav.appendChild(el('span', { class: 'soon', id: 'rail-deploy', title: DEPLOY.role + ' · ' + DEPLOY.note }, [el('i'), el('span', { text: DEPLOY.name })]));
     const name = step => step.map(short).join(' ⇄ ');
-    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1][0].href, name: name(STEPS[at - 1]) };
+    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1].at(-1).href, name: name(STEPS[at - 1]) };
     const next = !stage ? STEPS[0] : STEPS[at + 1] || null;
     const other = stage && stage.pair ? STAGES.find(s => s.id === stage.pair) : null;
     const head = el('header', { class: 'top glass lit' }, [
@@ -105,12 +114,14 @@
           : el('a', { class: 'btn btn-line step', id: 'flow-next', href: '/scribe', title: 'What is kept comes back to the next annotation', text: 'Scribe ↺' }),
       ]),
     ]);
-    const views = stage ? stage.views : [], view = opts.view || (views[0] && views[0].id);
+    const views = stage ? stage.views : [], sub = stage && (stage.pages || []).find(p => p.id === opts.view) || null;
+    const view = sub ? sub.under || null : opts.view || (views[0] && views[0].id);
     const bar = el('div', { class: 'viewbar' + (opts.tools && opts.tools.length ? ' tools' : ''), id: 'viewbar' }, [
       el('div', { class: 'vb-stage' }, [el('i', { text: stage ? stage.n : '00' }), el('b', { text: stage ? stage.name : 'Pipeline' }),
         el('span', { text: stage ? stage.role + (other ? ' · in parallel with ' + other.name : '') : 'One recording, followed from capture to deployment' })]),
       views.length > 1 ? el('nav', { class: 'views', id: 'views', 'aria-label': stage.name + ' views' }, views.map(v =>
-        el('a', { href: v.href, 'data-view': v.id, class: v.id === view ? 'on' : '', title: v.hint }, [v.tag ? el('i', { text: v.tag }) : null, v.name]))) : null,
+        el('a', { href: v.href, 'data-view': v.id, class: v.id === view ? 'on' : '', title: v.hint, text: v.name }))) : null,
+      sub ? el('span', { class: 'vb-crumb', id: 'crumb', 'data-page': sub.id, title: sub.hint }, [el('i', { text: '›' }), sub.name]) : null,
       el('span', { class: 'vb-sp' }),
       el('div', { class: 'vb-tools', id: 'vb-tools' }, opts.tools || []),
       badge ? el('span', { class: 'badge ' + (badge.kind || 'warn'), id: 'page-badge', text: badge.text }) : null,
