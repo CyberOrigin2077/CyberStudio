@@ -7,7 +7,7 @@ import os, numpy as np, mujoco as mj
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 from dex_supermimic.assets.cyberdex import get_floating_cyberdex_spec
-D = "/home/youxin/dexhand/ego_tactile/3204-2/"; z = dict(np.load(D + "spray_ref.npz")); T = z["T"]
+D = os.path.expanduser("~/dexhand/ego_tactile/3204-2/"); z = dict(np.load(D + "spray_ref.npz")); T = z["T"]
 RB, HB, hx, hy, hz = z["bottle"]; SQ = float(os.environ.get("SQ", 0.0005))
 spec = get_floating_cyberdex_spec("right", hinge_range={"wrist_rx": 3.2, "wrist_ry": 3.2, "wrist_rz": 3.2})
 spec.body("wrist_base").pos = z["wrist_base"]

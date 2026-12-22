@@ -9,9 +9,11 @@ measured: hand tracking does not see the flaps.
   spread    14.6-20.5  fingertips inside the ends push the minors (and majors) further out
   release   20.5-21.0  hands leave; from 21.5 s the carton is tilted (next task, not included)
 """
+import os
+
 import numpy as np
 
-SRC, DST = "/home/youxin/dexhand/demo/demo_cut_v1.npz", "/home/youxin/dexhand/demo/demo_flap_v1.npz"
+SRC, DST = (os.path.expanduser("~/dexhand/demo/" + name) for name in ("demo_cut_v1.npz", "demo_flap_v1.npz"))
 T0, T1 = 13.2, 21.0
 PHASES = (("approach", 13.2), ("lift", 13.6), ("flip", 14.4), ("spread", 14.6), ("release", 20.5))
 # video estimate, deg, order FLAP_NAMES (major_py, major_ny, minor_px, minor_nx)
