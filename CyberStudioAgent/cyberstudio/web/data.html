@@ -86,12 +86,12 @@ function draw() {
   picked = scene.id;
   document.getElementById('scene-count').textContent = `${doc.scenes.filter(s => s.recordings).length} of ${doc.scenes.length} with data`;
   document.getElementById('scenes').replaceChildren(...doc.scenes.map(s => el('button', { class: 'row' + (s.id === picked ? ' on' : ''), type: 'button', 'data-scene': s.id, onclick: () => choose(s.id) }, [
-    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? `${s.recordings} real recording` : 'no recording here' })]),
+    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? `${s.recordings} real recording` : 'Coming soon' })]),
     el('span', { class: 'n', text: s.recordings || '·' }),
   ])));
   document.getElementById('scene-name').textContent = scene.name;
   document.getElementById('scene-sum').textContent = scene.summary;
-  document.getElementById('scene-chip').replaceChildren(scene.recordings ? chip('real', 'REAL DATA HERE') : chip('none', 'SCENE TYPE ONLY'));
+  document.getElementById('scene-chip').replaceChildren(scene.recordings ? chip('real', 'REAL DATA HERE') : chip('none', 'COMING SOON'));
   const tags = list => el('span', { class: 'tags' }, list.map(x => el('i', { text: x })));
   const defs = el('div', { class: 'defs' }, [el('b', { text: 'Tasks' }), tags(scene.tasks), el('b', { text: 'Objects' }), tags(scene.objects)]);
   const t = seg && seg.totals, browser = document.getElementById('browser'), insp = document.getElementById('insp');
@@ -114,8 +114,8 @@ function draw() {
         el('li', { class: s.id }, [el('span', {}, [el('b', { text: s.name }), el('small', { text: s.detail })])])))]),
       notes());
   } else {
-    const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'No recording in this workspace' }),
-      el('p', { text: 'This is the definition of the scene type. Recordings taken in it would be listed here.' }),
+    const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'Coming soon' }),
+      el('p', { text: 'This is the definition of the scene type. It has no recording yet; recordings taken in it will be listed here.' }),
       scene.sim_href ? el('a', { class: 'btn btn-line btn-lg', href: scene.sim_href, text: 'Open the simulated scene' }) : null]);
     browser.replaceChildren(empty, defs);
     document.getElementById('insp-title').textContent = 'Scene type';
@@ -137,7 +137,7 @@ function notes() {
     ])]),
     el('details', { class: 'fold', style: 'margin-top:2px' }, [el('summary', { text: 'Not in this workspace' }), el('ul', { class: 'plain warn' }, [
       li('The permission check and de-duplication described in the paper are not implemented here. This workspace reads one bundled recording.'),
-      li('Five scene types have no recording here.'),
+      li('Five scene types are coming soon. They have no recording yet.'),
       li('The full head-camera video comes with the repository and not with the installers. It plays from media/ in the Studio home.'),
     ])]),
   ]);

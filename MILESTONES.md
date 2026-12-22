@@ -55,7 +55,7 @@ About 100 invited users can install, run and reproduce.
 - [x] Arena skeleton (season 0): command line, MCP tools, HTTP interface, page, 32 built-in baseline entries
 - [x] Packages: offline install script (macOS, Linux), wheel, `.mcpb` extension for Claude Desktop; `cyberstudio connect` connects Claude Desktop, ChatGPT Desktop (which shares its settings with Codex) and Claude Code in one command, keeps a copy of the original settings, and can be undone
 - [x] MCP server over both stdio and HTTP (the workspace's `/mcp` address); the handshake carries the rules for quoting numbers, and every tool states whether it is read-only
-- [x] Tests: 208 unit and interface tests (including MCP over stdio and HTTP, the connect command, packaging, plugin start-up, the Arena, the command-line session, physics probe records, memory deposits and the English-only guard), 135 browser checks, 64 package checks (install, run, connect and uninstall with the system Python in an empty user folder)
+- [x] Tests: 208 unit and interface tests (including MCP over stdio and HTTP, the connect command, packaging, plugin start-up, the Arena, the command-line session, physics probe records, memory deposits and the English-only guard), 138 browser checks, 64 package checks (install, run, connect and uninstall with the system Python in an empty user folder)
 - [x] Docs: README, architecture, skill package spec, Arena guide, this document
 - [ ] Walk through everything from scratch on a clean machine
 - [ ] Run one full model session in each client (Codex has done one: adopt a body, practice, report as surrogate; Claude Code and Gemini CLI are only verified for install and server connection; Claude Desktop and ChatGPT Desktop have not been clicked through in the app)

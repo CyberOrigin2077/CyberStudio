@@ -107,7 +107,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 cd CyberStudioAgent
 python3 -m unittest discover -s tests      # 208 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 135 browser checks
+node tests/e2e_ui.js                       # 138 browser checks
 python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
 ```
 
