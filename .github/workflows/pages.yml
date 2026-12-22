@@ -1,0 +1,49 @@
+name: Publish the Studio screens to GitHub Pages
+
+# Builds a static copy of the screens of the flow with CyberStudioAgent/packaging/pages.py and publishes it.
+# The copy is served under the path GitHub Pages gives this repository, or at the root of a host.
+on:
+  push:
+    branches: [max]
+    paths:
+      - 'CyberStudioAgent/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Check the static copy
+        working-directory: CyberStudioAgent
+        run: python3 -m unittest discover -s tests -p 'test_pages.py'
+      - name: Build the static copy
+        run: python3 CyberStudioAgent/packaging/pages.py --base "${{ steps.pages.outputs.base_path }}" --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

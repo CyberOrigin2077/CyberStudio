@@ -1,0 +1,125 @@
+"""The static copy of the Studio screens: what packaging/pages.py writes for a host that only hands out files."""
+
+import importlib.util
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+import _env
+from cyberstudio.paths import WEB_ROOT
+from cyberstudio.server import PHYSICS_COMPONENTS
+
+spec = importlib.util.spec_from_file_location("cyberstudio_packaging_pages", _env.ROOT / "packaging" / "pages.py")
+pages = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pages)
+
+BASE = "/CyberStudio"
+
+
+class RewriteTests(unittest.TestCase):
+    def test_addresses_get_the_base_and_screens_become_folders(self):
+        rewrite = pages.rewriter(BASE)
+        self.assertEqual(rewrite('<link href="/assets/flow.css"><a href="/">'), '<link href="/CyberStudio/assets/flow.css"><a href="/CyberStudio/">')
+        self.assertEqual(rewrite("fetch('/api/flow'); v.src = '/media/ego_full.mp4'"), "fetch('/CyberStudio/api/flow'); v.src = '/CyberStudio/media/ego_full.mp4'")
+        self.assertEqual(rewrite("href: '/physics/recordings?scene=' + id"), "href: '/CyberStudio/physics/recordings/?scene=' + id")
+        self.assertEqual(rewrite('{"to": "/mimic#pinch", "from": "/physics"}'), '{"to": "/CyberStudio/mimic/#pinch", "from": "/CyberStudio/physics/"}')
+        self.assertEqual(rewrite("src: url(/assets/fonts/a.woff2)"), "src: url(/CyberStudio/assets/fonts/a.woff2)")
+        self.assertEqual(rewrite("import * as T from '/assets/salon/three.js';"), "import * as T from '/CyberStudio/assets/salon/three.js';")
+
+    def test_what_is_not_an_address_of_the_app_stays(self):
+        rewrite = pages.rewriter(BASE)
+        for text in ('FS.mkdir("/home/web_user")', "a / b", "'/float'", 'href="https://example.com/pinch"', "the '/workspace' bench"):
+            self.assertEqual(rewrite(text), text)
+
+    def test_at_the_root_of_a_host_only_the_folders_change(self):
+        rewrite = pages.rewriter("")
+        self.assertEqual(rewrite('<a href="/pinch"><img src="/assets/a.svg"><a href="/">'), '<a href="/pinch/"><img src="/assets/a.svg"><a href="/">')
+
+
+class CopyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name) / "site"
+        cls.count = pages.build(cls.out, BASE, link=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def file_of(self, address: str) -> Path:
+        """The file a static host hands out for an address, with the same rules as pages_static.js."""
+        self.assertTrue(address.startswith(BASE + "/"), address)
+        path, _, query = address[len(BASE):].partition("#")[0].partition("?")
+        fields = dict(part.split("=", 1) for part in query.split("&") if "=" in part)
+        if path == "/api/physics/parameters":
+            path = "/assets/physics/" + (fields["scene"] + "-parameters.json" if "scene" in fields else "physics-parameters.zip")
+        elif path == "/api/physics/objects":
+            path = "/assets/physics/live/downloads/" + fields["scene"] + ("-" + fields["body"] if "body" in fields else "") + ".zip"
+        elif path.startswith("/api/"):
+            path += ".json"
+        return self.out / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))
+
+    def test_every_screen_of_the_flow_is_a_folder_and_the_practice_screens_are_left_out(self):
+        routes = pages.routes()
+        self.assertEqual(self.count["screens"], len(routes))
+        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/physics", "/physics/recordings", "/mimic", "/measure", "/memory"):
+            self.assertIn(route, routes)
+            html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count("const BASE = '/CyberStudio';"), 1, route)
+            self.assertLess(html.index("const BASE ="), html.index("<link"), route)   # the lines run before anything is asked for
+        for route in ("/workspace", "/replay", "/arena"):
+            self.assertNotIn(route, routes)
+            self.assertFalse((self.out / route.strip("/")).exists(), route)
+        self.assertIn('href="/CyberStudio/"', (self.out / "404.html").read_text(encoding="utf-8"))
+
+    def test_no_address_is_left_at_the_root_of_the_host(self):
+        names = "|".join(sorted((re.escape(r.strip("/")) for r in pages.routes() if r != "/"), key=len, reverse=True))
+        left = re.compile(r"""["'`(]/(?:assets|api|media)/|["'`]/(?:%s)["'`#?]|href\s*[:=]\s*["']/["']""" % names)
+        lines = (_env.ROOT / "packaging" / "pages_static.js").read_text(encoding="utf-8")
+        for path in self.out.rglob("*"):
+            if path.suffix in pages.TEXT and "vendor" not in path.parts and path.stat().st_size <= pages.MAX_TEXT:
+                text = path.read_text(encoding="utf-8").replace(lines.replace("__BASE__", BASE), "")
+                self.assertIsNone(left.search(text), f"{path.relative_to(self.out)}: {left.search(text)}")
+
+    def test_third_party_code_is_copied_untouched(self):
+        for path in (WEB_ROOT / "assets").rglob("vendor/*.js"):
+            self.assertEqual((self.out / "assets" / path.relative_to(WEB_ROOT / "assets")).read_bytes(), path.read_bytes(), path.name)
+
+    def test_what_a_screen_names_is_in_the_copy(self):
+        seen = 0
+        for page in self.out.rglob("index.html"):
+            for address in re.findall(r"""(?:src|href|poster)=["'](/[^"']*)["']""", page.read_text(encoding="utf-8")):
+                self.assertTrue(self.file_of(address).is_file(), f"{page.relative_to(self.out)} names {address}")
+                seen += 1
+        self.assertGreater(seen, 60)
+
+    def test_the_answers_of_the_app_are_files(self):
+        flow = json.loads((self.out / "api" / "flow.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(flow["stages"]), {"data", "scribe", "mimic", "physics", "memory"})
+        for side in flow["loop"].values():
+            for key in ("from", "to"):
+                self.assertTrue(self.file_of(side[key]).is_file(), side[key])
+        memory = json.loads((self.out / "api" / "memory.json").read_text(encoding="utf-8"))
+        self.assertTrue(memory["chains"])
+        for address in re.findall(r'"(/[a-z][^"\s]*)"', json.dumps(memory)):
+            self.assertTrue(self.file_of(address).is_file(), address)
+        media = json.loads((self.out / "api" / "media.json").read_text(encoding="utf-8"))
+        self.assertIn("ego_full.mp4", media["files"])
+        for name in media["files"]:
+            self.assertTrue((self.out / "media" / name).is_file(), name)
+
+    def test_every_physics_download_has_its_file(self):
+        self.assertTrue(self.file_of(BASE + "/api/physics/parameters").is_file())
+        for scene, bodies in PHYSICS_COMPONENTS.items():
+            records = json.loads(self.file_of(f"{BASE}/api/physics/parameters?scene={scene}").read_text(encoding="utf-8"))["records"]
+            self.assertTrue(records, scene)
+            self.assertTrue(self.file_of(f"{BASE}/api/physics/objects?scene={scene}").is_file(), scene)
+            for body in bodies:
+                self.assertTrue(self.file_of(f"{BASE}/api/physics/objects?scene={scene}&body={body}").is_file(), f"{scene} {body}")
+
+
+if __name__ == "__main__":
+    unittest.main()

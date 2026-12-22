@@ -1,0 +1,123 @@
+// Browser check of the static copy with no dependencies: opens every screen of the flow the way a static host serves it,
+// over the Chrome DevTools Protocol.
+//   python3 packaging/pages.py --base /CyberStudio --serve 8800      (in another terminal)
+//   BASE=http://127.0.0.1:8800/CyberStudio node tests/e2e_pages.js
+// Env: BASE (default http://127.0.0.1:8800/CyberStudio), CHROME (browser binary), OUT (screenshot folder), CDP_PORT.
+const { spawn } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const BASE = (process.env.BASE || 'http://127.0.0.1:8800/CyberStudio').replace(/\/$/, '');
+const ROOT = new URL(BASE + '/').pathname.replace(/\/$/, '');   // the path the copy is served under, '' at the root of a host
+const OUT = process.env.OUT || path.join(os.tmpdir(), 'cyberstudio-e2e-pages');
+const PORT = Number(process.env.CDP_PORT || 9467);
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+fs.mkdirSync(OUT, { recursive: true });
+const PROFILE = path.join(os.tmpdir(), `cyberstudio-e2e-pages-profile-${PORT}`);
+fs.rmSync(PROFILE, { recursive: true, force: true });
+
+const chrome = spawn(CHROME, [
+  '--headless=new', '--lang=en-US', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
+  '--window-size=1440,900', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const getJson = (url) => new Promise((res, rej) => http.get(url, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(JSON.parse(d))); }).on('error', rej));
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (!ok) failures++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== '' ? '  [' + detail + ']' : ''}`);
+}
+
+// name, address, what the screen says when it is ready
+const SCREENS = [
+  ['Pipeline', '/', `document.body.dataset.ready === 'home'`],
+  ['CyberData', '/data/', `document.body.dataset.ready === 'data'`],
+  ['Scene', '/scene/', `document.body.dataset.ready === 'scene'`],
+  ['CyberScribe', '/scribe/', `document.body.dataset.ready === 'scribe'`],
+  ['Pinch', '/pinch/', `document.body.dataset.ready === 'measure'`],
+  ['Friction fit', '/fit/', `document.body.dataset.ready === 'fit'`],
+  ['Objects', '/physics/recordings/?scene=plate', `document.body.dataset.ready === 'plate'`],
+  ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
+  ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
+  ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
+  ['CyberMemory', '/memory/', `document.body.dataset.ready === 'memory'`],
+];
+
+(async () => {
+  let page;
+  for (let i = 0; i < 60 && !page; i++) {
+    try { page = (await getJson(`http://127.0.0.1:${PORT}/json`)).find(t => t.type === 'page'); } catch (e) {}
+    if (!page) await sleep(250);
+  }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise(r => ws.onopen = r);
+  let id = 0; const pending = new Map(); const errors = []; let missing = []; const asked = new Map();
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg.result || msg.error); pending.delete(msg.id); }
+    if (msg.method === 'Runtime.exceptionThrown') errors.push('EXC ' + JSON.stringify(msg.params.exceptionDetails).slice(0, 400));
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push('console.error ' + msg.params.args.map(a => a.value || a.description).join(' ').slice(0, 300));
+    if (msg.method === 'Network.requestWillBeSent') asked.set(msg.params.requestId, msg.params.request.url);
+    if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400) missing.push(msg.params.response.status + ' ' + msg.params.response.url);
+    if (msg.method === 'Network.loadingFailed' && !msg.params.canceled) missing.push(msg.params.errorText + ' ' + (asked.get(msg.params.requestId) || ''));
+  };
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result ? r.result.value : JSON.stringify(r); };
+  const shot = async (name) => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.data, 'base64')); };
+  const waitFor = async (expr, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expr)) return true; await sleep(300); } return false; };
+  const open = async (address) => { missing = []; await send('Page.navigate', { url: BASE + address }); };
+  await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
+
+  for (const [name, address, ready] of SCREENS) {
+    await open(address);
+    check(`${name} opens from the static copy`, await waitFor(ready, 60000), await ev(`document.body.dataset.ready || document.title`));
+    check(`${name} carries the lines of the static copy`, await ev(`document.documentElement.dataset.static`) === (ROOT || '/'));
+    const links = await ev(`[...document.querySelectorAll('header.top a, #views a')].map(a => a.pathname).filter(p => !(p.startsWith('${ROOT}/') && p.endsWith('/'))).join(' ')`);
+    check(`${name} links to screens of the copy only`, links === '', links);
+    await sleep(1200);
+    check(`${name} asks for nothing the copy lacks`, missing.length === 0, missing.slice(0, 4).join(' | '));
+    await shot('pages_' + name.toLowerCase().replace(/[^a-z]+/g, '_'));
+  }
+
+  await open('/data/');
+  check('the title bar is coloured by the answer written for /api/flow', await waitFor(`!!document.getElementById('rail-physics') && !!document.getElementById('rail-physics').dataset.tone`, 15000));
+  await ev(`document.getElementById('flow-next').click()`);
+  check('the next stage opens from the title bar', await waitFor(`document.body.dataset.ready === 'scribe' && location.pathname === '${ROOT}/scribe/'`, 30000), await ev(`location.pathname`));
+  check('CyberScribe plays the head camera from the copy', await waitFor(`[...document.querySelectorAll('video')].some(v => v.src.endsWith('${ROOT}/media/ego_full.mp4') && v.readyState >= 2)`, 20000));
+
+  await open('/pinch/');
+  check('Pinch shows the recording and the two 3D scenes', await waitFor(`document.body.dataset.ready === 'measure' && document.getElementById('v-rec').readyState >= 2 && document.body.dataset.twin === '3d'`, 30000));
+
+  await open('/physics/recordings/?scene=plate');
+  await waitFor(`document.body.dataset.ready === 'plate'`, 60000);
+  const plate = JSON.parse(await ev(`fetch('${ROOT}/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, own: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length }))`));
+  check('Objects reads the parameters of a scene from their file', plate.all > 0 && await waitFor(`document.querySelectorAll('#known div').length === ${plate.own}`, 10000), JSON.stringify(plate));
+  const downloads = await ev(`Promise.all(['object', 'sceneZip', 'param', 'all'].map(id => { const a = document.getElementById(id);
+    a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    return fetch(a.href, { method: 'HEAD' }).then(r => (r.ok ? '' : r.status + ' ') + new URL(a.href).pathname.slice(${ROOT.length})); })).then(list => list.join(' '))`);
+  check('every download of Objects points at a file of the copy', downloads === '/assets/physics/live/downloads/plate-plate.zip /assets/physics/live/downloads/plate.zip /assets/physics/plate-parameters.json /assets/physics/physics-parameters.zip', downloads);
+  await ev(`document.querySelector('#scenes a[data-scene="bread"]').click()`);
+  check('Objects moves to another scene without leaving the copy', await waitFor(`document.body.dataset.ready === 'bread' && location.pathname === '${ROOT}/physics/recordings/'`, 60000), await ev(`location.href`));
+  await open('/physics/recordings/?scene=gift');
+  check('Objects opens a thing of the room close up', await waitFor(`document.body.dataset.ready === 'gift' && document.body.classList.contains('closeup')`, 90000), await ev(`document.body.dataset.ready`));
+  check('the close-up asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
+
+  await open('/physics/?scene=xmas');
+  check('Diag unpacks its recording, which a static host hands out packed', await waitFor(`/^xmas\\//.test(document.body.dataset.ready || '')`, 60000)
+        && await ev(`fetch('${ROOT}/assets/physics/soft.json.gz').then(r => r.json()).then(d => typeof d === 'object' && Object.keys(d).length > 0)`));
+
+  await open('/memory/');
+  await waitFor(`document.body.dataset.ready === 'memory'`, 30000);
+  const kept = JSON.parse(await ev(`fetch('${ROOT}/api/memory').then(r => r.json()).then(m => JSON.stringify({ chains: m.chains.length, rows: document.querySelectorAll('button.row').length }))`));
+  check('CyberMemory lists what the answer written for /api/memory holds', kept.chains > 0 && kept.rows >= kept.chains, JSON.stringify(kept));
+
+  const lost = await ev(`fetch('${ROOT}/workspace').then(async r => r.status + ' ' + /not in the static copy/.test(await r.text()))`);
+  check('a screen that needs the local app says so', lost === '404 true', lost);
+  check('no errors in the browser', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  ws.close(); chrome.kill();
+  console.log(failures ? `${failures} checks failed` : 'all checks passed');
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error(e); chrome.kill(); process.exit(1); });

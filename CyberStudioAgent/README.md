@@ -363,6 +363,21 @@ A skill's manifest names its own task, reference folder and scripts under `train
 - **`get_morning_report`** (MCP) and `cyberstudio report` return the report text, its evidence level and the files that go with it. Send them through any channel.
 - **Feishu** is optional: `cyberstudio practice --feishu` or the `send_morning_report` tool, with `lark-cli` installed and a recipient in `CYBERSTUDIO_FEISHU_USER_ID` or in an untracked `config.json` (`{"feishu_user_id": "..."}`).
 
+## Static copy
+
+`python3 packaging/pages.py` writes the screens of the flow, from the pipeline to CyberMemory, into `dist/pages` as plain files. A static host such as GitHub Pages can then serve them with no app behind them.
+
+```bash
+python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site served under /CyberStudio, then look at it on port 8800
+```
+
+- The screens, the 3D scenes, the recordings and the downloads are the same as in the local app. Every address a screen names gets `--base` in front, and a screen becomes a folder (`/pinch/`).
+- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
+- The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
+- Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
+
+`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `max` that touches `CyberStudioAgent/`.
+
 ## MCP tools
 
 | Tool | What it does |
@@ -403,12 +418,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 211 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 220 tests, about 15 seconds
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 152 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
+python3 packaging/pages.py --base /CyberStudio --serve 8800 &
+node tests/e2e_pages.js                      # 57 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
