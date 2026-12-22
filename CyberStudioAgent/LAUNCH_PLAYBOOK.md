@@ -26,7 +26,7 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 
 ### Day 2: harden (done)
 - [x] Hand model reduced from 29.6 MB to 6.7 MB, so a plain `git clone` is enough.
-- [x] 87 unit and interface tests, 32 browser checks, install tested in a fresh virtual environment.
+- [x] 145 unit and interface tests, 32 browser checks, install tested in a fresh virtual environment.
 - [x] Agent plugin for Claude Code, Codex and Gemini CLI: install and server start checked in each. No full model session run yet.
 - [x] Certificates name the skill author and the directing agent. Arena skeleton (season 0, practice model, no ranking weight).
 - [x] README, architecture, skill package format, milestones.

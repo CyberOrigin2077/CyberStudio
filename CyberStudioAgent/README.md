@@ -10,8 +10,9 @@
 
 - **Everything here is simulation.** No result comes from a physical robot.
 - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so the agent loop, diagnosis, memory and reports can be exercised in seconds. Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
-- **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins. The bench and the room around it (cutting mat, steel bench top, casework, shelves, bottles, bins, clipboard, lighting, reflections, dust) are a backdrop the page draws procedurally. They are not a scan or footage of a real site and not recorded data. The coloured ribbons trace the fingertips of that preview and the rings on the mat mark where each hand sits over it. They are not contact or tactile signals.
+- **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins. The bench or table and the room around it are a backdrop the page draws procedurally. There are two, switched with **Lab | Christmas** under the 3D view or with `?scene=lab` / `?scene=xmas`: a chemistry lab bench (cutting mat, steel top, casework, shelves, bottles) and a Christmas living room (wooden table, felt mat, trees, gifts, fireplace). Neither is a scan or footage of a real site, and neither is recorded data. The coloured ribbons trace the fingertips of that preview and the rings on the mat mark where each hand sits over it. They are not contact or tactile signals.
 - **The teacher replay page shows recorded physics-simulation states** from a scripted or teacher controller. It is not a trained policy.
+- **The physics probes page shows recorded physics simulation driven by a fixed script.** Its contact forces are simulated, not CyberGlove readings and not measurements. Its material numbers are typical handbook values, not measured on our objects. Its checks compare the simulation with its own inputs and textbook formulas, not with a real object.
 - **Real-evaluation tickets are local files.** Nothing is sent anywhere.
 - **Practice cost is an illustrative compute budget, not a price.**
 
@@ -93,6 +94,7 @@ The demo reference for these conditions (256 full runs each, simulation with kno
 ## Commands
 
 ```bash
+cyberstudio                                  # on a terminal: the interactive session (same as `cyberstudio shell`)
 cyberstudio practice                         # the 12-stage chain; writes a certificate
 cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
@@ -105,7 +107,27 @@ cyberstudio plan cut-tape                    # commands for physics training wit
 cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
 cyberstudio arena rules | board | submit | verify | add
 cyberstudio mcp                              # MCP server over stdio
+cyberstudio doctor                           # check this machine; read-only
+cyberstudio completion zsh | bash            # shell completion: eval "$(cyberstudio completion zsh)"
 ```
+
+Written to a terminal, these commands print aligned tables with a little colour. Written to a pipe or a file they print the same plain text as before, and `--json` output never changes. `--no-color` or `NO_COLOR` turns the colour off.
+
+### Interactive session
+
+`cyberstudio` on a terminal, or `cyberstudio shell`, opens a prompt on one body. Without installing: `python3 run.py`.
+
+```text
+Adam assembling-christmas › /practice --seed 7
+Adam assembling-christmas › /arena board chain
+Adam assembling-christmas › where does it break?
+```
+
+- Slash commands: `/status`, `/skills`, `/skill <id>`, `/practice [skill] [--rounds N] [--trials N] [--seed N] [--glove-demo]`, `/report`, `/verify`, `/plan`, `/arena [rules|board|submit <unit>]`, `/backends`, `/body <name>`, `/web`, `/doctor`, `/clear`, `/quit`. `/help` lists them. Tab completes commands and skill ids. The history is kept in `.shell_history` in the home folder.
+- Plain text goes to the body chat the web workspace uses. Asking it to practice spends practice budget, like `/practice`.
+- `/practice` prints the round table and a per-stage chart when the run is done. The numbers are `surrogate`: practice model, not physics.
+- `/web` finds the 3D workspace page, or starts it in the background. A page it started stops when the session ends.
+- Commands can also come from a pipe: `printf '/status\n/quit\n' | cyberstudio shell` prints plain text and exits 0, or 1 if a command failed.
 
 ## Certificates
 
@@ -135,8 +157,52 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 ![Teacher replay](docs/replay_preview.png)
 
-`cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The mat, the steel bench and the room around them are a backdrop drawn by the page, not part of the recording. Stages 05 to 12 have no recorded reference yet.
+`cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The mat, the bench or table and the room around them are a backdrop drawn by the page (lab or Christmas, the same switch as the workspace), not part of the recording. Stages 05 to 12 have no recorded reference yet.
 
+## Physics probes
+
+![Physics probes](docs/physics_preview.png)
+
+`/physics` (the **Physics** button in the workspace) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
+
+| Probe | Chemistry lab (`?scene=lab`) | Christmas living room (`?scene=xmas`) | What it shows |
+|---|---|---|---|
+| Friction strip | PTFE, brushed stainless steel, nitrile rubber mat | Coated wrapping paper, varnished oak, wool felt | The fingertip is pressed down with 2 N and dragged across three materials. The friction force steps at each boundary, the normal force does not. |
+| Soft press | Silicone stopper (6 N), damp sponge (2 N) | Plush toy (1 N) | The fingertip presses a soft block with a force ramp, holds and lets go. The block dents, bulges and springs back. |
+| Carton flap | | Corrugated carton | The fingertip pushes a flap open about its crease and lets go. The crease has dry friction and no spring-back, so the flap stays where it is left. |
+| Pinch, lift, let slide | Borosilicate glass block | Gift box | Thumb against two fingers. The hand lifts the object, then the thumb force is ramped down until friction can no longer carry the weight and the object slides out. |
+
+Every probe ends with checks that compare the simulation with a number known before the run:
+
+- the friction coefficient read back from the contact forces against the material table;
+- the weight of an object against the contact forces that carry it;
+- the stiffness of each soft block between flat plates against Young's modulus × area / height;
+- the fingertip force held against the commanded force, and how much of the dent is left after release;
+- the finger torque on the flap against crease friction plus flap weight;
+- the thumb force at which a pinched object starts to slide against weight / (2 × friction coefficient).
+
+The tests fail if any check in the committed recordings did not pass.
+
+**What this is not.**
+
+- It is a recorded simulation (MuJoCo, CPU) driven by a fixed script. It is not a learned policy and not a real hand.
+- The contact forces are simulated. They are not CyberGlove readings and not measurements.
+- Density, Young's modulus, Poisson's ratio and friction are typical handbook values for each class of material. None was measured on our objects or with our fingertip pads. The carton crease is the one value set from behaviour seen on a real carton (a flap left open stays open); its torque is chosen, not measured.
+- A passing check shows that the simulation is consistent with the numbers it was given. It does not show that it matches a real object.
+- The wrist is an ideal scripted rig. Finger servo gains and force limits are placeholders. The links of the hand do not collide with each other.
+- Soft bodies are linear-elastic tetrahedral meshes: no plasticity, no creep, no foam collapse.
+- Friction is the solver's Coulomb model with one coefficient per pair, slightly softened. Static and sliding friction are the same, and an object creeps a little before it slides. "Starts to slide" is counted from 10 mm/s.
+- The bench or table and the room behind the probe are the page's backdrop. They were not simulated.
+
+The recordings are committed, so the page needs nothing beyond this package. To regenerate them from a checkout of this repository (the hand model is read from `CyberMimic/`):
+
+```bash
+pip install mujoco numpy scipy               # MuJoCo 4.x
+python tools/physics/build.py                # hand mesh and both scenes; a few minutes per soft probe
+python tools/physics/build.py lab --coarse   # one scene with coarse soft bodies, for a quick look
+```
+
+The material table is `tools/physics/materials.py`, the probes are `tools/physics/probes.py`.
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.
@@ -187,7 +253,7 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 87 tests, a few seconds
+python3 -m unittest discover -s tests        # 145 tests, about 15 seconds
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 32 browser checks; needs Chrome and Node 22+
 ```
@@ -199,4 +265,4 @@ The browser run also writes the screenshots used in this README. `SCALE=2 OUT=<f
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, bench, room backdrop, reflections and post-processing shared by the workspace and the replay page) is part of this project.
+Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.
