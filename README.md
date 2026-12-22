@@ -14,7 +14,8 @@ Every robot result in this repository is simulation. None was measured on a phys
 |---|---|---|
 | [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five screens that follow one real recording from CyberData through CyberScribe, CyberMimic and CyberPhysics into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
-| [`CyberStudioWeb/`](CyberStudioWeb/) | The offline researcher showcase: recorded whole-body skills, first-person and demonstration video. Read [`PRODUCT.md`](CyberStudioWeb/PRODUCT.md) first. | Any laptop, Python 3.9+ |
+
+The offline researcher showcase (recorded whole-body skills, first-person and demonstration video) is in its own repository, [`CyberOrigin2077/CyberStudioWeb`](https://github.com/CyberOrigin2077/CyberStudioWeb). Its video and meshes are large, so it is kept apart from the code here.
 
 How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The skill package format is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md). The arena is in [`docs/ARENA.md`](docs/ARENA.md). The plan is in [`MILESTONES.md`](MILESTONES.md).
 
@@ -66,6 +67,7 @@ cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <checkpoint
 ### Researcher showcase
 
 ```bash
+git clone https://github.com/CyberOrigin2077/CyberStudioWeb.git
 cd CyberStudioWeb && python3 start.py     # http://127.0.0.1:8765
 ```
 

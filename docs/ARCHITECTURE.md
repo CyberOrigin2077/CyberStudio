@@ -20,7 +20,7 @@
    CyberMimic (mjlab + MuJoCo Warp + PPO)  ──  eval log  ──►  cyberstudio ingest-eval
 ```
 
-`CyberStudioWeb/` is separate: an offline showcase of recorded whole-body skills. It shares the evidence rules below and nothing else.
+The offline showcase of recorded whole-body skills is a separate repository, `CyberOrigin2077/CyberStudioWeb`. It shares the evidence rules below, and `tools/pipeline/room.py` reads its `human` clip to build the Scene view of CyberData. Nothing else is shared.
 
 ## CyberStudioAgent modules
 
