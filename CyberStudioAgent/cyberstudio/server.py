@@ -322,10 +322,12 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if not path.exists() or not path.is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        mime, _ = mimetypes.guess_type(str(path))
+        mime, encoding = mimetypes.guess_type(str(path))
         data = path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", mime or "application/octet-stream")
+        if encoding:   # recordings are stored gzipped; the browser unpacks them
+            self.send_header("Content-Encoding", encoding)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") else "no-cache")
         if path.suffix in (".webm", ".mp4"):
@@ -344,6 +346,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._serve_file(WEB_ROOT / "replay.html")
         if parsed.path in ("/arena", "/arena.html"):
             return self._serve_file(WEB_ROOT / "arena.html")
+        if parsed.path in ("/physics", "/physics.html"):
+            return self._serve_file(WEB_ROOT / "physics.html")
         if parsed.path == "/api/arena":
             try:
                 return self._send_json(arena.board((qs.get("season") or [arena.DEFAULT_SEASON])[0], (qs.get("unit") or [None])[0]))

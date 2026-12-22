@@ -17,4 +17,4 @@ cyberstudio = "cyberstudio.cli:main"
 include = ["cyberstudio*"]
 
 [tool.setuptools.package-data]
-cyberstudio = ["web/*.html", "web/assets/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]
+cyberstudio = ["web/*.html", "web/assets/*", "web/assets/physics/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]

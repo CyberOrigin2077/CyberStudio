@@ -1,0 +1,171 @@
+"""The recorded physics probes served at /physics: the files are complete, every check in them passed when they
+were built, the limits are stated, and the hand file reproduces the simulator's fingertip positions."""
+import base64
+import gzip
+import hashlib
+import json
+import math
+import subprocess
+import sys
+import unittest
+import urllib.request
+
+import _env
+
+PHYSICS = _env.ROOT / "cyberstudio" / "web" / "assets" / "physics"
+SCENES = {"lab": ["friction", "press-silicone", "press-sponge", "pinch-glass"],
+          "xmas": ["friction", "press-plush", "flap", "pinch-giftbox"]}
+
+
+def load(scene):
+    return json.loads(gzip.decompress((PHYSICS / f"{scene}.json.gz").read_bytes()).decode("utf-8"))
+
+
+def q_mul(a, b):
+    return (a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0])
+
+
+def q_rot(q, v):
+    w = q_mul(q_mul(q, (0.0, *v)), (q[0], -q[1], -q[2], -q[3]))
+    return w[1:]
+
+
+class RecordingTests(unittest.TestCase):
+    def test_both_scenes_hold_their_probes_at_full_resolution(self):
+        for scene, probes in SCENES.items():
+            doc = load(scene)
+            self.assertEqual(doc["format"], "cyberstudio.physics/1")
+            self.assertEqual(doc["scene"], scene)
+            self.assertFalse(doc["coarse"], f"{scene} was built with --coarse")
+            self.assertEqual([p["id"] for p in doc["probes"]], probes)
+
+    def test_every_check_passed_and_states_what_it_compared(self):
+        for scene in SCENES:
+            for p in load(scene)["probes"]:
+                self.assertGreaterEqual(len(p["checks"]), 3, p["id"])
+                for c in p["checks"]:
+                    self.assertTrue(c["pass"], f"{scene}/{p['id']}: {c['label']} expected {c['expected']} got {c['measured']}")
+                    self.assertLessEqual(c["error"], c["tolerance"])
+                    self.assertIn(c["tolerance_kind"], ("rel", "abs", "max"))
+
+    def test_buffers_match_the_frame_count(self):
+        for scene in SCENES:
+            for p in load(scene)["probes"]:
+                n = p["frames"]
+                self.assertEqual(len(base64.b64decode(p["hand"])), n * 28 * 4, p["id"])      # wrist pose 7 + 21 joint angles, float32
+                self.assertEqual(len(p["contacts"]), n)
+                for row in p["contacts"]:
+                    for c in row:
+                        self.assertEqual(len(c), 12)
+                        self.assertGreaterEqual(c[9], 0.0)                                 # a contact can push, not pull
+                        self.assertLessEqual(c[10], c[11] * c[9] + 0.02)                   # friction stays inside its cone
+                for series in p["channels"].values():
+                    self.assertEqual(len(series), n)
+                for name, pose in p["objects"].items():
+                    self.assertEqual(len(base64.b64decode(pose)), n * 7 * 4, name)
+                for fx in p["flex"].values():
+                    self.assertEqual(len(base64.b64decode(fx["verts"])), n * fx["nvert"] * 3 * 2)
+                    self.assertLess(max(fx["triangles"]), fx["nvert"])
+                for plot in p["plots"]:
+                    for key, _ in plot["series"]:
+                        self.assertIn(key, p["channels"])
+
+    def test_materials_say_where_their_numbers_come_from(self):
+        for scene in SCENES:
+            doc = load(scene)
+            used = {m for p in doc["probes"] for m in p["materials"]}
+            self.assertEqual(used, set(doc["materials"]))
+            for m in doc["materials"].values():
+                self.assertIn(m["source"], doc["sources"])
+                self.assertGreater(m["mu"], 0)
+            self.assertIn("Not measured", doc["sources"]["typical"])
+        soft = [m for m in load("lab")["materials"].values() if m["kind"] == "soft"]
+        self.assertEqual(len(soft), 2)
+
+    def test_limits_are_stated_in_the_recording(self):
+        for scene in SCENES:
+            text = " ".join(load(scene)["limits"])
+            for phrase in ("Not a learned policy and not a real hand", "not CyberGlove readings and not measurements",
+                           "None was measured", "not that it matches a real object", "placeholders", "linear-elastic"):
+                self.assertIn(phrase, text)
+
+    def test_friction_strip_reads_back_the_material_table(self):
+        for scene in SCENES:
+            doc = load(scene)
+            strip = doc["probes"][0]
+            rows = [c for c in strip["checks"] if c["label"].startswith("Friction coefficient on ")]
+            self.assertEqual(len(rows), 3)
+            for c, m in zip(rows, strip["materials"]):
+                self.assertEqual(c["expected"], doc["materials"][m]["mu"])
+
+
+class HandFileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.head = json.loads((PHYSICS / "hand_right.json").read_text(encoding="utf-8"))
+        cls.blob = (PHYSICS / cls.head["bin"]).read_bytes()
+
+    def test_mesh_file_matches_its_header(self):
+        self.assertEqual(hashlib.sha256(self.blob).hexdigest(), self.head["bin_sha256"])
+        end = max(m["offset"] + m["count"] * 9 for m in self.head["meshes"])
+        self.assertLessEqual(end, len(self.blob))
+        self.assertEqual(sum(1 for b in self.head["bodies"] if b["joint"]), 21)
+
+    def test_forward_kinematics_reproduces_the_simulator_fingertips(self):
+        frame, bodies = self.head["fk_check"]["frame"], self.head["bodies"]
+        pose = []
+        for b in bodies:                                   # parents come before children
+            if b["parent"] < 0:
+                pos, quat = tuple(frame[0:3]), tuple(frame[3:7])
+            else:
+                ppos, pquat = pose[b["parent"]]
+                pos = tuple(p + r for p, r in zip(ppos, q_rot(pquat, b["pos"])))
+                quat = q_mul(pquat, tuple(b["quat"]))
+            if b["joint"]:
+                half = frame[7 + b["joint"]["q"]] / 2
+                axis = b["joint"]["axis"]
+                quat = q_mul(quat, (math.cos(half), *(math.sin(half) * a for a in axis)))
+            pose.append((pos, quat))
+        self.assertEqual(len(self.head["fk_check"]["tips"]), 5)
+        for tip in self.head["fk_check"]["tips"]:
+            pos, quat = pose[tip["body"]]
+            got = [p + r for p, r in zip(pos, q_rot(quat, tip["pos"]))]
+            self.assertLess(math.dist(got, tip["world"]), 1e-5)
+
+
+class PhysicsPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base = f"http://127.0.0.1:{_env.free_port()}"
+        cls.proc = subprocess.Popen([sys.executable, "-m", "cyberstudio", "run", "--port", cls.base.rsplit(":", 1)[1]],
+                                    cwd=_env.ROOT, env=_env.child_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _env.wait_http(cls.base + "/api/meta")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(timeout=10)
+
+    def test_page_is_served_with_its_labels(self):
+        with urllib.request.urlopen(self.base + "/physics", timeout=20) as res:
+            page = res.read().decode("utf-8")
+        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "NOT A POLICY", "NOT REAL HARDWARE", "What this is not", "They were not simulated"):
+            self.assertIn(phrase, page)
+
+    def test_recordings_are_sent_gzipped_as_json(self):
+        for scene in SCENES:
+            with urllib.request.urlopen(self.base + f"/assets/physics/{scene}.json.gz", timeout=20) as res:
+                self.assertEqual(res.headers["Content-Encoding"], "gzip")
+                self.assertEqual(res.headers["Content-Type"], "application/json")
+                self.assertEqual(json.loads(gzip.decompress(res.read()))["scene"], scene)
+        with urllib.request.urlopen(self.base + "/assets/physics/hand_right.bin", timeout=20) as res:
+            self.assertIsNone(res.headers["Content-Encoding"])
+
+    def test_workspace_links_to_the_page(self):
+        with urllib.request.urlopen(self.base + "/", timeout=20) as res:
+            self.assertIn(b"/physics", res.read())
+
+
+if __name__ == "__main__":
+    unittest.main()
