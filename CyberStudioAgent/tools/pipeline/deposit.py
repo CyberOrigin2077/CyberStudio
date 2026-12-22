@@ -161,14 +161,14 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
     r_pin = step("mimic", "warn",
          "Replay the reference in simulation, no policy",
          "CPU MuJoCo, CyberDex joint servos follow the reference with zero residual. The gift box the piece sits in is not simulated, so the piece is pinned where it rests until the recorded lift.",
-         {"unpin_step": compare["unpin_step"], "object_mass_kg": compare["assumed"]["object_mass_kg"], "fingertip_friction": mu}, "/mimic")
+         {"unpin_step": compare["unpin_step"], "object_mass_kg": compare["assumed"]["object_mass_kg"], "fingertip_friction": mu}, "/mimic#pinch")
     r_meas = step("physics", "ok" if gates["fast_gate"] else "fail",
          "Measure simulated contact against the glove",
          (f"Same six sites, same clock. Every planned pad makes contact within {onset_ms[-1]} ms of the glove, and the grasp holds the piece when the hand is kept still. "
             + ("The piece is lifted, carried and set down." if gates["fast_gate"] else "Once the hand moves the piece is lost: it is not lifted, so the reference fails the Fast Gate.")),
          {"contact_agreement": compare["agreement"], "onset_error_ms": {f: round(v * 1000) for f, v in onset.items()},
           "static_hold_force": hold_force, "static_hold_drift_mm": hold["drift_mm"], "lifted": outcome["lifted"],
-          "object_error_at_release_mm": compare["object_error_mm"]["at_release"]}, "/measure")
+          "object_error_at_release_mm": compare["object_error_mm"]["at_release"]}, "/pinch")
     r_fit = None
     if fit:
         how = (f"The replay is run again over {len(g['pad_friction'])} values of fingertip friction and {len(g['mass_kg'])} of object mass, "
@@ -189,7 +189,7 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
          ((f"Not run. The reference alone carries the piece from {round(fitted['carried_share'] * n)} of {n} starts at the fitted friction and from none "
            f"at the hand model's. Holding it from every start is what a policy is for. No training was run here.") if fitted else
           "Not run. A policy on top of a reference that drops the piece would learn to repair the reference, so the hold is fixed first. GPU training was not available here."),
-         {}, "/mimic")
+         {}, "/mimic#pinch")
     step("memory", "ok",
          "Deposit the skill and this chain",
          "Kept as a mechanics module with its gates, and filed as a failure at task level so that retrieval can tell it from a success.",

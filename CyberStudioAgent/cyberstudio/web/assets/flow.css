@@ -125,3 +125,5 @@ ul.plain.warn li::marker { color: var(--amber); }
   .statusbar { flex-wrap: wrap; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { .pane { animation: none; } }
+/* A pane whose 3D room is still loading says so. */
+[data-wait]::before { content: attr(data-wait); position: absolute; left: 50%; top: 44%; z-index: 1; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 99px; background: rgb(7 12 10 / .82); border: 1px solid var(--hair-3); color: var(--ink-2); font: 500 12px var(--sans); white-space: nowrap; pointer-events: none; }

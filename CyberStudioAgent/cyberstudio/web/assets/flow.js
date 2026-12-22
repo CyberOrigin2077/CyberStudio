@@ -16,13 +16,14 @@
     ] },
     { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning', views: [
-      { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The two units and where each one stands' },
+      { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The units and where each one stands' },
       { id: 'bench', name: 'Bench', tag: 'A', href: '/workspace', hint: 'Unit A in 3D: two hands, 12 stages, practice' },
       { id: 'teacher', name: 'Teacher', tag: 'A', href: '/replay', hint: 'Unit A: the recorded physics-simulation reference' },
       { id: 'arena', name: 'Arena', tag: 'A', href: '/arena', hint: 'Unit A: score boards per policy and for the chain' },
     ] },
     { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/measure', role: 'Physical parameter learning', views: [
-      { id: 'eval', name: 'Eval', href: '/measure', hint: 'One episode: a person\'s hand and CyberDex on one clock' },
+      { id: 'eval', name: 'Eval', href: '/measure', hint: 'Every step of the recording: the person and the policy that was trained for it, on one clock' },
+      { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'One sub-clip up close: glove, hand twin and CyberDex, touch by touch' },
       { id: 'fit', name: 'Fit', href: '/fit', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'Material probes: friction, contact force, soft objects' },
       { id: 'recordings', name: 'Recordings', href: '/physics/recordings', hint: 'Compare three captured interactions with simulation and download physical parameters' },

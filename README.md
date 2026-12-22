@@ -81,7 +81,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | `surrogate` | A parametric practice model. No physics. Its numbers are synthetic. | The 8 skills of the Assembling Christmas chain |
 | `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows. | `spray-bottle` (right hand, from a head-camera and glove recording) |
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy. | `cut-tape`, `open-box`, and stages 02 to 04 of the chain. The physics probes page is at this level too: a fixed script, no skill and no policy |
-| `policy_evaluation` | A trained policy run on its own in a physics simulation. | The path exists (`plan`, `ingest-eval`). No result is checked in. |
+| `policy_evaluation` | A trained policy run on its own in a physics simulation. | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository. |
 | `real_hardware` | Measured on a physical robot. | None. Real-evaluation tickets are local files only. |
 
 ## Status
@@ -95,7 +95,8 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | The recorded person replayed in a 3D twin of the room, with the 23 subtasks and the objects that move in each | Object poses measured from the recording (the twin's were built by hand); the showcase's CyberDex clips, which do not say how they were made |
-| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and deposited in memory as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; GPU training and evaluation; more than one episode |
+| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and deposited in memory as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; more than one recording |
+| The same recording cut into 22 steps, shown next to the person: 20 with a policy trained for CyberDex, 7 of 21 joins without a reset, and four whole-body tasks as a planned control (all simulation) | Policies for the two open steps; the whole recording in one go; the weights in this repository; a real hand |
 | Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
 | Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
 | Channel-neutral report (Feishu is one optional channel) | Real-hardware evaluation |
@@ -104,10 +105,10 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 198 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
+python3 -m unittest discover -s tests      # 203 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 102 browser checks
-python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
+node tests/e2e_ui.js                       # 125 browser checks
+python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
 ```
 
 ## Hardware notes

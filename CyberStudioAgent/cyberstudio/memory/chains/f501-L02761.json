@@ -128,7 +128,7 @@
     "object_mass_kg": 0.05,
     "fingertip_friction": 0.3
    },
-   "link": "/mimic"
+   "link": "/mimic#pinch"
   },
   {
    "n": 9,
@@ -148,7 +148,7 @@
     "lifted": false,
     "object_error_at_release_mm": 154.7
    },
-   "link": "/measure"
+   "link": "/pinch"
   },
   {
    "n": 10,
@@ -175,7 +175,7 @@
    "what": "Train a residual policy",
    "decision": "Not run. The reference alone carries the piece from 6 of 9 starts at the fitted friction and from none at the hand model's. Holding it from every start is what a policy is for. No training was run here.",
    "numbers": {},
-   "link": "/mimic"
+   "link": "/mimic#pinch"
   },
   {
    "n": 12,

@@ -79,8 +79,8 @@
 <script src="/assets/flow.js"></script>
 <script>
 const { el, chip } = Flow;
-let mem = null, sel = { kind: location.hash === '#chains' ? 'chain' : 'skill', i: 0 }, stepN = 9, tab = 'step';
-const OUT = { success: ['real', 'SUCCESS'], partial: ['sim', 'PARTIAL'], failure: ['fail', 'FAILED AT TASK LEVEL'] };
+let mem = null, steps = null, sel = { kind: location.hash === '#skills' ? 'skill' : 'chain', i: 0 }, stepN = 8, tab = 'step';
+const OUT = { success: ['real', 'SUCCESS'], partial: ['sim', 'STEPS STILL OPEN'], failure: ['fail', 'FAILED AT TASK LEVEL'] };
 const words = k => k.replace(/_/g, ' ');
 function show(v) {
   if (v == null) return '—';
@@ -103,6 +103,8 @@ function draw() {
     ...mem.skills.map((s, i) => row('skill', i, s.name, `${words(s.kind)} · ${s.embodiment.hand} hand`, s.outcome)),
     el('div', { class: 'group', text: 'Chain of thought' }),
     ...mem.chains.map((c, i) => row('chain', i, c.title, `${c.steps.length} steps · ${c.rules.length} rules`, c.outcome)),
+    ...(steps ? [el('div', { class: 'group', text: 'Policies' }), el('a', { class: 'row', href: '/mimic#hand', id: 'row-policies' }, [el('span', { class: 'grow' }, [
+      el('span', { class: 't1', text: `${steps.totals.trained} trained policies` }), el('span', { class: 't2', text: 'one per step · weights not in this package' })]), el('span', { class: 'n', text: '→' })])] : []),
     el('div', { class: 'group', text: 'Filed by outcome' }),
     el('div', { class: 'kvs', style: 'padding:2px 12px' }, mem.outcomes.flatMap(o => [el('span', { text: OUT[o] ? OUT[o][1].toLowerCase() : o }), el('span', { text: tally[o] || 0 })])),
     ...(mem.problems.length ? [el('div', { class: 'err', style: 'padding:12px', text: mem.problems.map(p => typeof p === 'string' ? p : JSON.stringify(p)).join('\n') })] : []));
@@ -145,7 +147,7 @@ function drawSkill(s) {
     el('div', { class: 'sec' }, [el('h4', { text: 'Files' }),
       el('div', { class: 'file' }, ['skill.json', el('span', { text: s.schema })]),
       el('div', { class: 'file' }, [s.reference.path, el('span', { text: `${s.reference.steps} steps · sha ${short(s.reference.sha256)}` })]),
-      el('div', { class: 'file' }, ['weights', el('span', { text: s.weights ? show(s.weights) : 'none: no policy was trained' })])]),
+      el('div', { class: 'file' }, ['weights', el('span', { text: s.weights ? show(s.weights) : 'none: this pinch has no policy' })])]),
     el('div', { class: 'sec' }, [el('h4', { text: 'Limits' }), el('ul', { class: 'plain warn' }, s.limits.map(x => el('li', { text: x })))]),
     el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe?clip=' + s.source.episode, text: 'Open the sub-clip in CyberScribe' }));
 }
@@ -153,7 +155,7 @@ function drawSkill(s) {
 function drawChain(c) {
   if (!c) return;
   document.getElementById('title').textContent = c.title;
-  document.getElementById('chips').replaceChildren(chip('real', `${c.recording} · ${c.episode}`), chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('calc', `${c.steps.length} STEPS · ${c.rules.length} RULES`));
+  document.getElementById('chips').replaceChildren(chip('real', `${c.recording} · ${c.episode}`.toUpperCase()), chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('calc', `${c.steps.length} STEPS · ${c.rules.length} RULES`));
   const stages = Flow.STAGES.map(s => s.id);
   document.getElementById('lanes').replaceChildren(...Flow.STAGES.map(s => el('span', { text: s.name.replace('Cyber', '') })), el('span'));
   if (!c.steps.some(s => s.n === stepN)) stepN = c.steps[0].n;
@@ -186,14 +188,16 @@ function drawChain(c) {
   document.getElementById('insp').replaceChildren(...body.filter(Boolean));
 }
 
-Flow.header('memory', { kind: 'warn', text: '1 RUN · KEPT AS A FAILURE' });
+Flow.header('memory', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' });
 const bar = Flow.status('CyberMemory · skills and the chain of thought');
 addEventListener('resize', draw);
 (async () => {
   try {
-    mem = await Flow.json('/api/memory');
+    [mem, steps] = await Promise.all([Flow.json('/api/memory'), Flow.json('/assets/f501/steps.json').catch(() => null)]);
+    sel.i = sel.kind === 'chain' ? Math.max(0, mem.chains.findIndex(c => c.id === 'f501-steps')) : 0;
     draw();
-    bar.set(`Written by the run itself · ${mem.skills.length} skill, ${mem.chains.length} chain · every rule rests on one episode so far`);
+    const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    bar.set(`${many(mem.skills.length, 'skill')}, ${many(mem.chains.length, 'chain')} · every rule rests on one recording so far`);
   } catch (e) { document.getElementById('insp').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
   document.body.dataset.ready = 'memory';
 })();

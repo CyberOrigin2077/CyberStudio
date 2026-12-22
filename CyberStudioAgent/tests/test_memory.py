@@ -81,11 +81,42 @@ class ChainRecordTests(unittest.TestCase):
         self.assertEqual(problems(lambda d: d.pop("rules")), "'rules' is missing")
 
 
+class StepsChainTests(unittest.TestCase):
+    """The chain of the 22 steps says the same as the document the pages read."""
+
+    def setUp(self):
+        self.chain = json.loads((cybermemory.MEMORY_ROOT / "chains" / "f501-steps.json").read_text(encoding="utf-8"))
+        self.doc = json.loads((cybermemory.MEMORY_ROOT.parent / "web" / "assets" / "f501" / "steps.json").read_text(encoding="utf-8"))
+
+    def test_it_is_valid_and_partly_done_while_steps_are_open(self):
+        self.assertEqual(cybermemory.validate_chain(self.chain), [])
+        self.assertEqual(list(dict.fromkeys(s["stage"] for s in self.chain["steps"])), list(cybermemory.STAGES))
+        self.assertEqual(self.chain["outcome"], "partial")
+
+    def test_its_numbers_are_those_of_the_steps(self):
+        by = {s["what"]: s["numbers"] for s in self.chain["steps"]}
+        steps, totals = self.doc["steps"], self.doc["totals"]
+        kept = [s for s in steps if s["policy"]]
+        self.assertEqual((totals["steps"], totals["trained"], totals["joins"]), (len(steps), len(kept), len(steps) - 1))
+        self.assertEqual(by["Train one policy for each step"]["policies"], len(kept))
+        self.assertEqual(by["Replay every policy against the person"]["under_10_mm"], sum(s["error_peak_mm"] < self.doc["limit_mm"] for s in kept))
+        self.assertEqual(by["Run neighbouring steps without a reset"]["joins_that_hold"], sum(bool(s["runs_on"]) for s in steps))
+
+    def test_a_step_without_a_policy_claims_no_result(self):
+        for s in self.doc["steps"]:
+            if s["policy"]:
+                self.assertEqual(len(s["error_mm"]), s["frames"])
+                self.assertEqual(max(s["error_mm"]), s["error_peak_mm"])   # the curve reaches the number next to it
+                self.assertEqual(s["passed"], "automatic" if s["error_peak_mm"] < self.doc["limit_mm"] else "by a person")
+            else:
+                self.assertEqual((s["passed"], s["error_peak_mm"], s["error_mm"]), (None, None, None))
+
+
 class IndexTests(unittest.TestCase):
     def test_the_index_returns_what_is_deposited(self):
         index = cybermemory.index()
         self.assertEqual(index["problems"], [])
-        self.assertEqual(([s["id"] for s in index["skills"]], [c["id"] for c in index["chains"]]), (["three-finger-pinch-base-left"], ["f501-L02761"]))
+        self.assertEqual(([s["id"] for s in index["skills"]], [c["id"] for c in index["chains"]]), (["three-finger-pinch-base-left"], ["f501-L02761", "f501-steps"]))
         self.assertEqual(index["schemas"], {"skill": cybermemory.SKILL_SCHEMA, "chain": cybermemory.CHAIN_SCHEMA})
 
     def test_a_broken_file_is_listed_as_a_problem_and_not_returned_as_memory(self):

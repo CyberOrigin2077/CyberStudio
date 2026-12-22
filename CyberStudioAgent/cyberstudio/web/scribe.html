@@ -228,8 +228,8 @@ function drawDex() {
       li(lost ? 'bad' : '', 'Fast Gate', lost ? 'not lifted' : 'passed'),
     ]),
     el('div', { style: 'display:flex;gap:8px;margin-top:18px' }, [
-      el('a', { class: 'btn btn-primary btn-lg', style: 'flex:1;text-align:center', href: '/mimic#hand', text: 'Open in CyberMimic →' }),
-      el('a', { class: 'btn btn-lg', href: '/measure', text: 'Measure' })]),
+      el('a', { class: 'btn btn-primary btn-lg', style: 'flex:1;text-align:center', href: '/mimic#pinch', text: 'Open in CyberMimic →' }),
+      el('a', { class: 'btn btn-lg', href: '/pinch', text: 'Measure' })]),
     el('details', { class: 'fold' }, [el('summary', { text: 'What was assumed' }), el('ul', { class: 'plain warn' }, [
       el('li', { text: `The hand path is placed in the scene by one turn and one shift. Median residual ${r.registration.residual_median_mm} mm.` }),
       el('li', { text: `The object's resting pose is solved again from touch. It moved ${cr.object_moved_mm} mm.` }),

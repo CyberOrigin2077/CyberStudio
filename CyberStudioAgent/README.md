@@ -10,7 +10,7 @@
 
 `cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five modules a recording goes through and how far the one run so far got at each.
 
-Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberMimic and CyberPhysics are one step, done side by side: CyberMimic learns the policy, CyberPhysics learns the physical parameters, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval, Fit, Diag and Recordings.
+Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberMimic and CyberPhysics are one step, done side by side: CyberMimic learns the policy, CyberPhysics learns the physical parameters, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval, Pinch, Fit, Diag and Recordings.
 
 | Screen | Address | What it is |
 |---|---|---|
@@ -18,27 +18,39 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
 | CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the seven objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded; the room and the object poses were built by hand |
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
-| CyberMimic · Overview | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine, drawn in 3D, replayed with the hand model's friction or the fitted one |
+| CyberMimic · Overview | `/mimic` | Three units. **A · Chain**: several objects, one policy after another, scored by the arena on the practice model. **B · Hands**: the 22 steps of the recording in 3D, each with the policy that was trained for it, how long that took and its training curve; the list ends with the pinch that was only replayed. **C · Body**: four whole-body tasks with CyberDex or Wuji2 hands in the same 3D room, a planned control played back in physics |
 | CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
 | CyberMimic · Teacher | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
 | CyberMimic · Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
-| CyberPhysics · Eval | `/measure` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
+| CyberPhysics · Eval | `/measure` | The 22 steps of the recording, one after the other: the person on the left, CyberDex driven by the trained policy on the right as a 3D scene that can be turned, both on one clock. Below them, how far the object is from its path against the 10 mm limit, how each policy passed, and which steps run on into the next without a reset |
+| CyberPhysics · Pinch | `/pinch` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
 | CyberPhysics · Fit | `/fit` | Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
 | CyberPhysics · Recordings | `/physics/recordings` | Three 10-second comparisons of captured views and simulated motion, with parameter downloads per scene or for the full collection |
-| CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
+| CyberMemory | `/memory` | What the runs left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
 | Deploy | none | Deployment on the CyberDex hand. Not built |
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
 
-**What has gone through the flow so far is one episode:** a three-finger pinch that lasts 1.46 s, cut from the real recording. Read this before quoting anything from these screens:
+**What has gone through the flow so far is one recording, in two ways:** cut into 22 steps with a policy trained for each, and one three-finger pinch of 1.46 s followed touch by touch. Read this before quoting anything from these screens.
 
-- The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and the CyberPhysics Eval and Fit results for this pinch were computed here.
-- **No policy was trained.** What plays in CyberMimic B and CyberPhysics Eval for this pinch is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`). GPU training and GPU evaluation were not run.
+The 22 steps (Eval, and unit B of CyberMimic):
+
+- **20 of the 22 steps have a trained policy; lighting the candles and aiming the glue gun have none.** For those two the screens play the planned motion and say so. 15 policies passed the project's automatic check, 5 stayed over its 10 mm limit and were passed by a person who watched them. The check was tightened while the project ran, so early steps passed an earlier version of it.
+- The policies were trained outside this package, one per step, each on one GPU: 8 minutes for the fastest, 29 for the median, 7.7 hours for the longest, the wine bottle, which took four runs. The weights are not in the package, so nothing can be trained or run again from here.
+- What plays is one recorded run per policy in physics simulation, from the recorded start: two CyberDex hands without arms, with assumed masses and friction. The simulation runs at half the person's speed and is shown at the person's speed. What a step does not move is placed where the recording has it and is not simulated.
+- **The recording does not run through in one go.** 7 of the 21 joins between steps hold without a reset, and a joined run is less exact: it was stopped only above 50 mm, and the object was up to 17.9 mm off in steps 3 to 7 (from 9 of 9 starts), 49.1 mm in steps 17 to 19 (from 8 of 9; 38.5 mm from the recorded start) and 37.6 mm in steps 21 to 22 (from 9 of 9; 14.0 mm from the recorded start).
+- The four whole-body tasks (unit C) are a control found by search and played back. No policy drives them. With CyberDex hands the chair and the two glasses were also put elsewhere, up to 3 cm away and some turned by up to 5°, and 25 of 34 tries work for the chair, 35 of 38 for the glasses. For the chair, 8 of them work with the robot starting where it did and 17 only with its start moved along with the chair; for the glasses, 18 work with the control as it was and 17 after planning it again. The places were partly chosen while the planning was tuned, so this is not a success rate for any place. The delivered package also holds code that trains a policy for a chair within ±10 mm; it came without a trained result.
+
+The pinch (Pinch, Fit, and the last row of unit B):
+
+- The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and every number on the Pinch and Fit screens were computed here.
+- **No policy was trained for the pinch.** What plays is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`).
 - The pads touch the piece when the glove says they do (within 10 ms), and the grasp holds while the hand is still. **Once the hand moves the piece is left behind: it is not lifted, carried or placed.** Contact agreement is 0.79. The skill is kept in memory as a failure, with the gates it passed and the ones it did not.
 - **The fit is a fit in simulation to this one recording.** The reference is replayed over a grid of fingertip friction and object mass, from 9 starts each (900 rollouts, about 40 s on a CPU). At the assumed mass of 50 g, the hand model's friction of 0.3 carries the piece from 0 of 9 starts and 0.7 carries it from 6 of 9. That value is a lower bound at the assumed mass, not a measured friction of the CyberDex pads: friction and mass trade off against each other and the recording cannot tell them apart. The other 3 starts are left for a policy. The run is still filed as a failure, because the replay at the hand model's own friction is the gate.
-- **The hand twin in Eval is the recorded hand pose played back.** It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard. The six palm sites are placed on the twin by rule, and the simulation reads the palm as one site.
+- **The hand twin in Pinch is the recorded hand pose played back.** It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard. The six palm sites are placed on the twin by rule, and the simulation reads the palm as one site.
 - The object's mass is assumed and fingertip friction is the hand model's value. The glove gives contact-related readings, not calibrated forces, so the thresholds that turn them into contact are uncalibrated and slip is never reported. The gift box is not simulated.
-- Nothing ran on a real hand.
+
+Nothing ran on a real hand.
 
 The head-camera video of the recording (14 MB) is not in the package. Put it at `media/ego_full.mp4` in the home folder and the CyberScribe screen plays it; without it the screen says so and shows the data tracks.
 
@@ -50,6 +62,17 @@ PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, reta
 ```
 
 It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/skills/<id>/` (`cyberstudio.memory.skill/v1`: contact plan, pinch geometry, forces, the reference with its hash, gates, limits) and `cyberstudio/memory/chains/<id>.json` (`cyberstudio.memory.chain/v1`: each step with what it decided and why, and the rules, each pointing at the step it came from). `/api/memory` returns both; a deposit that does not validate is listed as a problem and not returned as memory.
+
+The 22 steps come from a training package that is not in this repository. The four whole-body tasks come from a second one, and the furnished room they all stand in from the Christmas Salon demo. These scripts bring them in; they need numpy, scipy, Pillow, mujoco, ffmpeg and `fast_simplification`:
+
+```bash
+python tools/pipeline/hands.py --package <package>               # hands and things in 3D, and one file of poses per step
+python tools/pipeline/body.py --package <whole-body package>     # the robot in 3D, and one file of poses per task and pair of hands
+python tools/pipeline/salon.py --room <salon.glb>                # the room, made smaller for the web
+python tools/pipeline/steps.py --package <package> --ego <ego_full.mp4> --moved <comparison.csv>   # numbers, the person's clips and the chain for CyberMemory
+```
+
+They write `cyberstudio/web/assets/f501/`, `cyberstudio/web/assets/salon/` and `cyberstudio/memory/chains/f501-steps.json`. `web/assets/salon/salon.js` draws all of it with three.js r170. The room is scenery: only the hands or the robot and what they handle come from a simulation. The clips of the person for the whole-body tasks (`body-*-person.mp4`) and the stills `robot-NN.jpg` (pictures of the 3D view) were made by hand.
 
 ## The workspace
 
@@ -358,12 +381,12 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 198 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 203 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 102 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 125 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
-python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
+python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

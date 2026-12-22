@@ -138,7 +138,7 @@ function drawSide() {
       el('p', { text: `${p.model_source[0].toUpperCase() + p.model_source.slice(1)}. ${p.note[0].toUpperCase() + p.note.slice(1)}.` })])))]),
     el('div', { class: 'sec', id: 'cell' }),
     Flow.exchange('physics'),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/measure?fit=1', text: 'Watch the replay at the fitted friction →' }),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/pinch?fit=1', text: 'Watch the replay at the fitted friction →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'What this fit is not' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
   drawCell();
 }

@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/flow.css">
-<title>CyberStudio · CyberPhysics · Eval</title>
+<title>CyberStudio · CyberPhysics · Pinch</title>
 <style>
   :root { --glove: 255 138 60; --simc: 64 208 232; }
   .desk { grid-template-columns: minmax(0, .86fr) minmax(0, 1fr) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "rec twin dex insp" "scope scope scope insp"; }
@@ -261,7 +261,7 @@ function result() {
       ? `The pads touch when the glove says, and the grasp holds while the hand is still. Once the hand moves the piece is left behind: ${Math.round(sim.object_error_mm.at_release)} mm away at release.`
       : `With the fitted friction the piece is lifted, carried and set down. This is a fit of the simulation to one recording, not a measurement of the real pads.` }),
     Flow.exchange('physics'),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory', text: 'See what was kept in CyberMemory →' }),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory#skills', text: 'See what was kept in CyberMemory →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'Per pad' }), el('table', { class: 'pads' }, [
       el('tr', {}, [el('th', {}), el('th', { text: 'agree' }), el('th', { text: 'onset' }), el('th', { text: 'peak' }), el('th', { text: 'hold' })]),
       ...sim.rows.filter(r => r.onset_error_s != null).map(r => el('tr', {}, [el('td', { text: Flow.siteName(r.site) }), el('td', { text: r.agreement.toFixed(2) }),
@@ -312,8 +312,8 @@ const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameter
   el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
   el('button', { type: 'button', 'data-run': 'fit', id: 'run-fit' }, ['Fitted', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => setRun(b.dataset.run));
-Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · NO TRAINED POLICY' }, { view: 'eval', tools: [pick] });
-const status = Flow.status('CyberPhysics · Eval');
+Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · NO TRAINED POLICY' }, { view: 'pinch', tools: [pick] });
+const status = Flow.status('CyberPhysics · Pinch');
 (async () => {
   try {
     let head = null;

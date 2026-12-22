@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 import _env
+from cyberstudio import server
 from cyberstudio import workspace as workspace_module
 from cyberstudio.backends import get_backend, list_backends
 from cyberstudio.backends.base import BackendUnavailable
@@ -312,7 +314,7 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
-        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/fit", "/memory"):
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/pinch", "/fit", "/memory"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
@@ -330,18 +332,19 @@ class HttpTests(unittest.TestCase):
         self.assertEqual((flow["recording"], flow["episode"]), ("F501", "L02761"))
         self.assertEqual(list(flow["stages"]), ["data", "scribe", "mimic", "physics", "memory"])
         self.assertEqual([s["tone"] for s in flow["stages"].values()], ["ok", "ok", "warn", "warn", "warn"])
-        self.assertIn("no policy trained", flow["stages"]["mimic"]["note"])     # a replay of the reference is not a trained policy
+        self.assertRegex(flow["stages"]["mimic"]["note"], r"^20 of 22 steps have a trained policy, 2 have none yet$")   # an open step stays visible
         self.assertIn("does not lift it", flow["stages"]["physics"]["note"])     # the fit is a caveat, the hand model's own friction still fails
         self.assertRegex(flow["stages"]["physics"]["note"], r"carries the piece from \d of \d starts")
         self.assertEqual((flow["loop"]["to_physics"]["to"], flow["loop"]["to_mimic"]["from"]), ("/measure", "/fit"))   # the two exchange what they have
         self.assertEqual(flow["deploy"], {"tone": "off", "note": "not built yet"})
-        self.assertIn("as a failure", flow["stages"]["memory"]["note"])
+        self.assertIn("with steps still open", flow["stages"]["memory"]["note"])
+        self.assertEqual(flow["loop"]["to_physics"]["what"], "policy rollouts")
 
     def test_every_stage_view_sits_in_the_shared_shell(self):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"),
-                                  ("physics", "eval", "/measure"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
+                                  ("physics", "eval", "/measure"), ("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
                                   ("physics", "recordings", "/physics/recordings")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
@@ -359,10 +362,60 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(memory["problems"], [])
         self.assertEqual([s["id"] for s in memory["skills"]], ["three-finger-pinch-base-left"])
-        self.assertEqual([c["id"] for c in memory["chains"]], ["f501-L02761"])
+        self.assertEqual([c["id"] for c in memory["chains"]], ["f501-L02761", "f501-steps"])
         skill = memory["skills"][0]
         self.assertEqual((skill["kind"], skill["outcome"]), ("mechanics_module", "failure"))   # the piece was not lifted, and the deposit says so
         self.assertFalse(skill["gates"]["lift"])
+
+    def test_every_step_of_the_recording_has_its_clips_and_its_motion(self):
+        _, doc = _env.http_json(self.base + "/assets/f501/steps.json")
+        _, room = _env.http_json(self.base + "/assets/f501/room.json")
+        folder = Path(server.WEB_ROOT) / "assets" / "f501"
+        self.assertEqual([s["frames"] for s in doc["steps"]], [s["frames"] for s in room["steps"]])   # one clock drives both
+        for step, motion in zip(doc["steps"], room["steps"]):
+            n, frames = step["n"], motion["frames"]
+            for name in (f"person-{n:02d}.mp4", f"person-{n:02d}.jpg", f"robot-{n:02d}.jpg"):
+                self.assertTrue((folder / name).is_file(), name)
+            # camera (6 floats), poses (7 shorts per moving part) and the power light, per frame
+            self.assertEqual((folder / f"motion-{n:02d}.bin").stat().st_size, frames * (24 + 14 * len(motion["move"]) + 1))
+            self.assertLess(max(motion["move"] + [s[0] for s in motion["still"]]), len(room["bodies"]))
+        size = (folder / "room.bin").stat().st_size
+        for part in room["parts"]:
+            self.assertLessEqual(part["index"] + part["indices"] * (2 if part["vertices"] < 65536 else 4), size)
+        for task in doc["body"]:
+            if "moved" in task:   # the drawn places and the turned ones make up all tries
+                moved = task["moved"]
+                self.assertEqual(sum(moved["how"].values()), moved["all"]["work"])
+                self.assertEqual((len(moved["places"]) + moved["turned"]["of"], sum(p[-1] for p in moved["places"]) + moved["turned"]["work"]), (moved["all"]["of"], moved["all"]["work"]))
+                self.assertTrue(all(abs(v) <= moved["range_mm"] for p in moved["places"] for v in p[:-1]))
+            self.assertTrue((folder / f"body-{task['id']}-person.mp4").is_file())
+
+    def test_the_whole_body_runs_have_their_shapes_and_their_motion(self):
+        _, steps = _env.http_json(self.base + "/assets/f501/steps.json")
+        _, room = _env.http_json(self.base + "/assets/f501/room.json")
+        _, body = _env.http_json(self.base + "/assets/f501/body.json")
+        folder = Path(server.WEB_ROOT) / "assets" / "f501"
+        self.assertEqual(set(body["runs"]), {f"{task['id']}-{hands}" for task in steps["body"] for hands in task["hands"]})
+        for key, run in body["runs"].items():
+            frames = run["frames"]
+            size = frames * (24 + 14 * len(run["move"]) + 1)
+            if "pour" in run:   # then the wine: millilitres per frame and glass, the drops, and how many belong to each frame
+                self.assertEqual(run["pour"]["at"], (size + 3) // 4 * 4)
+                size = run["pour"]["at"] + frames * 8 + run["pour"]["drops"] * 20 + frames * 2
+            self.assertEqual((folder / f"body-{key}.bin").stat().st_size, size)
+            self.assertLess(max(run["move"] + [s[0] for s in run["still"]]), len(body["bodies"]))
+        size, drawn = (folder / "body.bin").stat().st_size, {part["body"] for part in body["parts"]}
+        for part in body["parts"]:
+            self.assertLessEqual(part["index"] + part["indices"] * (2 if part["vertices"] < 65536 else 4), size)
+        for i, thing in enumerate(body["bodies"]):   # drawn here, or the shape of the same thing in room.bin; flames are made on the page
+            if "room" in thing:
+                self.assertEqual(room["bodies"][thing["room"]]["name"], thing["name"])
+            else:
+                self.assertTrue(i in drawn or thing["name"].startswith("burn"), thing["name"])
+        for task in steps["body"]:   # the text on the screen names the moments the candles burn from
+            if task["id"] == "ignite":
+                for hands, told in task["hands"].items():
+                    self.assertEqual([f"{s:.1f}" for s in body["runs"][f"ignite-{hands}"]["lit_s"]], re.findall(r"\d+\.\d", told["what"]))
 
     def test_a_video_is_served_in_byte_ranges(self):
         url = self.base + "/assets/scribe/clip-L02761.mp4"
