@@ -168,17 +168,10 @@ def friction_strip(tiles, force=2.0, speed=0.025):
 
 
 # --------------------------------------------------------------------------------------------- pinch, lift, slip
-def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
-    """Thumb against index and middle finger on a plate held by a fixture. The thumb closes under force control,
-    the fixture lets go, the hand lifts, then the thumb force is ramped down until the plate slides out."""
-    mat = MATERIALS[material]
-    hx, hy, hz = 0.02, 0.007, 0.03                   # half sizes of the plate; 
-    mass, mu = mat["density"] * 8 * hx * hy * hz, mat["mu"]
-    PZ = 0.10
-    n_slip = mass * G / (2 * mu)                      # thumb force below which friction on the two faces cannot carry the weight
-    n_hold = margin * n_slip
-
-    # Grasp shape in the hand frame: index and middle slightly flexed as one jaw, the thumb tip opposite the middle of their tips.
+def _pinch_shape(flex, opening):
+    """Grasp shape in the hand frame: index and middle slightly flexed as one jaw, the thumb tip opposite the middle of
+    their tips. Returns the world orientation that points the last phalanx of the fingers down with their pads facing
+    +y, the midpoint of the two fingertips in the hand frame, and the thumb joints for open and fully closed."""
     k0 = Rig(hand_pos=(0, 0, 0), hand_quat=(1, 0, 0, 0))
     m0, d0 = k0.m, k0.d
     distal = [m0.body(f"right_finger{f}_link4").id for f in (2, 3)]
@@ -209,13 +202,26 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
             return np.sum((d0.site_xpos[k0.tip[1]] - target) ** 2) + 1e-5 * np.sum(q ** 2)
         return min((minimize(cost, s, bounds=lim, method="L-BFGS-B") for s in seeds), key=lambda r: r.fun).x
 
-    # `q_far` lies beyond the plate, so the thumb is stopped by the plate and its servo turns the remaining error into force.
+    # `q_far` lies beyond the object, so the thumb is stopped by it and its servo turns the remaining error into force.
     q_far = thumb_ik(tips + 0.002 * pad, [np.zeros(5)] + [np.random.default_rng(i).uniform(lim[:, 0], lim[:, 1]) for i in range(16)])
-    q_open = thumb_ik(tips + (2 * hy + 0.045) * pad, [q_far])
-    # World pose: the last phalanx of the fingers points down, their pads face +y.
+    q_open = thumb_ik(tips + opening * pad, [q_far])
     R = np.stack([np.cross(pad, -down), pad, -down])
     quat = np.zeros(4)
     mj.mju_mat2Quat(quat, R.flatten())
+    return quat, R, tips, q_open, q_far
+
+
+def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
+    """Thumb against index and middle finger on a plate held by a fixture. The thumb closes under force control,
+    the fixture lets go, the hand lifts, then the thumb force is ramped down until the plate slides out."""
+    mat = MATERIALS[material]
+    hx, hy, hz = 0.02, 0.007, 0.03                   # half sizes of the plate; 
+    mass, mu = mat["density"] * 8 * hx * hy * hz, mat["mu"]
+    PZ = 0.10
+    n_slip = mass * G / (2 * mu)                      # thumb force below which friction on the two faces cannot carry the weight
+    n_hold = margin * n_slip
+
+    quat, R, tips, q_open, q_far = _pinch_shape(flex, 2 * hy + 0.045)
     GAP, UP = 0.006, 0.06
     hand_pos = np.array([0, -hy - 0.008 - GAP, PZ + hz - below]) - R @ tips
 
@@ -339,11 +345,16 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
     return out, rig
 
 # --------------------------------------------------------------------------------------------- soft block
-def _flex_xml(name, mat, size, count, pos, tc):
+def _flex_xml(name, mat, size, count, pos, tc, cells=None, pin=None):
+    """A soft block as a grid of vertices. Without `cells` every vertex moves on its own and the elements are linear
+    tetrahedra. With `cells` the vertices follow a coarser grid of quadratic (27-node) cells, which bend correctly
+    where linear tetrahedra are too stiff. `pin` holds a range of grid points (of nodes, with `cells`) fixed."""
     sp = [size[i] / (count[i] - 1) for i in range(3)]
     mass = mat["density"] * size[0] * size[1] * size[2]
+    dof = "" if cells is None else f' dof="quadratic" cellcount="{cells[0]} {cells[1]} {cells[2]}"'
+    hold = "" if pin is None else f'<pin gridrange="{" ".join(str(int(x)) for x in pin)}"/>'
     return (f'<flexcomp name="{name}" type="grid" count="{count[0]} {count[1]} {count[2]}" spacing="{sp[0]} {sp[1]} {sp[2]}" dim="3" '
-            f'radius="0.0015" pos="{pos[0]} {pos[1]} {pos[2]}" mass="{mass}">'
+            f'radius="0.0015" pos="{pos[0]} {pos[1]} {pos[2]}" mass="{mass}"{dof}>{hold}'
             f'<elasticity young="{mat["young"]}" poisson="{mat["poisson"]}" damping="0.02"/>'
             f'<contact selfcollide="none" friction="{mat["mu"]}" solref="{tc} 1" priority="1" contype="1" conaffinity="3" condim="3"/></flexcomp>'), mass
 
@@ -360,11 +371,11 @@ def _flex_bench_force(rig, flex_id):
     return total
 
 
-def platen_stiffness(material, size, count, dt, strain=0.04):
+def platen_stiffness(material, size, count, dt, strain=0.04, cells=None):
     """Compression of the block between the table and a flat rigid platen: stiffness between half and full strain."""
     mat = MATERIALS[material]
     tc, h = 2 * dt, size[2]
-    block, mass = _flex_xml("block", mat, size, count, (0, 0, h / 2 + 0.002), tc)
+    block, mass = _flex_xml("block", mat, size, count, (0, 0, h / 2 + 0.002), tc, cells=cells)
     world = (BENCH.replace("/>", f' solref="{tc} 1"/>') + block +
              f'<body name="platen" mocap="true" pos="0 0 {h + 0.012}"><geom name="platen" type="box" size="{size[0]} {size[1]} 0.004" '
              f'friction="{mat["mu"]}" solref="{tc} 1" contype="1" conaffinity="3"/></body>')
@@ -506,6 +517,339 @@ def press_soft(material, force, size=(0.04, 0.04, 0.02), count=(9, 9, 5), dt=1e-
     })
     return out, rig
 
+
+# --------------------------------------------------------------------------------------------- foam slice
+def _beam(mat, width, thick):
+    """Bending stiffness E I and shear stiffness (5/6) G A of a rectangular strip."""
+    return mat["young"] * width * thick ** 3 / 12, 5 / 6 * mat["young"] / (2 * (1 + mat["poisson"])) * width * thick
+
+
+def beam_stiffness(material, size, count, cells, dt, inset=0.012, push=0.002):
+    """The slice held level in its clamp, without gravity, pushed down near its free end by a rigid frictionless edge:
+    force over deflection, between half and full push, and the value beam theory gives for it."""
+    mat = dict(MATERIALS[material], mu=0.001)
+    tc, (LEN, W, TH) = 2 * dt, size
+    L = LEN - LEN / (2 * cells[0])
+    Z, r = 0.1, 0.003
+    block, _ = _flex_xml("slice", mat, size, count, (LEN / 2, 0, Z), tc, cells=cells,
+                         pin=(2 * cells[0] - 1, 0, 0, 2 * cells[0], 2 * cells[1], 2 * cells[2]))
+    z = Z + TH / 2 + 0.0015 + r + 0.0005
+    xml = (f'<mujoco><option timestep="{dt}" integrator="discrete" gravity="0 0 0"/><worldbody>{block}'
+           f'<body name="edge" mocap="true" pos="{inset} 0 {z}"><geom name="edge" type="capsule" size="{r}" fromto="0 {-W / 2 - 0.004} 0 0 {W / 2 + 0.004} 0" '
+           f'solref="{tc} 1" contype="1" conaffinity="3"/></body></worldbody></mujoco>')
+    m = mj.MjModel.from_xml_string(xml)
+    d = mj.MjData(m)
+    mj.mj_forward(m, d)
+    eid, gid, f6 = m.body("edge").mocapid[0], m.geom("edge").id, np.zeros(6)
+    rest = d.flexvert_xpos.copy()
+    under = rest[:, 2] < rest[:, 2].min() + 1e-5
+    xs = np.unique(np.round(rest[under, 0], 6))
+    col = under & (np.abs(rest[:, 0] - xs[np.argmin(np.abs(xs - inset))]) < 1e-5)
+
+    def force():
+        total = 0.0
+        for i in range(d.ncon):
+            if gid in (int(d.contact[i].geom[0]), int(d.contact[i].geom[1])):
+                mj.mj_contactForce(m, d, i, f6)
+                total += f6[0]
+        return total
+
+    marks, out, speed = [0.5 * push, push], [], push / 0.8
+    while len(out) < 2:
+        z -= speed * dt
+        d.mocap_pos[eid][2] = z
+        mj.mj_step(m, d)
+        if float((rest[col, 2] - d.flexvert_xpos[col, 2]).mean()) >= marks[len(out)]:
+            hold = []
+            for _ in range(int(0.25 / dt)):           # let it come to rest before reading the force
+                mj.mj_step(m, d)
+                hold.append(force())
+            out.append((float((rest[col, 2] - d.flexvert_xpos[col, 2]).mean()), float(np.mean(hold[len(hold) // 2:]))))
+    (z1, f1), (z2, f2) = out
+    EI, GA = _beam(mat, W, TH)
+    a = L - inset
+    return (f2 - f1) / (z2 - z1), 1 / (a ** 3 / (3 * EI) + a / GA)
+
+
+def bend_foam(material="foam", size=(0.075, 0.04, 0.014), count=(17, 9, 4), cells=(8, 2, 1), push=0.010, dt=1e-4, calibrate=True):
+    """A slice held in a clamp at one end. Its support is lowered away and it sags under its own weight; then the
+    index fingertip pushes the free end down by a set distance, holds, and lets go."""
+    mat = MATERIALS[material]
+    tc, (LEN, W, TH) = 2 * dt, size
+    Z, XF, R = 0.10, 0.185, 0.0015                    # mid-plane height, x of the free end, collision radius of a vertex
+    grip = LEN / (2 * cells[0])                       # the last half cell sits in the clamp
+    L = LEN - grip                                    # free length
+    xc = XF + L                                       # where the clamp lets go of the slice
+    block, mass = _flex_xml("slice", mat, size, count, (XF + LEN / 2, 0, Z), tc, cells=cells,
+                            pin=(2 * cells[0] - 1, 0, 0, 2 * cells[0], 2 * cells[1], 2 * cells[2]))
+    sup = (0.010, W / 2 + 0.004, 0.003)
+    sup_z = Z - TH / 2 - R - sup[2]
+    world = (BENCH.replace("/>", f' solref="{tc} 1"/>') + block +
+             f'<body name="support" mocap="true" pos="{XF + 0.014} 0 {sup_z}"><geom name="support" type="box" size="{sup[0]} {sup[1]} {sup[2]}" '
+             f'friction="0.3" solref="{tc} 1" contype="1" conaffinity="3"/></body>')
+    rig = Rig(world, hand_pos=(0.03, 0.02, 0.26), hand_quat=quat_mul(quat_axis([0, 1, 0], np.radians(35)), PALM_DOWN), kp_scale=3,
+              timestep=dt, integrator="discrete")
+    d, m = rig.d, rig.m
+    rig.curl({3: 0.85, 4: 0.85, 5: 0.85}, thumb=[0, 0, 0, 0, 0], only={3: (1, 3, 4), 4: (1, 3, 4), 5: (1, 3, 4)})
+    rig.settle()
+    rig.shift(np.array([XF + 0.016, 0.0, Z + TH / 2 + 0.022]) - rig.tip_pos(2))
+    p = rig.wrist().copy()
+    fid = mj.mj_name2id(m, mj.mjtObj.mjOBJ_FLEX, "slice")
+    sid = m.body("support").mocapid[0]
+    rest = d.flexvert_xpos.copy()
+    under = rest[:, 2] < rest[:, 2].min() + 1e-5      # the underside, which the fingertip does not dent
+    end = under & (rest[:, 0] < XF + 1e-5)
+    xs = np.unique(np.round(rest[under, 0], 6))
+    EI, GA = _beam(mat, W, TH)
+    q = mass * G / LEN                                # weight per length
+    sag_ref = q * L ** 4 / (8 * EI) + q * L ** 2 / (2 * GA)
+    LOWER, T_DOWN, HOLD, T_UP = 1.0, 2.0, 1.0, 1.2
+    T_FINGER = 0.3 + LOWER + 0.9
+    rec = Recorder(rig, flexes=["slice"], objects=["support"])
+    rec.event(0.3, "support lowered")
+    rec.event(0.3 + LOWER, "hangs free")
+    rec.event(T_FINGER, "approach")
+    touched, z_touch, col, sag, hang, a, k_level, lifted, sink, peak, curve = None, None, None, None, None, None, None, None, 0.0, 0.0, []
+    step = 0
+    while True:
+        t = step * dt
+        d.mocap_pos[sid][2] = sup_z - 0.034 * smooth((t - 0.3) / LOWER)
+        cs = rig.hand_contacts()
+        fz = sum(c["force"][2] for c in cs)
+        sink = max([sink] + [-c["dist"] for c in cs if c["fn"] > 0.004])
+        if t >= T_FINGER and touched is None:
+            if sag is None:
+                hang = d.flexvert_xpos.copy()
+                sag = float((rest[end, 2] - hang[end, 2]).mean())
+            p[2] -= 0.02 * dt
+            if fz > 0.004:
+                touched, z_touch = t, p[2]
+                x_load = float(np.mean([c["pos"][0] for c in cs]))
+                col = under & (np.abs(rest[:, 0] - xs[np.argmin(np.abs(xs - x_load))]) < 1e-5)
+                z0 = float(d.flexvert_xpos[col, 2].mean())
+                a = xc - x_load
+                k_level = 1 / (a ** 3 / (3 * EI) + a / GA)
+                for dt_, label in ((0.0, "touch, push"), (T_DOWN, "hold"), (T_DOWN + HOLD, "release")):
+                    rec.event(t + dt_, label)
+        elif touched is not None:
+            tt = t - touched
+            if tt < T_DOWN + HOLD + T_UP:
+                p[2] = z_touch - push * (smooth(tt / T_DOWN) if tt < T_DOWN + HOLD else 1 - smooth((tt - T_DOWN - HOLD) / T_UP))
+            else:
+                p[2] += 0.02 * dt
+                if lifted is None:
+                    lifted = t
+                    rec.event(t, "lift")
+        rig.wrist()[:] = p
+        rig.step()
+        if rec.due(step):
+            now = d.flexvert_xpos
+            peak = max(peak, float(np.linalg.norm(now - rest, axis=1).max()))
+            droop = float((rest[end, 2] - now[end, 2]).mean()) * 1000
+            defl = None if col is None else (z0 - float(now[col, 2].mean())) * 1000
+            if touched is not None and t - touched < T_DOWN and fz > 0.004:
+                curve.append((defl, fz))
+            rec.frame(t, cs, force=fz * 1000, level=None if defl is None or lifted is not None else max(0.0, k_level * defl),
+                      droop=droop, sag_ref=sag_ref * 1000 if t > 0.3 + LOWER else None, defl=defl)
+        step += 1
+        if lifted is not None and t > lifted + 0.8:
+            break
+    left = float(np.abs(d.flexvert_xpos[end, 2] - hang[end, 2]).mean())
+    curve = np.array(curve)
+    low = curve[(curve[:, 0] > 0.1 * push * 1000) & (curve[:, 0] < 0.6 * push * 1000)]       # the nearly linear part
+    k_tip = float(np.polyfit(low[:, 0], low[:, 1], 1)[0]) * 1000
+    hold = [(f, v) for t_, f, v in zip(rec.t, rec.ch["force"], rec.ch["defl"]) if touched + T_DOWN + 0.2 <= t_ < touched + T_DOWN + HOLD]
+    held, defl_hold = float(np.mean([f for f, _ in hold])), float(np.mean([v for _, v in hold])) / 1000
+    checks = [
+        check("Free end sags under the slice's own weight as a clamped beam does", sag_ref * 1000, sag * 1000, "mm", 0.05,
+              note="expected q L^4 / 8 E I plus the shear term, for the weight per length q and the free length L. "
+                   f"Beam theory is for small deflections; this sag is {sag / L:.0%} of the free length"),
+        check("The slice springs back after release", 0.0, left / defl_hold, "", 0.05, kind="abs",
+              note="how far the free end is from where it hung before the touch, 0.8 s after the fingertip has gone, as a share of the push"),
+        check("Fingertip does not sink into the surface", 0.0, sink * 1000, "mm", 0.5, kind="abs", note="deepest overlap of any load-bearing contact; the soft contact model always leaves a little"),
+    ]
+    if calibrate:
+        k, k_ref = beam_stiffness(material, size, count, cells, dt)
+        checks.insert(1, check("Bending stiffness of the slice, level and pushed near its free end", k_ref, k, "N/m", 0.10,
+                               note="separate run of the same slice without gravity, pushed 2 mm by a rigid frictionless edge, against 3 E I / a^3 with the shear term. "
+                                    "The fingertip feels more than this: see the stiffness in the list above"))
+    out = rec.pack()
+    out["flex"]["slice"].update({"material": material, "rest_frame": 0, "mass": round(mass, 4)})
+    jaw = (grip / 2 + 0.004, W / 2 + 0.006, 0.005)
+    xj, zj = xc + grip / 2 + 0.004, Z - TH / 2 - R - 2 * 0.005
+    out.update({
+        "statics": [static_box("clamp_top", jaw, (xj, 0, Z + TH / 2 + R + jaw[2]), None, "#59626c"),
+                    static_box("clamp_bottom", jaw, (xj, 0, Z - TH / 2 - R - jaw[2]), None, "#59626c"),
+                    static_box("clamp_post", (jaw[0], 0.012, zj / 2), (xj, 0, zj / 2), None, "#3e454d")],
+        "bodies": [{"name": "support", "shape": "box", "half": list(sup), "material": None, "color": "#59626c", "mass": None}],
+        "checks": checks, "materials": [material], "engine": {"timestep": dt, "integrator": "semi-implicit Euler"},
+        "plots": [{"title": "Sag of the free end", "unit": "mm", "series": [["droop", "simulated"], ["sag_ref", "beam theory, own weight"]]},
+                  {"title": "Fingertip force", "unit": "mN", "series": [["force", "simulated, vertical"], ["level", "level beam, no friction"]]},
+                  {"title": "Deflection under the fingertip", "unit": "mm", "series": [["defl", "from where it hung"]]}],
+        "facts": {"mass_g": round(mass * 1000, 1), "free_length_mm": round(L * 1000, 1), "sag_mm": round(sag * 1000, 2), "push_mm": round(defl_hold * 1000, 2),
+                  "hold_force_mN": round(held, 1), "load_arm_mm": round(a * 1000, 1), "finger_stiffness_N_per_m": round(k_tip, 2),
+                  "level_stiffness_N_per_m": round(k_level, 2), "peak_disp_mm": round(peak * 1000, 2),
+                  "vertices": int(m.flex_vertnum[fid]), "cells": f"{cells[0]} x {cells[1]} x {cells[2]}, quadratic", "nodes": int(m.flex_nodenum[fid])},
+        "focus": [XF + LEN / 2, 0, Z - 0.01], "view": {"distance": 0.34, "azimuth": 62, "elevation": 14},
+    })
+    return out, rig
+
+
+def pinch_foam(material="foam", size=(0.04, 0.014, 0.075), count=(9, 4, 17), cells=(3, 1, 8), force=0.5, sweep=0.008, flex=0.55, kp_scale=4,
+               below=0.012, dt=1e-4, calibrate=True):
+    """A slice standing in a clamp. Thumb against index and middle finger pinch it near its top under force control;
+    the hand carries the pinch to one side and to the other, which bends the slice; then it lets go."""
+    mat = MATERIALS[material]
+    tc, (W, TH, H) = 2 * dt, size
+    ZB, R = 0.10, 0.0015                              # height of the lower edge, high enough for the forearm to clear the table; collision radius of a vertex
+    grip = H / (2 * cells[2])                         # the lowest half cell sits in the clamp
+    half = TH / 2 + R
+    block, mass = _flex_xml("slice", mat, size, count, (0, 0, ZB + H / 2), tc, cells=cells, pin=(0, 0, 0, 2 * cells[0], 2 * cells[1], 1))
+    quat, Rm, tips, q_open, q_far = _pinch_shape(flex, 2 * half + 0.045)
+    GAP, UP = 0.006, 0.06
+    hand_pos = np.array([0, -half - 0.008 - GAP, ZB + H - below]) - Rm @ tips
+    # In this pose the forearm reaches below the table top, so the table is left out of the hand's collisions.
+    rig = Rig(BENCH.replace('conaffinity="3"', 'conaffinity="1"') + block, hand_pos=tuple(hand_pos + [0, 0, UP]), hand_quat=tuple(quat),
+              kp_scale=kp_scale, timestep=dt, integrator="discrete")
+    d, m = rig.d, rig.m
+    fid = mj.mj_name2id(m, mj.mjtObj.mjOBJ_FLEX, "slice")
+
+    def pose(s):                                      # thumb closure: 0 open, 1 at `q_far`
+        rig.curl({2: flex, 3: flex, 4: 0.9, 5: 0.9}, thumb=q_open + s * (q_far - q_open))
+
+    pose(0.0)
+    rig.settle()
+    p = rig.wrist().copy()
+    rest = d.flexvert_xpos.copy()
+    order = lambda mask: np.flatnonzero(mask)[np.lexsort((rest[mask, 2], rest[mask, 0]))]
+    front, back = order(rest[:, 1] > rest[:, 1].max() - 1e-5), order(rest[:, 1] < rest[:, 1].min() + 1e-5)   # the two faces, vertex by vertex
+    top = rest[:, 2] > rest[:, 2].max() - 1e-5
+    thick = lambda x: np.linalg.norm(x[front] - x[back], axis=1)
+    thick0 = thick(rest)
+    # What the clamp carries: the elastic forces on the free nodes add up to what the held nodes pull on them with.
+    held_by = []
+    for b in m.flex_nodebodyid[m.flex_nodeadr[fid]:m.flex_nodeadr[fid] + m.flex_nodenum[fid]]:
+        for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b]):
+            if abs(m.jnt_axis[j][1]) > 0.99:
+                held_by.append(int(m.jnt_dofadr[j]))
+    rec = Recorder(rig, flexes=["slice"])
+    rec.event(0.0, "descend")
+    RAMP, HOLD, LEG, OFF = 1.0, 1.0, 1.2, 0.8
+    phase, t0, s, target, lean_cmd, back_off, done = "descend", 0.0, 0.0, 0.0, 0.0, 0.0, None
+    sink, peak, windows = 0.0, 0.0, {}
+    step = 0
+    while True:
+        t = step * dt
+        cs = [c for c in rig.hand_contacts() if c["other"] == "slice"]
+        # Forces across the slice: what each side of the pinch pushes with, along y. The slice pushes back on the hand.
+        n_thumb = sum(c["force"][1] for c in cs if "finger1" in c["link"])
+        n_fingers = -sum(c["force"][1] for c in cs if "finger2" in c["link"] or "finger3" in c["link"])
+        sink = max([sink] + [-c["dist"] for c in cs if c["fn"] > 0.02])
+        tt = t - t0
+
+        def to(name, label):
+            nonlocal phase, t0
+            windows[phase] = (t0, t)
+            phase, t0 = name, t
+            rec.event(t, label)
+
+        if phase == "descend":
+            p[2] = (hand_pos[2] + UP) - UP * smooth(t / 1.0)
+            if t >= 1.0:
+                if abs(0.5 * (rig.tip_pos(2)[2] + rig.tip_pos(3)[2]) - (ZB + H - below)) > 0.003:
+                    raise RuntimeError("the hand did not reach the grasp pose: something is in its way")
+                to("approach", "fingers to the slice")
+        elif phase == "approach":
+            p[1] += 0.006 * dt
+            if n_fingers > 0.004 or tt > 3:
+                to("thumb", "thumb closes")
+        elif phase == "thumb":
+            s = min(1.0, s + 0.5 * dt)
+            if n_thumb > 0.004 or tt > 2.5:
+                to("squeeze", "squeeze")
+        elif phase == "squeeze":
+            target = force * smooth(tt / RAMP)
+            if tt > RAMP + HOLD:
+                to("bend", "bend towards the thumb")
+        elif phase == "bend":
+            legs = [(0.0, 1.0), (1.0, -1.0), (-1.0, 0.0)]
+            k = min(2, int(tt / LEG))
+            lean_cmd = sweep * (legs[k][0] + (legs[k][1] - legs[k][0]) * smooth((tt - k * LEG) / LEG))
+            if step == int((t0 + LEG) / dt):
+                rec.event(t, "bend towards the fingers")
+            if step == int((t0 + 2 * LEG) / dt):
+                rec.event(t, "back to the middle")
+            if tt > 3 * LEG + 0.4:
+                to("ease", "let go")
+        elif phase == "ease":
+            target = force * (1 - smooth(tt / OFF))
+            if tt > OFF:
+                to("open", "open")
+        elif phase == "open":
+            s = max(0.0, s - 0.6 * dt)
+            back_off = min(0.012, back_off + 0.012 * dt)
+            if s == 0.0 and done is None:
+                done = t
+        if phase in ("squeeze", "bend", "ease"):
+            s = float(np.clip(s + np.clip(1.0 * (target - n_thumb), -0.4, 0.4) * dt, 0.0, 1.0))
+        pose(s)
+        rig.wrist()[:] = p + [0, lean_cmd - back_off, 0]
+        rig.step()
+        if rec.due(step):
+            now = d.flexvert_xpos
+            peak = max(peak, float(np.linalg.norm(now - rest, axis=1).max()))
+            pressed = phase in ("squeeze", "bend", "ease")
+            rec.frame(t, cs, thumb=n_thumb, fingers=n_fingers, target=target if pressed else None, clamp=float(d.qfrc_passive[held_by].sum()),
+                      squeeze=float((thick0 - thick(now)).max()) * 1000, lean=float((now[top, 1] - rest[top, 1]).mean()) * 1000,
+                      hand=lean_cmd * 1000 if phase == "bend" else None)
+        step += 1
+        if done is not None and t > done + 0.8:
+            break
+    now = d.flexvert_xpos
+    ch = rec.ch
+    win = lambda a, b: [i for i, t_ in enumerate(rec.t) if a <= t_ < b]
+    sq0 = windows["squeeze"][0]
+    hold = win(sq0 + RAMP + 0.3, sq0 + RAMP + HOLD)
+    thumb_hold, fingers_hold = float(np.mean([ch["thumb"][i] for i in hold])), float(np.mean([ch["fingers"][i] for i in hold]))
+    squeeze_hold = float(np.mean([ch["squeeze"][i] for i in hold]))
+    clamp_hold = float(np.mean([ch["clamp"][i] for i in hold]))
+    bend = win(*windows["bend"])
+    checks = [
+        check("Thumb force held at the commanded value", force, thumb_hold, "N", 0.05, note="mean over the hold, before the hand moves"),
+        check("Forces across the slice balance", thumb_hold, fingers_hold + clamp_hold, "N", 0.03,
+              note="thumb force against finger force plus what the clamp carries, while holding still. The thumb pushes the slice a little towards the fingers, "
+                   "so the clamp takes a share: see the list above. The clamp force is read from the elastic forces in the slice, not from the contacts"),
+        check("The squeeze springs back after release", 0.0, float((thick0 - thick(now)).max()) * 1000 / squeeze_hold, "", 0.10, kind="abs",
+              note="largest loss of thickness left 0.8 s after the hand has opened, as a share of the squeeze while holding"),
+        check("The slice stands straight again after release", 0.0, abs(float((now[top, 1] - rest[top, 1]).mean())) / sweep, "", 0.05, kind="abs",
+              note="where the top edge is at the end, as a share of how far the hand carried it"),
+        check("Pads do not sink into the surface", 0.0, sink * 1000, "mm", 0.5, kind="abs", note="deepest overlap of any load-bearing contact; the soft contact model always leaves a little"),
+    ]
+    if calibrate:
+        k, _ = platen_stiffness(material, (W, H, TH), (count[0], count[2], count[1]), dt, cells=(cells[0], cells[2], cells[1]))
+        checks.insert(2, check("Compression stiffness between flat plates", mat["young"] * W * H / TH / 1000, k / 1000, "N/mm", 0.10,
+                               note="separate run of the same slice lying under a rigid platen, against E x area / thickness of the elastic grid"))
+    out = rec.pack()
+    out["flex"]["slice"].update({"material": material, "rest_frame": 0, "mass": round(mass, 4)})
+    jaw = (W / 2 + 0.006, 0.005, (grip + 0.008) / 2)
+    zj = ZB + grip - jaw[2]
+    out.update({
+        "statics": [static_box("clamp_front", jaw, (0, half + jaw[1], zj), None, "#59626c"),
+                    static_box("clamp_back", jaw, (0, -half - jaw[1], zj), None, "#59626c"),
+                    static_box("clamp_base", (jaw[0], half + 2 * jaw[1] + 0.004, (zj - jaw[2]) / 2), (0, 0, (zj - jaw[2]) / 2), None, "#3e454d")],
+        "bodies": [], "checks": checks, "materials": [material], "engine": {"timestep": dt, "integrator": "semi-implicit Euler"},
+        "plots": [{"title": "Force across the slice", "unit": "N", "series": [["thumb", "thumb"], ["fingers", "index and middle"]]},
+                  {"title": "Squeeze under the pads", "unit": "mm", "series": [["squeeze", "largest loss of thickness"]]},
+                  {"title": "Bend of the slice", "unit": "mm", "series": [["lean", "top edge, sideways"], ["hand", "hand, sideways"]]},
+                  {"title": "Carried by the clamp", "unit": "N", "series": [["clamp", "towards the thumb"]]}],
+        "facts": {"mass_g": round(mass * 1000, 1), "pinch_N": round(thumb_hold, 3), "squeeze_mm": round(squeeze_hold, 2),
+                  "squeeze_pct": round(100 * squeeze_hold / (TH * 1000), 1), "bend_mm": round(max(abs(ch["lean"][i]) for i in bend), 2),
+                  "bend_force_N": round(max(abs(ch["fingers"][i] - ch["thumb"][i]) for i in bend), 3),
+                  "clamp_N": round(clamp_hold, 3), "peak_disp_mm": round(peak * 1000, 2),
+                  "vertices": int(m.flex_vertnum[fid]), "cells": f"{cells[0]} x {cells[1]} x {cells[2]}, quadratic", "nodes": int(m.flex_nodenum[fid])},
+        "focus": [0, 0, ZB + H - 0.02], "view": {"distance": 0.36, "azimuth": 20, "elevation": 18},
+    })
+    return out, rig
 
 # --------------------------------------------------------------------------------------------- carton flap
 def carton_flap():

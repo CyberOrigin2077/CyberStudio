@@ -35,7 +35,7 @@
 | `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the five screens of the flow, and the views two stages open into (CyberMimic: the bench at `/workspace`, teacher replay, arena; CyberPhysics: the material probes at `/physics`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
+| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the screens of the flow, and the views two modules open into (CyberMimic: the bench at `/workspace`, teacher replay, arena; CyberPhysics: the fit at `/fit`, the material probes at `/physics`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
 | `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
 | `mcp_server.py` | 15 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
@@ -43,19 +43,21 @@
 
 ## The flow
 
-Five stages take one recording to something the Studio remembers. Each has a screen; all are served by `server.py` and sit in one shell: `web/assets/shell.css` and `flow.js` draw the title bar (the five stages as steps, each ring coloured from `/api/flow`, which says how the followed sub-clip stands at that stage) and the bar of the current stage with its views. `flow.css` holds the docked panes of the flow screens. The 3D pages (bench, teacher replay, material probes) load `shell.css` only and fill the room under the two bars.
+Five modules take one recording to something the Studio remembers. CyberMimic (policy learning) and CyberPhysics (physical parameter learning) are one step done side by side: each hands the other what it has, and both deposit into CyberMemory. A deployment step on the CyberDex hand comes after; it is not built and is shown as a placeholder. Each module has a screen; all are served by `server.py` and sit in one shell: `web/assets/shell.css` and `flow.js` draw the title bar (the steps, each coloured from `/api/flow`, which says how the followed sub-clip stands there, what the two parallel modules exchange under `loop`, and that `deploy` is not built) and the bar of the current module with its views. `flow.css` holds the docked panes of the flow screens. The 3D pages (bench, teacher replay, material probes) load `shell.css` only and fill the room under the two bars.
 
 | Stage | Screen | Reads | Written by |
 |---|---|---|---|
 | CyberData | `/data` | `web/assets/cyberdata.json` (scene types), `scribe-segments.json` | hand-written, `tools/pipeline/export_web.py` |
 | CyberScribe | `/scribe` | `web/assets/scribe/`: body and tactile signals, hand landmarks, labels, contact events, sub-clips, the retarget report | the recording bundle, `annotate.py`, `retarget.py`, `export_web.py` |
 | CyberMimic | `/mimic` | `/api/arena` (unit A, chained task), `scribe-reference.json` and the replay video (unit B, single hand) | `arena.py`, `simenv.py` |
-| CyberPhysics | `/measure` | `scribe-sim.json`: glove contact and simulated contact per site, forces, object height, gates | `simenv.py`, `export_web.py` |
+| CyberPhysics · Eval | `/measure` | `scribe-sim.json`: glove contact and simulated contact per site, forces, object height, gates. `scribe-twin.json` and `.bin`: the person's hand, the object and CyberDex in one frame and on one clock, drawn in the browser by `web/assets/twin.js` | `simenv.py`, `twin.py`, `export_web.py` |
+| CyberPhysics · Fit | `/fit` | `scribe-fit.json` (`cyberstudio.physics_fit/v1`): the grid of fingertip friction and object mass, the baseline, the fitted value, and the replay at it | `identify.py` |
+| CyberPhysics · Diag | `/physics` | `web/assets/physics/`: `lab.json.gz`, `xmas.json.gz`, and `soft.json.gz` (the deformable-object probes, listed under both scenes) | `tools/physics/build.py` |
 | CyberMemory | `/memory` | `/api/memory` | `deposit.py`, validated by `cybermemory.py` |
 
-`tools/pipeline/run.py` runs the six steps (load, annotate, retarget, replay, measure, deposit) on one sub-clip. It needs numpy, scipy and mujoco and reads the CyberDex model from `CyberMimic/`. The package itself stays standard-library only: it serves what the run wrote.
+`tools/pipeline/run.py` runs the eight steps (load, annotate, retarget, replay, measure, fit, twin, deposit) on one sub-clip. It needs numpy, scipy and mujoco and reads the CyberDex model from `CyberMimic/`. The package itself stays standard-library only: it serves what the run wrote.
 
-The replay is the retargeted reference followed by joint servos in CPU MuJoCo with no residual, so its evidence level is `teacher_replay`. No policy is trained anywhere in the flow yet. A skill whose gates did not all pass cannot be deposited as a success: `cybermemory.validate_skill` refuses it.
+The replay is the retargeted reference followed by joint servos in CPU MuJoCo with no residual, so its evidence level is `teacher_replay`. No policy is trained anywhere in the flow yet. The fit is a fit in simulation to one recording: it gives a lower bound on fingertip friction at an assumed mass, and the replay at the hand model's own friction stays the gate. A skill whose gates did not all pass cannot be deposited as a success: `cybermemory.validate_skill` refuses it.
 
 The system is English only. `tests/test_packaging.py` fails if a file in `CyberStudioAgent/` holds Chinese text.
 

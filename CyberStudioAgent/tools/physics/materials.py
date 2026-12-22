@@ -29,9 +29,14 @@ MATERIALS = {
     "carton": dict(name="Corrugated carton", kind="rigid", density=None, young=None, poisson=None, mu=0.60, color="#b98d5e", rough=0.9, source="observed",
                    note="Crease modelled as dry friction with no spring-back, set so that a flap left open stays where it is, as seen on the real carton. "
                         "The torque value is chosen to reproduce that, it is not a measured torque. Masses are placeholders."),
+    # ---- deformable bench ----
+    "foam": dict(name="Soft foam slice", kind="soft", density=250, young=40e3, poisson=0.15, mu=0.80, color="#eadfc6", rough=0.95, source="assumed",
+                 note="Stand-in for a soft slice such as bread. Stiffness and density are picked in the range of soft foams and bread crumb. "
+                      "One elastic solid: it does not tear, crumble or keep a dent."),
 }
 
 SOURCES = {
     "typical": "Typical handbook value for this class of material. Not measured on our objects or with our fingertip pads.",
     "observed": "Set to reproduce behaviour seen on the real object. Not an instrumented measurement.",
+    "assumed": "Placeholder picked in a plausible range. Not from a handbook and not measured.",
 }

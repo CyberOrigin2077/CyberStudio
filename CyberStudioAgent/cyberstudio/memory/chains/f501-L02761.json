@@ -152,15 +152,33 @@
   },
   {
    "n": 10,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Fit fingertip friction and object mass to the recording",
+   "decision": "The replay is run again over 12 values of fingertip friction and 8 of object mass, from 9 starts each. At the assumed mass the piece is carried from a fingertip friction of 0.7 up, in 6 of 9 starts, and in none at the hand model's 0.3. Friction and mass trade off, so this is a lower bound on friction and not a measurement.",
+   "numbers": {
+    "rollouts": 900,
+    "fingertip_friction_model": 0.3,
+    "fingertip_friction_needed": 0.7,
+    "at_mass_kg": 0.05,
+    "carried_share_model": 0.0,
+    "carried_share_fitted": 0.667,
+    "contact_agreement_model": 0.796,
+    "contact_agreement_fitted": 0.904
+   },
+   "link": "/fit"
+  },
+  {
+   "n": 11,
    "stage": "mimic",
    "status": "not_run",
    "what": "Train a residual policy",
-   "decision": "Not run. A policy on top of a reference that drops the piece would learn to repair the reference, so the hold is fixed first. GPU training was not available here.",
+   "decision": "Not run. The reference alone carries the piece from 6 of 9 starts at the fitted friction and from none at the hand model's. Holding it from every start is what a policy is for. No training was run here.",
    "numbers": {},
    "link": "/mimic"
   },
   {
-   "n": 11,
+   "n": 12,
    "stage": "memory",
    "status": "ok",
    "what": "Deposit the skill and this chain",
@@ -226,12 +244,21 @@
    "support": {
     "episodes": 1
    }
+  },
+  {
+   "id": "R7",
+   "from_step": 10,
+   "when": "The static hold passes, the carry fails, and friction and mass were assumed rather than measured",
+   "then": "Sweep friction and mass before changing the reference. Here the carry holds from a fingertip friction of 0.7 up at 50 g, and never at the model's 0.3.",
+   "support": {
+    "episodes": 1
+   }
   }
  ],
  "open": [
-  "Make the carry hold: check the wrist path after the lift, servo lag and the friction margin.",
-  "Train a residual policy once the replay holds, then evaluate it on its own.",
-  "Weigh the object and measure fingertip friction.",
+  "Measure the friction of the real CyberDex pads. The fit asks for at least 0.7 at 50 g.",
+  "Weigh the object.",
+  "Train a residual policy so that the carry holds from every start, then evaluate it on its own.",
   "Run a second episode so that each rule rests on more than one case."
  ],
  "written_by": "tools/pipeline/run.py"

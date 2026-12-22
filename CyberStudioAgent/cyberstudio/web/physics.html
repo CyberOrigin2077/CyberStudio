@@ -46,6 +46,8 @@
   .tag { font: 600 9.5px var(--mono); letter-spacing: 0.04em; padding: 2px 6px; border-radius: 5px; margin-left: auto; white-space: nowrap; }
   .tag.typical { background: rgb(var(--amber-rgb) / .12); color: var(--amber); }
   .tag.observed { background: var(--ac-soft); color: var(--ac-hi); }
+  .tag.assumed { background: rgb(var(--cr) / .08); color: var(--ink-3); }
+  #probes .group { font: 600 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); margin: 8px 2px 0; }
   .plot { margin-top: 9px; }
   .plot:first-of-type { margin-top: 0; }
   .plot-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); margin-bottom: 3px; }
@@ -137,7 +139,7 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
 const SCENE = (params.get('scene') || CyberStage.theme()) === 'xmas' ? 'xmas' : 'lab';
-let data = null, P = null, duration = 0, T = 0;
+let data = null, doc = null, probes = [], P = null, duration = 0, T = 0;   // `doc` is the recording the shown probe comes from
 let playing = FREEZE_T === null;
 let speed = Number(params.get('speed') || 1);
 
@@ -243,7 +245,7 @@ function poseHand(frame, o) {
 
 /* ---------- materials and bodies ---------- */
 function look(id, color) {
-  const m = id ? data.materials[id] : null;
+  const m = id ? doc.materials[id] : null;
   const o = { color: lin(m ? m.color : (color || '#808890')), roughness: m ? m.rough : 0.6, metalness: (m && m.metal) || 0, envMapIntensity: m && m.metal ? 0.9 : 0.35 };
   if (m && m.opacity) Object.assign(o, { transparent: true, opacity: m.opacity, envMapIntensity: 1.1 });
   return new THREE.MeshStandardMaterial(o);
@@ -315,17 +317,17 @@ function buildProbe(p) {
     probeGroup.add(m);
   }
   for (const b of p.bodies) {
-    const g = new THREE.Group(), m = boxMesh(b.half, look(b.material));
+    const g = new THREE.Group(), m = boxMesh(b.half, look(b.material, b.color));
     if (b.offset) m.position.set(...b.offset);
     g.add(m); probeGroup.add(g);
     P.bodies.push({ g, pose: f32(p.objects[b.name]) });
   }
   for (const [name, fx] of Object.entries(p.flex)) {
-    const verts = u16(fx.verts), n = fx.nvert, base = lin(data.materials[fx.material].color);
+    const verts = u16(fx.verts), n = fx.nvert, base = lin(doc.materials[fx.material].color);
     const geo = new THREE.BufferGeometry();
     const pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3), col = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
     geo.setAttribute('position', pos); geo.setAttribute('color', col); geo.setIndex(fx.triangles);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: data.materials[fx.material].rough, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: doc.materials[fx.material].rough, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide }));
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     // The edges of the surface triangles, to show the mesh the solver works on.
     const seen = new Set(), edges = [];
@@ -431,40 +433,44 @@ function modulus(v) { return v >= 1e9 ? (v / 1e9).toFixed(v < 1e10 ? 1 : 0) + ' 
 const FACT_LABEL = { mass_g: ['Mass', 'g'], weight_N: ['Weight', 'N'], hold_grip_N: ['Thumb force, holding', 'N'], hold_use: ['Friction used, holding', '× limit'], slide_thumb_N: ['Thumb force at slide', 'N'],
   slip_grip_N: ['Weight / 2μ', 'N'], slides_at_s: ['Starts to slide at', 's'], peak_indent_mm: ['Deepest dent', 'mm'],
   peak_disp_mm: ['Peak displacement', 'mm'], tip_stiffness_N_per_mm: ['Stiffness at fingertip', 'N/mm'], vertices: ['Mesh vertices', ''], elements: ['Tetrahedra', ''], footprint_cell_mm2: ['Footprint resolution', 'mm²'],
-  residual_mm: ['Shape change left, whole block', 'mm'], dent_left_mm: ['Dent left after release', 'mm'], hold_ripple_pct: ['Force ripple while holding', '% of command'], crease_friction_mNm: ['Crease friction', 'mN·m'], flap_mass_g: ['Flap mass', 'g'], final_angle_deg: ['Flap left at', 'deg'] };
+  residual_mm: ['Shape change left, whole block', 'mm'], dent_left_mm: ['Dent left after release', 'mm'], hold_ripple_pct: ['Force ripple while holding', '% of command'], crease_friction_mNm: ['Crease friction', 'mN·m'], flap_mass_g: ['Flap mass', 'g'], final_angle_deg: ['Flap left at', 'deg'],
+  free_length_mm: ['Free length', 'mm'], sag_mm: ['Sag under own weight', 'mm'], push_mm: ['Pushed down by', 'mm'], hold_force_mN: ['Fingertip force, holding', 'mN'], load_arm_mm: ['Clamp to fingertip', 'mm'],
+  finger_stiffness_N_per_m: ['Stiffness felt at the fingertip', 'N/m'], level_stiffness_N_per_m: ['Level beam, same place', 'N/m'], pinch_N: ['Pinch force, holding', 'N'], squeeze_mm: ['Squeeze under the pads', 'mm'],
+  squeeze_pct: ['Squeeze, share of thickness', '%'], bend_mm: ['Top edge carried by', 'mm'], bend_force_N: ['Force that bends it, peak', 'N'], clamp_N: ['Carried by the clamp, holding', 'N'], cells: ['Elastic cells', ''], nodes: ['Cell nodes', ''] };
 function fillPanel(p) {
   $('title').textContent = p.title;
   $('summary').textContent = p.summary;
-  const facts = [['Engine', `${data.engine.name} ${data.engine.version} · ${data.engine.device}`], ['Time step', `${(p.engine.timestep * 1000).toFixed(2)} ms · ${p.engine.integrator}`],
+  const facts = [['Engine', `${doc.engine.name} ${doc.engine.version} · ${doc.engine.device}`], ['Time step', `${(p.engine.timestep * 1000).toFixed(2)} ms · ${p.engine.integrator}`],
     ['Recording', `${p.duration} s · ${p.frames} frames at ${p.fps} Hz`], ['Control', 'fixed script, no policy']];
   for (const [k, v] of Object.entries(p.facts || {})) if (v !== null && FACT_LABEL[k]) facts.push([FACT_LABEL[k][0], `${typeof v === 'number' ? +v.toFixed(3) : v} ${FACT_LABEL[k][1]}`]);
-  if (data.coarse) facts.push(['Resolution', 'coarse preview build']);
+  if (doc.coarse) facts.push(['Resolution', 'coarse preview build']);
   $('facts').innerHTML = facts.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('');
   $('materials').innerHTML = p.materials.map(id => {
-    const m = data.materials[id], rows = [];
+    const m = doc.materials[id], rows = [];
     if (m.density) rows.push(['Density', `${m.density} kg/m³`]);
     if (m.young) rows.push(["Young's modulus", modulus(m.young)]);
     if (m.poisson !== null && m.poisson !== undefined) rows.push(["Poisson's ratio", m.poisson.toFixed(2)]);
-    rows.push(['Friction, pad on it', `μ = ${m.mu.toFixed(2)}`], ['Simulated as', m.kind === 'soft' ? 'soft body (tetrahedra)' : 'rigid body']);
-    return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.name)}</span><span class="tag ${m.source}" title="${esc(data.sources[m.source])}">${m.source.toUpperCase()}</span></div>
+    rows.push(['Friction, pad on it', `μ = ${m.mu.toFixed(2)}`], ['Simulated as', m.kind === 'soft' ? (p.facts && p.facts.cells ? 'soft body (quadratic cells)' : 'soft body (tetrahedra)') : 'rigid body']);
+    return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.name)}</span><span class="tag ${m.source}" title="${esc(doc.sources[m.source])}">${m.source.toUpperCase()}</span></div>
       <div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>${m.note ? `<div class="fine" style="color:var(--ink-4);margin-top:5px;">${esc(m.note)}</div>` : ''}</div>`;
-  }).join('') + `<div class="fine" style="color:var(--ink-4);margin-top:8px;">TYPICAL: ${esc(data.sources.typical)}${p.materials.some(id => data.materials[id].source === 'observed') ? '<br>OBSERVED: ' + esc(data.sources.observed) : ''}</div>`;
+  }).join('') + `<div class="fine" style="color:var(--ink-4);margin-top:8px;">${[...new Set(p.materials.map(id => doc.materials[id].source))].map(k => k.toUpperCase() + ': ' + esc(doc.sources[k])).join('<br>')}</div>`;
   $('checks').innerHTML = p.checks.map(c => {
     const tol = c.tolerance_kind === 'rel' ? `±${(c.tolerance * 100).toFixed(0)}%` : c.tolerance_kind === 'max' ? 'upper limit' : `±${+c.tolerance.toFixed(3)} ${c.unit}`;
     return `<div class="check"><b class="${c.pass ? 'ok' : 'bad'}">${c.pass ? '✓' : '✗'}</b><span>${esc(c.label)}</span>
       <span class="num">expected ${c.expected} ${c.unit} · simulated ${c.measured} ${c.unit} · ${tol}</span>${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</div>`;
   }).join('');
-  $('limits').innerHTML = data.limits.map(l => `<li>${esc(l)}</li>`).join('');
+  $('limits').innerHTML = doc.limits.map(l => `<li>${esc(l)}</li>`).join('');
   $('ticks').innerHTML = p.events.map(e => `<div class="tick" title="${esc(e.label)}" style="left:${(100 * e.t / duration).toFixed(2)}%"></div>`).join('');
   const mm = (0.01 / P.forceScale);
   $('scale').innerHTML = `<div><i style="background:#2fe07a"></i>contact force on the hand · 10 mm = ${mm.toFixed(mm < 1 ? 2 : 1)} N</div><div><i style="background:#ff9a3d"></i>same, at the edge of its friction cone (sliding)</div><div><i style="background:rgba(105,237,172,0.4);height:8px;vertical-align:0"></i>friction cone, half-angle atan μ</div>`
-    + (P.flex.length ? `<div>displacement 0<span class="ramp" style="background:linear-gradient(90deg, ${data.materials[P.flex[0].fx.material].color}, #ff7a1a 60%, #fff1c9)"></span>${(P.flex[0].peak * 1000).toFixed(1)} mm</div>` : '');
+    + (P.flex.length ? `<div>displacement 0<span class="ramp" style="background:linear-gradient(90deg, ${doc.materials[P.flex[0].fx.material].color}, #ff7a1a 60%, #fff1c9)"></span>${(P.flex[0].peak * 1000).toFixed(1)} mm</div>` : '');
 }
 
 function show(id) {
-  const p = data.probes.find(x => x.id === id) || data.probes[0];
+  const p = probes.find(x => x.id === id) || probes[0];
+  doc = p.doc;
   buildProbe(p); buildPlots(p); fillPanel(p);
-  for (const b of $('probes').children) b.classList.toggle('on', b.dataset.id === p.id);
+  for (const b of $('probes').querySelectorAll('button')) b.classList.toggle('on', b.dataset.id === p.id);
   T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
   playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
   const q = new URLSearchParams(location.search); q.set('scene', SCENE); q.set('probe', p.id);
@@ -502,9 +508,18 @@ $('scene-select').onchange = () => { location.search = '?scene=' + $('scene-sele
     const res = await fetch(`/assets/physics/${SCENE}.json.gz`);
     if (!res.ok) throw new Error(`No recording for scene ${SCENE} (HTTP ${res.status}). Run tools/physics/build.py.`);
     data = await res.json();
+    // The deformable-object probes are one recording, listed under both scenes.
+    const soft = await fetch('/assets/physics/soft.json.gz').then(r => r.ok ? r.json() : null).catch(() => null);
+    const button = (p) => `<button data-id="${p.id}">${esc(p.title)}</button>`;
+    let list = '';
+    for (const d of [data, soft]) {
+      if (!d) continue;
+      for (const p of d.probes) { p.doc = d; probes.push(p); }
+      list += (d === soft ? `<div class="group">${esc(d.title)}</div>` : '') + d.probes.map(button).join('');
+    }
     await loadHand();
-    $('probes').innerHTML = data.probes.map(p => `<button data-id="${p.id}">${esc(p.title)}</button>`).join('');
-    for (const b of $('probes').children) b.onclick = () => show(b.dataset.id);
+    $('probes').innerHTML = list;
+    for (const b of $('probes').querySelectorAll('button')) b.onclick = () => show(b.dataset.id);
     resizeStage();
     show(params.get('probe'));
     requestAnimationFrame(animate);

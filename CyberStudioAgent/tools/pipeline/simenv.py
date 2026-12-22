@@ -37,6 +37,7 @@ class Scenario:
     dxy: tuple = (0.0, 0.0)      # object start offset, metres
     mass: float = OBJECT_MASS
     mu: float = OBJECT_MU
+    tip_mu: Optional[float] = None   # sliding friction of every hand geom; None keeps the hand model's values
 
 
 class HandObjectEnv:
@@ -120,11 +121,24 @@ class HandObjectEnv:
         d.qpos[self.obj_qadr:self.obj_qadr + 3] = p; d.qpos[self.obj_qadr + 3:self.obj_qadr + 7] = self.obj_ref[0, 3:]
         d.mocap_pos[0] = p; d.mocap_quat[0] = self.obj_ref[0, 3:]
         d.eq_active[self.pin] = 1
-        m.body_mass[self.obj_body] = sc.mass
-        m.body_inertia[self.obj_body] = self._inertia0 * (sc.mass / OBJECT_MASS) if hasattr(self, "_inertia0") else m.body_inertia[self.obj_body]
         if not hasattr(self, "_inertia0"):
             self._inertia0 = m.body_inertia[self.obj_body].copy()
-        m.geom_friction[self.obj_geom, 0] = sc.mu
+            self._tip_mu0 = m.geom_friction[:, 0].copy()
+        if (sc.mass, sc.mu, sc.tip_mu) != getattr(self, "_physics", None):
+            m.body_mass[self.obj_body] = sc.mass
+            m.body_inertia[self.obj_body] = self._inertia0 * (sc.mass / OBJECT_MASS)
+            m.geom_friction[self.obj_geom, 0] = sc.mu
+            hand = self.geom_site >= 0
+            m.geom_friction[hand, 0] = self._tip_mu0[hand] if sc.tip_mu is None else sc.tip_mu
+            # The solver scales constraints by the inverse weights computed from the masses, so they are computed
+            # again; without this a piece of another mass blows up the moment the pin comes off.
+            mj.mj_setConst(m, d)
+            mj.mj_resetData(m, d)
+            d.qpos[self.hand_qadr] = self.q_ref[0]
+            d.qpos[self.obj_qadr:self.obj_qadr + 3] = p; d.qpos[self.obj_qadr + 3:self.obj_qadr + 7] = self.obj_ref[0, 3:]
+            d.mocap_pos[0] = p; d.mocap_quat[0] = self.obj_ref[0, 3:]
+            d.eq_active[self.pin] = 1
+            self._physics = (sc.mass, sc.mu, sc.tip_mu)
         d.ctrl[self.ctrl_of] = self.q_ref[0]
         mj.mj_forward(m, d)
         self.dxy = np.array(sc.dxy)
@@ -222,10 +236,10 @@ def rollout(env: HandObjectEnv, policy=None, sc: Scenario = Scenario(), record: 
     return out
 
 
-def hold_test(env: HandObjectEnv, freeze_step: int, steps: int = 150) -> dict:
+def hold_test(env: HandObjectEnv, freeze_step: int, steps: int = 150, sc: Scenario = Scenario()) -> dict:
     """Stop the reference at `freeze_step`, a step at which every planned pad is pressing, let go of the pin and
     wait. Tells a grasp that cannot hold the piece at all from one that loses it only once the hand moves."""
-    env.reset()
+    env.reset(sc)
     p0 = None
     for k in range(freeze_step + steps):
         _, force = env.step(min(k, freeze_step))
@@ -239,7 +253,7 @@ def hold_test(env: HandObjectEnv, freeze_step: int, steps: int = 150) -> dict:
             "what": "reference stopped at the last step before the lift, pin released, hand kept still"}
 
 
-def render_video(env: HandObjectEnv, target, size=(640, 480), fps: int = 50) -> bool:
+def render_video(env: HandObjectEnv, target, size=(640, 480), fps: int = 50, sc: Scenario = Scenario()) -> bool:
     """The zero-residual replay as a video, one frame per control step. False when no renderer or encoder is available.
     Contact points and contact forces are drawn, so the picture shows what the contact rows report."""
     import shutil
@@ -265,7 +279,7 @@ def render_video(env: HandObjectEnv, target, size=(640, 480), fps: int = 50) -> 
     proc = subprocess.Popen([ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
                              "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-crf", "23", "-pix_fmt", "yuv420p",
                              "-movflags", "+faststart", str(target)], stdin=subprocess.PIPE)
-    env.reset()
+    env.reset(sc)
     look = None
     for k in range(env.K):
         env.step(k)

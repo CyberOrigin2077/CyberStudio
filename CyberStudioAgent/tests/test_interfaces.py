@@ -312,7 +312,7 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
-        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scribe", "/mimic", "/measure", "/memory"):
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scribe", "/mimic", "/measure", "/fit", "/memory"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
@@ -329,15 +329,19 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual((flow["recording"], flow["episode"]), ("F501", "L02761"))
         self.assertEqual(list(flow["stages"]), ["data", "scribe", "mimic", "physics", "memory"])
-        self.assertEqual([s["tone"] for s in flow["stages"].values()], ["ok", "ok", "warn", "bad", "warn"])
+        self.assertEqual([s["tone"] for s in flow["stages"].values()], ["ok", "ok", "warn", "warn", "warn"])
         self.assertIn("no policy trained", flow["stages"]["mimic"]["note"])     # a replay of the reference is not a trained policy
-        self.assertIn("not lifted", flow["stages"]["physics"]["note"])
+        self.assertIn("does not lift it", flow["stages"]["physics"]["note"])     # the fit is a caveat, the hand model's own friction still fails
+        self.assertRegex(flow["stages"]["physics"]["note"], r"carries the piece from \d of \d starts")
+        self.assertEqual((flow["loop"]["to_physics"]["to"], flow["loop"]["to_mimic"]["from"]), ("/measure", "/fit"))   # the two exchange what they have
+        self.assertEqual(flow["deploy"], {"tone": "off", "note": "not built yet"})
         self.assertIn("as a failure", flow["stages"]["memory"]["note"])
 
     def test_every_stage_view_sits_in_the_shared_shell(self):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
-        for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"), ("physics", "eval", "/measure"), ("physics", "diag", "/physics")):
+        for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"),
+                                  ("physics", "eval", "/measure"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
             with urllib.request.urlopen(self.base + href, timeout=20) as res:

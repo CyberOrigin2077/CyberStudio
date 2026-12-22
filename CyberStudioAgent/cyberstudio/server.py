@@ -306,7 +306,7 @@ PAGES = {
     "/": "home.html", "/home": "home.html",
     "/workspace": "index.html", "/index.html": "index.html",
     "/data": "data.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
-    "/mimic": "mimic.html", "/measure": "measure.html", "/cyberphysics": "measure.html", "/memory": "memory.html",
+    "/mimic": "mimic.html", "/measure": "measure.html", "/cyberphysics": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
@@ -315,15 +315,16 @@ MEDIA_ROOT = HOME / "media"
 
 
 def flow_state() -> dict:
-    """How the followed sub-clip stands at each stage of the flow. The title bar of every screen colours its five
-    steps from this: passed, passed with a caveat, failed, or not run."""
+    """How the followed sub-clip stands at each stage of the flow. The title bar of every screen colours its steps
+    from this: passed, passed with a caveat, failed, or not run. CyberMimic and CyberPhysics are one step done by
+    two, so `loop` says what each hands to the other."""
     def read(name: str):
         try:
             return json.loads((WEB_ROOT / "assets" / "scribe" / name).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
 
-    seg, ref, sim = read("scribe-segments.json"), read("scribe-reference.json"), read("scribe-sim.json")
+    seg, ref, sim, fit = (read(name) for name in ("scribe-segments.json", "scribe-reference.json", "scribe-sim.json", "scribe-fit.json"))
     try:
         chains = cybermemory.index()["chains"]
     except Exception:
@@ -334,17 +335,36 @@ def flow_state() -> dict:
         stages["data"] = {"tone": "ok", "note": f"1 real recording, {seg['recording']}"}
         cut = f"{seg['totals']['episodes']} sub-clips cut by touch"
         stages["scribe"] = {"tone": "ok", "note": cut + ", 1 moved onto CyberDex"} if ref else {"tone": "warn", "note": cut + ", none moved onto CyberDex"}
+    trained = bool(ref) and (ref.get("training") or {}).get("status") == "trained"
     if ref:
-        trained = (ref.get("training") or {}).get("status") == "trained"
         stages["mimic"] = {"tone": "ok", "note": "policy trained"} if trained else {"tone": "warn", "note": "reference replay only, no policy trained"}
     if sim:
         agreement = f"contact agreement {sim['agreement']:.2f}"
         stages["physics"] = {"tone": "ok", "note": agreement + ", piece lifted and placed"} if sim["outcome"]["success"] else {"tone": "bad", "note": agreement + ", piece not lifted"}
+    loop = {
+        "to_physics": {"tone": "ok" if trained else "warn", "short": "policy rollouts" if trained else "reference replay",
+                       "what": "policy rollouts" if trained else "the reference replay",
+                       "note": "Rollouts of the trained policy." if trained else "No policy yet, so CyberPhysics measures the retargeted reference, replayed by the joint servos.",
+                       "from": "/mimic#hand", "to": "/measure"} if ref else None,
+        "to_mimic": None,
+    }
+    if sim and fit:
+        base, best, starts = fit["baseline"], fit["fitted"], fit["grid"]["starts"]
+        carried = round(best["carried_share"] * starts)
+        # The replay at the hand model's own friction is still the gate, so a fit that carries the piece is a caveat.
+        if not sim["outcome"]["success"]:
+            stages["physics"] = {"tone": "warn", "note": f"fingertip friction fitted to the recording: {best['pad_friction']:g} carries the piece from {carried} of {starts} starts; "
+                                                         f"the hand model's {base['pad_friction']:g} does not lift it"}
+        loop["to_mimic"] = {"tone": "warn", "short": f"friction ≥ {best['pad_friction']:g}", "what": "fitted contact parameters",
+                            "note": f"Fingertip friction {best['pad_friction']:g} or more at {best['mass_kg'] * 1000:g} g (hand model: {base['pad_friction']:g}). "
+                                    f"The replay then carries the piece from {carried} of {starts} starts; the other {starts - carried} are left for a policy.",
+                            "from": "/fit", "to": "/mimic#hand"}
     chain = next((c for c in chains if seg and c.get("episode") == seg.get("chained")), chains[0] if chains else None)
     if chain:
         kept = f"{len(chain['rules'])} rules kept"
         stages["memory"] = {"tone": "ok", "note": kept} if chain["outcome"] == "success" else {"tone": "warn", "note": kept + f", as a {chain['outcome']}"}
-    return {"recording": seg["recording"] if seg else None, "episode": seg.get("chained") if seg else None, "stages": stages}
+    return {"recording": seg["recording"] if seg else None, "episode": seg.get("chained") if seg else None, "stages": stages,
+            "loop": loop, "deploy": {"tone": "off", "note": "not built yet"}}
 
 
 class CyberStudioHandler(BaseHTTPRequestHandler):

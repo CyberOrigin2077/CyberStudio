@@ -1,8 +1,11 @@
 """Regenerates the recorded physics scenes served by the workspace at /physics.
 
-    python tools/physics/build.py            # hand mesh and both scenes
-    python tools/physics/build.py lab        # one scene: lab, xmas, or hand
+    python tools/physics/build.py            # hand mesh and all scenes
+    python tools/physics/build.py lab        # one part: lab, xmas, soft, or hand
     python tools/physics/build.py --coarse   # coarse soft bodies, for a quick look
+
+"lab" and "xmas" follow the backdrop of the workspace. "soft" holds the deformable-object probes, which the page
+lists under both.
 
 Needs mujoco (4.x), numpy and scipy. Output goes to cyberstudio/web/assets/physics/ and is committed, so the
 workspace itself needs none of them. The soft-body probes take a few minutes each.
@@ -70,8 +73,23 @@ SCENES = {
              lambda coarse: probes.pinch_lift("giftbox")),
         ],
     },
+    "soft": {
+        "title": "Deformable objects",
+        "limits": {2: "The numbers of the foam slice are marked assumed: placeholders picked in a plausible range, not handbook values. None was measured on our objects or with our fingertip pads.",
+                   5: "Soft bodies are linear-elastic solids: no plasticity, no viscoelastic creep, no foam collapse, no tearing, and they soften at large strain. "
+                      "The foam slice is a grid of quadratic cells, because a mesh of linear tetrahedra of the same size bends far too stiffly."},
+        "probes": [
+            ("bend-foam", "Bend a foam slice", "A slice of soft foam, a stand-in for a slice of bread, is held in a clamp at one end. Its support is lowered away and it sags under its own weight. "
+             "Then the index fingertip pushes the free end down by a centimetre, holds, and lets go. The force is a few hundredths of a newton. "
+             "The fingertip feels the slice stiffer than a level beam would be, because the slice already hangs at an angle and the pad's friction holds its end back.",
+             lambda coarse: probes.bend_foam(cells=(5, 2, 1), count=(16, 9, 4)) if coarse else probes.bend_foam()),
+            ("pinch-foam", "Pinch and bend a foam slice", "The same slice stands in a clamp. Thumb against index and middle finger pinch it near its top with 0.5 N, "
+             "then the hand carries the pinch 8 mm towards the thumb and 8 mm towards the fingers, which bends the slice, and lets go. "
+             "While the slice is bent, the forces on its two faces differ: the difference is what bends it.",
+             lambda coarse: probes.pinch_foam()),
+        ],
+    },
 }
-
 
 def clean(x):
     """JSON-ready: numpy scalars to Python, NaN to None."""
@@ -90,9 +108,10 @@ def clean(x):
 
 def build_scene(scene_id, coarse=False):
     spec = SCENES[scene_id]
+    limits = [spec.get("limits", {}).get(i, text) for i, text in enumerate(LIMITS)]
     out = {"format": "cyberstudio.physics/1", "scene": scene_id, "title": spec["title"], "coarse": coarse,
            "engine": {"name": "MuJoCo", "version": mj.__version__, "device": "CPU"},
-           "limits": LIMITS, "sources": SOURCES, "materials": {}, "probes": []}
+           "limits": limits, "sources": SOURCES, "materials": {}, "probes": []}
     for pid, title, summary, run in spec["probes"]:
         t0 = time.time()
         rec, _ = run(coarse)
@@ -204,7 +223,7 @@ def export_hand():
 
 def main(argv):
     coarse = "--coarse" in argv
-    what = [a for a in argv if not a.startswith("--")] or ["hand", "lab", "xmas"]
+    what = [a for a in argv if not a.startswith("--")] or ["hand", "lab", "xmas", "soft"]
     for name in what:
         print(name, flush=True)
         if name == "hand":

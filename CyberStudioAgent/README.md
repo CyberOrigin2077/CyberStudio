@@ -6,24 +6,26 @@
 
 ![Pipeline](docs/pipeline_preview.png)
 
-## The flow: five screens, from a recording to memory
+## The flow: from a recording to memory
 
-`cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five stages a recording goes through and how far the one run so far got at each.
+`cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five modules a recording goes through and how far the one run so far got at each.
 
-Every screen sits in one shell. The title bar is the process: Pipeline, then the five stages in order, each with a ring coloured by how the run stands there (passed, passed with a caveat, failed, not run), a back arrow and a button for the next stage. Under it, the bar of the stage you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval and Diag.
+Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberMimic and CyberPhysics are one step, done side by side: CyberMimic learns the policy, CyberPhysics learns the physical parameters, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval, Fit and Diag.
 
 | Screen | Address | What it is |
 |---|---|---|
-| Pipeline | `/` | The five stages as one graph, with the state of this run on the right |
-| 01 CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
-| 02 CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
-| 03 CyberMimic · Overview | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine |
-| 03 CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
-| 03 CyberMimic · Teacher | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
-| 03 CyberMimic · Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
-| 04 CyberPhysics · Eval | `/measure` | The recording and the simulation side by side, glove contact against simulated contact on the same sites and the same clock, and the gates the run passed |
-| 04 CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, with forces, friction and deformation checked against the simulation's own inputs |
-| 05 CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
+| Pipeline | `/` | The modules as one graph, CyberMimic and CyberPhysics side by side with what passes between them, and the state of this run |
+| CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
+| CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
+| CyberMimic · Overview | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine, drawn in 3D, replayed with the hand model's friction or the fitted one |
+| CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
+| CyberMimic · Teacher | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
+| CyberMimic · Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
+| CyberPhysics · Eval | `/measure` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
+| CyberPhysics · Fit | `/fit` | Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
+| CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
+| CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
+| Deploy | none | Deployment on the CyberDex hand. Not built |
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
 
 **What has gone through the flow so far is one episode:** a three-finger pinch that lasts 1.46 s, cut from the real recording. Read this before quoting anything from these screens:
@@ -31,6 +33,8 @@ The names follow the paper; the fold "Names in the paper" on the Pipeline screen
 - The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and every number on the CyberPhysics screen were computed here.
 - **No policy was trained.** What plays in CyberMimic B and CyberPhysics is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`). GPU training and GPU evaluation were not run.
 - The pads touch the piece when the glove says they do (within 10 ms), and the grasp holds while the hand is still. **Once the hand moves the piece is left behind: it is not lifted, carried or placed.** Contact agreement is 0.79. The skill is kept in memory as a failure, with the gates it passed and the ones it did not.
+- **The fit is a fit in simulation to this one recording.** The reference is replayed over a grid of fingertip friction and object mass, from 9 starts each (900 rollouts, about 40 s on a CPU). At the assumed mass of 50 g, the hand model's friction of 0.3 carries the piece from 0 of 9 starts and 0.7 carries it from 6 of 9. That value is a lower bound at the assumed mass, not a measured friction of the CyberDex pads: friction and mass trade off against each other and the recording cannot tell them apart. The other 3 starts are left for a policy. The run is still filed as a failure, because the replay at the hand model's own friction is the gate.
+- **The hand twin in Eval is the recorded hand pose played back.** It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard. The six palm sites are placed on the twin by rule, and the simulation reads the palm as one site.
 - The object's mass is assumed and fingertip friction is the hand model's value. The glove gives contact-related readings, not calibrated forces, so the thresholds that turn them into contact are uncalibrated and slip is never reported. The gift box is not simulated.
 - Nothing ran on a real hand.
 
@@ -40,7 +44,7 @@ The run is one command. It needs numpy, scipy and mujoco, and the CyberDex model
 
 ```bash
 cd tools/pipeline
-PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, deposit; about 8 s
+PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, fit, twin, deposit; about 50 s, most of it the fit
 ```
 
 It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/skills/<id>/` (`cyberstudio.memory.skill/v1`: contact plan, pinch geometry, forces, the reference with its hash, gates, limits) and `cyberstudio/memory/chains/<id>.json` (`cyberstudio.memory.chain/v1`: each step with what it decided and why, and the rules, each pointing at the step it came from). `/api/memory` returns both; a deposit that does not validate is listed as a problem and not returned as memory.
@@ -57,7 +61,7 @@ The workspace page (`/workspace`, the **Bench** view of CyberMimic) opens with a
 - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so the agent loop, diagnosis, memory and reports can be exercised in seconds. Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
 - **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins. The bench or table and the room around it are a backdrop the page draws procedurally. There are two, switched with **Lab | Christmas** under the 3D view or with `?scene=lab` / `?scene=xmas`: a chemistry lab bench (cutting mat, steel top, casework, shelves, bottles) and a Christmas living room (wooden table, felt mat, trees, gifts, fireplace). Neither is a scan or footage of a real site, and neither is recorded data. The coloured ribbons trace the fingertips of that preview and the rings on the mat mark where each hand sits over it. They are not contact or tactile signals.
 - **The teacher replay page shows recorded physics-simulation states** from a scripted or teacher controller. It is not a trained policy.
-- **The physics lab page shows recorded physics simulation driven by a fixed script.** Its contact forces are simulated, not CyberGlove readings and not measurements. Its material numbers are typical handbook values, not measured on our objects. Its checks compare the simulation with its own inputs and textbook formulas, not with a real object.
+- **The physics lab page shows recorded physics simulation driven by a fixed script.** Its contact forces are simulated, not CyberGlove readings and not measurements. Its material numbers are typical handbook values, or placeholders marked assumed for the foam slice, not measured on our objects. Its checks compare the simulation with its own inputs and textbook formulas, not with a real object.
 - **Real-evaluation tickets are local files.** Nothing is sent anywhere.
 - **Practice cost is an illustrative compute budget, not a price.**
 
@@ -240,7 +244,7 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 ![Physics lab](docs/physics_preview.png)
 
-`/physics` (the **Diag** view of CyberPhysics) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
+`/physics` (the **Diag** view of CyberPhysics) plays ten recorded probes: four in each of two scenes, and two with a deformable object that are listed under both. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
 
 | Probe | Chemistry lab (`?scene=lab`) | Christmas living room (`?scene=xmas`) | What it shows |
 |---|---|---|---|
@@ -249,6 +253,15 @@ Each policy and the full chain has its own board. The environment recomputes eve
 | Carton flap | | Corrugated carton | The fingertip pushes a flap open about its crease and lets go. The crease has dry friction and no spring-back, so the flap stays where it is left. |
 | Pinch, lift, let slide | Borosilicate glass block | Gift box | Thumb against two fingers. The hand lifts the object, then the thumb force is ramped down until friction can no longer carry the weight and the object slides out. |
 
+The two deformable-object probes use a slice of soft foam (75 × 40 × 14 mm, about 10 g) as a stand-in for a slice such as bread:
+
+| Probe | What it shows |
+|---|---|
+| Bend a foam slice | The slice is clamped at one end. Its support is lowered away and it sags under its own weight. An index fingertip then pushes the free end down about 9 mm and lets go, and the slice springs back. |
+| Pinch and bend a foam slice | The slice stands upright in a clamp. Thumb against index and middle finger pinch it with 0.5 N, the hand carries the pinch 8 mm to each side so the slice bends, and lets go. |
+
+The forces in these two are tens of millinewtons. The fingertip feels the hanging slice about 29% stiffer than a level beam of the same slice, because the slice hangs at an angle and pad friction holds its end; the probe says so.
+
 Every probe ends with checks that compare the simulation with a number known before the run:
 
 - the friction coefficient read back from the contact forces against the material table;
@@ -256,7 +269,9 @@ Every probe ends with checks that compare the simulation with a number known bef
 - the stiffness of each soft block between flat plates against Young's modulus × area / height;
 - the fingertip force held against the commanded force, and how much of the dent is left after release;
 - the finger torque on the flap against crease friction plus flap weight;
-- the thumb force at which a pinched object starts to slide against weight / (2 × friction coefficient).
+- the thumb force at which a pinched object starts to slide against weight / (2 × friction coefficient);
+- the sag of the clamped foam slice under its own weight, and its bending stiffness, against beam theory;
+- the forces across the pinched slice against each other: the thumb on one side, the two fingers and the clamp on the other.
 
 The tests fail if any check in the committed recordings did not pass.
 
@@ -264,10 +279,11 @@ The tests fail if any check in the committed recordings did not pass.
 
 - It is a recorded simulation (MuJoCo, CPU) driven by a fixed script. It is not a learned policy and not a real hand.
 - The contact forces are simulated. They are not CyberGlove readings and not measurements.
-- Density, Young's modulus, Poisson's ratio and friction are typical handbook values for each class of material. None was measured on our objects or with our fingertip pads. The carton crease is the one value set from behaviour seen on a real carton (a flap left open stays open); its torque is chosen, not measured.
+- Density, Young's modulus, Poisson's ratio and friction are typical handbook values for each class of material. None was measured on our objects or with our fingertip pads. The carton crease is the one value set from behaviour seen on a real carton (a flap left open stays open); its torque is chosen, not measured. The foam slice is marked assumed: its numbers are placeholders picked in a plausible range, not from a handbook.
 - A passing check shows that the simulation is consistent with the numbers it was given. It does not show that it matches a real object.
 - The wrist is an ideal scripted rig. Finger servo gains and force limits are placeholders. The links of the hand do not collide with each other.
-- Soft bodies are linear-elastic tetrahedral meshes: no plasticity, no creep, no foam collapse.
+- Soft bodies are linear-elastic: no plasticity, no creep, no foam collapse, no tearing or crumbling, and no dent that stays. The blocks are tetrahedral meshes. The foam slice is a grid of quadratic cells, because linear tetrahedra of the same size bend far too stiffly.
+- In the pinch probes the forearm reaches below the bench top. For the foam slice the table is left out of the hand's collisions for that reason.
 - Friction is the solver's Coulomb model with one coefficient per pair, slightly softened. Static and sliding friction are the same, and an object creeps a little before it slides. "Starts to slide" is counted from 10 mm/s.
 - The bench or table and the room behind the probe are the page's backdrop. They were not simulated.
 
@@ -275,7 +291,8 @@ The recordings are committed, so the page needs nothing beyond this package. To 
 
 ```bash
 pip install mujoco numpy scipy               # MuJoCo 4.x
-python tools/physics/build.py                # hand mesh and both scenes; a few minutes per soft probe
+python tools/physics/build.py                # hand mesh, both scenes and the deformable-object probes; a few minutes per soft probe
+python tools/physics/build.py soft           # the two foam-slice probes only
 python tools/physics/build.py lab --coarse   # one scene with coarse soft bodies, for a quick look
 ```
 

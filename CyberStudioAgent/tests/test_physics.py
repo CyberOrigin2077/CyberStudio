@@ -14,7 +14,8 @@ import _env
 
 PHYSICS = _env.ROOT / "cyberstudio" / "web" / "assets" / "physics"
 SCENES = {"lab": ["friction", "press-silicone", "press-sponge", "pinch-glass"],
-          "xmas": ["friction", "press-plush", "flap", "pinch-giftbox"]}
+          "xmas": ["friction", "press-plush", "flap", "pinch-giftbox"],
+          "soft": ["bend-foam", "pinch-foam"]}        # deformable objects, listed under both scenes on the page
 
 
 def load(scene):
@@ -90,8 +91,19 @@ class RecordingTests(unittest.TestCase):
                            "None was measured", "not that it matches a real object", "placeholders", "linear-elastic"):
                 self.assertIn(phrase, text)
 
+    def test_foam_slice_is_an_assumed_stand_in_checked_against_theory(self):
+        doc = load("soft")
+        foam = doc["materials"]["foam"]
+        self.assertEqual((foam["kind"], foam["source"]), ("soft", "assumed"))
+        self.assertIn("picked", doc["sources"]["assumed"])
+        labels = " ".join(c["label"] for p in doc["probes"] for c in p["checks"])
+        for phrase in ("as a clamped beam does", "springs back", "Forces across the slice balance"):
+            self.assertIn(phrase, labels)
+        for p in doc["probes"]:
+            self.assertEqual(len(p["flex"]), 1, p["id"])               # one soft body per probe, the slice
+
     def test_friction_strip_reads_back_the_material_table(self):
-        for scene in SCENES:
+        for scene in ("lab", "xmas"):
             doc = load(scene)
             strip = doc["probes"][0]
             rows = [c for c in strip["checks"] if c["label"].startswith("Friction coefficient on ")]
@@ -150,7 +162,8 @@ class PhysicsPageTests(unittest.TestCase):
     def test_page_is_served_with_its_labels(self):
         with urllib.request.urlopen(self.base + "/physics", timeout=20) as res:
             page = res.read().decode("utf-8")
-        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "NOT A POLICY", "NOT REAL HARDWARE", "What this is not", "They were not simulated"):
+        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "NOT A POLICY", "NOT REAL HARDWARE", "What this is not", "They were not simulated",
+                       "/assets/physics/soft.json.gz"):
             self.assertIn(phrase, page)
 
     def test_recordings_are_sent_gzipped_as_json(self):

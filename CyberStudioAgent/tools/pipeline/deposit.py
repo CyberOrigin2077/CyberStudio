@@ -25,7 +25,7 @@ CHAIN_SCHEMA = "cyberstudio.memory.chain/v1"
 ONSET_TOLERANCE_S = 0.05
 
 
-def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: Path, segments: dict = None) -> dict:
+def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: Path, segments: dict = None, fit: dict = None) -> dict:
     rep = rt.report; reg = rep["registration"]; creg = reg["contact_registration"]; check = rep["reference_check"]
     episode = meta["episode"]; hand = rt.side; fingers = window["fingers"]
     rows = {r["site"]: r for r in compare["rows"]}
@@ -95,6 +95,19 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
         ],
         "written_by": "tools/pipeline/run.py",
     }
+    fitted = (fit or {}).get("fitted")
+    if fit:
+        g = fit["grid"]; base = fit["baseline"]; n = g["starts"]
+        skill["mechanics"]["fit"] = {
+            "evidence": fit["evidence"], "at_mass_kg": base["mass_kg"], "starts": n,
+            "fingertip_friction": {"model": base["pad_friction"], "needed": fitted["pad_friction"] if fitted else None},
+            "carried_share": {"model": base["carried_share"], "fitted": fitted["carried_share"] if fitted else None},
+            "contact_agreement": {"model": base["agreement"], "fitted": fitted["agreement"] if fitted else None},
+            "note": "a fit in simulation to one recording; the friction of the real pads was not measured",
+        }
+        if fitted:
+            skill["limits"][2] = (f"Object mass is assumed. Fingertip friction is the hand model's value; in simulation the piece is carried "
+                                  f"only from {fitted['pad_friction']} up, and the real pads were not measured.")
     (folder / "skill.json").write_text(json.dumps(skill, ensure_ascii=False, indent=1), encoding="utf-8")
 
     tot = (segments or {}).get("totals", {})
@@ -156,9 +169,27 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
          {"contact_agreement": compare["agreement"], "onset_error_ms": {f: round(v * 1000) for f, v in onset.items()},
           "static_hold_force": hold_force, "static_hold_drift_mm": hold["drift_mm"], "lifted": outcome["lifted"],
           "object_error_at_release_mm": compare["object_error_mm"]["at_release"]}, "/measure")
+    r_fit = None
+    if fit:
+        how = (f"The replay is run again over {len(g['pad_friction'])} values of fingertip friction and {len(g['mass_kg'])} of object mass, "
+               f"from {n} starts each. ")
+        if fitted:
+            how += (f"At the assumed mass the piece is carried from a fingertip friction of {fitted['pad_friction']} up, in "
+                    f"{round(fitted['carried_share'] * n)} of {n} starts, and in none at the hand model's {base['pad_friction']}. "
+                    "Friction and mass trade off, so this is a lower bound on friction and not a measurement.")
+        else:
+            how += "No value on the grid carries the piece at the assumed mass."
+        r_fit = step("physics", "warn" if fitted else "fail", "Fit fingertip friction and object mass to the recording", how,
+                     {"rollouts": fit["rollouts"], "fingertip_friction_model": base["pad_friction"],
+                      "fingertip_friction_needed": fitted["pad_friction"] if fitted else None, "at_mass_kg": base["mass_kg"],
+                      "carried_share_model": base["carried_share"], "carried_share_fitted": fitted["carried_share"] if fitted else None,
+                      "contact_agreement_model": base["agreement"], "contact_agreement_fitted": fitted["agreement"] if fitted else None}, "/fit")
     step("mimic", "not_run",
          "Train a residual policy",
-         "Not run. A policy on top of a reference that drops the piece would learn to repair the reference, so the hold is fixed first. GPU training was not available here.", {}, "/mimic")
+         ((f"Not run. The reference alone carries the piece from {round(fitted['carried_share'] * n)} of {n} starts at the fitted friction and from none "
+           f"at the hand model's. Holding it from every start is what a policy is for. No training was run here.") if fitted else
+          "Not run. A policy on top of a reference that drops the piece would learn to repair the reference, so the hold is fixed first. GPU training was not available here."),
+         {}, "/mimic")
     step("memory", "ok",
          "Deposit the skill and this chain",
          "Kept as a mechanics module with its gates, and filed as a failure at task level so that retrieval can tell it from a success.",
@@ -184,6 +215,11 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
          "when": "The static hold passes and the carry fails",
          "then": "Look at the hand's motion after the lift first: the wrist path, servo lag and the friction margin. Leave the grasp geometry alone until those are ruled out."},
     ]
+    if r_fit and fitted:
+        rules.append({"id": "R7", "from_step": r_fit,
+                      "when": "The static hold passes, the carry fails, and friction and mass were assumed rather than measured",
+                      "then": (f"Sweep friction and mass before changing the reference. Here the carry holds from a fingertip friction of "
+                               f"{fitted['pad_friction']} up at {round(base['mass_kg'] * 1000)} g, and never at the model's {base['pad_friction']}.")})
     for rule in rules:
         rule["support"] = {"episodes": 1}
     chain = {
@@ -191,12 +227,17 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
         "title": "One pinch from the recording to CyberDex in simulation",
         "episode": episode, "recording": "F501", "hand": hand, "outcome": result, "skills": [skill_id],
         "steps": S, "rules": rules,
-        "open": [
+        "open": ([
+            f"Measure the friction of the real CyberDex pads. The fit asks for at least {fitted['pad_friction']} at {round(base['mass_kg'] * 1000)} g.",
+            "Weigh the object.",
+            "Train a residual policy so that the carry holds from every start, then evaluate it on its own.",
+            "Run a second episode so that each rule rests on more than one case.",
+        ] if fitted else [
             "Make the carry hold: check the wrist path after the lift, servo lag and the friction margin.",
             "Train a residual policy once the replay holds, then evaluate it on its own.",
             "Weigh the object and measure fingertip friction.",
             "Run a second episode so that each rule rests on more than one case.",
-        ],
+        ]),
         "written_by": "tools/pipeline/run.py",
     }
     chains = MEMORY / "chains"; chains.mkdir(parents=True, exist_ok=True)

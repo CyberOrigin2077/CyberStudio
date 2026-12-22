@@ -1,26 +1,39 @@
-/* Shared by every screen: the title bar with the five stages, the bar of the current stage with its views,
-   the status bar, and small DOM helpers. */
+/* Shared by every screen: the title bar with the stages of the flow, the bar of the current stage with its
+   views, the status bar, and small DOM helpers. The title bar names the stages without the "Cyber" they all
+   share; the bar under it gives the full name. */
 (function () {
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const query = new URLSearchParams(location.search);
 
-  // The flow, in order. The overview screen and every title bar are drawn from this list. The first view of a
-  // stage is its summary; the others open it up.
+  // The flow. The overview screen and every title bar are drawn from this list. CyberMimic and CyberPhysics are one
+  // step done by two: the policy and the physical parameters are learned side by side and each feeds the other,
+  // so they carry the same number and name each other as `pair`. The first view of a stage is its summary.
+  // `rgb` is the colour a stage is drawn in wherever the stages are told apart.
   const STAGES = [
-    { id: 'data', n: '01', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [{ id: 'library', name: 'Library', href: '/data' }] },
-    { id: 'scribe', n: '02', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
-    { id: 'mimic', n: '03', name: 'CyberMimic', href: '/mimic', role: 'Learn the motion', views: [
+    { id: 'data', n: '01', rgb: '126 170 255', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [{ id: 'library', name: 'Library', href: '/data' }] },
+    { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
+    { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning', views: [
       { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The two units and where each one stands' },
       { id: 'bench', name: 'Bench', tag: 'A', href: '/workspace', hint: 'Unit A in 3D: two hands, 12 stages, practice' },
       { id: 'teacher', name: 'Teacher', tag: 'A', href: '/replay', hint: 'Unit A: the recorded physics-simulation reference' },
       { id: 'arena', name: 'Arena', tag: 'A', href: '/arena', hint: 'Unit A: score boards per policy and for the chain' },
     ] },
-    { id: 'physics', n: '04', name: 'CyberPhysics', href: '/measure', role: 'Measure against touch', views: [
+    { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/measure', role: 'Physical parameter learning', views: [
       { id: 'eval', name: 'Eval', href: '/measure', hint: 'One episode: a person\'s hand and CyberDex on one clock' },
+      { id: 'fit', name: 'Fit', href: '/fit', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'Material probes: friction, contact force, soft objects' },
     ] },
-    { id: 'memory', n: '05', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
+    { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
   ];
+  // What comes after memory. It is named so that the flow does not look finished; nothing of it exists yet.
+  const DEPLOY = { id: 'deploy', n: '05', name: 'Deploy', role: 'Deployment on the CyberDex hand', note: 'not built yet' };
+  // The steps in order; a step holds one stage, or the two that run in parallel.
+  const STEPS = STAGES.reduce((steps, s) => {
+    const last = steps[steps.length - 1];
+    if (last && last[0].pair === s.id) last.push(s); else steps.push([s]);
+    return steps;
+  }, []);
+  const short = s => s.name.replace(/^Cyber/, '');
   // Finger pads first, as the glove orders them. The simulation tells the five pads and the palm apart.
   const SITES = ['thumb', 'index', 'middle', 'ring', 'little', 'inner_palm', 'center_palm', 'outer_palm', 'palm_edge', 'palm_heel', 'thumb_base'];
   const SITE_NAMES = ['Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Inner palm', 'Center palm', 'Outer palm', 'Palm edge', 'Palm heel', 'Thumb base', 'Palm'];
@@ -38,14 +51,20 @@
   function chip(kind, text) { return el('span', { class: 'chip ' + kind, text }); }
   function siteName(i) { return SITE_NAMES[typeof i === 'number' ? i : i === 'palm' ? 11 : SITES.indexOf(i)]; }
 
-  // How the followed sub-clip stands at each stage: passed, passed with a caveat, failed, or not run.
-  function paint(run) {
-    if (!run || !run.stages) return;
+  // How the followed sub-clip stands at each stage: passed, passed with a caveat, failed, or not run. Asked once
+  // per screen; the last answer is kept so that the title bar is coloured before the answer arrives.
+  let asked = null;
+  function run() {
+    if (!asked) asked = fetch('/api/flow').then(r => r.ok ? r.json() : null).then(doc => { if (doc) store.set('cyberstudio.flow', JSON.stringify(doc)); return doc; }).catch(() => null);
+    return asked;
+  }
+  function paint(doc) {
+    if (!doc || !doc.stages) return;
     for (const s of STAGES) {
-      const a = document.getElementById('rail-' + s.id), st = run.stages[s.id];
+      const a = document.getElementById('rail-' + s.id), st = doc.stages[s.id];
       if (!a || !st) continue;
       a.dataset.tone = st.tone;
-      a.title = s.role + ' · ' + st.note;
+      a.title = s.name + ' · ' + s.role + ' · ' + st.note;
     }
   }
 
@@ -53,42 +72,66 @@
      shows. opts.view picks the view of the stage; opts.tools are the controls of that view. */
   function header(current, badge, opts) {
     opts = opts || {};
-    const at = STAGES.findIndex(s => s.id === current), stage = STAGES[at] || null;
+    const stage = STAGES.find(s => s.id === current) || null, at = STEPS.findIndex(step => step.includes(stage));
+    const link = s => el('a', { href: s.href, id: 'rail-' + s.id, class: s === stage ? 'on' : STEPS.findIndex(step => step.includes(s)) < at ? 'past' : '', title: s.name + ' · ' + s.role }, [el('i'), el('span', { text: short(s) })]);
     const nav = el('nav', { class: 'stages', 'aria-label': 'Flow' }, [el('a', { href: '/', class: 'home' + (stage ? '' : ' on'), text: 'Pipeline' })]);
-    STAGES.forEach((s, i) => {
+    STEPS.forEach((step, i) => {
       nav.appendChild(el('span', { class: 'sep' + (!stage || i <= at ? ' lit' : ''), style: `--d:${(i * .22).toFixed(2)}s` }));
-      nav.appendChild(el('a', { href: s.href, id: 'rail-' + s.id, class: i === at ? 'on' : i < at ? 'past' : '', title: s.role }, [el('i', { text: s.n }), el('span', { text: s.name })]));
+      if (step.length === 1) nav.appendChild(link(step[0]));
+      else nav.appendChild(el('span', { class: 'pair' + (i === at ? ' on' : ''), id: 'rail-pair', title: 'Learned side by side: each feeds the other' },
+        [link(step[0]), el('span', { class: 'x', 'aria-label': 'in parallel with', html: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 5.5h10m0 0L10 3m2.5 2.5L10 8M13.5 10.5h-10m0 0L6 8m-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }), link(step[1])]));
     });
-    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : STAGES[at - 1];
-    const next = !stage ? STAGES[0] : STAGES[at + 1] || null;
+    nav.appendChild(el('span', { class: 'sep dash' }));
+    nav.appendChild(el('span', { class: 'soon', id: 'rail-deploy', title: DEPLOY.role + ' · ' + DEPLOY.note }, [el('i'), el('span', { text: DEPLOY.name })]));
+    const name = step => step.map(short).join(' ⇄ ');
+    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1][0].href, name: name(STEPS[at - 1]) };
+    const next = !stage ? STEPS[0] : STEPS[at + 1] || null;
+    const other = stage && stage.pair ? STAGES.find(s => s.id === stage.pair) : null;
     const head = el('header', { class: 'top glass lit' }, [
       el('div', { class: 'brand' }, [
         el('a', { class: 'brand-home', href: '/', title: 'Pipeline' }, [
           el('img', { class: 'co-logo', src: '/assets/cyberorigin-logo.svg', alt: 'CyberOrigin' }),
-          el('span', { class: 'brand-sep' }), el('span', { class: 'brand-title', text: 'CyberStudio' }),
+          el('span', { class: 'brand-sep' }), el('span', { class: 'brand-title', 'aria-label': 'CyberStudio' }, [el('span', { text: 'Cyber' }), el('b', { text: 'Studio' })]),
         ]),
       ]),
       nav,
       el('div', { class: 'right' }, [
         back ? el('a', { class: 'btn step prev', id: 'flow-back', href: back.href, title: 'Back to ' + back.name, 'aria-label': 'Back to ' + back.name, text: '←' }) : null,
-        next ? el('a', { class: 'btn btn-line step', id: 'flow-next', href: next.href, title: next.role, text: next.name + ' →' })
-          : el('a', { class: 'btn btn-line step', id: 'flow-next', href: '/scribe', title: 'What is kept comes back to the next annotation', text: 'Back into CyberScribe ↺' }),
+        next ? el('a', { class: 'btn btn-line step', id: 'flow-next', href: next[0].href, title: next.map(s => s.role).join(' · '), text: name(next) + ' →' })
+          : el('a', { class: 'btn btn-line step', id: 'flow-next', href: '/scribe', title: 'What is kept comes back to the next annotation', text: 'Scribe ↺' }),
       ]),
     ]);
     const views = stage ? stage.views : [], view = opts.view || (views[0] && views[0].id);
     const bar = el('div', { class: 'viewbar' + (opts.tools && opts.tools.length ? ' tools' : ''), id: 'viewbar' }, [
       el('div', { class: 'vb-stage' }, [el('i', { text: stage ? stage.n : '00' }), el('b', { text: stage ? stage.name : 'Pipeline' }),
-        el('span', { text: stage ? stage.role : 'One recording, followed through five stages' })]),
+        el('span', { text: stage ? stage.role + (other ? ' · in parallel with ' + other.name : '') : 'One recording, followed from capture to deployment' })]),
       views.length > 1 ? el('nav', { class: 'views', id: 'views', 'aria-label': stage.name + ' views' }, views.map(v =>
         el('a', { href: v.href, 'data-view': v.id, class: v.id === view ? 'on' : '', title: v.hint }, [v.tag ? el('i', { text: v.tag }) : null, v.name]))) : null,
       el('span', { class: 'vb-sp' }),
       el('div', { class: 'vb-tools', id: 'vb-tools' }, opts.tools || []),
       badge ? el('span', { class: 'badge ' + (badge.kind || 'warn'), id: 'page-badge', text: badge.text }) : null,
     ]);
+    if (stage) document.documentElement.style.setProperty('--stage', stage.rgb);
     document.body.prepend(head, bar);
     try { paint(JSON.parse(store.get('cyberstudio.flow') || 'null')); } catch (e) {}
-    fetch('/api/flow').then(r => r.ok ? r.json() : null).then(run => { if (run) { paint(run); store.set('cyberstudio.flow', JSON.stringify(run)); } }).catch(() => {});
+    run().then(paint);
     return head;
+  }
+
+  /* What one side of the pair hands to the other, and what it gets back. side: 'mimic' or 'physics'. */
+  function exchange(side) {
+    const me = STAGES.find(s => s.id === side), other = STAGES.find(s => s.id === me.pair);
+    const box = el('div', { class: 'sec xchg', id: 'exchange' }, [el('h4', { text: 'In parallel with ' + other.name })]);
+    run().then(doc => {
+      const loop = doc && doc.loop;
+      if (!loop) return;
+      const out = side === 'mimic' ? loop.to_physics : loop.to_mimic, back = side === 'mimic' ? loop.to_mimic : loop.to_physics;
+      // Each row opens the other side: where what is sent arrives, or where what is received was made.
+      const row = (dir, arrow, x, href) => x ? el('a', { class: 'x-row ' + (x.tone || ''), href: href || other.href }, [
+        el('i', { text: arrow }), el('span', {}, [el('b', { text: dir + ' ' + x.what }), el('small', { text: x.note })])]) : null;
+      box.append(...[row('Sends', '→', out, out && out.to), row('Gets', '←', back, back && back.from)].filter(Boolean));
+    });
+    return box;
   }
 
   async function json(url) {
@@ -108,5 +151,5 @@
   }
   const clock = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
 
-  window.Flow = { el, chip, siteName, header, status, json, clock, store, query, STAGES, SITES };
+  window.Flow = { el, chip, siteName, header, exchange, run, status, json, clock, store, query, STAGES, STEPS, DEPLOY, SITES };
 })();

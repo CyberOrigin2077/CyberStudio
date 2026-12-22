@@ -137,14 +137,22 @@ function check(name, ok, detail = '') {
   // ---- physics lab page ----
   await send('Page.navigate', { url: `${BASE}/physics?scene=${SCENE}&t=3` });
   check('physics lab loads its recording', await waitFor(`(document.body.dataset.ready || '').startsWith('${SCENE}/')`, 30000), await ev(`document.body.dataset.ready`));
-  check('physics lab lists 4 probes', await ev(`document.querySelectorAll('#probes button').length`) === 4);
+  check('physics lab lists its 4 probes and the 2 deformable-object probes', await ev(`[...document.querySelectorAll('#probes button')].slice(4).map(b => b.dataset.id).join(',') + ' ' + document.querySelectorAll('#probes button').length + ' ' + document.querySelector('#probes .group').textContent`) === 'bend-foam,pinch-foam 6 Deformable objects');
   check('hand forward kinematics matches the simulator', Number(await ev(`document.body.dataset.fkErrorMm`)) < 0.5, await ev(`document.body.dataset.fkErrorMm`) + ' mm');
   check('physics lab says what it is not', /NOT A POLICY/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
-  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics eval=/measure diag*=/physics');
+  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics eval=/measure fit=/fit diag*=/physics');
   check('every recorded check is listed as passed', await ev(`document.querySelectorAll('#checks .check').length > 0 && document.querySelectorAll('#checks .bad').length === 0`));
   check('physics lab carries the logo', await ev(LOGO));
   await sleep(1500);
   await shot('physics_lab');
+  for (const probe of ['bend-foam', 'pinch-foam']) {
+    await send('Page.navigate', { url: `${BASE}/physics?scene=${SCENE}&probe=${probe}&t=3` });
+    check(`${probe} opens under this scene with every check passed`, await waitFor(`document.body.dataset.ready === '${SCENE}/${probe}'`, 30000)
+          && await ev(`document.querySelectorAll('#checks .check').length >= 3 && document.querySelectorAll('#checks .bad').length === 0`), await ev(`document.body.dataset.ready`));
+    check(`${probe} marks the foam values as assumed`, await ev(`document.querySelectorAll('.tag.assumed').length`) >= 1);
+    await sleep(1500);
+    await shot('physics_' + probe.replace('-', '_'));
+  }
 
   // ---- arena page ----
   await send('Page.navigate', { url: BASE + '/arena' });
@@ -170,14 +178,16 @@ function check(name, ok, detail = '') {
   for (let i = errors.length - 1; i >= errorsBefore; i--) if (/status of 400/.test(errors[i])) errors.splice(i, 1);
   check('arena has no language switch', await ev(`!document.getElementById('lang') && document.documentElement.lang`) === 'en');
 
-  // ---- the five screens of the flow ----
+  // ---- the screens of the flow ----
   await send('Page.navigate', { url: BASE + '/' });
   check('pipeline screen loads', await waitFor(`document.body.dataset.ready === 'home'`, 30000));
-  check('pipeline draws the five stages in order', await ev(`[...document.querySelectorAll('header .stages a')].map(a => a.getAttribute('href')).join(' ')`) === '/ /data /scribe /mimic /measure /memory');
+  check('title bar links the stages in order', await ev(`[...document.querySelectorAll('header .stages a')].map(a => a.getAttribute('href')).join(' ')`) === '/ /data /scribe /mimic /measure /memory');
+  check('CyberMimic and CyberPhysics share one step, and deployment is shown as not built', await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',') + ' ' + document.getElementById('rail-deploy').tagName + ' ' + !!document.getElementById('node-deploy')`) === 'rail-mimic,rail-physics SPAN true',
+        await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',')`));
   check('pipeline carries the logo', await ev(LOGO));
   check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
   check('pipeline leads into the first stage and offers the bench', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + !!document.querySelector('#node-mimic [data-href="/workspace"]')`) === '/data true');
-  check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn bad warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
+  check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn warn warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
   await sleep(800);
   await shot('flow_pipeline');
 
@@ -203,6 +213,12 @@ function check(name, ok, detail = '') {
   check('CyberMimic has the two units', await ev(`[...document.querySelectorAll('#unit-tabs button')].map(b => b.dataset.unit).join(',')`) === 'chain,hand');
   check('CyberMimic opens into the bench, the teacher and the arena', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === 'overview,bench,teacher,arena');
   check('CyberMimic rows are text, not objects', await ev(`document.querySelectorAll('#rows > *').length > 0 && !/\\[object Object\\]|undefined|null/.test(document.getElementById('list').textContent)`));
+  await ev(`document.querySelector('#unit-tabs [data-unit="hand"]').click()`);
+  check('unit B draws CyberDex in 3D and can replay with the fitted friction', await ev(`document.body.dataset.twin`) === '3d'
+        && await ev(`(() => { const c = document.getElementById('gl-dex'); return !!c && c.width > 200 && c.height > 200 && !document.getElementById('runs').hidden; })()`)
+        && await ev(`(() => { document.querySelector('#runs [data-run="fit"]').click(); const r = document.body.dataset.run; document.querySelector('#runs [data-run="model"]').click(); return r; })()`) === 'fit');
+  check('CyberMimic says what it sends to and gets from CyberPhysics', /In parallel with CyberPhysics.*Sends the reference replay.*Gets fitted contact parameters/.test(await ev(`document.getElementById('exchange').textContent`)),
+        (await ev(`document.getElementById('exchange').textContent`)).slice(0, 90));
   await sleep(600);
   await shot('flow_mimic');
   await ev(`document.querySelector('#unit-tabs [data-unit="chain"]').click()`);
@@ -214,10 +230,28 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/measure' });
   check('CyberPhysics loads', await waitFor(`document.body.dataset.ready === 'measure'`, 30000));
   check('CyberPhysics says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
-  check('CyberPhysics has Eval and Diag as its two views', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'eval*,diag');
+  check('CyberPhysics has Eval and Diag as its two views', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'eval*,fit,diag');
   check('CyberPhysics plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
+  check('Eval shows the recording, the hand twin and CyberDex side by side', await waitFor(`document.getElementById('v-rec').readyState >= 2`, 15000) && await ev(`document.body.dataset.twin`) === '3d'
+        && await ev(`['gl-twin', 'gl-dex'].every(id => { const c = document.getElementById(id); return !!c && c.width > 200 && c.height > 200; })`));
+  check('Eval reads the 11 glove sites as a raw signal', await ev(`document.querySelectorAll('#glove .g').length + ' ' + /raw/.test(document.querySelector('#glove h5').textContent)`) === '11 true');
   await sleep(600);
   await shot('flow_physics');
+  await ev(`document.querySelector('#runs [data-run="fit"]').click()`);
+  check('Eval replays with the fitted friction on request', await ev(`document.body.dataset.run + ' ' + document.querySelector('#runs .on').dataset.run`) === 'fit fit'
+        && /friction 0\.7/.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
+  await sleep(600);
+  await shot('flow_physics_fit');
+
+  await send('Page.navigate', { url: BASE + '/fit' });
+  check('Fit loads', await waitFor(`document.body.dataset.ready === 'fit'`, 30000));
+  check('Fit is a view of CyberPhysics and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'eval,fit*,diag true');
+  const grid = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ cells: f.grid.pad_friction.length * f.grid.mass_kg.length, starts: f.grid.starts, base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
+  check('Fit maps every cell of the grid', await ev(`document.querySelectorAll('#cells > *').length`) === grid.cells, JSON.stringify(grid));
+  check('Fit states the before and after, and what is left for a policy', new RegExp(`friction ${grid.base} → ${grid.best}.*left for a policy`).test(await ev(`document.getElementById('delta').textContent`)), (await ev(`document.getElementById('delta').textContent`)).slice(0, 90));
+  check('Fit says what it sends to CyberMimic', /In parallel with CyberMimic.*Sends fitted contact parameters/.test(await ev(`document.getElementById('exchange').textContent`)));
+  await sleep(600);
+  await shot('flow_fit');
 
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));

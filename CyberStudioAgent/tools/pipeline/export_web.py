@@ -7,6 +7,8 @@ Writes the files the Studio pages read, next to the recording bundle:
                           and the zero-residual replay (written when a retarget result is given)
   scribe-sim.json         glove contact against simulated CyberDex contact for that sub-clip, on the same sites
                           and the same clock
+  scribe-fit.json         fingertip friction and object mass fitted to the recording, and the replay at the fitted
+                          friction (written when a fit is given)
 
 `run.py` calls `write` with everything. `python export_web.py` alone refreshes the first two.
 """
@@ -72,13 +74,15 @@ def _spans(mask: np.ndarray, t0: float, dt: float) -> list:
     return [[round(t0 + a * dt, 3), round(t0 + b * dt, 3)] for a, b in annotate._runs(mask)]
 
 
-def sim_compare(reference: Path, touch: np.ndarray = None) -> dict:
-    """Zero-residual replay of a reference in the CPU simulation, against the glove contact it was built from."""
+def sim_compare(reference: Path, touch: np.ndarray = None, sc=None) -> dict:
+    """Zero-residual replay of a reference in the CPU simulation, against the glove contact it was built from.
+    `sc` sets the physics of the replay; without it the hand model's friction and the assumed mass are used."""
     import simenv
+    sc = sc or simenv.Scenario()
     ref = dict(np.load(reference, allow_pickle=True)); meta = json.loads(str(ref["meta"]))
     side = meta["contact_hands"][0]
     env = simenv.HandObjectEnv(ref, meta, side)
-    out = simenv.rollout(env, record=True)
+    out = simenv.rollout(env, sc=sc, record=True)
     K = env.K; dt = float(ref["t"][1] - ref["t"][0]) / float(meta["slow"])
     t0 = float(meta["window_s"][0])
     glove, sim, force = out["ref_contact"][:K], out["contact"][:K], out["force"][:K]
@@ -115,8 +119,9 @@ def sim_compare(reference: Path, touch: np.ndarray = None) -> dict:
                         "simulation": [round(float(z - z0) * 1000, 1) for z in out["object"][:K, 2]]},
         "evidence": "teacher_replay",
         "what": "CPU MuJoCo, zero residual: the CyberDex joint servos follow the retargeted reference; no trained policy",
-        "assumed": {"object_mass_kg": simenv.OBJECT_MASS, "fingertip_friction": 0.3,
-                    "fingertip_friction_source": "the hand model's value; the pads' real friction was not measured",
+        "assumed": {"object_mass_kg": sc.mass, "fingertip_friction": 0.3 if sc.tip_mu is None else sc.tip_mu,
+                    "fingertip_friction_source": ("the hand model's value; the pads' real friction was not measured" if sc.tip_mu is None
+                                                  else "fitted to the recording in simulation; the pads' real friction was not measured"),
                     "support": "pinned where it rests until the recorded lift; the gift box is not simulated",
                     "contact_threshold_n": simenv.CONTACT_MIN_N,
                     "glove_threshold": {"on": annotate.ON, "off": annotate.OFF, "calibrated": False}},
@@ -159,7 +164,7 @@ def reference_report(rt, window: dict, scene: dict, meta: dict, replay: dict, ho
     }
 
 
-def write(touch: np.ndarray, words: dict, compare: dict = None, reference: dict = None, out: Path = f501.BUNDLE) -> dict:
+def write(touch: np.ndarray, words: dict, compare: dict = None, reference: dict = None, out: Path = f501.BUNDLE, fit: dict = None) -> dict:
     eps = episodes(touch, words)
     dump = lambda name, doc: (out / name).write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     dump("scribe-contacts.json", {"schema": "cyberstudio.contacts/v1", "step_s": f501.STEP, "sites": list(f501.SITES),
@@ -181,6 +186,8 @@ def write(touch: np.ndarray, words: dict, compare: dict = None, reference: dict 
         doc["chained"] = json.loads((out / "scribe-sim.json").read_text(encoding="utf-8")).get("episode")
     if reference:
         dump("scribe-reference.json", reference)
+    if fit:
+        dump("scribe-fit.json", fit)
     dump("scribe-segments.json", doc)
     return doc
 

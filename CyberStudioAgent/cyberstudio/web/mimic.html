@@ -13,6 +13,8 @@
   #main { background: var(--well); }
   .screen { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
   .screen video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .screen canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; cursor: grab; }
+  .screen canvas:active { cursor: grabbing; }
   .track { position: relative; display: flex; gap: 3px; height: 34px; margin: 0 16px 14px; flex: none; }
   .track button { padding: 0 8px; border: 0; border-radius: 7px; font: 500 11px var(--mono); color: var(--ink); background: rgb(var(--ac-rgb) / calc(.12 + var(--k) * .1)); overflow: hidden; white-space: nowrap; min-width: 0; }
   .track button:hover { background: rgb(var(--ac-rgb) / .5); }
@@ -73,7 +75,7 @@
   <section class="pane glass lit" id="main" aria-label="Stage">
     <div class="tagline" id="tagline"></div>
     <div id="handview" style="display:flex;flex-direction:column;flex:1;min-height:0">
-      <div class="screen"><video id="replay" muted loop playsinline preload="auto"></video></div>
+      <div class="screen" id="s-dex"><video id="replay" muted loop playsinline preload="auto"></video></div>
       <div class="track" id="track"></div>
     </div>
     <div id="chainview" hidden></div>
@@ -87,9 +89,17 @@
     <div class="pane-b" id="inspb"></div>
   </aside>
 </main>
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
+<script src="/assets/twin.js"></script>
 <script>
 const { el, chip } = Flow;
+// The single hand is drawn in 3D from the replay CyberPhysics recorded; the clock here loops over the reference.
+let twin = null, sim = null, fit = null, runId = 'model', clock = 0, span = 1, lastT = 0;
+const rowsNow = () => runId === 'fit' && fit && fit.replay ? fit.replay.rows : sim ? sim.rows : null;
+const page = { get s() { return clock; }, get run() { return runId; }, get rows() { return rowsNow(); }, hot: -1, setHot() {},
+  get peak() { return Math.max(1, ...[sim, fit && fit.replay].filter(Boolean).flatMap(d => d.rows.map(r => r.peak_force_n))); } };
 let ref = null, seg = null, arena = null, unit = location.hash === '#chain' ? 'chain' : 'hand', pickedUnit = 'chain';
 const video = document.getElementById('replay');
 const pretty = id => id.replace(/-/g, ' ');
@@ -98,6 +108,7 @@ const best = id => arena ? Math.max(0, ...(arena.boards.surrogate[id] || []).map
 function draw() {
   document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === unit));
   document.getElementById('handview').hidden = unit !== 'hand';
+  pick.hidden = unit !== 'hand' || !(fit && fit.replay);
   document.getElementById('handview').style.display = unit === 'hand' ? 'flex' : 'none';
   document.getElementById('chainview').hidden = unit !== 'chain';
   unit === 'hand' ? drawHand() : drawChain();
@@ -110,7 +121,8 @@ function drawHand() {
   document.getElementById('insp-title').textContent = 'Reference';
   document.getElementById('dock-title').textContent = 'One hand, one object';
   if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'Retarget a sub-clip in CyberScribe first.' })])); return; }
-  const lost = !ref.replay.outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
+  const fitted = runId === 'fit' && fit && fit.replay, shown = fitted ? fit.replay : sim || ref.replay, mu = fitted ? fit.replay.assumed.fingertip_friction : 0.3;
+  const lost = !shown.outcome.success, kept = (sim || ref.replay).outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
   rows.replaceChildren(
     el('div', { class: 'group', text: 'References' }),
     el('button', { class: 'row on', type: 'button' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: 'Three-finger pinch' }),
@@ -119,15 +131,15 @@ function drawHand() {
     el('a', { class: 'row', href: '/scribe#clips' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: `${others} other sub-clips` }), el('span', { class: 't2', text: 'pick one in CyberScribe' })]), el('span', { class: 'n', text: '→' })]));
   const head = el('i', { id: 'head' });
   document.getElementById('track').replaceChildren(...ref.phases.map((p, i) => el('button', { type: 'button', style: `flex:${p.steps[1] - p.steps[0]} 1 0;--k:${i}`, text: p.name,
-    onclick: () => { if (video.duration) video.currentTime = p.steps[0] / ref.steps * video.duration; } })), head);
+    onclick: () => { clock = p.steps[0] / ref.steps * span; if (twin) twin.invalidate(); if (video.duration) video.currentTime = p.steps[0] / ref.steps * video.duration; } })), head);
   document.getElementById('dock-note').textContent = 'physics-engine level · CPU MuJoCo here';
   const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
   document.getElementById('proc').replaceChildren(
     step('', 'Reference', `${ref.steps} steps, from touch`),
-    step(lost ? 'bad' : '', 'Replay, no policy', lost ? 'contact agrees, piece not lifted' : 'lifted and placed'),
+    step(lost ? 'bad' : '', 'Replay, no policy', `friction ${mu}: ` + (lost ? 'contact agrees, piece not lifted' : 'lifted, carried and placed')),
     step('off', 'Train residual policy', 'not run'),
     step('off', 'Evaluate the policy', 'not run'),
-    step(lost ? 'warn' : '', 'Deposit', lost ? 'kept as a failure' : 'kept as a skill'));
+    step(kept ? '' : 'warn', 'Deposit', kept ? 'kept as a skill' : 'kept as a failure, at friction 0.3'));
   const r = ref.report.reference, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
   insp.replaceChildren(
     el('div', { class: 'big warn', text: '0' }), el('div', { class: 'cap', text: 'policies trained. What plays here is the reference itself, followed by the joint servos.' }),
@@ -139,13 +151,24 @@ function drawHand() {
       el('span', { text: 'Press depth' }), el('span', { text: r.press_mm + ' mm' }),
       el('span', { text: 'Tip error in replay' }), el('span', { text: ref.replay.tip_error_mm + ' mm' }),
     ]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Why training has not run' }), el('p', { class: 'say', text: 'The reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold is fixed first. GPU training was not available here.' })]),
-    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', text: 'Train residual policy · needs GPU' }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Why training has not run' }), el('p', { class: 'say', text: why() })]),
+    Flow.exchange('mimic'),
+    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', title: 'No policy was trained for this run', text: 'Train residual policy · not run' }),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/measure', text: 'Measure in CyberPhysics →' }));
 }
-function head() {
+function why() {
+  const base = 'At the hand model\'s fingertip friction the reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold was fixed first.';
+  if (!(fit && fit.fitted)) return base + ' No policy was trained.';
+  const n = fit.grid.starts, ok = Math.round(fit.fitted.carried_share * n), each = fit.seconds / fit.rollouts;
+  return `${base} CyberPhysics fitted the friction this recording needs: with ${fit.fitted.pad_friction} the same reference carries the piece from ${ok} of ${n} starts. A residual policy for the other ${n - ok} was not trained. One replay takes about ${each.toFixed(2)} s on a CPU, so a small search can run here.`;
+}
+function head(now) {
   const h = document.getElementById('head');
-  if (h && video.duration) h.style.left = `calc(${video.currentTime / video.duration * 100}% - 1px)`;
+  if (twin) {
+    if (unit === 'hand') { clock = (clock + Math.min(.1, (now - lastT) / 1000 || 0) * .5) % span; twin.invalidate(); twin.frame(); }
+    if (h) h.style.left = `calc(${clock / span * 100}% - 1px)`;
+  } else if (h && video.duration) h.style.left = `calc(${video.currentTime / video.duration * 100}% - 1px)`;
+  lastT = now;
   requestAnimationFrame(head);
 }
 
@@ -208,12 +231,27 @@ function benchCard() {
 
 document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { unit = b.dataset.unit; history.replaceState(null, '', '#' + unit); draw(); });
 addEventListener('hashchange', () => { unit = location.hash === '#chain' ? 'chain' : 'hand'; draw(); });
-Flow.header('mimic', { kind: 'warn', text: 'NO TRAINED POLICY' }, { view: 'overview' });
+const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameters of the replay. The fitted value comes from CyberPhysics.', hidden: '' }, [
+  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
+  el('button', { type: 'button', 'data-run': 'fit' }, ['From CyberPhysics', el('b', { id: 'run-fit-mu', text: '' })])]);
+pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; document.body.dataset.run = runId; pick.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); if (twin) twin.invalidate(); draw(); });
+Flow.header('mimic', { kind: 'warn', text: 'NO TRAINED POLICY' }, { view: 'overview', tools: [pick] });
 Flow.status('CyberMimic · A: chained task on the practice model · B: one hand in CPU MuJoCo, reference replay only');
 (async () => {
-  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/api/arena')]);
-  [ref, seg, arena] = got.map(g => g.status === 'fulfilled' ? g.value : null);
-  if (ref) { video.src = '/assets/scribe/sim-' + ref.episode + '.mp4'; video.play().catch(() => {}); }
+  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/api/arena'),
+    Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-fit.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
+  let twinDoc = null;
+  [ref, seg, arena, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  if (fit && fit.replay) document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction);
+  if (ref && twinDoc) {
+    try {
+      const buf = await (await fetch('/assets/scribe/' + twinDoc.bin)).arrayBuffer();
+      twin = HandTwin(twinDoc, buf, { robot: document.getElementById('s-dex') }, page);
+      span = twinDoc.steps * twinDoc.step_s; video.hidden = true;
+    } catch (e) { console.warn('3D scene is not available:', e); twin = null; }
+  }
+  document.body.dataset.twin = twin ? '3d' : 'video';
+  if (ref && !twin) { video.src = '/assets/scribe/sim-' + ref.episode + '.mp4'; video.play().catch(() => {}); }
   draw();
   requestAnimationFrame(head);
   document.body.dataset.ready = 'mimic';

@@ -106,7 +106,25 @@
    "ring": 0.5,
    "little": 0.8
   },
-  "note": "forces are simulated, with an assumed mass and the hand model's friction; none was measured on hardware"
+  "note": "forces are simulated, with an assumed mass and the hand model's friction; none was measured on hardware",
+  "fit": {
+   "evidence": "fit in simulation to one recording",
+   "at_mass_kg": 0.05,
+   "starts": 9,
+   "fingertip_friction": {
+    "model": 0.3,
+    "needed": 0.7
+   },
+   "carried_share": {
+    "model": 0.0,
+    "fitted": 0.667
+   },
+   "contact_agreement": {
+    "model": 0.796,
+    "fitted": 0.904
+   },
+   "note": "a fit in simulation to one recording; the friction of the real pads was not measured"
+  }
  },
  "reference": {
   "path": "reference.npz",
@@ -148,7 +166,7 @@
  "limits": [
   "No policy was trained. This is a mechanics module and a reference, not weights.",
   "The replay loses the piece once the hand moves, so the reference does not pass the Fast Gate.",
-  "Object mass is assumed. Fingertip friction is the hand model's value.",
+  "Object mass is assumed. Fingertip friction is the hand model's value; in simulation the piece is carried only from 0.7 up, and the real pads were not measured.",
   "Never run on a real hand."
  ],
  "written_by": "tools/pipeline/run.py"
