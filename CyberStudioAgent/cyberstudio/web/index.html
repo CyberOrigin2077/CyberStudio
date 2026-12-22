@@ -695,6 +695,7 @@ const I18N = {
     'hdr.connect': '接入你的 AI', 'hdr.connectTip': '让 Claude、ChatGPT、Codex 等 AI 助手来指挥这双手',
     'tab.chat': '对话', 'tab.hub': '技能', 'tab.hubTip': 'CyberHub：这双手可以安装和练习的技能', 'tab.files': '文件', 'tab.filesTip': '这个身体自己的文件：它是什么，它记得什么',
     'chat.hint': '告诉这双手要做什么，或者点一条建议：', 'chat.ph': '两只手能不能拆箱、打胶、装好一棵圣诞树？', 'chat.send': '发送', 'chat.you': '你',
+    'chat.greeting': (name) => `你好，我是 ${name}：两只 Virtual CyberDex v1 机械手，每只 23 个自由度。我的任务是「组装圣诞树」：拿到一个封好的纸箱，划开胶带、打开箱盖、倒出零件、给底座打胶、把树立起来。一共 12 个阶段，中途不重置。让我练一晚，我会告诉你这条链断在哪一步。`,
     'chips': [
       ['练习整个任务', '通宵练习组装圣诞树'],
       ['它在哪一步断掉的？', '它在哪一步断掉的？'],
@@ -828,6 +829,12 @@ function renderGuide() {
 }
 function markGuide(key, value = '1') { store.set('cs.guide.' + key, value); renderGuide(); }
 
+// The greeting a new body writes into its chat log is English. In Chinese it is shown translated; every other message is shown as stored.
+const GREETING = /^Hi, I'm (.+): two Virtual CyberDex v1 hands, 23-DoF each\. My task is Assembling Christmas/;
+function chatText(m) {
+  const hit = LANG === 'cn' && m.role === 'agent' ? GREETING.exec(m.text || '') : null;
+  return hit ? tr('chat.greeting', hit[1]) : m.text;
+}
 function applyLang() {
   document.documentElement.lang = LANG === 'cn' ? 'zh-CN' : 'en';
   document.title = tr('title');
@@ -1630,7 +1637,7 @@ function renderState(state, files) {
   if (msgs.length !== cl.children.length) {
     cl.innerHTML = msgs.map(m =>
       `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : tr('chat.you')}</span><span>${m.ts || ''}</span></div>` +
-      `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
+      `<div class="msg-body">${formatInlineMd(chatText(m))}</div></div>`).join('');
     cl.scrollTop = cl.scrollHeight;
   }
 
