@@ -125,6 +125,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("video/mp4", ".mp4")
 
 
 SKILL_KEYWORDS = [
@@ -310,6 +311,7 @@ PAGES = {
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
+    "/physics/recordings": "recordings.html",
 }
 MEDIA_ROOT = HOME / "media"
 
@@ -433,8 +435,23 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):   # the player dropped a range it no longer needs
             pass
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/api/physics/parameters":
+            folder = WEB_ROOT / "assets" / "physics"
+            if not parsed.query:
+                return self._serve_file(folder / "physics-parameters.zip", download=True)
+            # Only an absent query selects the bundle. Reject empty, repeated or extra fields.
+            try:
+                fields = parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True, max_num_fields=1)
+            except ValueError:
+                fields = {}
+            scene = fields.get("scene", [""])[0]
+            if scene not in ("bottle", "eggplant", "bread"):
+                return self._send_json({"error": "Use exactly one scene of bottle, eggplant or bread."}, status=400)
+            return self._serve_file(folder / f"{scene}-parameters.json", download=True)
+
         qs = parse_qs(parsed.query)
         body_name = (qs.get("body") or ["Adam"])[0]
 

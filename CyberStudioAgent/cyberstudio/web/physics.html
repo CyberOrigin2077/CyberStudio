@@ -38,6 +38,8 @@
   .card { padding: 11px 12px; margin-bottom: 9px; }
   .card:last-child { margin-bottom: 0; }
   .card h4 { margin-bottom: 8px; }
+  .clips { display: flex; gap: 6px; margin: 8px 0 10px; }
+  .clips a { flex: 1; padding: 7px 2px; text-align: center; }
   .mat { border-top: 1px solid var(--hair); padding-top: 8px; margin-top: 8px; }
   .mat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
   .mat-name { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12px; }
@@ -101,6 +103,15 @@
         <h4>What you are looking at</h4>
         <div class="fine" id="summary"></div>
         <div class="kv" id="facts"></div>
+      </div>
+      <div class="card">
+        <h4>Recorded interactions · 10 s each</h4>
+        <nav class="clips" aria-label="Compare recordings with simulation">
+          <a class="btn" href="/physics/recordings?scene=bottle">Bottle</a>
+          <a class="btn" href="/physics/recordings?scene=eggplant">Eggplant</a>
+          <a class="btn" href="/physics/recordings?scene=bread">Bread</a>
+        </nav>
+        <a class="fine" href="/api/physics/parameters" download>Download all recording parameters · ZIP ↓</a>
       </div>
       <div class="card">
         <h4>Materials in this probe</h4>

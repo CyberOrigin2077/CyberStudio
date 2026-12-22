@@ -1,0 +1,4074 @@
+{
+  "version": "1.1.0",
+  "scene": "eggplant",
+  "scope": "run",
+  "description": "Physical inputs, effective parameters and numerical settings from the recorded pipeline.",
+  "records": [
+    {
+      "id": "run.eggplant.blade.additional_half_thickness",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "additional_half_thickness",
+      "unit": "m",
+      "value": 0.00018289999999999997,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Extra thickness on each side, before any frame-specific retry.",
+      "confidence": "medium",
+      "bounds": [
+        0.00018289999999999997,
+        0.00018289999999999997
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.edge_thickness",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "edge_thickness",
+      "unit": "m",
+      "value": 0.00048,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:76-87",
+      "evidence": "Symmetric thickness with an offset of 0.24 mm at the first eight points.",
+      "confidence": "low",
+      "bounds": [
+        0.00048,
+        0.00048
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.edge_transition_end",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "edge_transition_end",
+      "unit": "m",
+      "value": 0.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Local knife y at the end of the edge taper.",
+      "confidence": "high",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.edge_transition_start",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "edge_transition_start",
+      "unit": "m",
+      "value": -0.038,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Local knife y where the edge thickness starts to increase, before subtracting the clearance.",
+      "confidence": "high",
+      "bounds": [
+        -0.038,
+        -0.038
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.handle_length",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "handle_length",
+      "unit": "m",
+      "value": 0.122,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:76-87",
+      "evidence": "Handle profile spans -62 to +60 mm. Overlaps the blade at its heel.",
+      "confidence": "low",
+      "bounds": [
+        0.122,
+        0.122
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.height",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "height",
+      "unit": "m",
+      "value": 0.048,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:76-87",
+      "evidence": "Maximum blade profile height.",
+      "confidence": "low",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.length",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "length",
+      "unit": "m",
+      "value": 0.17400000000000002,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:76-87",
+      "evidence": "Axial profile extent of the rigid blade.",
+      "confidence": "low",
+      "bounds": [
+        0.17400000000000002,
+        0.17400000000000002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.normal_margin_multiplier",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "normal_margin_multiplier",
+      "unit": "1",
+      "value": 1.18,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Multiply the clearance by this factor and add it to the half-thickness in the local z direction.",
+      "confidence": "high",
+      "bounds": [
+        1.18,
+        1.18
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.planar_margin_multiplier",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "planar_margin_multiplier",
+      "unit": "1",
+      "value": 1.06,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Multiply the clearance by this factor and translate the convex x-y support planes. Not a rescaling of the blade.",
+      "confidence": "high",
+      "bounds": [
+        1.06,
+        1.06
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.planar_support_offset",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "planar_support_offset",
+      "unit": "m",
+      "value": 0.0001643,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "Offset of each support half-space in the blade profile plane.",
+      "confidence": "medium",
+      "bounds": [
+        0.0001643,
+        0.0001643
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.spine_thickness",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "spine_thickness",
+      "unit": "m",
+      "value": 0.0027,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:76-87",
+      "evidence": "Two 1.35 mm offsets at the remaining profile points.",
+      "confidence": "low",
+      "bounds": [
+        0.0027,
+        0.0027
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.blade.support_profile_vertices",
+      "scene": "eggplant",
+      "asset": "blade",
+      "name": "support_profile_vertices",
+      "unit": "1",
+      "value": 14,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kerf",
+      "source": "study/steel.py",
+      "evidence": "The initial planar polygon uses one side of the steel profile.",
+      "confidence": "high",
+      "bounds": [
+        14,
+        14
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.center_x",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "center_x",
+      "unit": "m",
+      "value": -0.671,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Slab center in the reconstructed scene.",
+      "confidence": "low",
+      "bounds": [
+        -0.671,
+        -0.671
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.center_y",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "center_y",
+      "unit": "m",
+      "value": 0.6931,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Slab center in the reconstructed scene.",
+      "confidence": "low",
+      "bounds": [
+        0.6931,
+        0.6931
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.center_z",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "center_z",
+      "unit": "m",
+      "value": -0.45,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Slab center in the reconstructed scene.",
+      "confidence": "low",
+      "bounds": [
+        -0.45,
+        -0.45
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.edge_bevel",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "edge_bevel",
+      "unit": "m",
+      "value": 0.009,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Model bevel at the board perimeter.",
+      "confidence": "low",
+      "bounds": [
+        0.009,
+        0.009
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.length",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "length",
+      "unit": "m",
+      "value": 0.802,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Board visual envelope and support domain.",
+      "confidence": "low",
+      "bounds": [
+        0.802,
+        0.802
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.slope_x",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "slope_x",
+      "unit": "1",
+      "value": -0.0083,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/guard_geom.py:8-9",
+      "evidence": "Rounded fitted board slope dy/dx from stereo world points.",
+      "confidence": "medium",
+      "bounds": [
+        -0.0083,
+        -0.0083
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.slope_z",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "slope_z",
+      "unit": "1",
+      "value": -0.0267,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/guard_geom.py:8-9",
+      "evidence": "Rounded fitted board slope dy/dz from stereo world points.",
+      "confidence": "medium",
+      "bounds": [
+        -0.0267,
+        -0.0267
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.thickness",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "thickness",
+      "unit": "m",
+      "value": 0.027,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Model slab thickness, unrelated to plane-fit uncertainty.",
+      "confidence": "low",
+      "bounds": [
+        0.027,
+        0.027
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.board.width",
+      "scene": "eggplant",
+      "asset": "board",
+      "name": "width",
+      "unit": "m",
+      "value": 0.503,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.py:42-43",
+      "evidence": "Board visual envelope and support domain.",
+      "confidence": "low",
+      "bounds": [
+        0.503,
+        0.503
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.contact.apparent_braking_acceleration",
+      "scene": "eggplant",
+      "asset": "contact",
+      "name": "apparent_braking_acceleration",
+      "unit": "m/s^2",
+      "value": 0.12575056598241172,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "veg/guard/dynamics.json#effective_deceleration",
+      "evidence": "Three visible centroid tracks. The measured motion includes tipping and external contact. Used by veg/dynamics.py at line 137. This is not Coulomb friction.",
+      "confidence": "low",
+      "bounds": [
+        0.02943,
+        9.81
+      ],
+      "bounds_source": "veg/fit_slide.py samples 41 log-spaced ratios of acceleration to gravity in [0.003, 1]."
+    },
+    {
+      "id": "run.eggplant.contact.apparent_braking_ratio",
+      "scene": "eggplant",
+      "asset": "contact",
+      "name": "apparent_braking_ratio",
+      "unit": "1",
+      "value": 0.012818610191887025,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "veg/guard/dynamics.json#effective_deceleration",
+      "evidence": "Ratio to 9.81 used to derive the braking input. The 10 percent score band spans 0.00620 to 0.02292. Do not transfer as a material coefficient.",
+      "confidence": "low",
+      "bounds": [
+        0.003,
+        1.0
+      ],
+      "bounds_source": "Extrema of tested candidates, not a statistical interval."
+    },
+    {
+      "id": "run.eggplant.contact.board_clearance",
+      "scene": "eggplant",
+      "asset": "contact",
+      "name": "board_clearance",
+      "unit": "m",
+      "value": 8.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/dynamics.py:137-151",
+      "evidence": "Support offset for resting sections.",
+      "confidence": "high",
+      "bounds": [
+        8.5e-05,
+        8.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.contact.initial_blade_board_clearance",
+      "scene": "eggplant",
+      "asset": "contact",
+      "name": "initial_blade_board_clearance",
+      "unit": "m",
+      "value": 0.00058,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "egg/solve_knife.py:61",
+      "evidence": "Floor for knife profile height in trajectory conditioning, before later guard corrections.",
+      "confidence": "high",
+      "bounds": [
+        0.00058,
+        0.00058
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.contact.support_axis_count",
+      "scene": "eggplant",
+      "asset": "contact",
+      "name": "support_axis_count",
+      "unit": "1",
+      "value": 72,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/dynamics.py:137-151",
+      "evidence": "Directions used by the planar separation solver.",
+      "confidence": "high",
+      "bounds": [
+        72,
+        72
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.environment.matte_ground_y",
+      "scene": "eggplant",
+      "asset": "environment",
+      "name": "matte_ground_y",
+      "unit": "m",
+      "value": 0.552,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "study/assemble_welded.py",
+      "evidence": "World Y of the external studio ground. The physical support for the fruit is the inclined board.",
+      "confidence": "high",
+      "bounds": [
+        0.552,
+        0.552
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_01_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_01_onset_proxy",
+      "unit": "s",
+      "value": 11.260224000000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        11.260224000000001,
+        11.260224000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_01_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_01_reference_time",
+      "unit": "s",
+      "value": 16.44192,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F519, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        16.44192,
+        16.44192
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_02_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_02_onset_proxy",
+      "unit": "s",
+      "value": 18.933120000000002,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        18.933120000000002,
+        18.933120000000002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_02_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_02_reference_time",
+      "unit": "s",
+      "value": 22.852608,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F712, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        22.852608,
+        22.852608
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_03_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_03_onset_proxy",
+      "unit": "s",
+      "value": 24.280896000000002,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        24.280896000000002,
+        24.280896000000002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_03_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_03_reference_time",
+      "unit": "s",
+      "value": 29.396160000000002,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F909, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        29.396160000000002,
+        29.396160000000002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_04_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_04_onset_proxy",
+      "unit": "s",
+      "value": 32.684544,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        32.684544,
+        32.684544
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_04_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_04_reference_time",
+      "unit": "s",
+      "value": 38.36448,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F1179, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        38.36448,
+        38.36448
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_05_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_05_onset_proxy",
+      "unit": "s",
+      "value": 40.85568,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        40.85568,
+        40.85568
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_05_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_05_reference_time",
+      "unit": "s",
+      "value": 45.140544000000006,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F1383, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        45.140544000000006,
+        45.140544000000006
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_06_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_06_onset_proxy",
+      "unit": "s",
+      "value": 48.59500800000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        48.59500800000001,
+        48.59500800000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_06_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_06_reference_time",
+      "unit": "s",
+      "value": 52.115904,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F1593, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        52.115904,
+        52.115904
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_07_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_07_onset_proxy",
+      "unit": "s",
+      "value": 56.068608000000005,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        56.068608000000005,
+        56.068608000000005
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_07_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_07_reference_time",
+      "unit": "s",
+      "value": 58.260864000000005,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F1778, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        58.260864000000005,
+        58.260864000000005
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_08_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_08_onset_proxy",
+      "unit": "s",
+      "value": 61.582464,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        61.582464,
+        61.582464
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_08_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_08_reference_time",
+      "unit": "s",
+      "value": 65.10336000000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F1984, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        65.10336000000001,
+        65.10336000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_09_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_09_onset_proxy",
+      "unit": "s",
+      "value": 69.25536000000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        69.25536000000001,
+        69.25536000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_09_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_09_reference_time",
+      "unit": "s",
+      "value": 72.14515200000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2196, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        72.14515200000001,
+        72.14515200000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_10_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_10_onset_proxy",
+      "unit": "s",
+      "value": 76.031424,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        76.031424,
+        76.031424
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_10_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_10_reference_time",
+      "unit": "s",
+      "value": 78.52262400000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2388, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        78.52262400000001,
+        78.52262400000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_11_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_11_onset_proxy",
+      "unit": "s",
+      "value": 81.777792,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        81.777792,
+        81.777792
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_11_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_11_reference_time",
+      "unit": "s",
+      "value": 83.00678400000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2523, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        83.00678400000001,
+        83.00678400000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_12_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_12_onset_proxy",
+      "unit": "s",
+      "value": 86.22873600000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        86.22873600000001,
+        86.22873600000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_12_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_12_reference_time",
+      "unit": "s",
+      "value": 86.992704,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2643, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        86.992704,
+        86.992704
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_13_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_13_onset_proxy",
+      "unit": "s",
+      "value": 91.57651200000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        91.57651200000001,
+        91.57651200000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_13_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_13_reference_time",
+      "unit": "s",
+      "value": 93.73555200000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2846, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        93.73555200000001,
+        93.73555200000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_14_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_14_onset_proxy",
+      "unit": "s",
+      "value": 96.89107200000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        96.89107200000001,
+        96.89107200000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_14_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_14_reference_time",
+      "unit": "s",
+      "value": 98.186496,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F2980, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        98.186496,
+        98.186496
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_15_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_15_onset_proxy",
+      "unit": "s",
+      "value": 99.98016000000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        99.98016000000001,
+        99.98016000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_15_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_15_reference_time",
+      "unit": "s",
+      "value": 100.91020800000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F3062, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        100.91020800000001,
+        100.91020800000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_16_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_16_onset_proxy",
+      "unit": "s",
+      "value": 106.78944000000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        106.78944000000001,
+        106.78944000000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_16_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_16_reference_time",
+      "unit": "s",
+      "value": 107.98521600000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F3275, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        107.98521600000001,
+        107.98521600000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_17_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_17_onset_proxy",
+      "unit": "s",
+      "value": 113.06726400000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        113.06726400000001,
+        113.06726400000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_17_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_17_reference_time",
+      "unit": "s",
+      "value": 114.030528,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F3457, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        114.030528,
+        114.030528
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_18_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_18_onset_proxy",
+      "unit": "s",
+      "value": 118.182528,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        118.182528,
+        118.182528
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_18_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_18_reference_time",
+      "unit": "s",
+      "value": 119.64403200000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F3626, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        119.64403200000001,
+        119.64403200000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_19_onset_proxy",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_19_onset_proxy",
+      "unit": "s",
+      "value": 123.862464,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/obs/cut_audit.csv",
+      "evidence": "First time the prior blade slot exceeds 0.2 mL for three frames. Model-derived contact proxy, relative to frame 24.",
+      "confidence": "low",
+      "bounds": [
+        123.862464,
+        123.862464
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.cut_19_reference_time",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "cut_19_reference_time",
+      "unit": "s",
+      "value": 125.42361600000001,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "veg/guard/model.npz#cut",
+      "evidence": "Base trajectory switch at original F3800, relative to F24. Visual release contributes 76 percent. This does not measure fracture onset.",
+      "confidence": "medium",
+      "bounds": [
+        125.42361600000001,
+        125.42361600000001
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.predicted_lag_weight",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "predicted_lag_weight",
+      "unit": "1",
+      "value": 0.24,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "egg/solve.py:94-101",
+      "evidence": "Predicted contribution, followed by clipping and rounding.",
+      "confidence": "high",
+      "bounds": [
+        0.24,
+        0.24
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.events.visual_release_weight",
+      "scene": "eggplant",
+      "asset": "events",
+      "name": "visual_release_weight",
+      "unit": "1",
+      "value": 0.76,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "event_alignment",
+      "source": "egg/solve.py:94-101",
+      "evidence": "Base switch times blend RGB release with predicted lag.",
+      "confidence": "high",
+      "bounds": [
+        0.76,
+        0.76
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.axial_front_offset",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "axial_front_offset",
+      "unit": "m",
+      "value": 0.0015,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Advance applied to the transverse-cut damage ramp.",
+      "confidence": "high",
+      "bounds": [
+        0.0015,
+        0.0015
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.axial_opening_decay_exponent",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "axial_opening_decay_exponent",
+      "unit": "1",
+      "value": 1.65,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Power of normalized axial distance used to spread the opening.",
+      "confidence": "high",
+      "bounds": [
+        1.65,
+        1.65
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.blade_crush_limit",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "blade_crush_limit",
+      "unit": "m",
+      "value": 0.0024,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Local compression under the advancing blade.",
+      "confidence": "low",
+      "bounds": [
+        0.0024,
+        0.0024
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.blade_influence_radius",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "blade_influence_radius",
+      "unit": "m",
+      "value": 0.011,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Width of the line-load response near the steel.",
+      "confidence": "low",
+      "bounds": [
+        0.011,
+        0.011
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.blade_load_gain",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "blade_load_gain",
+      "unit": "1",
+      "value": 1.17,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Multiplier on the local blade load before deformation.",
+      "confidence": "high",
+      "bounds": [
+        1.17,
+        1.17
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.cohesive_process_zone",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "cohesive_process_zone",
+      "unit": "m",
+      "value": 0.004,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Advance distance over which the local irreversible damage variable grows.",
+      "confidence": "low",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.elastic_relaxation_time",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "elastic_relaxation_time",
+      "unit": "s",
+      "value": 0.046,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Implicit first-order relaxation in the moving material frame.",
+      "confidence": "low",
+      "bounds": [
+        0.046,
+        0.046
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.elastic_screening_length",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "elastic_screening_length",
+      "unit": "m",
+      "value": 0.0062,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Spatial coupling between neighboring displacement nodes, screened elasticity.",
+      "confidence": "low",
+      "bounds": [
+        0.0062,
+        0.0062
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.finger_compression_limit",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "finger_compression_limit",
+      "unit": "m",
+      "value": 0.00235,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Maximum compressive displacement driven by glove proximity.",
+      "confidence": "low",
+      "bounds": [
+        0.00235,
+        0.00235
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.finger_contact_band",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "finger_contact_band",
+      "unit": "m",
+      "value": 0.0095,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Sampling kernel on the uncompressed skin.",
+      "confidence": "low",
+      "bounds": [
+        0.0095,
+        0.0095
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.later_cut_release_ramp",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "later_cut_release_ramp",
+      "unit": "s",
+      "value": 0.431808,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Video-conditioned lower bound for damage before release of longitudinal halves.",
+      "confidence": "high",
+      "bounds": [
+        0.431808,
+        0.431808
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.longitudinal_front_offset",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "longitudinal_front_offset",
+      "unit": "m",
+      "value": 0.0018,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Advance applied to the longitudinal-cut damage ramp.",
+      "confidence": "high",
+      "bounds": [
+        0.0018,
+        0.0018
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.longitudinal_loaded_half_opening_increment",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "longitudinal_loaded_half_opening_increment",
+      "unit": "m",
+      "value": 0.00122,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Increment above the residual half-gap for the longitudinal slit.",
+      "confidence": "high",
+      "bounds": [
+        0.00122,
+        0.00122
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.longitudinal_opening_decay_length",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "longitudinal_opening_decay_length",
+      "unit": "m",
+      "value": 0.012,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Spatial scale for the longitudinal half-opening field.",
+      "confidence": "high",
+      "bounds": [
+        0.012,
+        0.012
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.plane_history_weight",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "plane_history_weight",
+      "unit": "1",
+      "value": 0.72,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Previous contact-plane contribution to the smoothing recurrence.",
+      "confidence": "high",
+      "bounds": [
+        0.72,
+        0.72
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.radial_compression_limit_fraction",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "radial_compression_limit_fraction",
+      "unit": "1",
+      "value": 0.22,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Local upper bound on inward displacement relative to the radial coordinate. This precedes surface collision projection.",
+      "confidence": "high",
+      "bounds": [
+        0.22,
+        0.22
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.residual_half_gap",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "residual_half_gap",
+      "unit": "m",
+      "value": 0.00049,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Residual opening on each face in a fully damaged region, before release.",
+      "confidence": "low",
+      "bounds": [
+        0.00049,
+        0.00049
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.flesh.transverse_loaded_half_opening",
+      "scene": "eggplant",
+      "asset": "flesh",
+      "name": "transverse_loaded_half_opening",
+      "unit": "m",
+      "value": 0.00174,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:155-195",
+      "evidence": "Loaded term for the transverse slit, blended with the residual half-gap.",
+      "confidence": "high",
+      "bounds": [
+        0.00174,
+        0.00174
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "length",
+      "unit": "m",
+      "value": 0.31631556990734366,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "egg/solve.py:8-18",
+      "evidence": "Sum of the eleven station lengths.",
+      "confidence": "medium",
+      "bounds": [
+        0.31631556990734366,
+        0.31631556990734366
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.reference_diameter",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "reference_diameter",
+      "unit": "m",
+      "value": 0.05247136720621669,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "egg/solve.py:8-18",
+      "evidence": "Weighted combination of stereo skin height at 46 percent and 56 mm at 54 percent.",
+      "confidence": "medium",
+      "bounds": [
+        0.05247136720621669,
+        0.05247136720621669
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.release_response_rate",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "release_response_rate",
+      "unit": "1/s",
+      "value": 3.925419226183556,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#damped_response_rate_per_s",
+      "evidence": "Three visible release tracks fitted to a critically damped response. This rate describes trajectory recovery, not tissue damping.",
+      "confidence": "low",
+      "bounds": [
+        1.6,
+        15
+      ],
+      "bounds_source": "egg/solve.py:102-116 bounded scalar search."
+    },
+    {
+      "id": "run.eggplant.fruit.station_01_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_01_length",
+      "unit": "m",
+      "value": 0.037,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "low",
+      "bounds": [
+        0.037,
+        0.037
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_02_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_02_length",
+      "unit": "m",
+      "value": 0.024288396656371527,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.024288396656371527,
+        0.024288396656371527
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_03_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_03_length",
+      "unit": "m",
+      "value": 0.02920839665637152,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.02920839665637152,
+        0.02920839665637152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_04_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_04_length",
+      "unit": "m",
+      "value": 0.03084839665637152,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.03084839665637152,
+        0.03084839665637152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_05_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_05_length",
+      "unit": "m",
+      "value": 0.030028396656371522,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.030028396656371522,
+        0.030028396656371522
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_06_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_06_length",
+      "unit": "m",
+      "value": 0.02838839665637152,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.02838839665637152,
+        0.02838839665637152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_07_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_07_length",
+      "unit": "m",
+      "value": 0.02838839665637152,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.02838839665637152,
+        0.02838839665637152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_08_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_08_length",
+      "unit": "m",
+      "value": 0.030028396656371522,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.030028396656371522,
+        0.030028396656371522
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_09_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_09_length",
+      "unit": "m",
+      "value": 0.02838839665637152,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.02838839665637152,
+        0.02838839665637152
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_10_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_10_length",
+      "unit": "m",
+      "value": 0.026748396656371527,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "medium",
+      "bounds": [
+        0.026748396656371527,
+        0.026748396656371527
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.station_11_length",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "station_11_length",
+      "unit": "m",
+      "value": 0.023,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "veg/guard/model.npz#widths",
+      "evidence": "Fixed material coordinates. Interior spacings blend 82 percent original guess and 18 percent stereo height. End pieces use fixed priors.",
+      "confidence": "low",
+      "bounds": [
+        0.023,
+        0.023
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.stereo_skin_height",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "stereo_skin_height",
+      "unit": "m",
+      "value": 0.04832905914394931,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "egg/metrics.json",
+      "evidence": "Pooled stereo estimate for intact skin used in the diameter prior. Resolution is inadequate for local compression.",
+      "confidence": "low",
+      "bounds": [
+        0.04832905914394931,
+        0.04832905914394931
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.fruit.stereo_slice_height",
+      "scene": "eggplant",
+      "asset": "fruit",
+      "name": "stereo_slice_height",
+      "unit": "m",
+      "value": 0.03015775920206402,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "calibration",
+      "source": "egg/metrics.json",
+      "evidence": "Pooled median disk height used to regularise station spacing.",
+      "confidence": "low",
+      "bounds": [
+        0.03015775920206402,
+        0.03015775920206402
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.adjacent_patch_hops",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "adjacent_patch_hops",
+      "unit": "1",
+      "value": 6,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/kernel.cpp",
+      "evidence": "Nearby folds use spatial relaxation when their nearest cage vertices are at most six mesh edges apart.",
+      "confidence": "high",
+      "bounds": [
+        6,
+        6
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.base_edge_margin",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "base_edge_margin",
+      "unit": "m",
+      "value": 0.00025,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/guard/grip_guard.py:49-77",
+      "evidence": "Initial edge padding before refinement.",
+      "confidence": "high",
+      "bounds": [
+        0.00025,
+        0.00025
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.base_vertex_margin",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "base_vertex_margin",
+      "unit": "m",
+      "value": 0.00018,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/guard/grip_guard.py:49-77",
+      "evidence": "Initial vertex projection padding for the hand mesh.",
+      "confidence": "high",
+      "bounds": [
+        0.00018,
+        0.00018
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.contact_iterations",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "contact_iterations",
+      "unit": "1",
+      "value": 14,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/guard/grip_guard.py:49-77",
+      "evidence": "Base contact projection iterations.",
+      "confidence": "high",
+      "bounds": [
+        14,
+        14
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.contact_projection_iterations",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "contact_projection_iterations",
+      "unit": "1",
+      "value": 18,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/solver.py",
+      "evidence": "Upper bound on simultaneous self-contact and tool projection iterations. Additional local repairs use the recorded mesh and its point-cache stencil.",
+      "confidence": "high",
+      "bounds": [
+        18,
+        18
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.contact_temporal_sigma",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "contact_temporal_sigma",
+      "unit": "s",
+      "value": 0.02557632,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/solver.py",
+      "evidence": "Gaussian time filter on separating displacement for the first four iterations.",
+      "confidence": "high",
+      "bounds": [
+        0.02557632,
+        0.02557632
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.glove_load_gain",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "glove_load_gain",
+      "unit": "1",
+      "value": 2.1,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:137-148",
+      "evidence": "Scale for the imposed glove-compression input before the screened solve.",
+      "confidence": "high",
+      "bounds": [
+        2.1,
+        2.1
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.grip_baseline",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "grip_baseline",
+      "unit": "1",
+      "value": 0.28,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:137-148",
+      "evidence": "Floor for the compression cue. A relative signal cannot establish an absolute force.",
+      "confidence": "high",
+      "bounds": [
+        0.28,
+        0.28
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.left_local_reference_frame",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "left_local_reference_frame",
+      "unit": "1",
+      "value": 2424,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/leftpatch.py",
+      "evidence": "Observed local pose registered to the folded patch. Only its local correction is blended into affected frames.",
+      "confidence": "high",
+      "bounds": [
+        2424,
+        2424
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.local_fold_relaxation",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "local_fold_relaxation",
+      "unit": "1",
+      "value": 0.51,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/solver.py",
+      "evidence": "Laplacian update weight for local control-mesh foldovers.",
+      "confidence": "high",
+      "bounds": [
+        0.51,
+        0.51
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.refinement_step_limit",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "refinement_step_limit",
+      "unit": "m",
+      "value": 0.00165,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "veg/guard/grip_guard.py:49-77",
+      "evidence": "Per-step cap before the 1.05 refinement multiplier.",
+      "confidence": "high",
+      "bounds": [
+        0.00165,
+        0.00165
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.relative_tactile_gain",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "relative_tactile_gain",
+      "unit": "1",
+      "value": 0.72,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:137-148",
+      "evidence": "Multiplier on the peak relative tactile reading.",
+      "confidence": "high",
+      "bounds": [
+        0.72,
+        0.72
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.render_subdivision_level",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "render_subdivision_level",
+      "unit": "1",
+      "value": 2,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/realize.py",
+      "evidence": "Both glove meshes are evaluated at the same second subdivision level for display and verification.",
+      "confidence": "high",
+      "bounds": [
+        2,
+        2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_offset_x",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_offset_x",
+      "unit": "m",
+      "value": 0.0035162585391503897,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#hand_to_tool_offset_mm",
+      "evidence": "Hand-frame tool transform from the initial knife registration, before clearance correction.",
+      "confidence": "medium",
+      "bounds": [
+        0.0035162585391503897,
+        0.0035162585391503897
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_offset_y",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_offset_y",
+      "unit": "m",
+      "value": -0.019686262490946342,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#hand_to_tool_offset_mm",
+      "evidence": "Hand-frame tool transform from the initial knife registration, before clearance correction.",
+      "confidence": "medium",
+      "bounds": [
+        -0.019686262490946342,
+        -0.019686262490946342
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_offset_z",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_offset_z",
+      "unit": "m",
+      "value": -0.009010771056068893,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#hand_to_tool_offset_mm",
+      "evidence": "Hand-frame tool transform from the initial knife registration, before clearance correction.",
+      "confidence": "medium",
+      "bounds": [
+        -0.009010771056068893,
+        -0.009010771056068893
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_pitch",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_pitch",
+      "unit": "rad",
+      "value": -0.3435109186119649,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#local_yaw_pitch_roll_rad",
+      "evidence": "Local knife orientation from hand registration before regularisation.",
+      "confidence": "medium",
+      "bounds": [
+        -0.3435109186119649,
+        -0.3435109186119649
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_projection_margin",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_projection_margin",
+      "unit": "m",
+      "value": 8.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "hand_contact",
+      "source": "study/handaudit/kernel.cpp",
+      "evidence": "Normal offset applied to an intersecting tool triangle before local projection. Not a guaranteed global clearance.",
+      "confidence": "high",
+      "bounds": [
+        8.5e-05,
+        8.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_roll",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_roll",
+      "unit": "rad",
+      "value": -0.1986484905098099,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#local_yaw_pitch_roll_rad",
+      "evidence": "Local knife orientation from hand registration before regularisation.",
+      "confidence": "medium",
+      "bounds": [
+        -0.1986484905098099,
+        -0.1986484905098099
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.hand.tool_yaw",
+      "scene": "eggplant",
+      "asset": "hand",
+      "name": "tool_yaw",
+      "unit": "rad",
+      "value": 0.3074941058373147,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "egg/metrics.json#local_yaw_pitch_roll_rad",
+      "evidence": "Local knife orientation from hand registration before regularisation.",
+      "confidence": "medium",
+      "bounds": [
+        0.3074941058373147,
+        0.3074941058373147
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.minimum_clipped_board_gap",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "minimum_clipped_board_gap",
+      "unit": "m",
+      "value": 2.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Candidate clearance threshold at the board before final float32 checks.",
+      "confidence": "high",
+      "bounds": [
+        2.5e-05,
+        2.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.retry_rng_frame_multiplier",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "retry_rng_frame_multiplier",
+      "unit": "1",
+      "value": 50,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Multiply the source frame by this constant and add the zero-based trial index to reproduce the generator seed.",
+      "confidence": "high",
+      "bounds": [
+        50,
+        50
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.retry_translation_bound",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "retry_translation_bound",
+      "unit": "m",
+      "value": 5.6e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Symmetric per-axis bound of the reproducible world-space offset on retries. The initial trial applies no offset.",
+      "confidence": "high",
+      "bounds": [
+        5.6e-05,
+        5.6e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.sliver_displacement_limit",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "sliver_displacement_limit",
+      "unit": "m",
+      "value": 0.000105,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Maximum total offset from the raw clipped surface for a sliver repair.",
+      "confidence": "high",
+      "bounds": [
+        0.000105,
+        0.000105
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.sliver_iterations",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "sliver_iterations",
+      "unit": "1",
+      "value": 10,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Limit on one-ring sliver repairs after rounding the meter and millimeter representations to float32.",
+      "confidence": "high",
+      "bounds": [
+        10,
+        10
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.sliver_relaxation",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "sliver_relaxation",
+      "unit": "1",
+      "value": 0.12,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Fraction of the neighbor averaging displacement per local update, subject to a step cap.",
+      "confidence": "high",
+      "bounds": [
+        0.12,
+        0.12
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.sliver_step_limit",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "sliver_step_limit",
+      "unit": "m",
+      "value": 2.4e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Per-update movement limit for vertices affected by a local sliver.",
+      "confidence": "high",
+      "bounds": [
+        2.4e-05,
+        2.4e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_00_normal_scale",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_00_normal_scale",
+      "unit": "1",
+      "value": 1.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Ordered candidate for scaling the closed guard in local z only. Accept the first valid triangulation.",
+      "confidence": "high",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_00_simplify_tolerance",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_00_simplify_tolerance",
+      "unit": "m",
+      "value": 0.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Mesh simplification tolerance for this candidate in meters. Zero disables simplification.",
+      "confidence": "high",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_01_normal_scale",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_01_normal_scale",
+      "unit": "1",
+      "value": 1.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Ordered candidate for scaling the closed guard in local z only. Accept the first valid triangulation.",
+      "confidence": "high",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_01_simplify_tolerance",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_01_simplify_tolerance",
+      "unit": "m",
+      "value": 8.000000000000001e-07,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Mesh simplification tolerance for this candidate in meters. Zero disables simplification.",
+      "confidence": "high",
+      "bounds": [
+        8.000000000000001e-07,
+        8.000000000000001e-07
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_02_normal_scale",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_02_normal_scale",
+      "unit": "1",
+      "value": 1.006,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Ordered candidate for scaling the closed guard in local z only. Accept the first valid triangulation.",
+      "confidence": "high",
+      "bounds": [
+        1.006,
+        1.006
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_02_simplify_tolerance",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_02_simplify_tolerance",
+      "unit": "m",
+      "value": 0.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Mesh simplification tolerance for this candidate in meters. Zero disables simplification.",
+      "confidence": "high",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_03_normal_scale",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_03_normal_scale",
+      "unit": "1",
+      "value": 1.012,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Ordered candidate for scaling the closed guard in local z only. Accept the first valid triangulation.",
+      "confidence": "high",
+      "bounds": [
+        1.012,
+        1.012
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_03_simplify_tolerance",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_03_simplify_tolerance",
+      "unit": "m",
+      "value": 1e-06,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Mesh simplification tolerance for this candidate in meters. Zero disables simplification.",
+      "confidence": "high",
+      "bounds": [
+        1e-06,
+        1e-06
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_04_normal_scale",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_04_normal_scale",
+      "unit": "1",
+      "value": 1.017,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Ordered candidate for scaling the closed guard in local z only. Accept the first valid triangulation.",
+      "confidence": "high",
+      "bounds": [
+        1.017,
+        1.017
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.kerf.trial_04_simplify_tolerance",
+      "scene": "eggplant",
+      "asset": "kerf",
+      "name": "trial_04_simplify_tolerance",
+      "unit": "m",
+      "value": 2e-06,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Mesh simplification tolerance for this candidate in meters. Zero disables simplification.",
+      "confidence": "high",
+      "bounds": [
+        2e-06,
+        2e-06
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_01_frame_0462",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_01_frame_0462",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event1",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_01_frame_0503",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_01_frame_0503",
+      "unit": "rad",
+      "value": 0.0316,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event1",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.0316,
+        0.0316
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_01_frame_0519",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_01_frame_0519",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event1",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_02_frame_0655",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_02_frame_0655",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event2",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_02_frame_0696",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_02_frame_0696",
+      "unit": "rad",
+      "value": 0.0316,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event2",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.0316,
+        0.0316
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_02_frame_0712",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_02_frame_0712",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event2",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_03_frame_0852",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_03_frame_0852",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event3",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_03_frame_0893",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_03_frame_0893",
+      "unit": "rad",
+      "value": 0.0316,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event3",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.0316,
+        0.0316
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_03_frame_0909",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_03_frame_0909",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event3",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_04_frame_1122",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_04_frame_1122",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event4",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_04_frame_1151",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_04_frame_1151",
+      "unit": "rad",
+      "value": 0.324281875018655,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event4",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.324281875018655,
+        0.324281875018655
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_04_frame_1165",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_04_frame_1165",
+      "unit": "rad",
+      "value": 0.3441227678282994,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event4",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.3441227678282994,
+        0.3441227678282994
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_04_frame_1178",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_04_frame_1178",
+      "unit": "rad",
+      "value": 0.38424216949589735,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event4",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.38424216949589735,
+        0.38424216949589735
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_04_frame_1179",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_04_frame_1179",
+      "unit": "rad",
+      "value": 0.39224216949589735,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event4",
+      "evidence": "Interpolated proxy at release extrapolated from the last band sample.",
+      "confidence": "low",
+      "bounds": [
+        0.39224216949589735,
+        0.39224216949589735
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_05_frame_1326",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_05_frame_1326",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event5",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_05_frame_1349",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_05_frame_1349",
+      "unit": "rad",
+      "value": 0.11021458032889347,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event5",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.11021458032889347,
+        0.11021458032889347
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_05_frame_1374",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_05_frame_1374",
+      "unit": "rad",
+      "value": 0.15645896372406964,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event5",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.15645896372406964,
+        0.15645896372406964
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_05_frame_1382",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_05_frame_1382",
+      "unit": "rad",
+      "value": 0.17504590140966303,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event5",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.17504590140966303,
+        0.17504590140966303
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_05_frame_1383",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_05_frame_1383",
+      "unit": "rad",
+      "value": 0.18304590140966304,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event5",
+      "evidence": "Interpolated proxy at release extrapolated from the last band sample.",
+      "confidence": "low",
+      "bounds": [
+        0.18304590140966304,
+        0.18304590140966304
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_06_frame_1536",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_06_frame_1536",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event6",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_06_frame_1562",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_06_frame_1562",
+      "unit": "rad",
+      "value": 0.09835711588307816,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event6",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.09835711588307816,
+        0.09835711588307816
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_06_frame_1577",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_06_frame_1577",
+      "unit": "rad",
+      "value": 0.2342420446691374,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event6",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.2342420446691374,
+        0.2342420446691374
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_06_frame_1585",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_06_frame_1585",
+      "unit": "rad",
+      "value": 0.3271835401069706,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event6",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.3271835401069706,
+        0.3271835401069706
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_06_frame_1593",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_06_frame_1593",
+      "unit": "rad",
+      "value": 0.3911835401069706,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event6",
+      "evidence": "Interpolated proxy at release extrapolated from the last band sample.",
+      "confidence": "low",
+      "bounds": [
+        0.3911835401069706,
+        0.3911835401069706
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_07_frame_1721",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_07_frame_1721",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event7",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_07_frame_1748",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_07_frame_1748",
+      "unit": "rad",
+      "value": 0.10587089567474983,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event7",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.10587089567474983,
+        0.10587089567474983
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_07_frame_1760",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_07_frame_1760",
+      "unit": "rad",
+      "value": 0.2491402710901074,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event7",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.2491402710901074,
+        0.2491402710901074
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_07_frame_1771",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_07_frame_1771",
+      "unit": "rad",
+      "value": 0.29485527895485103,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event7",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.29485527895485103,
+        0.29485527895485103
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_07_frame_1778",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_07_frame_1778",
+      "unit": "rad",
+      "value": 0.350855278954851,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event7",
+      "evidence": "Interpolated proxy at release extrapolated from the last band sample.",
+      "confidence": "low",
+      "bounds": [
+        0.350855278954851,
+        0.350855278954851
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1927",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1927",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1936",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1936",
+      "unit": "rad",
+      "value": 0.2115160747557682,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.2115160747557682,
+        0.2115160747557682
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1945",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1945",
+      "unit": "rad",
+      "value": 0.3019875903023583,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.3019875903023583,
+        0.3019875903023583
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1955",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1955",
+      "unit": "rad",
+      "value": 0.3668230420785283,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.3668230420785283,
+        0.3668230420785283
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1964",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1964",
+      "unit": "rad",
+      "value": 0.46243386289780564,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Projected pale band width divided by the model diameter, then mapped through arcsine. This is not a calibrated three-dimensional angle.",
+      "confidence": "low",
+      "bounds": [
+        0.46243386289780564,
+        0.46243386289780564
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_08_frame_1984",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_08_frame_1984",
+      "unit": "rad",
+      "value": 0.6224338628978057,
+      "kind": "derived",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event8",
+      "evidence": "Interpolated proxy at release extrapolated from the last band sample.",
+      "confidence": "low",
+      "bounds": [
+        0.6224338628978057,
+        0.6224338628978057
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_09_frame_2139",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_09_frame_2139",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event9",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_09_frame_2180",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_09_frame_2180",
+      "unit": "rad",
+      "value": 0.0316,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event9",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.0316,
+        0.0316
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_09_frame_2196",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_09_frame_2196",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event9",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_10_frame_2331",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_10_frame_2331",
+      "unit": "rad",
+      "value": 0.0,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event10",
+      "evidence": "Anchor of the pre-release interpolation at zero rotation.",
+      "confidence": "low",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_10_frame_2372",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_10_frame_2372",
+      "unit": "rad",
+      "value": 0.0316,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event10",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.0316,
+        0.0316
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.cut_10_frame_2388",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "cut_10_frame_2388",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/cache/peel_fit.json#event10",
+      "evidence": "Fallback angular prior for an ambiguous or occluded cut.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.fall_angle_scale",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "fall_angle_scale",
+      "unit": "rad",
+      "value": 1.38,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "study/fracture.py:93-131",
+      "evidence": "Rotation scale used to fade the extra angle during free fall.",
+      "confidence": "high",
+      "bounds": [
+        1.38,
+        1.38
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.fall_time_scale",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "fall_time_scale",
+      "unit": "s",
+      "value": 0.99648,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "study/fracture.py:93-131",
+      "evidence": "Decay time scale for the registered extra rotation after release.",
+      "confidence": "high",
+      "bounds": [
+        0.99648,
+        0.99648
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.rotation_pivot_radius_fraction",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "rotation_pivot_radius_fraction",
+      "unit": "1",
+      "value": 0.87,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "study/fracture.py:93-131",
+      "evidence": "Lower hinge offset from a reference section center.",
+      "confidence": "high",
+      "bounds": [
+        0.87,
+        0.87
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.peel.visible_band_fraction_cap",
+      "scene": "eggplant",
+      "asset": "peel",
+      "name": "visible_band_fraction_cap",
+      "unit": "1",
+      "value": 0.87,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "kinematics",
+      "source": "study/fracture.py:93-131",
+      "evidence": "Upper clamp before the inverse sine of a projected band width.",
+      "confidence": "high",
+      "bounds": [
+        0.87,
+        0.87
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.axial_edge_reference",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "axial_edge_reference",
+      "unit": "m",
+      "value": 0.0023,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:47-52",
+      "evidence": "Reference step for screened elasticity along the material axis.",
+      "confidence": "high",
+      "bounds": [
+        0.0023,
+        0.0023
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.axial_intervals",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "axial_intervals",
+      "unit": "1",
+      "value": 13,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "weld",
+      "source": "study/weld.py",
+      "evidence": "Adjacent longitudinal stations share one end ring.",
+      "confidence": "high",
+      "bounds": [
+        13,
+        13
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.axial_layers",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "axial_layers",
+      "unit": "1",
+      "value": 14,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:22-27",
+      "evidence": "Axial samples per material station.",
+      "confidence": "high",
+      "bounds": [
+        14,
+        14
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.blade_contact_margin",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "blade_contact_margin",
+      "unit": "m",
+      "value": 0.000155,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Extra distance from convex steel profile to fresh kerf surface.",
+      "confidence": "high",
+      "bounds": [
+        0.000155,
+        0.000155
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.board_margin",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "board_margin",
+      "unit": "m",
+      "value": 9e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Minimum fruit-support distance.",
+      "confidence": "high",
+      "bounds": [
+        9e-05,
+        9e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.contact_screening_weight",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "contact_screening_weight",
+      "unit": "1",
+      "value": 1.2,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Graph Laplacian weight for a contact patch on the connected surface.",
+      "confidence": "high",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.core_axis_suppression",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "core_axis_suppression",
+      "unit": "1",
+      "value": 0.98,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Suppress the principal-axis component when compressing an uncut core near a finger.",
+      "confidence": "high",
+      "bounds": [
+        0.98,
+        0.98
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.domain_preparation_lead",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "domain_preparation_lead",
+      "unit": "s",
+      "value": 0.132864,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "weld",
+      "source": "study/weld.py",
+      "evidence": "Connectivity changes four samples before the onset proxy so the upcoming interface can open. This time is not a measured fibre rupture.",
+      "confidence": "high",
+      "bounds": [
+        0.132864,
+        0.132864
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.half_domains",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "half_domains",
+      "unit": "1",
+      "value": 22,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "weld",
+      "source": "study/weld.py",
+      "evidence": "Half-domains in the 11 longitudinal stations before interface welding.",
+      "confidence": "high",
+      "bounds": [
+        22,
+        22
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.half_section_angular_samples",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "half_section_angular_samples",
+      "unit": "1",
+      "value": 19,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:22-27",
+      "evidence": "Nodes on each non-central semicircular ring.",
+      "confidence": "high",
+      "bounds": [
+        19,
+        19
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.interface_tolerance",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "interface_tolerance",
+      "unit": "m",
+      "value": 2.8e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Clearance at coincident material interfaces to avoid z-fighting.",
+      "confidence": "high",
+      "bounds": [
+        2.8e-05,
+        2.8e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.peel_prior",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "peel_prior",
+      "unit": "rad",
+      "value": 0.158,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Weak angular target for ambiguous crosscuts, before inertial fall.",
+      "confidence": "low",
+      "bounds": [
+        0.158,
+        0.158
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.perimeter_edge_reference",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "perimeter_edge_reference",
+      "unit": "m",
+      "value": 0.0037,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:47-52",
+      "evidence": "Reference step in the local circumferential direction.",
+      "confidence": "high",
+      "bounds": [
+        0.0037,
+        0.0037
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.plane_direction_candidates",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "plane_direction_candidates",
+      "unit": "1",
+      "value": 12,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "Number of circular samples at each refinement scale for the separating direction.",
+      "confidence": "high",
+      "bounds": [
+        12,
+        12
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.plane_refinement_levels",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "plane_refinement_levels",
+      "unit": "1",
+      "value": 7,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "Successive radii in the separating-axis search.",
+      "confidence": "high",
+      "bounds": [
+        7,
+        7
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.plane_travel_limit",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "plane_travel_limit",
+      "unit": "m",
+      "value": 0.006,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Limit on the fitted material cut plane shift.",
+      "confidence": "high",
+      "bounds": [
+        0.006,
+        0.006
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.projection_time_padding",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "projection_time_padding",
+      "unit": "s",
+      "value": 0.033216,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "One sample on each side of the initially detected blade-contact window.",
+      "confidence": "high",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.projection_weight",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "projection_weight",
+      "unit": "1",
+      "value": 0.84,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Weight given to a registered moving knife plane, subject to constraints.",
+      "confidence": "low",
+      "bounds": [
+        0.84,
+        0.84
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.radial_edge_reference",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "radial_edge_reference",
+      "unit": "m",
+      "value": 0.0066,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:47-52",
+      "evidence": "Reference step for radial links in each half-cylinder.",
+      "confidence": "high",
+      "bounds": [
+        0.0066,
+        0.0066
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.radial_falloff_extent",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "radial_falloff_extent",
+      "unit": "1",
+      "value": 0.7,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "Relative support depth for directional component separation.",
+      "confidence": "high",
+      "bounds": [
+        0.7,
+        0.7
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.radial_rings",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "radial_rings",
+      "unit": "1",
+      "value": 4,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/fracture.py:22-27",
+      "evidence": "Non-central rings per cross section.",
+      "confidence": "high",
+      "bounds": [
+        4,
+        4
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.sample_period",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "sample_period",
+      "unit": "s",
+      "value": 0.033216,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "timing",
+      "source": "egg/metrics.json#fps",
+      "evidence": "Time between consecutive aligned acquisition frames.",
+      "confidence": "high",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.section_projection_iterations",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "section_projection_iterations",
+      "unit": "1",
+      "value": 14,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "Cap on the pairwise projection iterations.",
+      "confidence": "high",
+      "bounds": [
+        14,
+        14
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.section_softening_length",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "section_softening_length",
+      "unit": "m",
+      "value": 0.0002,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/project_contacts.py",
+      "evidence": "Smoothing length of the positive-part operation used in directional compression.",
+      "confidence": "high",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.separation_margin",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "separation_margin",
+      "unit": "m",
+      "value": 8.5e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Post-release separation of neighbouring components.",
+      "confidence": "high",
+      "bounds": [
+        8.5e-05,
+        8.5e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.step_duration",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "step_duration",
+      "unit": "s",
+      "value": 0.033216,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "cut_solver",
+      "source": "study/config.py",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Source camera frame interval.",
+      "confidence": "medium",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.surface_angular_intervals",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "surface_angular_intervals",
+      "unit": "1",
+      "value": 36,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "weld",
+      "source": "study/weld.py",
+      "evidence": "Periodic angular resolution after joining both halves.",
+      "confidence": "high",
+      "bounds": [
+        36,
+        36
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.surface_board_margin",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "surface_board_margin",
+      "unit": "m",
+      "value": 8.8e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Support correction for newly compressed connected domains.",
+      "confidence": "high",
+      "bounds": [
+        8.8e-05,
+        8.8e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.surface_compression_iterations",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "surface_compression_iterations",
+      "unit": "1",
+      "value": 48,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Upper bound on projection sweeps for a single hand.",
+      "confidence": "high",
+      "bounds": [
+        48,
+        48
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.surface_compression_step",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "surface_compression_step",
+      "unit": "m",
+      "value": 0.00034,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Inward step at maximum normalized load. The solver stops once triangles clear.",
+      "confidence": "high",
+      "bounds": [
+        0.00034,
+        0.00034
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.eggplant.solver.surface_plane_test_floor",
+      "scene": "eggplant",
+      "asset": "solver",
+      "name": "surface_plane_test_floor",
+      "unit": "m",
+      "value": 2e-05,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "surface",
+      "source": "study/bake_surface.py",
+      "evidence": "Minimum separation used by the final board-plane test.",
+      "confidence": "high",
+      "bounds": [
+        2e-05,
+        2e-05
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    }
+  ]
+}

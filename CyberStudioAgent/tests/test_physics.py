@@ -3,16 +3,20 @@ were built, the limits are stated, and the hand file reproduces the simulator's 
 import base64
 import gzip
 import hashlib
+import io
 import json
 import math
 import subprocess
 import sys
 import unittest
+import urllib.error
 import urllib.request
+import zipfile
 
 import _env
 
 PHYSICS = _env.ROOT / "cyberstudio" / "web" / "assets" / "physics"
+RECORDINGS = ("bottle", "eggplant", "bread")
 SCENES = {"lab": ["friction", "press-silicone", "press-sponge", "pinch-glass"],
           "xmas": ["friction", "press-plush", "flap", "pinch-giftbox"],
           "soft": ["bend-foam", "pinch-foam"]}        # deformable objects, listed under both scenes on the page
@@ -165,6 +169,76 @@ class PhysicsPageTests(unittest.TestCase):
         for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "NOT A POLICY", "NOT REAL HARDWARE", "What this is not", "They were not simulated",
                        "/assets/physics/soft.json.gz"):
             self.assertIn(phrase, page)
+
+    def test_recordings_page_is_served(self):
+        with urllib.request.urlopen(self.base + "/physics/recordings", timeout=20) as res:
+            self.assertEqual((res.status, res.headers.get_content_type()), (200, "text/html"))
+            page = res.read()
+        self.assertEqual(page, (PHYSICS.parents[1] / "recordings.html").read_bytes())
+        self.assertIn(b"<html", page.lower())
+
+    def test_recording_videos_are_seekable_and_posters_are_jpeg(self):
+        for scene in RECORDINGS:
+            with self.subTest(scene=scene):
+                url = self.base + f"/assets/physics/{scene}"
+                path = PHYSICS / f"{scene}.mp4"
+                size = path.stat().st_size
+                self.assertGreater(size, 128)
+                with path.open("rb") as video:
+                    for spec, start in (("bytes=0-63", 0), ("bytes=-64", size - 64)):
+                        req = urllib.request.Request(url + ".mp4", headers={"Range": spec})
+                        with urllib.request.urlopen(req, timeout=20) as res:
+                            self.assertEqual((res.status, res.headers.get_content_type()), (206, "video/mp4"))
+                            self.assertEqual(res.headers["Accept-Ranges"], "bytes")
+                            self.assertEqual(res.headers["Content-Range"], f"bytes {start}-{start + 63}/{size}")
+                            self.assertEqual(res.headers["Content-Length"], "64")
+                            video.seek(start)
+                            chunk = res.read()
+                            self.assertEqual(chunk, video.read(64))
+                            if start == 0:
+                                self.assertEqual(chunk[4:8], b"ftyp")
+                with urllib.request.urlopen(url + ".jpg", timeout=20) as res:
+                    self.assertEqual((res.status, res.headers.get_content_type()), (200, "image/jpeg"))
+                    self.assertEqual(res.read(3), b"\xff\xd8\xff")
+
+    def test_parameter_downloads_match_the_run_files_in_the_bundle(self):
+        url = self.base + "/api/physics/parameters"
+        with urllib.request.urlopen(url, timeout=20) as res:
+            self.assertEqual((res.status, res.headers.get_content_type()), (200, "application/zip"))
+            self.assertEqual(res.headers["Content-Disposition"], 'attachment; filename="physics-parameters.zip"')
+            bundle = res.read()
+        self.assertEqual(bundle, (PHYSICS / "physics-parameters.zip").read_bytes())
+        with zipfile.ZipFile(io.BytesIO(bundle)) as archive:
+            self.assertIsNone(archive.testzip())
+            for scene in RECORDINGS:
+                with self.subTest(scene=scene):
+                    name = f"{scene}-parameters.json"
+                    with urllib.request.urlopen(url + "?scene=" + scene, timeout=20) as res:
+                        self.assertEqual((res.status, res.headers.get_content_type()), (200, "application/json"))
+                        self.assertEqual(res.headers["Content-Disposition"], f'attachment; filename="{name}"')
+                        data = res.read()
+                    self.assertEqual(data, (PHYSICS / name).read_bytes())
+                    doc = json.loads(data)
+                    self.assertEqual(doc, json.loads(archive.read(f"physics_parameters/run/{scene}.json")))
+                    self.assertEqual((doc["scope"], doc["scene"]), ("run", scene))
+                    self.assertTrue(doc["records"])
+                    for record in doc["records"]:
+                        self.assertIs(record["used_in_run"], True)
+                        self.assertEqual(record["scene"], scene)
+                        self.assertTrue(math.isfinite(record["value"]))
+
+    def test_parameter_download_rejects_invalid_or_ambiguous_queries(self):
+        url = self.base + "/api/physics/parameters?"
+        for query in ("scene", "scene=", "scene=unknown", "scene=Bread", "scene=..%2Fbread", "scene=%20",
+                      "scene=bread&scene=bread", "scene=bottle&scene=eggplant", "scene=&scene=bread",
+                      "scene=bread&scene=", "scene=bread&extra=1", "other=bread"):
+            with self.subTest(query=query):
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    urllib.request.urlopen(url + query, timeout=20)
+                with caught.exception as res:
+                    self.assertEqual(res.code, 400)
+                    self.assertIsNone(res.headers["Content-Disposition"])
+                    self.assertIn("scene", json.loads(res.read())["error"])
 
     def test_recordings_are_sent_gzipped_as_json(self):
         for scene in SCENES:

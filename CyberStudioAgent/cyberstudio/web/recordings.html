@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · Recordings</title>
+<style>
+  .desk { grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 380px); }
+  .stagepane { background: #0c1218; }
+  .film-title { display: flex; gap: 12px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--hair-2); }
+  h1 { margin: 0; font-size: 18px; font-weight: 590; letter-spacing: -.025em; }
+  #frames, #clock, .duration { font: 500 11px var(--mono); color: var(--ink-3); white-space: nowrap; }
+  #frames { margin-left: auto; }
+  #player { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #0c1218; }
+  video { min-height: 0; width: 100%; flex: 1; object-fit: contain; cursor: pointer; }
+  #player:fullscreen video { background: black; }
+  .transport { display: flex; align-items: center; gap: 13px; padding: 12px 16px; border-top: 1px solid var(--hair-2); }
+  .transport button, .download { display: flex; gap: 7px; align-items: center; justify-content: center; }
+  #play { min-width: 76px; }
+  #seek { flex: 1; min-width: 0; width: auto; margin: 0; cursor: pointer; accent-color: var(--ac-hi); }
+  #fullscreen { padding: 6px 9px; }
+  .film-note { padding: 12px 20px; font-size: 12px; line-height: 1.55; color: var(--ink-3); background: var(--glass); }
+  aside .pane-b { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  h2 { margin: 0; font: 550 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+  #scenes { display: grid; gap: 8px; }
+  #scenes button { display: flex; align-items: center; text-align: left; gap: 12px; padding: 8px; border-radius: 10px; }
+  #scenes button[aria-pressed="true"] { border-color: rgb(var(--stage) / .55); background: rgb(var(--stage) / .08); }
+  .thumb { flex: none; width: 84px; height: 57px; overflow: hidden; position: relative; border-radius: 5px; }
+  .thumb img { position: absolute; right: -1%; top: -26%; width: 226%; max-width: none; }
+  [data-scene="bottle"] img { width: 292%; right: -69%; top: -45%; }
+  #scenes strong { font-size: 13px; font-weight: 590; }
+  #scenes small { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 5px; }
+  .duration { margin-left: auto; padding-right: 3px; }
+  [aria-pressed="true"] .duration { color: rgb(var(--stage)); }
+  .section { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+  #count { font: 11px var(--mono); color: var(--ink-4); }
+  dl { margin: 0; }
+  dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 10px 0; border-top: 1px solid var(--hair-2); }
+  dt { font-size: 12px; color: var(--ink-2); }
+  dt small { display: block; margin-top: 4px; color: var(--ink-4); }
+  dd { margin: 0; font: 500 13px var(--mono); white-space: nowrap; }
+  .exports { margin-top: auto; display: grid; gap: 9px; }
+  a.download { display: flex; padding: 11px 10px; }
+  a.download.btn-primary:hover { background: var(--ac-hover); }
+  .exports p { font-size: 11.5px; line-height: 1.55; color: var(--ink-4); margin: 2px 0 0; }
+  #notice { color: var(--amber); }
+  @media (min-width: 1081px) and (max-height: 840px) {
+    aside .pane-b { padding: 12px; gap: 10px; }
+    #scenes { gap: 5px; }
+    #scenes button { padding: 6px; }
+    .thumb { width: 68px; height: 46px; }
+    dl div { padding: 6px 0; }
+    dt small { display: inline; margin-left: 6px; }
+    .exports { gap: 6px; }
+    .exports p { font-size: 11px; }
+    .film-title, .film-note, .transport { padding: 9px 14px; }
+  }
+  @media (max-width: 1080px), (max-height: 600px) {
+    .desk { grid-template-columns: minmax(0, 1fr); }
+    video { flex: none; aspect-ratio: 16 / 9; }
+    #player:fullscreen video { flex: 1; }
+    #scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .duration { display: none; }
+  }
+  @media (max-width: 760px) {
+    #scenes { grid-template-columns: 1fr; }
+    .duration { display: block; }
+    .film-title, .transport { padding: 10px; gap: 7px; }
+    .film-note { padding: 10px 12px; }
+    h1 { font-size: 15px; }
+    #frames, #clock { font-size: 10px; }
+    .transport button, .transport select { padding: 6px; }
+    #play { min-width: 52px; }
+    .statusbar { display: none; }
+  }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane stagepane glass" aria-labelledby="title">
+    <div class="film-title"><h1 id="title"></h1><span id="frames"></span></div>
+    <div id="player">
+      <video id="film" muted playsinline loop preload="metadata" aria-describedby="description"></video>
+      <div class="transport">
+        <button id="play" class="btn-line">Play</button>
+        <input type="range" id="seek" min="0" max="10" step="0.01" value="0" aria-label="Clip time in seconds">
+        <span id="clock">0.0 / 10 s</span>
+        <select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+        <button id="fullscreen" aria-label="Toggle full screen" title="Toggle full screen"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6V1h5m4 0h5v5M1 10v5h5m4 0h5v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="film-note" aria-live="polite"><span id="description"></span> <span id="notice"></span></div>
+  </section>
+  <aside class="pane glass lit" aria-label="Recordings and parameters">
+    <div class="pane-b">
+      <h2>Interaction recordings</h2>
+      <div id="scenes" role="group" aria-label="Choose a recording"></div>
+      <div class="section"><h2>Run parameters</h2><span id="count"></span></div>
+      <dl id="values" aria-live="polite"></dl>
+      <div class="exports">
+        <a class="btn btn-primary download" id="download" download>Download parameters · JSON</a>
+        <a class="btn btn-line download" href="/api/physics/parameters" download>Download all scenes · ZIP</a>
+        <p>JSON includes the full run, with units and sources. The ZIP adds CSV tables, a schema and separate assumptions for other simulators.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+Flow.header('physics', { kind: 'warn', text: 'RECORDED VIEWS + SIMULATION' }, { view: 'recordings' });
+Flow.status('10 s excerpts · The embedded clock and tactile traces follow the original recording.');
+const { el } = Flow, $ = id => document.getElementById(id);
+const film = $('film'), base = '/assets/physics/';
+const scenes = [
+  { id: 'bottle', title: 'Bottle cap twisting', tag: 'Rigid body + fluid', start: 218,
+    note: 'Watch the cap turn as the bottle tilts. The side view isolates the simulated water inside the bottle.',
+    fields: [['water.initial_fill_fraction', 'Initial fill', 100, '%'], ['bottle.body_radius', 'Bottle radius', 1000, 'mm'], ['thread.angular_gain', 'Angular gain', 1, '']] },
+  { id: 'eggplant', title: 'Eggplant slicing', tag: 'Cutting + separation', start: 1505,
+    note: 'Two knife strokes open the cut faces and release slices six and seven. Wrist views are approximately synchronized.',
+    fields: [['fruit.stereo_slice_height', 'Slice height', 1000, 'mm'], ['fruit.release_response_rate', 'Release response', 1, 's⁻¹'], ['contact.apparent_braking_acceleration', 'Apparent deceleration', 1, 'm/s²']] },
+  { id: 'bread', title: 'Bread compression', tag: 'Deformation + recovery', start: 395,
+    note: 'Compare the changing grip and tactile response with the simulated fold. The fitted values apply to this solver and recording.',
+    fields: [['loaf.edge_compliance', 'Edge compliance', 1, 'm/N'], ['loaf.velocity_decay_rate', 'Velocity decay', 1, 's⁻¹'], ['loaf.observation_coupling', 'Observation coupling', 1, '']] },
+];
+let selected;
+function toggle() {
+  if (!film.paused) return film.pause();
+  film.play().catch(e => { if (e.name !== 'AbortError') $('notice').textContent = 'Playback unavailable. Try opening this clip in another browser.'; });
+}
+function updateTime() {
+  $('seek').value = film.currentTime;
+  $('clock').textContent = film.currentTime.toFixed(1) + ' / 10 s';
+}
+function select(scene) {
+  if (scene === selected) return;
+  const playing = !film.paused;
+  selected = scene;
+  for (const button of $('scenes').children) button.setAttribute('aria-pressed', String(button.dataset.scene === scene.id));
+  $('title').textContent = scene.title;
+  $('frames').textContent = 'Frames ' + scene.start + '–' + (scene.start + 299);
+  $('description').textContent = scene.note;
+  $('notice').textContent = '';
+  $('download').href = '/api/physics/parameters?scene=' + scene.id;
+  $('download').setAttribute('aria-label', 'Download ' + scene.title + ' parameters as JSON');
+  film.setAttribute('aria-label', scene.title + ' with four camera views, simulation and tactile signals');
+  film.poster = base + scene.id + '.jpg';
+  film.src = base + scene.id + '.mp4';
+  film.defaultPlaybackRate = film.playbackRate = Number($('speed').value);
+  updateTime();
+  if (playing) toggle();
+  $('values').replaceChildren();
+  $('count').textContent = '';
+  Flow.json(base + scene.id + '-parameters.json').then(doc => {
+    if (selected !== scene) return;
+    $('count').textContent = doc.records.length + ' entries';
+    for (const [key, label, scale, unit] of scene.fields) {
+      const p = doc.records.find(r => r.id === 'run.' + scene.id + '.' + key);
+      if (!p) continue;
+      const value = Number((p.value * scale).toPrecision(4));
+      $('values').appendChild(el('div', { title: p.evidence }, [
+        el('dt', {}, [label, el('small', { text: ({ fit: 'Fitted', measured: 'Measured' })[p.kind] || p.kind })]),
+        el('dd', { text: value + (unit ? ' ' + unit : '') })
+      ]));
+    }
+  }).catch(() => { if (selected === scene) $('count').textContent = 'Preview unavailable'; });
+}
+for (const scene of scenes) {
+  $('scenes').appendChild(el('button', { 'data-scene': scene.id, onclick() {
+    if (selected === scene) return;
+    history.pushState(null, '', '?scene=' + scene.id);
+    select(scene);
+  } }, [
+    el('span', { class: 'thumb' }, el('img', { src: base + scene.id + '.jpg', alt: '' })),
+    el('span', {}, [el('strong', { text: scene.title }), el('small', { text: scene.tag })]),
+    el('span', { class: 'duration', text: '0:10' })
+  ]));
+}
+$('play').onclick = film.onclick = toggle;
+film.onplay = () => { $('play').textContent = 'Pause'; };
+film.onpause = () => { $('play').textContent = 'Play'; };
+film.onloadedmetadata = film.ontimeupdate = updateTime;
+film.onerror = () => { $('notice').textContent = 'This browser could not load the video.'; };
+$('seek').oninput = e => { film.currentTime = Number(e.target.value); };
+$('speed').onchange = e => { film.defaultPlaybackRate = film.playbackRate = Number(e.target.value); };
+$('fullscreen').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if ($('player').requestFullscreen) $('player').requestFullscreen();
+  else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
+};
+function openScene() {
+  const id = new URLSearchParams(location.search).get('scene');
+  select(scenes.find(s => s.id === id) || scenes[0]);
+}
+window.addEventListener('popstate', openScene);
+openScene();
+document.body.dataset.ready = 'recordings';
+</script>
+</body>
+</html>

@@ -341,7 +341,8 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"),
-                                  ("physics", "eval", "/measure"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics")):
+                                  ("physics", "eval", "/measure"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
+                                  ("physics", "recordings", "/physics/recordings")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
             with urllib.request.urlopen(self.base + href, timeout=20) as res:

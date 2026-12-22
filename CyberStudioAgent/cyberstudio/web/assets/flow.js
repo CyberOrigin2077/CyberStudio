@@ -22,6 +22,7 @@
       { id: 'eval', name: 'Eval', href: '/measure', hint: 'One episode: a person\'s hand and CyberDex on one clock' },
       { id: 'fit', name: 'Fit', href: '/fit', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'Material probes: friction, contact force, soft objects' },
+      { id: 'recordings', name: 'Recordings', href: '/physics/recordings', hint: 'Compare three captured interactions with simulation and download physical parameters' },
     ] },
     { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
   ];

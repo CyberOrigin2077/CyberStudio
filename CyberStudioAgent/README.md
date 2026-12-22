@@ -10,7 +10,7 @@
 
 `cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five modules a recording goes through and how far the one run so far got at each.
 
-Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberMimic and CyberPhysics are one step, done side by side: CyberMimic learns the policy, CyberPhysics learns the physical parameters, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval, Fit and Diag.
+Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberMimic and CyberPhysics are one step, done side by side: CyberMimic learns the policy, CyberPhysics learns the physical parameters, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval, Fit, Diag and Recordings.
 
 | Screen | Address | What it is |
 |---|---|---|
@@ -24,14 +24,15 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberPhysics · Eval | `/measure` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
 | CyberPhysics · Fit | `/fit` | Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
+| CyberPhysics · Recordings | `/physics/recordings` | Three 10-second comparisons of captured views and simulated motion, with parameter downloads per scene or for the full collection |
 | CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
 | Deploy | none | Deployment on the CyberDex hand. Not built |
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
 
 **What has gone through the flow so far is one episode:** a three-finger pinch that lasts 1.46 s, cut from the real recording. Read this before quoting anything from these screens:
 
-- The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and every number on the CyberPhysics screen were computed here.
-- **No policy was trained.** What plays in CyberMimic B and CyberPhysics is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`). GPU training and GPU evaluation were not run.
+- The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and the CyberPhysics Eval and Fit results for this pinch were computed here.
+- **No policy was trained.** What plays in CyberMimic B and CyberPhysics Eval for this pinch is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`). GPU training and GPU evaluation were not run.
 - The pads touch the piece when the glove says they do (within 10 ms), and the grasp holds while the hand is still. **Once the hand moves the piece is left behind: it is not lifted, carried or placed.** Contact agreement is 0.79. The skill is kept in memory as a failure, with the gates it passed and the ones it did not.
 - **The fit is a fit in simulation to this one recording.** The reference is replayed over a grid of fingertip friction and object mass, from 9 starts each (900 rollouts, about 40 s on a CPU). At the assumed mass of 50 g, the hand model's friction of 0.3 carries the piece from 0 of 9 starts and 0.7 carries it from 6 of 9. That value is a lower bound at the assumed mass, not a measured friction of the CyberDex pads: friction and mass trade off against each other and the recording cannot tell them apart. The other 3 starts are left for a policy. The run is still filed as a failure, because the replay at the hand model's own friction is the gate.
 - **The hand twin in Eval is the recorded hand pose played back.** It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard. The six palm sites are placed on the twin by rule, and the simulation reads the palm as one site.
@@ -239,6 +240,13 @@ Each policy and the full chain has its own board. The environment recomputes eve
 ![Teacher replay](docs/replay_preview.png)
 
 `cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The mat, the bench or table and the room around them are a backdrop drawn by the page (lab or Christmas, the same switch as the workspace), not part of the recording. Stages 05 to 12 have no recorded reference yet.
+
+## Interaction recordings
+
+Open **CyberPhysics → Recordings** at `/physics/recordings`. Use `?scene=bottle`, `?scene=eggplant` or `?scene=bread` to share a selection. These are separate captured interactions with observation-guided simulations. The player shows 300 consecutive frames at 30 fps for each ten-second excerpt. Embedded timestamps and normalized tactile signals follow the source recording. The wrist views in the slicing sequence have approximate alignment.
+
+- `GET /api/physics/parameters?scene=bottle` downloads the full bottle run as JSON. Substitute `eggplant` or `bread` for the other scenes. Each record carries a value, SI unit, source, bounds and evidence type. Run settings include measured quantities, fitted values, priors, derived quantities and numerical settings.
+- `GET /api/physics/parameters` downloads the full ZIP with the three runs, CSV tables, flat SI dictionaries, schema and validation script. Its separate `transfer/` collection contains assumptions for other solvers.
 
 ## Physics lab
 

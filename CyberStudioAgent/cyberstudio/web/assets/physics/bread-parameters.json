@@ -1,0 +1,1129 @@
+{
+  "version": "1.1.0",
+  "scene": "bread",
+  "scope": "run",
+  "description": "Physical inputs, effective parameters and numerical settings from the recorded pipeline.",
+  "records": [
+    {
+      "id": "run.bread.environment.table_z",
+      "scene": "bread",
+      "asset": "environment",
+      "name": "table_z",
+      "unit": "m",
+      "value": -0.172,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/scan.py",
+      "evidence": "Height of the uncalibrated studio tabletop. One scene unit equals 0.1 m.",
+      "confidence": "high",
+      "bounds": [
+        -0.172,
+        -0.172
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.aggregate_grip_weight",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "aggregate_grip_weight",
+      "unit": "1",
+      "value": 0.18,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Relative aggregate grip proxy, not newtons.",
+      "confidence": "high",
+      "bounds": [
+        0.18,
+        0.18
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.baseline_weight",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "baseline_weight",
+      "unit": "1",
+      "value": 0.7,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Minimum observation input before the fitted coupling.",
+      "confidence": "high",
+      "bounds": [
+        0.7,
+        0.7
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.cage_seed_limit",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "cage_seed_limit",
+      "unit": "m",
+      "value": 0.0034,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/prep.py",
+      "evidence": "Cap on the first cage displacement before exact mesh correction. It is not a bound on the final correction.",
+      "confidence": "high",
+      "bounds": [
+        0.0034,
+        0.0034
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.central_tip_radius",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "central_tip_radius",
+      "unit": "m",
+      "value": 0.0083,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "bread/src/model.py:11-27",
+      "evidence": "Index, middle and ring fingertip proxies.",
+      "confidence": "low",
+      "bounds": [
+        0.0083,
+        0.0083
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.correction_sweeps",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "correction_sweeps",
+      "unit": "1",
+      "value": 8,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/fix.py",
+      "evidence": "Maximum per-frame sweeps in each contact stage.",
+      "confidence": "high",
+      "bounds": [
+        8,
+        8
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.final_face_iteration_limit",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "final_face_iteration_limit",
+      "unit": "1",
+      "value": 20,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/target.py",
+      "evidence": "Maximum polish iterations. No scene required more than seven.",
+      "confidence": "high",
+      "bounds": [
+        20,
+        20
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.final_face_step",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "final_face_step",
+      "unit": "m",
+      "value": 0.00021,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/target.py",
+      "evidence": "Incident face retraction in the level-two subdivision stencil.",
+      "confidence": "high",
+      "bounds": [
+        0.00021,
+        0.00021
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.finger_separation_iterations",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "finger_separation_iterations",
+      "unit": "1",
+      "value": 26,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/fingers.py",
+      "evidence": "First hand-internal collision stage.",
+      "confidence": "high",
+      "bounds": [
+        26,
+        26
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.initial_detection_margin",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "initial_detection_margin",
+      "unit": "m",
+      "value": 0.00021,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/fix.py",
+      "evidence": "First-pass proximity threshold for hand samples.",
+      "confidence": "high",
+      "bounds": [
+        0.00021,
+        0.00021
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.little_tip_radius",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "little_tip_radius",
+      "unit": "m",
+      "value": 0.0075,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "bread/src/model.py:11-27",
+      "evidence": "Kinematic little finger collision sphere.",
+      "confidence": "low",
+      "bounds": [
+        0.0075,
+        0.0075
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.loaf_motion_sigma",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "loaf_motion_sigma",
+      "unit": "m",
+      "value": 0.016,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/fingers.py",
+      "evidence": "Spatial falloff when propagating the corrected bread motion to nearby finger pads.",
+      "confidence": "high",
+      "bounds": [
+        0.016,
+        0.016
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.local_smoothing_weight",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "local_smoothing_weight",
+      "unit": "1",
+      "value": 0.54,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/fingers.py",
+      "evidence": "Local cage relaxation at folded fingers.",
+      "confidence": "high",
+      "bounds": [
+        0.54,
+        0.54
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.palm_radius",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "palm_radius",
+      "unit": "m",
+      "value": 0.0145,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "bread/src/model.py:11-27",
+      "evidence": "Palm proxy away from little finger.",
+      "confidence": "low",
+      "bounds": [
+        0.0145,
+        0.0145
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.patch_kernel_sigma",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "patch_kernel_sigma",
+      "unit": "m",
+      "value": 0.0068,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/fix.py",
+      "evidence": "Gaussian support of the initial hand correction in the measured subdivision basis.",
+      "confidence": "high",
+      "bounds": [
+        0.0068,
+        0.0068
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.polish_initial_step",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "polish_initial_step",
+      "unit": "m",
+      "value": 0.00016,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/exactfix.py",
+      "evidence": "Inward face correction before the seventh sweep.",
+      "confidence": "high",
+      "bounds": [
+        0.00016,
+        0.00016
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.polish_iteration_cap",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "polish_iteration_cap",
+      "unit": "1",
+      "value": 38,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/exactfix.py",
+      "evidence": "Maximum updates at Blender-specific residuals.",
+      "confidence": "high",
+      "bounds": [
+        38,
+        38
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.polish_late_step",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "polish_late_step",
+      "unit": "m",
+      "value": 0.00026,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/exactfix.py",
+      "evidence": "Inward face correction during later sweeps.",
+      "confidence": "high",
+      "bounds": [
+        0.00026,
+        0.00026
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.post_fold_iterations",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "post_fold_iterations",
+      "unit": "1",
+      "value": 7,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/combined.py",
+      "evidence": "Contact sweeps per interleaved projection stage.",
+      "confidence": "high",
+      "bounds": [
+        7,
+        7
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.post_fold_margin",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "post_fold_margin",
+      "unit": "m",
+      "value": 0.000165,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/combined.py",
+      "evidence": "Target gap during alternating hand and loaf projection.",
+      "confidence": "high",
+      "bounds": [
+        0.000165,
+        0.000165
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.post_fold_step_cap",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "post_fold_step_cap",
+      "unit": "m",
+      "value": 0.0021,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/combined.py",
+      "evidence": "Per-step cap for hand-to-loaf re-projection.",
+      "confidence": "high",
+      "bounds": [
+        0.0021,
+        0.0021
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.projection_target",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "projection_target",
+      "unit": "m",
+      "value": 0.000215,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/fix.py",
+      "evidence": "Target gap in the preliminary local normal projection. No minimum gap guarantee.",
+      "confidence": "high",
+      "bounds": [
+        0.000215,
+        0.000215
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.proximity_falloff_length",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "proximity_falloff_length",
+      "unit": "m",
+      "value": 0.022,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Spatial Gaussian sigma for nearest hand anchor.",
+      "confidence": "high",
+      "bounds": [
+        0.022,
+        0.022
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.proximity_weight",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "proximity_weight",
+      "unit": "1",
+      "value": 0.52,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Nearest-anchor proximity gain.",
+      "confidence": "high",
+      "bounds": [
+        0.52,
+        0.52
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.tactile_falloff_length",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "tactile_falloff_length",
+      "unit": "m",
+      "value": 0.021,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Spatial Gaussian sigma of the normalised tactile anchor response.",
+      "confidence": "high",
+      "bounds": [
+        0.021,
+        0.021
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.tactile_weight",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "tactile_weight",
+      "unit": "1",
+      "value": 0.79,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:10-16",
+      "evidence": "Local tactile contribution.",
+      "confidence": "high",
+      "bounds": [
+        0.79,
+        0.79
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.temporal_filter_sigma",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "temporal_filter_sigma",
+      "unit": "s",
+      "value": 0.021590400000000003,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "study/bread/fix.py",
+      "evidence": "Gaussian smoothing of the first pass before contact re-projection.",
+      "confidence": "high",
+      "bounds": [
+        0.021590400000000003,
+        0.021590400000000003
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.temporal_regularization",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "temporal_regularization",
+      "unit": "1",
+      "value": 0.28,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/fingers.py",
+      "evidence": "Early fraction of a time-smoothed separation update.",
+      "confidence": "high",
+      "bounds": [
+        0.28,
+        0.28
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.thumb_tip_radius",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "thumb_tip_radius",
+      "unit": "m",
+      "value": 0.0098,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "bread/src/model.py:11-27",
+      "evidence": "Kinematic collision sphere.",
+      "confidence": "low",
+      "bounds": [
+        0.0098,
+        0.0098
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.hand.ulnar_palm_radius",
+      "scene": "bread",
+      "asset": "hand",
+      "name": "ulnar_palm_radius",
+      "unit": "m",
+      "value": 0.0123,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "contact",
+      "source": "bread/src/model.py:11-27",
+      "evidence": "Palm proxy at the little finger.",
+      "confidence": "low",
+      "bounds": [
+        0.0123,
+        0.0123
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.edge_compliance",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "edge_compliance",
+      "unit": "m/N",
+      "value": 0.24,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/selection.json#selected.compliance",
+      "evidence": "XPBD axial edge softness in an SI grid, with alpha equal to compliance divided by the squared substep. This is not an elastic modulus. The forward fit reached the upper grid boundary. The final cache also includes separate observation and contact correction.",
+      "confidence": "low",
+      "bounds": [
+        0.0007,
+        0.24
+      ],
+      "bounds_source": "bread/src/calibrate.py:44, 45 settings over 31 nine-frame windows. Grid extremes only."
+    },
+    {
+      "id": "run.bread.loaf.fold_minimum_volume_ratio",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "fold_minimum_volume_ratio",
+      "unit": "1",
+      "value": 0.06,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/stage.py",
+      "evidence": "Candidate rejection threshold on the minimum oriented tetrahedral volume ratio.",
+      "confidence": "high",
+      "bounds": [
+        0.06,
+        0.06
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.fold_trial_limit",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "fold_trial_limit",
+      "unit": "rad",
+      "value": 0.3,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/stage.py",
+      "evidence": "Largest symmetric fold-angle candidate in the initial sweep. Applied only where a fold is flagged.",
+      "confidence": "high",
+      "bounds": [
+        0.3,
+        0.3
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.length",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "length",
+      "unit": "m",
+      "value": 0.138,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "bread/src/selection.json",
+      "evidence": "Fixed material chart dimension before the search, held constant in all frames.",
+      "confidence": "low",
+      "bounds": [
+        0.138,
+        0.138
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.local_regularization_step",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "local_regularization_step",
+      "unit": "1",
+      "value": 0.2,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/stage.py",
+      "evidence": "Local in-layer smoothing gain for near-topological folds.",
+      "confidence": "high",
+      "bounds": [
+        0.2,
+        0.2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.mass",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "mass",
+      "unit": "kg",
+      "value": 0.065,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "bread/src/selection.json",
+      "evidence": "Nominal mass distributed equally across the material nodes.",
+      "confidence": "low",
+      "bounds": [
+        0.065,
+        0.065
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.observation_coupling",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "observation_coupling",
+      "unit": "1",
+      "value": 0.365,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/selection.json#selected.coupling",
+      "evidence": "Strength multiplying the per-node observation weights at each projection pass. The forward fit reached the upper grid boundary. The final cache also includes separate observation and contact correction.",
+      "confidence": "low",
+      "bounds": [
+        0.095,
+        0.365
+      ],
+      "bounds_source": "bread/src/calibrate.py:44, 45 settings over 31 nine-frame windows. Grid extremes only."
+    },
+    {
+      "id": "run.bread.loaf.recovery_activation_ratio",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "recovery_activation_ratio",
+      "unit": "1",
+      "value": 0.09,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/geometry.py",
+      "evidence": "Trigger used in the post-fit orientation safeguard.",
+      "confidence": "high",
+      "bounds": [
+        0.09,
+        0.09
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.recovery_iteration_limit",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "recovery_iteration_limit",
+      "unit": "1",
+      "value": 35,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/geometry.py",
+      "evidence": "Maximum sequential sweeps for one candidate.",
+      "confidence": "high",
+      "bounds": [
+        35,
+        35
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.recovery_target_ratio",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "recovery_target_ratio",
+      "unit": "1",
+      "value": 0.125,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/geometry.py",
+      "evidence": "Volume ratio targeted for a flagged element.",
+      "confidence": "high",
+      "bounds": [
+        0.125,
+        0.125
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.shape_temporal_sigma",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "shape_temporal_sigma",
+      "unit": "s",
+      "value": 0.028565760000000003,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "self_contact",
+      "source": "study/bread/stage.py",
+      "evidence": "Time filter for material-cage corrections. Intersecting smoothed frames are projected again.",
+      "confidence": "high",
+      "bounds": [
+        0.028565760000000003,
+        0.028565760000000003
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.thickness",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "thickness",
+      "unit": "m",
+      "value": 0.015,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "bread/src/selection.json",
+      "evidence": "Fixed material chart dimension before the search, held constant in all frames.",
+      "confidence": "low",
+      "bounds": [
+        0.015,
+        0.015
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.velocity_decay_rate",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "velocity_decay_rate",
+      "unit": "1/s",
+      "value": 66.0,
+      "kind": "fit",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/selection.json#selected.damping",
+      "evidence": "Velocity decays exponentially each substep. Alternating windows gave 12 per second instead of 66. The forward fit reached the upper grid boundary. The final cache also includes separate observation and contact correction.",
+      "confidence": "low",
+      "bounds": [
+        12.0,
+        66.0
+      ],
+      "bounds_source": "bread/src/calibrate.py:44, 45 settings over 31 nine-frame windows. Grid extremes only."
+    },
+    {
+      "id": "run.bread.loaf.volume_penalty_scale",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "volume_penalty_scale",
+      "unit": "Pa",
+      "value": 600,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/kernel.hpp:32-38",
+      "evidence": "In the tetrahedral XPBD volume constraint alpha equals absolute rest volume divided by this scale and squared substep. It is an effective solver setting.",
+      "confidence": "high",
+      "bounds": [
+        600,
+        600
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.loaf.width",
+      "scene": "bread",
+      "asset": "loaf",
+      "name": "width",
+      "unit": "m",
+      "value": 0.111,
+      "kind": "prior",
+      "used_in_run": true,
+      "stage": "geometry",
+      "source": "bread/src/selection.json",
+      "evidence": "Fixed material chart dimension before the search, held constant in all frames.",
+      "confidence": "low",
+      "bounds": [
+        0.111,
+        0.111
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.barrier_activation_ratio",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "barrier_activation_ratio",
+      "unit": "1",
+      "value": 0.28,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Forward orientation safeguard trigger. It is not a guarantee on the offline corrected mesh.",
+      "confidence": "high",
+      "bounds": [
+        0.28,
+        0.28
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.barrier_target_ratio",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "barrier_target_ratio",
+      "unit": "1",
+      "value": 0.305,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Per-projection target for near-inverted tetrahedra.",
+      "confidence": "high",
+      "bounds": [
+        0.305,
+        0.305
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.body_diagonal_compliance_factor",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "body_diagonal_compliance_factor",
+      "unit": "1",
+      "value": 3,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Relative to the axial edge compliance.",
+      "confidence": "high",
+      "bounds": [
+        3,
+        3
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.contact_projection_gain",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "contact_projection_gain",
+      "unit": "1",
+      "value": 0.77,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Deepest kinematic sphere correction applied twice per projection sequence.",
+      "confidence": "high",
+      "bounds": [
+        0.77,
+        0.77
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.face_diagonal_compliance_factor",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "face_diagonal_compliance_factor",
+      "unit": "1",
+      "value": 2,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Relative to the axial edge compliance.",
+      "confidence": "high",
+      "bounds": [
+        2,
+        2
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.nodes_x",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "nodes_x",
+      "unit": "1",
+      "value": 15,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:18-23",
+      "evidence": "Axial node count.",
+      "confidence": "high",
+      "bounds": [
+        15,
+        15
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.nodes_y",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "nodes_y",
+      "unit": "1",
+      "value": 13,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:18-23",
+      "evidence": "Transverse node count.",
+      "confidence": "high",
+      "bounds": [
+        13,
+        13
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.nodes_z",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "nodes_z",
+      "unit": "1",
+      "value": 3,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:18-23",
+      "evidence": "Through-thickness node count.",
+      "confidence": "high",
+      "bounds": [
+        3,
+        3
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.projection_passes",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "projection_passes",
+      "unit": "1",
+      "value": 6,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:18-23",
+      "evidence": "Iterations per substep.",
+      "confidence": "high",
+      "bounds": [
+        6,
+        6
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.sample_period",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "sample_period",
+      "unit": "s",
+      "value": 0.033216,
+      "kind": "measured",
+      "used_in_run": true,
+      "stage": "timing",
+      "source": "bread/src/model.inc:40",
+      "evidence": "Time between consecutive aligned acquisition frames.",
+      "confidence": "high",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.substeps",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "substeps",
+      "unit": "1",
+      "value": 3,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/calibrate.py:18-23",
+      "evidence": "Substeps per acquired interval.",
+      "confidence": "high",
+      "bounds": [
+        3,
+        3
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.time_step",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "time_step",
+      "unit": "s",
+      "value": 0.011072,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Forward integration interval.",
+      "confidence": "high",
+      "bounds": [
+        0.011072,
+        0.011072
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.two_edge_compliance_factor",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "two_edge_compliance_factor",
+      "unit": "1",
+      "value": 7,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Relative to the axial edge compliance.",
+      "confidence": "high",
+      "bounds": [
+        7,
+        7
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "id": "run.bread.solver.velocity_limit",
+      "scene": "bread",
+      "asset": "solver",
+      "name": "velocity_limit",
+      "unit": "m/s",
+      "value": 2.0,
+      "kind": "numerical",
+      "used_in_run": true,
+      "stage": "forward",
+      "source": "bread/src/model.inc:9-77",
+      "evidence": "Upper bound on estimated nodal speed.",
+      "confidence": "high",
+      "bounds": [
+        2.0,
+        2.0
+      ],
+      "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    }
+  ]
+}
