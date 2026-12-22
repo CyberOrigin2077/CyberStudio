@@ -55,6 +55,17 @@ Extract the complete Blender.zip before opening a scene. Preserve the relative p
 
 The [source supplement](sources/README.md) contains the reconstruction scripts, numerical kernels, model inputs, fitting results and additional checks. It resolves 180 shared inputs from the per-case packages. The scripts can recover the rigid poses and rebuild seven studio scenes. Bread and eggplant include their recorded controls and forward models. Their original material fitting was not repeated during packaging.
 
+## Restore full-resolution render frames
+
+The [render archive](renders/README.md) contains 10 main views and 4 side views. RGB-lossless H.264 brought 27.425 GB of PNGs down to 6.748 GB. Each of the 18,097 decoded frames matches the original RGB hash. The PNG container, compression and optional metadata may differ. Source frame numbers are preserved.
+
+```sh
+python3 renders/restore.py --list
+python3 renders/restore.py --scene bottle --view side --first 116 --last 120 --output restored
+```
+
+Use [the film project](film/README.md) to edit the timeline, title sequence or original music. Rebuilding the film uses the main render tracks.
+
 ## Reading the evidence
 
 * All 939 run records are labeled by origin. There are 27 measurements, 62 fits, 345 derived quantities, 226 priors and 279 numerical settings. Extra transfer assumptions are kept in a separate array. A fitted quantity can have multiple plausible values.
