@@ -10,7 +10,9 @@ Hackable Physical Workspace manager:
 
 import hashlib
 import json
+import os
 import re
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
@@ -209,7 +211,10 @@ class PhysicalWorkspace:
 
     def save_state(self, state: Dict[str, Any]) -> None:
         state["updated_at"] = time.time()
-        self.state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+        # Written beside it and moved into place, so that a request reading it meanwhile never sees half a file.
+        fresh = self.state_path.with_name(f"state.{os.getpid()}-{threading.get_ident()}.tmp")
+        fresh.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(fresh, self.state_path)
 
     def read_file(self, rel_path: str) -> str:
         target = (self.dir / rel_path).resolve()

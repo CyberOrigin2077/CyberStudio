@@ -426,7 +426,13 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         mime, encoding = mimetypes.guess_type(str(path))
-        size = path.stat().st_size
+        info = path.stat()
+        size, tag = info.st_size, f'"{info.st_mtime_ns:x}-{info.st_size:x}"'
+        if self.headers.get("If-None-Match") == tag:   # the browser still has it: the furnished room alone is 18 MB
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self.send_header("ETag", tag)
+            self.end_headers()
+            return
         start, end, status = 0, size - 1, 200
         spec = self.headers.get("Range") or ""
         if spec.startswith("bytes=") and not encoding and size:   # a video element seeks with byte ranges
@@ -457,6 +463,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("ETag", tag)
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')

@@ -91,7 +91,7 @@ function check(name, ok, detail = '') {
   check('that address answers an MCP handshake', hello === '200 session cyberstudio', hello);
   await shot('workspace_connect');
   await ev(`document.getElementById('close-mcp').click()`);
-  check('workspace is the Bench view of CyberMimic', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-mimic overview=/mimic bench*=/workspace teacher=/replay arena=/arena');
+  check('workspace stands in the shell under CyberMimic, without view tabs', await ev(`document.querySelector('header .stages a.on').id + ' ' + !!document.getElementById('views')`) === 'rail-mimic false');
   check('workspace carries the logo and the body tools in the shell', await ev(LOGO) && await ev(`['hdr-body-name', 'btn-adopt', 'btn-feishu', 'btn-mcp'].every(id => !!document.querySelector('#viewbar #' + id))`));
   check('workspace fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
 
@@ -135,7 +135,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: `${BASE}/replay?skill=open-box&t=12` });
   check('open-box reference loads without a knife', await waitFor(`document.body.dataset.ready === 'open-box'`) && await ev(`blade.visible`) === false);
   check('replay page carries the logo', await ev(LOGO));
-  check('replay page is the Teacher view of CyberMimic', await ev(`document.querySelector('#views a.on').dataset.view + ' ' + !!document.querySelector('#viewbar #skill-select') + ' ' + !document.getElementById('own-head')`) === 'teacher true true');
+  check('replay page stands in the shell under CyberMimic', await ev(`document.querySelector('header .stages a.on').id + ' ' + !!document.querySelector('#viewbar #skill-select') + ' ' + !document.getElementById('own-head')`) === 'rail-mimic true true');
   await send('Page.navigate', { url: `${BASE}/replay?skill=spray-bottle&t=14` });
   check('spray reference shows as motion only: one hand, a bottle, no object state', await waitFor(`document.body.dataset.ready === 'spray-bottle'`)
         && await ev(`[present.join(''), !!object && !carton, hands.l.wrist.visible, document.getElementById('page-badge').textContent.startsWith('KINEMATIC REFERENCE'), document.getElementById('state-card').style.display, document.getElementById('tips-l').style.display, /closes on the object/.test(document.getElementById('phase').textContent)].join(' ')`) === 'r true false true none none true');
@@ -165,7 +165,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/arena' });
   check('arena page loads', await waitFor(`document.body.dataset.ready === 'arena'`, 30000));
   check('arena carries the logo', await ev(LOGO));
-  check('arena is the Arena view of CyberMimic and fits the window', await ev(`document.querySelector('#views a.on').dataset.view + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'arena true');
+  check('arena stands in the shell under CyberMimic and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-mimic true');
   check('arena opens the 7 policies and the chain', await ev(`[...document.querySelectorAll('#units .unit')].map(b => b.dataset.unit).join(',')`) === 'cut-tape,open-box,lift-box,pour-parts,tidy-up,glue-base,assemble-tree,chain');
   check('season badge says the place carries no weight', /NO RANKING WEIGHT/.test(await ev(`document.getElementById('season-badge').textContent`)));
   check('practice-model board lists the four baselines', await ev(`document.querySelectorAll('#board-surrogate tr').length`) >= 5);
@@ -193,7 +193,7 @@ function check(name, ok, detail = '') {
         await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',')`));
   check('pipeline carries the logo', await ev(LOGO));
   check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
-  check('pipeline leads into the first stage and offers the bench', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + !!document.querySelector('#node-mimic [data-href="/workspace"]')`) === '/data true');
+  check('pipeline leads into the first stage and not to the bench, the teacher or the arena', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + ![...document.querySelectorAll('a[href], [data-href]')].some(a => /^\\/(workspace|replay|arena)/.test(a.getAttribute('href') || a.dataset.href))`) === '/data true');
   check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn warn warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
   check('pipeline counts the steps with a trained policy, and plays one next to the person', /^20 of 22/.test(await ev(`document.querySelector('#node-mimic .fig').textContent`))
         && await waitFor(`document.querySelectorAll('#run-bar button').length === 22 && room && room.step === reel.key && room.info.triangles > 50000 && [...document.querySelectorAll('#clip video')].filter(v => v.style.opacity === '1' && v.readyState >= 2).length === 1`, 30000));
@@ -207,13 +207,16 @@ function check(name, ok, detail = '') {
   check('CyberData offers the room of its recording', await ev(`document.getElementById('to-scene').getAttribute('href') + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === '/scene library,scene');
   await sleep(600);
   await shot('flow_data');
+  const card = JSON.parse(await ev(`(() => { const r = document.querySelector('.tile').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: card[0], y: card[1], button: 'left', clickCount: 1 });
+  check('one click on the recording in CyberData opens it in CyberScribe', await waitFor(`location.pathname === '/scribe'`, 15000), await ev(`location.pathname`));
 
   await send('Page.navigate', { url: BASE + '/scene?t=52' });
   check('Scene loads the room of the recording', await waitFor(`document.body.dataset.ready === 'scene'`, 40000) && await ev(`!document.querySelector('#insp .err')`), await ev(`document.body.dataset.ready`));
   check('Scene lists the 23 subtasks and marks them on the timeline', await ev(`document.querySelectorAll('#segs .row').length + '/' + document.querySelectorAll('#bands .band').length`) === '23/23');
   check('Scene draws the room and holds the asked moment', await ev(`(() => { const c = document.querySelector('#stage canvas'); return !!c && c.width > 300 && c.height > 300; })()`)
         && await ev(`document.querySelector('#segs .row.on').dataset.seg + ' ' + document.getElementById('insp-title').textContent`) === 'S08 Subtask · S08', await ev(`document.querySelector('#segs .row.on').dataset.seg`));
-  check('Scene says which objects of the twin move and that the CyberDex clip is not loaded', await ev(`document.querySelectorAll('#insp .tags i').length`) >= 1 && /not loaded here/.test(await ev(`document.getElementById('insp').textContent`)));
+  check('Scene says which objects of the twin move and leads to the CyberDex run', await ev(`document.querySelectorAll('#insp .tags i').length`) >= 1 && await ev(`!!document.querySelector('#insp a[href="/mimic#body-boxes"]')`));
   await sleep(1200);
   await shot('flow_scene');
 
@@ -224,13 +227,18 @@ function check(name, ok, detail = '') {
   const media = await ev(`fetch('/api/media').then(r => r.json()).then(m => m.files.includes('ego_full.mp4'))`);
   check('CyberScribe plays the head-camera video when it is installed, and says so when it is not', await waitFor(`document.getElementById('panel').dataset.video === '${media ? 'on' : 'off'}'`, 15000)
         && (media || /NOT INSTALLED/.test(await ev(`document.querySelector('[data-novideo]').textContent`))), media ? 'installed' : 'not installed');
+  check('CyberScribe starts at the beginning of the recording and plays', await waitFor(`panel.time > .3 && panel.time < 30 && document.querySelector('[data-play]').textContent === 'Pause'`, 15000), await ev(`panel.time`));
+  await ev(`document.querySelector('#clips [data-id="L00304"]').click()`);
+  check('a sub-clip in the list plays from its own time and is marked while it runs', await waitFor(`panel.time > 10.1 && panel.time < 20 && document.querySelector('#clips [data-id="L00304"]').classList.contains('on')`, 8000), await ev(`panel.time`));
+  await ev(`['R00360', 'L01590', 'R00257'].forEach(id => document.querySelector('#clips [data-id="' + id + '"]').click())`);
+  check('picking several sub-clips quickly does not lose the video', await waitFor(`panel.time > 8.6 && panel.time < 14`, 8000) && await ev(`document.getElementById('panel').dataset.video`) === (media ? 'on' : 'off'));
   await sleep(1500);
   await shot('flow_scribe');
 
   await send('Page.navigate', { url: BASE + '/mimic' });
   check('CyberMimic loads', await waitFor(`document.body.dataset.ready === 'mimic'`, 30000));
   check('CyberMimic has the three units', await ev(`[...document.querySelectorAll('#unit-tabs button')].map(b => b.dataset.unit).join(',')`) === 'chain,hand,body');
-  check('CyberMimic opens into the bench, the teacher and the arena', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === 'overview,bench,teacher,arena');
+  check('CyberMimic has no tabs for the bench, the teacher and the arena', await ev(`!document.getElementById('views') && ![...document.querySelectorAll('a[href], [data-href]')].some(a => /^\\/(workspace|replay|arena)/.test(a.getAttribute('href') || a.dataset.href))`));
   check('CyberMimic rows are text, not objects', await ev(`document.querySelectorAll('#rows > *').length > 0 && !/\\[object Object\\]|undefined|null/.test(document.getElementById('list').textContent)`));
   check('unit B lists the 22 steps and says which have no policy', await ev(`document.querySelectorAll('#rows [data-step]').length + ' ' + [...document.querySelectorAll('#rows [data-step]')].filter(r => /none yet/.test(r.textContent)).map(r => r.dataset.step).join()`) === '22 2,14');
   check('unit B plays a step in 3D, with the person in the corner', await waitFor(`rooms.step && rooms.step.step === picked && reel.at > 0 && rooms.step.info.triangles > 50000 && document.querySelector('#ego-step video').videoWidth > 0`, 30000), await ev(`rooms.step ? rooms.step.info.triangles : 'no WebGL'`));
@@ -259,14 +267,23 @@ function check(name, ok, detail = '') {
   await ev(`document.querySelector('#rows [data-task="chair"]').click()`);
   check('unit C maps where the chair was put, and says that no trained result came with the code', await waitFor(`document.querySelectorAll('#moved circle').length === 14 && document.querySelectorAll('#moved circle.no').length === 2`, 8000) && /trained result did not/.test(await ev(`document.getElementById('recipe').textContent`)));
   await shot('flow_mimic_moved');
+  // Turned by 135 and 180 degrees the camera would be outside the room: it has to come closer. A picture of one colour is a wall.
+  const spread = turn => ev(`(async () => { reel.play(false); rooms.body.reset(); const c = rooms.body.canvas, r = c.getBoundingClientRect(), o = { bubbles: true, pointerId: 1 }; c.setPointerCapture = () => {};
+    c.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: r.x, clientY: r.y })); c.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: r.x + ${turn} / .35, clientY: r.y })); c.dispatchEvent(new PointerEvent('pointerup', o));
+    await new Promise(done => setTimeout(done, 1500)); const p = document.createElement('canvas').getContext('2d'); p.canvas.width = 64; p.canvas.height = 40; rooms.body.pose(reel.at + 1e-6); p.drawImage(c, 0, 0, 64, 40);
+    const d = p.getImageData(0, 0, 64, 40).data, v = []; for (let i = 0; i < d.length; i += 4) v.push(d[i] + d[i + 1] + d[i + 2]); const m = v.reduce((a, b) => a + b) / v.length; rooms.body.reset(); return Math.round(Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length)); })()`);
+  const seen = [await spread(135), await spread(180)];
+  check('turned all the way round, the camera stays in front of the walls', seen.every(s => s > 60), seen.join(' '));
+  await ev(`document.getElementById('hold').click()`); await ev(`document.getElementById('hold').click()`);
+  check('a run can be paused and goes on', await waitFor(`reel.playing && document.getElementById('hold').textContent === 'Pause'`, 4000) && await ev(`(document.getElementById('hold').click(), !reel.playing && document.getElementById('hold').textContent)`) === 'Play' && await ev(`(document.getElementById('hold').click(), reel.playing)`));
   await ev(`document.querySelector('#hands [data-hands="wuji2"]').click()`);
   check('the moved places belong to CyberDex only', await waitFor(`!document.getElementById('moved') && /not tested/.test(document.getElementById('proc').textContent)`, 8000));
   check('unit C switches to the other pair of hands', await waitFor(`rooms.body.step === 'chair-wuji2'`, 15000));
   await sleep(400);
   await shot('flow_mimic_body');
   await ev(`document.querySelector('#unit-tabs [data-unit="chain"]').click()`);
-  check('unit A opens into the bench, with a preview of it', await ev(`document.getElementById('bench-card').getAttribute('href')`) === '/workspace'
-        && await waitFor(`document.querySelector('#bench-card video').readyState >= 2`, 15000));
+  check('unit A shows its units and scores and links to no other page of the practice model', await waitFor(`document.querySelectorAll('#chainview .unit').length === 7 && document.querySelectorAll('#chainview .entry').length > 0`, 8000)
+        && await ev(`![...document.querySelectorAll('a[href], [data-href]')].some(a => /^\\/(workspace|replay|arena)/.test(a.getAttribute('href') || a.dataset.href))`));
   await sleep(900);
   await shot('flow_mimic_chain');
 

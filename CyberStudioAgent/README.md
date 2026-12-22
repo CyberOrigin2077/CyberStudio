@@ -17,11 +17,8 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | Pipeline | `/` | The modules as one graph, CyberMimic and CyberPhysics side by side with what passes between them, and the state of this run |
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
 | CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the seven objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded; the room and the object poses were built by hand |
-| CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
+| CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
 | CyberMimic · Overview | `/mimic` | Three units. **A · Chain**: several objects, one policy after another, scored by the arena on the practice model. **B · Hands**: the 22 steps of the recording in 3D, each with the policy that was trained for it, how long that took and its training curve; the list ends with the pinch that was only replayed. **C · Body**: four whole-body tasks with CyberDex or Wuji2 hands in the same 3D room, a planned control played back in physics |
-| CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
-| CyberMimic · Teacher | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
-| CyberMimic · Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
 | CyberPhysics · Eval | `/measure` | The 22 steps of the recording, one after the other: the person on the left, CyberDex driven by the trained policy on the right as a 3D scene that can be turned, both on one clock. Below them, how far the object is from its path against the 10 mm limit, how each policy passed, and which steps run on into the next without a reset |
 | CyberPhysics · Pinch | `/pinch` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
 | CyberPhysics · Fit | `/fit` | Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
@@ -29,6 +26,15 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberPhysics · Objects | `/physics/recordings` | Ten interactive CyberDex scenes with object and simulation downloads, run parameters and a ten-second reference for each scene |
 | CyberMemory | `/memory` | What the runs left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
 | Deploy | none | Deployment on the CyberDex hand. Not built |
+
+Three more pages show the practice model and not the recording. No screen links to them; the command line and the MCP tools open them, and they answer at their address:
+
+| Page | Address | What it shows |
+|---|---|---|
+| Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
+| Teacher replay | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
+| Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
+
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
 
 **What has gone through the flow so far is one recording, in two ways:** cut into 22 steps with a policy trained for each, and one three-finger pinch of 1.46 s followed touch by touch. Read this before quoting anything from these screens.
@@ -37,7 +43,7 @@ The 22 steps (Eval, and unit B of CyberMimic):
 
 - **20 of the 22 steps have a trained policy; lighting the candles and aiming the glue gun have none.** For those two the screens play the planned motion and say so. 15 policies passed the project's automatic check, 5 stayed over its 10 mm limit and were passed by a person who watched them. The check was tightened while the project ran, so early steps passed an earlier version of it.
 - The policies were trained outside this package, one per step, each on one GPU: 8 minutes for the fastest, 29 for the median, 7.7 hours for the longest, the wine bottle, which took four runs. The weights are not in the package, so nothing can be trained or run again from here.
-- What plays is one recorded run per policy in physics simulation, from the recorded start: two CyberDex hands without arms, with assumed masses and friction. The simulation runs at half the person's speed and is shown at the person's speed. What a step does not move is placed where the recording has it and is not simulated.
+- What plays is one recorded run per policy in physics simulation, from the recorded start: two CyberDex hands without arms, with assumed masses and friction. The simulation runs at half the person's speed and is shown at the person's speed. What a step does not move is placed where the recording has it and is not simulated; the recording has the glue gun 3 to 5 cm above the table, so it seems to float.
 - **The recording does not run through in one go.** 7 of the 21 joins between steps hold without a reset, and a joined run is less exact: it was stopped only above 50 mm, and the object was up to 17.9 mm off in steps 3 to 7 (from 9 of 9 starts), 49.1 mm in steps 17 to 19 (from 8 of 9; 38.5 mm from the recorded start) and 37.6 mm in steps 21 to 22 (from 9 of 9; 14.0 mm from the recorded start).
 - The four whole-body tasks (unit C) are a control found by search and played back. No policy drives them. With CyberDex hands the chair and the two glasses were also put elsewhere, up to 3 cm away and some turned by up to 5°, and 25 of 34 tries work for the chair, 35 of 38 for the glasses. For the chair, 8 of them work with the robot starting where it did and 17 only with its start moved along with the chair; for the glasses, 18 work with the control as it was and 17 after planning it again. The places were partly chosen while the planning was tuned, so this is not a success rate for any place. The delivered package also holds code that trains a policy for a chair within ±10 mm; it came without a trained result.
 
@@ -52,7 +58,7 @@ The pinch (Pinch, Fit, and the last row of unit B):
 
 Nothing ran on a real hand.
 
-The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry it: an installed Studio plays it once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video shows a real person at work, so ask before it leaves the team.
+The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry the full video, only clips of it in `cyberstudio/web/assets/f501/`: one for each of the 22 steps and four for the whole-body tasks, together about 219 of its 244 s. An installed Studio plays the full one once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video and the clips show a real person at work, so ask before either leaves the team.
 
 The run is one command. It needs numpy, scipy and mujoco, and the CyberDex model from `CyberMimic/`; the Studio itself needs none of these and only reads what the run writes.
 
@@ -66,6 +72,7 @@ It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/sk
 The 22 steps come from a training package that is not in this repository. The four whole-body tasks come from a second one, and the furnished room they all stand in from the Christmas Salon demo. These scripts bring them in; they need numpy, scipy, Pillow, mujoco, ffmpeg and `fast_simplification`:
 
 ```bash
+# from the CyberStudioAgent folder
 python tools/pipeline/hands.py --package <package>               # hands and things in 3D, and one file of poses per step
 python tools/pipeline/body.py --package <whole-body package>     # the robot in 3D, and one file of poses per task and pair of hands
 python tools/pipeline/salon.py --room <salon.glb>                # the room, made smaller for the web
@@ -78,7 +85,7 @@ They write `cyberstudio/web/assets/f501/`, `cyberstudio/web/assets/salon/` and `
 
 ![Workspace](docs/workspace_preview.png)
 
-The workspace page (`/workspace`, the **Bench** view of CyberMimic) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The whole system is in English: pages, chat, command line, tools and stored records.
+The workspace page (`/workspace`, the bench) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The whole system is in English: pages, chat, command line, tools and stored records.
 
 ## Read this before quoting a number
 
@@ -391,9 +398,9 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 203 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 208 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 125 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 135 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
@@ -408,4 +415,4 @@ The package run unpacks the installer archive into a new empty home with only th
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `shell.css` and `flow.js` hold the shell every screen sits in (the title bar with the five stages, and the bar of the stage with its views); `flow.css` holds the panes of the flow screens; `bench-preview.mp4` is a 10 s recording of the bench page itself. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.
+Third-party models and code: `cyberstudio/web/assets/f501/body.bin` holds the Apollo robot body (Apache-2.0, `LICENSE.apollo`) and the Wuji Hand 2 by Wuji Technology (MIT, `LICENSE.wuji`); `tools/pipeline/body.py` changed both by reducing their triangles. `cyberstudio/web/assets/salon/` holds three.js r170 with GLTFLoader, RoomEnvironment and BufferGeometryUtils (MIT, `THREE-LICENSE.txt`) and the room of the Christmas Salon demo. `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `shell.css` and `flow.js` hold the shell every screen sits in (the title bar with the five stages, and the bar of the stage with its views); `flow.css` holds the panes of the flow screens; `bench-preview.mp4` is a 10 s recording of the bench page itself. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.

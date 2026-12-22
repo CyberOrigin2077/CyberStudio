@@ -217,6 +217,7 @@ function setPlaying(on) {
 function seek(t) { T = Math.max(0, Math.min(duration, t)); if (room) apply(); }
 
 /* ---------- lists ---------- */
+const TASK = { S06: ['ignite', 'Candles'], S07: ['chair', 'Chair'], S11: ['boxes', 'Boxes'], S20: ['wine', 'Wine'] };   // the whole-body task of CyberMimic C that ends with this subtask
 const covers = (x, id) => x.from <= id && id <= x.to;   // subtask ids sort as text: S01 … S23
 function pick(k) {
   at = k;
@@ -244,7 +245,7 @@ function pick(k) {
     el('div', { class: 'sec' }, [el('h4', { text: 'On CyberDex' }),
       dex.length ? el('ul', { class: 'checks' }, dex.map(x => el('li', { class: 'warn' }, [x.what, el('em', { text: x.from === x.to ? x.from : x.from + '–' + x.to })])))
         : el('span', { class: 'none-yet', text: 'No CyberDex clip covers this subtask.' }),
-      dex.length ? el('p', { class: 'cap', text: 'A CyberDex clip of these subtasks exists in the showcase repository. It is not loaded here: its files do not say how it was made, so it cannot be given an evidence level.' }) : null]),
+      dex.length ? el('p', { class: 'cap' }, ['CyberMimic C plays these tasks with CyberDex hands: a planned control in simulation, no policy. ', ...dex.map(x => TASK[x.to]).filter(Boolean).map(([id, name]) => el('a', { href: '/mimic#body-' + id, text: name + ' → ' }))]) : null]),
     el('a', { class: 'btn btn-line btn-lg', href: '/scribe', style: 'margin-top:20px;display:block;text-align:center', text: 'Labels and touch in CyberScribe →' }),
     el('div', { class: 'sec' }, [el('details', { class: 'fold' }, [el('summary', { text: 'What is recorded and what is built' }), el('ul', { class: 'plain' }, [
       el('li', { text: 'The person is the recording: ' + room.what.person.replace(/^recorded: /, '') + '. The head is drawn as a ball; no body surface is drawn.' }),
@@ -260,7 +261,7 @@ function buildLists() {
   $('segs').replaceChildren(...seg.subtasks.map((s, i) => el('button', { class: 'row', type: 'button', 'data-seg': s.id, onclick: () => seek(s.start + 0.01) }, [
     el('span', { class: 'id', text: s.id }),
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label, title: s.label }), el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${(s.end - s.start).toFixed(1)} s · ${s.actions} actions` })]),
-    room.executions.some(x => covers(x, s.id)) ? el('span', { class: 'dx', title: 'A CyberDex clip of this subtask exists in the showcase repository' }) : null,
+    room.executions.some(x => covers(x, s.id)) ? el('span', { class: 'dx', title: 'CyberMimic C plays this subtask with CyberDex hands' }) : null,
   ])));
   $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (room.executions.some(x => covers(x, s.id)) ? ' dx' : ''), title: s.id + ' · ' + s.label,
     style: `left:${(100 * s.start / duration).toFixed(3)}%;width:${(100 * (s.end - s.start) / duration).toFixed(3)}%` })));

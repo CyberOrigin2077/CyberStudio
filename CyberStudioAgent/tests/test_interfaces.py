@@ -340,11 +340,31 @@ class HttpTests(unittest.TestCase):
         self.assertIn("with steps still open", flow["stages"]["memory"]["note"])
         self.assertEqual(flow["loop"]["to_physics"]["what"], "policy rollouts")
 
+    def test_the_state_of_a_body_is_never_read_half_written(self):
+        import threading
+        from cyberstudio.workspace import PhysicalWorkspace
+        ws = PhysicalWorkspace("Half Written")
+        state = ws.ensure_initialized()
+        state["filler"] = "x" * 400_000
+        ws.save_state(state)
+        stop = threading.Event()
+        def write():
+            while not stop.is_set():
+                ws.save_state(state)
+        writer = threading.Thread(target=write)
+        writer.start()
+        try:
+            for _ in range(200):
+                self.assertEqual(len(ws.load_state()["filler"]), 400_000)
+        finally:
+            stop.set()
+            writer.join()
+        self.assertEqual(list(ws.dir.glob("*.tmp")), [])
+
     def test_every_stage_view_sits_in_the_shared_shell(self):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
-        for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"),
-                                  ("physics", "eval", "/measure"), ("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
+        for stage, view, href in (("physics", "eval", "/measure"), ("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
                                   ("physics", "recordings", "/physics/recordings")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
@@ -352,6 +372,10 @@ class HttpTests(unittest.TestCase):
                 page = res.read().decode("utf-8")
             self.assertIn(f"Flow.header('{stage}'", page, href)
             self.assertIn(f"view: '{view}'", page, href)
+        for href in ("/workspace", "/replay", "/arena"):   # the practice model: in the shell, but no screen of the flow leads to it
+            self.assertNotIn(f"href: '{href}'", flow)
+            with urllib.request.urlopen(self.base + href, timeout=20) as res:
+                self.assertIn("Flow.header('mimic'", res.read().decode("utf-8"), href)
         with urllib.request.urlopen(self.base + "/assets/shell.css", timeout=20) as res:
             self.assertEqual(res.headers["Content-Type"], "text/css")
         with urllib.request.urlopen(self.base + "/assets/bench-preview.mp4", timeout=20) as res:
@@ -431,6 +455,18 @@ class HttpTests(unittest.TestCase):
             urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={len(whole)}-"}), timeout=20)
         self.assertEqual((caught.exception.code, caught.exception.headers["Content-Range"]), (416, f"bytes */{len(whole)}"))
         caught.exception.close()
+
+    def test_a_file_the_browser_still_has_is_not_sent_again(self):
+        url = self.base + "/assets/salon/salon.glb"
+        with urllib.request.urlopen(urllib.request.Request(url, method="GET", headers={"Range": "bytes=0-3"}), timeout=20) as res:
+            tag = res.headers["ETag"]
+            self.assertEqual(res.read(), b"glTF")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(urllib.request.Request(url, headers={"If-None-Match": tag}), timeout=20)
+        self.assertEqual((caught.exception.code, caught.exception.headers["ETag"], caught.exception.read()), (304, tag, b""))
+        caught.exception.close()
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"If-None-Match": '"old"', "Range": "bytes=0-3"}), timeout=20) as res:
+            self.assertEqual((res.status, res.read()), (206, b"glTF"))
 
     def test_media_comes_from_the_home_folder_and_nowhere_else(self):
         media = _env.HOME / "media"

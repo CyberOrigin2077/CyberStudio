@@ -9,6 +9,8 @@
   // step done by two: the policy and the physical parameters are learned side by side and each feeds the other,
   // so they carry the same number and name each other as `pair`. The first view of a stage is its summary.
   // `rgb` is the colour a stage is drawn in wherever the stages are told apart.
+  // The bench (/workspace), the teacher replay (/replay) and the arena (/arena) are not in the flow: they show the
+  // practice model and not the recording. The command line and the MCP tools still open them.
   const STAGES = [
     { id: 'data', n: '01', rgb: '126 170 255', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [
       { id: 'library', name: 'Library', href: '/data', hint: 'Scene types and the recordings filed under them' },
@@ -17,9 +19,6 @@
     { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning', views: [
       { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The units and where each one stands' },
-      { id: 'bench', name: 'Bench', tag: 'A', href: '/workspace', hint: 'Unit A in 3D: two hands, 12 stages, practice' },
-      { id: 'teacher', name: 'Teacher', tag: 'A', href: '/replay', hint: 'Unit A: the recorded physics-simulation reference' },
-      { id: 'arena', name: 'Arena', tag: 'A', href: '/arena', hint: 'Unit A: score boards per policy and for the chain' },
     ] },
     { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/measure', role: 'Physical parameter learning', views: [
       { id: 'eval', name: 'Eval', href: '/measure', hint: 'Every step of the recording: the person and the policy that was trained for it, on one clock' },

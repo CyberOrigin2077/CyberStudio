@@ -68,8 +68,8 @@
     const view = $('[data-view]'), vctx = view.getContext('2d'), video = $('video'), poster = new Image();
     const tl = $('[data-timeline]'), tctx = tl.getContext('2d'), tip = $('[data-tip]');
     const poseCanvas = $('[data-pose]');
-    let body, hands, touch, words, changes, contacts, sim = null;
-    let t = 0, frame = -1, playing = false, rate = 1, span = 12, hasVideo = false, last = 0, dirty = true, overlay = true;
+    let body, hands, touch, words, changes, contacts, sim = null, clips = false;
+    let t = 0, frame = -1, playing = false, rate = 1, span = 12, hasVideo = false, waiting = true, last = 0, dirty = true, overlay = true;
     let selected = -1, lanes = [], listeners = [];
     const stats = { ratio: null, finer: null };
 
@@ -83,8 +83,16 @@
     function play() {
       if (t >= DURATION - 2 * STEP) seek(0, true);
       playing = true;
-      if (hasVideo) { video.playbackRate = rate; video.play().catch(() => { hasVideo = false; root.dataset.video = 'off'; }); }
+      if (hasVideo) roll();
       $('[data-play]').textContent = 'Pause';
+    }
+    function roll() {
+      video.playbackRate = rate;
+      video.play().catch(e => {
+        if (e.name === 'AbortError') return;   // a later click paused or moved it: the video is still there
+        if (e.name === 'NotAllowedError') return pause();
+        hasVideo = false; root.dataset.video = 'off';
+      });
     }
     function pause() {
       playing = false;
@@ -94,7 +102,7 @@
     function tick(now) {
       if (playing) {
         if (hasVideo) t = video.currentTime * FPS * STEP;
-        else t += (now - last) / 1000 * rate;
+        else if (!waiting) t += (now - last) / 1000 * rate;
         if (t >= DURATION - STEP) { t = DURATION - STEP; pause(); }
       }
       last = now;
@@ -192,19 +200,21 @@
       const word = (id, name, h, rgb) => ({ id, kind: 'words', name, h, rgb });
       lanes = [
         { id: 'axis', kind: 'axis', name: '', h: 16 },
-        word('steps', 'Subtask', 24, '105 237 172'),
-        word('vision', 'Action · vision only', 20, '159 198 232'),
-        word('actions', 'Action · vision + touch', 20, '240 195 90'),
+        word('steps', 'Subtask', 22, '105 237 172'),
+        word('vision', 'Action · vision only', 18, '159 198 232'),
+        word('actions', 'Action · vision + touch', 18, '240 195 90'),
         word('left', 'Left hand', 18, HAND[0].rgb),
+        ...(clips ? [word('clips0', 'Left sub-clips', 16, HAND[0].rgb)] : []),
         { id: 'c0', kind: 'contact', side: 0, name: 'Left contact', h: 6 * ROW + 2 },
-        { id: 'p0', kind: 'pressure', side: 0, name: 'Left pressure', h: 40 },
+        { id: 'p0', kind: 'pressure', side: 0, name: 'Left pressure', h: 31 },
         word('right', 'Right hand', 18, HAND[1].rgb),
+        ...(clips ? [word('clips1', 'Right sub-clips', 16, HAND[1].rgb)] : []),
         { id: 'c1', kind: 'contact', side: 1, name: 'Right contact', h: 6 * ROW + 2 },
-        { id: 'p1', kind: 'pressure', side: 1, name: 'Right pressure', h: 40 },
+        { id: 'p1', kind: 'pressure', side: 1, name: 'Right pressure', h: 31 },
       ];
       if (sim) lanes.push({ id: 'sim', kind: 'sim', name: 'Glove / CyberDex sim', h: 6 * (ROW + 3) + 2 });
       let y = 4;
-      for (const lane of lanes) { lane.y = y; y += lane.h + 4; }
+      for (const lane of lanes) { lane.y = y; y += lane.h + 3; }
       tl.style.height = y + 2 + 'px';
     }
     const X = (time, width) => GUTTER + (time - (t - span / 2)) * (width - GUTTER) / span;
@@ -234,7 +244,7 @@
           }
         } else if (lane.kind === 'words') {
           ctx.font = '11px Inter, sans-serif';
-          for (const r of words[lane.id]) {
+          for (const [i, r] of words[lane.id].entries()) {
             if (r.end < t0 || r.start > t1) continue;
             const a = x(r.start), b = x(r.end), on = r.start <= t && t < r.end;
             ctx.fillStyle = `rgb(${lane.rgb} / ${on ? .34 : .14})`;
@@ -246,6 +256,8 @@
               ctx.fillStyle = on ? '#f3f2ec' : '#a9b3ad';
               ctx.fillText(r.verb && lane.id !== 'steps' ? r.verb.replace(/_/g, ' ') + ' · ' + r.label : r.label, Math.max(a, GUTTER) + 6, y + h / 2 + .5);
               ctx.restore();
+            } else if (r.id && x((words[lane.id][i + 1] || { start: Infinity }).start) - b > 48) {   // too short for its name: written behind it
+              ctx.fillStyle = on ? '#f3f2ec' : '#a9b3ad'; ctx.fillText(r.id, b + 4, y + h / 2 + .5);
             }
           }
         } else if (lane.kind === 'contact' && contacts) {
@@ -432,13 +444,13 @@
       if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); seek(t + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : STEP)); }
     });
-    video.addEventListener('loadedmetadata', () => { hasVideo = true; root.dataset.video = 'on'; video.currentTime = t / STEP / FPS; });
-    video.addEventListener('error', () => { hasVideo = false; root.dataset.video = 'off'; dirty = true; });
+    video.addEventListener('loadedmetadata', () => { hasVideo = true; waiting = false; root.dataset.video = 'on'; video.currentTime = t / STEP / FPS; if (playing) roll(); });
+    video.addEventListener('error', () => { hasVideo = waiting = false; root.dataset.video = 'off'; dirty = true; });
     video.addEventListener('seeked', () => { dirty = true; });
     video.addEventListener('loadeddata', () => { dirty = true; });
     poster.onload = () => { dirty = true; };
     poster.src = A + 'words-start.jpg';
-    Flow.json('/api/media').then(m => { if (m.files.includes('ego_full.mp4')) video.src = '/media/ego_full.mp4'; }).catch(() => {});
+    Flow.json('/api/media').then(m => { if (m.files.includes('ego_full.mp4')) video.src = '/media/ego_full.mp4'; else waiting = false; }).catch(() => { waiting = false; });
 
     async function load() {
       buildPalms();
@@ -459,6 +471,10 @@
       requestAnimationFrame(tick);
       return { words, contacts, sim };
     }
-    return { load, seek, play, pause, setSpan(s) { const b = root.querySelector(`[data-span="${s}"]`); if (b) b.click(); }, onFrame(f) { listeners.push(f); }, get time() { return t; } };
+    function setClips(rows) {
+      HANDS.forEach((hand, side) => { words['clips' + side] = rows.filter(r => r.hand === hand).map(r => ({ id: r.id, start: r.start, end: r.end, label: r.id + (r.action ? ' · ' + r.action : '') })); });
+      clips = true; layout(); dirty = true;
+    }
+    return { load, seek, play, pause, setClips, setSpan(s) { const b = root.querySelector(`[data-span="${s}"]`); if (b) b.click(); }, onFrame(f) { listeners.push(f); }, get time() { return t; } };
   };
 })();

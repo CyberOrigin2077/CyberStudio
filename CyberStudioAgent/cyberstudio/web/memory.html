@@ -58,6 +58,7 @@
   .file:first-of-type { border-top: 0; }
   .file span { margin-left: auto; font: 500 11px var(--mono); color: var(--ink-4); }
   [hidden] { display: none !important; }
+  @media (max-width: 600px) { #graph { padding: 8px 12px 20px; } .lanes { display: none; } .stepr { grid-template-columns: repeat(5, 28px) minmax(0, 1fr); } .stepr .txt { padding: 0 6px 0 12px; } #links { left: 12px; } }
   @media (prefers-reduced-motion: reduce) { #links path, .sig .lane i { animation: none; } }
 </style>
 </head>

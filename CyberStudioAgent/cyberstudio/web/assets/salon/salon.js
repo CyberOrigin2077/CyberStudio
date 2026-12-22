@@ -65,8 +65,9 @@ async function salon(renderer, kind) {
   set.updateMatrixWorld(true);
   const pm = new THREE.PMREMGenerator(renderer), studio = new RoomEnvironment(), environment = pm.fromScene(studio, .035).texture;
   studio.dispose(); pm.dispose();
-  // From the world to the plan of the room, where the walls are straight.
-  return { set, environment, glow, plan: room.matrixWorld.clone().invert(), world: room.matrixWorld.clone() };
+  const shell = []; room.traverse(o => { if (o.isMesh && o.visible && o.parent.visible && /^Wall|Curtain|Fireplace|Window_Mantel|Folding_Screen|Snowman|NW_.*(Plant|Tree|Cabinet)/.test(o.name)) shell.push(o); });
+  // From the world to the plan of the room, where the walls are straight. The shell is what the camera may not go behind.
+  return { set, environment, glow, shell, plan: room.matrixWorld.clone().invert(), world: room.matrixWorld.clone() };
 }
 
 /* Wine: the drops of a frame, and the glasses filled to what has landed in them. Both are estimates made by body.py. */
@@ -116,7 +117,7 @@ export function Room(host, kind) {
     glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), lamp: new THREE.MeshBasicMaterial({ color: 0x213030 }),
   };
   const LAMP = [new THREE.Color(0x213030), new THREE.Color(0x2bff5a)];
-  let doc = null, bodies = [], flames = [], plan = null, world = null, run = null, view = null, track = null, power = null, poured = null, dirty = true, at = 0, asked = 0, lost = false;
+  let doc = null, bodies = [], shell = [], flames = [], plan = null, world = null, run = null, view = null, track = null, power = null, poured = null, dirty = true, at = 0, asked = 0, lost = false;
   const turn = { az: 0, el: 0, zoom: 1 }, want = { az: 0, el: 0, zoom: 1 };
 
   function add(p, buf, parent, robot) {
@@ -131,7 +132,7 @@ export function Room(host, kind) {
   const loaded = (async () => {
     const [room, shapes, own, robot, place] = await Promise.all([get(DATA + 'room.json', 'json'), get(DATA + 'room.bin', 'arrayBuffer'),
       ...(tasks ? [get(DATA + 'body.json', 'json'), get(DATA + 'body.bin', 'arrayBuffer')] : [null, null]), salon(renderer, kind)]);
-    doc = own || room; plan = place.plan; world = place.world;
+    doc = own || room; plan = place.plan; world = place.world; shell = place.shell;
     scene.environment = place.environment; scene.environmentIntensity = .17; scene.add(place.set);
     bodies = doc.bodies.map(() => { const g = new THREE.Group(); g.visible = false; scene.add(g); return g; });
     const from = new Map(doc.bodies.map((b, i) => [tasks ? b.room : i, i]));
@@ -151,6 +152,7 @@ export function Room(host, kind) {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.fov = 2 * Math.atan(Math.tan((doc ? doc.fov : 45) * Math.PI / 360) * Math.min(1, 1.6 / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix(); dirty = true;
+    if (run) api.pose(at);   // a new size clears the canvas, and this comes after the frame was drawn
   };
   new ResizeObserver(size).observe(host);
   let from = null;
@@ -162,14 +164,18 @@ export function Room(host, kind) {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.style.visibility = 'hidden'; });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; canvas.style.visibility = ''; dirty = true; });
 
-  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), look = vec(), eye = vec(), a3 = vec(), b3 = vec();
-  // The camera stays in the room: on the plan it may not leave this box, so it comes closer instead.
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), look = vec(), eye = vec(), a3 = vec(), b3 = vec(), ray = new THREE.Raycaster();
+  // The camera stays in the room: on the plan it may not leave this box, stand in the Christmas tree or go behind a wall, so it comes closer instead.
   const LOW = [.25, .1, .06], HIGH = [5.05, 5.3, 2.55];
   function inside() {
     a3.copy(look).applyMatrix4(plan); b3.copy(eye).applyMatrix4(plan);
     let t = 1;
     for (const [i, k] of ['x', 'y', 'z'].entries()) { const d = b3[k] - a3[k]; if (b3[k] > HIGH[i]) t = Math.min(t, (HIGH[i] - a3[k]) / d); if (b3[k] < LOW[i]) t = Math.min(t, (LOW[i] - a3[k]) / d); }
+    const tree = k => Math.hypot(mix(a3.x, b3.x, k) - 4.715, mix(a3.y, b3.y, k) - 3.63) < 1.05 * (1 - (mix(a3.z, b3.z, k) - .25) / 2.9);
+    while (tasks && t > .05 && tree(t)) t -= .01;
     if (t < 1) eye.lerpVectors(look, eye, Math.max(.05, t));
+    const far = ray.far = look.distanceTo(eye); ray.set(look, a3.copy(eye).sub(look).normalize());
+    const hit = ray.intersectObjects(shell, false)[0]; if (hit) eye.lerpVectors(look, eye, Math.max(.05, (hit.distance - .08) / far));
   }
   function apply() {
     const N = run.frames, k = Math.min(N - 1, Math.max(0, at * N - .5)), a = Math.floor(k), b = Math.min(N - 1, a + 1), t = k - a, M = run.move.length, S = run.scale, O = run.origin;
@@ -197,7 +203,9 @@ export function Room(host, kind) {
     canvas, turned: false, loaded,
     async show(key) {
       const mine = ++asked, [ok, buf] = await Promise.all([loaded, motion(key)]);
-      if (!ok || !buf || mine !== asked) return false;
+      if (mine !== asked) return false;
+      if (!ok || !buf) { run = null; canvas.remove(); if (ok) host.dataset.wait = 'This run could not be loaded'; return false; }   // never the run before it under the new name
+      delete host.dataset.wait;
       run = tasks ? doc.runs[key] : doc.steps[key - 1]; run.key = key; const N = run.frames, M = run.move.length;
       view = new Float32Array(buf, 0, N * 6); track = new Int16Array(buf, N * 24, N * M * 7); power = new Uint8Array(buf, N * 24 + N * M * 14, N);
       if (poured) poured.free(); poured = run.pour ? wine(run, buf, bodies, scene) : null;

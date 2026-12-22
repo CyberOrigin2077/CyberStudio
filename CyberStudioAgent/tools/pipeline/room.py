@@ -39,7 +39,7 @@ OBJECTS = [
     ("bottle", "Bottle", ["bottle"]),
 ]
 
-# Subtasks for which the showcase holds a CyberDex clip. The clips are not loaded: their files do not say how they were made.
+# Subtasks that CyberMimic C plays with CyberDex hands, as whole-body tasks (body.py).
 EXECUTIONS = [
     {"from": "S02", "to": "S06", "what": "Light three candles and put the lighter down"},
     {"from": "S02", "to": "S07", "what": "Light the candles, put the lighter down, pull the chair"},

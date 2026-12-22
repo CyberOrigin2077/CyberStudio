@@ -9,7 +9,7 @@
 <title>CyberStudio · CyberScribe</title>
 <style>
   :root { --hand-l: 237 137 44; --hand-r: 54 170 232; --low-contact: #ff5d7a; --high-contact: #ffd38a; }
-  .desk { grid-template-columns: 250px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "bin view say pose" "bin time time touch"; }
+  .desk { grid-template-columns: 270px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "bin view say pose" "bin time time touch"; }
   #bin { grid-area: bin; } #viewer { grid-area: view; } #say { grid-area: say; } #pose { grid-area: pose; } #time { grid-area: time; } #touch { grid-area: touch; }
   .desk:focus { outline: none; }
 
@@ -18,10 +18,15 @@
   .clip::before { content: ""; width: 3px; align-self: stretch; border-radius: 3px; background: rgb(var(--tone)); opacity: .85; flex: none; }
   .clip.left { --tone: var(--hand-l); } .clip.right { --tone: var(--hand-r); } .clip.task { --tone: 105 237 172; }
   .clip .t1 { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
-  .clip .t1 small { font-size: 11px; color: var(--ink-4); font-weight: 400; }
+  .clip .t1 small { font-size: 10.5px; white-space: nowrap; color: var(--ink-4); font-weight: 400; }
   .clip .t2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; }
   .clip.task .t1 { font-family: var(--sans); font-size: 12.5px; white-space: normal; line-height: 1.4; display: block; }
-  .pads { display: inline-flex; gap: 2.5px; margin-left: auto; }
+  .binkey { display: flex; align-items: center; gap: 14px; padding: 0 18px 8px 22px; font-size: 11.5px; color: var(--ink-3); flex: none; }
+  .binkey[hidden] { display: none; }
+  .binkey > span { display: inline-flex; align-items: center; gap: 6px; } .binkey > span::before { content: ""; width: 3px; height: 11px; border-radius: 3px; background: rgb(var(--tone)); }
+  .binkey .pads i.p { width: 9px; margin-left: 2px; }
+  .binkey .pads i { height: auto; background: none; font: 500 8px/1 var(--mono); color: var(--ink-4); text-align: center; }
+  .pads { display: inline-flex; align-items: center; gap: 2.5px; margin-left: auto; }
   .pads i { width: 5px; height: 9px; border-radius: 2px; background: var(--hair-2); }
   .pads i.on { background: rgb(var(--tone)); box-shadow: 0 0 6px rgb(var(--tone) / .7); }
   .pads i.palm { width: 9px; border-radius: 3px; margin-left: 2px; }
@@ -103,13 +108,15 @@
   .site[data-selected] { outline: 1.5px solid #f5f7fa; outline-offset: 1px; z-index: 1; }
   [data-reading] { text-align: center; font: 500 11px var(--mono); color: var(--ink-4); flex: none; padding-top: 6px; min-height: 22px; }
   .tabbody[hidden] { display: none; }
-  @media (max-width: 1080px), (max-height: 600px) { #viewer { min-height: 420px; } #time { min-height: 520px; } #pose { min-height: 360px; } #touch { min-height: 380px; } }
+  @media (max-width: 1080px), (max-height: 600px) { #viewer { min-height: 420px; order: -1; } #bin { max-height: 420px; } #time { min-height: 520px; } #pose { min-height: 360px; } #touch { min-height: 380px; } }
 </style>
 </head>
 <body class="app">
 <main class="desk" id="panel" tabindex="0" data-video="off">
   <nav class="pane glass lit" id="bin" aria-label="Sub-clips">
     <div class="pane-h"><div class="seg" id="bin-tabs"><button type="button" data-bin="touch" class="on"></button><button type="button" data-bin="task"></button></div></div>
+    <div class="binkey" id="key" title="A sub-clip is one stretch in which one hand touches something. Its name is the hand and the first frame. The letters are the pads: thumb, index, middle, ring, little, palm.">
+      <span style="--tone: var(--hand-l)">Left hand</span><span style="--tone: var(--hand-r)">Right hand</span><b class="pads"><i>T</i><i>I</i><i>M</i><i>R</i><i>L</i><i class="p">P</i></b></div>
     <div class="pane-b" style="padding-inline:8px"><div class="rows" id="clips"></div></div>
   </nav>
 
@@ -178,11 +185,13 @@ function drawBin() {
   tabs[1].replaceChildren('By subtask', el('b', { text: seg.subtasks.length }));
   tabs.forEach(b => b.classList.toggle('on', b.dataset.bin === bin));
   const list = document.getElementById('clips');
+  document.getElementById('key').hidden = bin !== 'touch';
   if (bin === 'touch') list.replaceChildren(...seg.episodes.map(e => {
     const pads = el('span', { class: 'pads' }, Flow.SITES.slice(0, 5).map(s => el('i', { class: e.sites.includes(s) ? 'on' : '' })).concat(el('i', { class: 'palm' + (e.palm ? ' on' : '') })));
-    return el('button', { class: 'row clip ' + e.hand, type: 'button', 'data-id': e.id, onclick: () => open(e), title: e.action || '' }, [
+    return el('button', { class: 'row clip ' + e.hand, type: 'button', 'data-id': e.id, onclick: () => open(e),
+      title: `${e.hand === 'left' ? 'Left' : 'Right'} hand in contact, ${Flow.clock(e.start)} – ${Flow.clock(e.end)} · ${e.sites.map(Flow.siteName).join(', ')}` }, [
       el('span', { class: 'grow' }, [
-        el('span', { class: 't1' }, [e.id, el('small', { text: (e.end - e.start).toFixed(2) + ' s' }), pads]),
+        el('span', { class: 't1' }, [e.id, el('small', { text: `${Flow.clock(e.start)} · ${(e.end - e.start).toFixed(2)} s` }), pads]),
         el('span', { class: 't2', text: e.action || 'No action labelled in this span.' }),
         e.id === seg.chained ? el('span', { class: 'chip calc dex', text: 'TAKEN TO CYBERDEX' }) : null,
       ]),
@@ -204,7 +213,12 @@ function mark(t) {
   const ids = now.split(',');
   let first = null;
   document.querySelectorAll('#clips .row').forEach(n => { const on = ids.includes(n.dataset.id); n.classList.toggle('on', on); if (on && !first) first = n; });
-  if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (first) reveal(first);
+}
+// Scrolls the list to a row and leaves the page where it is.
+function reveal(row) {
+  const pane = row.closest('.pane-b'), a = row.getBoundingClientRect(), b = pane.getBoundingClientRect();
+  if (a.top < b.top || a.bottom > b.bottom) pane.scrollBy({ top: a.top - b.top - (b.height - a.height) / 2, behavior: 'smooth' });
 }
 
 function drawDex() {
@@ -250,13 +264,15 @@ const bar = Flow.status('CyberScribe · every layer on one clock');
   try {
     const [, s, r] = await Promise.all([panel.load(), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/assets/scribe/scribe-reference.json').catch(() => null)]);
     seg = s; ref = r;
+    panel.setClips(seg.episodes);
     drawBin(); drawDex();
     panel.onFrame(mark);
     const q = Flow.query, clip = q.get('clip') && seg.episodes.find(e => e.id === q.get('clip')), chained = seg.episodes.find(e => e.id === seg.chained);
     const t = q.get('t');
     if (location.hash === '#reference') say('dex');
     if (t != null && isFinite(Number(t))) panel.seek(Number(t));
-    else { const e = clip || chained; if (e) { panel.setSpan(6); panel.seek(Math.max(0, e.start - .6)); } }
+    else if (clip || location.hash === '#reference') { const e = clip || chained; if (e) { panel.setSpan(6); panel.seek(Math.max(0, e.start - .6)); reveal(document.querySelector(`#clips [data-id="${e.id}"]`)); } }
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) panel.play();   // from the start of the recording
     const tt = seg.totals;
     bar.set(`F501 · ${Flow.clock(seg.duration_s)} · ${tt.actions} actions with touch, ${tt.actions_vision_only} from vision alone · ${tt.episodes} sub-clips`);
   } catch (e) { bar.set('Could not load the recording: ' + (e.message || e)); }

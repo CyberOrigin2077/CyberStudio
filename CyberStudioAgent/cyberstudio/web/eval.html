@@ -79,7 +79,8 @@
 <script src="/assets/f501.js"></script>
 <script>
 const { el } = Flow, $ = id => document.getElementById(id);
-const plot = $('plot'), ctx = plot.getContext('2d'), GL = 118, GR = 104;
+const plot = $('plot'), ctx = plot.getContext('2d'), NARROW = 480;
+let GL = 118, GR = 104;   // room for the words left and right of the curve; on a phone they go above it
 const { mm } = F501;
 let doc = null, step = null, through = Flow.query.get('step') == null, drag = false;
 
@@ -137,7 +138,7 @@ function paint() {
       el('li', { text: 'The error is the distance between the object and the path the policy was trained to follow, averaged over its key points.' + (s.n === 3 || s.n === 15 ? ' In this step that path differs from the recording.' : '') }),
       run ? el('li', { text: `Steps ${run.steps[0]} to ${run.steps[1]} also ran in one go, from ${run.starts[0]} of ${run.starts[1]} starts, and were stopped only above ${doc.joined.limit_mm} mm. There the object was up to ${run.peak_mm} mm off from the recorded start${run.worst_mm > run.peak_mm ? ` and up to ${run.worst_mm} mm from the others` : ''}; the number above is from this step alone.` }) : null,
       s.policy ? el('li', { text: 'One run from the recorded start. The automatic check was tightened while the project ran, so early steps passed an earlier version of it.' }) : null,
-      el('li', { text: 'Things the step does not move are set where the recording has them. They are not simulated.' }),
+      el('li', { text: 'Things the step does not move are set where the recording has them. They are not simulated. The recording has the glue gun 3 to 5 cm above the table, so it seems to float.' }),
     ].filter(Boolean))])].filter(Boolean));
 }
 
@@ -145,11 +146,12 @@ function paint() {
 function draw() {
   if (!step || !plot.width) return;
   const ratio = plot.width / plot.clientWidth, W = plot.clientWidth, H = plot.clientHeight, e = step.error_mm, f = reel && reel.key === step.n ? reel.at : 0;
-  const top = 16, floor = H - 6, max = Math.max(14, e ? step.error_peak_mm * 1.15 : 0), x = k => GL + k * (W - GL - GR), y = v => floor - v / max * (floor - top);
+  const small = W < NARROW; GL = small ? 8 : 118; GR = small ? 8 : 104;
+  const top = small ? 38 : 16, floor = H - 6, mid = (top + floor) / 2, max = Math.max(14, e ? step.error_peak_mm * 1.15 : 0), x = k => GL + k * (W - GL - GR), y = v => floor - v / max * (floor - top);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, top, W - GL - GR, floor - top);
-  ctx.textAlign = 'left'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#f3f2ec'; ctx.fillText('Object error', 2, (top + floor) / 2 - 8);
-  ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.fillText('0 – ' + Math.round(max) + ' mm', 2, (top + floor) / 2 + 9);
+  ctx.textAlign = 'left'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#f3f2ec'; ctx.fillText('Object error', 2, small ? 12 : mid - 8);
+  ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.fillText('0 – ' + Math.round(max) + ' mm', small ? 84 : 2, small ? 12 : mid + 9);
   if (e) {
     const ly = y(doc.limit_mm);
     ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(GL, ly); ctx.lineTo(W - GR, ly); ctx.stroke(); ctx.setLineDash([]);
@@ -159,9 +161,9 @@ function draw() {
     line(); ctx.strokeStyle = 'rgb(64 208 232)'; ctx.lineWidth = 1.6; ctx.stroke();
     const now = e[Math.min(e.length - 1, Math.round(f * (e.length - 1)))];
     ctx.beginPath(); ctx.arc(x(f), y(now), 4, 0, 7); ctx.fillStyle = 'rgb(64 208 232)'; ctx.fill();
-    ctx.textAlign = 'right'; ctx.font = '500 15px "JetBrains Mono", monospace'; ctx.fillStyle = now < doc.limit_mm ? '#f3f2ec' : '#f0c35a'; ctx.fillText(mm(now) + ' mm', W - 2, (top + floor) / 2);
+    ctx.textAlign = 'right'; ctx.font = '500 15px "JetBrains Mono", monospace'; ctx.fillStyle = now < doc.limit_mm ? '#f3f2ec' : '#f0c35a'; ctx.fillText(mm(now) + ' mm', W - 2, small ? 12 : mid);
   } else {
-    ctx.textAlign = 'center'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.fillText('No policy yet, so there is no error to measure', (GL + W - GR) / 2, (top + floor) / 2);
+    ctx.textAlign = 'center'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.fillText('No policy yet, so there is no error to measure', (GL + W - GR) / 2, mid);
   }
   ctx.fillStyle = '#f3f2ec'; ctx.fillRect(x(f) - .75, top - 6, 1.5, floor - top + 6); ctx.beginPath(); ctx.arc(x(f), top - 7, 3.5, 0, 7); ctx.fill();
   $('clock').textContent = Flow.clock(step.window_s[0] + f * (step.window_s[1] - step.window_s[0]));
@@ -203,7 +205,7 @@ const status = Flow.status('CyberPhysics · Eval');
     go(doc.steps[n - 1] ? n : 1);
     await open();
     await go(step.n);
-    setPlaying(true);
+    setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
     requestAnimationFrame(tick);
   }
   document.body.dataset.ready = 'measure';

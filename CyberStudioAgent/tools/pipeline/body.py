@@ -25,6 +25,7 @@ RUNS = {   # poses, and the folder with the shapes they belong to
     "chair-cyberdex": ("studio", "studio"), "chair-wuji2": ("library/wuji2-02_chair",) * 2,
     "boxes-cyberdex": ("library/cyberdex-03_boxes",) * 2, "boxes-wuji2": ("library/wuji2-03_boxes",) * 2,
     "wine-cyberdex": ("library/cyberdex-04_wine",) * 2, "wine-wuji2": ("library/wuji2-04_wine",) * 2}
+PHONE = {"tel": [-1.37451, -2.87055, 1.23, .99987, 0, 0, -.01604], "receiver": [-1.37797, -2.90256, 1.27775, .99987, 0, 0, -.01604]}
 OWN = ("box0", "box1", "cake", "front", "back", "wax1", "wax2", "wax3")     # in room.bin too, but not in the same size
 SEAT = (.37, -.51, .453)                                                   # a stand-in for the cushion, never drawn
 CABINET = (-.9112, -2.8477, .5688)                                         # the fireplace of the room stands there
@@ -218,6 +219,9 @@ def main():
                 f.write(ml.astype("<f4").tobytes() + np.array([d for x in drops for d in x], "<f4").tobytes() + sizes.tobytes())
             print(run, "millilitres", ml[-1].round(1).tolist())
         print(run, n, "frames,", len(live), "moving,", (OUT / f"body-{run}.bin").stat().st_size // 1000, "kB", runs[run].get("lit_s", ""))
+    # The phone is scenery. Two of the scenes leave it out and four have it sunk into the mantel, so all runs get the place it has in the others.
+    for doc in runs.values():
+        doc["still"] = [s for s in doc["still"] if s[0] not in [seen[k] for k in PHONE]] + [[seen[k], *p] for k, p in PHONE.items()]
     parts, faces = pack_shapes(groups, OUT / "body.bin")
     (OUT / "body.json").write_text(json.dumps({"fov": 50, "fps": FPS, "faces": faces, "bodies": bodies, "parts": parts, "runs": runs}, separators=(",", ":")) + "\n")
     print(f"{faces} faces, {len(parts)} parts, body.bin {(OUT / 'body.bin').stat().st_size / 1e6:.1f} MB")

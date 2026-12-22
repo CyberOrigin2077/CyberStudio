@@ -150,7 +150,7 @@ function nodes() {
     scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `sub-clips cut by touch, ${all.steps} steps moved onto CyberDex` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
     mimic: { tone: tone('mimic') || 'warn', state: all ? (left ? `${left} still open` : 'trained') : 'no policy yet', fig: all ? [String(all.trained), el('small', { text: ' of ' + all.steps, style: 'margin-left:5px' })] : '0',
       what: all ? `steps have a trained policy. Half of them took under ${Math.ceil(all.minutes_median)} min.` : 'policies trained. The reference is replayed as it is.',
-      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/mimic#chain', 'Chain'], ['/workspace', 'Bench']] },
+      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/mimic#chain', 'Chain']] },
     physics: fit
       ? { tone: tone('physics') || 'warn', state: 'fitted in simulation', fig: [el('small', { text: fit.baseline.pad_friction + ' →' }), String(fit.fitted.pad_friction)],
           what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/measure', 'Eval'], ['/pinch', 'Pinch'], ['/fit', 'Fit'], ['/physics', 'Diag']] }

@@ -177,6 +177,10 @@ class Room:
             for o in ("green", "small", "base"):
                 if o not in run_of:
                     pos[:, self.names.index(o)] = away
+        if n == 18:                   # the box is empty in the run: its parts, standing where the recording has them, go before the lid comes down on them
+            shut = np.linalg.norm(run_of["lid"][:, :3] - run_of["lid"][-1, :3], axis=1) < .035
+            for o in ("green", "small", "base"):
+                pos[shut, self.names.index(o)] = away
         # The camera frames the hands and what they hold, as close as the picture allows, and moves slowly.
         held, wrists = np.stack([x[:, :3] for x in run_of.values()], 1), np.stack(wrists, 1)
         near = np.linalg.norm(wrists[:, :, None] - held[:, None], axis=-1).min(2)

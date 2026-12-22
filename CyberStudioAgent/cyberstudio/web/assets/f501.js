@@ -30,7 +30,7 @@
       const off = () => { v.removeEventListener('loadeddata', off); v.removeEventListener('error', off); done(); };
       v.addEventListener('loadeddata', off); v.addEventListener('error', off);
     });
-    const fill = next => { if (behind === next) return; behind = next; back().forEach((v, i) => { v.src = panes[i].src(next); v.load(); }); };
+    const fill = next => { if (behind === next && !back().some(v => v.error)) return; behind = next; back().forEach((v, i) => { v.src = panes[i].src(next); v.load(); }); };
     const main = () => front()[0];
     // How long the run on show takes. The room may know it better than the first clip, which is then played to match.
     const length = () => (opts.seconds && key != null && opts.seconds(key)) || main().duration || 0;

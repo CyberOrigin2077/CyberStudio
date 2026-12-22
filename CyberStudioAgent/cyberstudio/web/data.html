@@ -22,6 +22,10 @@
   .tile .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
   .tile:hover .shot img { transform: scale(1.04); }
   .tile .dur { position: absolute; right: 10px; bottom: 10px; font: 500 11px var(--mono); padding: 3px 8px; border-radius: 6px; background: rgb(5 9 7 / .78); backdrop-filter: blur(6px); }
+  .open { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-weight: 560; padding: 6px 12px; border-radius: 8px; color: var(--ac-hi); background: rgb(5 9 7 / .82); border: 1px solid var(--ac-line); backdrop-filter: blur(6px); transition: background .2s ease, color .2s ease; }
+  .tile:hover .open, .tile:focus-visible .open { background: var(--ac); color: #04150b; }
+  a.tile:hover { text-decoration: none; }
+  a.preview:hover { border-color: var(--ac-line); }
   .tile .meta { padding: 14px 16px 16px; }
   .tile .meta b { font-size: 15px; font-weight: 600; }
   .tile .meta span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-4); }
@@ -31,8 +35,10 @@
   .dots i.touch { color: var(--ac-hi); } .dots i.touch::before { box-shadow: 0 0 8px rgb(var(--ac-rgb) / .9); }
   .defs { display: grid; grid-template-columns: 84px 1fr; gap: 14px 16px; align-items: start; max-width: 720px; }
   .defs > b { font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); padding-top: 7px; }
-  .preview { position: relative; border-radius: 12px; overflow: hidden; background: var(--well); border: 1px solid var(--hair-2); aspect-ratio: 16 / 10; }
+  .preview { position: relative; display: block; border-radius: 12px; overflow: hidden; background: var(--well); border: 1px solid var(--hair-2); aspect-ratio: 16 / 10; }
   .preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .go .btn { text-align: center; padding-inline: 8px; }
   .insp-name { font-size: 17px; font-weight: 620; margin: 16px 0 3px; letter-spacing: -0.015em; }
   .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
   .quad b { display: block; font: 560 28px/1 var(--sans); letter-spacing: -0.03em; }
@@ -90,8 +96,8 @@ function draw() {
   const defs = el('div', { class: 'defs' }, [el('b', { text: 'Tasks' }), tags(scene.tasks), el('b', { text: 'Objects' }), tags(scene.objects)]);
   const t = seg && seg.totals, browser = document.getElementById('browser'), insp = document.getElementById('insp');
   if (scene.recordings && seg) {
-    const tile = el('button', { class: 'tile on', type: 'button', id: 'tile-' + scene.recording, ondblclick: () => { location.href = '/scribe'; } }, [
-      el('span', { class: 'shot' }, [el('img', { src: '/assets/scribe/words-start.jpg', alt: '' }), el('span', { class: 'dur', text: Flow.clock(seg.duration_s) })]),
+    const tile = el('a', { class: 'tile on', id: 'tile-' + scene.recording, href: '/scribe' }, [
+      el('span', { class: 'shot' }, [el('img', { src: '/assets/scribe/words-start.jpg', alt: '' }), el('span', { class: 'open', text: 'Open in CyberScribe →' }), el('span', { class: 'dur', text: Flow.clock(seg.duration_s) })]),
       el('span', { class: 'meta' }, [el('b', { text: scene.recording }), el('span', { text: 'One person, both hands gloved' }),
         el('span', { class: 'dots' }, doc.episode.streams.map(s => el('i', { class: s.id, text: s.name })))]),
     ]);
@@ -99,14 +105,13 @@ function draw() {
     document.getElementById('insp-title').textContent = 'Recording · ' + scene.recording;
     const quad = [[t.subtasks, 'subtasks'], [t.actions, 'actions, with touch'], [t.episodes, 'sub-clips, cut by touch'], [t.contact_events.left + t.contact_events.right, 'contact events']];
     insp.replaceChildren(
-      el('div', { class: 'preview' }, [el('div', { class: 'tagline' }, [chip('real', 'RECORDED')]), el('img', { src: '/assets/scribe/words-start.jpg', alt: '' })]),
+      el('a', { class: 'preview', href: '/scribe', id: 'preview', 'aria-label': 'Open in CyberScribe' }, [el('div', { class: 'tagline' }, [chip('real', 'RECORDED')]), el('img', { src: '/assets/scribe/words-start.jpg', alt: '' })]),
+      el('div', { class: 'go' }, [el('a', { class: 'btn btn-primary btn-lg', id: 'to-scribe', href: '/scribe', text: 'CyberScribe →' }), el('a', { class: 'btn btn-line btn-lg', id: 'to-scene', href: '/scene', text: 'Room in 3D →' })]),
       el('div', { class: 'insp-name', text: scene.name + ' · ' + scene.recording }),
       el('p', { class: 'cap', style: 'margin-top:0', text: `${Flow.clock(seg.duration_s)} · ${seg.frames} samples on one clock` }),
       el('div', { class: 'sec quad' }, quad.map(([n, label]) => el('div', {}, [el('b', { text: n }), el('span', { text: label })]))),
       el('div', { class: 'sec' }, [el('h4', { text: 'Streams' }), el('ul', { class: 'checks streams' }, doc.episode.streams.map(s =>
         el('li', { class: s.id }, [el('span', {}, [el('b', { text: s.name }), el('small', { text: s.detail })])])))]),
-      el('a', { class: 'btn btn-primary btn-lg', href: '/scribe', style: 'margin-top:20px;display:block;text-align:center', text: 'Open in CyberScribe →' }),
-      el('a', { class: 'btn btn-line btn-lg', id: 'to-scene', href: '/scene', style: 'margin-top:10px;display:block;text-align:center', text: 'The room in 3D →' }),
       notes());
   } else {
     const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'No recording in this workspace' }),

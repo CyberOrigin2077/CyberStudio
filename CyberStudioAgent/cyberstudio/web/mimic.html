@@ -41,21 +41,7 @@
   .unit b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .unit em { display: block; font: 560 22px/1 var(--sans); font-style: normal; letter-spacing: -0.03em; margin-top: 10px; color: var(--amber); }
   .unit small { display: block; font: 500 10px var(--mono); color: var(--ink-4); margin-top: 5px; }
-  /* The bench is unit A opened up in 3D. Here it is a window onto it; the Bench view is the thing itself. */
-  .bench { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 12px; margin-bottom: 26px; border-radius: 16px; color: inherit;
-    border: 1px solid var(--hair-2); background: linear-gradient(120deg, rgb(13 22 18 / .95), rgb(8 14 11 / .9)); transition: transform .24s cubic-bezier(.2, .8, .2, 1), border-color .2s ease, box-shadow .24s ease; }
-  .bench:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--ac-line); box-shadow: 0 22px 46px -22px rgb(0 0 0 / .9), 0 0 34px rgb(var(--ac-rgb) / .14); }
-  .bench .shot { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 11px; overflow: hidden; background: var(--bg); border: 1px solid var(--hair); }
-  .bench .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .bench .shot .tagline { left: 9px; top: 9px; }
-  .bench .txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-right: 10px; }
-  .bench .txt small { font: 600 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ac-hi); }
-  .bench .txt b { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin-top: 7px; }
-  .bench .txt span { font-size: 13px; line-height: 1.55; color: var(--ink-3); margin-top: 7px; max-width: 520px; }
-  .bench .txt .go { margin-top: 14px; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 12.5px; color: var(--ac-hi); background: var(--ac-soft); border: 1px solid var(--ac-line); }
-  .bench:hover .go { background: rgb(var(--ac-rgb) / .22); }
   .board { margin-top: 30px; max-width: 760px; }
-  .board .more { display: inline-block; margin-top: 14px; font-size: 12.5px; }
   .board h2 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin: 0 0 4px; }
   .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 64px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 13px; }
   .entry .bar { height: 6px; border-radius: 6px; background: var(--fill-2); overflow: hidden; }
@@ -69,6 +55,7 @@
   #runview canvas.room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; } #runview canvas.room.held { cursor: grabbing; }
   #runview:not(.body) .ofbody, #runview.body .ofsteps { display: none; }
   #runview .reset { position: absolute; right: 14px; top: 14px; z-index: 2; background: rgb(7 12 10 / .82); border-color: var(--hair-3); color: var(--ink); }
+  #runview .hold { position: absolute; left: 14px; bottom: 14px; z-index: 2; background: rgb(7 12 10 / .82); border-color: var(--hair-3); color: var(--ink); }
   #runview .ego { position: absolute; right: 14px; bottom: 14px; z-index: 2; width: 27%; aspect-ratio: 8 / 5; border-radius: 11px; overflow: hidden; border: 1px solid var(--hair-3); background: var(--well); box-shadow: 0 18px 40px -14px rgb(0 0 0 / .9); }
   #runview .ego .chip { position: absolute; left: 8px; top: 8px; z-index: 1; background-color: rgb(7 12 10 / .78); }
   #runview .bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 3px; background: rgb(var(--cr) / .16); }
@@ -83,7 +70,7 @@
   .row .num { flex: none; width: 18px; font: 500 11px var(--mono); color: var(--ink-4); text-align: right; }
   .row .led2 { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); } .row .led2.warn { background: var(--amber); } .row .led2.off { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
   [hidden] { display: none !important; }
-  @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .bench { grid-template-columns: 1fr; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
 </style>
 </head>
 <body class="app">
@@ -98,7 +85,7 @@
       <div class="screen" id="s-dex"><video id="replay" muted loop playsinline preload="auto"></video></div>
       <div class="track" id="track"></div>
     </div>
-    <div id="runview" hidden><div class="host ofsteps" id="s-robot"></div><div class="host ofbody" id="s-body"></div><button type="button" class="reset sm" id="reset" hidden>Reset view</button><div class="ego"><div class="ofsteps" id="ego-step"></div><div class="ofbody" id="ego-body"></div><span class="chip real">RECORDED</span></div><div class="bar"><i id="run-bar"></i></div></div>
+    <div id="runview" hidden><div class="host ofsteps" id="s-robot"></div><div class="host ofbody" id="s-body"></div><button type="button" class="reset sm" id="reset" hidden>Reset view</button><button type="button" class="hold sm" id="hold"></button><div class="ego"><div class="ofsteps" id="ego-step"></div><div class="ofbody" id="ego-body"></div><span class="chip real">RECORDED</span></div><div class="bar"><i id="run-bar"></i></div></div>
     <div id="chainview" hidden></div>
   </section>
   <section class="pane glass lit" id="dock" aria-label="Steps">
@@ -127,6 +114,7 @@ let ref = null, seg = null, arena = null, unit = 'hand', pickedUnit = 'chain';
 // Unit C shows a whole-body task with one of two pairs of hands.
 let f501 = null, picked = null, task = null, hands = 'cyberdex', reel = null, showing = null;
 const reels = {}, making = {}, rooms = {};
+let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function route() {
   const h = location.hash.slice(1), n = /^step-(\d+)$/.exec(h), t = /^body(?:-(\w+))?$/.exec(h);
   unit = h === 'chain' ? 'chain' : t ? 'body' : 'hand';
@@ -167,9 +155,11 @@ async function play() {
   if (!kind) { reel = null; return; }
   if (!reels[kind]) { reel = null; const made = await (making[kind] = making[kind] || makeReel(kind)); reels[kind] = made; if (showing !== kind) return; return play(); }
   reel = reels[kind];
-  if (reel.asked === key) { reel.play(true); return; }
+  if (reel.asked === key) { reel.play(moving); return; }
   reel.asked = key;
-  const own = reel; if (await own.show(key) && reel === own) own.play(true);
+  const own = reel, shown = await own.show(key);
+  if (shown && rooms[kind] && rooms[kind].step !== key) own.asked = null;   // its poses did not arrive: the next click tries again
+  if (shown && reel === own) own.play(moving);
 }
 
 // ---- the list of unit B: every step of the recording, then what was only replayed ---------------------------
@@ -329,21 +319,7 @@ function head(now) {
 }
 
 // ---- A: many objects, chained -----------------------------------------------------------------------------
-// Built once, so the preview keeps playing while units are picked.
-let bench = null;
-function benchCard() {
-  if (bench) return bench;
-  const clip = el('video', { src: '/assets/bench-preview.mp4', poster: '/assets/bench-preview.jpg', loop: '', playsinline: '', preload: 'auto', 'aria-hidden': 'true' });
-  clip.muted = true;
-  clip.play().catch(() => {});
-  bench = el('a', { class: 'bench', id: 'bench-card', href: '/workspace' }, [
-    el('span', { class: 'shot' }, [clip, el('span', { class: 'tagline' }, [chip('sim', 'SIMULATION · KEYFRAME PREVIEW')])]),
-    el('span', { class: 'txt' }, [el('small', { text: 'Unit A · Bench' }), el('b', { text: 'Two CyberDex hands, twelve stages' }),
-      el('span', { text: 'The chained task in 3D: watch the stages, let the hands practice, read where the chain breaks, or let your AI assistant drive them.' }),
-      el('span', { class: 'go', text: 'Open the bench →' })]),
-  ]);
-  return bench;
-}function drawChain() {
+function drawChain() {
   const rows = document.getElementById('rows'), insp = document.getElementById('inspb'), view = document.getElementById('chainview');
   document.getElementById('tagline').replaceChildren(chip('sim', 'PRACTICE MODEL · NOT PHYSICS'));
   document.getElementById('insp-title').textContent = 'Chained task';
@@ -362,14 +338,13 @@ function benchCard() {
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: x.name }), el('span', { class: 't2', text: `${x.stages.length} stages` })]), el('span', { class: 'n', text: best(x.id).toFixed(0) + '%' })])));
   const all = (arena.boards.surrogate[u.id] || []).slice().sort((a, b) => b.success_rate_pct - a.success_rate_pct), entries = all.slice(0, 3);
   view.replaceChildren(
-    benchCard(),
     el('div', { class: 'units' }, arena.units.filter(x => x.kind === 'policy').map(x => el('button', { class: 'unit' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
       el('b', { text: x.name }), el('em', { text: best(x.id).toFixed(0) + '%' }), el('small', { text: `${x.stages.length} stages` })]))),
     el('div', { class: 'board' }, [el('h2', { text: u.name }), el('p', { class: 'cap', style: 'margin:0 0 14px', text: u.stages.map(pretty).join('  →  ') }),
       ...entries.map((e, i) => el('div', { class: 'entry' }, [el('span', { class: 'mono dim', text: i + 1 }),
         el('span', { class: 'who' }, [e.label || e.author, el('small', { text: `${e.author} · directed by ${(e.agent && e.agent.model) || 'not declared'}` })]),
         el('span', { class: 'bar' }, [el('i', { style: `width:${e.success_rate_pct}%` })]), el('span', { class: 'pc', text: e.success_rate_pct.toFixed(1) + '%' })])),
-      el('a', { class: 'more', href: '/arena?unit=' + u.id, text: all.length > entries.length ? `All ${all.length} entries in the Arena →` : 'Rules and entry in the Arena →' })]));
+      all.length > entries.length ? el('p', { class: 'cap', text: `The best ${entries.length} of ${all.length} entries.` }) : null]));
   insp.replaceChildren(
     el('div', { class: 'big warn' }, [best('chain').toFixed(0), el('small', { text: '%' })]),
     el('div', { class: 'cap', text: 'best full chain on the practice model. This is not a physics result.' }),
@@ -380,14 +355,15 @@ function benchCard() {
       el('span', { text: 'Trials per unit' }), el('span', { text: arena.season.policy_trials }),
       el('span', { text: 'Physics entries' }), el('span', { text: Object.values(arena.boards.policy_evaluation).reduce((n, a) => n + a.length, 0) }),
     ]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'What these numbers are' }), el('p', { class: 'say', text: 'A parametric stand-in for practice. No physics, and the best settings are published, so the ceiling is known. Author and directing model are declared, not checked.' })]),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/workspace', text: 'Open the bench →' }),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/arena', text: 'Score boards in the Arena' }));
+    el('div', { class: 'sec' }, [el('h4', { text: 'What these numbers are' }), el('p', { class: 'say', text: 'A parametric stand-in for practice. No physics, and the best settings are published, so the ceiling is known. Author and directing model are declared, not checked.' })]));
 }
 
 document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => setHash(b.dataset.unit));
 addEventListener('hashchange', () => { route(); draw(); });
 document.getElementById('reset').onclick = () => rooms[showing].reset();
+const hold = document.getElementById('hold'), word = () => { hold.textContent = moving ? 'Pause' : 'Play'; };
+hold.onclick = () => { moving = !moving; word(); if (reel) reel.play(moving); };
+word();
 const pickHands = el('div', { class: 'seg', id: 'hands', title: 'The hands on the robot', hidden: '' }, [
   el('button', { type: 'button', 'data-hands': 'cyberdex', class: 'on', text: 'CyberDex' }), el('button', { type: 'button', 'data-hands': 'wuji2', text: 'Wuji2' })]);
 pickHands.querySelectorAll('button').forEach(b => b.onclick = () => { hands = b.dataset.hands; pickHands.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); draw(); });
