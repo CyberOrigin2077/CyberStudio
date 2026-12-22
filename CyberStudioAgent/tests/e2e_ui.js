@@ -349,6 +349,26 @@ function check(name, ok, detail = '') {
   check('The original clip remains available on demand', await waitFor(`document.getElementById('video').readyState >= 2`, 15000));
   await ev(`document.getElementById('live').click()`);
   await shot('flow_recordings');
+  await send('Page.navigate', { url: BASE + '/physics/recordings?scene=plate' });
+  const plate = JSON.parse(await ev(`fetch('/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, found: p.records.filter(r => r.kind === 'fit' || r.kind === 'measured').length,
+    own: p.records.filter(r => r.asset === 'plate').length, ownFound: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length, friction: p.records.filter(r => /friction/.test(r.name)).length }))`));
+  check('Objects says which values of the selected object come from the recording', await waitFor(`document.body.dataset.ready === 'plate' && document.querySelectorAll('#known div').length === ${plate.ownFound}`, 30000)
+        && await ev(`document.getElementById('knownCount').textContent`) === `${plate.ownFound} of ${plate.own}`, JSON.stringify(plate));
+  check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#metrics i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('metrics').innerHTML.slice(0, 160)`));
+  await ev(`document.getElementById('openPar').click()`);
+  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the recording`
+        && await ev(`document.querySelectorAll('#lgList .lg-row').length + ' ' + [...document.querySelectorAll('#lgList .lg-row')].every(r => /^(fit|measured)$/.test(r.dataset.kind) && r.querySelector('.lg-why').textContent.length > 10)`) === `${plate.found} true`);
+  await ev(`document.querySelector('#lgKinds [data-origin="all"]').click()`);
+  check('Parameters can show every value of the run and open one', await ev(`document.querySelectorAll('#lgList .lg-row').length`) === plate.all
+        && await ev(`(() => { const r = document.querySelector('#lgList .lg-row'); r.click(); return r.getAttribute('aria-expanded') + ' ' + getComputedStyle(r.querySelector('.lg-more')).display; })()`) === 'true block');
+  await ev(`(() => { const f = document.getElementById('lgFind'); f.value = 'friction'; f.dispatchEvent(new Event('input')); })()`);
+  check('Parameters can be searched by name', await ev(`document.querySelectorAll('#lgList .lg-row').length`) === plate.friction, plate.friction);
+  await ev(`document.querySelector('#scenes a[data-scene="bread"]').click()`);
+  check('Parameters stay open from one scene to the next', await waitFor(`document.body.dataset.ready === 'bread' && !document.getElementById('ledger').hidden && / of 59 values/.test(document.getElementById('lgLead').textContent)`, 30000), await ev(`document.getElementById('lgLead').textContent`));
+  await sleep(400);
+  await shot('flow_parameters');
+  await ev(`document.getElementById('live').click()`);
+  check('Interact brings the bench back', await ev(`document.getElementById('ledger').hidden && !document.getElementById('tools').hidden && document.getElementById('live').getAttribute('aria-pressed')`) === 'true');
 
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));

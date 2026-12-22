@@ -20,7 +20,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
 | CyberPhysics · Pinch | `/pinch` | The measure of the module. One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
 | CyberPhysics · Friction fit | `/fit` | Opened from Pinch. Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
-| CyberPhysics · Objects | `/physics/recordings` | Ten interactive CyberDex scenes with object and simulation downloads, run parameters and a ten-second reference for each scene |
+| CyberPhysics · Objects | `/physics/recordings` | Ten interactive CyberDex scenes with object and simulation downloads and a ten-second reference for each scene. The **Parameters** tab lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence; the selected object shows which of its values were taken from the recording, and its mass and friction carry the same mark. Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. 22 of the 23 mass values and 28 of the 29 sliding-friction values are priors |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
 | CyberMimic · Hands | `/mimic` | The 22 steps of the recording as references for two CyberDex hands, in a 3D room that can be turned: each with the policy that was trained for it, how long that took and its training curve. The list ends with the pinch that was only replayed |
 | CyberMimic · Whole body | `/mimic#body` | Four whole-body tasks with CyberDex or Wuji2 hands in the same 3D room, a planned control played back in physics |
@@ -401,7 +401,7 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ```bash
 python3 -m unittest discover -s tests        # 208 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 138 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 145 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home

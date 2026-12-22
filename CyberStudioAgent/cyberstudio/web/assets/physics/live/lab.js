@@ -6,7 +6,7 @@ const D=DexTasks,T=THREE,$=id=>document.getElementById(id),V=(...a)=>new T.Vecto
 const root='/assets/physics/live/',stage=$('stage'),video=$('video');
 const scenes=D.scenes,keys=Object.keys(scenes),fmt=n=>String(n).padStart(2,'0');
 const kinds=id=>id==='bread'||id==='eggplant'?'Deformable':['pour','scoop','onset','bottle'].includes(id)?'Rigid + fluid':'Rigid body';
-let lab,hand,ref=false,pending=0,drag=null,dirty=true,awake=1;
+let lab,hand,ref=false,view='live',pending=0,drag=null,dirty=true,awake=1;
 function error(e){console.error(e);$('readout').hidden=false;$('readout').textContent='Could not open the 3D scene. '+e.message+' • Reference video is available.';document.body.dataset.ready='error';}
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);return r.json();};
 for(const [i,id] of keys.entries()){
@@ -15,6 +15,7 @@ for(const [i,id] of keys.entries()){
   a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(lab?.id!==id){history.pushState({},'',a.href);load(id);}};
   $('scenes').append(a);
 }
+const asked=new URLSearchParams(location.search);
 function requested(){const key=new URLSearchParams(location.search).get('scene');return keys.includes(key)?key:'pour';}
 addEventListener('popstate',()=>load(requested()));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.004,10),renderer=new T.WebGLRenderer({antialias:true,alpha:false});
@@ -94,13 +95,85 @@ function dispose(l){
   if(!l)return;l.rigid?.dispose();l.liquid?.dispose();l.soft?.dispose();
   l.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});scene.remove(l.group);
 }
-function reference(on){
-  ref=on;video.hidden=!on;$('tools').hidden=on;$('adjust').hidden=on;$('caption').hidden=!on;
-  $('live').setAttribute('aria-pressed',!on);$('ref').setAttribute('aria-pressed',on);
-  if(on){video.src='/assets/physics/'+(lab?.id||requested())+'.mp4';video.poster=video.src.replace('.mp4','.jpg');video.play().catch(()=>{});}
+// Three ways to look at a scene: the live bench, the reference clip, and the parameters with their evidence.
+// The physics rests while one of the other two covers the stage.
+function show(mode){
+  view=mode;ref=mode!=='live';const clip=mode==='ref',par=mode==='par';
+  video.hidden=!clip;$('ledger').hidden=!par;$('tools').hidden=ref;$('adjust').hidden=ref;$('caption').hidden=!clip;$('legend').hidden=!par;
+  for(const id of ['live','ref','par'])$(id).setAttribute('aria-pressed',id===mode);
+  if(clip){video.src='/assets/physics/'+(lab?.id||requested())+'.mp4';video.poster=video.src.replace('.mp4','.jpg');video.play().catch(()=>{});}
   else {video.pause();dirty=true;}
+  if(par)ledger();
 }
-$('live').onclick=()=>reference(false);$('ref').onclick=()=>reference(true);
+$('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onclick=$('openPar').onclick=()=>show('par');
+const ORIGIN={fit:['Fit','Estimated so that the model reproduces the recording'],measured:['Measured','Read from the recording'],
+  derived:['Derived','Computed from other values'],prior:['Prior','Assumed, not taken from this recording'],numerical:['Numerical','A setting of the solver']};
+const ORDER=Object.keys(ORIGIN),found=r=>r.kind==='fit'||r.kind==='measured';
+// The two deformable objects are filed under the names of their parts.
+const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel']};
+const words=s=>{s=String(s).replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);};
+const node=(tag,props,kids)=>{const n=document.createElement(tag);for(const k in props||{})k==='text'?n.textContent=props[k]:n.setAttribute(k,props[k]);n.append(...(kids||[]).filter(Boolean));return n;};
+// Values are stored in SI units. Small lengths and masses read better in mm and g, angles in degrees.
+function amount(r){
+  const v=r.value,u=r.unit==='1'?'':r.unit||'';
+  if(typeof v!=='number')return [v==null?'—':String(v),u];
+  const cut=x=>String(+x.toPrecision(4)),small=v!==0&&Math.abs(v)<1;
+  if(u==='m'&&small)return [cut(v*1000),'mm'];
+  if(u==='kg'&&small)return [cut(v*1000),'g'];
+  if(u==='rad')return [cut(v*180/Math.PI),'°'];
+  return [cut(v),u];
+}
+let origin='found',needle='';
+function ledger(){
+  const l=lab,list=$('lgList');
+  if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
+  const all=l.params.records,n=k=>all.filter(r=>r.kind===k).length,hits=all.filter(found).length;
+  $('lgLead').textContent=hits+' of '+all.length+' values come from the recording';
+  $('lgSub').textContent='The other '+(all.length-hits)+' are derived, assumed or solver settings.';
+  $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
+  $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
+  const tabs=[['found','From the recording',hits,'Fit and measured values'],...ORDER.map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
+  $('lgKinds').replaceChildren(...tabs.map(([id,name,count,hint])=>{
+    const b=node('button',{type:'button','data-origin':id,'aria-pressed':id===origin,title:hint,class:ORIGIN[id]?'k-'+id:''},[ORIGIN[id]?node('i'):null,name,node('small',{text:count})]);
+    b.onclick=()=>{origin=id;ledger();};return b;}));
+  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):r.kind===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
+  const names=[...new Set(rows.map(r=>r.asset))],place=a=>{const i=Object.keys(l.bodies).indexOf(a);return i<0?99:i;};
+  names.sort((a,b)=>place(a)-place(b)||a.localeCompare(b));
+  list.replaceChildren(...names.map(a=>{
+    const mine=rows.filter(r=>r.asset===a).sort((x,y)=>ORDER.indexOf(x.kind)-ORDER.indexOf(y.kind)||x.name.localeCompare(y.name));
+    return node('section',{class:'lg-group','data-asset':a},[node('h3',{},[l.bodies[a]?.userData.label||(l.bodies[a]?D.label(a):words(a)),node('small',{text:mine.length})]),...mine.map(entry)]);
+  }));
+  if(!rows.length)list.append(node('p',{class:'lg-none',text:needle?'No value with this name.':'No value of this kind in this scene.'}));
+  list.scrollTop=0;
+}
+function entry(r){
+  const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1];
+  const row=node('div',{class:'lg-row','data-kind':r.kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
+    node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')})]),
+    node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
+    node('span',{class:'lg-kind k-'+r.kind,title:ORIGIN[r.kind]?.[1]||''},[node('i'),ORIGIN[r.kind]?.[0]||words(r.kind)]),
+    node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
+    node('p',{class:'lg-why',text:r.evidence||''}),
+    node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
+      node('span',{text:same||!r.bounds?(r.bounds_source||'No range was reported.'):'Range · '+r.bounds.map(x=>+Number(x).toPrecision(4)).join(' to ')+' '+(r.unit==='1'?'':r.unit)+(r.bounds_source?' · '+r.bounds_source:'')})]),
+  ]);
+  const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
+  row.onclick=flip;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+  return row;
+}
+$('lgFind').oninput=e=>{needle=e.target.value.trim().toLowerCase();ledger();};
+// What the recording told about the selected object, next to its live state.
+function known(){
+  const l=lab,box=$('known');if(!l)return;
+  if(!l.params){box.replaceChildren(node('p',{text:l.paramsError||'Loading…'}));$('knownCount').textContent='';return;}
+  const parts=PARTS[l.active]||[l.active],own=l.params.records.filter(r=>parts.includes(r.asset)),scope=own.length?own:l.params.records,hits=scope.filter(found);
+  $('knownCount').textContent=hits.length+' of '+scope.length;
+  const rows=hits.slice(0,6).map(r=>{const [v,u]=amount(r);
+    return node('div',{title:ORIGIN[r.kind][0]+', confidence '+r.confidence+'. '+(r.evidence||'')},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
+  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are derived or assumed.'
+    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are derived or assumed.'
+    :'Values of the whole scene. This object has no entry of its own.'}));
+}
 function fields(){
   const l=lab,n=l.active,opts=Object.keys(l.bodies),choice=$('choice');
   choice.replaceChildren(...opts.map(k=>new Option(l.bodies[k].userData.label||D.label(k),k,k===n,k===n)));
@@ -117,7 +190,7 @@ function fields(){
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
   $('hint').textContent='Drag an object to lift and carry. Drag the grid to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
-  stats();dirty=true;
+  known();stats();dirty=true;
 }
 function sliders(){
   $('raise').value=0;$('height').textContent='0 mm';$('tilt').value=0;$('angle').textContent=lab.soft?'0%':'0°';
@@ -142,10 +215,11 @@ function reset(){
   fields();sliders();hand.move(D.grip(l,l.active),false,0,true);awake=1;dirty=true;
 }
 async function load(id){
-  const ticket=++pending;document.body.dataset.ready='loading';reference(false);drag=null;controls.enabled=true;
+  const ticket=++pending;document.body.dataset.ready='loading';show(view==='par'?'par':'live');drag=null;controls.enabled=true;
   if(lab){dispose(lab);lab=null;}
   $('choice').disabled=true;for(const el of document.querySelectorAll('.export a'))el.removeAttribute('href');
   const l={id,bodies:{},group:new T.Group(),active:scenes[id][2],auto:null,held:null};
+  const params=get('/api/physics/parameters?scene='+id).catch(e=>{l.paramsError='The parameters of this scene could not be read.';return null;});
   $('readout').hidden=false;$('readout').textContent='Loading '+scenes[id][1].toLowerCase()+'…';
   for(const a of $('scenes').children)a.setAttribute('aria-current',a.dataset.scene===id);
   $('heading').textContent=scenes[id][0];$('category').textContent=fmt(keys.indexOf(id)+1)+'  /  '+kinds(id);
@@ -158,14 +232,15 @@ async function load(id){
       if(l.model.fluid.task)l.liquid=await makeLiquid({id,group:l.group,bodies:l.bodies,params:l.model.fluid,root,floorY:0});
     }
     await handReady;if(ticket!==pending){dispose(l);return;}
-    lab=l;scene.add(l.group);reset();home();$('choice').disabled=false;$('readout').hidden=true;document.body.dataset.ready=id;
+    l.params=await params;if(ticket!==pending){dispose(l);return;}
+    lab=l;scene.add(l.group);reset();home();$('choice').disabled=false;$('readout').hidden=true;if(view==='par')ledger();document.body.dataset.ready=id;
     if(innerWidth<=1080)document.querySelector('#scenes [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }catch(e){dispose(l);if(ticket===pending){lab=null;error(e);}}
 }
 function stats(){
   const l=lab;if(!l)return;
   const bare=l.model?.objects.find(o=>o.id===l.active),data=[];
-  if(bare)data.push({label:l.liquid?'Dry mass':'Mass',value:(bare.mass*1000).toFixed(bare.mass<.01?2:1)+' g'},{label:'Friction μ',value:bare.friction.toFixed(2)});
+  if(bare)data.push({label:l.liquid?'Dry mass':'Mass',value:(bare.mass*1000).toFixed(bare.mass<.01?2:1)+' g',from:'mass'},{label:'Friction μ',value:bare.friction.toFixed(2),from:'sliding_friction'});
   if(l.liquid)data.push(...l.liquid.metrics());
   if(l.soft){
     data.push(...l.soft.metrics());const kg=l.bodies[l.active]?.userData.massKg;
@@ -173,7 +248,9 @@ function stats(){
   }
   if(l.id==='bottle')data.push({label:'Cap travel',value:(l.twist/90).toFixed(2)+' mm'});
   if(l.rigid&&!l.liquid)data.push({label:'Height',value:Math.round(l.bodies[l.active].position.y*1000)+' mm'},{label:'Contacts',value:String(l.rigid.diagnostics.contacts)});
-  const html=data.map(m=>'<div><span>'+m.label+'</span><b>'+m.value+'</b></div>').join('');
+  // Mass and friction carry the origin of their value: fitted from the recording, or assumed.
+  const mark=m=>{const k=m.from&&l.params?.records.find(r=>r.asset===l.active&&r.name===m.from)?.kind;return ORIGIN[k]?'<i class="k-'+k+'" title="'+ORIGIN[k][0]+' · '+ORIGIN[k][1]+'"></i>':'';};
+  const html=data.map(m=>'<div><span>'+mark(m)+m.label+'</span><b>'+m.value+'</b></div>').join('');
   if($('metrics').innerHTML!==html)$('metrics').innerHTML=html;
   const working=l.auto!==null||l.soft?.diagnostics.active;
   $('release').title=l.soft?.diagnostics.active?'Finish the current cut before releasing':'Open the fingers and let go';
@@ -313,5 +390,5 @@ function frame(t){
   }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);await load(requested());
+requestAnimationFrame(frame);if(asked.get('view')==='parameters')show('par');await load(requested());
 })().catch(e=>{console.error(e);document.getElementById('readout').textContent='3D could not start. '+e.message;});
