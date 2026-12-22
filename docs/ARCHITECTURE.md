@@ -120,7 +120,7 @@ An ingested evaluation without a checkpoint name is the zero-residual reference 
 | `cyberstudio.cert/v1` | `workspaces/<body>/skills/<id>/eval_cert.json` | What is needed to repeat a practice run |
 | `cyberstudio.eval/v1` | `workspaces/<body>/skills/<id>/physics_eval.json` | A physics evaluation parsed from a log |
 | `cyberstudio.memory.skill/v1` | `memory/skills/<id>/skill.json`, with `reference.npz` | One hand and one object: either weights or a mechanics module (contact plan, pinch geometry, forces, reference), with its gates, outcome and limits |
-| `cyberstudio.memory.chain/v1` | `memory/chains/<id>.json` | One episode through the flow: each step with its decision and numbers, and the rules that came out of it |
+| `cyberstudio.memory.chain/v1` | `memory/chains/<id>.json` | One episode through the flow: each step with its decision and numbers, and the rules that came out of it. With `kind: sop`, a procedure summarized from human corrections: each step also has `sop` (when, check, do, accept) and `case` (the correction, before and after) |
 | `cyberstudio.arena-season/v1` | `seasons/<id>/season.json` | Which units a season opens and how many trials each gets |
 | `cyberstudio.arena-entry/v1` | `seasons/<id>/entries/*.json`, `arena/<id>/entries/*.json` | One arena entry: the settings, who declares them, the score computed where it was made |
 

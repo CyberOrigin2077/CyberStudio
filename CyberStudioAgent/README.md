@@ -74,11 +74,13 @@ The 22 steps come from a training package that is not in this repository. The fo
 
 ```bash
 # from the CyberStudioAgent folder
-python tools/pipeline/hands.py --package <package>               # hands and things in 3D, and one file of poses per step
+python tools/pipeline/hands.py --package <package> --hand <hand model>   # hands and things in 3D, and one file of poses per step
 python tools/pipeline/body.py --package <whole-body package>     # the robot in 3D, and one file of poses per task and pair of hands
 python tools/pipeline/salon.py --room <salon.glb>                # the room, made smaller for the web
 python tools/pipeline/steps.py --package <package> --ego <ego_full.mp4> --moved <comparison.csv>   # numbers, the person's clips and the chain for CyberMemory
 ```
+
+The policies were trained on the first export of the hand, whose thumb had its last link reversed. `hands.py` shows the same runs on the corrected hand (`--hand`, the folder with `mjcf/left.xml` and `mjcf/right.xml`): fingers keep their pose, and `refit.py` solves the thumb again so that it touches the object where it did in the run. This changes the picture only. Nothing was trained or simulated again, and every number is from the original runs.
 
 They write `cyberstudio/web/assets/f501/`, `cyberstudio/web/assets/salon/` and `cyberstudio/memory/chains/f501-steps.json`. `web/assets/salon/salon.js` draws all of it with three.js r170. The room is scenery: only the hands or the robot and what they handle come from a simulation. The clips of the person for the whole-body tasks (`body-*-person.mp4`) and the stills `robot-NN.jpg` (pictures of the 3D view) were made by hand.
 
@@ -401,9 +403,9 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 208 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 211 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 145 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 151 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home

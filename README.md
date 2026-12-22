@@ -95,7 +95,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | The recorded person replayed in a 3D twin of the room, with the 23 subtasks and the objects that move in each | Object poses measured from the recording (the twin's were built by hand) |
-| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and deposited in memory as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; more than one recording |
+| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and filed as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; more than one recording |
 | The same recording cut into 22 steps, shown next to the person: 20 with a policy trained for CyberDex, 7 of 21 joins without a reset, and four whole-body tasks as a planned control (all simulation) | Policies for the two open steps; the whole recording in one go; the weights in this repository; a real hand |
 | Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
 | Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
@@ -105,9 +105,9 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 208 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
+python3 -m unittest discover -s tests      # 211 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 145 browser checks
+node tests/e2e_ui.js                       # 151 browser checks
 python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
 ```
 

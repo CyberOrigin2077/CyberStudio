@@ -144,6 +144,7 @@ function paint() {
     Flow.exchange('mimic'),
     el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
       el('li', { text: `Everything on the right is simulated: two CyberDex hands with no arms, one step at a time. The ${s.object} weighs ${s.mass_kg * 1000 >= 1000 ? s.mass_kg.toFixed(2) + ' kg' : Math.round(s.mass_kg * 1000) + ' g'} and friction is ${s.friction}; both are assumed.` }),
+      el('li', { text: 'The policies were trained on an earlier model of the hand, with the last link of the thumb reversed. The hand is drawn as it was corrected since, and its thumb was solved again to touch the object where it did in the run. The numbers are from the original run.' }),
       el('li', { text: `The simulation runs at ${s.slow === 2 ? 'half' : '1/' + s.slow} the person's speed. It is shown here at the person's speed.` }),
       el('li', { text: 'The error is the distance between the object and the path the policy was trained to follow, averaged over its key points.' + (s.n === 3 || s.n === 15 ? ' In this step that path differs from the recording.' : '') }),
       run ? el('li', { text: `Steps ${run.steps[0]} to ${run.steps[1]} also ran in one go, from ${run.starts[0]} of ${run.starts[1]} starts, and were stopped only above ${doc.joined.limit_mm} mm. There the object was up to ${run.peak_mm} mm off from the recorded start${run.worst_mm > run.peak_mm ? ` and up to ${run.worst_mm} mm from the others` : ''}; the number above is from this step alone.` }) : null,

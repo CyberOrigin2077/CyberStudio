@@ -1,21 +1,27 @@
 """The hands and things of recording F501, with the policy runs of its 22 steps.
 
-    python hands.py --package F501_22        writes web/assets/f501/room.json, room.bin and motion-NN.bin,
+    python hands.py --package F501_22 --hand sortedURDFv6/assets
+                                             writes web/assets/f501/room.json, room.bin and motion-NN.bin,
                                              which the browser draws in 3D, in the furnished room of salon.py
 
 Hands and objects come from the raw policy runs (05_motion/world_native), one pose per frame of the recording.
-What a step does not simulate stands where the recording has it. Needs mujoco, numpy, scipy and fast_simplification."""
+The runs were trained on the first export of the hand, whose thumb is mounted the wrong way round. They are drawn
+on the corrected one, see refit.py. What a step does not simulate stands where the recording has it.
+Needs mujoco, numpy, scipy and fast_simplification."""
 from __future__ import annotations
 
 import argparse
 import glob
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mujoco as mj
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
+
+import refit
 
 FRAME_S = 0.033216
 OUT = Path(__file__).resolve().parents[2] / "cyberstudio/web/assets/f501"
@@ -120,8 +126,8 @@ def pack_motion(track, view, power, out: Path):
 
 
 class Room:
-    def __init__(self, package: Path):
-        self.package = package
+    def __init__(self, package: Path, hand: Path):
+        self.package, self.hand = package, hand
         self.raw = np.load(package / "05_motion/full22_raw.npz")
         self.shown = np.load(package / "09_plate91/full22.npz")
         self.z = dict(np.load(package / "09_plate91/replay.npz"))
@@ -135,8 +141,6 @@ class Room:
         for g in range(m.ngeom):
             if self.root[m.geom_bodyid[g]] == plate:
                 m.geom_rgba[g, 3], m.geom_matid[g] = 0, -1
-            if m.body(m.geom_bodyid[g]).name.endswith("forearm"):
-                m.geom_rgba[g, 3] = .06
 
     def step(self, n):
         """Per frame of step n: joint angles, object poses and the camera (look-at point, distance)."""
@@ -211,8 +215,16 @@ class Room:
         moving = [b for b in moving if any(self._shown(g) for g in self._geoms(b))]
         mj.mj_forward(m, d)
         groups = {}
+        for side in refit.SIDES:
+            new = refit.Hand(self.hand, side, self)
+            for g in filter(new.drawn, range(new.m.ngeom)):
+                name = new.m.body(new.m.geom_bodyid[g]).name
+                kind = "sleeve" if name.endswith("forearm") else "solid"
+                groups.setdefault((moving.index(m.body(f"{side}_{name}").id), kind), []).append(self._surface(g, False, new))
         for g in range(m.ngeom):
             b = m.geom_bodyid[g]
+            if self.root[b] in hands:
+                continue
             name = m.body(b).name
             # The room itself comes from salon.py. Of the one in the package only the top of the mantel stays, which things stand on.
             if not self._shown(g) or name.startswith("burn") or b not in moving and not (name == "room_mantel" and d.geom_xpos[g, 2] - m.geom_size[g, 2] > .84):
@@ -220,8 +232,9 @@ class Room:
             body = moving.index(b) if b in moving else -1
             groups.setdefault((body, self._kind(g)), []).append(self._surface(g, world=body < 0))
         parts, faces = pack_shapes(groups, out / "room.bin")
-        steps = [self._motion(n, moving, out) for n in range(1, 23)]
-        doc = {"fov": float(m.vis.global_.fovy), "frame_s": FRAME_S, "faces": faces,
+        with ProcessPoolExecutor(5) as pool:
+            steps = list(pool.map(_step, *zip(*((self.package, self.hand, n, moving, out) for n in range(1, 23)))))
+        doc = {"fov": float(m.vis.global_.fovy), "frame_s": FRAME_S, "faces": faces, "hand": "sortedURDFv6",
                "bodies": [{"name": m.body(b).name.removeprefix("o_"), "hand": bool(self.root[b] in hands)} for b in moving], "parts": parts, "steps": steps}
         out.joinpath("room.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
         print(f"{faces} faces, {len(parts)} parts, room.bin {(out / 'room.bin').stat().st_size / 1e6:.1f} MB, motion {sum(p.stat().st_size for p in out.glob('motion-*.bin')) / 1e6:.1f} MB")
@@ -252,23 +265,22 @@ class Room:
             return "lamp"
         if k >= 0 and m.mat_emission[k] > .1:
             return "glow"
-        return "sleeve" if name.endswith("forearm") else "clear" if self._color(g)[3] < 1 else "solid"
+        return "clear" if self._color(g)[3] < 1 else "solid"
 
-    def _surface(self, g, world):
-        """Vertices, normals, colours and triangles of one shape, in the frame of its body or of the room."""
-        m, d = self.m, self.d
-        v, f = self._mesh(g)
+    def _surface(self, g, world, hand=None):
+        """Vertices, normals, colours and triangles of one shape of the room or of a hand, in the frame of its body or of the room."""
+        m, d = (hand or self).m, (hand or self).d
+        v, f = (hand or self)._mesh(g)
         fine = None
         if m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH:
             v, inverse = np.unique(np.round(v, 7), axis=0, return_inverse=True)
             f = inverse.reshape(-1)[f]
             f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
-            hand = "wrist_base" in m.body(self.root[m.geom_bodyid[g]]).name
-            limit = max(260, int(len(f) * .17)) if hand else FACES.get(m.mesh(m.geom_dataid[g]).name, 5000)
+            limit = max(260, int(len(f) * .12)) if hand else FACES.get(m.mesh(m.geom_dataid[g]).name, 5000)
             if len(f) > limit:
                 import fast_simplification
                 fine = corner_normals(v, f), v[f.reshape(-1)]
-                v, f = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=limit)
+                v, f = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_count=limit, agg=3 if hand else 7)
         plain = v
         if world:
             v = v @ d.geom_xmat[g].reshape(3, 3).T + d.geom_xpos[g]
@@ -284,7 +296,7 @@ class Room:
             back = rot(m.geom_quat[g]).inv() if not world else Rotation.from_matrix(d.geom_xmat[g].reshape(3, 3)).inv()
             full = carry_normals(plain[corner], back.apply(fn / np.linalg.norm(fn, axis=1, keepdims=True)), *fine)
             nrm = np.where(full.any(1)[:, None], back.inv().apply(full), nrm)
-        return welded(v, corner, nrm, self._color(g))
+        return welded(v, corner, nrm, m.geom_rgba[g] if hand else self._color(g))
 
     def _mesh(self, g):
         m, kind, s = self.m, self.m.geom_type[g], self.m.geom_size[g]
@@ -318,6 +330,18 @@ class Room:
             self.pose(f, q[i], pos[i], quat[i])
             mj.mj_kinematics(m, d)
             track[i] = np.c_[d.xpos[moving], d.xquat[moving]]
+        for new, angles, note in zip(*refit.refit(self, self.hand, q, pos, quat, frames)):
+            print(f"step {n:2d}", json.dumps(note), flush=True)
+            palm = moving.index(m.body(f"{new.first}palm_link").id)
+            names = [new.m.body(b).name for b in range(1, new.m.nbody)]
+            mine = [(b, moving.index(m.body(f"{new.side}_{name}").id)) for b, name in enumerate(names, 1) if m.body(f"{new.side}_{name}").id in moving]
+            root, own = track[:, palm].copy(), new.m.body(f"{new.side}_palm_link").id
+            for i in range(len(frames)):
+                new.d.qpos[:] = angles[i]
+                mj.mj_kinematics(new.m, new.d)
+                turn = rot(root[i, 3:]) * rot(new.d.xquat[own]).inv()
+                for b, k in mine:
+                    track[i, k] = np.r_[root[i, :3] + turn.apply(new.d.xpos[b] - new.d.xpos[own]), (turn * rot(new.d.xquat[b])).as_quat(scalar_first=True)]
         view = np.c_[look, dist, np.degrees(np.unwrap(np.radians(z["camera"][frames][:, 1]))), z["camera"][frames][:, 2]]
         doc, live, still = pack_motion(track, view, z["power"][frames], out / f"motion-{n:02d}.bin")
         # The two glasses stand on a table this room does not have; no step touches them.
@@ -325,7 +349,13 @@ class Room:
         return {"n": n, **doc, "move": live.tolist(), "still": [[int(k), *track[0, k].round(5).tolist()] for k in still]}
 
 
+def _step(package, hand, n, moving, out):
+    return Room(package, hand)._motion(n, moving, out)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--package", type=Path, required=True)
-    Room(ap.parse_args().package).export(OUT)
+    ap.add_argument("--hand", type=Path, required=True, help="folder of the corrected hand, with mjcf/left.xml and mjcf/right.xml")
+    given = ap.parse_args()
+    Room(given.package, given.hand).export(OUT)
