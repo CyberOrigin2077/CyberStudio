@@ -14,20 +14,28 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
-  .app { display: flex; flex-direction: column; height: 100vh; }
-  header { flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: #090d15; border-bottom: 1px solid var(--border); }
+  /* The scene fills the window. The header, the side panel and the transport bar float over it as glass. */
+  .app { position: relative; height: 100vh; }
+  .glass {
+    background: linear-gradient(180deg, rgba(12,17,27,0.8), rgba(8,12,20,0.84));
+    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid rgba(160,190,235,0.13);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  header { position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); flex: 0 0 auto; }
   .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(245,158,11,0.16); color: #fcd34d; white-space: nowrap; }
   select, button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
-  main { flex: 1 1 auto; display: flex; min-height: 0; }
-  #stage { flex: 1 1 auto; position: relative; min-width: 0; background: var(--bg); }
+  main, #stage { position: absolute; inset: 0; }
+  #stage { background: var(--bg); }
   #stage canvas { display: block; }
-  .wm { position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: rgba(252,211,77,0.85); pointer-events: none; }
-  #phase { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.72); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
-  aside { flex: 0 0 300px; overflow-y: auto; padding: 10px; border-left: 1px solid var(--border); background: var(--panel); }
-  .card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; }
+  .wm { position: absolute; left: 24px; top: 70px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: #fcd34d; background: rgba(8,11,17,0.72); border: 1px solid rgba(252,211,77,0.3); padding: 4px 9px; border-radius: 7px; pointer-events: none; }
+  #phase { position: absolute; left: 24px; bottom: 76px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
+  aside { position: absolute; z-index: 4; top: 68px; right: 12px; bottom: 74px; width: 300px; overflow-y: auto; padding: 10px; border-radius: 18px; scrollbar-width: thin; scrollbar-color: rgba(148,178,220,0.22) transparent; }
+  .card { background: rgba(10,16,27,0.5); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
+  .card:last-child { margin-bottom: 0; }
   .card h4 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .fine { font-size: 11.5px; line-height: 1.5; color: #c4d0e4; }
   .kv { display: grid; grid-template-columns: 86px 1fr; gap: 3px 8px; font-size: 11.5px; margin-top: 7px; }
@@ -40,18 +48,19 @@
   .tip { height: 16px; border-radius: 5px; background: rgba(255,255,255,0.07); text-align: center; font-size: 9.5px; line-height: 16px; color: var(--muted); }
   .tip.on { background: var(--orange); color: #1b0d02; font-weight: 700; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  footer { flex: 0 0 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #090d15; border-top: 1px solid var(--border); }
+  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: 16px; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
   .track { position: relative; flex: 1 1 auto; height: 22px; }
   .track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--amber); }
   .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--cyan); opacity: 0.8; pointer-events: none; }
   #time { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 108px; text-align: right; }
   #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fca5a5; padding: 30px; text-align: center; }
+  select, button { background: rgba(17,24,38,0.7); }
   @media (max-width: 760px) { aside { display: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
+  <header class="glass">
     <div class="brand">
       <span class="dot"></span>
       <span class="title" id="title">Teacher reference</span>
@@ -65,7 +74,7 @@
       <div id="phase">Loading the recorded reference...</div>
       <div id="err"></div>
     </div>
-    <aside>
+    <aside class="glass">
       <div class="card">
         <h4>What you are looking at</h4>
         <div class="fine" id="meaning"></div>
@@ -87,12 +96,12 @@
           <div><i style="background:var(--cyan)"></i>Left hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--violet)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--orange)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The bench mat and the lighting are a backdrop.</div>
+          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the steel bench, the room and everything else in it, the lighting, and the reflections and soft shadows on the bench are a backdrop: they are drawn by this page and were not recorded.</div>
         </div>
       </div>
     </aside>
   </main>
-  <footer>
+  <footer class="glass">
     <button id="btn-play">Pause</button>
     <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
     <span id="time">0.0 / 0.0 s</span>
@@ -120,18 +129,50 @@ const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
 const controls = new THREE.OrbitControls(cam, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
-function resetCamera() { cam.position.set(0.0, 0.62, -0.86); controls.target.set(0, 0.13, 0); controls.update(); }
+const HOME = { pos: new THREE.Vector3(0.0, 0.62, -0.86), target: new THREE.Vector3(0, 0.13, 0) };
+function resetCamera() { cam.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
 resetCamera();
 
 // Same studio as the workspace page: lights, post chain and the printed mat.
 CyberStage.setup(renderer, scene, [0, 0, 0]);
 const post = CyberStage.post(renderer, scene, cam);
-CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.03, t: 0.012 });
-new ResizeObserver(() => {
-  const w = stage.clientWidth || 640, h = stage.clientHeight || 480;
-  cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h);
-  if (post) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); post.resize(s.x, s.y); }
-}).observe(stage);
+CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 });
+
+// The part of the window that the header, the side panel and the transport bar leave free, in CSS pixels.
+function freeRegion() {
+  const s = stage.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect();
+  const t = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top);
+  const b = Math.max(0, s.bottom - document.querySelector('footer').getBoundingClientRect().top);
+  const r = side.width ? Math.max(0, s.right - side.left) : 0;
+  return { x: 0, y: t, w: Math.max(240, s.width - r), h: Math.max(200, s.height - t - b) };
+}
+const HALF_FOV = Math.tan(15 * Math.PI / 180);
+function resizeStage() {
+  const w = stage.clientWidth || 640, h = stage.clientHeight || 480, free = freeRegion();
+  // Keep the framing of the free region: 30 degrees tall, opened further when the region is narrow so the bench stays in view.
+  cam.aspect = w / h;
+  cam.fov = 2 * Math.atan(Math.max(HALF_FOV, 0.5 * free.h / free.w) * h / free.h) * 180 / Math.PI;
+  cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
+  renderer.setSize(w, h);
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  post.resize(s.x, s.y);
+}
+new ResizeObserver(resizeStage).observe(stage);
+addEventListener('resize', resizeStage);
+resizeStage();
+
+// The camera settles in from further out when the page opens; steering it ends the move.
+let intro = FREEZE_T === null && !matchMedia('(prefers-reduced-motion: reduce)').matches ? { t0: performance.now(), ms: 2600 } : null;
+for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, () => { intro = null; }, { passive: true });
+function playIntro(now) {
+  const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
+  const dir = new THREE.Vector3().subVectors(HOME.pos, HOME.target), dist = dir.length();
+  dir.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.55 * rest);
+  dir.y += 0.2 * rest;
+  cam.position.copy(HOME.target).addScaledVector(dir.normalize(), dist * (1 + 0.45 * rest));
+  if (u >= 1) intro = null;
+}
 
 // The reference is recorded with z up. Everything recorded lives in this group so its coordinates are used as they are.
 const world = new THREE.Group();
@@ -207,12 +248,13 @@ const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 1.7 })
 function makeHand(c) {
   const base = mat(HAND_COLOR[c], { roughness: 0.4, emissive: lin(HAND_COLOR[c]), emissiveIntensity: 0.55 });
   const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.011, 20, 20), base); wrist.castShadow = true;
-  const axes = new THREE.AxesHelper(0.035); wrist.add(axes);
+  const axes = CyberStage.decor(new THREE.AxesHelper(0.035)); wrist.add(axes);
   const tips = [0, 1, 2, 3, 4].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0078, 16, 16), base); s.castShadow = true; world.add(s); return s; });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
   const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: lin(HAND_COLOR[c]).multiplyScalar(1.8), transparent: true, opacity: 0.7 }));
   lines.frustumCulled = false;
+  CyberStage.decor(lines);   // guides: drawn, but they leave no contact shadow on the mat
   world.add(wrist, lines);
   return { wrist, tips, lines, base };
 }
@@ -290,8 +332,11 @@ function animate(now) {
     if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; $('btn-play').textContent = 'Replay'; } }
     apply(T);
   }
+  if (intro) playIntro(now);
   controls.update();
-  if (post) post.render(); else renderer.render(scene, cam);
+  post.focus = cam.position.distanceTo(controls.target);
+  post.aperture = 1.6 * Math.min(1, Math.pow(HOME.pos.distanceTo(HOME.target) / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
+  post.render();
 }
 requestAnimationFrame(animate);
 

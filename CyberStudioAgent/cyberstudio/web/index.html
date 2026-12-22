@@ -10,7 +10,7 @@
     --bg: #05070c;
     --panel: #0b1019;
     --panel-2: #111826;
-    --ink: #080c14;
+    --ink: rgba(4,7,13,0.58);
     --border: rgba(148,178,220,0.12);
     --border-hi: rgba(0,212,255,0.42);
     --text: #eaf1fb;
@@ -34,19 +34,23 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: rgba(148,178,220,0.16); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(0,212,255,0.4); background-clip: padding-box; }
-  .app { display: flex; flex-direction: column; height: 100vh; }
+  .app { position: relative; height: 100vh; overflow: hidden; --side-l: 350px; --side-r: 355px; }
+  /* Narrower windows: slimmer side panels, so the bench keeps a usable strip between them. */
+  @media (max-width: 1240px) { .app { --side-l: 300px; --side-r: 312px; } }
+  @media (max-width: 1040px) { .app { --side-l: 252px; --side-r: 272px; } }
 
   /* Top Header */
   header {
-    position: relative; z-index: 5;
-    height: 56px; flex: 0 0 56px;
+    position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 16px; gap: 12px;
-    background: linear-gradient(180deg, #0f1522 0%, #090d15 100%);
-    border-bottom: 1px solid var(--border);
+    padding: 0 14px; gap: 12px;
+    background: linear-gradient(180deg, rgba(14,20,32,0.82) 0%, rgba(8,12,20,0.86) 100%);
+    backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(190,215,255,0.13); border-radius: 16px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
   }
   header::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px;
     background: linear-gradient(90deg, transparent, rgba(0,212,255,0.75) 22%, rgba(124,108,255,0.6) 55%, transparent 88%);
   }
   .brand { display: flex; align-items: center; gap: 10px; }
@@ -100,19 +104,17 @@
   .btn-cyan { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); color: var(--cyan); }
   .btn-cyan:hover { background: rgba(0,212,255,0.18); border-color: rgba(0,212,255,0.75); }
 
-  /* 3-Column Studio Grid */
-  main {
-    flex: 1; min-height: 0;
-    display: grid; grid-template-columns: 350px 1fr 355px;
-    overflow: hidden;
-  }
+  /* The 3D stage fills the window; header and side panels float over it as glass. */
+  main { position: absolute; inset: 0; overflow: hidden; }
   .col {
-    display: flex; flex-direction: column; min-height: 0; position: relative; z-index: 2;
-    background: linear-gradient(180deg, #0c111b 0%, #080c13 100%);
-    border-right: 1px solid var(--border);
-    box-shadow: 12px 0 40px rgba(0,0,0,0.45);
+    position: absolute; top: 72px; bottom: 12px; left: 12px; width: var(--side-l); z-index: 3;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    background: linear-gradient(180deg, rgba(12,17,27,0.76) 0%, rgba(7,11,18,0.84) 100%);
+    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid rgba(190,215,255,0.13); border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
   }
-  .col:last-child { border-right: none; border-left: 1px solid var(--border); box-shadow: -12px 0 40px rgba(0,0,0,0.45); }
+  .col:last-child { left: auto; right: 12px; width: var(--side-r); }
 
   /* Tabs */
   .tabs {
@@ -168,18 +170,18 @@
   /* CyberHub Skills */
   .scroll-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .skill-card, .card {
-    border: 1px solid transparent; border-radius: 12px; padding: 12px;
-    background:
-      linear-gradient(180deg, #121a29, #0d131e) padding-box,
-      linear-gradient(140deg, rgba(0,212,255,0.30), rgba(148,178,220,0.10) 38%, rgba(124,108,255,0.24)) border-box;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.04);
+    position: relative; border-radius: 12px; padding: 12px;
+    background: linear-gradient(180deg, rgba(26,37,57,0.5), rgba(13,19,31,0.46));
+    box-shadow: 0 10px 28px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.05);
   }
-  .skill-card.active {
-    background:
-      linear-gradient(180deg, #14213a, #0d1524) padding-box,
-      linear-gradient(140deg, #00d4ff, rgba(124,108,255,0.8)) border-box;
-    box-shadow: var(--glow);
+  /* Gradient hairline border that leaves the card itself see-through. */
+  .skill-card::before, .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgba(0,212,255,0.36), rgba(148,178,220,0.10) 38%, rgba(124,108,255,0.30));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
+  .skill-card.active { background: linear-gradient(180deg, rgba(24,44,78,0.62), rgba(13,24,42,0.56)); box-shadow: var(--glow); }
+  .skill-card.active::before { background: linear-gradient(140deg, #00d4ff, rgba(124,108,255,0.8)); }
   .skill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .skill-name { font-weight: 700; font-size: 13px; color: var(--text); }
   .skill-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -210,16 +212,16 @@
   }
 
   /* Center 3D Viewport */
-  .stage-wrap { position: relative; overflow: hidden; background: var(--bg); }
+  .stage-wrap { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
   #stage { position: absolute; inset: 0; }
   /* Soft fades keep the HUD legible over the lit bench. */
   .stage-wrap::before, .stage-wrap::after {
     content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1;
   }
-  .stage-wrap::before { top: 0; height: 120px; background: linear-gradient(180deg, rgba(5,7,12,0.78), transparent); }
-  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgba(5,7,12,0.9), transparent); }
+  .stage-wrap::before { top: 0; height: 150px; background: linear-gradient(180deg, rgba(5,7,12,0.6), transparent); }
+  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgba(5,7,12,0.88), transparent); }
   .stage-hud-top {
-    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 2;
+    position: absolute; top: 84px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
     display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
   }
   .hud-pill {
@@ -231,7 +233,7 @@
   .hud-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
   .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
   .stage-bottom {
-    position: absolute; bottom: 12px; left: 14px; right: 14px; z-index: 2;
+    position: absolute; bottom: 14px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
     display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
   }
   .stage-bottom > * { pointer-events: auto; }
@@ -256,8 +258,11 @@
     background: linear-gradient(180deg, #ffffff 10%, #00d4ff 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 18px rgba(0,212,255,0.45));
   }
-  .sn-label { font-size: 21px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; }
-  .sn-sub { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #9fb2cf; margin-top: 3px; }
+  .sn-label { font-size: 21px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; text-shadow: 0 1px 10px rgba(4,8,14,0.85), 0 0 2px rgba(4,8,14,0.9); }
+  .sn-sub {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #d3deee;
+    margin-top: 5px; padding: 4px 8px; border-radius: 5px; background: rgba(7,11,18,0.8); border: 1px solid rgba(255,255,255,0.08);
+  }
   .sn-sub b { color: var(--cyan); font-weight: 700; }
 
   /* Right Telemetry & Practice Column */
@@ -664,7 +669,6 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 stage.appendChild(renderer.domElement);
-renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const controls = new THREE.OrbitControls(cam, renderer.domElement);
@@ -680,19 +684,36 @@ controls.addEventListener('start', () => { lastSteer = performance.now(); });
 CyberStage.setup(renderer, scene, [0.03, 0, 0.05]);
 const post = CyberStage.post(renderer, scene, cam);
 // Every frame on screen goes through here, so recorded clips and screenshots match what is shown.
-function renderFrame() { if (post) post.render(); else renderer.render(scene, cam); }
+function renderFrame() {
+  post.focus = cam.position.distanceTo(controls.target);
+  post.aperture = 1.6 * Math.min(1, Math.pow(VIEW.dist / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
+  post.render();
+}
 
 const VIEW = { target: [0.04, 0.03, 0.05], dir: new THREE.Vector3(0.2, 1.0, -1.12).normalize(), dist: 1.55 };
+// The canvas fills the window. The header and the two side panels float over it; this is the part they leave free, in CSS pixels.
+const sidePanels = document.querySelectorAll('main > .col');
+function freeRegion() {
+  const s = stage.getBoundingClientRect();
+  const l = Math.max(0, sidePanels[0].getBoundingClientRect().right - s.left);
+  const r = Math.max(0, s.right - sidePanels[1].getBoundingClientRect().left);
+  const t = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top);
+  const w = Math.max(240, s.width - l - r), h = Math.max(240, s.height - t);
+  return { x: Math.min(l, s.width - w), y: t, w, h };
+}
 function resizeStage() {
   const w = stage.clientWidth || 640;
   const h = stage.clientHeight || 480;
-  const a = w / h;
-  const k = Math.max(0.27, 0.41 / a);   // half-height of the bench that must stay in frame
-  cam.fov = 2 * Math.atan(k / VIEW.dist) * 180 / Math.PI;
-  cam.aspect = a;
-  cam.updateProjectionMatrix();
+  const free = freeRegion();
+  const k = Math.max(0.27, 0.41 * free.h / free.w);   // half-height of the bench that must stay in the free region
+  cam.fov = 2 * Math.atan(k * h / free.h / VIEW.dist) * 180 / Math.PI;
+  // Shift the picture so that the view axis runs through the middle of the free region, not of the window.
+  cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  // Full-window frames cost more than a column did, so the resolution is capped at about four megapixels.
+  renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
   renderer.setSize(w, h);
-  if (post) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); post.resize(s.x, s.y); }
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  post.resize(s.x, s.y);
 }
 function resetCamera() {
   controls.target.set(...VIEW.target);
@@ -700,8 +721,18 @@ function resetCamera() {
   controls.update();
 }
 new ResizeObserver(resizeStage).observe(stage);
+addEventListener('resize', resizeStage);
 resizeStage();
 resetCamera();
+// The camera pulls in from further out and to the side when the page opens.
+let intro = FREEZE_T === null && !REDUCED_MOTION ? { t0: performance.now(), ms: 3200 } : null;
+function playIntro(now) {
+  const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
+  const dir = VIEW.dir.clone().applyAxisAngle(AXIS_Y, -0.7 * rest);
+  dir.y -= 0.42 * rest;
+  cam.position.copy(controls.target).addScaledVector(dir.normalize(), VIEW.dist * (1 + 0.75 * rest));
+  if (u >= 1 || lastSteer > intro.t0) intro = null;
+}
 
 /* ---- Workbench and props (stylized stand-ins for the five demo objects) ---- */
 const mat = (color, extra = {}) => {
@@ -832,13 +863,13 @@ const treeObj = new THREE.Group();
     b.position.y = hBand * (i + 0.5);
     treeObj.add(b);
   }
-  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 24, 16), mat(0xf5c542, { emissive: 0xffc23a, emissiveIntensity: 2.4, roughness: 0.3 }));
+  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 24, 16), mat(0xf5c542, { metalness: 0.9, roughness: 0.25, envMapIntensity: 1.2 }));
   star.position.y = TREE_H - 0.003;
   treeObj.add(star);
 }
 scene.add(treeObj);
 
-const BENCH = { cx: 0.03, cz: 0.04, w: 0.84, d: 0.68, r: 0.03, t: 0.012 };
+const BENCH = { cx: 0.03, cz: 0.04, w: 0.84, d: 0.68, r: 0.012, t: 0.003 };
 
 /* ---- Two hands: the left one is the mirrored right-hand model ---- */
 const HAND_TILT = -Math.PI / 2 - 0.3;   // palm down, fingers pointing slightly below the horizon
@@ -892,7 +923,8 @@ function makeTrail(rgb) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
   const mesh = new THREE.Mesh(geo, trailMat);
   mesh.frustumCulled = false;
-  scene.add(mesh);
+  mesh.renderOrder = 5;
+  scene.add(CyberStage.decor(mesh));
   return { geo, pos, col, rgb, pts: [] };
 }
 function pushTrails(h) {
@@ -1025,7 +1057,7 @@ const KNIFE_HOME = knifePose(KNIFE_PICK, KNIFE_PICK[3]);
 const GUN_HOME = gunPose(GUN_PICK, GUN_PICK[3], 0);
 const setPose = (obj, p) => { obj.position.set(...p.pos); obj.rotation.copy(p.rot); };
 
-CyberStage.bench(renderer, scene, BENCH, [
+const benchGroup = CyberStage.bench(renderer, scene, BENCH, [
   { x: BOX.home[0], z: BOX.home[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'CARTON' },
   { x: BOX.aside[0], z: BOX.aside[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'STOW', dashed: true },
   { x: BASE_SPOT[0], z: BASE_SPOT[1], r: 0.043, label: 'BASE' },
@@ -1034,6 +1066,43 @@ CyberStage.bench(renderer, scene, BENCH, [
   { x: GUN_HOME.pos[0], z: GUN_HOME.pos[2], yaw: GUN_HOME.rot.y, ox: -0.0125, w: 0.21, d: 0.052, label: 'GLUE GUN' },
 ]);
 
+
+/* ---- Ground markers: where each hand's contact point sits over the mat in the keyframe preview. The ring closes as the hand comes down. ---- */
+function makeMarker(rgb) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Vector3(...rgb) }, uA: { value: 0 }, uR: { value: 0.5 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uA, uR; varying vec2 vUv;
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float d = length(p), ang = atan(p.y, p.x);
+        float ring = smoothstep(0.035, 0.0, abs(d - uR));
+        float dot = smoothstep(0.06, 0.02, d);
+        float ticks = smoothstep(0.03, 0.0, abs(d - uR)) * 0.0 + smoothstep(0.012, 0.0, abs(sin(ang * 2.0))) * step(uR + 0.05, d) * step(d, uR + 0.16) * 0.8;
+        float halo = smoothstep(uR, 0.0, d) * 0.07;
+        gl_FragColor = vec4(uColor * uA * (ring + dot + ticks + halo), 1.0);
+      }`,
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.0016;
+  m.renderOrder = 4;
+  benchGroup.add(CyberStage.decor(m));
+  return m;
+}
+const markers = { right: makeMarker([1.2, 0.5, 2.0]), left: makeMarker([0.15, 1.2, 1.9]) };
+function updateMarkers(show) {
+  for (const side of ['right', 'left']) {
+    const g = hands[side].grip, m = markers[side], u = m.material.uniforms;
+    if (!g) continue;
+    m.position.x = side === 'left' ? -g[0] : g[0];
+    m.position.z = g[2];
+    const hgt = Math.max(0, Math.min(1, g[1] / 0.24));
+    u.uR.value = 0.2 + 0.62 * hgt;
+    u.uA.value += ((show ? 1.15 - 0.75 * hgt : 0) - u.uA.value) * 0.12;
+  }
+}
 let sceneT = FREEZE_T !== null ? Math.max(0, Math.min(12, FREEZE_T)) : 0;
 function layoutScene(T) {
   const r = wayAt(WAY_R, T), l = wayAt(WAY_L, T);
@@ -1181,10 +1250,12 @@ function animate() {
     layoutScene(sceneT);
   }
   drawTrails(hands.right); drawTrails(hands.left);
+  updateMarkers(play.playing || FREEZE_T !== null);
   updateStageStrip();
   // A slow sway keeps depth readable while nobody is steering the camera.
   controls.autoRotate = FREEZE_T === null && !REDUCED_MOTION && performance.now() - lastSteer > 6000;
   controls.autoRotateSpeed = 0.22 * Math.cos(performance.now() / 4200);
+  if (intro) playIntro(performance.now());
   controls.update();
   renderFrame();
   tickClip();
@@ -1200,8 +1271,10 @@ const CLIP_FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI",
 function drawClipFrame() {
   const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
   g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
-  const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
-  g.drawImage(src, (W - dw) / 2, (H - dh) * 0.36, dw, dh);   // the hands work in the upper half of the view, so crop a little high
+  // Only the part of the canvas that the panels leave free goes into the clip.
+  const free = freeRegion(), q = src.width / stage.clientWidth;
+  const sw = free.w * q, sh = free.h * q, k = Math.max(W / sw, H / sh), dw = sw * k, dh = sh * k;
+  g.drawImage(src, free.x * q, free.y * q, sw, sh, (W - dw) / 2, (H - dh) * 0.36, dw, dh);   // the hands work in the upper half of the view, so crop a little high
   const panel = (x, y, w, h) => {
     g.beginPath(); roundedRect(g, x, y, w, h, 12);
     g.fillStyle = 'rgba(6,9,15,0.74)'; g.fill();
