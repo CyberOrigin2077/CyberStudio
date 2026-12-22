@@ -1,0 +1,1205 @@
+{
+  "version": "1.2.0",
+  "scene": "scoop",
+  "scope": "run",
+  "description": "Physical inputs, effective parameters and numerical settings used by the recorded or simulator stage.",
+  "records": [
+    {
+      "asset": "ladle",
+      "name": "bowl_depth",
+      "value": 0.0259,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.bowl_depth",
+      "stage": "geometry",
+      "bounds": [
+        0.0259,
+        0.0259
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "bowl_radius",
+      "value": 0.0345,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.bowl_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.0345,
+        0.0345
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "center_of_mass_x",
+      "value": 0.07168830733429835,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.center_of_mass_x",
+      "bounds": [
+        0.07168830733429835,
+        0.07168830733429835
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "center_of_mass_y",
+      "value": -5.649588722777135e-19,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.center_of_mass_y",
+      "bounds": [
+        -5.649588722777135e-19,
+        -5.649588722777135e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "center_of_mass_z",
+      "value": 0.03377057275865727,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.center_of_mass_z",
+      "bounds": [
+        0.03377057275865727,
+        0.03377057275865727
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "cup_depth_m",
+      "value": 0.0232,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Depth of the inner half-ellipsoid.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.cup_depth_m",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0232,
+        0.0232
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "cup_outer_radius_m",
+      "value": 0.0356,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Effective outgoing lip radius, including the filament clearance.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.cup_outer_radius_m",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0356,
+        0.0356
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "cup_radius_m",
+      "value": 0.0326,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Ladle cavity inside rim.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.cup_radius_m",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0326,
+        0.0326
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "drain_time_s",
+      "value": 0.061,
+      "unit": "s",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Drain-down relaxation above angle-dependent capacity.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.drain_time_s",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.061,
+        0.061
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "fill_time_s",
+      "value": 0.052,
+      "unit": "s",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Immersion filling response.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.fill_time_s",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.052,
+        0.052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "handle_reach",
+      "value": 0.221,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.handle_reach",
+      "stage": "geometry",
+      "bounds": [
+        0.221,
+        0.221
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "handle_rise",
+      "value": 0.145,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.handle_rise",
+      "stage": "geometry",
+      "bounds": [
+        0.145,
+        0.145
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_xx",
+      "value": 0.0002985975871851909,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_xx",
+      "bounds": [
+        0.0002985975871851909,
+        0.0002985975871851909
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_xy",
+      "value": -5.184981661485407e-20,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_xy",
+      "bounds": [
+        -5.184981661485407e-20,
+        -5.184981661485407e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_xz",
+      "value": -0.00040986516333640314,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_xz",
+      "bounds": [
+        -0.00040986516333640314,
+        -0.00040986516333640314
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_yy",
+      "value": 0.0009046013309454971,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_yy",
+      "bounds": [
+        0.0009046013309454971,
+        0.0009046013309454971
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_yz",
+      "value": -1.313397662336441e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_yz",
+      "bounds": [
+        -1.313397662336441e-21,
+        -1.313397662336441e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "inertia_zz",
+      "value": 0.0006418243889925407,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.inertia_zz",
+      "bounds": [
+        0.0006418243889925407,
+        0.0006418243889925407
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "initial_source_volume",
+      "value": 0.0,
+      "unit": "m^3",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "The ladle starts empty in the scoop scene. For pouring, all modeled water begins in the source.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.initial_source_volume",
+      "stage": "initialization",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "mass",
+      "value": 0.091,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.mass",
+      "bounds": [
+        0.091,
+        0.091
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ladle",
+      "name": "sliding_friction",
+      "value": 0.33,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.ladle.sliding_friction",
+      "bounds": [
+        0.33,
+        0.33
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "minimum_emission_rate",
+      "value": 2.6e-07,
+      "unit": "m^3/s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Cutoff for an unresolved trailing filament.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.solver.minimum_emission_rate",
+      "stage": "fluid_forward",
+      "bounds": [
+        2.6e-07,
+        2.6e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "sample_period",
+      "value": 0.033216,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Front video timestamp spacing and exported 15625/519 Hz clock.",
+      "source": "scoop/data/03_processed/fisheye.json",
+      "confidence": "high",
+      "scene": "scoop",
+      "id": "run.scoop.solver.sample_period",
+      "stage": "timing",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "support",
+      "name": "height",
+      "value": 0.5750000000000001,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Lower scene boundary only. Receiver is held in the left hand above this plane.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.support.height",
+      "stage": "geometry",
+      "bounds": [
+        0.5750000000000001,
+        0.5750000000000001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.8250000000000001,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "scoop/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.anchor_x",
+      "bounds": [
+        0.8250000000000001,
+        0.8250000000000001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.5750000000000001,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "scoop/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.anchor_y",
+      "bounds": [
+        0.5750000000000001,
+        0.5750000000000001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.20500000000000002,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "scoop/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.anchor_z",
+      "bounds": [
+        0.20500000000000002,
+        0.20500000000000002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "scoop/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.normal_x",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "scoop/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.normal_y",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "scoop/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.normal_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.45,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "scoop/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.span_u",
+      "bounds": [
+        1.45,
+        1.45
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.2,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "scoop/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.span_v",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "scoop/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "center_of_mass_x",
+      "value": 5.871262626536762e-18,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.center_of_mass_x",
+      "bounds": [
+        5.871262626536762e-18,
+        5.871262626536762e-18
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "center_of_mass_y",
+      "value": 1.1559048295994251e-17,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.center_of_mass_y",
+      "bounds": [
+        1.1559048295994251e-17,
+        1.1559048295994251e-17
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "center_of_mass_z",
+      "value": -0.04638767233916534,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.center_of_mass_z",
+      "bounds": [
+        -0.04638767233916534,
+        -0.04638767233916534
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "corner_radius",
+      "value": 0.032,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.tray.corner_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.032,
+        0.032
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "depth",
+      "value": 0.072,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.tray.depth",
+      "stage": "geometry",
+      "bounds": [
+        0.072,
+        0.072
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "floor_level_local",
+      "value": -0.0677,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Cavity floor relative to the local rim plane in the reduced model.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.tray.floor_level_local",
+      "stage": "fluid_surface",
+      "bounds": [
+        -0.0677,
+        -0.0677
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_xx",
+      "value": 0.00042149529231153926,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_xx",
+      "bounds": [
+        0.00042149529231153926,
+        0.00042149529231153926
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_xy",
+      "value": 1.5045110480500467e-20,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_xy",
+      "bounds": [
+        1.5045110480500467e-20,
+        1.5045110480500467e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_xz",
+      "value": -1.2940869302656465e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_xz",
+      "bounds": [
+        -1.2940869302656465e-21,
+        -1.2940869302656465e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_yy",
+      "value": 0.0009085087336326062,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_yy",
+      "bounds": [
+        0.0009085087336326062,
+        0.0009085087336326062
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_yz",
+      "value": -4.597873616384267e-20,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_yz",
+      "bounds": [
+        -4.597873616384267e-20,
+        -4.597873616384267e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "inertia_zz",
+      "value": 0.0011112942880379794,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "scoop/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.inertia_zz",
+      "bounds": [
+        0.0011112942880379794,
+        0.0011112942880379794
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "mass",
+      "value": 0.205,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.mass",
+      "bounds": [
+        0.205,
+        0.205
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "outer_length",
+      "value": 0.196,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.tray.outer_length",
+      "stage": "geometry",
+      "bounds": [
+        0.196,
+        0.196
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "outer_width",
+      "value": 0.112,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "scoop",
+      "id": "run.scoop.tray.outer_width",
+      "stage": "geometry",
+      "bounds": [
+        0.112,
+        0.112
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "sliding_friction",
+      "value": 0.45,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "scoop",
+      "id": "run.scoop.tray.sliding_friction",
+      "bounds": [
+        0.45,
+        0.45
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "wall",
+      "value": 0.0035,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.tray.wall",
+      "stage": "geometry",
+      "bounds": [
+        0.0035,
+        0.0035
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tray",
+      "name": "wet_area",
+      "value": 0.0155,
+      "unit": "m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Equivalent wetted base area for arrival-time and immersion dynamics, approximated from the inside footprint.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.tray.wet_area",
+      "stage": "fluid_surface",
+      "bounds": [
+        0.0155,
+        0.0155
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "water",
+      "name": "gravity",
+      "value": 9.80665,
+      "unit": "m/s^2",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Standard gravity in the negative world Y direction.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "high",
+      "scene": "scoop",
+      "id": "run.scoop.water.gravity",
+      "stage": "fluid_forward",
+      "bounds": [
+        9.80665,
+        9.80665
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "water",
+      "name": "initial_total_volume",
+      "value": 0.000746,
+      "unit": "m^3",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Plausible charge given inner geometry and the observed transfer or immersion. No scale, flow meter or independently calibrated fill mark.",
+      "source": "scoop/flow/fluid.json",
+      "confidence": "low",
+      "scene": "scoop",
+      "id": "run.scoop.water.initial_total_volume",
+      "stage": "initialization",
+      "bounds": [
+        0.000746,
+        0.000746
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    }
+  ]
+}

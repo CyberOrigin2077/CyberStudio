@@ -322,6 +322,21 @@ PAGES = {
 }
 MEDIA_ROOT = HOME / "media"
 
+# Scene archives exist for every recording. Only the listed rigid components
+# have their own archive. Never use a client-supplied path or an on-disk glob.
+PHYSICS_COMPONENTS = {
+    "bottle": ("bottle", "cap"),
+    "bread": (),
+    "eggplant": (),
+    "box": ("container", "lid"),
+    "key": ("blade_a", "blade_b", "blade_c", "wire_ring"),
+    "onset": ("basin", "flask", "closure", "protector", "tube"),
+    "plate": ("plate",),
+    "pour": ("tray", "dispenser"),
+    "scoop": ("tray", "ladle"),
+    "spatula": ("container", "lid", "spatula"),
+}
+
 
 def flow_state() -> dict:
     """How the recording stands at each stage of the flow: its 22 steps, and the one sub-clip that was followed by touch.
@@ -451,21 +466,33 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):   # the player dropped a range it no longer needs
             pass
 
+    def _physics_download(self, query: str, *, objects: bool) -> None:
+        folder = WEB_ROOT / "assets" / "physics"
+        if not objects and not query:
+            return self._serve_file(folder / "physics-parameters.zip", download=True)
+
+        allowed = {"scene", "body"} if objects else {"scene"}
+        try:
+            fields = parse_qs(query, keep_blank_values=True, strict_parsing=True, max_num_fields=len(allowed))
+        except ValueError:
+            fields = {}
+        scene = fields.get("scene", [""])[0]
+        if (scene not in PHYSICS_COMPONENTS or not fields.keys() <= allowed
+                or any(len(values) != 1 or not values[0] for values in fields.values())):
+            return self._send_json({"error": "Use one known scene and only supported, nonempty fields."}, status=400)
+        if not objects:
+            return self._serve_file(folder / f"{scene}-parameters.json", download=True)
+
+        body = fields.get("body", [None])[0]
+        if body is not None and body not in PHYSICS_COMPONENTS[scene]:
+            return self._send_json({"error": "Unknown body for the selected scene."}, status=400)
+        name = f"{scene}-{body}.zip" if body else f"{scene}.zip"
+        return self._serve_file(folder / "live" / "downloads" / name, download=True)
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path == "/api/physics/parameters":
-            folder = WEB_ROOT / "assets" / "physics"
-            if not parsed.query:
-                return self._serve_file(folder / "physics-parameters.zip", download=True)
-            # Only an absent query selects the bundle. Reject empty, repeated or extra fields.
-            try:
-                fields = parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True, max_num_fields=1)
-            except ValueError:
-                fields = {}
-            scene = fields.get("scene", [""])[0]
-            if scene not in ("bottle", "eggplant", "bread"):
-                return self._send_json({"error": "Use exactly one scene of bottle, eggplant or bread."}, status=400)
-            return self._serve_file(folder / f"{scene}-parameters.json", download=True)
+        if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
+            return self._physics_download(parsed.query, objects=parsed.path == "/api/physics/objects")
 
         qs = parse_qs(parsed.query)
         body_name = (qs.get("body") or ["Adam"])[0]

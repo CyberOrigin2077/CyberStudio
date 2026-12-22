@@ -320,8 +320,16 @@ function check(name, ok, detail = '') {
   await shot('flow_fit');
 
   await send('Page.navigate', { url: BASE + '/physics/recordings?scene=eggplant' });
-  check('Recordings loads the scene in its address', await waitFor(`document.body.dataset.ready === 'recordings' && /Eggplant/.test(document.getElementById('title').textContent)`, 30000));
-  check('Recordings plays the clip and lists parameters of the run', await waitFor(`document.getElementById('film').readyState >= 2 && document.querySelectorAll('#values > div').length === 3`, 15000));
+  check('Objects opens the requested soft body', await waitFor(`document.body.dataset.ready === 'eggplant' && document.body.dataset.hand === 'CyberDex' && document.querySelector('#stage canvas')`, 30000));
+  check('The hand passes fingertip registration', await ev(`Number(document.body.dataset.fkErrorMm) < 0.5`));
+  check('All ten scenes and the active object download are present', await ev(`document.querySelectorAll('#scenes a').length === 10 && document.getElementById('object').href.endsWith('/api/physics/objects?scene=eggplant')`));
+  await ev(`document.getElementById('lift').click()`);
+  check('Lift engages a grasp', await waitFor(`document.getElementById('status').textContent === 'Grasp engaged'`, 5000));
+  await ev(`document.getElementById('release').click()`);
+  check('Releasing frees the body', await waitFor(`document.getElementById('status').textContent === 'Ready to grasp'`, 5000));
+  await ev(`document.getElementById('ref').click()`);
+  check('The original clip remains available on demand', await waitFor(`document.getElementById('video').readyState >= 2`, 15000));
+  await ev(`document.getElementById('live').click()`);
   await shot('flow_recordings');
 
   await send('Page.navigate', { url: BASE + '/memory' });

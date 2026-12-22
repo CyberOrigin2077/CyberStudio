@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scene": "bottle",
   "scope": "run",
-  "description": "Physical inputs, effective parameters and numerical settings from the recorded pipeline.",
+  "description": "Physical inputs, effective parameters and numerical settings used by the recorded or simulator stage.",
   "records": [
     {
       "id": "run.bottle.bottle.base_center_coordinate",
@@ -81,6 +81,196 @@
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
     },
     {
+      "asset": "bottle",
+      "name": "center_of_mass_x",
+      "value": 5.9884918280632237e-05,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_x",
+      "bounds": [
+        5.9884918280632237e-05,
+        5.9884918280632237e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "center_of_mass_y",
+      "value": 0.00023481571542923902,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_y",
+      "bounds": [
+        0.00023481571542923902,
+        0.00023481571542923902
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "center_of_mass_z",
+      "value": 0.10570094964999545,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.center_of_mass_z",
+      "bounds": [
+        0.10570094964999545,
+        0.10570094964999545
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xx",
+      "value": 4.1506901861284666e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xx",
+      "bounds": [
+        4.1506901861284666e-05,
+        4.1506901861284666e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xy",
+      "value": -4.4663035356888656e-09,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xy",
+      "bounds": [
+        -4.4663035356888656e-09,
+        -4.4663035356888656e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_xz",
+      "value": -1.0705587967224435e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_xz",
+      "bounds": [
+        -1.0705587967224435e-08,
+        -1.0705587967224435e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_yy",
+      "value": 4.122908074278677e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_yy",
+      "bounds": [
+        4.122908074278677e-05,
+        4.122908074278677e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_yz",
+      "value": -8.896733525014318e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_yz",
+      "bounds": [
+        -8.896733525014318e-08,
+        -8.896733525014318e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "inertia_zz",
+      "value": 1.257497932397372e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.inertia_zz",
+      "bounds": [
+        1.257497932397372e-05,
+        1.257497932397372e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "bottle",
+      "name": "mass",
+      "value": 0.016,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.mass",
+      "bounds": [
+        0.016,
+        0.016
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
       "id": "run.bottle.bottle.maximum_inner_radius",
       "scene": "bottle",
       "asset": "bottle",
@@ -157,6 +347,82 @@
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
     },
     {
+      "asset": "bottle",
+      "name": "sliding_friction",
+      "value": 0.4,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.bottle.sliding_friction",
+      "bounds": [
+        0.4,
+        0.4
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_x",
+      "value": -6.224891481687224e-07,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_x",
+      "bounds": [
+        -6.224891481687224e-07,
+        -6.224891481687224e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_y",
+      "value": 0.0002412555445678185,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_y",
+      "bounds": [
+        0.0002412555445678185,
+        0.0002412555445678185
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "center_of_mass_z",
+      "value": -0.0015200979488534008,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.center_of_mass_z",
+      "bounds": [
+        -0.0015200979488534008,
+        -0.0015200979488534008
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
       "id": "run.bottle.cap.contact_radius",
       "scene": "bottle",
       "asset": "cap",
@@ -214,6 +480,120 @@
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
     },
     {
+      "asset": "cap",
+      "name": "inertia_xx",
+      "value": 2.7626433607508335e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xx",
+      "bounds": [
+        2.7626433607508335e-07,
+        2.7626433607508335e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_xy",
+      "value": -4.786441772321854e-12,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xy",
+      "bounds": [
+        -4.786441772321854e-12,
+        -4.786441772321854e-12
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_xz",
+      "value": -1.1144494976809155e-11,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_xz",
+      "bounds": [
+        -1.1144494976809155e-11,
+        -1.1144494976809155e-11
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_yy",
+      "value": 2.759260378826139e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_yy",
+      "bounds": [
+        2.759260378826139e-07,
+        2.759260378826139e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_yz",
+      "value": 3.650264120761672e-09,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_yz",
+      "bounds": [
+        3.650264120761672e-09,
+        3.650264120761672e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "inertia_zz",
+      "value": 4.1867352561156425e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "common/mj_inputs/bottle/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.inertia_zz",
+      "bounds": [
+        4.1867352561156425e-07,
+        4.1867352561156425e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
       "id": "run.bottle.cap.inner_radius",
       "scene": "bottle",
       "asset": "cap",
@@ -231,6 +611,44 @@
         0.0134
       ],
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "cap",
+      "name": "mass",
+      "value": 0.0022,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.mass",
+      "bounds": [
+        0.0022,
+        0.0022
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "cap",
+      "name": "sliding_friction",
+      "value": 0.43,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.cap.sliding_friction",
+      "bounds": [
+        0.43,
+        0.43
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
     },
     {
       "id": "run.bottle.environment.studio_floor_y",
@@ -1145,6 +1563,348 @@
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
     },
     {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "axial_damping",
+      "value": 0.004,
+      "unit": "N*s/m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive axial guide damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.axial_damping",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "axial_travel_per_radian",
+      "value": 0.0006366197723675814,
+      "unit": "m/rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Lead divided by two pi. Positive local Z points toward the bottle base.",
+      "source": "fluid/drive.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.axial_travel_per_radian",
+      "bounds": [
+        0.0006366197723675814,
+        0.0006366197723675814
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "dry_torque",
+      "value": 0.00175,
+      "unit": "N*m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Coulomb resistance default. No measured breakaway torque.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.dry_torque",
+      "bounds": [
+        0.00175,
+        0.00175
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "hinge_damping",
+      "value": 0.00028,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive dry screw damping. No torque transducer.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.hinge_damping",
+      "bounds": [
+        0.00028,
+        0.00028
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "initial_angle",
+      "value": -0.55,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Zero denotes the tight stop. Negative angles represent opening.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.initial_angle",
+      "bounds": [
+        -0.55,
+        -0.55
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "lead_per_turn",
+      "value": 0.004,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Axial travel per full turn of the engaged cap. No thread gauge was available.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.lead_per_turn",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "limit_time_constant",
+      "value": 0.00062,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Soft limits on both screw coordinates.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.limit_time_constant",
+      "bounds": [
+        0.00062,
+        0.00062
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "maximum_angle",
+      "value": 0.0,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Tight stop. The sign convention follows the constrained integrator.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.maximum_angle",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "minimum_angle",
+      "value": -6.283185307179586,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Single-turn limit. The cap stays engaged.",
+      "source": "cap/dynamics.py:37-41",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.minimum_angle",
+      "bounds": [
+        -6.283185307179586,
+        -6.283185307179586
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_thread",
+      "name": "orientation_at_seat",
+      "value": 2.264625746136304,
+      "unit": "rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Constant rotation between the cap print frame and the bottle frame at zero opening.",
+      "source": "fluid/drive.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.mujoco_thread.orientation_at_seat",
+      "bounds": [
+        2.264625746136304,
+        2.264625746136304
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
       "id": "run.bottle.solver.sample_period",
       "scene": "bottle",
       "asset": "solver",
@@ -1162,6 +1922,196 @@
         0.033216
       ],
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.1,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_x",
+      "bounds": [
+        0.1,
+        0.1
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.585,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_y",
+      "bounds": [
+        0.585,
+        0.585
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.8,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Nominal lower boundary for suspended objects. No observed worktop contact.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.anchor_z",
+      "bounds": [
+        0.8,
+        0.8
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_x",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_y",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.normal_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.45,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.span_u",
+      "bounds": [
+        1.45,
+        1.45
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.2,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "common/mj_inputs/bottle/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.span_v",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
     },
     {
       "id": "run.bottle.thread.angular_gain",
@@ -1390,6 +2340,25 @@
         0.17117503380223525
       ],
       "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "common/mj_inputs/bottle/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "bottle",
+      "id": "run.bottle.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
     },
     {
       "id": "run.bottle.water.density",

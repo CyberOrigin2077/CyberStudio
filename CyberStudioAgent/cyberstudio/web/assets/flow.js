@@ -26,7 +26,7 @@
       { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'One sub-clip up close: glove, hand twin and CyberDex, touch by touch' },
       { id: 'fit', name: 'Fit', href: '/fit', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'Material probes: friction, contact force, soft objects' },
-      { id: 'recordings', name: 'Recordings', href: '/physics/recordings', hint: 'Compare three captured interactions with simulation and download physical parameters' },
+      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'Grasp objects with CyberDex, compare captured motion and download simulation assets' },
     ] },
     { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
   ];

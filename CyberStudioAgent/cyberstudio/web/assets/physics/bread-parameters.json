@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scene": "bread",
   "scope": "run",
-  "description": "Physical inputs, effective parameters and numerical settings from the recorded pipeline.",
+  "description": "Physical inputs, effective parameters and numerical settings used by the recorded or simulator stage.",
   "records": [
     {
       "id": "run.bread.environment.table_z",

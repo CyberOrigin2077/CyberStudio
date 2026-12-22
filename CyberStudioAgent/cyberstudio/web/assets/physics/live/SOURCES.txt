@@ -1,0 +1,9 @@
+Wood Table 001 by Dimitrios Savva (photography) and Rico Cilliers (processing)
+https://polyhaven.com/a/wood_table_001
+CC0 1.0 • https://polyhaven.com/license
+Unmodified Poly Haven maps. Diffuse 2K, normal (OpenGL) 1K and roughness 1K.
+
+CyberDex.glb is the original CyberStudio workspace hand.
+hand_right.bin and hand_right.json are the CyberPhysics simulation rig.
+grips.json contains inverse-kinematics fits to its fingertip and palm surfaces.
+See vendor/ for the MuJoCo WebAssembly runtime licenses.

@@ -16,7 +16,7 @@ import zipfile
 import _env
 
 PHYSICS = _env.ROOT / "cyberstudio" / "web" / "assets" / "physics"
-RECORDINGS = ("bottle", "eggplant", "bread")
+RECORDINGS = ("bottle", "eggplant", "bread", "box", "key", "onset", "plate", "pour", "scoop", "spatula")
 SCENES = {"lab": ["friction", "press-silicone", "press-sponge", "pinch-glass"],
           "xmas": ["friction", "press-plush", "flap", "pinch-giftbox"],
           "soft": ["bend-foam", "pinch-foam"]}        # deformable objects, listed under both scenes on the page
@@ -231,12 +231,75 @@ class PhysicsPageTests(unittest.TestCase):
         url = self.base + "/api/physics/parameters?"
         for query in ("scene", "scene=", "scene=unknown", "scene=Bread", "scene=..%2Fbread", "scene=%20",
                       "scene=bread&scene=bread", "scene=bottle&scene=eggplant", "scene=&scene=bread",
-                      "scene=bread&scene=", "scene=bread&extra=1", "other=bread"):
+                      "scene=bread&scene=", "scene=bread&extra=1", "scene=pour&body=dispenser", "other=bread"):
             with self.subTest(query=query):
                 with self.assertRaises(urllib.error.HTTPError) as caught:
                     urllib.request.urlopen(url + query, timeout=20)
                 with caught.exception as res:
                     self.assertEqual(res.code, 400)
+                    self.assertIsNone(res.headers["Content-Disposition"])
+                    self.assertIn("scene", json.loads(res.read())["error"])
+
+    def test_object_downloads_match_the_scene_and_component_archives(self):
+        live = PHYSICS / "live"
+        catalogue = json.loads((live / "data" / "downloads.json").read_text(encoding="utf-8"))
+        self.assertEqual({name for name in catalogue if "-" not in name}, set(RECORDINGS))
+        self.assertEqual(sum("-" in name for name in catalogue), 21)
+        self.assertEqual(set(catalogue), {p.stem for p in (live / "downloads").glob("*.zip")})
+        for name, entry in catalogue.items():
+            scene, _, body = name.partition("-")
+            with self.subTest(scene=scene, body=body):
+                self.assertIn(scene, RECORDINGS)
+                path = f"/api/physics/objects?scene={scene}" + (f"&body={body}" if body else "")
+                filename = name + ".zip"
+                with urllib.request.urlopen(self.base + path, timeout=20) as res:
+                    self.assertEqual((res.status, res.headers.get_content_type()), (200, "application/zip"))
+                    self.assertEqual(res.headers["Content-Disposition"], f'attachment; filename="{filename}"')
+                    self.assertEqual(int(res.headers["Content-Length"]), entry["bytes"])
+                    data = res.read()
+                self.assertEqual(data, (live / "downloads" / filename).read_bytes())
+                self.assertEqual(hashlib.sha256(data).hexdigest(), entry["sha256"])
+                with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                    self.assertIsNone(archive.testzip())
+                    asset = json.loads(archive.read(f"{name}/asset.json"))
+                    self.assertEqual(asset["id"], name)
+                    for field in ("entrypoint", "guide", "parameter_catalogue"):
+                        self.assertIn(f"{name}/{asset[field]}", archive.namelist())
+                    if body:
+                        self.assertEqual(asset["model"], body + ".xml")
+                        self.assertIn(f"{name}/{body}.xml", archive.namelist())
+                        if scene in ("bottle", "onset", "pour", "scoop"):
+                            linked = f"{name}/interaction/"
+                            self.assertEqual(asset["companion"]["asset"], "interaction/asset.json")
+                            self.assertIn(linked + "fluid/appearance.json", archive.namelist())
+                            self.assertIn(linked + "demo.py", archive.namelist())
+                            self.assertEqual(json.loads(archive.read(linked + "asset.json"))["id"], scene)
+
+    def test_object_download_resumes_with_reordered_query_fields(self):
+        url = self.base + "/api/physics/objects?body=dispenser&scene=pour"
+        req = urllib.request.Request(url, headers={"Range": "bytes=20-83"})
+        path = PHYSICS / "live" / "downloads" / "pour-dispenser.zip"
+        with urllib.request.urlopen(req, timeout=20) as res:
+            self.assertEqual(res.status, 206)
+            self.assertEqual(res.headers["Content-Disposition"], 'attachment; filename="pour-dispenser.zip"')
+            self.assertEqual(res.headers["Content-Range"], f"bytes 20-83/{path.stat().st_size}")
+            self.assertEqual(res.read(), path.read_bytes()[20:84])
+
+    def test_object_download_rejects_unknown_empty_repeated_or_mismatched_fields(self):
+        url = self.base + "/api/physics/objects"
+        for query in ("", "scene", "scene=", "body=tray", "scene=unknown", "scene=Pour", "scene=pour&",
+                      "scene=..%2Fpour", "scene=pour&body=..%2Ftray", "scene=key&body=blade_A",
+                      "scene=pour&body=", "scene=pour&body", "scene=pour&body=unknown", "scene=pour&extra=1",
+                      "scene=pour&scene=pour", "scene=pour&scene=scoop", "scene=pour&%73cene=pour",
+                      "scene=pour&body=tray&body=tray", "scene=pour&body=tray&body=dispenser",
+                      "scene=pour&body=tray&extra=1", "scene=pour&body=ladle", "scene=bread&body=bread",
+                      "scene=eggplant&body=blade", "scene=pour-dispenser", "scene=box&body=cap"):
+            with self.subTest(query=query):
+                with self.assertRaises(urllib.error.HTTPError) as caught:
+                    urllib.request.urlopen(url + ("?" + query if query else ""), timeout=20)
+                with caught.exception as res:
+                    self.assertEqual(res.code, 400)
+                    self.assertEqual(res.headers.get_content_type(), "application/json")
                     self.assertIsNone(res.headers["Content-Disposition"])
                     self.assertIn("scene", json.loads(res.read())["error"])
 

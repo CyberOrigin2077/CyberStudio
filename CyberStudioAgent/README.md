@@ -26,7 +26,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberPhysics · Pinch | `/pinch` | One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one |
 | CyberPhysics · Fit | `/fit` | Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
-| CyberPhysics · Recordings | `/physics/recordings` | Three 10-second comparisons of captured views and simulated motion, with parameter downloads per scene or for the full collection |
+| CyberPhysics · Objects | `/physics/recordings` | Ten interactive CyberDex scenes with object and simulation downloads, run parameters and a ten-second reference for each scene |
 | CyberMemory | `/memory` | What the runs left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
 | Deploy | none | Deployment on the CyberDex hand. Not built |
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
@@ -265,12 +265,22 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 `cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The mat, the bench or table and the room around them are a backdrop drawn by the page (lab or Christmas, the same switch as the workspace), not part of the recording. Stages 05 to 12 have no recorded reference yet.
 
-## Interaction recordings
+## Interactive objects
 
-Open **CyberPhysics → Recordings** at `/physics/recordings`. Use `?scene=bottle`, `?scene=eggplant` or `?scene=bread` to share a selection. These are separate captured interactions with observation-guided simulations. The player shows 300 consecutive frames at 30 fps for each ten-second excerpt. Embedded timestamps and normalized tactile signals follow the source recording. The wrist views in the slicing sequence have approximate alignment.
+Open **CyberPhysics → Objects** at `/physics/recordings`. The existing links still work. Choose a scene or append `?scene=` with one of `pour`, `scoop`, `onset`, `bottle`, `bread`, `eggplant`, `box`, `spatula`, `plate` and `key`.
 
-- `GET /api/physics/parameters?scene=bottle` downloads the full bottle run as JSON. Substitute `eggplant` or `bread` for the other scenes. Each record carries a value, SI unit, source, bounds and evidence type. Run settings include measured quantities, fitted values, priors, derived quantities and numerical settings.
-- `GET /api/physics/parameters` downloads the full ZIP with the three runs, CSV tables, flat SI dictionaries, schema and validation script. Its separate `transfer/` collection contains assumptions for other solvers.
+Drag an object to lift and carry it. Release to let it fall. Drag the tabletop to orbit. Scroll to change the height while carrying or to zoom while the hand is open. The right panel selects individual bodies and controls lift, tilt or compression. The first action button runs a guided interaction. Rigid examples restart at the bench arrangement. Slice repeatedly to separate the eggplant along ten registered interfaces. You can move the resulting pieces. Use **Reference** for a ten-second comparison with the original camera and tactile recordings. The slicing clip has approximate wrist alignment.
+
+The live example uses the workspace CyberDex GLB on the calibrated right-hand probe rig. A kinematic grasp guides the selected assembly. The grip is assisted and does not measure force closure or demonstrate an autonomous policy. MuJoCo WASM steps the released rigid bodies at 2 ms using fitted and assigned properties and collision geometry. The key ring moves as an assembly. The box edge follows a precomputed support angle while the spatula lifts it. Manual rigid grabs check intermediate poses against nearby contacts. Discrete collision checks have finite tolerance.
+
+The liquid model integrates estimated volume, moving free surfaces and outflow using the identified geometry and run settings. It updates the load on each vessel without solving all fluid forces on its walls. Bread uses tetrahedral XPBD. The eggplant uses compliant sections and damage at preset cut sites. The tabletop layouts and guided actions are for interaction. The full recorded-motion packages preserve the original coordinate systems, solver settings and observation metadata.
+
+- `GET /api/physics/objects?scene=pour&body=dispenser` downloads one portable object. The selected object's link updates automatically. Fluid components include the full water setup in the interaction subfolder. The two deformable examples download their solver and materials together.
+- `GET /api/physics/objects?scene=pour` downloads the full scene, including its companion objects, dynamics, run settings and replay instructions. Use this package for fluid transfer and multipart behavior. Each archive has its own launch instructions and dependency list.
+- `GET /api/physics/parameters?scene=pour` returns that run's JSON. Values include measured, estimated, fitted, derived and assigned simulation quantities. Check the source and evidence fields before transferring them.
+- `GET /api/physics/parameters` downloads all ten runs and their parameter tables. The package includes a separate collection of assumptions for other solvers.
+
+Three.js, the hand, MuJoCo WASM and the material maps are served locally. Runtime license notices and texture credits are in `web/assets/physics/live/vendor/` and `web/assets/physics/live/SOURCES.txt`.
 
 ## Physics lab
 

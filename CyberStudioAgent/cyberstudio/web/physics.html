@@ -38,7 +38,7 @@
   .card { padding: 11px 12px; margin-bottom: 9px; }
   .card:last-child { margin-bottom: 0; }
   .card h4 { margin-bottom: 8px; }
-  .clips { display: flex; gap: 6px; margin: 8px 0 10px; }
+  .clips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
   .clips a { flex: 1; padding: 7px 2px; text-align: center; }
   .mat { border-top: 1px solid var(--hair); padding-top: 8px; margin-top: 8px; }
   .mat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -105,13 +105,20 @@
         <div class="kv" id="facts"></div>
       </div>
       <div class="card">
-        <h4>Recorded interactions · 10 s each</h4>
-        <nav class="clips" aria-label="Compare recordings with simulation">
+        <h4>Interactive objects · CyberDex</h4>
+        <nav class="clips" aria-label="Open an interactive scene">
+          <a class="btn" href="/physics/recordings?scene=pour">Pour</a>
+          <a class="btn" href="/physics/recordings?scene=scoop">Scoop</a>
+          <a class="btn" href="/physics/recordings?scene=onset">Flask</a>
           <a class="btn" href="/physics/recordings?scene=bottle">Bottle</a>
-          <a class="btn" href="/physics/recordings?scene=eggplant">Eggplant</a>
           <a class="btn" href="/physics/recordings?scene=bread">Bread</a>
+          <a class="btn" href="/physics/recordings?scene=eggplant">Eggplant</a>
+          <a class="btn" href="/physics/recordings?scene=box">Box</a>
+          <a class="btn" href="/physics/recordings?scene=spatula">Spatula</a>
+          <a class="btn" href="/physics/recordings?scene=plate">Plate</a>
+          <a class="btn" href="/physics/recordings?scene=key">Keys</a>
         </nav>
-        <a class="fine" href="/api/physics/parameters" download>Download all recording parameters · ZIP ↓</a>
+        <a class="fine" href="/api/physics/parameters" download>Download all physical parameters · ZIP ↓</a>
       </div>
       <div class="card">
         <h4>Materials in this probe</h4>

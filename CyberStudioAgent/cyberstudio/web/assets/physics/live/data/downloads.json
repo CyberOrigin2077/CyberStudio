@@ -1,0 +1,342 @@
+{
+  "onset": {
+    "id": "onset",
+    "bytes": 549492,
+    "sha256": "dde886b00ef38494b7bbee472f574bc04ea30b0ec4f2208f845e6ff2d4019fd6",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "fluid/run_mujoco.py --output inv.csv",
+      "fluid/recompute_surface.py --output rebuilt"
+    ]
+  },
+  "pour": {
+    "id": "pour",
+    "bytes": 571023,
+    "sha256": "d43f396a14e36fbd4715ccd31eb5dc391ad4c880ba2d33631e9d2ac7700ea4ba",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "fluid/run_mujoco.py --output inv.csv",
+      "fluid/recompute_surface.py --output rebuilt"
+    ]
+  },
+  "scoop": {
+    "id": "scoop",
+    "bytes": 446800,
+    "sha256": "65962e1ff1c092bdcc10131b4fb6261f21579154d02ad1d93ee8842f133acd98",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "fluid/run_mujoco.py --output inv.csv",
+      "fluid/recompute_surface.py --output rebuilt"
+    ]
+  },
+  "bottle": {
+    "id": "bottle",
+    "bytes": 542467,
+    "sha256": "0f7b57e30527dad5d933ab467fe684173dae88e99f8564eba9b80eb4152fee2f",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "bread": {
+    "id": "bread",
+    "bytes": 6605359,
+    "sha256": "b5823b97cc5c10b09b3a0f1486ec867916a803b49e25926d82a73e45e3c5cb67",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 80"
+    ],
+    "test_xyz_rms_m": 4.956416583814366e-07,
+    "test_xyz_max_m": 1.0398539716197875e-05
+  },
+  "eggplant": {
+    "id": "eggplant",
+    "bytes": 6496055,
+    "sha256": "9f13d45a4ee84d623f32c8d70ddfc933173a25b2264847e0b4182e47926445dc",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20"
+    ],
+    "test_xyz_rms_m": 1.347909593094711e-10,
+    "test_xyz_max_m": 6.10351562624345e-08
+  },
+  "box": {
+    "id": "box",
+    "bytes": 185520,
+    "sha256": "66072aa53ac26e8543f8027be272bf7bfc6b29c14cd2f64a420c5ef39ea2c10a",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "box-container": {
+    "id": "box-container",
+    "bytes": 109917,
+    "sha256": "a1477c90f5ce09ac8b154091b6c62f995b7acbd4b28f636da8797bc4ab5d0b83",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "box-lid": {
+    "id": "box-lid",
+    "bytes": 94519,
+    "sha256": "1f87d6470291c1084d279bee5d96456f95b9ef0297faab21df50fa6806ac7e75",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "key": {
+    "id": "key",
+    "bytes": 118298,
+    "sha256": "848994dbcfd473d90fbb877b4c628ac2836558bdc9a3ff2939abdb1f90ce2802",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "key-blade_a": {
+    "id": "key-blade_a",
+    "bytes": 64019,
+    "sha256": "5a99b0bd872985db6c1cb5565771b0272a4ae21fe154aa12e0412edc9a573212",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "key-blade_b": {
+    "id": "key-blade_b",
+    "bytes": 64446,
+    "sha256": "8bcd60a522ff144d9f21778fb27861f96474ee42fa85c69a2cc8ee9ac83c834e",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "key-blade_c": {
+    "id": "key-blade_c",
+    "bytes": 64723,
+    "sha256": "7e7095544c4d18ee0d22cb46aa1830eb7518ada8ff54019129a536602ab0f515",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "key-wire_ring": {
+    "id": "key-wire_ring",
+    "bytes": 72138,
+    "sha256": "f1ac176fd043df9b592629c79efc59458abfa88085418f388df42ec2caef0019",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "onset-basin": {
+    "id": "onset-basin",
+    "bytes": 585913,
+    "sha256": "3139b1ebf497f2bd80776b86218e5688e9b345815cffd7fccebece9d6710a343",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "onset-flask": {
+    "id": "onset-flask",
+    "bytes": 702487,
+    "sha256": "90695f2a133c6804794a7b5cab2601af12ab2aa7693f5f77c647b6c8985059d6",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "onset-closure": {
+    "id": "onset-closure",
+    "bytes": 688403,
+    "sha256": "7ac9271acba039c7c1765ac8c2de8745b97c153c03e3759613a06b94f911bf9c",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "onset-protector": {
+    "id": "onset-protector",
+    "bytes": 685734,
+    "sha256": "434e9904daf0446d46891546e7ac205898e0df728733737f5a91bb2cd4364316",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "onset-tube": {
+    "id": "onset-tube",
+    "bytes": 674813,
+    "sha256": "071188f3ddce389137a0f59bdb5ecd0a5c2f4354848de2ecd02d5879413913a5",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "plate": {
+    "id": "plate",
+    "bytes": 95393,
+    "sha256": "cae7d08a98d03a1527b1f56a9b0b633b5563d2c0f3976fc547c5f066a928f8fd",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "plate-plate": {
+    "id": "plate-plate",
+    "bytes": 95198,
+    "sha256": "0c9ba573f75efea582c65e63992059182d5b14935fafb99cee92bdb55950cc57",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "pour-tray": {
+    "id": "pour-tray",
+    "bytes": 674655,
+    "sha256": "5c583b74a7609c81b18d5918f8cab376b14cda78b1612bdfda50763d94059f3c",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "pour-dispenser": {
+    "id": "pour-dispenser",
+    "bytes": 800111,
+    "sha256": "579e1aed288d06ea334e0e98ee1119a55dc21bb7013c35a95dc6910b63e84e19",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "scoop-tray": {
+    "id": "scoop-tray",
+    "bytes": 556462,
+    "sha256": "1b98c8b0db940b34afb160330f1c6850af2869ecedc1117e9b33bc3bfc15581a",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "scoop-ladle": {
+    "id": "scoop-ladle",
+    "bytes": 611499,
+    "sha256": "9c4686794a0459bb945e23845bbb8624475b5c368a64dc65e4ae1184475f2b0b",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "spatula": {
+    "id": "spatula",
+    "bytes": 246122,
+    "sha256": "dbe8eb29948ab1685ce474a57058779418f563263a4dd596aa569130ac84dadd",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "spatula-container": {
+    "id": "spatula-container",
+    "bytes": 101872,
+    "sha256": "ec799d22559eede18b316429e42092ff5b7941b3dfbd888d30b079cab87142f2",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "spatula-lid": {
+    "id": "spatula-lid",
+    "bytes": 96106,
+    "sha256": "a8589e74c82a1295a072544917697c33ef9f41b941bdc50b1f9bb2af3d1cb961",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "spatula-spatula": {
+    "id": "spatula-spatula",
+    "bytes": 109312,
+    "sha256": "90fa0a8856c1fbff6ae622f15ec8ae354d87104ea31595104f8cfadb4d59a499",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025"
+    ]
+  },
+  "bottle-bottle": {
+    "id": "bottle-bottle",
+    "bytes": 853769,
+    "sha256": "1f40f7acef128d9417444fcbda937af0f5242d7c74797ffd2593c9e0f2aee5aa",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  },
+  "bottle-cap": {
+    "id": "bottle-cap",
+    "bytes": 707910,
+    "sha256": "f5bd4293bc2f8398e80159b40afa9ca927568b96083760db3d742f21a7b1883e",
+    "verified": true,
+    "runs": [
+      "demo.py --verify --steps 20",
+      "run.py --mode free --seconds 0.025",
+      "cd interaction && python3 demo.py --verify --steps 20"
+    ],
+    "companion": "interaction/asset.json"
+  }
+}

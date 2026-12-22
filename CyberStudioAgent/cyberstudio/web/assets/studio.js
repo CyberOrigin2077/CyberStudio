@@ -1076,10 +1076,14 @@ const CyberStage = (() => {
       });
     }
     const matBevel = Math.min(0.002, B.t * 0.35);
-    const matOutline = plate(B.w, B.d, B.r, B.t, matBevel, std(0xffffff, { map: texture(a), roughness: xmas ? 0.97 : 0.78, envMapIntensity: xmas ? 0.1 : 0.3 }), B.cx, 0, B.cz);
+    const matOutline = plate(B.w, B.d, B.r, B.t, matBevel, opts.surface || std(0xffffff, { map: texture(a), roughness: xmas ? 0.97 : 0.78, envMapIntensity: xmas ? 0.1 : 0.3 }), B.cx, 0, B.cz);
 
     const benchY = -(B.t + 2 * matBevel) - 0.0003;                 // the surface the mat lies on
-    const set = (xmas ? livingRoom : labRoom)({ scene, group, B, benchY, sheet, texture, std, put, bx, cy, flat, plate });
+    // Optional clear worktop. Keep the same contact-shadow and reflection passes.
+    const set = opts.surface ? {
+      outline: matOutline, x: B.cx, z: B.cz, dust: '0.94, 0.9, 0.84', shade: '0.009, 0.006, 0.004',
+      mirror: [0, 0, '0.0'], matMirror: [0.26, 0.16, '0.86'],
+    } : (xmas ? livingRoom : labRoom)({ scene, group, B, benchY, sheet, texture, std, put, bx, cy, flat, plate });
 
     // Dust in the light. It drifts with uTime and is left still under reduced motion.
     const dustN = 120, dustPos = new Float32Array(dustN * 3), dustSeed = new Float32Array(dustN), rd = prng(23);
