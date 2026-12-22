@@ -108,8 +108,8 @@ class StepsChainTests(unittest.TestCase):
             if s["policy"]:
                 self.assertEqual(len(s["error_mm"]), s["frames"])
                 self.assertEqual(max(s["error_mm"]), s["error_peak_mm"])   # the curve reaches the number next to it
-                self.assertEqual(s["passed"], "automatic" if s["error_peak_mm"] < self.doc["limit_mm"] else "by a person")
-                self.assertEqual(bool(s["review"]), s["passed"] == "by a person")   # over the limit: a review says where and why
+                self.assertEqual(s["passed"], "automatic" if s["error_peak_mm"] < self.doc["limit_mm"] else "review")
+                self.assertEqual(bool(s["review"]), s["passed"] == "review")   # over the limit: a review says where and why
             else:
                 self.assertEqual((s["passed"], s["error_peak_mm"], s["error_mm"]), (None, None, None))
 

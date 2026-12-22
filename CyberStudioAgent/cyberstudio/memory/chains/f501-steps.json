@@ -24,8 +24,8 @@
    "n": 2,
    "stage": "scribe",
    "status": "ok",
-   "what": "Cut the recording into steps, one object each",
-   "decision": "A step is one thing done to one object. What lies between two steps is walking and reaching, and it is not part of any step.",
+   "what": "Cut the recording into steps, one action each",
+   "decision": "A step is one thing done. In steps 12, 13 and 15 a second object moves with the first. What lies between two steps is walking and reaching, and it is not part of any step. The steps are listed in CyberMimic; CyberScribe shows the same recording by subtask and by touch.",
    "numbers": {
     "steps": 22,
     "joins_between_steps": 21
@@ -37,11 +37,11 @@
    "stage": "scribe",
    "status": "warn",
    "what": "Move both hands onto CyberDex",
-   "decision": "Every step gets a reference: the path of the object and of two CyberDex hands. Some differ from the recording: the chair starts 6 cm away, the tree in step 15 starts 10 cm higher, and one box is carried where the person carried three.",
+   "decision": "Every step gets a reference: the path of the object and of two CyberDex hands. Some differ from the recording: the chair starts 6 cm away, the tree in step 15 starts 10 cm higher, one box is carried where the person carried three, and the full box of step 19 is empty and ends on a support block.",
    "numbers": {
     "hands": 2,
     "arms": "none",
-    "differ_from_the_recording": "steps 3, 4 and 15"
+    "differ_from_the_recording": "steps 3, 4, 15 and 19"
    },
    "link": "/mimic#step-4"
   },
@@ -68,7 +68,7 @@
    "numbers": {
     "runs": 10,
     "rounds_of_the_last_run": 6000,
-    "reach_the_end": 0,
+    "reach_the_end": "0%",
     "center_error_mm": 24.3,
     "error_mm": 57.7
    },
@@ -79,12 +79,12 @@
    "stage": "mimic",
    "status": "fail",
    "what": "Aim the glue gun at the base",
-   "decision": "Three runs, the last of 6,000 rounds. Most episodes reach the end, with the base 11.6 mm off. The limit is 10 mm, so no policy is kept.",
+   "decision": "Three runs, the last of 6,000 rounds. From the recorded start 13% of the episodes do not reach the end, and the base is 11.6 mm off with a limit of 10 mm, so no policy is kept.",
    "numbers": {
     "runs": 3,
     "rounds_of_the_last_run": 6000,
     "hours_of_all_runs": 6.5,
-    "reach_the_end": 0.871,
+    "reach_the_end": "87%",
     "error_mm": 11.6
    },
    "link": "/mimic#step-14"
@@ -94,11 +94,11 @@
    "stage": "physics",
    "status": "warn",
    "what": "Replay every policy against the person",
-   "decision": "Each policy runs once from the recorded start, on the clock of the recording. The error is the distance between the object and its path. 15 stay under 10.0 mm all the way.",
+   "decision": "Each policy runs once from the start of its path, on the clock of the recording. The error is the distance between the main object of the step and its path. 15 stay under 10.0 mm all the way. The second object of a step is not counted: the glue gun in step 12 is up to 35.1 mm off.",
    "numbers": {
     "followed_to_the_end": 20,
     "under_10_mm": 15,
-    "largest_error_mm": 23.22,
+    "largest_error_of_the_main_object_mm": 23.22,
     "in": "step 20, when the bottle lands"
    },
    "link": "/measure"
@@ -108,11 +108,11 @@
    "stage": "physics",
    "status": "warn",
    "what": "Run neighbouring steps without a reset",
-   "decision": "7 of 21 joins hold: steps 3 to 7, 17 to 19, and 21 to 22. The others stop because something drifts, or because the next step starts with an object that nothing holds. A joined run was stopped only above 50 mm: the object was up to 17.9 mm off in steps 3 to 7, 49.1 mm in steps 17 to 19 and 37.6 mm in steps 21 to 22, more than when each step runs alone.",
+   "decision": "7 of 21 joins hold: steps 3 to 7 (after the change in decision 9), 17 to 19, and 21 to 22. The others stop because something drifts, or because the next step starts with an object that nothing holds. A joined run was stopped only above 50 mm: the object was up to 17.9 mm off in steps 3 to 7, 49.1 mm in steps 17 to 19 and 37.6 mm in steps 21 to 22, more than when each step runs alone.",
    "numbers": {
     "joins_that_hold": 7,
     "joins": 21,
-    "steps_in_a_run": 10
+    "steps_in_the_three_runs": "5, 3 and 2"
    },
    "link": "/measure?step=3"
   },
@@ -158,7 +158,7 @@
    "id": "R2",
    "from_step": 4,
    "when": "A policy holds from the recorded start",
-   "then": "Test it from starts along the reference as well, and ask for both. Then require the same result twice in a row, 200 rounds apart.",
+   "then": "Test it from starts along the reference as well, and require both. Then require the same result twice in a row, 200 rounds apart.",
    "support": {
     "episodes": 1
    }

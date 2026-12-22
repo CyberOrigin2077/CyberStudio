@@ -1,4 +1,4 @@
-// Igniter: the same lighter as in the scene, from the detailed F501 model.
+// Long lighter: the same one as in the scene, from the detailed F501 model.
 // Object frame: +X to the flame, -Y to the trigger, Z across. The hold is the grasp the
 // F501 simulation used, re-closed on the real surface.
 import * as T from '/assets/salon/three.js';
@@ -6,7 +6,7 @@ import { pinchAt, pose } from '../grips.js';
 import { Flame } from '../flame.js';
 
 export default {
-  key: 'lighter', name: 'Igniter', thumb: { yaw: .1, pitch: .75, room: 1.02 }, url: 'assets/objects/lighter.glb',
+  key: 'lighter', name: 'Long lighter', thumb: { yaw: .1, pitch: .75, room: 1.02 }, url: 'assets/objects/lighter.glb',
   tips: { hold: 'Grips the handle with the index finger in the guard. Keep holding and it pulls the trigger.', pinch: 'Pinches the metal tube. The handle swings down on its own.', touch: 'Slides along the finger grooves of the handle.' },
   mass: .09, scale: .16, snap: .03,
   present: [0, -14, 14],

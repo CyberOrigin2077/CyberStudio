@@ -58,7 +58,7 @@
       <h3>Parameter map</h3>
       <div class="seg" id="layers"><button type="button" data-layer="carried_share" class="on">Carried</button><button type="button" data-layer="agreement">Contact agreement</button><button type="button" data-layer="object_error_mm">Object error</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span><i class="bar"></i>friction needed at this mass</span></div>
+      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span title="The lowest friction from which most starts are carried, there and at every higher value. No bar where the grid has no such value."><i class="bar"></i>friction needed at this mass</span></div>
     </div>
     <div id="map">
       <div class="ax-y" id="ax-y"></div><div id="cells"></div>
@@ -152,7 +152,7 @@ const bar = Flow.status('CyberPhysics · Fit');
     fit = await Flow.json('/assets/scribe/scribe-fit.json');
     drawSide(); drawMap();
   } catch (e) {
-    document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'Run tools/pipeline/run.py to fit friction and mass to the recording. ' + String(e.message || e) })]));
+    document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'The friction of this grasp has not been fitted yet. ' + String(e.message || e) })]));
   }
   document.body.dataset.ready = 'fit';
 })();

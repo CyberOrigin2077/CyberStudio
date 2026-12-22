@@ -55,17 +55,18 @@ def episodes(touch: np.ndarray, words: dict) -> list:
 
 
 def subtasks(words: dict, eps: list) -> list:
+    """One row per subtask. A sub-clip counts in every subtask it runs through, with the part of its time that lies inside."""
     out = []
     for i, s in enumerate(words["steps"]):
         a, b = s["start"], s["end"]
-        mine = [e for e in eps if e["subtask"] == f"S{i + 1:02d}"]
+        mine = _overlap(eps, a, b)
         out.append({
             "id": f"S{i + 1:02d}", "label": s["label"], "start": round(a, 3), "end": round(b, 3),
             "frames": [f501.frame_of(a), f501.frame_of(b)],
             "actions": len(_overlap(words["actions"], a, b)), "actions_vision_only": len(_overlap(words["vision"], a, b)),
             "atomic": {h: len(_overlap(words[h], a, b)) for h in f501.HANDS},
             "episodes": {h: sum(e["hand"] == h for e in mine) for h in f501.HANDS},
-            "contact_s": {h: round(sum(e["end"] - e["start"] for e in mine if e["hand"] == h), 2) for h in f501.HANDS},
+            "contact_s": {h: round(sum(min(e["end"], b) - max(e["start"], a) for e in mine if e["hand"] == h), 2) for h in f501.HANDS},
         })
     return out
 

@@ -115,7 +115,7 @@ function draw() {
       notes());
   } else {
     const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'Coming soon' }),
-      el('p', { text: 'This is the definition of the scene type. It has no recording yet; recordings taken in it will be listed here.' }),
+      el('p', { text: 'This is the definition of the scene type. No recording is filed under it yet; recordings taken in it will be listed here.' }),
       scene.sim_href ? el('a', { class: 'btn btn-line btn-lg', href: scene.sim_href, text: 'Open the simulated scene' }) : null]);
     browser.replaceChildren(empty, defs);
     document.getElementById('insp-title').textContent = 'Scene type';
@@ -136,13 +136,13 @@ function notes() {
       li('Each recording says which scene type it belongs to, who may use it and for what.'),
     ])]),
     el('details', { class: 'fold', style: 'margin-top:2px' }, [el('summary', { text: 'Not in this workspace' }), el('ul', { class: 'plain warn' }, [
-      li('The permission check and de-duplication described in the paper are not implemented here. This workspace reads one bundled recording.'),
-      li('Five scene types are coming soon. They have no recording yet.'),
+      li('The permission check and de-duplication described in the paper are not implemented here. This workspace follows one bundled recording, F501. The short recordings behind the ten bench objects of CyberPhysics are not filed here.'),
+      li('Five scene types are coming soon. No recording is filed under them yet.'),
       li('The full head-camera video comes with the repository and not with the installers. It plays from media/ in the Studio home.'),
     ])]),
   ]);
 }
-Flow.header('data', { kind: 'ok', text: '1 REAL RECORDING · 6 SCENE TYPES' });
+Flow.header('data', { kind: 'ok', text: '1 RECORDING FOLLOWED · 6 SCENE TYPES' });
 Flow.status('CyberData · recordings are filed by the scene people work in');
 (async () => {
   try {

@@ -7,7 +7,6 @@
  "recording": "F501",
  "outcome": "partial",
  "skills": [],
- "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
  "steps": [
   {
    "n": 1,
@@ -26,7 +25,7 @@
     "saw": "The index finger goes to the trigger before the other fingers carry the weight.",
     "before": "31 mm into the table",
     "after": "42 mm above it",
-    "note": "31 mm is what a check gave for a hand that sets its trigger grip before the pick-up. All nine tests of this version still failed. A later one lit the first candle, but did not keep the trigger pressed."
+    "note": "31 mm is what a check gave for a hand that sets its trigger grip before the pick-up. All nine tests of this version still failed. A later one lit the first candle, but did not keep the trigger pressed. The planned control shown on CyberMimic is another run, and it lights all three."
    },
    "link": "/mimic#body-ignite"
   },
@@ -34,17 +33,17 @@
    "n": 2,
    "stage": "physics",
    "status": "ok",
-   "what": "Take steps, do not slide",
+   "what": "Take steps instead of sliding",
    "decision": "Keep the contact of the hands. Plan the standing foot, the swinging foot and the balance again.",
    "sop": {
-    "when": "The arms look right, but the robot has to walk while it pulls something heavy.",
+    "when": "The arms are right, but the robot has to walk while it pulls something heavy.",
     "check": "How far do the feet leave the floor? Does the robot stay up without the object, or does it lean on it?",
     "do": "Keep the contact of the hands. Plan the standing foot, the swinging foot and the balance again.",
     "accept": "It walks the whole way without falling, and the feet clear the floor."
    },
    "case": {
     "where": "Whole body · chair",
-    "saw": "The hands look good, but the feet slide.",
+    "saw": "The hands are right, but the feet slide.",
     "before": "3 to 9 mm of lift",
     "after": "30 to 38 mm",
     "note": "Before, one robot stayed up only by leaning on the chair, and the other fell. This is a planned control, not a trained policy."
@@ -56,11 +55,11 @@
    "stage": "physics",
    "status": "warn",
    "what": "Tilt only over the glass",
-   "decision": "Start the tilt later and correct the arm at that moment. Do not make the glass bigger.",
+   "decision": "Start the tilt later and correct the arm at that moment, with the same glass.",
    "sop": {
     "when": "A pour mostly works, but some of it lands outside.",
     "check": "Sort what is spilled by the moment at which it left the bottle.",
-    "do": "Start the tilt later and correct the arm at that moment. Do not make the glass bigger.",
+    "do": "Start the tilt later and correct the arm at that moment, with the same glass.",
     "accept": "Nothing lands outside, and the glass keeps its size."
    },
    "case": {
@@ -96,14 +95,14 @@
    "id": "R3",
    "from_step": 3,
    "when": "Part of a pour lands outside",
-   "then": "Sort the spill by moment and correct the tilt or the position there. Do not make the target easier.",
+   "then": "Sort the spill by moment and correct the tilt or the position there, with the same target.",
    "support": {
     "episodes": 1
    }
   }
  ],
  "open": [
-  "Pour the second glass with the same check.",
+  "Check the pour into the second glass for spills in the same way.",
   "Replace the planned control with a trained policy.",
   "Try the walk with a load of another weight."
  ]

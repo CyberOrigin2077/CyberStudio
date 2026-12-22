@@ -9,7 +9,7 @@ const up = (p, h) => [p[0], p[1] + h, p[2]];
 
 export default {
   key: 'sofa', name: 'Sofa', url: 'assets/objects/sofa.glb',
-  tips: { hold: 'Takes a fistful of the throw and lifts the whole sofa. Scroll in to see the hand.', pinch: 'Pinches the throw with two fingers, and the sofa follows.', touch: 'The fleece lies the way the fingers go.' },
+  tips: { hold: 'Takes a fistful of the throw and lifts the whole sofa. Scroll in to see the hand.', pinch: 'Pinches the throw with three fingertips, and the sofa follows.', touch: 'The fleece lies the way the fingers go.' },
   mass: 5, scale: 1.05, snap: .06, hz: .85, damp: .16, pull: 7, speed: 1.7, liftTime: 1.7,
   view: { yaw: -.42, pitch: .4, dist: 1.2, target: [-.84, .62, .16] },
   lifted: { yaw: -.3, pitch: .1, dist: 4.3, target: [.02, .8, 0] },

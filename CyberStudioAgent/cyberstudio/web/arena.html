@@ -154,7 +154,7 @@ function render() {
   const current = data.units.find(u => u.id === unit) || data.units[0];
   unit = current.id;
   $('units').replaceChildren(...data.units.map(u => {
-    const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id }, [u.name, el('small', { text: `${u.id} · ${u.stages.length} stages` })]);
+    const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id }, [u.name, el('small', { text: `${u.id} · ${u.stages.length} ${u.stages.length === 1 ? 'stage' : 'stages'}` })]);
     b.onclick = () => { unit = u.id; const q = new URLSearchParams(location.search); q.set('unit', u.id); history.replaceState(null, '', '?' + q.toString()); render(); };
     return b;
   }));

@@ -75,7 +75,7 @@ SCENES = {
     },
     "soft": {
         "title": "Deformable objects",
-        "limits": {2: "The numbers of the foam slice are marked assumed: placeholders picked in a plausible range, not handbook values. None was measured on our objects or with our fingertip pads.",
+        "limits": {2: "The numbers of the foam slice are marked assumed: placeholders in a plausible range, not handbook values. None was measured on our objects or with our fingertip pads.",
                    5: "Soft bodies are linear-elastic solids: no plasticity, no viscoelastic creep, no foam collapse, no tearing, and they soften at large strain. "
                       "The foam slice is a grid of quadratic cells, because a mesh of linear tetrahedra of the same size bends far too stiffly."},
         "probes": [

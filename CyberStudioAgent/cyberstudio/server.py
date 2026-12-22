@@ -342,7 +342,8 @@ def flow_state() -> dict:
     """How the recording stands at each stage of the flow: its 22 steps, and the one sub-clip that was followed by touch.
     The title bar of every screen colours its steps from this: passed, passed with a caveat, failed, or not run.
     CyberPhysics and CyberMimic are one step done by two, so `loop` says what each hands to the other: `from` is the
-    screen where it is made, `to` the screen of the other side where it is used."""
+    screen where it is made, `to` the screen where it is used. The trained policies are replayed against the person in
+    the Chain view, so that screen is both."""
     def read(name: str, folder: str = "scribe"):
         try:
             return json.loads((WEB_ROOT / "assets" / folder / name).read_text(encoding="utf-8"))
@@ -358,7 +359,7 @@ def flow_state() -> dict:
     off = {"tone": "off", "note": "not run"}
     stages = {"data": off, "scribe": off, "mimic": off, "physics": off, "memory": off}
     if seg:
-        stages["data"] = {"tone": "ok", "note": f"1 real recording, {seg['recording']}"}
+        stages["data"] = {"tone": "ok", "note": f"1 recording followed, {seg['recording']}"}
         cut = f"{seg['totals']['episodes']} sub-clips cut by touch"
         stages["scribe"] = {"tone": "ok", "note": cut + (f", {steps['steps']} steps moved onto CyberDex" if steps else ", 1 moved onto CyberDex")} if ref or steps else {"tone": "warn", "note": cut + ", none moved onto CyberDex"}
     trained = bool(ref) and (ref.get("training") or {}).get("status") == "trained"
@@ -380,16 +381,16 @@ def flow_state() -> dict:
     if steps:
         loop["to_physics"] = {"tone": "ok", "short": f"{steps['trained']} policies", "what": "policy rollouts",
                               "note": f"{steps['trained']} trained policies, each replayed against the person's motion. {steps['joins_ok']} of {steps['joins']} joins between steps run on without a reset.",
-                              "from": "/measure", "to": "/pinch"}
+                              "from": "/measure", "to": "/measure"}
     if sim and fit:
         base, best, starts = fit["baseline"], fit["fitted"], fit["grid"]["starts"]
         carried = round(best["carried_share"] * starts)
         # The replay at the hand model's own friction is still the gate, so a fit that carries the piece is a caveat.
         if not sim["outcome"]["success"]:
-            stages["physics"] = {"tone": "warn", "note": (f"{steps['trained']} of {steps['steps']} steps followed to the end; " if steps else "") + f"fingertip friction fitted to the recording: {best['pad_friction']:g} carries the piece from {carried} of {starts} starts; "
+            stages["physics"] = {"tone": "warn", "note": f"fingertip friction fitted to the recording: {best['pad_friction']:g} carries the piece from {carried} of {starts} starts; "
                                                          f"the hand model's {base['pad_friction']:g} does not lift it"}
         loop["to_mimic"] = {"tone": "warn", "short": f"friction ≥ {best['pad_friction']:g}", "what": "fitted contact parameters",
-                            "note": f"Fingertip friction {best['pad_friction']:g} or more at {best['mass_kg'] * 1000:g} g (hand model: {base['pad_friction']:g}). "
+                            "note": f"For the three-finger pinch ({fit['episode']}): fingertip friction {best['pad_friction']:g} or more at {best['mass_kg'] * 1000:g} g (hand model: {base['pad_friction']:g}). "
                                     f"The replay then carries the piece from {carried} of {starts} starts; the other {starts - carried} are left for a policy.",
                             "from": "/fit", "to": "/mimic#pinch"}
     chain = next((c for c in chains if steps and c["id"] == "f501-steps"), None) or next((c for c in chains if seg and c.get("episode") == seg.get("chained")), chains[0] if chains else None)

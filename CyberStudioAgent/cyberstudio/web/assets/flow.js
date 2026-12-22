@@ -25,19 +25,19 @@
       { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
     ], pages: [
-      { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
+      { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Fingertip friction, fitted at an assumed mass so that the replay carries the piece' },
       { id: 'slide', name: 'Plate slide', href: '/slide', under: 'recordings', hint: 'The sliding friction of the plate, fitted to the frames in which it coasts, and replayed in simulation' },
     ] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning from references', views: [
-      { id: 'hands', name: 'Hands', href: '/mimic#hand', hint: 'The 22 steps of the recording as references for two CyberDex hands, and the policy learned for each' },
+      { id: 'hands', name: 'Hands', href: '/mimic#hand', hint: 'The 22 steps of the recording as references for two CyberDex hands, and the policies learned from them' },
       { id: 'body', name: 'Whole body', href: '/mimic#body', hint: 'Four whole-body tasks of the same recording, replayed with planned control' },
       { id: 'chain', name: 'Chain', href: '/measure', hint: 'The steps in the order of the recording: each policy against the person, and which steps run on into the next' },
     ], pages: [   // the practice model: named in the bar, under no view, and linked from no screen
       { id: 'bench', name: 'Bench · practice model', hint: 'Two CyberDex hands in 3D on the practice model, opened by the command line and the MCP tools' },
-      { id: 'teacher', name: 'Teacher replay · practice model', hint: 'The recorded reference a skill of the bench learns from' },
+      { id: 'teacher', name: 'Reference replay · practice model', hint: 'The recorded reference a skill of the bench learns from' },
       { id: 'arena', name: 'Score boards · practice model', hint: 'What each agent reached on the practice model, per skill and for the chain' },
     ] },
-    { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep skills and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
+    { id: 'memory', n: '04', rgb: '236 150 210', name: 'CyberMemory', href: '/memory', role: 'Keep experience and the chain', views: [{ id: 'deposits', name: 'Deposits', href: '/memory' }] },
   ];
   // What comes after memory. It is named so that the flow does not look finished; nothing of it exists yet.
   const DEPLOY = { id: 'deploy', n: '05', name: 'Deploy', role: 'Deployment on the CyberDex hand', note: 'not built yet' };
@@ -98,8 +98,10 @@
     nav.appendChild(el('span', { class: 'sep dash' }));
     nav.appendChild(el('span', { class: 'soon', id: 'rail-deploy', title: DEPLOY.role + ' · ' + DEPLOY.note }, [el('i'), el('span', { text: DEPLOY.name })]));
     const name = step => step.map(short).join(' ⇄ ');
-    const back = !stage ? null : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1].at(-1).href, name: name(STEPS[at - 1]) };
-    const next = !stage ? STEPS[0] : STEPS[at + 1] || null;
+    // Within a pair the arrows lead from one stage to the other, so that neither is passed over.
+    const own = stage ? STEPS[at] : [], first = own[own.indexOf(stage) - 1], second = own[own.indexOf(stage) + 1];
+    const back = !stage ? null : first ? { href: first.href, name: short(first) } : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1].at(-1).href, name: name(STEPS[at - 1]) };
+    const next = !stage ? STEPS[0] : second ? [second] : STEPS[at + 1] || null;
     const other = stage && stage.pair ? STAGES.find(s => s.id === stage.pair) : null;
     const head = el('header', { class: 'top glass lit' }, [
       el('div', { class: 'brand' }, [
@@ -119,7 +121,7 @@
     const view = sub ? sub.under || null : opts.view || (views[0] && views[0].id);
     const bar = el('div', { class: 'viewbar' + (opts.tools && opts.tools.length ? ' tools' : ''), id: 'viewbar' }, [
       el('div', { class: 'vb-stage' }, [el('i', { text: stage ? stage.n : '00' }), el('b', { text: stage ? stage.name : 'Pipeline' }),
-        el('span', { text: stage ? stage.role + (other ? ' · in parallel with ' + other.name : '') : 'One recording, followed from capture to deployment' })]),
+        el('span', { text: stage ? stage.role + (other ? ' · in parallel with ' + other.name : '') : 'One recording, and an agent in the loop from annotation to memory' })]),
       views.length > 1 ? el('nav', { class: 'views', id: 'views', 'aria-label': stage.name + ' views' }, views.map(v =>
         el('a', { href: v.href, 'data-view': v.id, class: v.id === view ? 'on' : '', title: v.hint, text: v.name }))) : null,
       sub ? el('span', { class: 'vb-crumb', id: 'crumb', 'data-page': sub.id, title: sub.hint }, [el('i', { text: '›' }), sub.name]) : null,
@@ -142,8 +144,8 @@
       const loop = doc && doc.loop;
       if (!loop) return;
       const out = side === 'mimic' ? loop.to_physics : loop.to_mimic, back = side === 'mimic' ? loop.to_mimic : loop.to_physics;
-      // Each row opens the other side: where what is sent arrives, or where what is received was made.
-      const row = (dir, arrow, x, href) => x ? el('a', { class: 'x-row ' + (x.tone || ''), href: href || other.href }, [
+      // Each row opens the screen where what is sent is used, or where what is received was made. On that screen itself it is no link.
+      const row = (dir, arrow, x, href = other.href) => x ? el(href === location.pathname ? 'div' : 'a', { class: 'x-row ' + (x.tone || ''), href: href === location.pathname ? null : href }, [
         el('i', { text: arrow }), el('span', {}, [el('b', { text: dir + ' ' + x.what }), el('small', { text: x.note })])]) : null;
       box.append(...[row('Sends', '→', out, out && out.to), row('Gets', '←', back, back && back.from)].filter(Boolean));
     });
@@ -155,15 +157,13 @@
     if (!res.ok) throw new Error(url + ' · HTTP ' + res.status);
     return res.json();
   }
-  // The bar along the bottom: what each colour means, then what this screen is showing.
-  function status(note) {
-    const text = el('span', { class: 'note', id: 'status-note', text: note });
-    document.body.appendChild(el('footer', { class: 'statusbar glass' }, [
-      el('span', { class: 'key real', text: 'RECORDED' }), el('span', { class: 'key calc', text: 'COMPUTED HERE' }),
-      el('span', { class: 'key sim', text: 'SIMULATION' }), el('span', { class: 'key none', text: 'NOT RUN' }),
-      el('span', { class: 'sp' }), text,
-    ]));
-    return { set(next) { text.textContent = next; } };
+  // The bar along the bottom: what each colour means on this screen, then what it is showing. A screen that uses the
+  // colours in its own way passes its own keys, [kind, label] with kind real, calc, sim, fail or none; [] draws no key.
+  const KEYS = [['real', 'RECORDED'], ['calc', 'COMPUTED HERE'], ['sim', 'SIMULATION'], ['none', 'NOT RUN']];
+  function status(note, keys = KEYS) {
+    const text = el('span', { class: 'note', id: 'status-note', text: note }), draw = list => list.map(([kind, label]) => el('span', { class: 'key ' + kind, text: label }));
+    const bar = document.body.appendChild(el('footer', { class: 'statusbar glass' }, [...draw(keys), el('span', { class: 'sp' }), text]));
+    return { set(next) { text.textContent = next; }, keys(list) { bar.querySelectorAll('.key').forEach(k => k.remove()); bar.prepend(...draw(list)); } };
   }
   const clock = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
 

@@ -100,7 +100,7 @@ class RecordingTests(unittest.TestCase):
         doc = load("soft")
         foam = doc["materials"]["foam"]
         self.assertEqual((foam["kind"], foam["source"]), ("soft", "assumed"))
-        self.assertIn("picked", doc["sources"]["assumed"])
+        self.assertIn("Placeholder", doc["sources"]["assumed"])
         labels = " ".join(c["label"] for p in doc["probes"] for c in p["checks"])
         for phrase in ("as a clamped beam does", "springs back", "Forces across the slice balance"):
             self.assertIn(phrase, labels)

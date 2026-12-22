@@ -112,6 +112,7 @@ function show(mode){
   view=mode;ref=mode!=='live';const clip=mode==='ref',par=mode==='par';
   video.hidden=!clip;$('ledger').hidden=!par;$('tools').hidden=ref;$('adjust').hidden=ref;$('caption').hidden=!clip;$('legend').hidden=!par;
   for(const id of ['live','ref','par'])$(id).setAttribute('aria-pressed',id===mode);
+  $('heading').textContent=scenes[lab?.id||requested()][clip?5:0];
   if(clip){video.src='/assets/physics/'+(lab?.id||requested())+'.mp4';video.poster=video.src.replace('.mp4','.jpg');video.play().catch(()=>{});}
   else {video.pause();dirty=true;}
   if(par)ledger();
@@ -120,8 +121,8 @@ $('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onc
 const ORIGIN={fit:['Fit','Estimated so that the model reproduces the recording'],measured:['Measured','Read from the recording'],
   derived:['Derived','Computed from other values'],prior:['Prior','Assumed, not taken from this recording'],numerical:['Numerical','A setting of the solver']};
 const ORDER=Object.keys(ORIGIN),found=r=>r.kind==='fit'||r.kind==='measured';
-// The two deformable objects are filed under the names of their parts.
-const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel']};
+// The two deformable objects are filed under the names of their parts. The three keys share an entry for their length.
+const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel'],blade_a:['blade_a','key'],blade_b:['blade_b','key'],blade_c:['blade_c','key']};
 const words=s=>{s=String(s).replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);};
 const node=(tag,props,kids)=>{const n=document.createElement(tag);for(const k in props||{})k==='text'?n.textContent=props[k]:n.setAttribute(k,props[k]);n.append(...(kids||[]).filter(Boolean));return n;};
 // Values are stored in SI units. Small lengths and masses read better in mm and g, angles in degrees.
@@ -139,11 +140,11 @@ function ledger(){
   const l=lab,list=$('lgList');
   if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
   const all=l.params.records,n=k=>all.filter(r=>r.kind===k).length,hits=all.filter(found).length;
-  $('lgLead').textContent=hits+' of '+all.length+' values come from the recording';
+  $('lgLead').textContent=hits+' of '+all.length+' values come from the bench recordings';
   $('lgSub').textContent='The other '+(all.length-hits)+' are derived, assumed or solver settings.';
   $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
   $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
-  const tabs=[['found','From the recording',hits,'Fit and measured values'],...ORDER.map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
+  const tabs=[['found','From a recording',hits,'Fit and measured values'],...ORDER.map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
   $('lgKinds').replaceChildren(...tabs.map(([id,name,count,hint])=>{
     const b=node('button',{type:'button','data-origin':id,'aria-pressed':id===origin,title:hint,class:ORIGIN[id]?'k-'+id:''},[ORIGIN[id]?node('i'):null,name,node('small',{text:count})]);
     b.onclick=()=>{origin=id;ledger();};return b;}));
@@ -216,8 +217,8 @@ function known(){
   $('knownCount').textContent=hits.length+' of '+scope.length;
   const rows=hits.slice(0,6).map(r=>{const [v,u]=amount(r);
     return node('div',{title:ORIGIN[r.kind][0]+', confidence '+r.confidence+'. '+(r.evidence||'')},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
-  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are derived or assumed.'
-    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are derived or assumed.'
+  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are derived, assumed or solver settings.'
+    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are derived, assumed or solver settings.'
     :'Values of the whole scene. This object has no entry of its own.'}));
 }
 function fields(){
@@ -230,12 +231,12 @@ function fields(){
   }
   $('object').title=l.soft?'Complete deformable object, solver, materials and run parameters':'Individual model, collisions, material and physical parameters';
   $('sceneZip').textContent=l.soft?'Solver + model':'Full scene';
-  $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections with ten guided cuts.'):
+  $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections. This model can be cut in ten places; the recording has 19 cuts.'):
     'MuJoCo WASM.'+(l.liquid?' Reduced liquid model with estimated volume.':''))+' Guided grasp. Downloads include fitted values and simulation settings.';
   $('action').textContent=l.soft?.actionLabel||scenes[l.id][3];
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
-  $('hint').textContent='Drag an object to lift and carry. Drag the grid to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
+  $('hint').textContent='Drag an object to lift and carry. Drag the table or empty space to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
   known();stats();dirty=true;
 }
 function sliders(){
@@ -392,9 +393,10 @@ function step(dt){
     }else if(D.guide(l,l.auto)){
       l.auto=null;
       if(['box','key'].includes(l.id)){
+        // The sliders stay at the reached pose. Lift counts from the bench, and tilt from the pose without it.
         const h=l.held;
-        h.start.copy(h.target);h.startQ.copy(h.q);l.rigid.setGuard(true);
-        sliders();fields();
+        h.startQ.copy(h.q).premultiply(D.tilt(-l.angle));l.rigid.setGuard(true);
+        fields();
       }
       else release();
     }

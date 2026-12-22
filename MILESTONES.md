@@ -22,7 +22,7 @@ General-purpose large models and the agent platforms are turning "general agent 
 
 | # | Highlight | In one sentence | Where it stands |
 |---|---|---|---|
-| 1 | Skills on the shelf | Skills go into CyberHub with the author's name, and any mainstream large model can call them | Plugin shells are built; they install and connect in Claude Code, Codex and Gemini CLI; 8 skill packages carry an author field. Accepting outside skill packages has not started (M2) |
+| 1 | Skills on the shelf | Skills go into CyberHub with the author's name, and any mainstream large model can call them | Plugin shells are built; they install and connect in Claude Code, Codex and Gemini CLI; 9 skill packages carry an author field. Accepting outside skill packages has not started (M2) |
 | 2 | A public Arena that opens stage by stage | You do not have to finish the whole chain to get on a board: one board per policy, one for the full chain, scored by the environment, hard to game | The season 0 skeleton is built: the environment recomputes scores, seeds cannot be chosen, the same parameters are listed only once, and boards are split by evidence level. It runs on the practice model, so rankings do not count. The physics board and the hosted Arena have not started (M1) |
 | 3 | The certificate is the track record | A certificate states the evidence level, seed, skill version, skill author and directing model | Done. Skill author and version are checked by `verify`; the directing model and client are declared, not checked |
 | 4 | Give large models a sense of touch | Use contact signals to judge whether a step really succeeded, instead of guessing from the picture | Not started (M1). Uses raw contact observations only, not calibrated forces |

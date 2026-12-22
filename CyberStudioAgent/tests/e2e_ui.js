@@ -271,7 +271,7 @@ function check(name, ok, detail = '') {
   check('dragging turns the whole-body view, and it can be put back', await waitFor(`Math.abs(rooms.body.camera.position.x - (${body0[2]})) > .2 && !document.getElementById('reset').hidden`, 4000)
         && await ev(`(document.getElementById('reset').click(), !rooms.body.turned)`));
   await ev(`document.querySelector('#rows [data-task="chair"]').click()`);
-  check('Whole body maps where the chair was put, and says that no trained result came with the code', await waitFor(`document.querySelectorAll('#moved circle').length === 14 && document.querySelectorAll('#moved circle.no').length === 2`, 8000) && /trained result did not/.test(await ev(`document.getElementById('recipe').textContent`)));
+  check('Whole body maps where the chair was put, and says that there is no trained result yet', await waitFor(`document.querySelectorAll('#moved circle').length === 14 && document.querySelectorAll('#moved circle.no').length === 2`, 8000) && /no trained result yet/.test(await ev(`document.getElementById('recipe').textContent`)));
   await shot('flow_mimic_moved');
   // Turned by 135 and 180 degrees the camera would be outside the room: it has to come closer. A picture of one colour is a wall.
   const spread = turn => ev(`(async () => { reel.play(false); rooms.body.reset(); const c = rooms.body.canvas, r = c.getBoundingClientRect(), o = { bubbles: true, pointerId: 1 }; c.setPointerCapture = () => {};
@@ -391,7 +391,7 @@ function check(name, ok, detail = '') {
         && await ev(`document.getElementById('knownCount').textContent`) === `${plate.ownFound} of ${plate.own}`, JSON.stringify(plate));
   check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#metrics i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('metrics').innerHTML.slice(0, 160)`));
   await ev(`document.getElementById('openPar').click()`);
-  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the recording`
+  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the bench recordings`
         && await ev(`document.querySelectorAll('#lgList .lg-row').length + ' ' + [...document.querySelectorAll('#lgList .lg-row')].every(r => /^(fit|measured)$/.test(r.dataset.kind) && r.querySelector('.lg-why').textContent.length > 10)`) === `${plate.found} true`);
   const pinned = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Parameters files the fingertip friction of the hand first, as fitted in Pinch', await waitFor(`!document.getElementById('lgStudy').hidden`, 5000)

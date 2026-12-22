@@ -12,7 +12,7 @@ Every robot result in this repository is simulation. None was measured on a phys
 
 | Folder | What it is | Runs on |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five screens that follow one real recording from CyberData through CyberScribe, CyberMimic and CyberPhysics into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
+| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five modules that follow one real recording from CyberData through CyberScribe, CyberPhysics and CyberMimic into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
 
 The offline researcher showcase (recorded whole-body skills, first-person and demonstration video) is in its own repository, [`CyberOrigin2077/CyberStudioWeb`](https://github.com/CyberOrigin2077/CyberStudioWeb). Its video and meshes are large, so it is kept apart from the code here.
@@ -77,7 +77,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 | Level | Meaning | Available today |
 |---|---|---|
-| `keyframe_preview` | Hand-authored motion for illustration. No physics. | The hands in the agent workspace |
+| `keyframe_preview` | Scripted keyframes for illustration. No physics. | The hands in the agent workspace |
 | `surrogate` | A parametric practice model. No physics. Its numbers are synthetic. | The 8 skills of the Assembling Christmas chain |
 | `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows. | `spray-bottle` (right hand, from a head-camera and glove recording) |
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy. | `cut-tape`, `open-box`, and stages 02 to 04 of the chain. The physics probes page is at this level too: a fixed script, no skill and no policy |

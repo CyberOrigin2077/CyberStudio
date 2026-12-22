@@ -20,7 +20,7 @@ REF_FORMAT = "cyberstudio.ref/v1"
 
 # What a number or a motion is evidence of, from weakest to strongest. Never report one level as another.
 EVIDENCE_LEVELS = {
-    "keyframe_preview": "Hand-authored motion for illustration. No physics.",
+    "keyframe_preview": "Scripted keyframes for illustration. No physics.",
     "surrogate": "Parametric stand-in for practice. No physics. Numbers are synthetic.",
     "kinematic_reference": "A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows.",
     "teacher_replay": "States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy.",

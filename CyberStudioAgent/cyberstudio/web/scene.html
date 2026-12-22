@@ -35,6 +35,7 @@
   #head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 8px rgb(255 255 255 / .6); pointer-events: none; }
   .insp-name { font-size: 17px; font-weight: 620; margin: 4px 0 4px; letter-spacing: -0.015em; line-height: 1.35; }
   .none-yet { font-size: 12.5px; color: var(--ink-4); }
+  .checks li a { color: inherit; } .checks li a:hover { color: var(--ac-hi); }
 </style>
 </head>
 <body class="app" data-video="off">
@@ -68,7 +69,7 @@
 const { el, chip } = Flow;
 const $ = id => document.getElementById(id);
 const FREEZE = Flow.query.has('t') ? Number(Flow.query.get('t')) : null;   // hold one moment, for previews and tests
-let room = null, seg = null, buf = null, tracks = null, joints = null, duration = 0, T = 0, at = -1;
+let room = null, seg = null, f501 = null, buf = null, tracks = null, joints = null, duration = 0, T = 0, at = -1;
 let playing = false, speed = 2, follow = true;
 
 Flow.header('data', { kind: 'ok', text: 'RECORDING F501 · THE ROOM AS A TWIN' }, { view: 'scene' });
@@ -217,8 +218,10 @@ function setPlaying(on) {
 function seek(t) { T = Math.max(0, Math.min(duration, t)); if (room) apply(); }
 
 /* ---------- lists ---------- */
-const TASK = { S06: ['ignite', 'Candles'], S07: ['chair', 'Chair'], S11: ['boxes', 'Boxes'], S20: ['wine', 'Wine'] };   // the whole-body task of CyberMimic C that ends with this subtask
+const TASK = { S06: ['ignite', 'Candles'], S07: ['chair', 'Chair'], S11: ['boxes', 'Boxes'], S20: ['wine', 'Wine'] };   // the task of CyberMimic, Whole body, that ends with this subtask
 const covers = (x, id) => x.from <= id && id <= x.to;   // subtask ids sort as text: S01 … S23
+const inside = (x, s) => Math.min(x.window_s[1], s.end) - Math.max(x.window_s[0], s.start) >= 1;   // a step of the hands that only touches the subtask at its edge is not listed
+const onDex = s => room.executions.some(x => covers(x, s.id)) || (f501 ? f501.steps.some(x => inside(x, s)) : false);
 function pick(k) {
   at = k;
   const s = seg.subtasks[k], moves = room.moves[s.id] || [], lit = new Set(moves.flatMap(id => room.objects.find(o => o.id === id).bodies));
@@ -226,34 +229,37 @@ function pick(k) {
   document.querySelectorAll('#segs .row').forEach((r, i) => { r.classList.toggle('on', i === k); if (i === k) r.scrollIntoView({ block: 'nearest' }); });
   document.querySelectorAll('#bands .band').forEach((b, i) => b.classList.toggle('on', i === k));
   $('now-id').textContent = s.id; $('now-label').textContent = s.label;
-  const dex = room.executions.filter(x => covers(x, s.id));
+  const dex = room.executions.filter(x => covers(x, s.id)), steps = f501 ? f501.steps.filter(x => inside(x, s)) : [];
   const kv = (a, b) => [el('span', { text: a }), el('span', { text: b })];
   $('insp-title').textContent = 'Subtask · ' + s.id;
-  $('insp').replaceChildren(
+  $('insp').replaceChildren(...[
     el('div', { class: 'insp-name', text: s.label }),
     el('div', { class: 'chips', style: 'margin-top:10px' }, [chip('real', 'RECORDED'), chip('calc', 'LABELLED AND CUT HERE')]),
     el('div', { class: 'sec kvs' }, [
       ...kv('Time', Flow.clock(s.start) + ' – ' + Flow.clock(s.end)), ...kv('Length', (s.end - s.start).toFixed(1) + ' s'),
-      ...kv('Actions', String(s.actions)), ...kv('Of them, vision only', String(s.actions_vision_only)),
+      ...kv('Actions, with touch', String(s.actions)), ...kv('From vision alone', String(s.actions_vision_only)),
       ...kv('Hand actions', `left ${s.atomic.left} · right ${s.atomic.right}`),
-      ...kv('Sub-clips cut by touch', `left ${s.episodes.left} · right ${s.episodes.right}`),
-      ...kv('In contact', `left ${Number(s.contact_s.left).toFixed(1)} s · right ${Number(s.contact_s.right).toFixed(1)} s`),
+      ...kv('Sub-clips in this span', `left ${s.episodes.left} · right ${s.episodes.right}`),
+      ...kv('In contact', `left\u00a0${Number(s.contact_s.left).toFixed(1)}\u00a0s · right\u00a0${Number(s.contact_s.right).toFixed(1)}\u00a0s`),
     ]),
     el('div', { class: 'sec' }, [el('h4', { text: 'Moves in the twin' }),
       moves.length ? el('span', { class: 'tags' }, moves.map(id => el('i', { text: room.objects.find(o => o.id === id).name })))
-        : el('span', { class: 'none-yet', text: 'No object of the twin moves in this subtask.' })]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'On CyberDex' }),
-      dex.length ? el('ul', { class: 'checks' }, dex.map(x => el('li', { class: 'warn' }, [x.what, el('em', { text: x.from === x.to ? x.from : x.from + '–' + x.to })])))
-        : el('span', { class: 'none-yet', text: 'No CyberDex clip covers this subtask.' }),
-      dex.length ? el('p', { class: 'cap' }, ['CyberMimic C plays these tasks with CyberDex hands: a planned control in simulation, no policy. ', ...dex.map(x => TASK[x.to]).filter(Boolean).map(([id, name]) => el('a', { href: '/mimic#body-' + id, text: name + ' → ' }))]) : null]),
-    el('a', { class: 'btn btn-line btn-lg', href: '/scribe', style: 'margin-top:20px;display:block;text-align:center', text: 'Labels and touch in CyberScribe →' }),
+        : el('span', { class: 'none-yet', text: 'None of the objects in the twin moves here. The small parts are not in it.' })]),
+    steps.length ? el('div', { class: 'sec', id: 'dex-hands' }, [el('h4', { text: 'On CyberDex · hands' }),
+      el('ul', { class: 'checks' }, steps.map(x => el('li', { class: x.policy ? 'warn' : 'off' }, [el('a', { href: '/mimic#step-' + x.n, text: `${x.n} · ${x.name}` }), el('em', { text: x.policy ? 'trained policy' : 'no policy yet' })])))]) : null,
+    dex.length ? el('div', { class: 'sec', id: 'dex-body' }, [el('h4', { text: 'On CyberDex · whole body' }),
+      el('ul', { class: 'checks' }, dex.map(x => el('li', { class: 'warn' }, [x.what, el('em', { text: x.from === x.to ? x.from : x.from + '–' + x.to })]))),
+      el('p', { class: 'cap' }, ['CyberMimic plays this whole-body task with CyberDex hands: a planned control in simulation, no policy. ', ...dex.map(x => TASK[x.to]).filter(Boolean).map(([id, name]) => el('a', { href: '/mimic#body-' + id, text: name + ' → ' }))])]) : null,
+    steps.length || dex.length ? null : el('div', { class: 'sec' }, [el('h4', { text: 'On CyberDex' }),
+      el('span', { class: 'none-yet', text: f501 ? 'No CyberDex motion covers this subtask.' : 'No whole-body task covers this subtask.' })]),
+    el('a', { class: 'btn btn-line btn-lg', href: '/scribe?t=' + s.start, style: 'margin-top:20px;display:block;text-align:center', text: 'Labels and touch in CyberScribe →' }),
     el('div', { class: 'sec' }, [el('details', { class: 'fold' }, [el('summary', { text: 'What is recorded and what is built' }), el('ul', { class: 'plain' }, [
       el('li', { text: 'The person is the recording: ' + room.what.person.replace(/^recorded: /, '') + '. The head is drawn as a ball; no body surface is drawn.' }),
       el('li', { text: 'The room and its furniture are ' + room.what.room + '.' }),
       el('li', { text: 'The objects follow ' + room.what.objects + '.' }),
       el('li', { text: `Shown at ${Math.round(room.fps)} samples a second, every ${room.stride}rd sample of the capture. Glue, flames and liquid of the showcase are left out.` }),
     ])])]),
-  );
+  ].filter(Boolean));
   status.set(`CyberData · Scene · ${s.id} of ${seg.subtasks.length} · the person as recorded, the room and its objects as a twin`);
 }
 function buildLists() {
@@ -261,9 +267,9 @@ function buildLists() {
   $('segs').replaceChildren(...seg.subtasks.map((s, i) => el('button', { class: 'row', type: 'button', 'data-seg': s.id, onclick: () => seek(s.start + 0.01) }, [
     el('span', { class: 'id', text: s.id }),
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label, title: s.label }), el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${(s.end - s.start).toFixed(1)} s · ${s.actions} actions` })]),
-    room.executions.some(x => covers(x, s.id)) ? el('span', { class: 'dx', title: 'CyberMimic C plays this subtask with CyberDex hands' }) : null,
+    onDex(s) ? el('span', { class: 'dx', title: 'CyberMimic plays this subtask with CyberDex hands' }) : null,
   ])));
-  $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (room.executions.some(x => covers(x, s.id)) ? ' dx' : ''), title: s.id + ' · ' + s.label,
+  $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (onDex(s) ? ' dx' : ''), title: s.id + ' · ' + s.label,
     style: `left:${(100 * s.start / duration).toFixed(3)}%;width:${(100 * (s.end - s.start) / duration).toFixed(3)}%` })));
 }
 
@@ -296,11 +302,12 @@ function frame(now) {
 
 (async () => {
   try {
-    [room, seg, buf] = await Promise.all([Flow.json('/assets/scene/f501-room.json'), Flow.json('/assets/scribe/scribe-segments.json'),
-      fetch('/assets/scene/f501-room.bin').then(r => { if (!r.ok) throw new Error('/assets/scene/f501-room.bin · HTTP ' + r.status); return r.arrayBuffer(); })]);
+    [room, seg, buf, f501] = await Promise.all([Flow.json('/assets/scene/f501-room.json'), Flow.json('/assets/scribe/scribe-segments.json'),
+      fetch('/assets/scene/f501-room.bin').then(r => { if (!r.ok) throw new Error('/assets/scene/f501-room.bin · HTTP ' + r.status); return r.arrayBuffer(); }),
+      Flow.json('/assets/f501/steps.json').catch(() => null)]);
     tracks = new Float32Array(buf, room.tracks.offset, room.frames * room.tracks.bodies * room.tracks.width);
     joints = new Int16Array(buf, room.person.offset, room.frames * 192);
-    duration = (room.frames - 1) / room.fps;
+    duration = seg.duration_s;
     buildRoom(); buildPerson(); buildLists(); resize();
     const want = seg.subtasks.find(s => s.id === Flow.query.get('seg'));
     seek(FREEZE !== null ? FREEZE : want ? want.start + 0.01 : 0);

@@ -34,14 +34,14 @@
   #graph { position: relative; padding: 8px 28px 28px; }
   .lanes { display: grid; grid-template-columns: repeat(5, 58px) minmax(0, 1fr); position: sticky; top: 0; z-index: 2; padding: 6px 0 10px; background: linear-gradient(180deg, rgb(6 11 9 / .96) 70%, transparent); }
   .lanes span { font: 500 9.5px var(--mono); letter-spacing: 0.04em; color: var(--ink-4); text-align: center; }
-  .stepr { position: relative; display: grid; grid-template-columns: repeat(5, 58px) minmax(0, 1fr); align-items: center; width: 100%; height: 58px; padding: 0; border: 0; border-radius: 12px; background: none; text-align: left; color: var(--ink-2); z-index: 1; }
+  .stepr { position: relative; display: grid; grid-template-columns: repeat(5, 58px) minmax(0, 1fr); align-items: center; width: 100%; height: auto; min-height: 58px; padding: 9px 0; border: 0; border-radius: 12px; background: none; text-align: left; color: var(--ink-2); z-index: 1; }
   .stepr:hover { background: var(--fill); transform: none; }
   .stepr.on { background: var(--ac-soft); box-shadow: inset 0 0 0 1px var(--ac-line); }
   .stepr .dot { --tone: var(--ac-rgb); justify-self: center; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 11px var(--mono); color: rgb(var(--tone)); background: var(--bg); border: 1.5px solid rgb(var(--tone)); box-shadow: 0 0 14px rgb(var(--tone) / .3); transition: transform .2s ease; }
   .stepr:hover .dot, .stepr.on .dot { transform: scale(1.15); }
   .stepr.warn .dot { --tone: var(--amber-rgb); } .stepr.fail .dot { --tone: var(--red-rgb); } .stepr.not_run .dot { border-style: dashed; color: var(--ink-4); border-color: var(--ink-4); box-shadow: none; }
   .stepr .txt { grid-column: 6; padding: 0 16px 0 18px; min-width: 0; }
-  .stepr .txt b { display: block; font-size: 14px; font-weight: 560; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stepr .txt b { display: block; font-size: 14px; font-weight: 560; color: var(--ink); white-space: normal; }
   .stepr .txt small { display: flex; gap: 8px; align-items: center; margin-top: 4px; font-size: 11.5px; color: var(--ink-4); }
   .stepr .txt small i { font: 500 10px var(--mono); font-style: normal; padding: 1px 6px; border-radius: 5px; background: var(--ac-soft); color: var(--ac-hi); }
   #links { position: absolute; left: 28px; top: 0; width: 290px; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
@@ -55,8 +55,8 @@
   .rule .sup { margin-top: 7px; font: 500 10.5px var(--mono); color: var(--ink-4); }
   .stepname { font-size: 17px; font-weight: 620; letter-spacing: -0.015em; margin: 10px 0 10px; line-height: 1.3; }
   /* Procedure: when, judge, change, accept, and an example. */
-  .stepr .txt small { white-space: nowrap; }
-  .stepr .gain { margin-left: auto; display: flex; gap: 7px; align-items: baseline; font: 500 11px var(--mono); color: var(--ink-4); white-space: nowrap; }
+  .stepr .txt small { white-space: normal; flex-wrap: wrap; row-gap: 3px; }
+  .stepr .gain { margin-left: auto; display: flex; flex-wrap: wrap; gap: 2px 7px; align-items: baseline; font: 500 11px var(--mono); color: var(--ink-4); }
   .stepr .gain b { display: inline; font: 600 11.5px var(--mono); color: var(--ac-hi); }
   .stepr.fail .gain b { color: var(--red); }
   .sop { position: relative; margin: 14px 0 4px; padding: 0; list-style: none; }
@@ -76,6 +76,7 @@
   .file:first-of-type { border-top: 0; }
   .file span { margin-left: auto; font: 500 11px var(--mono); color: var(--ink-4); }
   [hidden] { display: none !important; }
+  @media (max-width: 1360px) { .stepr .gain { margin-left: 0; } }
   @media (max-width: 600px) { #graph { padding: 8px 12px 20px; } .lanes { display: none; } .stepr { grid-template-columns: repeat(5, 28px) minmax(0, 1fr); } .stepr .txt { padding: 0 6px 0 12px; } #links { left: 12px; } }
   @media (prefers-reduced-motion: reduce) { #links path, .sig .lane i { animation: none; } }
 </style>
@@ -123,7 +124,7 @@ function draw() {
     ...(chains(true).length ? [el('div', { class: 'group', text: 'Experience' })] : []),
     ...chains(true).map(([c, i]) => row('chain', i, c.title, `found by the agent · ${c.rules.length} rules`)),
     el('div', { class: 'group', text: 'Chain of thought' }),
-    ...chains(false).map(([c, i]) => row('chain', i, c.title, `${c.steps.length} steps · ${c.rules.length} rules`, c.outcome)),
+    ...chains(false).map(([c, i]) => row('chain', i, c.title, `${c.steps.length} decisions · ${c.rules.length} rules`, c.outcome)),
     ...(mem.skills.length ? [el('div', { class: 'group', text: 'Skills' })] : []),
     ...mem.skills.map((s, i) => row('skill', i, s.name, `${words(s.kind)} · ${s.embodiment.hand} hand`, s.outcome)),
     ...(steps ? [el('div', { class: 'group', text: 'Policies' }), el('a', { class: 'row', href: '/mimic#hand', id: 'row-policies' }, [el('span', { class: 'grow' }, [
@@ -132,6 +133,7 @@ function draw() {
       el('div', { class: 'kvs', style: 'padding:2px 12px' }, mem.outcomes.flatMap(o => [el('span', { text: OUT[o] ? OUT[o][1].toLowerCase() : o }), el('span', { text: tally[o] || 0 })]))] : []),
     ...(mem.problems.length ? [el('div', { class: 'err', style: 'padding:12px', text: mem.problems.map(p => typeof p === 'string' ? p : JSON.stringify(p)).join('\n') })] : []));
   const isSkill = sel.kind === 'skill';
+  if (isSkill) bar.keys([]);
   document.getElementById('sheet').hidden = !isSkill;
   document.getElementById('graph').hidden = isSkill;
   isSkill ? drawSkill(mem.skills[sel.i]) : drawChain(mem.chains[sel.i]);
@@ -178,12 +180,13 @@ function drawSkill(s) {
 function drawChain(c) {
   if (!c) return;
   document.getElementById('title').textContent = c.title;
-  const sop = c.kind === 'sop';
-  document.getElementById('chips').replaceChildren(chip('real', `${c.recording} · ${c.episode}`.toUpperCase()), sop ? chip('none', 'FOUND AND REVISED BY THE AGENT') : chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('calc', `${c.steps.length} STEPS · ${c.rules.length} RULES`));
+  const sop = c.kind === 'sop', entry = sop ? 'finding' : 'decision';   // not `step`: that is a step of the recording
+  document.getElementById('chips').replaceChildren(chip('', `${c.recording} · ${c.episode}`.toUpperCase()), sop ? chip('calc', 'FOUND AND REVISED BY THE AGENT') : chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('', `${c.steps.length} ${entry}s · ${c.rules.length} rules`.toUpperCase()));
   const stages = Flow.STAGES.map(s => s.id);
   document.getElementById('lanes').replaceChildren(...Flow.STAGES.map(s => el('span', { text: s.name.replace('Cyber', '') })), el('span'));
   if (!c.steps.some(s => s.n === stepN)) stepN = c.steps[0].n;
   const status = sop ? { ok: 'worked', warn: 'worked in part', fail: 'did not work', not_run: 'not run' } : { ok: 'done', warn: 'done, with a caveat', fail: 'failed here', not_run: 'not run' };
+  bar.keys([['real', 'ok'], ['sim', 'warn'], ['fail', 'fail']].map(([kind, k]) => [kind, status[k].toUpperCase()]));
   document.getElementById('steps').replaceChildren(...c.steps.map(s => {
     const col = stages.indexOf(s.stage) + 1, rules = c.rules.filter(r => r.from_step === s.n);
     return el('button', { class: `stepr ${s.status}` + (s.n === stepN ? ' on' : ''), type: 'button', 'data-n': s.n, onclick: () => { stepN = s.n; tab = 'step'; drawChain(c); } }, [
@@ -197,26 +200,26 @@ function drawChain(c) {
   const s = c.steps.find(x => x.n === stepN), mine = c.rules.filter(r => r.from_step === s.n);
   const rule = r => el('div', { class: 'rule' }, [el('span', { class: 'id', text: r.id }),
     el('p', {}, [el('b', { text: 'When ' }), r.when]), el('p', {}, [el('b', { text: 'Then ' }), r.then]),
-    el('div', { class: 'sup', text: `from step ${r.from_step}` + (sop ? '' : ` · seen in ${r.support.episodes} episode`) })]);
-  const seg = el('div', { class: 'seg' }, [['step', 'Step'], ['rules', 'Rules', c.rules.length], ['open', 'Open', c.open.length]].map(([id, text, n]) =>
+    el('div', { class: 'sup', text: `from ${entry} ${r.from_step}` + (sop ? '' : ` · seen in ${r.support.episodes} recording${r.support.episodes === 1 ? '' : 's'}`) })]);
+  const seg = el('div', { class: 'seg' }, [['step', sop ? 'Finding' : 'Decision'], ['rules', 'Rules', c.rules.length], ['open', 'Open', c.open.length]].map(([id, text, n]) =>
     el('button', { type: 'button', class: tab === id ? 'on' : '', onclick: () => { tab = id; drawChain(c); } }, [text, n != null ? el('b', { text: n }) : null])));
   document.getElementById('insp-h').replaceChildren(seg);
   const stage = Flow.STAGES.find(x => x.id === s.stage), tone = { ok: 'real', warn: 'sim', fail: 'fail', not_run: 'none' }[s.status] || 'none';
   const body = tab === 'rules' ? c.rules.map(rule)
     : tab === 'open' ? [el('p', { class: 'say', text: sop ? 'What is not solved yet.' : 'What this run leaves for the next one.' }), el('ul', { class: 'plain warn', style: 'margin-top:14px' }, c.open.map(x => el('li', { text: x })))]
-    : [el('div', { class: 'chips' }, [chip('calc', `${s.n} / ${c.steps.length}`), chip('none', stage ? stage.name : s.stage), chip(tone, (status[s.status] || s.status).toUpperCase())]),
+    : [el('div', { class: 'chips' }, [chip('calc', `${s.n} / ${c.steps.length}`), chip('', stage ? stage.name : s.stage), chip(tone, (status[s.status] || s.status).toUpperCase())]),
       el('div', { class: 'stepname', text: s.what }), sop ? el('ol', { class: 'sop' }, [['When', 'when'], ['Agent checks', 'check'], ['Agent changes', 'do'], ['Agent accepts', 'accept']].map(([name, k]) => el('li', {}, [el('b', { text: name }), s.sop[k]]))) : el('p', { class: 'say', text: s.decision }),
       sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Found by the agent' }), el('div', { class: `case ${s.status}` }, [el('div', { class: 'where', text: s.case.where }), el('p', { class: 'saw', text: s.case.saw }),
         el('div', { class: 'gain' }, [el('span', { text: s.case.before }), el('i', { text: '→' }), el('b', { text: s.case.after })]), el('p', { class: 'cap', text: s.case.note })])]) : null,
       Object.keys(s.numbers || {}).length ? el('div', { class: 'sec' }, [el('h4', { text: 'Numbers' }), el('div', { class: 'kvs' }, Object.entries(s.numbers).flatMap(([k, v]) => [el('span', { text: words(k) }), el('span', { text: show(v), style: 'white-space:normal' })]))]) : null,
-      mine.length && !sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Rule kept from this step' }), ...mine.map(rule)]) : null,
-      s.link ? el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: s.link, text: sop ? 'See this step →' : 'Open where this happened →' }) : null];
+      mine.length && !sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Rule kept from this decision' }), ...mine.map(rule)]) : null,
+      s.link && !s.link.startsWith('/memory') ? el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: s.link, text: s.link.startsWith('/measure') ? 'Open in CyberMimic · Chain →' : sop ? 'See this step →' : 'Open where this happened →' }) : null];
   document.getElementById('insp').replaceChildren(...body.filter(Boolean));
   document.querySelectorAll('.sop li + li').forEach(li => li.style.setProperty('--up', li.previousElementSibling.offsetHeight - 14 + 'px'));
 }
 
 Flow.header('memory', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' });
-const bar = Flow.status('CyberMemory · experience and the chain of thought');
+const bar = Flow.status('CyberMemory · experience and the chain of thought', []);
 addEventListener('resize', draw);
 (async () => {
   try {
