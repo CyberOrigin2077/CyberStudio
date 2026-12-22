@@ -1,9 +1,12 @@
 import json
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
+import urllib.error
 import urllib.request
+from pathlib import Path
 from unittest import mock
 
 import _env
@@ -285,7 +288,7 @@ class HttpTests(unittest.TestCase):
         self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
 
     def test_pages_and_assets_are_served(self):
-        for path, marker in (("/", b"cyberstudio"), ("/replay", b"TEACHER REPLAY")):
+        for path, marker in (("/", b"Connect your AI"), ("/replay", b"TEACHER REPLAY")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
                 self.assertIn(marker, res.read())
@@ -365,6 +368,111 @@ class HttpTests(unittest.TestCase):
         self.assertIn("listed once", out["error"])
         status, board = _env.http_json(self.base + "/api/arena?unit=lift-box")
         self.assertIn(placed["entry_id"], [r["entry_id"] for r in board["boards"]["surrogate"]["lift-box"]])
+
+
+    def mcp(self, message, headers=None, method="POST", raw=None):
+        data = raw if raw is not None else (json.dumps(message).encode() if message is not None else None)
+        req = urllib.request.Request(self.base + "/mcp", data=data, method=method,
+                                     headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream", **(headers or {})})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                body = res.read()
+                return res.status, dict(res.headers), json.loads(body) if body else None
+        except urllib.error.HTTPError as exc:
+            with exc:
+                body = exc.read()
+            return exc.code, dict(exc.headers), json.loads(body) if body else None
+
+    def test_mcp_over_http_handshake_tools_and_calls(self):
+        status, headers, init = self.mcp({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "http-client", "version": "2.0"}}})
+        self.assertEqual((status, headers["Content-Type"]), (200, "application/json"))
+        self.assertEqual(init["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual(init["result"]["serverInfo"]["name"], "cyberstudio")
+        self.assertIn("surrogate", init["result"]["instructions"])
+        session = {"Mcp-Session-Id": headers["Mcp-Session-Id"], "MCP-Protocol-Version": "2025-06-18"}
+        self.assertGreaterEqual(len(session["Mcp-Session-Id"]), 24)
+        self.assertEqual(self.mcp({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)[::2], (202, None))
+        status, _, listed = self.mcp({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session)
+        self.assertEqual((status, {t["name"] for t in listed["result"]["tools"]}), (200, McpStdioTests.TOOLS))
+
+        def call(tool, hdrs, **arguments):
+            status, _, out = self.mcp({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}, hdrs)
+            self.assertEqual(status, 200)
+            return out["result"]["isError"], out["result"]["content"][0]["text"]
+
+        err, text = call("practice_skill", session, body="HttpMcp", skill_id="glue-base", seed=5, agent_model="model-z")
+        self.assertFalse(err, text)
+        self.assertEqual(json.loads(text)["evidence"], "surrogate")
+        cert = json.loads((PhysicalWorkspace("HttpMcp").skills_dir / "glue-base" / "eval_cert.json").read_text(encoding="utf-8"))
+        self.assertEqual(cert["agent"], {"via": "mcp", "client": "http-client", "client_version": "2.0", "model": "model-z", "declared": True})
+        err, text = call("open_workspace", session, port=1)   # the page that serves the call is the page to open
+        self.assertEqual((err, json.loads(text)["url"], json.loads(text)["started"]), (False, self.base, False))
+        self.assertTrue(call("no_such_tool", session)[0])
+        # A session the server does not know is served without a client name, not refused.
+        err, text = call("practice_skill", {"Mcp-Session-Id": "left-over-from-before-a-restart"}, body="HttpMcpAnon", skill_id="glue-base", seed=5)
+        self.assertFalse(err, text)
+        cert = json.loads((PhysicalWorkspace("HttpMcpAnon").skills_dir / "glue-base" / "eval_cert.json").read_text(encoding="utf-8"))
+        self.assertEqual(cert["agent"]["client"], "")
+        self.assertEqual(self.mcp(None, session, method="DELETE")[0], 200)
+
+    def test_mcp_over_http_refuses_what_it_should(self):
+        ping = {"jsonrpc": "2.0", "id": 7, "method": "ping"}
+        status, headers, _ = self.mcp(None, method="GET")
+        self.assertEqual((status, headers["Allow"]), (405, "POST, DELETE"))
+        self.assertEqual(self.mcp(ping, {"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.mcp(ping, {"Origin": "http://evil.example:" + self.base.rsplit(":", 1)[1]})[0], 403)
+        self.assertEqual(self.mcp(ping, {"Origin": "http://localhost:6274"})[0], 200)
+        self.assertEqual(self.mcp(ping, {"Origin": self.base})[0], 200)
+        self.assertEqual(self.mcp(ping, {"MCP-Protocol-Version": "1999-01-01"})[0], 400)
+        status, _, out = self.mcp(None, raw=b"{ not json")
+        self.assertEqual((status, out["error"]["code"]), (400, -32700))
+        status, _, out = self.mcp({"jsonrpc": "2.0", "id": 8, "method": "no/such/method"})
+        self.assertEqual((status, out["error"]["code"]), (200, -32601))
+        status, _, out = self.mcp([ping, {"jsonrpc": "2.0", "method": "notifications/initialized"}])
+        self.assertEqual((status, out), (200, [{"jsonrpc": "2.0", "id": 7, "result": {}}]))
+
+
+class McpMessageTests(unittest.TestCase):
+    def test_tools_say_what_they_change_and_read_only_ones_write_nothing(self):
+        from cyberstudio.mcp_server import TOOLS_SCHEMA
+        notes = {t["name"]: t["annotations"] for t in TOOLS_SCHEMA}
+        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["get_arena", "list_cyberhub_skills", "plan_physics_training"])
+        self.assertEqual([n for n, a in notes.items() if a["openWorldHint"]], ["send_morning_report"])
+        self.assertFalse(any(a["destructiveHint"] for a in notes.values()))
+        home = Path(tempfile.mkdtemp(prefix="cyberstudio-readonly-"))
+        code = ("from cyberstudio import mcp_server as m\n"
+                "for n in m.READ_ONLY_TOOLS: m.execute_tool(n, {'skill_id': 'assembling-christmas'})")
+        run = subprocess.run([sys.executable, "-c", code], cwd=_env.ROOT, env=_env.child_env(home), capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual([str(p.relative_to(home)) for p in home.rglob("*")], [])
+    def test_the_server_answers_in_the_revision_asked_for_or_its_newest(self):
+        from cyberstudio.mcp_server import PROTOCOL_VERSION, PROTOCOL_VERSIONS, handle_message
+        for asked in PROTOCOL_VERSIONS:
+            reply = handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": asked}}, {})
+            self.assertEqual(reply["result"]["protocolVersion"], asked)
+        for asked in ("2099-01-01", None, 7):
+            reply = handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": asked}}, {})
+            self.assertEqual(reply["result"]["protocolVersion"], PROTOCOL_VERSION)
+
+    def test_notifications_and_stray_replies_get_no_answer(self):
+        from cyberstudio.mcp_server import handle_message
+        client = {"name": "kept"}
+        self.assertIsNone(handle_message({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {}}, client))
+        self.assertIsNone(handle_message({"jsonrpc": "2.0", "id": 4, "result": {}}, client))
+        self.assertEqual(handle_message("nonsense", client)["error"]["code"], -32600)
+        self.assertEqual(client, {"name": "kept"})
+
+    def test_browser_pages_from_elsewhere_are_kept_out(self):
+        from cyberstudio.mcp_server import origin_allowed
+        for origin, host, ok in (
+            (None, "127.0.0.1:8791", True), ("", "192.168.1.5:8791", True),
+            ("http://localhost:3000", "127.0.0.1:8791", True), ("http://127.0.0.1:8791", "127.0.0.1:8791", True),
+            ("http://[::1]:8791", "[::1]:8791", True), ("http://192.168.1.5:8791", "192.168.1.5:8791", True),
+            ("http://192.168.1.9:8791", "192.168.1.5:8791", False), ("https://evil.example", "127.0.0.1:8791", False),
+            ("http://evil.example:8791", "evil.example:8791", False), ("null", "127.0.0.1:8791", False),
+        ):
+            self.assertEqual(origin_allowed(origin, host), ok, (origin, host))
 
 
 if __name__ == "__main__":

@@ -249,6 +249,20 @@
     background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 11px; margin: 0;
     font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: var(--ac-hi); line-height: 1.5;
   }
+  #modal-mcp .modal { width: 680px; }
+  .connect-rows { display: grid; gap: 6px; margin: 0 0 10px; }
+  .connect-row {
+    display: grid; grid-template-columns: 148px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+    padding: 8px 10px; background: var(--well); border: 1px solid var(--hair); border-radius: 9px;
+  }
+  .connect-row .who { font-size: 11.5px; color: var(--ink-4); line-height: 1.35; }
+  .connect-row .who b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .connect-row > code { font: 11.5px/1.5 var(--mono); color: var(--ac-hi); overflow-wrap: anywhere; min-width: 0; }
+  .connect-note { grid-column: 2 / -1; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+  .connect-note code, .modal-foot code { font-family: var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .modal details { margin-top: 2px; }
+  .modal summary { cursor: pointer; padding: 4px 0 8px; font-size: 12px; color: var(--ink-3); }
+  .modal summary:hover { color: var(--ink); }
   .toast {
     position: fixed; right: 18px; bottom: 18px; z-index: 60;
     background: rgb(11 19 15 / .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ac-line); color: var(--ink);
@@ -553,12 +567,41 @@
       <button id="close-mcp" data-i18n="close">Close</button>
     </div>
     <p style="margin:6px 0 10px;" data-i18n-html="mcp.body">
-      CyberStudio speaks MCP, the standard way AI assistants call tools. Add <code>cyberstudio</code> as a local (stdio) MCP server in your assistant, then ask it in plain words. Its tool calls, such as <code>practice_skill</code>, <code>play_stage</code>, <code>move_hand</code> and <code>submit_real_eval</code>, drive this live workspace.
+      Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.
     </p>
-    <pre id="mcp-json-code"></pre>
+    <div class="connect-rows">
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.claude"><b>Claude</b>desktop app</span>
+        <code id="cmd-claude"></code>
+        <button class="btn-line" data-copy="cmd-claude" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.chatgpt"><b>ChatGPT</b>desktop app, and Codex</span>
+        <code id="cmd-chatgpt"></code>
+        <button class="btn-line" data-copy="cmd-chatgpt" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.claudeCode"><b>Claude Code</b>in a terminal</span>
+        <code id="cmd-claude-code"></code>
+        <button class="btn-line" data-copy="cmd-claude-code" data-i18n="mcp.copyLine">Copy</button>
+      </div>
+      <div class="connect-row">
+        <span class="who" data-i18n-html="mcp.web"><b>ChatGPT</b>in a browser</span>
+        <code id="mcp-url"></code>
+        <button class="btn-line" data-copy="mcp-url" data-i18n="mcp.copyLine">Copy</button>
+        <span class="connect-note" data-i18n-html="mcp.webNote">A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.</span>
+      </div>
+    </div>
+    <details>
+      <summary data-i18n="mcp.other">Any other MCP client: the config block</summary>
+      <pre id="mcp-json-code"></pre>
+      <div class="modal-foot" style="margin-top:8px;">
+        <span data-i18n-html="mcp.otherNote">A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.</span>
+        <button class="btn-line" id="copy-mcp" data-i18n="mcp.copy" style="flex:none;">Copy config</button>
+      </div>
+    </details>
     <div class="modal-foot">
-      <span data-i18n-html="mcp.foot">Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code></span>
-      <button class="btn-primary" id="copy-mcp" data-i18n="mcp.copy" style="flex:none;">Copy config</button>
+      <span data-i18n-html="mcp.foot">Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.</span>
     </div>
   </div>
 </div>
@@ -669,8 +712,12 @@ const I18N = {
     'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
     'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
     'mcp.title': 'Connect your AI assistant',
-    'mcp.body': 'CyberStudio speaks MCP, the standard way AI assistants call tools. Add <code>cyberstudio</code> as a local (stdio) MCP server in your assistant, then ask it in plain words. Its tool calls, such as <code>practice_skill</code>, <code>play_stage</code>, <code>move_hand</code> and <code>submit_real_eval</code>, drive this live workspace.',
-    'mcp.foot': 'Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code>', 'mcp.copy': 'Copy config',
+    'mcp.body': 'Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.',
+    'mcp.claude': '<b>Claude</b>desktop app', 'mcp.chatgpt': '<b>ChatGPT</b>desktop app, and Codex', 'mcp.claudeCode': '<b>Claude Code</b>in a terminal', 'mcp.web': '<b>ChatGPT</b>in a browser',
+    'mcp.webNote': 'A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.',
+    'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
+    'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.',
+    'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
     'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
     'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
     'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
@@ -681,7 +728,7 @@ const I18N = {
     'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
     'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
     'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Saved request ${id} on this computer. No real-robot lab is connected in this build.`,
-    'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.adopted': (name) => `New body created: ${name}`,
+    'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
   },
   cn: {
     'title': 'CyberStudio · 组装圣诞树', 'task.name': '组装圣诞树',
@@ -757,8 +804,12 @@ const I18N = {
     'cat.assembling-christmas': '长程双手装配', 'cat.cut-tape': '拆箱 · 使用工具', 'cat.open-box': '拆箱 · 铰接物体', 'cat.lift-box': '拆箱 · 双手抓取', 'cat.pour-parts': '拆箱 · 双手倾倒',
     'cat.tidy-up': '拆箱 · 非抓取推动', 'cat.glue-base': '打胶 · 使用工具', 'cat.assemble-tree': '组装 · 双手插装',
     'mcp.title': '接入你的 AI 助手',
-    'mcp.body': 'CyberStudio 支持 MCP，这是 AI 助手调用工具的通用方式。在你的助手里把 <code>cyberstudio</code> 添加为本地（stdio）MCP 服务，然后用大白话提要求就行。它调用的工具，比如 <code>practice_skill</code>、<code>play_stage</code>、<code>move_hand</code>、<code>submit_real_eval</code>，会直接驱动这个工作台。',
-    'mcp.foot': 'Claude Code、Codex、Gemini CLI 的插件见 README。Agent 技能文件：<code>skills/cyberstudio/SKILL.md</code>', 'mcp.copy': '复制配置',
+    'mcp.body': 'Claude 和 ChatGPT 可以替你指挥这双手。按你用的应用，在终端里运行对应的那一行。命令会说明它改了哪个文件，并保留旧文件的副本；加上 <code>--remove</code> 可以撤销。然后退出应用再打开，用大白话提要求就行。',
+    'mcp.claude': '<b>Claude</b>桌面版', 'mcp.chatgpt': '<b>ChatGPT</b>桌面版，以及 Codex', 'mcp.claudeCode': '<b>Claude Code</b>终端里用', 'mcp.web': '<b>ChatGPT</b>浏览器里用',
+    'mcp.webNote': '浏览器不能启动你电脑上的程序，所以要通过你自己 OpenAI 账号的隧道把这个地址交给它。同一条命令把结尾换成 <code>connect chatgpt-web</code> 会打印步骤。这个地址没有密码。',
+    'mcp.other': '其他 MCP 客户端：配置块', 'mcp.otherNote': '本地（stdio）服务。Claude Code、Codex、Gemini CLI 的插件见 README。',
+    'mcp.foot': '可以这样说：“领一个叫 Eve 的身体，练习组装圣诞树，告诉我它断在哪一步。” 助手从这里汇报的一切都是仿真；练习成功率的证据级别是 <code>surrogate</code>。',
+    'mcp.copy': '复制配置', 'mcp.copyLine': '复制',
     'close': '关闭', 'cancel': '取消', 'rp.title': '教师参考回放', 'rp.sub': '· 物理仿真里录制，不是训练出来的策略',
     'ad.title': '创建一个新身体', 'ad.body': '每个身体是两只 Virtual CyberDex 手，有自己的 <code>BODY.yaml</code>、持久的 <code>MEMORY.md</code> 和 <code>skills/</code> 文件夹。', 'ad.ph': '起个名字，例如 Eve、Nova', 'ad.ok': '创建',
     'clip.sub': '2 × Virtual CyberDex v1 · 每只手 23-DoF · 关键帧动作预览', 'clip.stage': (no, n, label) => `阶段 ${no} / ${n} · ${label}`,
@@ -769,7 +820,7 @@ const I18N = {
     'toast.budget': '练习没有开始：这个身体的练习预算用完了。可以点左上角「+ 新身体」另建一个，或者调高它 state.json 里的 budget_limit_usd。',
     'toast.chatErr': (m) => '对话出错：' + m, 'toast.nothing': '还没有可以重放的动作。先点「播放任务」。', 'toast.noResult': '还没有结果。先点「练习」。',
     'toast.saved': (path) => `已保存 ${path}`, 'toast.ticket': (id) => `申请 ${id} 已保存在这台电脑上。这个版本没有接入真机实验室。`,
-    'toast.feishuOk': (id) => `报告已发到飞书（${id}）`, 'toast.feishuErr': (m) => '飞书出错：' + m, 'toast.copied': '已复制 MCP 配置', 'toast.adopted': (name) => `新身体已创建：${name}`,
+    'toast.feishuOk': (id) => `报告已发到飞书（${id}）`, 'toast.feishuErr': (m) => '飞书出错：' + m, 'toast.copied': '已复制 MCP 配置', 'toast.copiedLine': '已复制', 'toast.adopted': (name) => `新身体已创建：${name}`,
   },
 };
 let LANG = /^(cn|zh)/i.test(urlParams.get('lang') || store.get('cs.lang') || navigator.language || 'en') ? 'cn' : 'en';
@@ -1969,10 +2020,24 @@ $('btn-feishu').onclick = async () => {
 
 $('btn-mcp').onclick = () => $('modal-mcp').classList.add('open');
 $('close-mcp').onclick = () => $('modal-mcp').classList.remove('open');
+// The clipboard API only exists on https and on localhost. The page is also opened by address on a local network.
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.cssText = 'position:fixed;opacity:0;';
+  document.body.appendChild(box);
+  box.select();
+  try { document.execCommand('copy'); } finally { box.remove(); }
+  return Promise.resolve();
+}
 $('copy-mcp').onclick = () => {
-  navigator.clipboard.writeText($('mcp-json-code').textContent);
+  copyText($('mcp-json-code').textContent);
   toast(tr('toast.copied'));
 };
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.onclick = () => { copyText($(btn.dataset.copy).textContent); toast(tr('toast.copiedLine')); };
+});
 
 $('btn-adopt').onclick = () => {
   $('adopt-name-input').value = '';
@@ -1996,6 +2061,8 @@ $('confirm-adopt').onclick = async () => {
   applyLang();
   meta = await api('/api/meta');
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
+  for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;
+  $('mcp-url').textContent = location.origin + '/mcp';
   applyLang();   // the skill list, the note under the result and the stage strip need meta
 
   await refreshState();

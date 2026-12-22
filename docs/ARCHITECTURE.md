@@ -3,8 +3,8 @@
 ## Components
 
 ```text
- agent (plugin or any MCP client)        person (browser, terminal)
-            │  MCP over stdio                     │  HTTP / CLI
+ agent (desktop app, plugin, MCP client) person (browser, terminal)
+            │  MCP over stdio or HTTP /mcp        │  HTTP / CLI
             ▼                                     ▼
  ┌──────────────────────────── CyberStudioAgent ────────────────────────────┐
  │  mcp_server.py   server.py + web/   cli.py                               │
@@ -36,7 +36,8 @@
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
 | `server.py`, `web/` | Local HTTP API, the workspace page, the teacher replay page, the physics lab page and the arena page |
-| `mcp_server.py` | JSON-RPC over stdio, 15 tools. Records the connected client's name from the handshake |
+| `mcp_server.py` | 15 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
+| `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
 | `cli.py` | The `cyberstudio` command |
 
 ## Plugin shell
@@ -50,6 +51,21 @@ The folder `CyberStudioAgent/` is also an agent plugin. Every manifest starts th
 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Codex | Codex substitutes no variable, so the server sets `"cwd": "."`, which Codex resolves against the plugin folder |
 | `gemini-extension.json` | Gemini CLI | `${extensionPath}` |
 | `skills/cyberstudio/SKILL.md` | All of them | The skill file that tells an agent what the tools are and what it may claim |
+
+## Packages and desktop apps
+
+`packaging/build.py` writes four files into `dist/`: the wheel, its source distribution, a `.mcpb` bundle for the Claude desktop app (the package files of the wheel, `run.py`, a manifest and an icon) and an installer archive (`install.sh`, a double-click wrapper for macOS, the wheel, the bundle and a guide). The archives are written with fixed dates, so the same sources give the same bytes. `install.sh` creates a virtual environment in `~/.cyberstudio/venv` from the wheel next to it and uses no network.
+
+`connect.py` adds this copy to the apps on the machine. It writes the server entry with absolute paths, because a desktop app does not start with the shell's `PATH`: a checkout is started as `python run.py mcp`, an install through its own `cyberstudio` command. It never uses `python -m cyberstudio`, which would load a folder named `cyberstudio` from wherever the app happens to start the server.
+
+| App | What `cyberstudio connect` changes |
+|---|---|
+| Claude desktop app | One entry under `mcpServers` in `claude_desktop_config.json` |
+| ChatGPT desktop app, Codex | One `[mcp_servers.cyberstudio]` table in `~/.codex/config.toml` |
+| Claude Code | Nothing directly: it runs `claude mcp add-json --scope user` |
+| ChatGPT in a browser | Nothing: it prints how to reach `/mcp` |
+
+The first two keep the file as it was next to it and are written in one step. A file that is not valid JSON or TOML is left untouched.
 
 The marketplaces that list the plugin are at the repository root: `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
 

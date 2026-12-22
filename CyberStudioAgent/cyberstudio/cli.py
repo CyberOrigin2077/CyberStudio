@@ -6,6 +6,7 @@ cyberstudio — command line.
   cyberstudio init                      Create a body and print the MCP config for your agent
   cyberstudio run [--port 8791]         Open the 3D workspace and the HTTP API
   cyberstudio mcp                       Serve MCP over stdio (any MCP client; also packaged as an agent plugin)
+  cyberstudio connect [app]             Add this copy to Claude, ChatGPT or Claude Code, and say what was written
   cyberstudio practice [--seed N]       Practice the Assembling Christmas chain or one of its policies
   cyberstudio verify <eval_cert.json>   Re-run a practice from its certificate and compare
   cyberstudio skill list|info|validate  Inspect and check skill packages
@@ -57,8 +58,42 @@ def _cmd_init(args) -> int:
     print(f"  Home      : {HOME}  (override with CYBERSTUDIO_HOME)")
     print("\nAdd this MCP server to your agent:")
     _print(mcp_config())
-    print("\nNext:\n  cyberstudio run        open the 3D workspace\n  cyberstudio practice   practice the 12-stage chain once")
+    print("\nNext:\n  cyberstudio run        open the 3D workspace\n  cyberstudio practice   practice the 12-stage chain once"
+          "\n  cyberstudio connect    add this server to Claude, ChatGPT or Claude Code for you")
     return 0
+
+
+def _cmd_connect(args) -> int:
+    from . import connect
+    from .paths import HOME
+    st = _style(args)
+    if not args.app:
+        rows = connect.status()
+        if args.json:
+            _print({"cli": connect.cli_name(), "server": connect.launch_entry(), "home": str(HOME), "apps": rows})
+            return 0
+        from .term import table
+        tone = {"connected": "green", "not connected": "yellow", "connected to another copy": "yellow"}
+        cli = connect.cli_name()
+        print(st.bold(f"cyberstudio connect {st.dot()} which AI apps can call this copy"))
+        _show(table(st, [], [[(r["client"], "bold"), r["label"], (r["state"], tone.get(r["state"], "dim"))] for r in rows]))
+        print(f"\n  This copy starts with: {connect.entry_text(connect.launch_entry())}\n  Its bodies are kept in: {HOME}")
+        print(f"\n  Connect one:   {cli} connect claude\n  Connect all:   {cli} connect all"
+              "\n  `--remove` takes the server out again. `--dry-run` writes nothing.")
+        return 0
+    apps = [r["client"] for r in connect.status() if r["found"] and r["client"] != "chatgpt-web"] if args.app == "all" else [args.app]
+    if not apps:
+        raise RuntimeError("No Claude desktop app, ChatGPT desktop app, Codex or Claude Code was found on this machine.")
+    results = [connect.connect(app, remove=args.remove, dry_run=args.dry_run, port=args.port) for app in apps]
+    if args.json:
+        _print(results)
+    else:
+        for i, res in enumerate(results):
+            mark = st.ok("ok") if res["ok"] else st.bad("not done")
+            print(("\n" if i else "") + f"{st.bold(res['label'])}  {'' if res['client'] == 'chatgpt-web' else mark}".rstrip())
+            for line in res["lines"]:
+                print(f"  {line}")
+    return 0 if all(r["ok"] for r in results) else 1
 
 
 def _cmd_run(args) -> int:
@@ -352,8 +387,17 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--open", action="store_true", help="Open the workspace in the default browser")
         p.set_defaults(fn=_cmd_run)
 
-    p = sub.add_parser("mcp", help="Serve MCP JSON-RPC over stdio")
+    p = sub.add_parser("mcp", help="Serve MCP JSON-RPC over stdio. `cyberstudio run` serves the same tools over HTTP at /mcp")
     p.set_defaults(fn=lambda a: (__import__("cyberstudio.mcp_server", fromlist=["serve_stdio"]).serve_stdio(), 0)[1])
+
+    p = sub.add_parser("connect", help="Add this copy to Claude, ChatGPT or Claude Code, and say exactly what was written")
+    p.add_argument("app", nargs="?", choices=["claude", "chatgpt", "claude-code", "chatgpt-web", "all", "claude-desktop", "codex"],
+                   help="Without one: list the apps on this machine and whether each is connected. Nothing is written")
+    p.add_argument("--remove", action="store_true", help="Take the cyberstudio server out again")
+    p.add_argument("--dry-run", action="store_true", help="Say what would be written and write nothing")
+    p.add_argument("--port", type=int, default=8791, help="The workspace port named in the chatgpt-web steps")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=_cmd_connect)
 
     p = sub.add_parser("practice", help="Practice the Assembling Christmas chain or one of its policies")
     p.add_argument("--body", default="Adam")

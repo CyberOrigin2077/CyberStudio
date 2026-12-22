@@ -12,7 +12,7 @@ Every robot result in this repository is simulation. None was measured on a phys
 
 | Folder | What it is | Runs on |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools that installs as a plugin in Claude Code, Codex and Gemini CLI, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
+| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
 | [`CyberStudioWeb/`](CyberStudioWeb/) | The offline researcher showcase: recorded whole-body skills, first-person and demonstration video. Read [`PRODUCT.md`](CyberStudioWeb/PRODUCT.md) first. | Any laptop, Python 3.9+ |
 
@@ -30,6 +30,15 @@ cyberstudio practice         # practice the 12-stage chain once and write a cert
 ```
 
 Without installing: `cd CyberStudioAgent && python3 run.py run --open`.
+
+### Let Claude or ChatGPT call it
+
+```bash
+cyberstudio connect          # which AI apps are on this machine; writes nothing
+cyberstudio connect all      # add the server to Claude, ChatGPT and Claude Code, and say what was written
+```
+
+Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. For a machine with nothing but Python, `python3 packaging/build.py` in `CyberStudioAgent/` builds an installer archive (`install.sh`, the wheel, a `.mcpb` bundle for the Claude desktop app and a guide in English and Chinese). What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
 
 ### As an agent plugin (no install step)
 
@@ -90,9 +99,10 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 146 tests: hub, practice, certificates, arena, plugin, MCP over stdio, HTTP, CLI session, physics recordings
+python3 -m unittest discover -s tests      # 175 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 47 browser checks
+node tests/e2e_ui.js                       # 50 browser checks
+python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
 ```
 
 ## Hardware notes

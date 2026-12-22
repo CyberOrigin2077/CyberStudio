@@ -9,7 +9,7 @@ The `cyberstudio` MCP server gives you a body named `Adam`: two **Virtual CyberD
 
 Installed as a plugin, the server starts with your session and needs nothing else: Python 3.9+ and no third-party packages. Bodies, certificates and arena entries are kept in `~/.cyberstudio`, so every agent client on this machine sees the same bodies. Call `open_workspace` when the user wants to watch: it starts the local 3D page and returns its URL.
 
-Without the plugin, add the server to any MCP client: `{"mcpServers": {"cyberstudio": {"command": "cyberstudio", "args": ["mcp"]}}}` after `pip install ./CyberStudioAgent`.
+Without the plugin: after installing, `cyberstudio connect all` adds the server to the Claude and ChatGPT desktop apps and to Claude Code, and `cyberstudio connect --json` prints the block for any other MCP client.
 
 ## The task
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay, the arena page and the JSON API behind them.
+CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay, the arena page, the JSON API behind
+them, and the MCP tools at /mcp.
 Zero external dependencies (Python 3.8+ stdlib ThreadingHTTPServer).
 """
 
@@ -8,7 +9,6 @@ import hashlib
 import json
 import mimetypes
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cyberstudio import __version__, arena
 from cyberstudio.backends import list_backends
+from cyberstudio.connect import cli_name, mcp_config
 from cyberstudio.engine import (
     CYBERHUB_SKILLS, HUB, JOINT_SPECS, POSES, STAGE_BY_ID, TACTILE_CHANNELS, TASK_ID, BudgetExceeded, task_meta,
 )
@@ -73,19 +74,6 @@ def ensure_workspace(port: int = 8791, host: str = "127.0.0.1") -> dict:
             proc.terminate()
     raise RuntimeError(f"No free port between {port} and {port + 9} for the workspace page.")
 
-
-def mcp_config() -> dict:
-    """The MCP server entry a host agent needs, for however this copy was installed."""
-    launcher = PACKAGE_ROOT.parent / "run.py"
-    if shutil.which("cyberstudio"):
-        entry = {"command": "cyberstudio", "args": ["mcp"]}
-    elif launcher.exists():
-        entry = {"command": sys.executable or "python3", "args": [str(launcher), "mcp"]}
-    else:
-        entry = {"command": sys.executable or "python3", "args": ["-m", "cyberstudio", "mcp"]}
-    if os.environ.get("CYBERSTUDIO_HOME"):
-        entry["env"] = {"CYBERSTUDIO_HOME": str(HOME)}
-    return {"mcpServers": {"cyberstudio": entry}}
 
 
 def reference_replay(skill_id: str, stride: int = 4) -> dict:
@@ -344,6 +332,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
         body_name = (qs.get("body") or ["Adam"])[0]
 
+        if parsed.path == "/mcp":
+            return self._mcp("GET")
         if parsed.path in ("/", "/index.html"):
             return self._serve_file(WEB_ROOT / "index.html")
         if parsed.path in ("/replay", "/replay.html"):
@@ -383,6 +373,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     "hub_fingerprint": hub_fingerprint(),
                     "home_id": HOME_ID,
                     "mcp_config": mcp_config(),
+                    "cli": cli_name(),
                 }
             )
 
@@ -424,8 +415,33 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
         self.send_error(HTTPStatus.NOT_FOUND)
 
+    def _mcp(self, method: str) -> None:
+        """MCP over HTTP for clients that take a URL instead of a command. The tools are the ones `cyberstudio mcp` serves."""
+        from cyberstudio import mcp_server   # imported here because mcp_server imports this module
+        n = int(self.headers.get("Content-Length") or 0)
+        host, port = self.server.server_address[:2]
+        local = f"http://{'127.0.0.1' if host in ('', '0.0.0.0', '::') else host}:{port}"
+        status, headers, payload = mcp_server.handle_http(method, self.headers, self.rfile.read(n) if n > 0 else b"", local)
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else b""
+        self.send_response(status)
+        for key, value in headers.items():
+            self.send_header(key, value)
+        if data:
+            self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_DELETE(self) -> None:
+        if urlparse(self.path).path == "/mcp":
+            return self._mcp("DELETE")
+        self.send_error(HTTPStatus.NOT_FOUND)
+
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/mcp":
+            return self._mcp("POST")
         if parsed.path == "/api/clip":   # raw video bytes, not JSON
             qs = parse_qs(parsed.query)
             try:

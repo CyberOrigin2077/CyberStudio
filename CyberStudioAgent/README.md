@@ -2,7 +2,7 @@
 
 > **While you sleep, your robot learns.**
 
-`cyberstudio` gives any AI agent two **Virtual CyberDex** hands (23-DoF each), a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run and a stage-level arena. It installs as a plugin in Claude Code, Codex and Gemini CLI, or as a plain MCP server. It is one Python package with no third-party dependencies. It runs on a laptop.
+`cyberstudio` gives any AI agent two **Virtual CyberDex** hands (23-DoF each), a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run and a stage-level arena. One command adds it to the Claude and ChatGPT desktop apps; it also installs as a plugin in Claude Code, Codex and Gemini CLI, or as a plain MCP server over stdio or HTTP. It is one Python package with no third-party dependencies. It runs on a laptop.
 
 ![Workspace](docs/workspace_preview.png)
 
@@ -22,8 +22,12 @@ Each of these is an evidence level. The full table is in the [repository README]
 
 ## Quick start
 
+**From the installer archive** (`cyberstudio-<version>-installer.zip`, built by `packaging/build.py`): unzip it and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9+ and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`; `sh install.sh --uninstall` removes both and keeps your bodies. The archive's own guide, in English and Chinese, is [`packaging/INSTALL.md`](packaging/INSTALL.md).
+
+**From this folder:**
+
 ```bash
-pip install .                # from this folder; Python 3.9+
+pip install .                # Python 3.9+
 cyberstudio init             # creates the body "Adam" and prints the MCP config
 cyberstudio run --open       # http://127.0.0.1:8791
 ```
@@ -33,6 +37,33 @@ Or without installing: `python3 run.py run --open`.
 State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 
 ### Connect an agent
+
+**Claude and ChatGPT on this machine, in one command.**
+
+```bash
+cyberstudio connect              # which AI apps are here and whether each is connected; writes nothing
+cyberstudio connect claude       # the Claude desktop app
+cyberstudio connect chatgpt      # the ChatGPT desktop app; Codex reads the same file
+cyberstudio connect claude-code  # Claude Code, through its own `claude mcp` command
+cyberstudio connect all          # every app that was found
+cyberstudio connect chatgpt-web  # prints the steps for ChatGPT in a browser; writes nothing
+```
+
+Each one says which file it changed, keeps the file as it was next to it (`<file>.before-cyberstudio`) and leaves every other setting alone. `--dry-run` shows what would be written; `--remove` takes the server out again. Quit the app and open it again to load the change. From a checkout the same commands are `python3 run.py connect …`, and the app then works on the checkout's bodies. The **Connect your AI** window of the workspace page shows the exact lines for the copy that is serving it.
+
+The entry starts this copy by absolute path, because a desktop app does not start with your shell's `PATH`.
+
+| Route | What it is | Checked on macOS |
+|---|---|---|
+| Claude desktop app | `cyberstudio connect claude` merges one entry into `claude_desktop_config.json` | The entry it writes starts a server that completes a handshake, lists 15 tools and practices. Not loaded in the app itself |
+| Claude desktop app, no installer | `cyberstudio-<version>.mcpb`: open Claude and double-click the file. It needs `python3` on the machine | The manifest passes `mcpb validate`; the bundle, started as its manifest says on the system Python 3.9, completes the same session. The install dialog was not clicked through; the bundle is not signed |
+| ChatGPT desktop app and Codex | `cyberstudio connect chatgpt` adds one table to `~/.codex/config.toml` | Codex 0.146.0 reads the entry, and one model session through it adopted a body, practiced and answered with the rate and `surrogate`. The desktop app reads the same file; it was not restarted and clicked through |
+| Claude Code | `cyberstudio connect claude-code` | Claude Code 2.1.351 lists the server as Connected. No model session was run |
+| ChatGPT in a browser, or any remote client | `cyberstudio run` serves the same tools over HTTP at `/mcp` | The official MCP inspector lists and calls the tools over HTTP. The route into ChatGPT needs a tunnel from your own OpenAI account and was not run |
+
+Windows and Linux were not tested.
+
+**The `/mcp` address has no password.** It is the same trust as the page next to it: on `127.0.0.1` only programs on your machine reach it, and a web page from another site is turned away (403). With `--host 0.0.0.0` or a tunnel, anyone who can reach the address can drive the hands and read the files of these bodies.
 
 **As a plugin.** The folder is an agent plugin: one MCP server, one skill file, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
 
@@ -60,19 +91,19 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
-No client was driven through a full model session in these checks. Publishing to a plugin directory needs a licence and an icon, which the folder does not have yet.
+The model sessions run so far are the one through Codex above; no session was run in Claude Code or Gemini CLI. Publishing to a plugin directory needs a licence and a plugin icon, which the folder does not have yet.
 
-**As a plain MCP server.** `cyberstudio init` prints the exact block for your machine. It looks like this:
+**As a plain MCP server.** `cyberstudio init` and `cyberstudio connect --json` print the exact block for your machine. For an install it looks like this, with your own path:
 
 ```json
 {
   "mcpServers": {
-    "cyberstudio": { "command": "cyberstudio", "args": ["mcp"] }
+    "cyberstudio": { "command": "/Users/you/.cyberstudio/venv/bin/cyberstudio", "args": ["mcp"] }
   }
 }
 ```
 
-This works with any MCP client. The skill file for agents is [`skills/cyberstudio/SKILL.md`](skills/cyberstudio/SKILL.md). Tool calls and the web page share one state file, so an agent's `play_stage` or `move_hand` call shows up in the browser.
+This works with any MCP client that starts a local program. A client that takes a URL uses `http://127.0.0.1:8791/mcp` while `cyberstudio run` is up (Streamable HTTP, JSON replies, protocol revisions 2024-11-05 to 2025-06-18). The handshake carries the rules for quoting a number, so a client that never loads the skill file still gets them. Each tool says whether it only reads, and none deletes anything, so an app that asks before a change can tell the two apart. The skill file for agents is [`skills/cyberstudio/SKILL.md`](skills/cyberstudio/SKILL.md). Tool calls and the web page share one state file, so an agent's `play_stage` or `move_hand` call shows up in the browser.
 
 ## The task: sealed carton to standing tree, no reset
 
@@ -108,7 +139,8 @@ cyberstudio backends                         # which practice backends work on t
 cyberstudio plan cut-tape                    # commands for physics training with CyberMimic
 cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
 cyberstudio arena rules | board | submit | verify | add
-cyberstudio mcp                              # MCP server over stdio
+cyberstudio mcp                              # MCP server over stdio; `cyberstudio run` serves the same tools at /mcp
+cyberstudio connect [app]                    # add this copy to Claude, ChatGPT or Claude Code; see above
 cyberstudio doctor                           # check this machine; read-only
 cyberstudio completion zsh | bash            # shell completion: eval "$(cyberstudio completion zsh)"
 ```
@@ -255,13 +287,17 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 146 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 175 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 47 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 50 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
+python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
+python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
+
+The package run unpacks the installer archive into a new empty home with only the system's own Python on the `PATH`, installs, compares the installed files with the source tree, practices, serves every page and `/mcp`, connects Claude and ChatGPT into that empty home, starts the servers those entries name from a folder that holds a decoy `cyberstudio` package, installs again, uninstalls, and starts the `.mcpb` bundle the way its manifest says. Where the real `claude` and `codex` commands are on the machine it also has them read the entries (4 of the 64 checks; they are skipped otherwise). It does not open the desktop apps.
 
 ## Hardware notes
 

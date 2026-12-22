@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """
-CyberStudio — MCP (Model Context Protocol) JSON-RPC 2.0 stdio server.
-Zero external dependencies (Python 3.8+ stdlib).
-Works with any MCP client. The same server is what the agent plugin (plugin.json, mcp.json) starts.
+CyberStudio — MCP (Model Context Protocol) JSON-RPC 2.0 server, over stdio and over HTTP.
+Zero external dependencies (Python 3.9+ stdlib).
+Works with any MCP client. The stdio server is what the agent plugin (plugin.json, mcp.json), the Claude Desktop bundle
+and `cyberstudio connect` start. The workspace page serves the same tools at /mcp (Streamable HTTP) for clients that
+take a URL instead of a command.
 """
 
+import ipaddress
 import json
+import secrets
 import signal
 import sys
+import threading
+from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Mapping, Optional, Tuple
+from urllib.parse import urlparse
 
 # Ensure package root is importable when invoked as a script
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -23,7 +30,20 @@ from cyberstudio.server import ensure_workspace
 from cyberstudio.skillpack import EVIDENCE_LEVELS
 from cyberstudio.workspace import PhysicalWorkspace
 
-PROTOCOL_VERSION = "2024-11-05"
+# Revisions this server speaks. It answers with the one the client asked for, or the newest it knows.
+PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18")
+PROTOCOL_VERSION = PROTOCOL_VERSIONS[-1]
+
+# Sent in the handshake, so a client that never loads the skill file still gets the rules for quoting a number.
+INSTRUCTIONS = (
+    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. Everything is simulation; nothing here "
+    "comes from a physical robot. Practice numbers come from a parametric practice model with no physics: report them "
+    "as evidence 'surrogate', never as physics or real-hardware results. play_stage and move_hand show a keyframe "
+    "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-evaluation ticket is a "
+    "local file and a request, never a result. Arena season 0 tests the pipeline and has no ranking weight. "
+    "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
+    "then get_morning_report. open_workspace gives the user a 3D page to watch."
+)
 
 TOOLS_SCHEMA = [
     {
@@ -202,14 +222,23 @@ TOOLS_SCHEMA = [
     },
 ]
 
+# What each tool does to the machine, for apps that ask their user before a tool that changes something.
+# Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
+# so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
+READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena")
+OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
+for _tool in TOOLS_SCHEMA:
+    _tool["annotations"] = {"readOnlyHint": _tool["name"] in READ_ONLY_TOOLS, "destructiveHint": False,
+                            "openWorldHint": _tool["name"] in OPEN_WORLD_TOOLS}
+
 
 # What the connected client said about itself in the MCP handshake. Recorded on certificates as declared.
 _CLIENT: Dict[str, str] = {}
 _WORKSPACE_PROC = None
 
 
-def _agent(args: Dict[str, Any]) -> Dict[str, Any]:
-    return {"via": "mcp", "client": _CLIENT.get("name", ""), "client_version": _CLIENT.get("version", ""), "model": args.get("agent_model")}
+def _agent(args: Dict[str, Any], client: Mapping[str, str]) -> Dict[str, Any]:
+    return {"via": "mcp", "client": client.get("name", ""), "client_version": client.get("version", ""), "model": args.get("agent_model")}
 
 
 def _stop_workspace() -> None:
@@ -219,10 +248,14 @@ def _stop_workspace() -> None:
     _WORKSPACE_PROC = None
 
 
-def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, str]] = None, workspace_url: Optional[str] = None) -> Dict[str, Any]:
+    """Run one tool. `client` is what the caller said about itself in its handshake. `workspace_url` is set when the
+    workspace page itself is serving the call, so `open_workspace` has nothing to start."""
+    client = _CLIENT if client is None else client
     body_name = str(args.get("body") or args.get("name") or "Adam")
     ws = PhysicalWorkspace(body_name)
-    ws.ensure_initialized()
+    if name not in READ_ONLY_TOOLS:
+        ws.ensure_initialized()
 
     if name == "adopt_body":
         state = ws.load_state()
@@ -293,7 +326,7 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             human_demo_boost=float(args.get("human_demo_boost", 0.0)),
             seed=int(args["seed"]) if args.get("seed") is not None else None,
             backend=str(args.get("backend") or "surrogate"),
-            agent=_agent(args),
+            agent=_agent(args, client),
         )
 
     if name == "read_physical_memory":
@@ -303,7 +336,7 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     if name == "submit_real_eval":
-        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester") or _CLIENT.get("name") or "MCP agent"))
+        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester") or client.get("name") or "MCP agent"))
 
     if name == "send_morning_report":
         return send_feishu_report(ws.load_state(), user_id=args.get("user_id"))
@@ -315,6 +348,9 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return get_backend("mimic").plan(args["skill_id"])
 
     if name == "open_workspace":
+        if workspace_url:
+            return {"url": workspace_url, "arena_url": workspace_url + "/arena", "started": False,
+                    "note": "This call was served by the workspace page itself; it is already running."}
         global _WORKSPACE_PROC
         port = int(args.get("port") or 8791)
         if not 1024 <= port <= 65500:
@@ -337,9 +373,9 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         unit = str(args.get("unit") or "")
         if args.get("physics_log"):
             entry = arena.make_entry(unit, physics_log=str(args["physics_log"]), checkpoint=args.get("checkpoint"),
-                                     author=str(args.get("author") or ""), agent=_agent(args))
+                                     author=str(args.get("author") or ""), agent=_agent(args, client))
             return arena.add_entry(entry)
-        return arena.submit_from_body(ws, unit, author=str(args.get("author") or ""), agent=_agent(args))
+        return arena.submit_from_body(ws, unit, author=str(args.get("author") or ""), agent=_agent(args, client))
 
     raise ValueError(f"Unknown tool: {name}")
 
@@ -349,53 +385,45 @@ def send_msg(obj: Dict[str, Any]) -> None:
     sys.stdout.flush()
 
 
-def handle_request(req: Dict[str, Any]) -> None:
+def _rpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Answer one JSON-RPC message from either transport. None for a notification or a response: those expect no reply.
+    `client` is filled in by `initialize` and read by the tool calls that follow it."""
+    if not isinstance(req, dict):
+        return _rpc_error(None, -32600, "Invalid request: expected a JSON object")
     req_id = req.get("id")
-    method = req.get("method", "")
-    params = req.get("params") or {}
+    method = req.get("method")
+    params = req.get("params") if isinstance(req.get("params"), dict) else {}
+    if req_id is None or not isinstance(method, str):
+        return None
 
-    # Notifications have no id and expect no reply
-    if req_id is None and method.startswith("notifications/"):
-        return
-
-    try:
-        if method == "initialize":
-            info = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
-            _CLIENT.clear()
-            _CLIENT.update({k: str(info[k]) for k in ("name", "version") if info.get(k)})
-            result = {
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}},
-                "serverInfo": {"name": "cyberstudio", "version": __version__},
-            }
-        elif method == "ping":
-            result = {}
-        elif method == "tools/list":
-            result = {"tools": TOOLS_SCHEMA}
-        elif method == "tools/call":
-            tname = params.get("name", "")
-            targs = params.get("arguments") or {}
-            out = execute_tool(tname, targs)
-            result = {
-                "content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}],
-                "isError": False,
-            }
-        else:
-            send_msg({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}})
-            return
-        send_msg({"jsonrpc": "2.0", "id": req_id, "result": result})
-    except Exception as exc:
-        if req_id is not None:
-            send_msg(
-                {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {
-                        "content": [{"type": "text", "text": f"Error: {exc}"}],
-                        "isError": True,
-                    },
-                }
-            )
+    if method == "initialize":
+        info = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
+        client.clear()
+        client.update({k: str(info[k]) for k in ("name", "version") if info.get(k)})
+        asked = params.get("protocolVersion")
+        result: Dict[str, Any] = {
+            "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSION,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "cyberstudio", "version": __version__},
+            "instructions": INSTRUCTIONS,
+        }
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": TOOLS_SCHEMA}
+    elif method == "tools/call":
+        try:
+            out = execute_tool(str(params.get("name") or ""), params.get("arguments") or {}, client, workspace_url)
+            result = {"content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}], "isError": False}
+        except Exception as exc:   # a failed tool is an answer the model can read and act on, not a protocol error
+            result = {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}
+    else:
+        return _rpc_error(req_id, -32601, f"Method not found: {method}")
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
 
 
 def serve_stdio() -> None:
@@ -409,11 +437,85 @@ def serve_stdio() -> None:
             try:
                 req = json.loads(line)
             except json.JSONDecodeError as exc:
-                send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}})
+                send_msg(_rpc_error(None, -32700, str(exc)))
                 continue
-            handle_request(req)
+            reply = handle_message(req, _CLIENT)
+            if reply is not None:
+                send_msg(reply)
     finally:
         _stop_workspace()
+
+
+# ---- Streamable HTTP: the same messages, one POST each, answered as plain JSON ----
+
+MAX_SESSIONS = 256
+_SESSIONS: "OrderedDict[str, Dict[str, str]]" = OrderedDict()
+_SESSIONS_LOCK = threading.Lock()
+_LOOPBACK = ("localhost", "127.0.0.1", "::1")
+
+
+def origin_allowed(origin: Optional[str], host: Optional[str]) -> bool:
+    """Whether a browser page at `origin` may call /mcp. Programs that are not browsers send no Origin and pass.
+    A page passes when it runs on this machine, or on the same literal IP address the request was sent to. Any other
+    name could be an outside site pointed at this machine (DNS rebinding), so it is refused."""
+    if not origin:
+        return True
+    try:
+        name = urlparse(origin).hostname or ""
+    except ValueError:
+        return False
+    if name in _LOOPBACK:
+        return True
+    try:
+        ipaddress.ip_address(name)
+        return name == urlparse("//" + (host or "")).hostname
+    except ValueError:
+        return False
+
+
+def handle_http(method: str, headers: Mapping[str, str], body: bytes, workspace_url: Optional[str] = None) -> Tuple[int, Dict[str, str], Any]:
+    """One HTTP request to /mcp as (status, response headers, JSON payload or None).
+    The server never opens a stream of its own, so GET is refused, as the transport allows."""
+    if not origin_allowed(headers.get("Origin"), headers.get("Host")):
+        return 403, {}, _rpc_error(None, -32600, "Origin not allowed. Call /mcp from this machine.")
+    session = headers.get("Mcp-Session-Id") or ""
+    if method == "DELETE":
+        with _SESSIONS_LOCK:
+            _SESSIONS.pop(session, None)
+        return 200, {}, None
+    if method != "POST":
+        return 405, {"Allow": "POST, DELETE"}, _rpc_error(None, -32600, "Send JSON-RPC messages to /mcp with POST.")
+    try:
+        message = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return 400, {}, _rpc_error(None, -32700, f"Parse error: {exc}")
+    version = headers.get("MCP-Protocol-Version")
+    if version and version not in PROTOCOL_VERSIONS:
+        return 400, {}, _rpc_error(None, -32600, f"Unsupported MCP-Protocol-Version '{version}'. Supported: {', '.join(PROTOCOL_VERSIONS)}.")
+    batch = message if isinstance(message, list) else [message]
+    if not batch:
+        return 400, {}, _rpc_error(None, -32600, "Invalid request: empty batch")
+
+    out_headers: Dict[str, str] = {}
+    starts_session = any(isinstance(m, dict) and m.get("method") == "initialize" for m in batch)
+    if starts_session:
+        session = secrets.token_urlsafe(24)
+        out_headers["Mcp-Session-Id"] = session
+        client: Dict[str, str] = {}
+    else:
+        # A session this process does not know (it restarted since) is served without a client name instead of being
+        # refused: the tools keep no other state per session, and not every client starts over after a 404.
+        with _SESSIONS_LOCK:
+            client = dict(_SESSIONS.get(session) or {})
+    replies = [r for r in (handle_message(m, client, workspace_url) for m in batch) if r is not None]
+    if starts_session:
+        with _SESSIONS_LOCK:
+            _SESSIONS[session] = client
+            while len(_SESSIONS) > MAX_SESSIONS:
+                _SESSIONS.popitem(last=False)
+    if not replies:
+        return 202, out_headers, None
+    return 200, out_headers, replies if isinstance(message, list) else replies[0]
 
 
 if __name__ == "__main__":

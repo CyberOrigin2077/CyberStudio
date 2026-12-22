@@ -83,6 +83,14 @@ function check(name, ok, detail = '') {
   await shot('workspace_hub');
   await ev(`document.getElementById('btn-mcp').click()`);
   check('MCP config names the cyberstudio server', /"cyberstudio"/.test(await ev(`document.getElementById('mcp-json-code').textContent`)));
+  check('connect window gives one command per app', await ev(`['claude', 'chatgpt', 'claude-code'].every(a => new RegExp(' connect ' + a + '$').test(document.getElementById('cmd-' + a).textContent))`),
+        await ev(`document.getElementById('cmd-claude').textContent`));
+  check('connect window shows the MCP address of this page', await ev(`document.getElementById('mcp-url').textContent`) === BASE + '/mcp');
+  const hello = await ev(`fetch(document.getElementById('mcp-url').textContent, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '0' } } }) })
+    .then(async r => r.status + ' ' + (r.headers.get('Mcp-Session-Id') ? 'session' : 'no-session') + ' ' + (await r.json()).result.serverInfo.name)`);
+  check('that address answers an MCP handshake', hello === '200 session cyberstudio', hello);
+  await shot('workspace_connect');
   await ev(`document.getElementById('close-mcp').click()`);
   check('workspace links to the arena', await ev(`!!document.getElementById('btn-arena')`));
 

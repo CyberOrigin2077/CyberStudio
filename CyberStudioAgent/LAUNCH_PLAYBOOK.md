@@ -26,7 +26,8 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 
 ### Day 2: harden (done)
 - [x] Hand model reduced from 29.6 MB to 6.7 MB, so a plain `git clone` is enough.
-- [x] 146 unit and interface tests, 47 browser checks, install tested in a fresh virtual environment.
+- [x] 175 unit and interface tests, 50 browser checks, and 64 checks that install the built packages into an empty home with the system Python.
+- [x] Offline installer, a `.mcpb` bundle for the Claude desktop app, and `cyberstudio connect` for Claude, ChatGPT and Claude Code. One model session run through Codex; the desktop apps themselves not clicked through yet.
 - [x] Agent plugin for Claude Code, Codex and Gemini CLI: install and server start checked in each. No full model session run yet.
 - [x] Certificates name the skill author and the directing agent. Arena skeleton (season 0, practice model, no ranking weight).
 - [x] README, architecture, skill package format, milestones.
@@ -38,7 +39,7 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 
 ## What to send an invited user
 
-- The repository link and the three commands: `pip install ./CyberStudioAgent`, `cyberstudio init`, `cyberstudio run --open`. For someone who lives in an agent client, the plugin install lines from the README instead.
+- The installer archive, or the repository link and the three commands: `pip install ./CyberStudioAgent`, `cyberstudio init`, `cyberstudio run --open`. For someone who uses Claude or ChatGPT, `cyberstudio connect all`; for someone who lives in an agent client, the plugin install lines from the README instead.
 - One clip recorded from the workspace. It already carries the watermark and the result panel.
 - One sentence on scope: simulation only, surrogate practice, physics training is the next milestone.
 

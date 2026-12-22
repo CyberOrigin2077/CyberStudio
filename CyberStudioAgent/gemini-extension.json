@@ -1,6 +1,6 @@
 {
   "name": "cyberstudio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Give your AI agent a body: two Virtual CyberDex hands (23-DoF each), a skill hub, a practice loop, certificates anyone can re-run and a stage-level arena. Simulation only.",
   "mcpServers": {
     "cyberstudio": {
