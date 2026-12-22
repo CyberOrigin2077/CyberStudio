@@ -4,6 +4,9 @@ CC0 1.0 • https://polyhaven.com/license
 Unmodified Poly Haven maps. Diffuse 2K, normal (OpenGL) 1K and roughness 1K.
 
 CyberDex.glb is the original CyberStudio workspace hand.
-hand_right.bin and hand_right.json are the CyberPhysics simulation rig.
-grips.json contains inverse-kinematics fits to its fingertip and palm surfaces.
+hand_right.bin and hand_right.json are the CyberPhysics simulation rig: the
+corrected export of the CyberDex CAD, mirrored into a right hand
+(tools/physics/hand_model.py).
+grips.json holds joint-limited fits of the thumb pad against the index and
+middle pads (tools/physics/grips.py).
 See vendor/ for the MuJoCo WebAssembly runtime licenses.

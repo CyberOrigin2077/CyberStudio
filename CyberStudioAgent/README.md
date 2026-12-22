@@ -337,11 +337,11 @@ The tests fail if any check in the committed recordings did not pass.
 - A passing check shows that the simulation is consistent with the numbers it was given. It does not show that it matches a real object.
 - The wrist is an ideal scripted rig. Finger servo gains and force limits are placeholders. The links of the hand do not collide with each other.
 - Soft bodies are linear-elastic: no plasticity, no creep, no foam collapse, no tearing or crumbling, and no dent that stays. The blocks are tetrahedral meshes. The foam slice is a grid of quadratic cells, because linear tetrahedra of the same size bend far too stiffly.
-- In the pinch probes the forearm reaches below the bench top. For the foam slice the table is left out of the hand's collisions for that reason.
+- The hand is the corrected export of the CyberDex CAD, mirrored into a right hand, with the thumb mounted as on the real hand. Its joint ranges are the placeholder ranges of that export. The policies of the 22 steps and the simulated hand on the Pinch page were made with the first export of the hand, whose thumb is mounted the wrong way round. The 22 steps are redrawn on the corrected hand, as said above; the Pinch page is not.
 - Friction is the solver's Coulomb model with one coefficient per pair, slightly softened. Static and sliding friction are the same, and an object creeps a little before it slides. "Starts to slide" is counted from 10 mm/s.
 - The bench or table and the room behind the probe are the page's backdrop. They were not simulated.
 
-The recordings are committed, so the page needs nothing beyond this package. To regenerate them from a checkout of this repository (the hand model is read from `CyberMimic/`):
+The recordings are committed, so the page needs nothing beyond this package. To regenerate them from a checkout of this repository (the hand model is `tools/physics/cyberdex/`, written by `tools/physics/hand_model.py` from the CAD export):
 
 ```bash
 pip install mujoco numpy scipy               # MuJoCo 4.x
@@ -350,7 +350,7 @@ python tools/physics/build.py soft           # the two foam-slice probes only
 python tools/physics/build.py lab --coarse   # one scene with coarse soft bodies, for a quick look
 ```
 
-The material table is `tools/physics/materials.py`, the probes are `tools/physics/probes.py`.
+The material table is `tools/physics/materials.py`, the probes are `tools/physics/probes.py`. `tools/physics/grips.py` writes the grasp poses of the hand in Objects.
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.

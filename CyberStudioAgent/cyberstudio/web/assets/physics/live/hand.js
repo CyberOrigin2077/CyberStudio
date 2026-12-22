@@ -1,5 +1,6 @@
-/* CyberDex v1. Pinch poses use the joint order and local axes of the Diag probe.
-   grips.json contains joint-limited fits to the three opposing finger surfaces.
+/* CyberDex v1, right hand, with the thumb mounted as on the real hand. Grasp
+   poses use the joint order and local axes of the Diag probe. grips.json holds
+   joint-limited fits of the thumb pad against the index and middle pads.
    The interpolated wrist frame is driven by a grasp constraint, not a policy. */
 window.loadDexHand = async function loadDexHand(scene, root) {
   const T=THREE, v=(...a)=>new T.Vector3(...a), q=()=>new T.Quaternion();

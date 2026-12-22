@@ -1,7 +1,7 @@
-/* Fit the original CyberDex PBR parts and the 24 Bind_* bones to the contact
- * rig. Each local calibration is rigid. The collision hand keeps its own FK.
- * P0 maps to the forearm link, P1 to the wrist, P2 to the palm, then the
- * five thumb links and the four joints of each of the other fingers. */
+/* Dress the contact rig in the CyberDex PBR parts and the 24 Bind_* bones.
+ * Both come from the same corrected hand model, so every visual part sits
+ * in the frame of its link: P0 on the forearm link, P1 on the wrist, P2 on
+ * the palm, then the five thumb links and the four links of each finger. */
 window.mountGlove = async function mountGlove({grip,links,frame,head}) {
   const T=window.THREE;
   if(!T.GLTFLoader || links.length!==25 || head.bodies.length!==25)throw Error('CyberDex rig unavailable');
@@ -12,37 +12,8 @@ window.mountGlove = async function mountGlove({grip,links,frame,head}) {
   const parts=Array.from({length:24},(_,i)=>root.getObjectByName('P'+i));
   if(!base||!skin||!parts.every(Boolean))throw Error('Incomplete CyberDex asset');
   const original=base.matrix.clone();base.updateMatrix();original.copy(base.matrix).invert();
-  // These transforms register each visual part in the simulated link frame.
-  // xyz in metres and quaternion xyzw. The 180 degree thumb carrier branch
-  // matches both hinge axes, resolving the cylindrical part's visual symmetry.
-  const registration=[
-    [0.0,0.0,0.0,1.0,0.0,0.0,0.0],
-    [0.0,0.0,0.0,1.0,0.0,0.0,0.0],
-    [0.0,0.0,-0.0005,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.0,0.0,0.5,0.8660254038],
-    [0.0,0.0,-0.00025,0.0,0.0,0.0223295445,0.9997506646],
-    [0.0,0.0,0.0,0.7071067812,0.7071067812,0.0,0.0],
-    [0.0,0.0,0.0,0.0,0.0,0.7071067812,0.7071067812],
-    [0.0,0.0,0.0,0.0,0.0,0.7071067812,0.7071067812],
-    [0.0,0.0,0.0,0.0,0.0,0.7223639621,0.6915130558],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.7071067812,0.0,0.0,0.7071067812],
-    [0.0,0.0,5e-05,0.0,0.0,0.1239045615,0.9922941397],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,0.0,0.0,0.0,1.0],
-    [0.0,0.0,0.0,1.0,0.0,0.0,0.0],
-    [0.0,0.0,0.0,0.0,0.0,0.0312624789,0.9995112092],
-    [0.0,0.0,0.0,0.0,0.0,0.0312624789,0.9995112092],
-    [0.0,0.0,0.0,0.0,0.0,0.0135346151,0.9999084029],
-    [0.0,0.0,0.0,0.7071067812,0.0,0.0,0.7071067812],
-    [0.0,0.0,0.0,0.0,0.0,-0.0244583503,0.9997008498],
-    [0.0,0.0,0.0,0.0,0.0,-0.0085520091,0.9999634309]
-  ];
-  const one=new T.Vector3(1,1,1);
-  const C=registration.map(a=>new T.Matrix4().compose(new T.Vector3().fromArray(a),new T.Quaternion().fromArray(a,3).normalize(),one));
+  // One correction per part, relative to its link. All are the identity.
+  const C=parts.map(()=>new T.Matrix4());
   const prefix=C.map((_,i)=>{
     const parent=head.bodies[i+1].parent-1;
     if(parts[i].parent!==(i===0?base:parts[parent]))throw Error('CyberDex hierarchy mismatch at P'+i);

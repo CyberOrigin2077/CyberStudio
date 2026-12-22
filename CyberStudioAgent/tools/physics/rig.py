@@ -1,5 +1,8 @@
 """One CyberDex right hand on a scripted wrist, for the physics probes.
 
+The hand is `cyberdex/right.xml` with the link surfaces of `cyberdex/meshes.npz`: the corrected export of the hand
+CAD, mirrored into a right hand by `hand_model.py`. Its thumb is mounted the way the real hand's is.
+
 The wrist is an ideal rig: a mocap target welded to a floating base, with the weight of the hand compensated.
 The finger joints are the position servos of the hand model; their gains and force limits are placeholders,
 scaled by `kp_scale`. Hand links collide with the objects of a probe but not with each other.
@@ -15,8 +18,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[3]
-HAND = REPO / "CyberMimic" / "src" / "dex_supermimic" / "assets" / "resources" / "cyberdex_v1"
+HAND = Path(__file__).resolve().parent / "cyberdex"
 SIDE = "right"
 TIPS = [f"{SIDE}_finger{k}_tip" for k in range(1, 6)]
 
@@ -41,10 +43,25 @@ def _vec(v):
     return " ".join(f"{x:.9g}" for x in v)
 
 
+def hand_meshes():
+    """The link surfaces as binary STL files in memory, keyed by the file names `right.xml` asks for."""
+    packed, out = np.load(HAND / "meshes.npz"), {}
+    for key in packed.files:
+        if not key.endswith("_v"):
+            continue
+        name = key[:-2]
+        lo, scale = packed[name + "_t"][:3], packed[name + "_t"][3]
+        face = packed[name + "_f"].astype(np.int64)
+        rec = np.zeros(len(face), np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]))
+        rec["v"] = (packed[key] * scale + lo)[face]
+        out[name + ".stl"] = b"\0" * 80 + np.uint32(len(face)).tobytes() + rec.tobytes()
+    return out
+
+
 def build(world="", top="", hand_pos=(0, 0, 0.25), hand_quat=PALM_DOWN, kp_scale=1.0, timestep=0.002, integrator="implicitfast"):
-    src = ET.parse(HAND / "mjcf" / f"{SIDE}.xml").getroot()
+    src = ET.parse(HAND / f"{SIDE}.xml").getroot()
     root = ET.Element("mujoco", model="probe")
-    ET.SubElement(root, "compiler", angle="radian", meshdir=str(HAND / "meshes" / SIDE), autolimits="true")
+    ET.SubElement(root, "compiler", angle="radian", autolimits="true")
     ET.SubElement(root, "option", timestep=str(timestep), cone="elliptic", impratio="10", integrator=integrator)
     root.append(src.find("asset"))
     wb = ET.SubElement(root, "worldbody")
@@ -74,7 +91,7 @@ def build(world="", top="", hand_pos=(0, 0, 0.25), hand_quat=PALM_DOWN, kp_scale
     root.append(act)
     xml = ET.tostring(root, encoding="unicode")
     xml = xml.replace("</worldbody>", world + "</worldbody>").replace("</mujoco>", top + "</mujoco>")
-    return mj.MjModel.from_xml_string(xml)
+    return mj.MjModel.from_xml_string(xml, hand_meshes())
 
 
 class Rig:

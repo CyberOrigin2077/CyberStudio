@@ -168,10 +168,11 @@ def friction_strip(tiles, force=2.0, speed=0.025):
 
 
 # --------------------------------------------------------------------------------------------- pinch, lift, slip
-def _pinch_shape(flex, opening):
-    """Grasp shape in the hand frame: index and middle slightly flexed as one jaw, the thumb tip opposite the middle of
-    their tips. Returns the world orientation that points the last phalanx of the fingers down with their pads facing
-    +y, the midpoint of the two fingertips in the hand frame, and the thumb joints for open and fully closed."""
+def _pinch_shape(flex, thick):
+    """Grasp shape in the hand frame: index and middle slightly flexed as one jaw, the pad of the thumb opposite the
+    middle of their two pads. Returns the world orientation that points the last phalanx of the fingers down with their
+    pads facing +y, the point between the two finger pads and the midpoint of the two fingertips in the hand frame,
+    the thumb joints as a function of its closure, and the gap between the pads when open and when closed."""
     k0 = Rig(hand_pos=(0, 0, 0), hand_quat=(1, 0, 0, 0))
     m0, d0 = k0.m, k0.d
     distal = [m0.body(f"right_finger{f}_link4").id for f in (2, 3)]
@@ -190,28 +191,70 @@ def _pinch_shape(flex, opening):
     palm_side = d0.xmat[distal[0]].reshape(3, 3) @ pad_local
     pad = np.cross(down, across)                      # normal of the plane through both fingertips; the index tip sits a little behind the middle one
     pad *= np.sign(pad.dot(palm_side)) / np.linalg.norm(pad)
+    side = np.cross(pad, -down)                       # across the grasp, along the faces of the object
     tips = 0.5 * (d0.site_xpos[k0.tip[2]] + d0.site_xpos[k0.tip[3]])
+
+    def skin(body):                                   # the collision surface of a link, in the hand frame
+        b = m0.body(body).id
+        g = next(g for g in range(m0.ngeom) if m0.geom_bodyid[g] == b and m0.geom_type[g] == mj.mjtGeom.mjGEOM_MESH and m0.geom_contype[g])
+        i = m0.geom_dataid[g]
+        vert = m0.mesh_vert[m0.mesh_vertadr[i]:m0.mesh_vertadr[i] + m0.mesh_vertnum[i]]
+        return lambda: d0.geom_xpos[g] + vert @ d0.geom_xmat[g].reshape(3, 3).T
+
+    # A flat face meets each finger where its surface reaches furthest towards the thumb, a little above the fingertip.
+    pads = [v[np.argmax(v @ pad)] for v in (skin(f"right_finger{f}_link4")() for f in (2, 3))]
+    grip = 0.5 * (pads[0] + pads[1])
     thumb = [f"right_finger1_joint{k}" for k in range(1, 6)]
     lim = np.array([m0.jnt_range[m0.joint(n).id] for n in thumb])
+    last, inner = skin("right_finger1_link5"), [skin(f"right_finger1_link{k}") for k in (3, 4)]
 
-    def thumb_ik(target, seeds):
-        def cost(q):
-            for n, v in zip(thumb, q):
-                d0.qpos[k0.qadr[n]] = v
-            mj.mj_kinematics(m0, d0)
-            return np.sum((d0.site_xpos[k0.tip[1]] - target) ** 2) + 1e-5 * np.sum(q ** 2)
-        return min((minimize(cost, s, bounds=lim, method="L-BFGS-B") for s in seeds), key=lambda r: r.fun).x
+    def thumb_pad(q):                                 # where the last link of the thumb reaches furthest towards the fingers
+        for n, v in zip(thumb, q):
+            d0.qpos[k0.qadr[n]] = v
+        mj.mj_kinematics(m0, d0)
+        v = last() - grip
+        y = v @ pad
+        w = np.exp(-(y - y.min()) / 0.0005)           # blended over the nearest half millimetre, so it moves smoothly with the joints
+        return (w / w.sum()) @ v, min(((s() - grip) @ pad).min() for s in inner)
 
-    # `q_far` lies beyond the object, so the thumb is stopped by it and its servo turns the remaining error into force.
-    q_far = thumb_ik(tips + 0.002 * pad, [np.zeros(5)] + [np.random.default_rng(i).uniform(lim[:, 0], lim[:, 1]) for i in range(16)])
-    q_open = thumb_ik(tips + opening * pad, [q_far])
-    R = np.stack([np.cross(pad, -down), pad, -down])
+    def cost(q, gap):
+        at, behind = thumb_pad(q)
+        lead = min(0.0, behind - (at.dot(pad) + 0.0015))                # the links behind the pad stay behind it
+        return (at.dot(pad) - gap) ** 2 + at.dot(side) ** 2 + at.dot(down) ** 2 + 4 * lead ** 2 + 1e-7 * np.sum(q ** 2)
+
+    def reach(gap, seeds):
+        q = min((minimize(cost, s, args=(gap,), bounds=lim, method="L-BFGS-B") for s in seeds), key=lambda r: r.fun).x
+        at, _ = thumb_pad(q)
+        return q, np.linalg.norm(at - gap * pad)
+
+    # The thumb closes along the grasp axis, straight at the finger pads, as far in each direction from the thickness
+    # of the object as it can follow that axis. Its closed end lies inside the object, so the thumb is stopped by it
+    # and its servo turns the remaining error into force.
+    STEP = 0.002
+    q0, miss = reach(thick, [np.zeros(5)] + [np.random.default_rng(i).uniform(lim[:, 0], lim[:, 1]) for i in range(16)])
+    if miss > 0.001:
+        raise RuntimeError(f"the thumb does not reach the fingers across {thick * 1000:.0f} mm at this flexion")
+    line = {0: q0}
+    for way, most in ((1, int(0.030 / STEP)), (-1, int((thick - 0.002) / STEP))):
+        for i in range(1, most + 1):
+            q, miss = reach(thick + way * i * STEP, [line[way * (i - 1)]])
+            if miss > 0.001:
+                break
+            line[way * i] = q
+    order = sorted(line, reverse=True)                # from open to closed
+    knots = np.array([line[i] for i in order])
+    wide, tight = thick + order[0] * STEP, thick + order[-1] * STEP
+
+    def closure(s):                                   # 0 open, 1 closed
+        return np.array([np.interp(s, np.linspace(0.0, 1.0, len(knots)), knots[:, j]) for j in range(5)])
+
+    R = np.stack([side, pad, -down])
     quat = np.zeros(4)
     mj.mju_mat2Quat(quat, R.flatten())
-    return quat, R, tips, q_open, q_far
+    return quat, R, grip, tips, closure, (wide, tight)
 
 
-def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
+def pinch_lift(material, flex=0.40, margin=3.2, kp_scale=4, below=0.012):
     """Thumb against index and middle finger on a plate held by a fixture. The thumb closes under force control,
     the fixture lets go, the hand lifts, then the thumb force is ramped down until the plate slides out."""
     mat = MATERIALS[material]
@@ -221,9 +264,11 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
     n_slip = mass * G / (2 * mu)                      # thumb force below which friction on the two faces cannot carry the weight
     n_hold = margin * n_slip
 
-    quat, R, tips, q_open, q_far = _pinch_shape(flex, 2 * hy + 0.045)
+    quat, R, grip, tips, thumb, (wide, _) = _pinch_shape(flex, 2 * hy)
     GAP, UP = 0.006, 0.06
-    hand_pos = np.array([0, -hy - 0.008 - GAP, PZ + hz - below]) - R @ tips
+    if wide < 2 * hy + GAP + 0.004:
+        raise RuntimeError("the open thumb does not clear the plate")
+    hand_pos = np.array([0, -hy - GAP, PZ + hz - below]) - R @ grip      # the finger pads start GAP in front of the plate, `below` its top edge
 
     dt = 0.001
     stand = (0.022, 0.022, (PZ - hz) / 2)
@@ -237,15 +282,15 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
     plate_vz = int(m.jnt_dofadr[m.joint("plate_free").id]) + 2
     fixture = m.equality("fixture").id
 
-    def pose(s):                                      # thumb closure: 0 open, 1 at `q_far`
-        rig.curl({2: flex, 3: flex, 4: 0.08, 5: 0.08}, thumb=q_open + s * (q_far - q_open))
+    def pose(s):                                      # thumb closure: 0 open, 1 closed
+        rig.curl({2: flex, 3: flex, 4: 0.08, 5: 0.08}, thumb=thumb(s))
 
     pose(0.0)
     rig.settle()
     p = rig.wrist().copy()
     rec = Recorder(rig, objects=["plate"])
     rec.event(0.0, "descend")
-    phase, t0, s, target, lift = "descend", 0.0, 0.0, 0.0, 0.0
+    phase, t0, s, target, lift, touch = "descend", 0.0, 0.0, 0.0, 0.0, None
     hold, hold_use, cone, slip, onset, moving, zrel0 = [], [], [], None, None, None, None
     HOLD_T, RELAX_T = 0.8, 7.0
     for step in range(int(22.0 / dt)):
@@ -256,6 +301,8 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
         if phase == "descend":
             p[2] = (hand_pos[2] + UP) - UP * smooth(t / 1.0)
             if t >= 1.0:
+                if abs(0.5 * (rig.tip_pos(2)[2] + rig.tip_pos(3)[2]) - (hand_pos + R @ tips)[2]) > 0.003:
+                    raise RuntimeError("the hand did not reach the grasp pose: something is in its way")
                 phase, t0 = "approach", t
                 rec.event(t, "fingers to the plate")
         elif phase == "approach":
@@ -264,10 +311,13 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
                 phase, t0 = "close", t
                 rec.event(t, "thumb closes")
         elif phase == "close":
-            target = n_hold * smooth((t - t0 - 0.8) / 1.0)
-            if t - t0 > 2.4:
-                phase, t0 = "release", t
-                rec.event(t, "fixture releases")
+            if touch is None and (n_thumb >= 0.05 or t - t0 > 4):
+                touch = t
+            if touch is not None:
+                target = n_hold * smooth((t - touch - 0.3) / 1.0)
+                if t - touch > 1.9:
+                    phase, t0 = "release", t
+                    rec.event(t, "fixture releases")
         elif phase == "release":
             if t - t0 > 0.4:
                 phase, t0 = "lift", t
@@ -280,8 +330,8 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
                 rec.event(t, "thumb force ramps down")
         elif phase == "relax":
             target = n_hold * max(0.0, 1 - (t - t0) / RELAX_T)
-        if phase == "close" and t - t0 < 0.8:
-            s = min(1.0, s + 0.5 * dt) if n_thumb < 0.05 else s          # bring the thumb up to the plate
+        if phase == "close" and touch is None:
+            s = min(1.0, s + 0.5 * dt)                                   # bring the thumb up to the plate
         elif phase != "descend" and phase != "approach":
             s = float(np.clip(s + np.clip(0.12 * (target - n_thumb), -0.4, 0.4) * dt, 0.0, 1.0))
         d.eq_active[fixture] = 1 if phase in ("descend", "approach", "close") else 0
@@ -290,7 +340,7 @@ def pinch_lift(material, flex=0.55, margin=3.2, kp_scale=4, below=0.006):
         rig.step()
         if phase == "lift" and 1.5 + 0.1 < t - t0:
             hold.append(-sum((c["force"] for c in cs), np.zeros(3)))
-            hold_use.append(sum(c["ft"] for c in cs) / (mu * sum(c["fn"] for c in cs)))
+            hold_use.append(sum(c["ft"] for c in cs) / (mu * sum(c["fn"] for c in cs)) if cs else float("nan"))
         cone.append(max([0.0] + [c["ft"] / (c["mu"] * c["fn"]) for c in cs if c["fn"] > 0.05]))
         slide = None if zrel0 is None else (d.xpos[plate][2] - rig.wrist()[2] - zrel0) * 1000
         if phase == "relax" and onset is None:
@@ -695,27 +745,28 @@ def bend_foam(material="foam", size=(0.075, 0.04, 0.014), count=(17, 9, 4), cell
     return out, rig
 
 
-def pinch_foam(material="foam", size=(0.04, 0.014, 0.075), count=(9, 4, 17), cells=(3, 1, 8), force=0.5, sweep=0.008, flex=0.55, kp_scale=4,
+def pinch_foam(material="foam", size=(0.04, 0.014, 0.075), count=(9, 4, 17), cells=(3, 1, 8), force=0.5, sweep=0.008, flex=0.40, kp_scale=4,
                below=0.012, dt=1e-4, calibrate=True):
     """A slice standing in a clamp. Thumb against index and middle finger pinch it near its top under force control;
     the hand carries the pinch to one side and to the other, which bends the slice; then it lets go."""
     mat = MATERIALS[material]
     tc, (W, TH, H) = 2 * dt, size
-    ZB, R = 0.10, 0.0015                              # height of the lower edge, high enough for the forearm to clear the table; collision radius of a vertex
+    ZB, R = 0.10, 0.0015                              # height of the lower edge; collision radius of a vertex
     grip = H / (2 * cells[2])                         # the lowest half cell sits in the clamp
     half = TH / 2 + R
     block, mass = _flex_xml("slice", mat, size, count, (0, 0, ZB + H / 2), tc, cells=cells, pin=(0, 0, 0, 2 * cells[0], 2 * cells[1], 1))
-    quat, Rm, tips, q_open, q_far = _pinch_shape(flex, 2 * half + 0.045)
+    quat, Rm, pads, tips, thumb, (wide, _) = _pinch_shape(flex, 2 * half)
     GAP, UP = 0.006, 0.06
-    hand_pos = np.array([0, -half - 0.008 - GAP, ZB + H - below]) - Rm @ tips
-    # In this pose the forearm reaches below the table top, so the table is left out of the hand's collisions.
-    rig = Rig(BENCH.replace('conaffinity="3"', 'conaffinity="1"') + block, hand_pos=tuple(hand_pos + [0, 0, UP]), hand_quat=tuple(quat),
+    if wide < 2 * half + GAP + 0.004:
+        raise RuntimeError("the open thumb does not clear the slice")
+    hand_pos = np.array([0, -half - GAP, ZB + H - below]) - Rm @ pads    # the finger pads start GAP in front of the slice, `below` its top edge
+    rig = Rig(BENCH + block, hand_pos=tuple(hand_pos + [0, 0, UP]), hand_quat=tuple(quat),
               kp_scale=kp_scale, timestep=dt, integrator="discrete")
     d, m = rig.d, rig.m
     fid = mj.mj_name2id(m, mj.mjtObj.mjOBJ_FLEX, "slice")
 
-    def pose(s):                                      # thumb closure: 0 open, 1 at `q_far`
-        rig.curl({2: flex, 3: flex, 4: 0.9, 5: 0.9}, thumb=q_open + s * (q_far - q_open))
+    def pose(s):                                      # thumb closure: 0 open, 1 closed
+        rig.curl({2: flex, 3: flex, 4: 0.9, 5: 0.9}, thumb=thumb(s))
 
     pose(0.0)
     rig.settle()
@@ -756,7 +807,7 @@ def pinch_foam(material="foam", size=(0.04, 0.014, 0.075), count=(9, 4, 17), cel
         if phase == "descend":
             p[2] = (hand_pos[2] + UP) - UP * smooth(t / 1.0)
             if t >= 1.0:
-                if abs(0.5 * (rig.tip_pos(2)[2] + rig.tip_pos(3)[2]) - (ZB + H - below)) > 0.003:
+                if abs(0.5 * (rig.tip_pos(2)[2] + rig.tip_pos(3)[2]) - (hand_pos + Rm @ tips)[2]) > 0.003:
                     raise RuntimeError("the hand did not reach the grasp pose: something is in its way")
                 to("approach", "fingers to the slice")
         elif phase == "approach":
