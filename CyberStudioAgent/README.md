@@ -10,7 +10,7 @@
 
 - **Everything here is simulation.** No result comes from a physical robot.
 - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so the agent loop, diagnosis, memory and reports can be exercised in seconds. Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
-- **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins.
+- **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props and the bench mat are stand-ins. The coloured ribbons trace the fingertips of that preview. They are not contact or tactile signals.
 - **The teacher replay page shows recorded physics-simulation states** from a scripted or teacher controller. It is not a trained policy.
 - **Real-evaluation tickets are local files.** Nothing is sent anywhere.
 - **Practice cost is an illustrative compute budget, not a price.**
@@ -135,7 +135,7 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 ![Teacher replay](docs/replay_preview.png)
 
-`cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. Stages 05 to 12 have no recorded reference yet.
+`cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The bench mat under them is a backdrop. Stages 05 to 12 have no recorded reference yet.
 
 ## Physics training
 
@@ -192,9 +192,11 @@ cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 32 browser checks; needs Chrome and Node 22+
 ```
 
+The browser run also writes the screenshots used in this README. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
+
 ## Hardware notes
 
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file).
+Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, bench and post-processing shared by the workspace and the replay page) is part of this project.

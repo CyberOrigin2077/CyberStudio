@@ -1,6 +1,6 @@
 // Browser end-to-end check with no dependencies: drives the real pages over the Chrome DevTools Protocol.
 //   node tests/e2e_ui.js            (server must be running: cyberstudio run --port 8791)
-// Env: BASE (default http://127.0.0.1:8791), CHROME (browser binary), OUT (screenshot folder), CDP_PORT.
+// Env: BASE (default http://127.0.0.1:8791), CHROME (browser binary), OUT (screenshot folder), CDP_PORT, SCALE (device scale factor for the screenshots, default 1).
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
@@ -10,12 +10,13 @@ const path = require('path');
 const BASE = process.env.BASE || 'http://127.0.0.1:8791';
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'cyberstudio-e2e');
 const PORT = Number(process.env.CDP_PORT || 9457);
+const SCALE = Number(process.env.SCALE || 1);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 fs.mkdirSync(OUT, { recursive: true });
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
-  '--window-size=1440,900', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'cyberstudio-e2e-profile')}`, 'about:blank'], { stdio: 'ignore' });
+  '--window-size=1440,900', `--force-device-scale-factor=${SCALE}`, `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'cyberstudio-e2e-profile')}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const getJson = (url) => new Promise((res, rej) => http.get(url, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(JSON.parse(d))); }).on('error', rej));
 
@@ -86,7 +87,7 @@ function check(name, ok, detail = '') {
   if (clipOk) fs.writeFileSync(path.join(OUT, 'clip.json'), clip);
   check('clip link appears', await ev(`document.getElementById('clip-row').style.display`) === 'block');
   // The WebGL buffer is only readable in the task that rendered it, so render and composite in one evaluation.
-  const frame = await ev(`(() => { renderer.render(scene, cam); drawClipFrame(); return clip.canvas.toDataURL('image/png'); })()`);
+  const frame = await ev(`(() => { renderFrame(); drawClipFrame(); return clip.canvas.toDataURL('image/png'); })()`);
   if (frame) fs.writeFileSync(path.join(OUT, 'clip_frame.png'), Buffer.from(frame.split(',')[1], 'base64'));
   check('clip frame contains the rendered scene', await ev(`(() => { const d = clip.canvas.getContext('2d').getImageData(500, 300, 280, 120).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 150) lit++; return lit / (d.length / 4); })()`) > 0.5);
 
@@ -133,7 +134,7 @@ function check(name, ok, detail = '') {
   await shot('arena_cn');
 
   // ---- workspace page held at one stage, for the preview image ----
-  await send('Page.navigate', { url: `${BASE}/?t=3.6` });
+  await send('Page.navigate', { url: `${BASE}/?t=9.7` });
   await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
   await sleep(2000);
   await shot('workspace_preview');

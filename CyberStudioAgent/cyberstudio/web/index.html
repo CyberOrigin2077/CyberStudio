@@ -7,17 +7,20 @@
 <title>CyberStudio · Assembling Christmas</title>
 <style>
   :root {
-    --bg: #080b11;
-    --panel: #0e131d;
-    --panel-2: #131a27;
-    --border: rgba(255,255,255,0.08);
-    --border-hi: rgba(0,212,255,0.35);
-    --text: #e8eef8;
-    --muted: #8a99b3;
+    --bg: #05070c;
+    --panel: #0b1019;
+    --panel-2: #111826;
+    --ink: #080c14;
+    --border: rgba(148,178,220,0.12);
+    --border-hi: rgba(0,212,255,0.42);
+    --text: #eaf1fb;
+    --muted: #8696b0;
     --cyan: #00d4ff;
-    --green: #10b981;
-    --amber: #f59e0b;
+    --violet: #7c6cff;
+    --green: #17d6a0;
+    --amber: #f5a524;
     --rose: #f43f5e;
+    --glow: 0 0 0 1px rgba(0,212,255,0.16), 0 8px 30px rgba(0,140,255,0.12);
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
   }
@@ -26,61 +29,76 @@
     margin: 0; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--text);
     font-family: var(--sans); font-size: 13px;
+    -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
   }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(148,178,220,0.16); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,212,255,0.4); background-clip: padding-box; }
   .app { display: flex; flex-direction: column; height: 100vh; }
 
   /* Top Header */
   header {
-    height: 54px; flex: 0 0 54px;
+    position: relative; z-index: 5;
+    height: 56px; flex: 0 0 56px;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 16px; gap: 12px;
-    background: linear-gradient(180deg, #101624 0%, #0b0f18 100%);
+    background: linear-gradient(180deg, #0f1522 0%, #090d15 100%);
     border-bottom: 1px solid var(--border);
+  }
+  header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.75) 22%, rgba(124,108,255,0.6) 55%, transparent 88%);
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .logo-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--cyan); box-shadow: 0 0 14px var(--cyan);
+    width: 22px; height: 22px; border-radius: 7px; position: relative;
+    background: conic-gradient(from 210deg, #00d4ff, #7c6cff, #00d4ff);
+    box-shadow: 0 0 18px rgba(0,212,255,0.55);
   }
-  .brand-title { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
+  .logo-dot::after { content: ""; position: absolute; inset: 5px; border-radius: 3px; background: #0a0e16; }
+  .brand-title {
+    font-weight: 800; letter-spacing: 0.16em; font-size: 13.5px;
+    background: linear-gradient(90deg, #ffffff, #a9e9ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .brand-pkg {
     font-family: var(--mono); font-size: 11px; color: var(--cyan);
-    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.28);
+    background: rgba(0,212,255,0.09); border: 1px solid rgba(0,212,255,0.28);
     padding: 2px 8px; border-radius: 99px;
   }
   .body-switcher {
     display: flex; align-items: center; gap: 8px;
-    background: var(--panel-2); border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 99px;
   }
   .status-dot {
     width: 8px; height: 8px; border-radius: 50%;
-    background: var(--green); box-shadow: 0 0 8px var(--green);
+    background: var(--green); box-shadow: 0 0 0 0 rgba(23,214,160,0.6);
+    animation: ping 2.4s ease-out infinite;
   }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(23,214,160,0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(23,214,160,0); } }
   .body-meta { font-size: 12px; color: var(--muted); }
   .body-meta strong { color: var(--text); }
   .hdr-actions { display: flex; align-items: center; gap: 8px; }
 
   button, .btn {
     font-family: inherit; font-size: 12px; font-weight: 600;
-    color: var(--text); background: var(--panel-2);
-    border: 1px solid var(--border); border-radius: 7px;
-    padding: 6px 11px; cursor: pointer; transition: 0.15s ease;
+    color: var(--text); background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; transition: 0.16s ease;
   }
-  button:hover { border-color: rgba(255,255,255,0.24); background: #1a2335; }
+  button:hover { border-color: rgba(190,215,255,0.34); background: rgba(255,255,255,0.08); }
+  button:active { transform: translateY(1px); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary {
-    background: linear-gradient(135deg, #00b8e6, #0080ff);
-    border-color: rgba(0,212,255,0.5); color: #04101c;
+    background: linear-gradient(135deg, #19dcff 0%, #1487ff 60%, #6a5cff 100%);
+    border-color: rgba(120,220,255,0.7); color: #03101c;
+    box-shadow: 0 6px 22px rgba(0,150,255,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
   }
-  .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #00c8f8, #0d8cff); }
-  .btn-emerald {
-    background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: #6ee7b7;
-  }
-  .btn-emerald:hover { background: rgba(16,185,129,0.24); }
-  .btn-cyan {
-    background: rgba(0,212,255,0.12); border-color: rgba(0,212,255,0.4); color: var(--cyan);
-  }
+  .btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, #19dcff 0%, #1487ff 60%, #6a5cff 100%); border-color: #b9efff; }
+  .btn-emerald { background: rgba(23,214,160,0.1); border-color: rgba(23,214,160,0.42); color: #7ff0cd; }
+  .btn-emerald:hover { background: rgba(23,214,160,0.2); border-color: rgba(23,214,160,0.7); }
+  .btn-cyan { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); color: var(--cyan); }
+  .btn-cyan:hover { background: rgba(0,212,255,0.18); border-color: rgba(0,212,255,0.75); }
 
   /* 3-Column Studio Grid */
   main {
@@ -89,227 +107,289 @@
     overflow: hidden;
   }
   .col {
-    display: flex; flex-direction: column; min-height: 0;
-    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; position: relative; z-index: 2;
+    background: linear-gradient(180deg, #0c111b 0%, #080c13 100%);
+    border-right: 1px solid var(--border);
+    box-shadow: 12px 0 40px rgba(0,0,0,0.45);
   }
-  .col:last-child { border-right: none; border-left: 1px solid var(--border); }
+  .col:last-child { border-right: none; border-left: 1px solid var(--border); box-shadow: -12px 0 40px rgba(0,0,0,0.45); }
 
   /* Tabs */
   .tabs {
     display: flex; border-bottom: 1px solid var(--border);
-    background: #0b1019; padding: 6px 8px 0; gap: 4px;
+    background: rgba(255,255,255,0.015); padding: 8px 8px; gap: 4px;
   }
   .tab {
-    flex: 1; padding: 8px 6px; text-align: center;
-    background: transparent; border: none; border-bottom: 2px solid transparent;
-    border-radius: 6px 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 600;
+    flex: 1; padding: 7px 6px; text-align: center;
+    background: transparent; border: 1px solid transparent;
+    border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 600;
   }
-  .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(0,212,255,0.06); }
+  .tab.active {
+    color: var(--cyan); border-color: rgba(0,212,255,0.32);
+    background: linear-gradient(180deg, rgba(0,212,255,0.14), rgba(0,212,255,0.04));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
   .pane { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
   .pane.active { display: flex; }
 
   /* Chat Pane */
-  .chat-list {
-    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-  }
+  .chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .msg {
-    padding: 9px 11px; border-radius: 10px; line-height: 1.5;
+    padding: 10px 12px; border-radius: 12px; line-height: 1.55;
     border: 1px solid var(--border); font-size: 12.5px;
   }
   .msg-body { white-space: pre-wrap; }
-  .msg.agent { background: #121a29; border-color: rgba(0,212,255,0.18); align-self: flex-start; max-width: 96%; }
-  .msg.user { background: #17263f; border-color: rgba(59,130,246,0.35); align-self: flex-end; max-width: 88%; }
+  .msg.agent {
+    background: linear-gradient(180deg, rgba(20,30,48,0.9), rgba(13,19,31,0.9));
+    border-color: rgba(0,212,255,0.2); align-self: flex-start; max-width: 96%;
+    border-top-left-radius: 4px; box-shadow: inset 2px 0 0 rgba(0,212,255,0.7);
+  }
+  .msg.user {
+    background: linear-gradient(135deg, rgba(31,78,160,0.55), rgba(64,52,150,0.5));
+    border-color: rgba(110,150,255,0.4); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px;
+  }
   .msg-head { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
   .quick-chips {
-    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
-    border-top: 1px solid var(--border); background: #0c111b;
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 10px;
+    border-top: 1px solid var(--border); background: rgba(255,255,255,0.015);
   }
   .chip {
-    font-size: 11px; padding: 4px 8px; border-radius: 99px;
+    font-size: 11px; padding: 4px 9px; border-radius: 99px;
     background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #c7d4e8;
   }
-  .chip:hover { border-color: var(--cyan); color: var(--cyan); }
-  .chat-input-row {
-    display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: #0b0f18;
-  }
+  .chip:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.08); }
+  .chat-input-row { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: var(--ink); }
   .chat-input-row input {
-    flex: 1; background: var(--panel-2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 7px; padding: 8px 10px; font-size: 12.5px; outline: none;
+    flex: 1; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; outline: none;
   }
-  .chat-input-row input:focus { border-color: var(--cyan); }
+  .chat-input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,0.14); }
 
   /* CyberHub Skills */
   .scroll-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .skill-card {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+  .skill-card, .card {
+    border: 1px solid transparent; border-radius: 12px; padding: 12px;
+    background:
+      linear-gradient(180deg, #121a29, #0d131e) padding-box,
+      linear-gradient(140deg, rgba(0,212,255,0.30), rgba(148,178,220,0.10) 38%, rgba(124,108,255,0.24)) border-box;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.04);
   }
-  .skill-card.active { border-color: var(--border-hi); box-shadow: 0 0 0 1px rgba(0,212,255,0.12); }
+  .skill-card.active {
+    background:
+      linear-gradient(180deg, #14213a, #0d1524) padding-box,
+      linear-gradient(140deg, #00d4ff, rgba(124,108,255,0.8)) border-box;
+    box-shadow: var(--glow);
+  }
   .skill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .skill-name { font-weight: 700; font-size: 13px; color: var(--text); }
   .skill-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .badge {
-    font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 5px;
+    font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 6px;
     background: rgba(255,255,255,0.07); color: var(--muted); white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.06);
   }
-  .badge.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; }
-  .badge.warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
-  .badge.cyan { background: rgba(0,212,255,0.14); color: var(--cyan); }
+  .badge.ok { background: rgba(23,214,160,0.13); color: #7ff0cd; border-color: rgba(23,214,160,0.3); }
+  .badge.warn { background: rgba(245,165,36,0.13); color: #ffd27a; border-color: rgba(245,165,36,0.32); }
+  .badge.cyan { background: rgba(0,212,255,0.12); color: var(--cyan); border-color: rgba(0,212,255,0.32); }
   .skill-desc { color: #b4c2d8; font-size: 11.8px; line-height: 1.45; margin: 7px 0; }
   .skill-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
   /* File Editor */
   .file-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 10px; border-bottom: 1px solid var(--border); background: #0c111b;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.015);
   }
   select {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 6px; padding: 5px 8px; font-size: 12px; font-family: var(--mono);
+    border-radius: 7px; padding: 5px 8px; font-size: 12px; font-family: var(--mono);
   }
   textarea.editor {
     flex: 1; width: 100%; resize: none; border: none; outline: none;
-    background: #0a0e16; color: #dbe7fa; padding: 12px;
+    background: var(--ink); color: #dbe7fa; padding: 12px;
     font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
   }
 
   /* Center 3D Viewport */
-  .stage-wrap {
-    position: relative; overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 42%, rgba(0, 145, 255, 0.14) 0%, rgba(11, 17, 30, 0.85) 48%, #070a10 100%);
-  }
+  .stage-wrap { position: relative; overflow: hidden; background: var(--bg); }
   #stage { position: absolute; inset: 0; }
+  /* Soft fades keep the HUD legible over the lit bench. */
+  .stage-wrap::before, .stage-wrap::after {
+    content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1;
+  }
+  .stage-wrap::before { top: 0; height: 120px; background: linear-gradient(180deg, rgba(5,7,12,0.78), transparent); }
+  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgba(5,7,12,0.9), transparent); }
   .stage-hud-top {
-    position: absolute; top: 14px; left: 14px; right: 14px;
+    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 2;
     display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
   }
   .hud-pill {
     pointer-events: auto;
-    background: rgba(11,16,25,0.82); backdrop-filter: blur(10px);
-    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+    background: rgba(10,15,24,0.62); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(190,215,255,0.14); border-radius: 12px; padding: 9px 13px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
   }
-  .hud-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .hud-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
   .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
   .stage-bottom {
-    position: absolute; bottom: 12px; left: 14px; right: 14px;
+    position: absolute; bottom: 12px; left: 14px; right: 14px; z-index: 2;
     display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
   }
   .stage-bottom > * { pointer-events: auto; }
   .stage-dock {
     display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    background: rgba(11,16,25,0.86); backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px;
-    max-width: 100%;
+    background: rgba(10,15,24,0.66); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(190,215,255,0.14); border-radius: 14px; padding: 7px 10px;
+    max-width: 100%; box-shadow: 0 12px 34px rgba(0,0,0,0.45);
   }
-  .dock-btn { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
-  .dock-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.12); }
+  .dock-btn { padding: 5px 11px; font-size: 11.5px; border-radius: 8px; }
+  .dock-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.14); box-shadow: 0 0 14px rgba(0,212,255,0.25); }
+
+  /* Lower third: which stage the hands are showing right now */
+  .stage-now {
+    align-self: flex-start; pointer-events: none; display: flex; align-items: flex-end; gap: 12px;
+    opacity: 0; transform: translateY(8px); transition: opacity 0.35s ease, transform 0.35s ease;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.85);
+  }
+  .stage-now.on { opacity: 1; transform: none; }
+  .sn-idx {
+    font-family: var(--mono); font-weight: 800; font-size: 58px; line-height: 0.86; letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #ffffff 10%, #00d4ff 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(0,212,255,0.45));
+  }
+  .sn-label { font-size: 21px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; }
+  .sn-sub { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #9fb2cf; margin-top: 3px; }
+  .sn-sub b { color: var(--cyan); font-weight: 700; }
 
   /* Right Telemetry & Practice Column */
-  .card {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
-  }
   .card-title {
-    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--muted); font-weight: 700; margin-bottom: 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+    color: #9fb0c9; font-weight: 700; margin-bottom: 9px;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
   .kpi {
-    background: #0b1019; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px;
+    background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
   }
-  .kpi-label { font-size: 10px; color: var(--muted); }
-  .kpi-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .kpi:first-child {
+    grid-column: 1 / -1; position: relative; overflow: hidden; padding: 11px 12px 12px;
+    background: radial-gradient(120% 140% at 0% 0%, rgba(0,212,255,0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(124,108,255,0.14), transparent 55%), var(--ink);
+    border-color: rgba(0,212,255,0.28);
+  }
+  .kpi-label { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+  .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
   .kpi-val.green { color: var(--green); }
   .kpi-val.cyan { color: var(--cyan); }
+  .kpi:first-child .kpi-val {
+    font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; margin-top: 3px;
+    background: linear-gradient(92deg, #7dffd8 0%, #19dcff 55%, #8f86ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgba(0,212,255,0.32));
+  }
+  .kpi-tag {
+    display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #ffd27a; background: rgba(245,165,36,0.1); border: 1px solid rgba(245,165,36,0.3); border-radius: 6px; padding: 2px 6px;
+  }
 
   .chart-box {
-    background: #0a0f18; border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px; margin: 8px 0;
+    background: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 6px 2px; margin: 8px 0;
   }
   .diag-box {
-    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3);
-    border-radius: 8px; padding: 8px 10px; font-size: 11.5px; line-height: 1.45; margin-top: 8px;
+    background: linear-gradient(180deg, rgba(245,165,36,0.10), rgba(245,165,36,0.04)); border: 1px solid rgba(245,165,36,0.3);
+    border-radius: 10px; padding: 9px 11px; font-size: 11.5px; line-height: 1.5; margin-top: 9px;
   }
-  .diag-box strong { color: #fcd34d; }
+  .diag-box strong { color: #ffd27a; }
 
   /* Tactile bars */
   .tactile-grid { display: flex; flex-direction: column; gap: 5px; }
-  .t-row { display: grid; grid-template-columns: 74px 1fr 48px; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; }
-  .t-bar-bg { height: 7px; background: #0a0e16; border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #00d4ff, #10b981); border-radius: 99px; transition: width 0.25s ease; }
+  .t-row { display: grid; grid-template-columns: 66px 1fr 1fr; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; }
+  .t-bar-bg { height: 7px; background: var(--ink); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #1487ff, #00d4ff 55%, #17d6a0); border-radius: 99px; transition: width 0.25s ease; box-shadow: 0 0 8px rgba(0,212,255,0.5); }
 
   /* Joints mini grid */
   .joint-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-family: var(--mono); font-size: 10px; }
-  .j-cell { background: #0a0f18; border: 1px solid var(--border); border-radius: 5px; padding: 4px 5px; display: flex; justify-content: space-between; }
+  .j-cell { background: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; display: flex; justify-content: space-between; }
   .j-cell span:first-child { color: var(--muted); }
 
   /* Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(4,7,12,0.78); backdrop-filter: blur(6px);
+    position: fixed; inset: 0; background: rgba(3,5,9,0.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     display: none; align-items: center; justify-content: center; z-index: 50;
   }
   .modal-bg.open { display: flex; }
   .modal {
     width: 560px; max-width: calc(100vw - 32px);
-    background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; padding: 18px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    background: linear-gradient(180deg, #111927, #0a0f18); border: 1px solid var(--border-hi); border-radius: 16px; padding: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(0,150,255,0.14);
   }
   .modal h3 { margin: 0 0 8px; font-size: 16px; }
   .modal pre {
-    background: #080c13; border: 1px solid var(--border); border-radius: 8px; padding: 11px;
+    background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
     font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: #b8f1ff; line-height: 1.5;
   }
   .toast {
     position: fixed; right: 18px; bottom: 18px; z-index: 60;
-    background: #101929; border: 1px solid var(--cyan); color: var(--text);
-    padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none;
+    background: rgba(13,20,33,0.92); backdrop-filter: blur(12px); border: 1px solid var(--cyan); color: var(--text);
+    padding: 10px 14px; border-radius: 12px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.2); display: none;
   }
+
   /* Assembling Christmas stage timeline */
   .stage-strip {
     align-self: stretch;
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px 4px;
-    background: rgba(11,16,25,0.86); backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px 6px;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px 0;
+    background: rgba(10,15,24,0.66); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(190,215,255,0.14); border-radius: 14px; padding: 8px 10px 7px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.45);
   }
   .stage-group {
-    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center;
-    color: var(--muted); border-bottom: 1px solid var(--border); padding: 0 0 3px;
+    font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+    color: var(--muted); border-bottom: 1px solid var(--border); padding: 0 0 4px; margin: 0 3px;
     background: none; border-radius: 0; border-width: 0 0 1px 0; font-weight: 700;
   }
   .stage-group:hover { color: var(--cyan); background: none; border-color: var(--cyan); }
   .stage-cell {
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 3px 0 0; background: none; border: none; min-width: 0;
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 4px 0 0; background: none; border: none; min-width: 0;
   }
   .stage-cell:hover { background: none; }
+  /* Rail between the dots; it fills in as stages complete. */
+  .stage-cell::before {
+    content: ""; position: absolute; top: 13px; left: 50%; width: 100%; height: 2px; border-radius: 2px;
+    background: rgba(148,178,220,0.16);
+  }
+  .stage-cell:last-child::before { display: none; }
+  .stage-cell.done::before { background: linear-gradient(90deg, var(--green), rgba(23,214,160,0.55)); box-shadow: 0 0 8px rgba(23,214,160,0.5); }
   .stage-dot {
-    width: 17px; height: 17px; border-radius: 50%;
-    border: 1.5px solid rgba(255,255,255,0.22); color: var(--muted);
-    font-family: var(--mono); font-size: 9px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
+    position: relative; width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid rgba(190,215,255,0.26); color: var(--muted); background: #0d131e;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; transition: 0.2s ease;
   }
   .stage-label { font-size: 9.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .stage-cell.done .stage-dot { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
-  .stage-cell.active .stage-dot { background: var(--cyan); border-color: var(--cyan); color: #04101c; box-shadow: 0 0 10px var(--cyan); }
+  .stage-cell.done .stage-dot { background: #0f2f2a; border-color: var(--green); color: #7ff0cd; }
+  .stage-cell.active .stage-dot {
+    background: var(--cyan); border-color: #c8f6ff; color: #03101c; transform: scale(1.18);
+    box-shadow: 0 0 0 4px rgba(0,212,255,0.18), 0 0 18px rgba(0,212,255,0.9);
+  }
   .stage-cell.active .stage-label, .stage-cell:hover .stage-label { color: var(--text); }
+  .stage-cell:hover .stage-dot { border-color: var(--cyan); }
   @media (max-width: 1180px) { .stage-label { display: none; } }
 
-  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 4px 0; border-bottom: 1px solid rgba(148,178,220,0.08); }
   .round-row .rk { font-family: var(--mono); color: var(--muted); }
   .round-row .rc { font-family: var(--mono); color: var(--muted); font-size: 10.5px; }
   .round-row .rv { font-family: var(--mono); font-weight: 700; min-width: 46px; text-align: right; }
-  .break-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 54px; margin-top: 6px; }
+  .break-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 58px; margin-top: 6px; }
   .break-col { display: flex; gap: 1px; align-items: flex-end; height: 100%; }
-  .break-col i { flex: 1; display: block; border-radius: 2px 2px 0 0; min-height: 1px; }
-  .break-col i.a { background: var(--rose); opacity: 0.85; }
-  .break-col i.b { background: var(--green); }
-  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); text-align: center; margin-top: 2px; }
+  .break-col i { flex: 1; display: block; border-radius: 3px 3px 0 0; min-height: 1px; }
+  .break-col i.a { background: linear-gradient(180deg, #ff6b86, rgba(244,63,94,0.45)); }
+  .break-col i.b { background: linear-gradient(180deg, #5cf2c8, rgba(23,214,160,0.5)); box-shadow: 0 0 8px rgba(23,214,160,0.35); }
+  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); text-align: center; margin-top: 3px; }
   .fine { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
   .lr-switch { display: flex; gap: 3px; }
   .lr-switch button { padding: 1px 7px; font-size: 10px; border-radius: 5px; }
   .lr-switch button.active { border-color: var(--cyan); color: var(--cyan); }
-  .t-row { grid-template-columns: 66px 1fr 1fr; }</style>
+  @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }</style>
 </head>
 <body>
 <div class="app">
@@ -384,13 +464,20 @@
           </div>
           <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
         </div>
-        <div class="hud-pill" style="text-align:right;">
+        <div class="hud-pill" style="text-align:right;white-space:nowrap;flex:0 0 auto;margin-left:8px;">
           <div style="font-size:11px;color:var(--muted);">MCP Live Sync</div>
           <div style="font-family:var(--mono);font-size:11px;color:var(--green);" id="sync-status">Connected · Polling 1.2s</div>
         </div>
       </div>
 
       <div class="stage-bottom">
+      <div class="stage-now" id="stage-now">
+        <span class="sn-idx" id="sn-idx">01</span>
+        <div>
+          <div class="sn-label" id="sn-label"></div>
+          <div class="sn-sub"><b id="sn-group"></b> · keyframe preview · not a policy rollout</div>
+        </div>
+      </div>
       <div class="stage-strip" id="stage-strip"></div>
       <div class="stage-dock">
         <button class="dock-btn" id="btn-full-run" style="border-color:rgba(0,212,255,0.4);color:var(--cyan);">Play full run</button>
@@ -434,6 +521,7 @@
               <div class="kpi">
                 <div class="kpi-label" id="kpi-sr-label">Sim Success</div>
                 <div class="kpi-val green" id="kpi-sr">--%</div>
+                <span class="kpi-tag" title="This number comes from the practice model, not from a physics simulator or a robot.">practice model · not physics</span>
               </div>
               <div class="kpi">
                 <div class="kpi-label">vs. Round 1</div>
@@ -456,7 +544,7 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:9px;">
               <span id="fast-gate-badge" class="badge ok">PASS</span>
-              <span style="font-family:var(--mono);color:var(--muted);" id="cert-sha">cert: --</span>
+              <span style="font-family:var(--mono);color:var(--muted);font-size:10px;text-align:right;" id="cert-sha">cert: --</span>
             </div>
             <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row">Last clip: <a id="clip-link" style="color:var(--cyan);" href="#">download</a> <span id="clip-info" style="color:var(--muted);font-family:var(--mono);"></span></div>
             <div class="diag-box" id="diag-box"></div>
@@ -542,6 +630,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const urlParams = new URLSearchParams(location.search);
@@ -569,51 +658,45 @@ async function api(path, body = null) {
 }
 
 /* ==================== 3D STAGE ==================== */
+const { lin, prng, MONO, roundedRect } = CyberStage;
 const stage = $('stage');
 const scene = new THREE.Scene();
-const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.001, 8);
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 stage.appendChild(renderer.domElement);
 renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
 const controls = new THREE.OrbitControls(cam, renderer.domElement);
-controls.minZoom = 0.45;
-controls.maxZoom = 8;
+controls.minDistance = 0.5;
+controls.maxDistance = 3.2;
+controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
+const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastSteer = -1e9;
+controls.addEventListener('start', () => { lastSteer = performance.now(); });
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.5));
-for (const [x, y, z, intensity, shadow] of [[1.2, 3.2, -1.6, 0.55, true], [-2, 3, 3, 0.3, false], [-4, 2, -1, 0.2, false]]) {
-  const l = new THREE.DirectionalLight(0xffffff, intensity);
-  l.position.set(x, y, z);
-  if (shadow) {
-    l.castShadow = true;
-    l.shadow.mapSize.set(2048, 2048);
-    Object.assign(l.shadow.camera, { left: -0.7, right: 0.7, top: 0.7, bottom: -0.7, near: 0.5, far: 8 });
-    l.shadow.bias = -0.0006;
-    l.shadow.normalBias = 0.004;
-    l.shadow.radius = 3;
-  }
-  scene.add(l);
-}
+CyberStage.setup(renderer, scene, [0.03, 0, 0.05]);
+const post = CyberStage.post(renderer, scene, cam);
+// Every frame on screen goes through here, so recorded clips and screenshots match what is shown.
+function renderFrame() { if (post) post.render(); else renderer.render(scene, cam); }
 
+const VIEW = { target: [0.04, 0.03, 0.05], dir: new THREE.Vector3(0.2, 1.0, -1.12).normalize(), dist: 1.55 };
 function resizeStage() {
   const w = stage.clientWidth || 640;
   const h = stage.clientHeight || 480;
   const a = w / h;
-  const k = Math.max(0.27, 0.39 / a);
-  Object.assign(cam, { left: -k * a, right: k * a, top: k, bottom: -k });
+  const k = Math.max(0.27, 0.41 / a);   // half-height of the bench that must stay in frame
+  cam.fov = 2 * Math.atan(k / VIEW.dist) * 180 / Math.PI;
+  cam.aspect = a;
   cam.updateProjectionMatrix();
   renderer.setSize(w, h);
+  if (post) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); post.resize(s.x, s.y); }
 }
 function resetCamera() {
-  cam.position.set(0.3, 1.35, -1.3);
-  controls.target.set(0.05, 0.02, 0.09);
-  cam.zoom = 1;
-  cam.updateProjectionMatrix();
+  controls.target.set(...VIEW.target);
+  cam.position.copy(controls.target).addScaledVector(VIEW.dir, VIEW.dist);
   controls.update();
 }
 new ResizeObserver(resizeStage).observe(stage);
@@ -621,25 +704,37 @@ resizeStage();
 resetCamera();
 
 /* ---- Workbench and props (stylized stand-ins for the five demo objects) ---- */
-// Hex colours are authored in sRGB; this three.js build expects linear values.
-const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const mat = (color, extra = {}) => {
-  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75, metalness: 0.0, envMapIntensity: 0.12 }, extra, { color: lin(color) }));
+  const m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.75, metalness: 0.0, envMapIntensity: 0.3 }, extra, { color: lin(color) }));
   if (extra.emissive !== undefined) m.emissive = lin(extra.emissive);
   return m;
 };
 const shadowed = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
 const box = (w, h, d, m) => shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m));
-const cyl = (rt, rb, h, m) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 40), m));
-
-const table = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), mat(0xc9ab82, { roughness: 0.95 }));
-table.rotation.x = -Math.PI / 2;
-table.receiveShadow = true;
-scene.add(table);
+const cyl = (rt, rb, h, m) => shadowed(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 56), m));
+// A box with every edge rounded, so that edges catch a highlight.
+function rbox(w, h, d, m, r) {
+  const b = r === undefined ? Math.min(w, h, d) * 0.2 : r;
+  const s = new THREE.Shape();
+  roundedRect(s, -w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b, Math.min(b, (Math.min(w, h) - 2 * b) * 0.45));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 6 });
+  geo.translate(0, 0, -(d - 2 * b) / 2);
+  return shadowed(new THREE.Mesh(geo, m));
+}
+const canvasTexture = (w, h, draw) => CyberStage.canvasTexture(renderer, w, h, draw);
 
 const BOX = { w: 0.197, h: 0.111, d: 0.136, home: [-0.02, -0.06], aside: [-0.16, -0.16] };
-const cardboard = mat(0xb98b58);
-const cardboardIn = mat(0xa37848);
+const kraft = canvasTexture(256, 256, (g, w, h) => {
+  const rnd = prng(11);
+  g.fillStyle = '#c0935f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    g.strokeStyle = rnd() < 0.5 ? 'rgba(255,236,205,0.07)' : 'rgba(72,42,12,0.07)';
+    const x = rnd() * w, y = rnd() * h;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 + rnd() * 34, y + (rnd() - 0.5) * 2); g.stroke();
+  }
+});
+const cardboard = mat(0xffffff, { map: kraft, roughness: 0.86 });
+const cardboardIn = mat(0xd9c2a4, { map: kraft, roughness: 0.92 });
 const boxGroup = new THREE.Group();
 const boxTilt = new THREE.Group();
 boxGroup.add(boxTilt);
@@ -651,7 +746,24 @@ scene.add(boxGroup);
   const wb = wf.clone(); wb.position.z = -BOX.d / 2;
   const wl = box(t, BOX.h, BOX.d, cardboard); wl.position.set(-BOX.w / 2, BOX.h / 2, 0);
   const wr = wl.clone(); wr.position.x = BOX.w / 2;
-  const label = box(0.07, 0.035, 0.001, mat(0xf2efe6)); label.position.set(0.03, BOX.h * 0.55, BOX.d / 2 + t / 2 + 0.0006);
+  // Shipping label on the wall that faces the viewer.
+  const labelTex = canvasTexture(512, 256, (g, w, h) => {
+    g.fillStyle = '#f3f0e8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1c7a45';
+    g.beginPath(); g.moveTo(70, 34); g.lineTo(116, 128); g.lineTo(24, 128); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(70, 84); g.lineTo(126, 186); g.lineTo(14, 186); g.closePath(); g.fill();
+    g.fillRect(60, 186, 20, 26);
+    g.fillStyle = '#15181d';
+    g.font = `700 40px ${MONO}`; g.fillText('TREE KIT', 156, 76);
+    g.font = `500 22px ${MONO}`; g.fillText('BASE + TREE · 2 PCS', 156, 112);
+    const rnd = prng(5);
+    for (let x = 156; x < 480;) { const bw = 2 + Math.floor(rnd() * 3) * 2; g.fillRect(x, 140, bw, 62); x += bw + 2 + Math.floor(rnd() * 3) * 2; }
+    g.font = `500 17px ${MONO}`; g.fillText('SIMULATION PROP', 156, 228);
+  });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.042), mat(0xffffff, { map: labelTex, roughness: 0.6 }));
+  label.rotation.y = Math.PI;
+  label.position.set(0.04, BOX.h * 0.5, -BOX.d / 2 - t / 2 - 0.0006);
+  label.receiveShadow = true;
   boxTilt.add(bottom, wf, wb, wl, wr, label);
 }
 const flaps = [];
@@ -668,28 +780,31 @@ addFlap('z', 1, BOX.d / 2, BOX.d, -0.002);
 addFlap('z', -1, BOX.d / 2, BOX.d, -0.002);
 addFlap('x', 1, BOX.w, BOX.d / 2, 0.002);
 addFlap('x', -1, BOX.w, BOX.d / 2, 0.002);
-const tape = box(BOX.w, 0.0015, 0.03, mat(0xd9c7a0, { roughness: 0.35, transparent: true, opacity: 0.85 }));
+const tape = box(BOX.w, 0.0015, 0.03, mat(0xe2d2ae, { roughness: 0.18, transparent: true, opacity: 0.82, envMapIntensity: 0.9 }));
 boxTilt.add(tape);
 
 const knife = new THREE.Group();
 {
-  const handle = box(0.115, 0.016, 0.03, mat(0xf2c21a, { roughness: 0.5 }));
-  const grip = box(0.05, 0.018, 0.032, mat(0x1c1f26)); grip.position.x = 0.02;
-  const blade = box(0.04, 0.002, 0.014, mat(0xcfd6de, { metalness: 0.8, roughness: 0.25 })); blade.position.x = -0.075;
-  knife.add(handle, grip, blade);
+  const handle = rbox(0.115, 0.016, 0.03, mat(0xeab308, { roughness: 0.4, envMapIntensity: 0.5 }), 0.004);
+  const grip = rbox(0.05, 0.019, 0.033, mat(0x15181e, { roughness: 0.7 }), 0.004); grip.position.x = 0.02;
+  const slider = rbox(0.014, 0.004, 0.012, mat(0x2a2f38, { roughness: 0.5 }), 0.0015); slider.position.set(-0.03, 0.009, 0);
+  const blade = box(0.04, 0.0012, 0.014, mat(0xdfe6ee, { metalness: 0.95, roughness: 0.16, envMapIntensity: 1.2 })); blade.position.x = -0.075;
+  knife.add(handle, grip, slider, blade);
 }
 scene.add(knife);
 
 const gun = new THREE.Group();
 {
-  const white = mat(0xeef0f2, { roughness: 0.45 });
-  const body = box(0.11, 0.034, 0.03, white); body.position.set(-0.02, 0.085, 0);
-  const nozzle = cyl(0.004, 0.009, 0.03, mat(0xc96a2b, { metalness: 0.5, roughness: 0.4 })); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.09, 0.085, 0);
-  const handle = box(0.03, 0.075, 0.028, white); handle.position.set(0.012, 0.04, 0); handle.rotation.z = -0.22;
-  const trigger = box(0.008, 0.03, 0.012, mat(0xd94a3a)); trigger.position.set(-0.012, 0.055, 0); trigger.rotation.z = 0.25;
-  const stick = cyl(0.0045, 0.0045, 0.05, mat(0xf6f1df, { transparent: true, opacity: 0.8 })); stick.rotation.z = Math.PI / 2; stick.position.set(0.055, 0.088, 0);
-  gun.add(body, nozzle, handle, trigger, stick);
+  const white = mat(0xdfe3e8, { roughness: 0.32, envMapIntensity: 0.5 });
+  const body = rbox(0.11, 0.034, 0.03, white, 0.008); body.position.set(-0.02, 0.085, 0);
+  const collar = cyl(0.012, 0.014, 0.012, mat(0x23272e, { roughness: 0.5 })); collar.rotation.z = Math.PI / 2; collar.position.set(-0.079, 0.085, 0);
+  const nozzle = cyl(0.0035, 0.009, 0.026, mat(0xd2742f, { metalness: 0.85, roughness: 0.3, envMapIntensity: 1.1, emissive: 0xff7a1a, emissiveIntensity: 0 })); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.097, 0.085, 0);
+  const handle = rbox(0.03, 0.075, 0.028, white, 0.007); handle.position.set(0.012, 0.04, 0); handle.rotation.z = -0.22;
+  const trigger = rbox(0.008, 0.03, 0.012, mat(0xe0473a, { roughness: 0.4 }), 0.002); trigger.position.set(-0.012, 0.055, 0); trigger.rotation.z = 0.25;
+  const stick = cyl(0.0045, 0.0045, 0.05, mat(0xf6f1df, { transparent: true, opacity: 0.8, roughness: 0.25 })); stick.rotation.z = Math.PI / 2; stick.position.set(0.055, 0.088, 0);
+  gun.add(body, collar, nozzle, handle, trigger, stick);
   gun.userData.trigger = trigger;
+  gun.userData.nozzle = nozzle;
 }
 scene.add(gun);
 
@@ -697,9 +812,9 @@ const BASE_SPOT = [-0.03, 0.15];
 const BASE_H = 0.051;
 const baseObj = new THREE.Group();
 {
-  const red = cyl(0.026, 0.029, 0.034, mat(0xc0392b)); red.position.y = 0.017;
-  const cap = cyl(0.02, 0.024, 0.017, mat(0xf4f1ea)); cap.position.y = 0.0425;
-  const glue = cyl(0.011, 0.012, 0.003, mat(0xf0b24a, { transparent: true, opacity: 0.85, roughness: 0.2 })); glue.position.y = BASE_H + 0.0015;
+  const red = cyl(0.026, 0.029, 0.034, mat(0xc7372a, { roughness: 0.34, envMapIntensity: 0.6 })); red.position.y = 0.017;
+  const cap = cyl(0.02, 0.024, 0.017, mat(0xf4f1ea, { roughness: 0.4, envMapIntensity: 0.5 })); cap.position.y = 0.0425;
+  const glue = cyl(0.011, 0.012, 0.003, mat(0xf0b24a, { transparent: true, opacity: 0.9, roughness: 0.2, emissive: 0xff8a1f, emissiveIntensity: 0 })); glue.position.y = BASE_H + 0.0015;
   baseObj.add(red, cap, glue);
   baseObj.userData.glue = glue;
 }
@@ -709,7 +824,7 @@ const TREE_SPOT = [0.15, 0.03];
 const TREE_H = 0.0744;
 const treeObj = new THREE.Group();
 {
-  const green = mat(0x1f8f4e), white = mat(0xf4f1ea);
+  const green = mat(0x1f9a54, { roughness: 0.36, envMapIntensity: 0.6 }), white = mat(0xf4f1ea, { roughness: 0.4, envMapIntensity: 0.5 });
   const bands = 8, hBand = (TREE_H - 0.008) / bands;
   for (let i = 0; i < bands; i++) {
     const rb = 0.027 * (1 - i / bands) + 0.004, rt = 0.027 * (1 - (i + 1) / bands) + 0.004;
@@ -717,11 +832,13 @@ const treeObj = new THREE.Group();
     b.position.y = hBand * (i + 0.5);
     treeObj.add(b);
   }
-  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 20, 14), mat(0xf5c542, { emissive: 0x7a5a00, roughness: 0.3 }));
+  const star = new THREE.Mesh(new THREE.SphereGeometry(0.006, 24, 16), mat(0xf5c542, { emissive: 0xffc23a, emissiveIntensity: 2.4, roughness: 0.3 }));
   star.position.y = TREE_H - 0.003;
   treeObj.add(star);
 }
 scene.add(treeObj);
+
+const BENCH = { cx: 0.03, cz: 0.04, w: 0.84, d: 0.68, r: 0.03, t: 0.012 };
 
 /* ---- Two hands: the left one is the mirrored right-hand model ---- */
 const HAND_TILT = -Math.PI / 2 - 0.3;   // palm down, fingers pointing slightly below the horizon
@@ -763,34 +880,72 @@ function applyJoints(h, q) {
   }
 }
 
+/* ---- Fingertip trails: the recent path of each fingertip in the keyframe preview. A still hand leaves none. ---- */
+const TRAIL_N = 48, TIP_NODES = [7, 11, 15, 19, 23];
+const trailMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+function makeTrail(rgb) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(TRAIL_N * 6), col = new Float32Array(TRAIL_N * 6), idx = [];
+  for (let i = 0; i < TRAIL_N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setIndex(idx);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  const mesh = new THREE.Mesh(geo, trailMat);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return { geo, pos, col, rgb, pts: [] };
+}
+function pushTrails(h) {
+  if (!h.trails) return;
+  h.mirror.updateMatrixWorld(true);
+  h.tips.forEach((node, k) => {
+    const pts = h.trails[k].pts;
+    const p = pts.length >= TRAIL_N ? pts.pop() : new THREE.Vector3();
+    pts.unshift(node.localToWorld(p.set(0.022, 0, 0)));
+  });
+}
+const _tan = new THREE.Vector3(), _view = new THREE.Vector3(), _side = new THREE.Vector3();
+function drawTrails(h) {
+  if (!h.trails) return;
+  for (const tr of h.trails) {
+    const pts = tr.pts, n = pts.length;
+    if (n < 2) continue;
+    let len = 0;
+    for (let i = 1; i < n; i++) len += pts[i].distanceTo(pts[i - 1]);
+    const gain = Math.pow(Math.max(0, Math.min(1, (len - 0.015) / 0.09)), 2);
+    for (let i = 0; i < TRAIL_N; i++) {
+      const j = Math.min(i, n - 1), p = pts[j];
+      _tan.subVectors(pts[Math.min(n - 1, j + 1)], pts[Math.max(0, j - 1)]);
+      _side.crossVectors(_tan, _view.subVectors(cam.position, p));
+      const L = _side.length(), u = 1 - i / (TRAIL_N - 1);
+      _side.multiplyScalar(L > 1e-9 ? 0.0016 * (0.15 + 0.85 * u) / L : 0);
+      const c = gain * u * u;
+      tr.pos.set([p.x + _side.x, p.y + _side.y, p.z + _side.z, p.x - _side.x, p.y - _side.y, p.z - _side.z], i * 6);
+      tr.col.set([tr.rgb[0] * c, tr.rgb[1] * c, tr.rgb[2] * c, tr.rgb[0] * c, tr.rgb[1] * c, tr.rgb[2] * c], i * 6);
+    }
+    tr.geo.attributes.position.needsUpdate = true;
+    tr.geo.attributes.color.needsUpdate = true;
+  }
+}
+
 let handsLoaded = 0;
 function loadHand(h) {
   new THREE.GLTFLoader().load('/assets/CyberDex.glb', (g) => {
-    if (!scene.environment) {
-      const env = new THREE.Scene();
-      env.background = new THREE.Color(0.05, 0.07, 0.11);
-      for (const [x, y, z, w, hh] of [[4,2,1,2,9], [-3,1,-2,1,8], [0,5,0,7,4], [1,-2,5,6,1], [-2,-2,-5,5,1]]) {
-        const light = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.4, 3.8), side: THREE.DoubleSide }));
-        light.position.set(x, y, z);
-        light.lookAt(0, 0, 0);
-        env.add(light);
-      }
-      const pm = new THREE.PMREMGenerator(renderer);
-      scene.environment = pm.fromScene(env).texture;
-      pm.dispose();
-    }
     g.scene.traverse((o) => {
       if (o.isMesh && o.material) {
-        o.material.envMapIntensity = 0.9;
+        o.material.envMapIntensity = 1.15;
         o.frustumCulled = false;
         o.castShadow = true;
-        if (o.material.map) o.material.map.anisotropy = 8;
+        o.receiveShadow = true;
+        if (o.material.map) o.material.map.anisotropy = MAX_ANISO;
       }
       if (o.userData && o.userData.joint) {
         h.joints[+o.userData.joint.slice(1)] = { o, rest: o.quaternion.clone(), axis: new THREE.Vector3(...o.userData.axis).normalize() };
       }
     });
     h.glove = g.scene.getObjectByName('Glove');
+    h.tips = TIP_NODES.map(n => g.scene.getObjectByName('P' + n)).filter(Boolean);
+    h.trails = h.tips.map(() => makeTrail(h.side === 'left' ? [0.2, 1.5, 2.3] : [1.5, 0.65, 2.5]));
     h.roll.add(g.scene);
     applyJoints(h, h.cur);
     handsLoaded++;
@@ -870,7 +1025,16 @@ const KNIFE_HOME = knifePose(KNIFE_PICK, KNIFE_PICK[3]);
 const GUN_HOME = gunPose(GUN_PICK, GUN_PICK[3], 0);
 const setPose = (obj, p) => { obj.position.set(...p.pos); obj.rotation.copy(p.rot); };
 
-let sceneT = 0;
+CyberStage.bench(renderer, scene, BENCH, [
+  { x: BOX.home[0], z: BOX.home[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'CARTON' },
+  { x: BOX.aside[0], z: BOX.aside[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'STOW', dashed: true },
+  { x: BASE_SPOT[0], z: BASE_SPOT[1], r: 0.043, label: 'BASE' },
+  { x: TREE_SPOT[0], z: TREE_SPOT[1], r: 0.052, label: 'TREE', dashed: true },
+  { x: KNIFE_HOME.pos[0], z: KNIFE_HOME.pos[2], yaw: KNIFE_HOME.rot.y, ox: -0.019, w: 0.176, d: 0.052, label: 'KNIFE' },
+  { x: GUN_HOME.pos[0], z: GUN_HOME.pos[2], yaw: GUN_HOME.rot.y, ox: -0.0125, w: 0.21, d: 0.052, label: 'GLUE GUN' },
+]);
+
+let sceneT = FREEZE_T !== null ? Math.max(0, Math.min(12, FREEZE_T)) : 0;
 function layoutScene(T) {
   const r = wayAt(WAY_R, T), l = wayAt(WAY_L, T);
   placeHand(hands.right, [r[0], r[1], r[2]], r[3], r[4], r[5]);
@@ -907,6 +1071,9 @@ function layoutScene(T) {
   const mouth = [BOX.home[0], 0.13, BOX.home[1] + 0.09];
   baseObj.position.set(mouth[0] + (BASE_SPOT[0] - mouth[0]) * out, mouth[1] * (1 - out) * (1 - out), mouth[2] + (BASE_SPOT[1] - mouth[2]) * out);
   baseObj.userData.glue.scale.setScalar(Math.max(0.001, smooth(7.5, 8.0, T)));
+  // Hot glue glows while it is laid down and cools once the tree is pressed on.
+  baseObj.userData.glue.material.emissiveIntensity = 2.6 * smooth(7.5, 7.8, T) * (1 - smooth(8.6, 10.4, T));
+  gun.userData.nozzle.material.emissiveIntensity = 1.8 * smooth(7.3, 7.6, T) * (1 - smooth(8.0, 8.6, T));
   if (T < 9.45) {
     treeObj.position.set(mouth[0] + (TREE_SPOT[0] - mouth[0]) * out, 0.026 + mouth[1] * (1 - out) * (1 - out), mouth[2] + (TREE_SPOT[1] - mouth[2]) * out);
     treeObj.rotation.set(0, 0.5, Math.PI / 2);
@@ -933,13 +1100,14 @@ function timeAtFrame(idx) {
   }
   return null;
 }
-function frameAtTime(T) {
+function framePosAtTime(T) {
   for (const seg of play.track) {
     const k = stageIndex(seg.stage_id);
-    if (T >= k && T <= k + 1) return Math.round(seg.start + (seg.end - seg.start) * (T - k));
+    if (T >= k && T <= k + 1) return seg.start + (seg.end - seg.start) * (T - k);
   }
   return null;
 }
+function frameAtTime(T) { const f = framePosAtTime(T); return f === null ? null : Math.round(f); }
 function startPlayback(r, l, track) {
   play = { r, l: l && l.length === r.length ? l : r, track: track || [], idx: 0, playing: true, tick: 0 };
   if (FREEZE_T !== null) {
@@ -947,7 +1115,25 @@ function startPlayback(r, l, track) {
     play.playing = false;
     sceneT = FREEZE_T;
     if (f !== null) { hands.right.target = play.r[f]; hands.left.target = play.l[f]; hands.right.cur = play.r[f].slice(); hands.left.cur = play.l[f].slice(); }
+    trailsPrimed = false;
   }
+}
+// A held frame has no motion history, so replay the moments before it once to draw the trails.
+let trailsPrimed = true;
+function primeTrails() {
+  for (const h of [hands.right, hands.left]) h.trails.forEach(t => { t.pts.length = 0; });
+  for (let k = TRAIL_N - 1; k >= 0; k--) {
+    const T = Math.max(0, FREEZE_T - k * 0.009);
+    const f = framePosAtTime(T);
+    if (f !== null) {
+      const i0 = Math.floor(f), i1 = Math.min(play.r.length - 1, i0 + 1), u = f - i0;
+      const between = (q) => q[i0].map((v, j) => v + (q[i1][j] - v) * u);
+      applyJoints(hands.right, between(play.r)); applyJoints(hands.left, between(play.l));
+    }
+    layoutScene(T);
+    pushTrails(hands.right); pushTrails(hands.left);
+  }
+  trailsPrimed = true;
 }
 
 let shownStage = -2;
@@ -960,6 +1146,13 @@ function updateStageStrip() {
     c.classList.toggle('active', i === active);
     c.classList.toggle('done', i < Math.floor(sceneT + 1e-6) && i !== active);
   });
+  const s = meta && active >= 0 ? meta.task.stages[active] : null;
+  $('stage-now').classList.toggle('on', !!s);
+  if (s) {
+    $('sn-idx').textContent = String(s.idx).padStart(2, '0');
+    $('sn-label').textContent = s.label;
+    $('sn-group').textContent = s.group;
+  }
 }
 
 function animate() {
@@ -969,20 +1162,31 @@ function animate() {
     if (play.tick % 3 === 0) {
       hands.right.target = play.r[play.idx];
       hands.left.target = play.l[play.idx];
-      const T = timeAtFrame(play.idx);
-      if (T !== null) sceneT = T;
       play.idx++;
       if (play.idx >= play.r.length) play.playing = false;
     }
+    // The trajectory advances every third frame; the bench moves on every frame in between.
+    const a = timeAtFrame(play.idx - 1), b = timeAtFrame(Math.min(play.idx, play.r.length - 1));
+    if (a !== null) sceneT = b !== null && b > a && b - a < 0.5 ? a + (b - a) * ((play.tick % 3) / 3) : a;
   }
   for (const h of [hands.right, hands.left]) {
     for (let i = 0; i < 23; i++) h.cur[i] += (h.target[i] - h.cur[i]) * 0.25;
     if (h.joints.length) applyJoints(h, h.cur);
   }
-  layoutScene(sceneT);
+  if (FREEZE_T === null) {
+    layoutScene(sceneT);
+    pushTrails(hands.right); pushTrails(hands.left);
+  } else {
+    if (!trailsPrimed && handsLoaded === 2) primeTrails();
+    layoutScene(sceneT);
+  }
+  drawTrails(hands.right); drawTrails(hands.left);
   updateStageStrip();
+  // A slow sway keeps depth readable while nobody is steering the camera.
+  controls.autoRotate = FREEZE_T === null && !REDUCED_MOTION && performance.now() - lastSteer > 6000;
+  controls.autoRotateSpeed = 0.22 * Math.cos(performance.now() / 4200);
   controls.update();
-  renderer.render(scene, cam);
+  renderFrame();
   tickClip();
 }
 
@@ -995,10 +1199,14 @@ const CLIP_FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI",
 
 function drawClipFrame() {
   const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
-  g.fillStyle = '#0d121c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
   const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
-  g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  const panel = (x, y, w, h) => { g.fillStyle = 'rgba(8,11,17,0.80)'; g.fillRect(x, y, w, h); };
+  g.drawImage(src, (W - dw) / 2, (H - dh) * 0.36, dw, dh);   // the hands work in the upper half of the view, so crop a little high
+  const panel = (x, y, w, h) => {
+    g.beginPath(); roundedRect(g, x, y, w, h, 12);
+    g.fillStyle = 'rgba(6,9,15,0.74)'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(190,215,255,0.18)'; g.stroke();
+  };
   const text = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
 
   panel(24, 24, 560, 78);
@@ -1090,6 +1298,7 @@ function buildStageStrip() {
         <span class="stage-dot">${s.idx}</span><span class="stage-label">${SHORT[s.id] || s.label}</span>
       </button>`).join('');
   document.querySelectorAll('#stage-strip [data-stage]').forEach(b => { b.onclick = () => playStage(b.dataset.stage); });
+  shownStage = -2;   // the cells are new, so mark the current stage again
 }
 
 function renderState(state, files) {
@@ -1209,28 +1418,38 @@ function renderReport(rep) {
 
 function renderSvgChart(history) {
   if (!history.length) return '';
-  const w = 296, h = 76, padX = 24, padY = 12;
-  const pts = history.map((d, i) => {
-    const x = history.length === 1 ? w / 2 : padX + (i / (history.length - 1)) * (w - padX * 2);
-    const y = h - padY - (Math.max(0, Math.min(100, d.success_rate)) / 100) * (h - padY * 2);
-    return { x, y, sr: d.success_rate, r: d.round_idx };
-  });
-  const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const w = 296, h = 96, padX = 26, top = 20, base = h - 16;
+  const yOf = (v) => base - (Math.max(0, Math.min(100, v)) / 100) * (base - top);
+  const pts = history.map((d, i) => ({
+    x: history.length === 1 ? w / 2 : padX + (i / (history.length - 1)) * (w - padX * 2),
+    y: yOf(d.success_rate), sr: d.success_rate, r: d.round_idx,
+  }));
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${line} L${pts[pts.length - 1].x.toFixed(1)},${base} L${pts[0].x.toFixed(1)},${base} Z`;
+  const grid = [0, 50, 100].map(v => `
+    <line x1="${padX}" y1="${yOf(v)}" x2="${w - padX}" y2="${yOf(v)}" stroke="rgba(160,190,235,${v ? 0.07 : 0.16})" stroke-dasharray="${v ? '2 4' : ''}" />
+    <text x="${padX - 5}" y="${yOf(v) + 3}" text-anchor="end" fill="#5f7190" font-size="8" font-family="monospace">${v}</text>`).join('');
   const dots = pts.map(p => `
-    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#00d4ff" />
-    <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#b8f1ff" font-size="9" font-family="monospace">${pct(p.sr)}%</text>
-    <text x="${p.x.toFixed(1)}" y="${h - 1}" text-anchor="middle" fill="#7c8ea8" font-size="8.5" font-family="monospace">R${p.r}</text>
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="rgba(25,220,255,0.16)" />
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#05070c" stroke="#7fe9ff" stroke-width="1.8" />
+    <text x="${p.x.toFixed(1)}" y="${Math.max(9, p.y - 9).toFixed(1)}" text-anchor="middle" fill="#d9f6ff" font-size="9.5" font-weight="700" font-family="monospace">${pct(p.sr)}%</text>
+    <text x="${p.x.toFixed(1)}" y="${h - 3}" text-anchor="middle" fill="#7c8ea8" font-size="8.5" font-family="monospace">R${p.r}</text>
   `).join('');
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
-      <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="rgba(255,255,255,0.06)" />
-      <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(255,255,255,0.1)" />
-      <polyline fill="none" stroke="#00d4ff" stroke-width="2.2" points="${poly}" />
+      <defs>
+        <linearGradient id="cg-line" gradientUnits="userSpaceOnUse" x1="${padX}" y1="0" x2="${w - padX}" y2="0"><stop offset="0" stop-color="#19dcff" /><stop offset="1" stop-color="#8f86ff" /></linearGradient>
+        <linearGradient id="cg-area" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${base}"><stop offset="0" stop-color="rgba(25,220,255,0.30)" /><stop offset="1" stop-color="rgba(25,220,255,0)" /></linearGradient>
+        <filter id="cg-glow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.8" /></filter>
+      </defs>
+      ${grid}
+      <path d="${area}" fill="url(#cg-area)" />
+      <path d="${line}" fill="none" stroke="url(#cg-line)" stroke-width="4.5" opacity="0.6" filter="url(#cg-glow)" />
+      <path d="${line}" fill="none" stroke="url(#cg-line)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
       ${dots}
     </svg>
   `;
 }
-
 function renderCyberHub(installed, activeSkill) {
   const skills = Object.values(meta.cyberhub || {});
   const evals = (lastState && lastState.physics_evals) || {};

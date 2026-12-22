@@ -327,7 +327,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", mime or "application/octet-stream")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "public, max-age=3600" if path.suffix in (".glb", ".js") else "no-cache")
+        self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") else "no-cache")
         if path.suffix in (".webm", ".mp4"):
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.end_headers()

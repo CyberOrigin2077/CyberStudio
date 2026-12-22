@@ -291,6 +291,8 @@ class HttpTests(unittest.TestCase):
                 self.assertIn(marker, res.read())
         with urllib.request.urlopen(self.base + "/assets/CyberDex.glb", timeout=20) as res:
             self.assertEqual(res.read(4), b"glTF")
+        with urllib.request.urlopen(self.base + "/assets/studio.js", timeout=20) as res:
+            self.assertIn(b"CyberStage", res.read())
         status, _ = _env.http_json(self.base + "/assets/../../pyproject.toml")
         self.assertIn(status, (403, 404))
 

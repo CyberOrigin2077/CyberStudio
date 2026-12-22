@@ -7,7 +7,7 @@
 <title>CyberStudio · Teacher reference replay</title>
 <style>
   :root {
-    --bg: #080b11; --panel: #0e131d; --panel-2: #131a27; --border: rgba(255,255,255,0.08);
+    --bg: #05070c; --panel: #0b1019; --panel-2: #111826; --border: rgba(148,178,220,0.12);
     --text: #e8eef8; --muted: #8a99b3; --cyan: #00d4ff; --violet: #a78bfa; --green: #10b981; --amber: #f59e0b; --orange: #ff7a1a;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
@@ -15,14 +15,14 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
   .app { display: flex; flex-direction: column; height: 100vh; }
-  header { flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: #0b0f18; border-bottom: 1px solid var(--border); }
+  header { flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: #090d15; border-bottom: 1px solid var(--border); }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); flex: 0 0 auto; }
   .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(245,158,11,0.16); color: #fcd34d; white-space: nowrap; }
   select, button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
   main { flex: 1 1 auto; display: flex; min-height: 0; }
-  #stage { flex: 1 1 auto; position: relative; min-width: 0; background: radial-gradient(circle at 50% 35%, #1a2233 0%, #0a0e16 75%); }
+  #stage { flex: 1 1 auto; position: relative; min-width: 0; background: var(--bg); }
   #stage canvas { display: block; }
   .wm { position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: rgba(252,211,77,0.85); pointer-events: none; }
   #phase { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.72); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
@@ -40,7 +40,7 @@
   .tip { height: 16px; border-radius: 5px; background: rgba(255,255,255,0.07); text-align: center; font-size: 9.5px; line-height: 16px; color: var(--muted); }
   .tip.on { background: var(--orange); color: #1b0d02; font-weight: 700; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  footer { flex: 0 0 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #0b0f18; border-top: 1px solid var(--border); }
+  footer { flex: 0 0 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #090d15; border-top: 1px solid var(--border); }
   .track { position: relative; flex: 1 1 auto; height: 22px; }
   .track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--amber); }
   .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--cyan); opacity: 0.8; pointer-events: none; }
@@ -87,7 +87,7 @@
           <div><i style="background:var(--cyan)"></i>Left hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--violet)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--orange)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points.</div>
+          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The bench mat and the lighting are a backdrop.</div>
         </div>
       </div>
     </aside>
@@ -101,6 +101,7 @@
 </div>
 
 <script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -111,29 +112,26 @@ let speed = Number(params.get('speed') || 2);
 
 /* ---------- scene ---------- */
 const stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
 stage.insertBefore(renderer.domElement, stage.firstChild);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
 const controls = new THREE.OrbitControls(cam, renderer.domElement);
 controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
 function resetCamera() { cam.position.set(0.0, 0.62, -0.86); controls.target.set(0, 0.13, 0); controls.update(); }
 resetCamera();
+
+// Same studio as the workspace page: lights, post chain and the printed mat.
+CyberStage.setup(renderer, scene, [0, 0, 0]);
+const post = CyberStage.post(renderer, scene, cam);
+CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.03, t: 0.012 });
 new ResizeObserver(() => {
   const w = stage.clientWidth || 640, h = stage.clientHeight || 480;
   cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h);
+  if (post) { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); post.resize(s.x, s.y); }
 }).observe(stage);
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.55));
-const sun = new THREE.DirectionalLight(0xffffff, 0.6);
-sun.position.set(0.5, 1.6, -0.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.2, far: 4 });
-sun.shadow.bias = -0.0006;
-scene.add(sun);
 
 // The reference is recorded with z up. Everything recorded lives in this group so its coordinates are used as they are.
 const world = new THREE.Group();
@@ -141,12 +139,8 @@ world.rotation.x = -Math.PI / 2;
 scene.add(world);
 
 const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
-const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0 }, extra, { color: lin(color) }));
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0, envMapIntensity: 0.2 }, extra, { color: lin(color) }));
 const box = (sx, sy, sz, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.castShadow = b.receiveShadow = true; return b; };
-
-const table = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), mat(0xc9ab82, { roughness: 0.95 }));
-table.receiveShadow = true;
-world.add(table);
 
 let carton = null, flaps = [], tapeCells = [], tapeGroup = null;
 const tapeOk = mat(0xe3c46a, { roughness: 0.5 }), tapeCut = mat(0x2a1208);
@@ -156,7 +150,7 @@ function buildCarton(sc) {
   carton = new THREE.Group(); flaps = []; tapeCells = [];
   world.add(carton);
   const c = sc.carton, [L, W, H] = c.size_m, t = c.board_m || 0.003;
-  const wall = mat(0xb98b58), inner = mat(0xa37848), flapM = mat(0xcfa46c);
+  const wall = mat(0xb98b58), inner = mat(0xa37848), flapM = mat(0xc29660);
   const bottom = box(L, W, t, inner); bottom.position.z = t / 2;
   carton.add(bottom);
   for (const s of [1, -1]) {
@@ -208,15 +202,16 @@ const handle = rod(0.0075, mat(0xf2a23a, { transparent: true, opacity: 0.75 }));
 const knifePts = [0, 1].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 12, 12), mat(0xffffff)); world.add(s); return s; });
 
 const HAND_COLOR = { l: 0x00d4ff, r: 0xa78bfa };
-const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 0.9 });
+// Markers glow so that the recorded points read against the dark bench; a touching fingertip flares orange.
+const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 1.7 });
 function makeHand(c) {
-  const base = mat(HAND_COLOR[c], { roughness: 0.4 });
+  const base = mat(HAND_COLOR[c], { roughness: 0.4, emissive: lin(HAND_COLOR[c]), emissiveIntensity: 0.55 });
   const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.011, 20, 20), base); wrist.castShadow = true;
   const axes = new THREE.AxesHelper(0.035); wrist.add(axes);
   const tips = [0, 1, 2, 3, 4].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0078, 16, 16), base); s.castShadow = true; world.add(s); return s; });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
-  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: lin(HAND_COLOR[c]), transparent: true, opacity: 0.55 }));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: lin(HAND_COLOR[c]).multiplyScalar(1.8), transparent: true, opacity: 0.7 }));
   lines.frustumCulled = false;
   world.add(wrist, lines);
   return { wrist, tips, lines, base };
@@ -296,7 +291,7 @@ function animate(now) {
     apply(T);
   }
   controls.update();
-  renderer.render(scene, cam);
+  if (post) post.render(); else renderer.render(scene, cam);
 }
 requestAnimationFrame(animate);
 
