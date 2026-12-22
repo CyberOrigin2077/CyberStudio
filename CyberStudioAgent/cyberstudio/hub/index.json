@@ -9,6 +9,7 @@
     "pour-parts",
     "tidy-up",
     "glue-base",
-    "assemble-tree"
+    "assemble-tree",
+    "spray-bottle"
   ]
 }

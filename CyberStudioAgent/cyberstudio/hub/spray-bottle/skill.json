@@ -1,0 +1,81 @@
+{
+  "schema": "cyberstudio.skill/v1",
+  "id": "spray-bottle",
+  "version": "0.1.0",
+  "author": {
+    "name": "CyberOrigin"
+  },
+  "kind": "policy",
+  "name": "Lift Spray Bottle",
+  "category": "Ego tactile · Pick and Place",
+  "description": "The right hand picks a spray bottle up by its head, holds it in the air and sets it back down.",
+  "embodiment": {
+    "robot": "cyberdex-v1",
+    "hands": [
+      "right"
+    ],
+    "dof_per_hand": 23,
+    "label": "1 x CyberDex v1, right hand (23-DoF)",
+    "sim_model": "21 finger joints + 6-DoF floating wrist (27 values in the reference)"
+  },
+  "mode": "Simulation · standalone",
+  "stages": [],
+  "failure_modes": [
+    "Followed by joint servos alone, the hand does not lift the bottle",
+    "At the recorded speed the hand falls behind the reference in free air",
+    "Frame-by-frame retargeting leaves joint jumps the servos cannot follow"
+  ],
+  "tactile_focus": [
+    "thumb_tip",
+    "index_tip",
+    "ring_tip",
+    "pinky_tip"
+  ],
+  "reference": {
+    "path": "reference.npz",
+    "format": "cyberstudio.ref/v1",
+    "evidence": "kinematic_reference",
+    "sha256": "2ae66cccaedb8169f9bd1c3398141101320a2d20358bc4126c70cf9cf4e6481d",
+    "covers_stages": [],
+    "source_file": "CyberMimic/src/dex_supermimic/tasks/ego/data/ref_spray.npz",
+    "note": "Made from one glove-and-camera recording of a person: 11 s of lifting a spray bottle, slowed to 22 s and smoothed. The joint states are the commanded joints, so this is motion and not a physics run. The contact flags come from the glove. The bottle size is an estimate, not a measurement.",
+    "scene": {
+      "frame": "env: bottle bottom-centre starts at the origin, table top at z = 0, z up, metres",
+      "bottle": {
+        "body_radius_m": 0.033,
+        "body_height_m": 0.17,
+        "head_half_m": [
+          0.02,
+          0.015,
+          0.03
+        ],
+        "estimated": true
+      },
+      "events": "contact",
+      "view": {
+        "target_m": [
+          -0.06,
+          0.1,
+          0.15
+        ],
+        "eye_m": [
+          0.62,
+          0.52,
+          0.5
+        ]
+      }
+    }
+  },
+  "training": {
+    "backend": "mimic",
+    "task_id": "Dex-Ego-Spray",
+    "reference_file": "ref_spray.npz",
+    "reference_dir": "tasks/ego/data",
+    "train_script": "scripts/ego/train.py",
+    "eval_script": "scripts/ego/eval_track_hand.py",
+    "eval_env": {
+      "HAND": "right"
+    },
+    "episode_s": 26.0
+  }
+}

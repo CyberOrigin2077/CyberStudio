@@ -73,9 +73,12 @@ function check(name, ok, detail = '') {
   check('workspace has no language switch', await ev(`!document.getElementById('btn-lang') && document.documentElement.lang`) === 'en');
   await ev(`document.querySelector('.tab[data-tab="hub"]').click()`);
   await sleep(400);
-  check('hub lists 8 skills', await ev(`document.querySelectorAll('#hub-list .skill-card').length`) === 8);
+  check('hub lists 9 skills', await ev(`document.querySelectorAll('#hub-list .skill-card').length`) === 9);
+  check('the standalone skill offers its reference and no practice', await ev(`(() => { const c = [...document.querySelectorAll('#hub-list .skill-card')].find(c => /spray-bottle/.test(c.textContent)); return [...c.querySelectorAll('button')].map(b => b.textContent).join('|') + ' ' + [...document.getElementById('prac-skill').options].some(o => o.value === 'spray-bottle'); })()`) === 'Install|Reference replay false');
   check('3 skills offer a teacher replay', await ev(`[...document.querySelectorAll('#hub-list button')].filter(b => b.textContent === 'Teacher replay').length`) === 3);
-  check('every card shows evidence badges', await ev(`[...document.querySelectorAll('#hub-list .skill-card')].every(c => /surrogate/.test(c.textContent) && /keyframe preview/.test(c.textContent))`));
+  const badges = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('#hub-list .skill-card')].map(c => [/spray-bottle/.test(c.textContent), [...c.querySelectorAll('.badge')].map(x => x.textContent.trim())]))`));
+  check('every card shows evidence badges, and the standalone skill claims no practice evidence', badges.every(([alone, b]) => alone ? b.includes('kinematic reference') && !b.includes('surrogate') : b.includes('surrogate') && b.includes('keyframe preview')),
+        JSON.stringify(badges.find(x => x[0])[1]));
   await shot('workspace_hub');
   await ev(`document.getElementById('btn-mcp').click()`);
   check('MCP config names the cyberstudio server', /"cyberstudio"/.test(await ev(`document.getElementById('mcp-json-code').textContent`)));
@@ -133,6 +136,10 @@ function check(name, ok, detail = '') {
   check('open-box reference loads without a knife', await waitFor(`document.body.dataset.ready === 'open-box'`) && await ev(`blade.visible`) === false);
   check('replay page carries the logo', await ev(LOGO));
   check('replay page is the Teacher view of CyberMimic', await ev(`document.querySelector('#views a.on').dataset.view + ' ' + !!document.querySelector('#viewbar #skill-select') + ' ' + !document.getElementById('own-head')`) === 'teacher true true');
+  await send('Page.navigate', { url: `${BASE}/replay?skill=spray-bottle&t=14` });
+  check('spray reference shows as motion only: one hand, a bottle, no object state', await waitFor(`document.body.dataset.ready === 'spray-bottle'`)
+        && await ev(`[present.join(''), !!object && !carton, hands.l.wrist.visible, document.getElementById('page-badge').textContent.startsWith('KINEMATIC REFERENCE'), document.getElementById('state-card').style.display, document.getElementById('tips-l').style.display, /closes on the object/.test(document.getElementById('phase').textContent)].join(' ')`) === 'r true false true none none true');
+  await shot('replay_spray');
 
   // ---- physics lab page ----
   await send('Page.navigate', { url: `${BASE}/physics?scene=${SCENE}&t=3` });
@@ -195,8 +202,18 @@ function check(name, ok, detail = '') {
   check('CyberData loads', await waitFor(`document.body.dataset.ready === 'data'`, 30000));
   check('CyberData lists scene types', await ev(`document.querySelectorAll('#scenes > *').length`) >= 3, await ev(`document.querySelectorAll('#scenes > *').length`));
   check('CyberData shows a scene with its inspector', await ev(`document.getElementById('scene-name').textContent.trim().length > 0 && document.getElementById('insp').textContent.trim().length > 0`));
+  check('CyberData offers the room of its recording', await ev(`document.getElementById('to-scene').getAttribute('href') + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === '/scene library,scene');
   await sleep(600);
   await shot('flow_data');
+
+  await send('Page.navigate', { url: BASE + '/scene?t=52' });
+  check('Scene loads the room of the recording', await waitFor(`document.body.dataset.ready === 'scene'`, 40000) && await ev(`!document.querySelector('#insp .err')`), await ev(`document.body.dataset.ready`));
+  check('Scene lists the 23 subtasks and marks them on the timeline', await ev(`document.querySelectorAll('#segs .row').length + '/' + document.querySelectorAll('#bands .band').length`) === '23/23');
+  check('Scene draws the room and holds the asked moment', await ev(`(() => { const c = document.querySelector('#stage canvas'); return !!c && c.width > 300 && c.height > 300; })()`)
+        && await ev(`document.querySelector('#segs .row.on').dataset.seg + ' ' + document.getElementById('insp-title').textContent`) === 'S08 Subtask · S08', await ev(`document.querySelector('#segs .row.on').dataset.seg`));
+  check('Scene says which objects of the twin move and that the CyberDex clip is not loaded', await ev(`document.querySelectorAll('#insp .tags i').length`) >= 1 && /not loaded here/.test(await ev(`document.getElementById('insp').textContent`)));
+  await sleep(1200);
+  await shot('flow_scene');
 
   await send('Page.navigate', { url: BASE + '/scribe' });
   check('CyberScribe loads', await waitFor(`document.body.dataset.ready === 'scribe'`, 40000), await ev(`document.body.dataset.ready`));

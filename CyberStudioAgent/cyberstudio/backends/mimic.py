@@ -80,10 +80,16 @@ def training_plan(skill_id: str, num_envs: int = 2048, eval_n: int = 1024) -> di
             f"{[s for s, p in HUB.items() if (p.manifest.get('training') or {}).get('backend') == 'mimic']}"
         )
     task = train["task_id"]
+    # Each line of tasks in CyberMimic keeps its own data folder, trainer and evaluator. The defaults are the tracking line.
+    ref_dir = train.get("reference_dir", "tasks/track/data")
+    train_script = train.get("train_script", "scripts/lunchbox/train.py")
+    eval_script = train.get("eval_script", "scripts/cyberdex/eval_track.py")
+    extra = "".join(f" {k}={v}" for k, v in (train.get("eval_env") or {}).items())
+    kinematic = (pkg.manifest.get("reference") or {}).get("evidence") == "kinematic_reference"
     root = mimic_root()
     in_sync = None
     if root is not None and pkg.reference_path is not None:
-        src = root / "src" / "dex_supermimic" / "tasks" / "track" / "data" / train["reference_file"]
+        src = root / "src" / "dex_supermimic" / Path(ref_dir) / train["reference_file"]
         in_sync = src.exists() and sha256_file(src) == sha256_file(pkg.reference_path)
     log = f"eval_{task}.log"
     return {
@@ -94,12 +100,13 @@ def training_plan(skill_id: str, num_envs: int = 2048, eval_n: int = 1024) -> di
         "reference_in_sync": in_sync,
         "steps": [
             {"what": "Install CyberMimic", "cmd": "uv sync"},
-            {"what": "Check that the teacher reference tracks with zero residual",
-             "cmd": f"TASK={task} MODES=nominal N=256 uv run python scripts/cyberdex/eval_track.py"},
+            {"what": ("Run the reference with zero residual. It is motion only, so expect it to fall short: this is the baseline the policy has to beat"
+                      if kinematic else "Check that the teacher reference tracks with zero residual"),
+             "cmd": f"TASK={task}{extra} MODES=nominal N=256 uv run python {eval_script}"},
             {"what": "Train the tracking policy (PPO)",
-             "cmd": f"uv run python scripts/lunchbox/train.py {task} --env.scene.num-envs {num_envs}"},
+             "cmd": f"uv run python {train_script} {task} --env.scene.num-envs {num_envs}"},
             {"what": "Evaluate the trained policy, nominal and randomized",
-             "cmd": f"TASK={task} CKPT=<checkpoint.pt> MODES=nominal,train N={eval_n} uv run python scripts/cyberdex/eval_track.py | tee {log}"},
+             "cmd": f"TASK={task} CKPT=<checkpoint.pt>{extra} MODES=nominal,train N={eval_n} uv run python {eval_script} | tee {log}"},
             {"what": "Record the result in the body's workspace", "cmd": f"cyberstudio ingest-eval --skill {skill_id} --log {log} --checkpoint <checkpoint.pt>"},
         ],
         "evidence_after_ingest": "policy_evaluation",

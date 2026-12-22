@@ -106,6 +106,7 @@ function draw() {
       el('div', { class: 'sec' }, [el('h4', { text: 'Streams' }), el('ul', { class: 'checks streams' }, doc.episode.streams.map(s =>
         el('li', { class: s.id }, [el('span', {}, [el('b', { text: s.name }), el('small', { text: s.detail })])])))]),
       el('a', { class: 'btn btn-primary btn-lg', href: '/scribe', style: 'margin-top:20px;display:block;text-align:center', text: 'Open in CyberScribe →' }),
+      el('a', { class: 'btn btn-line btn-lg', id: 'to-scene', href: '/scene', style: 'margin-top:10px;display:block;text-align:center', text: 'The room in 3D →' }),
       notes());
   } else {
     const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'No recording in this workspace' }),

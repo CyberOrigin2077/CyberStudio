@@ -137,7 +137,7 @@ def skill_view(st: Style, skill_id: str) -> List[str]:
     stages = ", ".join(f"{STAGE_BY_ID[s]['idx']:02d} {STAGE_BY_ID[s]['label']}" for s in sk["stages"])
     pairs: List[Tuple[str, Cell]] = [
         ("About", sk["description"]),
-        ("Stages", stages or "none"),
+        ("Stages", stages or "none of the 12; this skill stands alone"),
     ]
     if sk["kind"] == "task":
         pairs.append(("Policies", ", ".join(sk["policies"]) + " (run back to back, no reset)"))

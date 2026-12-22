@@ -172,7 +172,7 @@ class McpStdioTests(unittest.TestCase):
         self.assertFalse(err)
         err, skills = self.call("list_cyberhub_skills")
         self.assertFalse(err)
-        self.assertEqual(len(_env.find_key(skills, "skills") or skills), 8)
+        self.assertEqual(len(_env.find_key(skills, "skills") or skills), 9)
         err, first = self.call("practice_skill", body="McpBody", skill_id="cut-tape", seed=9)
         self.assertFalse(err, first)
         err, second = self.call("practice_skill", body="McpBody", skill_id="cut-tape", seed=9)
@@ -291,7 +291,7 @@ class HttpTests(unittest.TestCase):
 
     def test_pages_and_assets_are_served(self):
         for path, marker in (("/workspace", b"Connect your AI"), ("/index.html", b"Connect your AI"), ("/replay", b"TEACHER REPLAY"), ("/", b"CyberStudio \xc2\xb7 Pipeline"),
-                             ("/data", b"CyberStudio \xc2\xb7 CyberData"), ("/scribe", b"CyberStudio \xc2\xb7 CyberScribe"), ("/mimic", b"CyberStudio \xc2\xb7 CyberMimic"),
+                             ("/data", b"CyberStudio \xc2\xb7 CyberData"), ("/scene", b"CyberStudio \xc2\xb7 CyberData \xc2\xb7 Scene"), ("/scribe", b"CyberStudio \xc2\xb7 CyberScribe"), ("/mimic", b"CyberStudio \xc2\xb7 CyberMimic"),
                              ("/measure", b"CyberStudio \xc2\xb7 CyberPhysics"), ("/memory", b"CyberStudio \xc2\xb7 CyberMemory")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
@@ -312,7 +312,7 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
-        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scribe", "/mimic", "/measure", "/fit", "/memory"):
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/fit", "/memory"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)

@@ -16,6 +16,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 |---|---|---|
 | Pipeline | `/` | The modules as one graph, CyberMimic and CyberPhysics side by side with what passes between them, and the state of this run |
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
+| CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the seven objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded; the room and the object poses were built by hand |
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
 | CyberMimic · Overview | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine, drawn in 3D, replayed with the hand model's friction or the fitted one |
 | CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
@@ -309,6 +310,8 @@ The material table is `tools/physics/materials.py`, the probes are `tools/physic
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.
 
+A skill's manifest names its own task, reference folder and scripts under `training`, so a skill outside the tracking line gets the right commands. `spray-bottle` is the first: its reference is a person's recorded right hand moved onto CyberDex (`kinematic_reference`: no physics has checked that the bottle follows), and its plan points at the `Dex-Ego-Spray` task. It is not part of the Assembling Christmas chain, so it has a reference replay and a plan but no practice.
+
 ## Sharing
 
 - **Record clip** in the workspace plays the full run and saves a 1280 × 720 video to `workspaces/<body>/clips/`. The result panel and a SIMULATION watermark are burned into every frame.
@@ -355,12 +358,12 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 189 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 194 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 71 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 102 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
-python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
+python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

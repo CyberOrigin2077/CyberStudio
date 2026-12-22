@@ -95,7 +95,7 @@ def skill_markdown(skill: dict, installed_at: str) -> str:
     ref = skill.get("reference")
     if ref:
         evidence_lines += (
-            f"\n\nThe teacher reference covers stages: {', '.join(ref.get('covers_stages', [])) or 'n/a'}. {ref.get('note', '')}"
+            f"\n\nThe reference covers stages: {', '.join(ref.get('covers_stages', [])) or 'none of the 12'}. {ref.get('note', '')}"
         )
     train = skill.get("training")
     training = (
@@ -114,7 +114,7 @@ def skill_markdown(skill: dict, installed_at: str) -> str:
 {skill['description']}
 
 ## Stages
-{stage_lines}
+{stage_lines or "None of the 12 stages of the task. This skill stands alone."}
 {policies}
 ## Known Physical Failure Modes (CyberPhysics-Diag Watchlist)
 {fails}

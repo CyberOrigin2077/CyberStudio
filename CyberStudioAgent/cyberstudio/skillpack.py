@@ -22,6 +22,7 @@ REF_FORMAT = "cyberstudio.ref/v1"
 EVIDENCE_LEVELS = {
     "keyframe_preview": "Hand-authored motion for illustration. No physics.",
     "surrogate": "Parametric stand-in for practice. No physics. Numbers are synthetic.",
+    "kinematic_reference": "A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows.",
     "teacher_replay": "States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy.",
     "policy_evaluation": "A trained policy run on its own in a physics simulation.",
     "real_hardware": "Measured on a physical robot.",
@@ -157,7 +158,7 @@ class Reference:
         stride = max(1, int(stride))
         if keys is None:
             keys = [k for k in self.shapes if k not in ("q_left", "q_right")]  # joint states (qs_*) are what was reached
-        keys = [k for k in keys if k in self.shapes]
+        keys = [k for k in keys if k in self.shapes and self.width(k)]   # an empty array (no tool points) is left out
         idx = list(range(0, self.steps, stride))
         if idx[-1] != self.steps - 1:
             idx.append(self.steps - 1)

@@ -6,10 +6,11 @@ from pathlib import Path
 
 import _env  # noqa: F401  (sets the home folder before the package loads)
 from cyberstudio.backends.mimic import mimic_root, training_plan
-from cyberstudio.engine import CYBERHUB_SKILLS, POLICY_ORDER, TASK_ID
+from cyberstudio.engine import CYBERHUB_SKILLS, POLICY_ORDER, TASK_ID, estimate_practice, run_cem_practice
 from cyberstudio.skillpack import HUB_ROOT, SkillPackage, SkillPackageError, hub_fingerprint, load_hub, sha256_file
 
 WITH_REFERENCE = ("assembling-christmas", "cut-tape", "open-box")
+STANDALONE = ("spray-bottle",)   # skills outside the chain: a reference and a training task, no stage and no practice model
 
 
 class HubTests(unittest.TestCase):
@@ -22,13 +23,14 @@ class HubTests(unittest.TestCase):
             self.assertEqual(pkg.validate(deep=True), [], sid)
 
     def test_hub_contents(self):
-        self.assertEqual(len(self.hub), 8)
+        self.assertEqual(len(self.hub), 9)
         task = self.hub[TASK_ID].manifest
         self.assertEqual(task["kind"], "task")
         self.assertEqual(task["policies"], list(POLICY_ORDER))
         self.assertEqual(len(task["policies"]), 7)
         self.assertEqual(len(task["stage_defs"]), 12)
-        self.assertEqual(set(task["policies"]) | {TASK_ID}, set(self.hub))
+        self.assertEqual(set(task["policies"]) | {TASK_ID} | set(STANDALONE), set(self.hub))
+        self.assertEqual([s for s, v in CYBERHUB_SKILLS.items() if v["standalone"]], list(STANDALONE))
 
     def test_embodiment_is_23_dof_per_hand(self):
         for sid, pkg in self.hub.items():
@@ -43,7 +45,7 @@ class HubTests(unittest.TestCase):
         self.assertNotIn("teacher_replay", CYBERHUB_SKILLS["glue-base"]["evidence"])
 
     def test_references_open_and_match_their_hash(self):
-        self.assertEqual(sorted(s for s, p in self.hub.items() if p.reference_path), sorted(WITH_REFERENCE))
+        self.assertEqual(sorted(s for s, p in self.hub.items() if p.reference_path), sorted(WITH_REFERENCE + STANDALONE))
         for sid in WITH_REFERENCE:
             pkg = self.hub[sid]
             ref = pkg.reference()
@@ -57,6 +59,31 @@ class HubTests(unittest.TestCase):
             frames = ref.frames(stride=8, keys=["obj_pose", "obj_state"])
             self.assertEqual(len(frames["obj_pose"]), len(frames["obj_state"]))
 
+    def test_spray_reference_is_motion_only_and_says_so(self):
+        pkg = self.hub["spray-bottle"]
+        info, ref = pkg.manifest["reference"], pkg.reference()
+        self.assertEqual(info["evidence"], "kinematic_reference")
+        self.assertEqual(CYBERHUB_SKILLS["spray-bottle"]["evidence"], ["kinematic_reference"])
+        self.assertEqual(info["sha256"], sha256_file(pkg.reference_path))
+        self.assertEqual((ref.hands, ref.steps, ref.duration_s), (["right"], 1100, 22.0))
+        self.assertEqual(pkg.manifest["embodiment"]["hands"], ["right"])
+        # Commanded and reached joints are the same numbers: no simulator produced this file.
+        self.assertTrue(all(ref.row("q_right", k) == ref.row("qs_right", k) for k in range(0, ref.steps, 50)))
+        self.assertIs(info["scene"]["bottle"]["estimated"], True)
+        self.assertIn("estimate", info["note"])
+        self.assertNotIn("tool_pts", ref.frames(stride=50))   # an empty array is not sent to the page
+
+    def test_standalone_skill_is_planned_not_practiced(self):
+        for call in (estimate_practice, run_cem_practice):
+            with self.assertRaisesRegex(ValueError, "not part of the Assembling Christmas chain"):
+                call("spray-bottle")
+        plan = training_plan("spray-bottle")
+        cmds = [s["cmd"] for s in plan["steps"]]
+        self.assertEqual(plan["task_id"], "Dex-Ego-Spray")
+        self.assertIn("uv run python scripts/ego/train.py Dex-Ego-Spray --env.scene.num-envs 2048", cmds)
+        self.assertTrue(any(c.startswith("TASK=Dex-Ego-Spray CKPT=<checkpoint.pt> HAND=right") and "scripts/ego/eval_track_hand.py" in c for c in cmds))
+        self.assertIn("expect it to fall short", plan["steps"][1]["what"])
+
     def test_chain_reference_covers_only_the_recorded_stages(self):
         ref = self.hub[TASK_ID].manifest["reference"]
         self.assertEqual(ref["covers_stages"], ["cut-tape", "stow-knife", "open-box"])
@@ -64,7 +91,7 @@ class HubTests(unittest.TestCase):
     def test_references_equal_the_cybermimic_source(self):
         if mimic_root() is None:
             self.skipTest("CyberMimic checkout not found next to this package")
-        for sid in WITH_REFERENCE:
+        for sid in WITH_REFERENCE + STANDALONE:
             self.assertIs(training_plan(sid)["reference_in_sync"], True, sid)
 
     def test_fingerprint_is_stable(self):

@@ -695,7 +695,7 @@ const TEXT = {
   'tk.title': 'Real-robot test requests', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
   'tk.count': (n) => `${n} saved`, 'tk.empty': 'No requests yet.', 'tk.local': 'LOCAL',
   'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
-  'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
+  'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.reference': 'Reference replay', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
   'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
   'mcp.title': 'Connect your AI assistant',
   'mcp.body': 'Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.',
@@ -729,7 +729,7 @@ function showGloveButton() {
 }
 function fillSkillSelect() {
   const sel = $('prac-skill'), keep = sel.value || meta.task.id;
-  sel.innerHTML = Object.values(meta.cyberhub || {}).map(s =>
+  sel.innerHTML = Object.values(meta.cyberhub || {}).filter(s => !s.standalone).map(s =>
     `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', s.name)}</option>`).join('');
   sel.value = keep;
 }
@@ -1690,7 +1690,7 @@ function renderCyberHub(installed, activeSkill) {
     const range = (s.reset_mode || '').split('· ').pop();
     const tag = isTask ? tr('hub.tagTask') : range;
     const evidence = (s.evidence || []).map(e =>
-      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
+      `<span class="badge ${e === 'teacher_replay' || e === 'kinematic_reference' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
     const pe = evals[s.id];
     const physics = pe
       ? `${tr('hub.physEval')} · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
@@ -1710,9 +1710,9 @@ function renderCyberHub(installed, activeSkill) {
         <div class="skill-meta" style="margin-top:5px;">${physics}</div>
         <div class="skill-actions">
           <button onclick="installSkill('${s.id}')" ${isInst ? 'disabled' : ''}>${tr(isInst ? 'hub.installed' : 'hub.install')}</button>
-          <button onclick="playStage('${isTask ? 'all' : s.id}')" title="${tr('hub.previewTip')}">${tr('hub.preview')}</button>
-          ${s.reference ? `<button class="btn-amber" onclick="openReplay('${s.id}')" title="${escapeHtml(s.reference.note || '')}">${tr('dock.teacher')}</button>` : ''}
-          <button class="btn-line" onclick="quickPractice('${s.id}')">${tr('hub.practice')}</button>
+          ${s.standalone ? '' : `<button onclick="playStage('${isTask ? 'all' : s.id}')" title="${tr('hub.previewTip')}">${tr('hub.preview')}</button>`}
+          ${s.reference ? `<button class="btn-amber" onclick="openReplay('${s.id}')" title="${escapeHtml(s.reference.note || '')}">${tr(s.reference.evidence === 'kinematic_reference' ? 'hub.reference' : 'dock.teacher')}</button>` : ''}
+          ${s.standalone ? '' : `<button class="btn-line" onclick="quickPractice('${s.id}')">${tr('hub.practice')}</button>`}
         </div>
       </div>
     `;

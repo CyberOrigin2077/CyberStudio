@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberData · Scene</title>
+<style>
+  .desk { grid-template-columns: 300px minmax(0, 1fr) 340px; }
+  #segs .row { padding: 9px 10px; gap: 10px; }
+  #segs .row .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+  .checks li em { white-space: nowrap; }
+  #segs .row .id { font: 500 10.5px var(--mono); color: var(--ink-4); flex: none; width: 26px; }
+  #segs .row.on .id { color: var(--ac-hi); }
+  #segs .row .dx { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); opacity: .85; }
+  #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--well); }
+  #stage canvas { display: block; }
+  #pip { position: absolute; right: 14px; top: 14px; z-index: 2; width: min(34%, 340px); border-radius: 10px; overflow: hidden; border: 1px solid var(--hair-3); background: #000; box-shadow: 0 14px 34px -12px rgb(0 0 0 / .8); display: none; }
+  #pip video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  #pip span { position: absolute; left: 8px; bottom: 7px; }
+  [data-video="on"] #pip { display: block; }
+  #now { position: absolute; left: 14px; bottom: 14px; z-index: 2; max-width: 62%; pointer-events: none; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: rgb(7 12 10 / .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #now i { font: 500 10.5px var(--mono); font-style: normal; color: var(--ac-hi); margin-right: 8px; }
+  #now b { font-size: 13.5px; font-weight: 560; }
+  .transport { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex: none; border-top: 1px solid var(--hair); background: rgb(8 14 11 / .9); }
+  .transport #play { min-width: 68px; border-radius: 99px; }
+  .transport .mono { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; min-width: 104px; text-align: right; }
+  #line { position: relative; flex: 1; min-width: 80px; height: 26px; border-radius: 7px; overflow: hidden; background: var(--fill); cursor: pointer; touch-action: none; }
+  #line .band { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgb(5 9 7 / .9); background: rgb(var(--cr) / .05); transition: background .15s ease; }
+  #line .band:nth-child(even) { background: rgb(var(--cr) / .095); }
+  #line .band.dx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--amber); opacity: .8; }
+  #line .band.on { background: rgb(var(--ac-rgb) / .3); }
+  #head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 8px rgb(255 255 255 / .6); pointer-events: none; }
+  .insp-name { font-size: 17px; font-weight: 620; margin: 4px 0 4px; letter-spacing: -0.015em; line-height: 1.35; }
+  .none-yet { font-size: 12.5px; color: var(--ink-4); }
+</style>
+</head>
+<body class="app" data-video="off">
+<main class="desk">
+  <nav class="pane glass lit" aria-label="Subtasks">
+    <div class="pane-h"><h3>Subtasks</h3><span class="sp"></span><span class="count" id="seg-count"></span></div>
+    <div class="pane-b" style="padding-inline:8px"><div class="rows" id="segs"></div></div>
+  </nav>
+  <section class="pane glass lit stagepane" aria-label="Scene">
+    <div id="stage">
+      <div class="tagline"><span class="chip real">RECORDED · BODY AND HANDS</span><span class="chip sim">TWIN · ROOM AND OBJECTS</span></div>
+      <div id="pip"><video muted playsinline preload="auto"></video><span class="chip real">HEAD CAMERA</span></div>
+      <div id="now"><i id="now-id"></i><b id="now-label"></b></div>
+    </div>
+    <div class="transport">
+      <button type="button" class="btn btn-primary" id="play">Play</button>
+      <div id="line" aria-label="Position"><div id="bands"></div><div id="head"></div></div>
+      <span class="mono" id="clock"></span>
+      <div class="seg" id="opts"><button type="button" id="follow" class="on" title="Keep the person in the middle of the view">Follow</button></div>
+      <select id="speed" aria-label="Speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+    </div>
+  </section>
+  <aside class="pane glass lit" aria-label="Inspector">
+    <div class="pane-h"><h3 id="insp-title">Subtask</h3></div>
+    <div class="pane-b" id="insp"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script src="/assets/three.bundle.js"></script>
+<script>
+const { el, chip } = Flow;
+const $ = id => document.getElementById(id);
+const FREEZE = Flow.query.has('t') ? Number(Flow.query.get('t')) : null;   // hold one moment, for previews and tests
+let room = null, seg = null, buf = null, tracks = null, joints = null, duration = 0, T = 0, at = -1;
+let playing = false, speed = 2, follow = true;
+
+Flow.header('data', { kind: 'ok', text: 'RECORDING F501 · THE ROOM AS A TWIN' }, { view: 'scene' });
+const status = Flow.status('CyberData · Scene · loading the room');
+
+/* ---------- picture ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060b09);
+scene.fog = new THREE.Fog(0x060b09, 9, 22);
+const cam = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
+const controls = new THREE.OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.6; controls.maxDistance = 12;
+cam.position.set(2.5, 2.7, 2.2);
+controls.target.set(-0.4, 0.9, 1.2);
+const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xdfeee6, 0x1a211d, 0.9));
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
+sun.position.set(2.2, 6, 3.5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 16 });
+scene.add(sun, sun.target);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 72), new THREE.MeshStandardMaterial({ color: lin(0x18211c), roughness: 0.92, metalness: 0 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(18, 36, 0x2c4a3a, 0x16241d);
+grid.position.y = 0.002; grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+// The recording has z up. Everything of it lives in this group, in its own coordinates.
+const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
+
+function resize() {
+  const w = stage.clientWidth || 640, h = stage.clientHeight || 480;
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(w, h);
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ---------- the twin: the room, its furniture and the objects ---------- */
+const bodies = [];   // one group per rigid body of the twin, placed by its pose
+const GLOW = lin(0xffa53a);
+function geometryOf(kind, mesh, size) {
+  if (kind === 7) {
+    const [po, nv, io, nt] = room.meshes[mesh], g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, po, nv * 3), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, io, nt * 3), 1));
+    g.computeVertexNormals();
+    return g;
+  }
+  if (kind === 6) return new THREE.BoxGeometry(2 * size[0], 2 * size[1], 2 * size[2]);
+  if (kind === 5) return new THREE.CylinderGeometry(size[0], size[0], 2 * size[1], 28).rotateX(Math.PI / 2);
+  if (kind === 3) {   // a capsule along z: a tube closed by two half spheres
+    const g = new THREE.CylinderGeometry(size[0], size[0], 2 * size[1], 20).rotateX(Math.PI / 2);
+    return g;
+  }
+  if (kind === 4) return new THREE.SphereGeometry(1, 24, 16).scale(size[0], size[1], size[2]);
+  return new THREE.SphereGeometry(size[0], 20, 14);
+}
+function buildRoom() {
+  for (const b of room.bodies) {
+    const g = new THREE.Group(); g.userData.parts = [];
+    if (b.pose) place(g, b.pose, 0);
+    world.add(g); bodies[b.id] = g;
+  }
+  for (const [body, kind, mesh, pos, quat, size, rgba] of room.items) {
+    const m = new THREE.Mesh(geometryOf(kind, mesh, size), new THREE.MeshStandardMaterial({
+      color: new THREE.Color(rgba[0], rgba[1], rgba[2]).convertSRGBToLinear(), roughness: 0.78, metalness: 0,
+      transparent: rgba[3] < 1, opacity: rgba[3], emissive: GLOW, emissiveIntensity: 0,
+    }));
+    m.position.fromArray(pos); m.quaternion.set(quat[1], quat[2], quat[3], quat[0]);
+    m.castShadow = rgba[3] >= 1; m.receiveShadow = true;
+    if (kind === 3) for (const s of [1, -1]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(size[0], 20, 12), m.material); cap.position.z = s * size[1]; cap.castShadow = true; m.add(cap); }
+    bodies[body].add(m); bodies[body].userData.parts.push(m);
+  }
+}
+function place(g, a, o) { g.position.set(a[o], a[o + 1], a[o + 2]); g.quaternion.set(a[o + 4], a[o + 5], a[o + 6], a[o + 3]); }
+
+/* ---------- the person: joints and the bones between them ---------- */
+let bones = null, dots = null;
+const jp = new Float32Array(64 * 3), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), S = new THREE.Vector3();
+function buildPerson() {
+  const skin = new THREE.MeshStandardMaterial({ color: lin(0x69edac), roughness: 0.45, emissive: lin(0x1f8f5c), emissiveIntensity: 0.55 });
+  bones = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 10), skin, 63);
+  dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), skin, 64);
+  bones.castShadow = dots.castShadow = true; bones.frustumCulled = dots.frustumCulled = false;
+  world.add(bones, dots);
+}
+function drawPerson(f0, f1, a) {
+  const o0 = f0 * 192, o1 = f1 * 192, k = room.person.unit_m, par = room.person.parents;
+  for (let i = 0; i < 192; i++) jp[i] = k * (joints[o0 + i] + (joints[o1 + i] - joints[o0 + i]) * a);
+  let n = 0;
+  for (let j = 0; j < 64; j++) {
+    const r = j < 22 ? 0.03 : 0.0075;
+    A.fromArray(jp, 3 * j);
+    M.compose(A, Q.identity(), S.setScalar(j === 15 ? 0.09 : r)); dots.setMatrixAt(j, M);   // joint 15 is the head
+    if (par[j] < 0) continue;
+    B.fromArray(jp, 3 * par[j]); D.subVectors(A, B);
+    const len = D.length() || 1e-6;
+    Q.setFromUnitVectors(UP, D.multiplyScalar(1 / len));
+    M.compose(B.addScaledVector(D, len / 2), Q, S.set(j < 22 ? 0.022 : 0.0055, len, j < 22 ? 0.022 : 0.0055));
+    bones.setMatrixAt(n++, M);
+  }
+  bones.instanceMatrix.needsUpdate = dots.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- playback ---------- */
+const P = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), aim = new THREE.Vector3();
+function apply() {
+  const f = Math.min(room.frames - 1, Math.max(0, T * room.fps)), f0 = Math.floor(f), f1 = Math.min(room.frames - 1, f0 + 1), a = f - f0;
+  const w = room.tracks.width, nb = room.tracks.bodies;
+  for (const b of room.bodies) {
+    if (b.track == null) continue;
+    const o0 = (f0 * nb + b.track) * w, o1 = (f1 * nb + b.track) * w, g = bodies[b.id];
+    g.position.set(tracks[o0] + (tracks[o1] - tracks[o0]) * a, tracks[o0 + 1] + (tracks[o1 + 1] - tracks[o0 + 1]) * a, tracks[o0 + 2] + (tracks[o1 + 2] - tracks[o0 + 2]) * a);
+    QA.set(tracks[o0 + 4], tracks[o0 + 5], tracks[o0 + 6], tracks[o0 + 3]); QB.set(tracks[o1 + 4], tracks[o1 + 5], tracks[o1 + 6], tracks[o1 + 3]);
+    g.quaternion.copy(QA).slerp(QB, a);
+  }
+  drawPerson(f0, f1, a);
+  if (follow) {   // the view travels with the pelvis and keeps its angle
+    aim.set(jp[0], Math.max(0.85, jp[2]), -jp[1]);
+    P.subVectors(aim, controls.target).multiplyScalar(FREEZE === null ? 0.06 : 1);
+    controls.target.add(P); cam.position.add(P);
+  }
+  const k = seg.subtasks.findIndex(s => T < s.end);
+  if ((k < 0 ? seg.subtasks.length - 1 : k) !== at) pick(k < 0 ? seg.subtasks.length - 1 : k);
+  $('head').style.left = (100 * T / duration).toFixed(3) + '%';
+  $('clock').textContent = Flow.clock(T) + ' / ' + Flow.clock(duration);
+  if (video.dataset.on) {
+    const vt = T / seg.step_s / 30;   // the video file runs at 30 frames a second, one frame per sample
+    if (!playing || Math.abs(video.currentTime - vt) > 0.3) video.currentTime = vt;
+  }
+}
+const video = document.querySelector('#pip video');
+function setPlaying(on) {
+  playing = on; $('play').textContent = on ? 'Pause' : 'Play';
+  if (video.dataset.on) { video.playbackRate = speed; if (on) video.play().catch(() => {}); else video.pause(); }
+}
+function seek(t) { T = Math.max(0, Math.min(duration, t)); if (room) apply(); }
+
+/* ---------- lists ---------- */
+const covers = (x, id) => x.from <= id && id <= x.to;   // subtask ids sort as text: S01 … S23
+function pick(k) {
+  at = k;
+  const s = seg.subtasks[k], moves = room.moves[s.id] || [], lit = new Set(moves.flatMap(id => room.objects.find(o => o.id === id).bodies));
+  for (const b of room.bodies) for (const m of bodies[b.id].userData.parts) m.material.emissiveIntensity = lit.has(b.id) ? 0.35 : 0;
+  document.querySelectorAll('#segs .row').forEach((r, i) => { r.classList.toggle('on', i === k); if (i === k) r.scrollIntoView({ block: 'nearest' }); });
+  document.querySelectorAll('#bands .band').forEach((b, i) => b.classList.toggle('on', i === k));
+  $('now-id').textContent = s.id; $('now-label').textContent = s.label;
+  const dex = room.executions.filter(x => covers(x, s.id));
+  const kv = (a, b) => [el('span', { text: a }), el('span', { text: b })];
+  $('insp-title').textContent = 'Subtask · ' + s.id;
+  $('insp').replaceChildren(
+    el('div', { class: 'insp-name', text: s.label }),
+    el('div', { class: 'chips', style: 'margin-top:10px' }, [chip('real', 'RECORDED'), chip('calc', 'LABELLED AND CUT HERE')]),
+    el('div', { class: 'sec kvs' }, [
+      ...kv('Time', Flow.clock(s.start) + ' – ' + Flow.clock(s.end)), ...kv('Length', (s.end - s.start).toFixed(1) + ' s'),
+      ...kv('Actions', String(s.actions)), ...kv('Of them, vision only', String(s.actions_vision_only)),
+      ...kv('Hand actions', `left ${s.atomic.left} · right ${s.atomic.right}`),
+      ...kv('Sub-clips cut by touch', `left ${s.episodes.left} · right ${s.episodes.right}`),
+      ...kv('In contact', `left ${Number(s.contact_s.left).toFixed(1)} s · right ${Number(s.contact_s.right).toFixed(1)} s`),
+    ]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Moves in the twin' }),
+      moves.length ? el('span', { class: 'tags' }, moves.map(id => el('i', { text: room.objects.find(o => o.id === id).name })))
+        : el('span', { class: 'none-yet', text: 'No object of the twin moves in this subtask.' })]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'On CyberDex' }),
+      dex.length ? el('ul', { class: 'checks' }, dex.map(x => el('li', { class: 'warn' }, [x.what, el('em', { text: x.from === x.to ? x.from : x.from + '–' + x.to })])))
+        : el('span', { class: 'none-yet', text: 'No CyberDex clip covers this subtask.' }),
+      dex.length ? el('p', { class: 'cap', text: 'A CyberDex clip of these subtasks exists in the showcase repository. It is not loaded here: its files do not say how it was made, so it cannot be given an evidence level.' }) : null]),
+    el('a', { class: 'btn btn-line btn-lg', href: '/scribe', style: 'margin-top:20px;display:block;text-align:center', text: 'Labels and touch in CyberScribe →' }),
+    el('div', { class: 'sec' }, [el('details', { class: 'fold' }, [el('summary', { text: 'What is recorded and what is built' }), el('ul', { class: 'plain' }, [
+      el('li', { text: 'The person is the recording: ' + room.what.person.replace(/^recorded: /, '') + '. The head is drawn as a ball; no body surface is drawn.' }),
+      el('li', { text: 'The room and its furniture are ' + room.what.room + '.' }),
+      el('li', { text: 'The objects follow ' + room.what.objects + '.' }),
+      el('li', { text: `Shown at ${Math.round(room.fps)} samples a second, every ${room.stride}rd sample of the capture. Glue, flames and liquid of the showcase are left out.` }),
+    ])])]),
+  );
+  status.set(`CyberData · Scene · ${s.id} of ${seg.subtasks.length} · the person as recorded, the room and its objects as a twin`);
+}
+function buildLists() {
+  $('seg-count').textContent = `${seg.subtasks.length} · ${Flow.clock(duration)}`;
+  $('segs').replaceChildren(...seg.subtasks.map((s, i) => el('button', { class: 'row', type: 'button', 'data-seg': s.id, onclick: () => seek(s.start + 0.01) }, [
+    el('span', { class: 'id', text: s.id }),
+    el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label, title: s.label }), el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${(s.end - s.start).toFixed(1)} s · ${s.actions} actions` })]),
+    room.executions.some(x => covers(x, s.id)) ? el('span', { class: 'dx', title: 'A CyberDex clip of this subtask exists in the showcase repository' }) : null,
+  ])));
+  $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (room.executions.some(x => covers(x, s.id)) ? ' dx' : ''), title: s.id + ' · ' + s.label,
+    style: `left:${(100 * s.start / duration).toFixed(3)}%;width:${(100 * (s.end - s.start) / duration).toFixed(3)}%` })));
+}
+
+/* ---------- controls ---------- */
+$('play').onclick = () => { if (!room) return; if (!playing && T >= duration - 0.05) T = 0; setPlaying(!playing); };
+$('speed').onchange = () => { speed = Number($('speed').value); if (video.dataset.on) video.playbackRate = speed; };
+$('follow').onclick = () => { follow = !follow; $('follow').classList.toggle('on', follow); };
+const line = $('line');
+const scrub = e => { const r = line.getBoundingClientRect(); seek(duration * (e.clientX - r.left) / r.width); };
+line.addEventListener('pointerdown', e => { line.setPointerCapture(e.pointerId); scrub(e); });
+line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) scrub(e); });
+addEventListener('keydown', e => {
+  if (!room || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
+  if (e.code === 'ArrowRight' && at < seg.subtasks.length - 1) seek(seg.subtasks[at + 1].start + 0.01);
+  if (e.code === 'ArrowLeft' && at > 0) seek(seg.subtasks[at - 1].start + 0.01);
+});
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(100, now - last); last = now;
+  if (room) {
+    if (playing) { T += speed * dt / 1000; if (T >= duration) { T = duration; setPlaying(false); } }
+    apply();
+  }
+  controls.update();
+  renderer.render(scene, cam);
+}
+
+(async () => {
+  try {
+    [room, seg, buf] = await Promise.all([Flow.json('/assets/scene/f501-room.json'), Flow.json('/assets/scribe/scribe-segments.json'),
+      fetch('/assets/scene/f501-room.bin').then(r => { if (!r.ok) throw new Error('/assets/scene/f501-room.bin · HTTP ' + r.status); return r.arrayBuffer(); })]);
+    tracks = new Float32Array(buf, room.tracks.offset, room.frames * room.tracks.bodies * room.tracks.width);
+    joints = new Int16Array(buf, room.person.offset, room.frames * 192);
+    duration = (room.frames - 1) / room.fps;
+    buildRoom(); buildPerson(); buildLists(); resize();
+    const want = seg.subtasks.find(s => s.id === Flow.query.get('seg'));
+    seek(FREEZE !== null ? FREEZE : want ? want.start + 0.01 : 0);
+    Flow.json('/api/media').then(m => {
+      if (!m.files.includes('ego_full.mp4')) return;
+      video.addEventListener('loadedmetadata', () => { video.dataset.on = '1'; document.body.dataset.video = 'on'; video.playbackRate = speed; if (playing) video.play().catch(() => {}); }, { once: true });
+      video.src = '/media/ego_full.mp4';
+    }).catch(() => {});
+    if (FREEZE === null && !matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+  } catch (e) {
+    $('insp').replaceChildren(el('div', { class: 'err', text: String(e.message || e) }));
+    status.set('CyberData · Scene · the room could not be loaded');
+  }
+  requestAnimationFrame(frame);
+  document.body.dataset.ready = 'scene';
+})();
+</script>
+</body>
+</html>

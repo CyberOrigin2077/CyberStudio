@@ -108,6 +108,13 @@ def reference_replay(skill_id: str, stride: int = 4) -> dict:
                 if was_held and not held:
                     events.append({"step": k, "label": "knife released"})
                 was_held = held
+        if scene.get("events") == "contact":
+            for hand in ref.hands:
+                touching = [k for k in range(ref.steps) if any(ref.row(f"contact_{hand[0]}", k))]
+                if touching:
+                    events.append({"step": touching[0], "label": f"{hand} hand closes on the object"})
+                    if touching[-1] + 1 < ref.steps:
+                        events.append({"step": touching[-1] + 1, "label": f"{hand} hand lets go"})
         _REPLAY_CACHE[key] = {
             "skill_id": skill_id, "name": pkg.manifest["name"],
             "evidence": info["evidence"], "evidence_meaning": EVIDENCE_LEVELS[info["evidence"]],
@@ -306,7 +313,7 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
 PAGES = {
     "/": "home.html", "/home": "home.html",
     "/workspace": "index.html", "/index.html": "index.html",
-    "/data": "data.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
+    "/data": "data.html", "/scene": "scene.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
     "/mimic": "mimic.html", "/measure": "measure.html", "/cyberphysics": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",

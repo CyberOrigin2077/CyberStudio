@@ -96,7 +96,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "list_cyberhub_skills",
-        "description": "Browse CyberHub: the Assembling Christmas task (12 stages, no reset) and its seven policies. Each entry says which evidence levels it carries (keyframe_preview, surrogate, teacher_replay) and whether a physics training task is attached.",
+        "description": "Browse CyberHub: the Assembling Christmas task (12 stages, no reset), its seven policies, and skills that stand alone. Each entry says which evidence levels it carries (keyframe_preview, surrogate, kinematic_reference, teacher_replay) and whether a physics training task is attached. A standalone skill can be installed and planned, not practiced.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -303,6 +303,7 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
                     "embodiment": v["embodiment"],
                     "reset_mode": v["reset_mode"],
                     "evidence": v["evidence"],
+                    "standalone": v["standalone"],
                     "teacher_reference": v["reference"],
                     "physics_training": v["training"],
                 }

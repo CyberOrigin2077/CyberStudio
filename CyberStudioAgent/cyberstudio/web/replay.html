@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/shell.css">
-<title>CyberStudio · Teacher reference replay</title>
+<title>CyberStudio · Reference replay</title>
 <style>
   html, body { height: 100%; overflow: hidden; }
   /* The scene fills the view. The side panel and the transport bar float over it as glass. */
@@ -73,14 +73,14 @@
         <span class="brand-title" aria-label="CyberStudio"><span>Cyber</span><b>Studio</b></span>
       </a>
       <span class="brand-sep"></span>
-      <span class="brand-page" id="title">Teacher reference</span>
+      <span class="brand-page" id="title">Reference</span>
       <span class="badge warn">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
     </div>
     <div class="head-tools">
       <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
         <button data-scene="lab">Lab</button><button data-scene="xmas">Christmas</button>
       </span>
-      <select id="skill-select" title="Skills that carry a teacher reference"></select>
+      <select id="skill-select" title="Skills that carry a reference"></select>
     </div>
   </header>
   <script>
@@ -95,7 +95,7 @@
   </script>
   <main>
     <div id="stage">
-      <div class="wm">SIMULATION · TEACHER REPLAY</div>
+      <div class="wm" id="wm">SIMULATION · TEACHER REPLAY</div>
       <div id="phase">Loading the recorded reference...</div>
       <div id="err"></div>
     </div>
@@ -106,22 +106,22 @@
         <div class="fine" id="note" style="margin-top:6px;"></div>
         <div class="kv" id="facts"></div>
       </div>
-      <div class="card">
+      <div class="card" id="state-card">
         <h4>Object state (recorded)</h4>
         <div id="state-bars"></div>
       </div>
       <div class="card">
-        <h4>Fingertip contact flags (recorded)</h4>
+        <h4 id="tips-title">Fingertip contact flags (recorded)</h4>
         <div class="tips" id="tips-l"></div>
         <div class="tips" id="tips-r"></div>
       </div>
       <div class="card legend">
         <h4>Legend</h4>
         <div class="fine">
-          <div><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
-          <div><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
+          <div id="leg-l"><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
+          <div id="leg-r"><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--contact)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--ink-4);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and were not recorded.</div>
+          <div style="margin-top:6px;color:var(--ink-4);" id="leg-note"></div>
         </div>
       </div>
     </aside>
@@ -155,8 +155,16 @@ const controls = new THREE.OrbitControls(cam, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
 const HOME = { pos: new THREE.Vector3(0.0, 0.62, -0.86), target: new THREE.Vector3(0, 0.13, 0) };
+const HOME_CARTON = { pos: HOME.pos.clone(), target: HOME.target.clone() };
 function resetCamera() { cam.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
 resetCamera();
+// A reference may name its own view, in its own frame (z up). The page looks from there instead of from the carton view.
+function setHome(view) {
+  const v = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
+  HOME.pos.copy(view ? v(view.eye_m) : HOME_CARTON.pos);
+  HOME.target.copy(view ? v(view.target_m) : HOME_CARTON.target);
+  resetCamera();
+}
 
 // Same studio as the workspace page: lights, post chain and the printed mat.
 CyberStage.setup(renderer, scene, [0, 0, 0]);
@@ -208,13 +216,31 @@ const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0, envMapIntensity: 0.2 }, extra, { color: lin(color) }));
 const box = (sx, sy, sz, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.castShadow = b.receiveShadow = true; return b; };
 
-let carton = null, flaps = [], tapeCells = [], tapeGroup = null;
+// The object of the reference: a carton with flaps and tape, or a bottle. `carton` is null when the object is not a carton.
+let object = null, carton = null, flaps = [], tapeCells = [], tapeGroup = null;
 const tapeOk = mat(0xe3c46a, { roughness: 0.5 }), tapeCut = mat(0x2a1208);
 
+function buildObject(sc) {
+  if (object) world.remove(object);
+  carton = null; flaps = []; tapeCells = []; tapeGroup = null;
+  object = sc.carton ? buildCarton(sc) : sc.bottle ? buildBottle(sc.bottle) : new THREE.Group();
+  world.add(object);
+}
+
+// Body cylinder standing on the origin of the object frame, head box on top of it.
+function buildBottle(b) {
+  const g = new THREE.Group(), [hx, hy, hz] = b.head_half_m;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(b.body_radius_m, b.body_radius_m, b.body_height_m, 40).rotateX(Math.PI / 2),
+    mat(0xb9dcf5, { transparent: true, opacity: 0.72, roughness: 0.25 }));
+  body.position.z = b.body_height_m / 2; body.castShadow = body.receiveShadow = true;
+  const head = box(2 * hx, 2 * hy, 2 * hz, mat(0xc9cac2, { roughness: 0.5 }));
+  head.position.z = b.body_height_m + hz;
+  g.add(body, head);
+  return g;
+}
+
 function buildCarton(sc) {
-  if (carton) world.remove(carton);
-  carton = new THREE.Group(); flaps = []; tapeCells = [];
-  world.add(carton);
+  carton = new THREE.Group();
   const c = sc.carton, [L, W, H] = c.size_m, t = c.board_m || 0.003;
   const wall = mat(0xb98b58), inner = mat(0xa37848), flapM = mat(0xc29660);
   const bottom = box(L, W, t, inner); bottom.position.z = t / 2;
@@ -252,6 +278,7 @@ function buildCarton(sc) {
     m.position.set(x0 + (i + 0.5) * cell, 0, H + 2 * t + 0.0008);
     tapeGroup.add(m); tapeCells.push(m);
   }
+  return carton;
 }
 
 // Knife: two recorded points. Blade between them, handle drawn as a straight extension.
@@ -284,6 +311,16 @@ function makeHand(c) {
   return { wrist, tips, lines, base };
 }
 const hands = { l: makeHand('l'), r: makeHand('r') };
+let present = ['l', 'r'];   // the hands the loaded reference has
+function showHands() {
+  for (const c of ['l', 'r']) {
+    const on = present.includes(c), h = hands[c];
+    h.wrist.visible = h.lines.visible = on;
+    h.tips.forEach(t => { t.visible = on; });
+    $('tips-' + c).style.display = on ? '' : 'none';
+    $('leg-' + c).style.display = on ? '' : 'none';
+  }
+}
 
 /* ---------- playback ---------- */
 function row(key, T) {   // linear interpolation between the two recorded frames around time T
@@ -296,19 +333,21 @@ function setQuat(obj, q) { obj.quaternion.set(q[1], q[2], q[3], q[0]).normalize(
 
 function apply(T) {
   const pose = row('obj_pose', T);
-  carton.position.set(pose[0], pose[1], pose[2]);
-  setQuat(carton, pose.slice(3));
-  const internal = row('obj_internal', T), lay = data.scene.obj_internal;
-  const cells = nearest('obj_internal', T);
-  const [a0, a1] = lay.flap_angles_rad;
-  let maxMajor = 0;
-  flaps.forEach((f, i) => { const a = internal[a0 + i]; f.userData.set(a); if (i < 2) maxMajor = Math.max(maxMajor, a); });
-  tapeCells.forEach((m, i) => {
-    const cut = cells[lay.tape_cells[0] + i] > 0.5;
-    m.material = cut ? tapeCut : tapeOk;
-    m.scale.y = cut ? 0.14 : 1;
-  });
-  tapeGroup.visible = maxMajor < 0.03;   // once the flaps lift, the two tape halves travel with them and are not drawn
+  object.position.set(pose[0], pose[1], pose[2]);
+  setQuat(object, pose.slice(3));
+  if (carton) {
+    const internal = row('obj_internal', T), lay = data.scene.obj_internal;
+    const cells = nearest('obj_internal', T);
+    const [a0, a1] = lay.flap_angles_rad;
+    let maxMajor = 0;
+    flaps.forEach((f, i) => { const a = internal[a0 + i]; f.userData.set(a); if (i < 2) maxMajor = Math.max(maxMajor, a); });
+    tapeCells.forEach((m, i) => {
+      const cut = cells[lay.tape_cells[0] + i] > 0.5;
+      m.material = cut ? tapeCut : tapeOk;
+      m.scale.y = cut ? 0.14 : 1;
+    });
+    tapeGroup.visible = maxMajor < 0.03;   // once the flaps lift, the two tape halves travel with them and are not drawn
+  }
 
   const hasKnife = !!F.tool_pts;
   blade.visible = handle.visible = knifePts[0].visible = knifePts[1].visible = hasKnife;
@@ -321,7 +360,7 @@ function apply(T) {
     knifePts[0].position.copy(tip); knifePts[1].position.copy(mid);
   }
 
-  for (const c of ['l', 'r']) {
+  for (const c of present) {
     const h = hands[c], w = row('wrist_' + c, T), tp = row('tips_' + c, T), ct = nearest('contact_' + c, T);
     h.wrist.position.set(w[0], w[1], w[2]);
     setQuat(h.wrist, w.slice(3));
@@ -336,7 +375,7 @@ function apply(T) {
     for (let i = 0; i < 5; i++) el[i + 1].classList.toggle('on', !!ct[i]);
   }
 
-  const st = row('obj_state', T);
+  const st = stateNames.length ? row('obj_state', T) : [];
   st.forEach((v, i) => {
     $('sb-' + i).style.width = (100 * Math.max(0, Math.min(1, v))).toFixed(1) + '%';
     $('sv-' + i).textContent = v.toFixed(2);
@@ -367,6 +406,19 @@ requestAnimationFrame(animate);
 
 /* ---------- data ---------- */
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'];
+let stateNames = [];
+const BACKDROP = 'The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and are not part of the reference.';
+// What each kind of reference is, in the badge, on the picture and in the legend.
+const KINDS = {
+  teacher_replay: {
+    badge: 'TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY', wm: 'SIMULATION · TEACHER REPLAY', tips: 'Fingertip contact flags (recorded)',
+    note: 'Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. ',
+  },
+  kinematic_reference: {
+    badge: 'KINEMATIC REFERENCE · A PERSON\'S MOTION ON THE ROBOT HAND · NO PHYSICS', wm: 'KINEMATIC REFERENCE · NO PHYSICS', tips: 'Fingertip contact flags (from the glove)',
+    note: 'Only what the reference holds is drawn: the wrist pose and the fingertip positions of the robot hand fitted to the person\'s hand, the contact flags of the glove, and the object pose. No simulator ran, so nothing here shows that the hand can hold the object. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The bottle is drawn from an estimated size: a cylinder for the body, a box for the head. ',
+  },
+};
 async function load(skillId) {
   $('err').style.display = 'none';
   const res = await fetch(`/api/reference?skill=${encodeURIComponent(skillId)}&stride=4`);
@@ -375,18 +427,28 @@ async function load(skillId) {
   data = d; F = d.frames; duration = (F.steps - 1) * F.dt;
   T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
   playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
-  buildCarton(d.scene);
-  document.title = `CyberStudio · Teacher reference · ${d.name}`;
+  buildObject(d.scene);
+  setHome(d.scene.view);
+  present = d.summary.hands.map(h => h[0]);
+  showHands();
+  const kind = KINDS[d.evidence] || KINDS.teacher_replay;
+  document.querySelectorAll('#page-badge, #own-head .badge').forEach(b => { b.textContent = kind.badge; });
+  $('wm').textContent = kind.wm;
+  $('tips-title').textContent = kind.tips;
+  $('leg-note').textContent = kind.note + BACKDROP;
+  document.title = `CyberStudio · Reference · ${d.name}`;
   $('meaning').textContent = d.evidence_meaning;
   $('note').textContent = d.note;
   const s = d.summary;
   $('facts').innerHTML = [
-    ['Evidence', d.evidence], ['Covers', (d.covers_stages || []).join(', ')], ['Length', `${s.duration_s} s · ${s.steps} steps at ${Math.round(1 / s.dt)} Hz`],
+    ['Evidence', d.evidence], ['Covers', (d.covers_stages || []).join(', ') || 'none of the 12 stages'], ['Length', `${s.duration_s} s · ${s.steps} steps at ${Math.round(1 / s.dt)} Hz`],
     ['Hands', s.hands.join(', ')], ['Object', s.object], ['Shown', `every ${d.stride}th step`], ['SHA-256', d.sha256.slice(0, 16) + '…'],
   ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('');
-  $('state-bars').innerHTML = (s.object_state || []).map((n, i) =>
+  stateNames = (s.object_state || []).filter(n => n !== 'none');   // 'none' is how a rigid object says it has no state
+  $('state-card').style.display = stateNames.length ? '' : 'none';
+  $('state-bars').innerHTML = stateNames.map((n, i) =>
     `<div class="bar-row"><span>${n}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
-  for (const [c, name] of [['l', 'Left'], ['r', 'Right']]) {
+  for (const [c, name] of [['l', 'Left'], ['r', 'Right']].filter(([c]) => present.includes(c))) {
     $('tips-' + c).innerHTML = `<span style="color:var(--ink-4);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
   }
   $('ticks').innerHTML = d.events.map(e => `<div class="tick" title="${e.label}" style="left:${(100 * e.step * d.source_dt / duration).toFixed(2)}%"></div>`).join('');
@@ -417,7 +479,7 @@ document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
   $('skill-select').innerHTML = withRef.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   const want = params.get('skill');
   const pick = withRef.find(s => s.id === want) || withRef[0];
-  if (!pick) { $('err').style.display = 'flex'; $('err').textContent = 'No skill in this hub carries a teacher reference.'; return; }
+  if (!pick) { $('err').style.display = 'flex'; $('err').textContent = 'No skill in this hub carries a reference.'; return; }
   $('skill-select').value = pick.id;
   await load(pick.id);
 })();

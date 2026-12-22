@@ -10,7 +10,10 @@
   // so they carry the same number and name each other as `pair`. The first view of a stage is its summary.
   // `rgb` is the colour a stage is drawn in wherever the stages are told apart.
   const STAGES = [
-    { id: 'data', n: '01', rgb: '126 170 255', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [{ id: 'library', name: 'Library', href: '/data' }] },
+    { id: 'data', n: '01', rgb: '126 170 255', name: 'CyberData', href: '/data', role: 'Scene and episode library', views: [
+      { id: 'library', name: 'Library', href: '/data', hint: 'Scene types and the recordings filed under them' },
+      { id: 'scene', name: 'Scene', href: '/scene', hint: 'The room of the recording in 3D: the person as recorded, the room and its objects as a twin' },
+    ] },
     { id: 'scribe', n: '02', rgb: '74 222 158', name: 'CyberScribe', href: '/scribe', role: 'Annotate, cut, move to CyberDex', views: [{ id: 'annotate', name: 'Annotate', href: '/scribe' }] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning', views: [
       { id: 'overview', name: 'Overview', href: '/mimic', hint: 'The two units and where each one stands' },

@@ -134,6 +134,10 @@ def _skill_view(pkg) -> dict:
 
 
 CYBERHUB_SKILLS: Dict[str, dict] = {sid: _skill_view(pkg) for sid, pkg in HUB.items()}
+# A skill that is neither the task nor one of its policies stands alone: it has a reference and a training task,
+# but no stages on the bench and no practice model.
+for _sid, _view in CYBERHUB_SKILLS.items():
+    _view["standalone"] = _sid != TASK_ID and _sid not in CYBERHUB_SKILLS[TASK_ID]["policies"]
 
 # The right hand is the tool hand and the left hand steadies the box and the base.
 STAGES: List[dict] = [dict(s) for s in HUB[TASK_ID].manifest["stage_defs"]]
@@ -723,11 +727,21 @@ def _clamp_practice_args(rounds: int, trials_per_round: int) -> Tuple[int, int]:
     return max(2, min(12, int(rounds))), max(40, min(2000, int(trials_per_round)))
 
 
-def estimate_practice(skill_id: str = TASK_ID, rounds: int = 4, trials_per_round: int = 240) -> dict:
-    """Number of simulation trials a practice run will use, and what they cost. Known before the run starts."""
+def _practice_skill(skill_id: str) -> dict:
     skill = CYBERHUB_SKILLS.get(skill_id)
     if not skill:
         raise ValueError(f"Unknown skill '{skill_id}'. Available: {list(CYBERHUB_SKILLS.keys())}")
+    if skill["standalone"]:
+        raise ValueError(
+            f"'{skill_id}' is not part of the Assembling Christmas chain, so the practice model has nothing for it. "
+            f"It carries a reference and a physics training task: `cyberstudio plan {skill_id}` prints the commands."
+        )
+    return skill
+
+
+def estimate_practice(skill_id: str = TASK_ID, rounds: int = 4, trials_per_round: int = 240) -> dict:
+    """Number of simulation trials a practice run will use, and what they cost. Known before the run starts."""
+    skill = _practice_skill(skill_id)
     rounds, trials_per_round = _clamp_practice_args(rounds, trials_per_round)
     if skill["kind"] == "task":
         cem_rounds = max(2, min(8, rounds))
@@ -752,9 +766,7 @@ def run_cem_practice(
 
     The run is fully determined by (skill, rounds, trials_per_round, human_demo_boost, seed): the seed is drawn
     here when the caller gives none, and it is written into the report so the run can be repeated."""
-    skill = CYBERHUB_SKILLS.get(skill_id)
-    if not skill:
-        raise ValueError(f"Unknown skill '{skill_id}'. Available: {list(CYBERHUB_SKILLS.keys())}")
+    skill = _practice_skill(skill_id)
     rounds, trials_per_round = _clamp_practice_args(rounds, trials_per_round)
     est = estimate_practice(skill_id, rounds, trials_per_round)
     if est["cost_usd"] > float(budget_usd):

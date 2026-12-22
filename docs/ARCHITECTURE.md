@@ -48,6 +48,7 @@ Five modules take one recording to something the Studio remembers. CyberMimic (p
 | Stage | Screen | Reads | Written by |
 |---|---|---|---|
 | CyberData | `/data` | `web/assets/cyberdata.json` (scene types), `scribe-segments.json` | hand-written, `tools/pipeline/export_web.py` |
+| CyberData · Scene | `/scene` | `web/assets/scene/f501-room.json` and `.bin` (`cyberstudio.scene/v1`): the room, furniture and objects of the showcase twin as meshes, the poses of the 11 bodies that move, the recorded 64 joints of the person, and which objects move in which subtask. `scribe-segments.json` for the subtasks | `tools/pipeline/room.py`, from the showcase's `human` clip |
 | CyberScribe | `/scribe` | `web/assets/scribe/`: body and tactile signals, hand landmarks, labels, contact events, sub-clips, the retarget report | the recording bundle, `annotate.py`, `retarget.py`, `export_web.py` |
 | CyberMimic | `/mimic` | `/api/arena` (unit A, chained task), `scribe-reference.json` and the replay video (unit B, single hand) | `arena.py`, `simenv.py` |
 | CyberPhysics · Eval | `/measure` | `scribe-sim.json`: glove contact and simulated contact per site, forces, object height, gates. `scribe-twin.json` and `.bin`: the person's hand, the object and CyberDex in one frame and on one clock, drawn in the browser by `web/assets/twin.js` | `simenv.py`, `twin.py`, `export_web.py` |
@@ -98,6 +99,7 @@ Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, 
 |---|---|---|
 | `keyframe_preview` | Hand-authored poses in a skill's `stage_defs` | The 3D hands in the workspace, captioned "keyframe motion preview" |
 | `surrogate` | `backends/surrogate` | Practice numbers, the "SURROGATE GATE" badge, the clip watermark |
+| `kinematic_reference` | A `reference.npz` made by moving a person's recorded hand onto CyberDex, with no physics | The reference replay page, badge "NOT A TRAINED POLICY", the object drawn as an estimate |
 | `teacher_replay` | A `reference.npz` recorded in physics simulation | The teacher replay page, badge "NOT A TRAINED POLICY" |
 | `policy_evaluation` | `eval_track.py` with a checkpoint, ingested from its log | A separate line in the report, with the checkpoint name |
 | `real_hardware` | Nothing yet | Tickets are marked `LOCAL_TICKET_ONLY` |
