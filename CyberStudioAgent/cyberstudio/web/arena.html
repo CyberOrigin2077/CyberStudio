@@ -5,41 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
-<title>CyberStudio · Arena</title>
+<link rel="stylesheet" href="/assets/shell.css">
+<title>CyberStudio · CyberMimic · Arena</title>
 <style>
-  html, body { min-height: 100%; }
-  body {
-    background:
-      radial-gradient(1100px 520px at 16% -10%, rgb(var(--ac-rgb) / .11), transparent 62%),
-      radial-gradient(900px 460px at 104% 0%, rgb(159 198 232 / .05), transparent 60%),
-      var(--bg);
-    background-attachment: fixed;
-  }
-  /* A faint measuring grid behind the boards, fading out down the page. */
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background-image: linear-gradient(rgb(var(--cr) / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--cr) / .035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: linear-gradient(180deg, #000, transparent 72%); mask-image: linear-gradient(180deg, #000, transparent 72%);
-  }
-  header {
-    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 10px 16px; min-height: 54px;
-  }
-  header.glass { border-width: 0 0 1px; }
-  .brand { flex-wrap: wrap; row-gap: 6px; }
-  .brand-page { font-size: 14px; }
-  .right { display: flex; align-items: center; gap: 8px; flex: none; }
+  /* Two docked panes under the shell: the boards, and what it takes to enter. Each scrolls on its own. */
+  body.shell > main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 8px; min-height: 0; min-width: 0; }
+  .dock { min-width: 0; min-height: 0; overflow: auto; border-radius: 14px; padding: 16px 20px 22px; animation: dock-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .dock + .dock { animation-delay: .06s; padding: 6px 18px 18px; }
+  @keyframes dock-in { from { opacity: 0; transform: translateY(10px) scale(.992); } }
   input {
     background: var(--well); color: var(--ink); border: 1px solid var(--hair-2); border-radius: 8px; padding: 7px 10px; font: inherit; outline: none;
   }
   input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
-  main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 16px 16px 34px; max-width: 1400px; margin: 0 auto; }
-  .card { background: rgb(11 19 16 / .82); border-color: var(--hair-2); padding: 13px 15px; margin-bottom: 12px; }
+  /* Inside a pane a card is a section: a rule above it, no box of its own. */
+  .card { background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 18px 0 16px; margin: 0; }
+  .dock > .card:first-child { border-top: 0; }
   .card h4 { margin-bottom: 8px; }
   .fine { font-size: 12px; line-height: 1.55; }
-  .units { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .unit { padding: 7px 11px; border-radius: 9px; text-align: left; font-weight: 600; background: rgb(11 19 16 / .82); }
+  .units { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .unit { padding: 8px 12px; border-radius: 10px; text-align: left; font-weight: 600; background: rgb(11 19 16 / .82); transition: transform .18s ease, border-color .18s ease; }
+  .unit:hover { transform: translateY(-2px); }
   .unit small { display: block; color: var(--ink-4); font: 400 10px var(--mono); margin-top: 2px; }
   .unit.on small { color: var(--ac-hi); }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
@@ -64,28 +49,22 @@
   #msg { margin-top: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
   #msg[data-state="ok"] { color: var(--ac-hi); }
   #msg[data-state="error"] { color: var(--red); }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
-  @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { body.shell { height: auto; min-height: 100vh; overflow: auto; grid-template-rows: none; } body.shell > main { grid-template-columns: 1fr; } .dock { overflow: visible; } }
+  @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
 </style>
 </head>
-<body>
-<header class="glass lit">
-  <div class="brand">
-    <a class="brand-home" href="/" title="Pipeline">
-      <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
-      <span class="brand-sep"></span>
-      <span class="brand-title">CyberStudio</span>
-    </a>
-    <span class="brand-sep"></span>
-    <span class="brand-page" id="season-title">Arena</span>
-    <span class="badge warn" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
-  </div>
-  <div class="right">
-    <a class="btn" href="/workspace" id="back">Workspace</a>
-  </div>
-</header>
+<body class="shell">
+<div id="arena-tools">
+  <span class="vb-title" id="season-title">Season</span>
+  <span class="badge warn" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
+</div>
+<script src="/assets/flow.js"></script>
+<script>
+// The boards are the Arena view of CyberMimic: the shell draws the flow and the views, and takes these labels.
+(function () { const tools = document.getElementById('arena-tools'); Flow.header('mimic', null, { view: 'arena', tools: [...tools.children] }); tools.remove(); })();
+</script>
 <main>
-  <section>
+  <section class="dock glass lit" aria-label="Boards">
     <div class="units" id="units"></div>
     <div class="card">
       <h4 id="b1-title">Practice-model board · evidence: surrogate</h4>
@@ -103,7 +82,7 @@
       <div id="models"></div>
     </div>
   </section>
-  <aside>
+  <aside class="dock glass lit" aria-label="Enter and rules">
     <div class="card">
       <h4 id="enter-title">Enter this unit</h4>
       <div class="fine" id="enter-note"></div>
@@ -171,7 +150,7 @@ function boardTable(rows, physics) {
   }));
 }
 function render() {
-  $('season-title').textContent = 'Arena · ' + data.season.title;
+  $('season-title').textContent = data.season.title;
   const current = data.units.find(u => u.id === unit) || data.units[0];
   unit = current.id;
   $('units').replaceChildren(...data.units.map(u => {

@@ -88,7 +88,9 @@ function check(name, ok, detail = '') {
   check('that address answers an MCP handshake', hello === '200 session cyberstudio', hello);
   await shot('workspace_connect');
   await ev(`document.getElementById('close-mcp').click()`);
-  check('workspace links to the arena', await ev(`!!document.getElementById('btn-arena')`));
+  check('workspace is the Bench view of CyberMimic', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-mimic overview=/mimic bench*=/workspace teacher=/replay arena=/arena');
+  check('workspace carries the logo and the body tools in the shell', await ev(LOGO) && await ev(`['hdr-body-name', 'btn-adopt', 'btn-feishu', 'btn-mcp'].every(id => !!document.querySelector('#viewbar #' + id))`));
+  check('workspace fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
 
   // ---- teacher replay inside the workspace ----
   await ev(`openReplay('assembling-christmas')`);
@@ -130,13 +132,15 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: `${BASE}/replay?skill=open-box&t=12` });
   check('open-box reference loads without a knife', await waitFor(`document.body.dataset.ready === 'open-box'`) && await ev(`blade.visible`) === false);
   check('replay page carries the logo', await ev(LOGO));
+  check('replay page is the Teacher view of CyberMimic', await ev(`document.querySelector('#views a.on').dataset.view + ' ' + !!document.querySelector('#viewbar #skill-select') + ' ' + !document.getElementById('own-head')`) === 'teacher true true');
 
   // ---- physics lab page ----
   await send('Page.navigate', { url: `${BASE}/physics?scene=${SCENE}&t=3` });
   check('physics lab loads its recording', await waitFor(`(document.body.dataset.ready || '').startsWith('${SCENE}/')`, 30000), await ev(`document.body.dataset.ready`));
   check('physics lab lists 4 probes', await ev(`document.querySelectorAll('#probes button').length`) === 4);
   check('hand forward kinematics matches the simulator', Number(await ev(`document.body.dataset.fkErrorMm`)) < 0.5, await ev(`document.body.dataset.fkErrorMm`) + ' mm');
-  check('physics lab says what it is not', /NOT A POLICY/.test(await ev(`document.getElementById('badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
+  check('physics lab says what it is not', /NOT A POLICY/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
+  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics eval=/measure diag*=/physics');
   check('every recorded check is listed as passed', await ev(`document.querySelectorAll('#checks .check').length > 0 && document.querySelectorAll('#checks .bad').length === 0`));
   check('physics lab carries the logo', await ev(LOGO));
   await sleep(1500);
@@ -146,6 +150,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/arena' });
   check('arena page loads', await waitFor(`document.body.dataset.ready === 'arena'`, 30000));
   check('arena carries the logo', await ev(LOGO));
+  check('arena is the Arena view of CyberMimic and fits the window', await ev(`document.querySelector('#views a.on').dataset.view + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'arena true');
   check('arena opens the 7 policies and the chain', await ev(`[...document.querySelectorAll('#units .unit')].map(b => b.dataset.unit).join(',')`) === 'cut-tape,open-box,lift-box,pour-parts,tidy-up,glue-base,assemble-tree,chain');
   check('season badge says the place carries no weight', /NO RANKING WEIGHT/.test(await ev(`document.getElementById('season-badge').textContent`)));
   check('practice-model board lists the four baselines', await ev(`document.querySelectorAll('#board-surrogate tr').length`) >= 5);
@@ -171,7 +176,8 @@ function check(name, ok, detail = '') {
   check('pipeline draws the five stages in order', await ev(`[...document.querySelectorAll('header .stages a')].map(a => a.getAttribute('href')).join(' ')`) === '/ /data /scribe /mimic /measure /memory');
   check('pipeline carries the logo', await ev(LOGO));
   check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
-  check('pipeline links to the workspace', await ev(`document.getElementById('to-workspace').getAttribute('href')`) === '/workspace');
+  check('pipeline leads into the first stage and offers the bench', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + !!document.querySelector('#node-mimic [data-href="/workspace"]')`) === '/data true');
+  check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn bad warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
   await sleep(800);
   await shot('flow_pipeline');
 
@@ -195,13 +201,20 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/mimic' });
   check('CyberMimic loads', await waitFor(`document.body.dataset.ready === 'mimic'`, 30000));
   check('CyberMimic has the two units', await ev(`[...document.querySelectorAll('#unit-tabs button')].map(b => b.dataset.unit).join(',')`) === 'chain,hand');
+  check('CyberMimic opens into the bench, the teacher and the arena', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === 'overview,bench,teacher,arena');
   check('CyberMimic rows are text, not objects', await ev(`document.querySelectorAll('#rows > *').length > 0 && !/\\[object Object\\]|undefined|null/.test(document.getElementById('list').textContent)`));
   await sleep(600);
   await shot('flow_mimic');
+  await ev(`document.querySelector('#unit-tabs [data-unit="chain"]').click()`);
+  check('unit A opens into the bench, with a preview of it', await ev(`document.getElementById('bench-card').getAttribute('href')`) === '/workspace'
+        && await waitFor(`document.querySelector('#bench-card video').readyState >= 2`, 15000));
+  await sleep(900);
+  await shot('flow_mimic_chain');
 
   await send('Page.navigate', { url: BASE + '/measure' });
   check('CyberPhysics loads', await waitFor(`document.body.dataset.ready === 'measure'`, 30000));
   check('CyberPhysics says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
+  check('CyberPhysics has Eval and Diag as its two views', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'eval*,diag');
   check('CyberPhysics plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
   await sleep(600);
   await shot('flow_physics');

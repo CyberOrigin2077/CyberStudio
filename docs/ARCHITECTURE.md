@@ -35,7 +35,7 @@
 | `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the five screens of the flow, the workspace (`/workspace`), teacher replay, physics lab and arena. Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
+| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the five screens of the flow, and the views two stages open into (CyberMimic: the bench at `/workspace`, teacher replay, arena; CyberPhysics: the material probes at `/physics`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
 | `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
 | `mcp_server.py` | 15 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
@@ -43,7 +43,7 @@
 
 ## The flow
 
-Five stages take one recording to something the Studio remembers. Each has a screen; all are served by `server.py` and share `web/assets/flow.js` (title bar, status bar) and `flow.css`.
+Five stages take one recording to something the Studio remembers. Each has a screen; all are served by `server.py` and sit in one shell: `web/assets/shell.css` and `flow.js` draw the title bar (the five stages as steps, each ring coloured from `/api/flow`, which says how the followed sub-clip stands at that stage) and the bar of the current stage with its views. `flow.css` holds the docked panes of the flow screens. The 3D pages (bench, teacher replay, material probes) load `shell.css` only and fill the room under the two bars.
 
 | Stage | Screen | Reads | Written by |
 |---|---|---|---|

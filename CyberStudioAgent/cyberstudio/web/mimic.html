@@ -29,7 +29,7 @@
   .proc .p.bad { border-color: rgb(var(--red-rgb) / .4); } .proc .p.bad b::before { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); } .proc .p.bad span { color: var(--red); }
   .proc .p.off { border-style: dashed; } .proc .p.off b { color: var(--ink-3); } .proc .p.off b::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
   /* Unit A: the chain of units, and the board of the one that is picked. */
-  #chainview { flex: 1; min-height: 0; overflow: auto; padding: 64px 28px 24px; background: var(--well); }
+  #chainview { flex: 1; min-height: 0; overflow: auto; padding: 52px 28px 24px; background: var(--well); }
   .units { display: flex; align-items: center; gap: 0; }
   .unit { flex: 1 1 0; min-width: 0; text-align: left; padding: 14px 12px; border-radius: 14px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .9); color: inherit; transition: all .22s cubic-bezier(.2, .8, .2, 1); }
   .unit + .unit { margin-left: 18px; position: relative; }
@@ -39,7 +39,21 @@
   .unit b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .unit em { display: block; font: 560 22px/1 var(--sans); font-style: normal; letter-spacing: -0.03em; margin-top: 10px; color: var(--amber); }
   .unit small { display: block; font: 500 10px var(--mono); color: var(--ink-4); margin-top: 5px; }
-  .board { margin-top: 34px; max-width: 760px; }
+  /* The bench is unit A opened up in 3D. Here it is a window onto it; the Bench view is the thing itself. */
+  .bench { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 12px; margin-bottom: 26px; border-radius: 16px; color: inherit;
+    border: 1px solid var(--hair-2); background: linear-gradient(120deg, rgb(13 22 18 / .95), rgb(8 14 11 / .9)); transition: transform .24s cubic-bezier(.2, .8, .2, 1), border-color .2s ease, box-shadow .24s ease; }
+  .bench:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--ac-line); box-shadow: 0 22px 46px -22px rgb(0 0 0 / .9), 0 0 34px rgb(var(--ac-rgb) / .14); }
+  .bench .shot { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 11px; overflow: hidden; background: var(--bg); border: 1px solid var(--hair); }
+  .bench .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bench .shot .tagline { left: 9px; top: 9px; }
+  .bench .txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding-right: 10px; }
+  .bench .txt small { font: 600 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ac-hi); }
+  .bench .txt b { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin-top: 7px; }
+  .bench .txt span { font-size: 13px; line-height: 1.55; color: var(--ink-3); margin-top: 7px; max-width: 520px; }
+  .bench .txt .go { margin-top: 14px; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 12.5px; color: var(--ac-hi); background: var(--ac-soft); border: 1px solid var(--ac-line); }
+  .bench:hover .go { background: rgb(var(--ac-rgb) / .22); }
+  .board { margin-top: 30px; max-width: 760px; }
+  .board .more { display: inline-block; margin-top: 14px; font-size: 12.5px; }
   .board h2 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin: 0 0 4px; }
   .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 64px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 13px; }
   .entry .bar { height: 6px; border-radius: 6px; background: var(--fill-2); overflow: hidden; }
@@ -47,7 +61,7 @@
   .entry .pc { text-align: right; font-family: var(--mono); }
   .entry .who small { display: block; font-size: 11.5px; color: var(--ink-4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   [hidden] { display: none !important; }
-  @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .bench { grid-template-columns: 1fr; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
 </style>
 </head>
 <body class="app">
@@ -136,10 +150,24 @@ function head() {
 }
 
 // ---- A: many objects, chained -----------------------------------------------------------------------------
-function drawChain() {
+// Built once, so the preview keeps playing while units are picked.
+let bench = null;
+function benchCard() {
+  if (bench) return bench;
+  const clip = el('video', { src: '/assets/bench-preview.mp4', poster: '/assets/bench-preview.jpg', loop: '', playsinline: '', preload: 'auto', 'aria-hidden': 'true' });
+  clip.muted = true;
+  clip.play().catch(() => {});
+  bench = el('a', { class: 'bench', id: 'bench-card', href: '/workspace' }, [
+    el('span', { class: 'shot' }, [clip, el('span', { class: 'tagline' }, [chip('sim', 'SIMULATION · KEYFRAME PREVIEW')])]),
+    el('span', { class: 'txt' }, [el('small', { text: 'Unit A · Bench' }), el('b', { text: 'Two CyberDex hands, twelve stages' }),
+      el('span', { text: 'The chained task in 3D: watch the stages, let the hands practice, read where the chain breaks, or let your AI assistant drive them.' }),
+      el('span', { class: 'go', text: 'Open the bench →' })]),
+  ]);
+  return bench;
+}function drawChain() {
   const rows = document.getElementById('rows'), insp = document.getElementById('inspb'), view = document.getElementById('chainview');
   document.getElementById('tagline').replaceChildren(chip('sim', 'PRACTICE MODEL · NOT PHYSICS'));
-  document.getElementById('insp-title').textContent = 'Arena';
+  document.getElementById('insp-title').textContent = 'Chained task';
   document.getElementById('dock-title').textContent = 'Many objects, chained';
   document.getElementById('dock-note').textContent = 'scores are from the practice model';
   const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
@@ -153,14 +181,16 @@ function drawChain() {
   const choose = id => { pickedUnit = id; drawChain(); };
   rows.replaceChildren(el('div', { class: 'group', text: 'Units' }), ...arena.units.map(x => el('button', { class: 'row' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: x.name }), el('span', { class: 't2', text: `${x.stages.length} stages` })]), el('span', { class: 'n', text: best(x.id).toFixed(0) + '%' })])));
-  const entries = (arena.boards.surrogate[u.id] || []).slice().sort((a, b) => b.success_rate_pct - a.success_rate_pct);
+  const all = (arena.boards.surrogate[u.id] || []).slice().sort((a, b) => b.success_rate_pct - a.success_rate_pct), entries = all.slice(0, 3);
   view.replaceChildren(
+    benchCard(),
     el('div', { class: 'units' }, arena.units.filter(x => x.kind === 'policy').map(x => el('button', { class: 'unit' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
       el('b', { text: x.name }), el('em', { text: best(x.id).toFixed(0) + '%' }), el('small', { text: `${x.stages.length} stages` })]))),
     el('div', { class: 'board' }, [el('h2', { text: u.name }), el('p', { class: 'cap', style: 'margin:0 0 14px', text: u.stages.map(pretty).join('  →  ') }),
       ...entries.map((e, i) => el('div', { class: 'entry' }, [el('span', { class: 'mono dim', text: i + 1 }),
         el('span', { class: 'who' }, [e.label || e.author, el('small', { text: `${e.author} · directed by ${(e.agent && e.agent.model) || 'not declared'}` })]),
-        el('span', { class: 'bar' }, [el('i', { style: `width:${e.success_rate_pct}%` })]), el('span', { class: 'pc', text: e.success_rate_pct.toFixed(1) + '%' })]))]));
+        el('span', { class: 'bar' }, [el('i', { style: `width:${e.success_rate_pct}%` })]), el('span', { class: 'pc', text: e.success_rate_pct.toFixed(1) + '%' })])),
+      el('a', { class: 'more', href: '/arena?unit=' + u.id, text: all.length > entries.length ? `All ${all.length} entries in the Arena →` : 'Rules and entry in the Arena →' })]));
   insp.replaceChildren(
     el('div', { class: 'big warn' }, [best('chain').toFixed(0), el('small', { text: '%' })]),
     el('div', { class: 'cap', text: 'best full chain on the practice model. This is not a physics result.' }),
@@ -172,12 +202,13 @@ function drawChain() {
       el('span', { text: 'Physics entries' }), el('span', { text: Object.values(arena.boards.policy_evaluation).reduce((n, a) => n + a.length, 0) }),
     ]),
     el('div', { class: 'sec' }, [el('h4', { text: 'What these numbers are' }), el('p', { class: 'say', text: 'A parametric stand-in for practice. No physics, and the best settings are published, so the ceiling is known. Author and directing model are declared, not checked.' })]),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/arena', text: 'Open the Arena →' }));
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/workspace', text: 'Open the bench →' }),
+    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/arena', text: 'Score boards in the Arena' }));
 }
 
 document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { unit = b.dataset.unit; history.replaceState(null, '', '#' + unit); draw(); });
 addEventListener('hashchange', () => { unit = location.hash === '#chain' ? 'chain' : 'hand'; draw(); });
-Flow.header('mimic', { kind: 'warn', text: 'NO TRAINED POLICY' });
+Flow.header('mimic', { kind: 'warn', text: 'NO TRAINED POLICY' }, { view: 'overview' });
 Flow.status('CyberMimic · A: chained task on the practice model · B: one hand in CPU MuJoCo, reference replay only');
 (async () => {
   const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/api/arena')]);

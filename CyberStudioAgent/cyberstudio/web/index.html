@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
 <title>CyberStudio · Assembling Christmas</title>
 <style>
   html, body { height: 100%; overflow: hidden; }
@@ -13,15 +14,10 @@
   @media (max-width: 1240px) { .app { --side-l: 300px; --side-r: 312px; } }
   @media (max-width: 1040px) { .app { --side-l: 252px; --side-r: 272px; } }
 
-  /* Top bar */
-  header {
-    position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 10px 0 16px; gap: 12px; border-radius: var(--r-lg);
-  }
+  /* The tools of the bench, shown in the bar of the stage: which body, and what to do with it. */
   .body-switcher {
     display: flex; align-items: center; gap: 8px; min-width: 0;
-    background: var(--fill); border: 1px solid var(--hair); padding: 3px 4px 3px 10px; border-radius: 9px; margin-left: 4px;
+    background: var(--fill); border: 1px solid var(--hair); padding: 3px 4px 3px 10px; border-radius: 9px;
   }
   .status-dot {
     width: 7px; height: 7px; border-radius: 50%; flex: none;
@@ -35,13 +31,13 @@
   .hdr-actions .hdr-sep { width: 1px; height: 18px; background: var(--hair-2); margin: 0 3px; }
   .hdr-quiet { background: transparent; border-color: transparent; color: var(--ink-3); padding: 6px 9px; }
   .hdr-quiet:hover { color: var(--ink); }
-  @media (max-width: 1320px) { .body-meta .body-detail { display: none; } }
-  @media (max-width: 1160px) { .brand-sep, .brand-title { display: none; } }
+  @media (max-width: 1680px) { .body-meta .body-detail { display: none; } }
+  @media (max-width: 1240px) { #btn-real-eval, #btn-guide { display: none; } }
 
-  /* The 3D stage fills the window; header and side panels float over it as glass. */
+  /* The 3D stage fills the bench; the side panels float over it as glass. */
   main { position: absolute; inset: 0; overflow: hidden; }
   .col {
-    position: absolute; top: 72px; bottom: 12px; left: 12px; width: var(--side-l); z-index: 3;
+    position: absolute; top: 12px; bottom: 12px; left: 12px; width: var(--side-l); z-index: 3;
     display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: var(--r-lg);
   }
   .col:last-child { left: auto; right: 12px; width: var(--side-r); }
@@ -110,7 +106,7 @@
   .stage-wrap::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
   .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgb(7 12 10 / .9), transparent); }
   .stage-hud-top {
-    position: absolute; top: 84px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
+    position: absolute; top: 24px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
     display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
   }
   .hud-pill { pointer-events: auto; border-radius: var(--r-md); padding: 9px 13px; }
@@ -329,33 +325,26 @@
   @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }
 </style>
 </head>
-<body>
+<body class="shell">
+<div id="bench-tools">
+  <div class="body-switcher" data-i18n-title="body.tip" title="The body you are working with: a pair of virtual robot hands with its own memory and skills.">
+    <span class="status-dot"></span>
+    <span class="body-meta"><strong id="hdr-body-name">Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
+    <button id="btn-adopt" style="padding:3px 8px;font-size:11px;" data-i18n="body.adopt" data-i18n-title="body.adoptTip" title="Create another pair of hands with its own memory">+ New body</button>
+  </div>
+  <div class="hdr-actions">
+    <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
+    <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
+    <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.">Request real-robot test</button>
+    <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
+  </div>
+</div>
+<script src="/assets/flow.js"></script>
+<script>
+// The bench is the Bench view of CyberMimic: the shell draws the flow and the views, and takes these tools.
+(function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
+</script>
 <div class="app">
-  <header class="glass lit">
-    <div class="brand">
-      <span class="brand-home" title="CyberOrigin">
-        <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
-        <span class="brand-sep"></span>
-        <span class="brand-title">CyberStudio</span>
-      </span>
-      <div class="body-switcher" data-i18n-title="body.tip" title="The body you are working with: a pair of virtual robot hands with its own memory and skills.">
-        <span class="status-dot"></span>
-        <span class="body-meta"><strong id="hdr-body-name">Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
-        <button id="btn-adopt" style="padding:3px 8px;font-size:11px;" data-i18n="body.adopt" data-i18n-title="body.adoptTip" title="Create another pair of hands with its own memory">+ New body</button>
-      </div>
-    </div>
-    <div class="hdr-actions">
-      <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
-      <button class="hdr-quiet" id="btn-pipeline" onclick="location.href='/'" data-i18n="hdr.pipeline" data-i18n-title="hdr.pipelineTip" title="The whole flow, from a recording to memory: CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory">Pipeline</button>
-      <span class="hdr-sep"></span>
-      <button id="btn-physics" onclick="location.href='/physics?scene=' + CyberStage.theme()" data-i18n="hdr.physics" data-i18n-title="hdr.physicsTip" title="One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects">Physics lab</button>
-      <button id="btn-arena" onclick="location.href='/arena'" data-i18n="hdr.arena" data-i18n-title="hdr.arenaTip" title="Score boards: compare results per skill and for the whole task">Arena</button>
-      <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
-      <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.">Request real-robot test</button>
-      <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
-    </div>
-  </header>
-
   <main>
     <!-- LEFT COLUMN: chat, skills, files -->
     <section class="col glass lit">
@@ -654,10 +643,7 @@ const TEXT = {
   'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
   'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
   'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
-  'hdr.pipeline': 'Pipeline', 'hdr.pipelineTip': 'The whole flow, from a recording to memory: CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory',
   'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
-  'hdr.physics': 'Physics lab', 'hdr.physicsTip': 'One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects',
-  'hdr.arena': 'Arena', 'hdr.arenaTip': 'Score boards: compare results per skill and for the whole task',
   'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
   'hdr.real': 'Request real-robot test', 'hdr.realTip': 'Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.',
   'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
@@ -857,15 +843,14 @@ function renderFrame() {
 }
 
 const VIEW = { target: [0.04, 0.03, 0.05], dir: new THREE.Vector3(0.2, 1.0, -1.12).normalize(), dist: 1.55 };
-// The canvas fills the window. The header and the two side panels float over it; this is the part they leave free, in CSS pixels.
+// The canvas fills the bench. The two side panels float over it; this is the part they leave free, in CSS pixels.
 const sidePanels = document.querySelectorAll('main > .col');
 function freeRegion() {
   const s = stage.getBoundingClientRect();
   const l = Math.max(0, sidePanels[0].getBoundingClientRect().right - s.left);
   const r = Math.max(0, s.right - sidePanels[1].getBoundingClientRect().left);
-  const t = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top);
-  const w = Math.max(240, s.width - l - r), h = Math.max(240, s.height - t);
-  return { x: Math.min(l, s.width - w), y: t, w, h };
+  const w = Math.max(240, s.width - l - r);
+  return { x: Math.min(l, s.width - w), y: 0, w, h: Math.max(240, s.height) };
 }
 function resizeStage() {
   const w = stage.clientWidth || 640;

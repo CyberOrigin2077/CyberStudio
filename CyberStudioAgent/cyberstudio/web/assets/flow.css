@@ -1,37 +1,8 @@
+@import url("/assets/shell.css");
+
 /* The stage screens of CyberStudio: Pipeline, CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory.
    They are screens of one application, like the workspace: the window is filled, panes are docked around a
    stage, and each pane scrolls on its own. Nothing here is laid out as a document. */
-
-html, body { height: 100%; }
-body.app {
-  height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px;
-  background:
-    radial-gradient(1100px 520px at 16% -10%, rgb(var(--ac-rgb) / .11), transparent 62%),
-    radial-gradient(900px 460px at 104% 0%, rgb(159 198 232 / .05), transparent 60%),
-    var(--bg);
-}
-body.app::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: linear-gradient(rgb(var(--cr) / .03) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--cr) / .03) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-body.app > * { position: relative; z-index: 1; }
-
-/* Title bar: the five stages are the screens of the application, in the order the data moves through them. */
-.top { display: flex; align-items: center; gap: 14px; padding: 7px 14px; min-height: 48px; border-radius: 14px; }
-.top .brand { flex: none; }
-.stages { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; overflow-x: auto; justify-content: center; scrollbar-width: none; }
-.stages::-webkit-scrollbar { display: none; }
-.stages a {
-  display: flex; align-items: baseline; gap: 7px; padding: 7px 13px; border-radius: 9px; border: 1px solid transparent;
-  color: var(--ink-3); font-weight: 600; font-size: 12.5px; white-space: nowrap; transition: all .18s ease;
-}
-.stages a i { font: 500 10px var(--mono); color: var(--ink-4); font-style: normal; }
-.stages a:hover { text-decoration: none; background: var(--fill); color: var(--ink); }
-.stages a.on { color: var(--ink); background: var(--ac-soft); border-color: var(--ac-line); box-shadow: 0 0 14px rgb(var(--ac-rgb) / .18); }
-.stages a.on i { color: var(--ac-hi); }
-.stages .sep { width: 18px; height: 1px; background: linear-gradient(90deg, var(--hair-3), rgb(var(--ac-rgb) / .5)); flex: none; }
-.top .right { display: flex; align-items: center; gap: 8px; flex: none; }
 
 /* The desk holds the panes. Each screen sets its own columns and rows. */
 .desk { display: grid; gap: 8px; min-height: 0; min-width: 0; }
@@ -139,11 +110,8 @@ ul.plain.warn li::marker { color: var(--amber); }
 
 /* A window too small for docked panes falls back to stacking them. */
 @media (max-width: 1080px), (max-height: 600px) {
-  body.app { height: auto; min-height: 100vh; overflow: auto; }
   .desk { display: flex !important; flex-direction: column; }
   .pane { min-height: 340px; flex: none; }
-  .top { flex-wrap: wrap; } .stages { order: 3; flex-basis: 100%; justify-content: flex-start; }
   .statusbar { flex-wrap: wrap; white-space: normal; }
 }
-@media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pane { animation: none; } }

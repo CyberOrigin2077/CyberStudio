@@ -56,7 +56,7 @@
     <div class="pane-b"><canvas id="plot"></canvas></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Result">
-    <div class="pane-h"><div class="seg"><a href="/physics">Diag</a><button type="button" class="on">Eval</button></div><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-h"><h3>Result</h3><span class="sp"></span><span class="count" id="ep"></span></div>
     <div class="pane-b" id="result"></div>
   </aside>
 </main>
@@ -173,7 +173,8 @@ function result() {
       el('li', { text: 'The gloves are not calibrated to force: they say when a site touches, not how hard.' }),
       el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one.' }),
       el('li', { text: 'No policy, no GPU, no real hand.' }),
-    ])]));
+    ])]),
+    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/physics', text: 'Material probes in Diag' }));
 }
 
 document.getElementById('play').onclick = () => setPlaying(!playing);
@@ -185,7 +186,7 @@ plot.addEventListener('pointerup', () => { drag = false; });
 addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlaying(!playing); } if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * (sim ? sim.step_s : .01) * (e.shiftKey ? 10 : 1)); } });
 new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
 
-Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · NO TRAINED POLICY' });
+Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · NO TRAINED POLICY' }, { view: 'eval' });
 const bar = Flow.status('CyberPhysics · Eval');
 (async () => {
   try {

@@ -162,9 +162,11 @@ class PhysicsPageTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/physics/hand_right.bin", timeout=20) as res:
             self.assertIsNone(res.headers["Content-Encoding"])
 
-    def test_workspace_links_to_the_page(self):
+    def test_the_shell_links_to_the_page_from_every_screen(self):
+        with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
+            self.assertIn(b"href: '/physics'", res.read())   # the Diag view of CyberPhysics
         with urllib.request.urlopen(self.base + "/workspace", timeout=20) as res:
-            self.assertIn(b"/physics", res.read())
+            self.assertIn(b'src="/assets/flow.js"', res.read())
 
 
 if __name__ == "__main__":

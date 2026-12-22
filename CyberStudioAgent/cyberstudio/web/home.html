@@ -101,9 +101,9 @@ function nodes() {
     scribe: { fig: t ? t.episodes : '—', cap: 'sub-clips, cut by touch',
       ports: [['/scribe', 'Annotate'], ['/scribe#clips', 'Cut'], ['/scribe#reference', 'Retarget']] },
     mimic: { tone: 'warn', fig: '0', cap: 'policies trained so far',
-      ports: [['/mimic#chain', 'A · Chained task'], ['/mimic#hand', 'B · Single hand']] },
+      ports: [['/mimic#chain', 'A · Chained task'], ['/workspace', 'Bench'], ['/mimic#hand', 'B · Single hand']] },
     physics: { tone: lost ? 'bad' : '', fig: sim ? sim.agreement.toFixed(2) : '—',
-      cap: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/physics', 'Diag'], ['/measure', 'Eval']] },
+      cap: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/measure', 'Eval'], ['/physics', 'Diag']] },
     memory: { fig: chain ? chain.rules.length : '—', cap: 'rules kept from one run', ports: [['/memory#skills', 'Skills'], ['/memory#chains', 'CoT']] },
   };
 }
@@ -117,7 +117,7 @@ function draw() {
     return el('a', { class: 'node ' + (d.tone || ''), href: s.href, id: 'node-' + s.id, style: `--i:${i}` }, [
       el('span', { class: 'hd' }, [orb, el('i', { text: s.n })]), el('b', { class: 'name', text: s.name }),
       el('span', { class: 'fig', text: d.fig }), el('span', { class: 'cap', text: d.cap }),
-      el('span', { class: 'ports' }, d.ports.map(([href, text]) => el('span', { text, onclick: e => { e.preventDefault(); location.href = href; } }))),
+      el('span', { class: 'ports' }, d.ports.map(([href, text]) => el('span', { text, 'data-href': href, onclick: e => { e.preventDefault(); location.href = href; } }))),
     ]);
   }));
 

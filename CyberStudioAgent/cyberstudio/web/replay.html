@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/shell.css">
 <title>CyberStudio · Teacher reference replay</title>
 <style>
   html, body { height: 100%; overflow: hidden; }
-  /* The scene fills the window. The header, the side panel and the transport bar float over it as glass. */
+  /* The scene fills the view. The side panel and the transport bar float over it as glass. */
   .app { position: relative; height: 100vh; }
-  header {
+  header.own {
     position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px; border-radius: var(--r-lg);
     display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 16px;
   }
@@ -25,6 +26,8 @@
   #stage::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
   #stage::after { bottom: 0; height: 170px; background: linear-gradient(0deg, rgb(7 12 10 / .85), transparent); }
   .wm { z-index: 2; }
+  body.shell .wm { top: 16px; }
+  body.shell aside { top: 12px; }
   #phase {
     position: absolute; z-index: 2; left: 24px; bottom: 76px; pointer-events: none; font-family: var(--mono); font-size: 12px; color: var(--ink);
     background: var(--glass-flat); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -60,8 +63,9 @@
 </style>
 </head>
 <body>
+<script src="/assets/flow.js"></script>
 <div class="app">
-  <header class="glass lit">
+  <header class="glass lit own" id="own-head">
     <div class="brand">
       <a class="brand-home" href="/workspace" target="_top" title="Back to the workspace">
         <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
@@ -79,6 +83,16 @@
       <select id="skill-select" title="Skills that carry a teacher reference"></select>
     </div>
   </header>
+  <script>
+  // On its own the replay is the Teacher view of CyberMimic and the shell carries its tools. Inside the workspace it is
+  // a panel of the bench and keeps the header above.
+  if (window.parent === window) {
+    const own = document.getElementById('own-head');
+    document.body.classList.add('shell');
+    Flow.header('mimic', { kind: 'warn', text: own.querySelector('.badge').textContent }, { view: 'teacher', tools: [...own.querySelector('.head-tools').children] });
+    own.remove();
+  }
+  </script>
   <main>
     <div id="stage">
       <div class="wm">SIMULATION · TEACHER REPLAY</div>
@@ -149,7 +163,7 @@ CyberStage.setup(renderer, scene, [0, 0, 0]);
 const post = CyberStage.post(renderer, scene, cam);
 CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 });
 
-// The part of the window that the header, the side panel and the transport bar leave free, in CSS pixels.
+// The part of the view that the header of the panel, the side panel and the transport bar leave free, in CSS pixels.
 function freeRegion() {
   const s = stage.getBoundingClientRect(), side = document.querySelector('aside').getBoundingClientRect();
   const t = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom - s.top);

@@ -8,17 +8,22 @@
 
 ## The flow: five screens, from a recording to memory
 
-`cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five stages a recording goes through and how far the one run so far got at each. The 3D workspace is one click away, at `/workspace`.
+`cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five stages a recording goes through and how far the one run so far got at each.
+
+Every screen sits in one shell. The title bar is the process: Pipeline, then the five stages in order, each with a ring coloured by how the run stands there (passed, passed with a caveat, failed, not run), a back arrow and a button for the next stage. Under it, the bar of the stage you are in lists its views. CyberMimic opens into the 3D bench, the teacher replay and the arena; CyberPhysics has Eval and Diag.
 
 | Screen | Address | What it is |
 |---|---|---|
 | Pipeline | `/` | The five stages as one graph, with the state of this run on the right |
 | 01 CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
 | 02 CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
-| 03 CyberMimic | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine |
-| 04 CyberPhysics | `/measure` | The recording and the simulation side by side, glove contact against simulated contact on the same sites and the same clock, and the gates the run passed. **Diag** opens the physics lab |
+| 03 CyberMimic · Overview | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine |
+| 03 CyberMimic · Bench | `/workspace` | Unit A in 3D: two CyberDex hands, the 12 stages, chat, practice and its report. This is the workspace the command line and the MCP tools open |
+| 03 CyberMimic · Teacher | `/replay` | Unit A: the recorded physics-simulation reference of a skill |
+| 03 CyberMimic · Arena | `/arena` | Unit A: the score boards per policy and for the chain, the rules, and the form to enter |
+| 04 CyberPhysics · Eval | `/measure` | The recording and the simulation side by side, glove contact against simulated contact on the same sites and the same clock, and the gates the run passed |
+| 04 CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, with forces, friction and deformation checked against the simulation's own inputs |
 | 05 CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
-
 The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
 
 **What has gone through the flow so far is one episode:** a three-finger pinch that lasts 1.46 s, cut from the real recording. Read this before quoting anything from these screens:
@@ -44,7 +49,7 @@ It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/sk
 
 ![Workspace](docs/workspace_preview.png)
 
-The workspace page (`/workspace`) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The whole system is in English: pages, chat, command line, tools and stored records.
+The workspace page (`/workspace`, the **Bench** view of CyberMimic) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The whole system is in English: pages, chat, command line, tools and stored records.
 
 ## Read this before quoting a number
 
@@ -235,7 +240,7 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 ![Physics lab](docs/physics_preview.png)
 
-`/physics` (the **Physics lab** button in the workspace) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
+`/physics` (the **Diag** view of CyberPhysics) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
 
 | Probe | Chemistry lab (`?scene=lab`) | Christmas living room (`?scene=xmas`) | What it shows |
 |---|---|---|---|
@@ -342,4 +347,4 @@ The package run unpacks the installer archive into a new empty home with only th
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `flow.js` and `flow.css` hold the title bar and panes of the five screens of the flow. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.
+Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `shell.css` and `flow.js` hold the shell every screen sits in (the title bar with the five stages, and the bar of the stage with its views); `flow.css` holds the panes of the flow screens; `bench-preview.mp4` is a 10 s recording of the bench page itself. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.

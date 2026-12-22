@@ -313,6 +313,40 @@ PAGES = {
 }
 MEDIA_ROOT = HOME / "media"
 
+
+def flow_state() -> dict:
+    """How the followed sub-clip stands at each stage of the flow. The title bar of every screen colours its five
+    steps from this: passed, passed with a caveat, failed, or not run."""
+    def read(name: str):
+        try:
+            return json.loads((WEB_ROOT / "assets" / "scribe" / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    seg, ref, sim = read("scribe-segments.json"), read("scribe-reference.json"), read("scribe-sim.json")
+    try:
+        chains = cybermemory.index()["chains"]
+    except Exception:
+        chains = []
+    off = {"tone": "off", "note": "not run"}
+    stages = {"data": off, "scribe": off, "mimic": off, "physics": off, "memory": off}
+    if seg:
+        stages["data"] = {"tone": "ok", "note": f"1 real recording, {seg['recording']}"}
+        cut = f"{seg['totals']['episodes']} sub-clips cut by touch"
+        stages["scribe"] = {"tone": "ok", "note": cut + ", 1 moved onto CyberDex"} if ref else {"tone": "warn", "note": cut + ", none moved onto CyberDex"}
+    if ref:
+        trained = (ref.get("training") or {}).get("status") == "trained"
+        stages["mimic"] = {"tone": "ok", "note": "policy trained"} if trained else {"tone": "warn", "note": "reference replay only, no policy trained"}
+    if sim:
+        agreement = f"contact agreement {sim['agreement']:.2f}"
+        stages["physics"] = {"tone": "ok", "note": agreement + ", piece lifted and placed"} if sim["outcome"]["success"] else {"tone": "bad", "note": agreement + ", piece not lifted"}
+    chain = next((c for c in chains if seg and c.get("episode") == seg.get("chained")), chains[0] if chains else None)
+    if chain:
+        kept = f"{len(chain['rules'])} rules kept"
+        stages["memory"] = {"tone": "ok", "note": kept} if chain["outcome"] == "success" else {"tone": "warn", "note": kept + f", as a {chain['outcome']}"}
+    return {"recording": seg["recording"] if seg else None, "episode": seg.get("chained") if seg else None, "stages": stages}
+
+
 class CyberStudioHandler(BaseHTTPRequestHandler):
     server_version = "CyberStudio/" + __version__
 
@@ -396,6 +430,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/media":   # lets a page ask before it loads, so a missing recording is a notice and not a failed request
             names = sorted(p.name for p in MEDIA_ROOT.iterdir() if p.is_file() and not p.name.startswith(".")) if MEDIA_ROOT.is_dir() else []
             return self._send_json({"files": names})
+        if parsed.path == "/api/flow":
+            return self._send_json(flow_state())
         if parsed.path == "/api/memory":
             try:
                 return self._send_json(cybermemory.index())

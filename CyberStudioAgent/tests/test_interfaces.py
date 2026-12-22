@@ -248,7 +248,7 @@ class OpenWorkspaceTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
             with urllib.request.urlopen(first["arena_url"], timeout=20) as res:
-                self.assertIn(b"CyberStudio \xc2\xb7 Arena", res.read())
+                self.assertIn(b"CyberStudio \xc2\xb7 CyberMimic \xc2\xb7 Arena", res.read())
             again = json.loads(call(port=port)[1])
             self.assertEqual((again["url"], again["started"]), (first["url"], False))
         finally:
@@ -317,12 +317,37 @@ class HttpTests(unittest.TestCase):
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
             if 'src="/assets/flow.js"' in page:
-                self.assertIn('href="/assets/flow.css"', page, path)
+                self.assertTrue('href="/assets/flow.css"' in page or 'href="/assets/shell.css"' in page, path)   # flow.css brings shell.css with it
                 self.assertIn("Flow.header(", page, path)
             else:
                 self.assertIn('src="/assets/cyberorigin-logo.svg"', page, path)
             for old in ("#00d4ff", "0,212,255", "#7c6cff", "#a78bfa"):   # the colours of the look this one replaced
                 self.assertNotIn(old, page.lower(), path)
+
+    def test_flow_state_says_how_the_run_stands_at_each_stage(self):
+        status, flow = _env.http_json(self.base + "/api/flow")
+        self.assertEqual(status, 200)
+        self.assertEqual((flow["recording"], flow["episode"]), ("F501", "L02761"))
+        self.assertEqual(list(flow["stages"]), ["data", "scribe", "mimic", "physics", "memory"])
+        self.assertEqual([s["tone"] for s in flow["stages"].values()], ["ok", "ok", "warn", "bad", "warn"])
+        self.assertIn("no policy trained", flow["stages"]["mimic"]["note"])     # a replay of the reference is not a trained policy
+        self.assertIn("not lifted", flow["stages"]["physics"]["note"])
+        self.assertIn("as a failure", flow["stages"]["memory"]["note"])
+
+    def test_every_stage_view_sits_in_the_shared_shell(self):
+        with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
+            flow = res.read().decode("utf-8")
+        for stage, view, href in (("mimic", "bench", "/workspace"), ("mimic", "teacher", "/replay"), ("mimic", "arena", "/arena"), ("physics", "eval", "/measure"), ("physics", "diag", "/physics")):
+            self.assertIn(f"id: '{view}'", flow)
+            self.assertIn(f"href: '{href}'", flow)
+            with urllib.request.urlopen(self.base + href, timeout=20) as res:
+                page = res.read().decode("utf-8")
+            self.assertIn(f"Flow.header('{stage}'", page, href)
+            self.assertIn(f"view: '{view}'", page, href)
+        with urllib.request.urlopen(self.base + "/assets/shell.css", timeout=20) as res:
+            self.assertEqual(res.headers["Content-Type"], "text/css")
+        with urllib.request.urlopen(self.base + "/assets/bench-preview.mp4", timeout=20) as res:
+            self.assertEqual(res.headers["Content-Type"], "video/mp4")
 
     def test_memory_is_served_with_nothing_broken_in_it(self):
         status, memory = _env.http_json(self.base + "/api/memory")
