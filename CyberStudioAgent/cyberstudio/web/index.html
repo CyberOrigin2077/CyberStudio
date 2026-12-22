@@ -245,6 +245,10 @@
   }
   .dock-btn { padding: 5px 11px; font-size: 11.5px; border-radius: 8px; }
   .dock-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.14); box-shadow: 0 0 14px rgba(0,212,255,0.25); }
+  .scene-switch { display: inline-flex; }
+  .scene-switch .dock-btn:first-child { border-radius: 8px 0 0 8px; }
+  .scene-switch .dock-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  .scene-switch .dock-btn.active { position: relative; }
 
   /* Lower third: which stage the hands are showing right now */
   .stage-now {
@@ -410,6 +414,7 @@
       </div>
     </div>
     <div class="hdr-actions">
+      <button id="btn-physics" onclick="location.href='/physics?scene=' + CyberStage.theme()" title="Recorded physics probes: materials, contact forces, friction, soft bodies">Physics</button>
       <button id="btn-arena" onclick="location.href='/arena'" title="Stage-level arena: boards per policy and for the chain">Arena</button>
       <button class="btn-cyan" id="btn-mcp">Connect an Agent</button>
       <button class="btn-emerald" id="btn-feishu">Send Feishu Report</button>
@@ -495,6 +500,9 @@
         <button class="dock-btn" data-pose="trigger_pull" data-hand="right">Trigger</button>
         <button class="dock-btn" id="btn-glove">Hide Glove</button>
         <button class="dock-btn" id="btn-reset-cam">Reset view</button>
+        <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
+          <button class="dock-btn" data-scene="lab">Lab</button><button class="dock-btn" data-scene="xmas">Christmas</button>
+        </span>
       </div>
       </div>
     </section>
@@ -1686,9 +1694,15 @@ $('btn-glove').onclick = () => {
 };
 
 $('btn-reset-cam').onclick = resetCamera;
+document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
+  const on = b.dataset.scene === CyberStage.theme();
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => { if (!on) CyberStage.setTheme(b.dataset.scene); };
+});
 $('btn-clip').onclick = recordClip;
 window.openReplay = (skillId) => {
-  $('replay-frame').src = `/replay?skill=${encodeURIComponent(skillId)}`;
+  $('replay-frame').src = `/replay?skill=${encodeURIComponent(skillId)}&scene=${CyberStage.theme()}`;
   $('modal-replay').classList.add('open');
 };
 $('btn-teacher').onclick = () => openReplay(meta.task.id);

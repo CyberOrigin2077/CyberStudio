@@ -55,6 +55,11 @@
   #time { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 108px; text-align: right; }
   #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fca5a5; padding: 30px; text-align: center; }
   select, button { background: rgba(17,24,38,0.7); }
+  .head-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .scene-switch { display: inline-flex; }
+  .scene-switch button:first-child { border-radius: 7px 0 0 7px; }
+  .scene-switch button:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
+  .scene-switch button.active { position: relative; border-color: var(--amber); color: #fcd34d; background: rgba(245,158,11,0.14); }
   @media (max-width: 760px) { aside { display: none; } }
 </style>
 </head>
@@ -66,7 +71,12 @@
       <span class="title" id="title">Teacher reference</span>
       <span class="badge">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
     </div>
-    <select id="skill-select" title="Skills that carry a teacher reference"></select>
+    <div class="head-tools">
+      <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
+        <button data-scene="lab">Lab</button><button data-scene="xmas">Christmas</button>
+      </span>
+      <select id="skill-select" title="Skills that carry a teacher reference"></select>
+    </div>
   </header>
   <main>
     <div id="stage">
@@ -96,7 +106,7 @@
           <div><i style="background:var(--cyan)"></i>Left hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--violet)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--orange)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the steel bench, the room and everything else in it, the lighting, and the reflections and soft shadows on the bench are a backdrop: they are drawn by this page and were not recorded.</div>
+          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and were not recorded.</div>
         </div>
       </div>
     </aside>
@@ -377,6 +387,14 @@ $('scrub').oninput = () => { if (F) { T = duration * Number($('scrub').value) / 
 $('speed').onchange = () => { speed = Number($('speed').value); };
 $('speed').value = String(speed);
 $('skill-select').onchange = () => load($('skill-select').value);
+// Inside the workspace the replay follows the workspace's backdrop, so the switch is offered on the standalone page only.
+if (window.parent !== window) $('scene-switch').style.display = 'none';
+document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
+  const on = b.dataset.scene === CyberStage.theme();
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => { if (!on) CyberStage.setTheme(b.dataset.scene); };
+});
 
 (async function init() {
   const meta = await (await fetch('/api/meta')).json();
