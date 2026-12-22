@@ -1,0 +1,171 @@
+{
+ "schema": "cyberstudio.memory.chain/v1",
+ "id": "f501-sop-2-training",
+ "kind": "sop",
+ "title": "Fix a step that will not train",
+ "episode": "5 corrections",
+ "recording": "F501",
+ "outcome": "partial",
+ "skills": [],
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records.",
+ "steps": [
+  {
+   "n": 1,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Find the moment of the largest error",
+   "decision": "Repair the score first, then the motion at that moment. Leave the limit alone.",
+   "sop": {
+    "when": "The error stays just above the limit, and someone suggests raising the limit.",
+    "check": "At which moment is it largest? Can the score see this kind of failure, rotation included?",
+    "do": "Repair the score first, then the motion at that moment. Leave the limit alone.",
+    "accept": "Steps that were finished earlier still pass the repaired score."
+   },
+   "case": {
+    "where": "Step 20 · bottle",
+    "saw": "The error was stuck near 18 mm. What would go wrong with a limit of 20 mm?",
+    "before": "52° of tilt",
+    "after": "3.7° of tilt",
+    "note": "The little finger had pulled the bottle over, and the score only looked at its centre. One run of each was checked. A bounce on landing stayed, and the step was passed by eye."
+   },
+   "link": "/measure?step=20"
+  },
+  {
+   "n": 2,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Test the cause before changing the physics",
+   "decision": "Balance the squeeze over all fingers instead of adding friction.",
+   "sop": {
+    "when": "An object slips, and the first explanation is a guess about the simulator.",
+    "check": "Replay the same failure and change one thing at a time. Measure the force of every finger.",
+    "do": "Balance the squeeze over all fingers instead of adding friction.",
+    "accept": "The object is held for longer in the same replay, for the reason you named."
+   },
+   "case": {
+    "where": "Steps 2 and 21 · igniter",
+    "saw": "Look deeper before friction is added to the simulator.",
+    "before": "dropped at step 115",
+    "after": "dropped at step 190",
+    "note": "Two fingers had pressed almost nothing. This is the pick-up; putting it back hardly gained. Later the simulator turned out not to give the full force, and step 2 is still open."
+   },
+   "link": "/mimic#step-2"
+  },
+  {
+   "n": 3,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Shake the fingers before training",
+   "decision": "Change the grip, not the force: four fingers around a light part instead of three at its edge.",
+   "sop": {
+    "when": "The grip works in a clean replay, but the object drops as soon as training starts.",
+    "check": "Add about 1.5° of random finger movement to the replay. How many runs still hold?",
+    "do": "Change the grip, not the force: four fingers around a light part instead of three at its edge.",
+    "accept": "At least 80% of the shaken runs still hold."
+   },
+   "case": {
+    "where": "Step 13 · small part",
+    "saw": "All 512 test runs ended at step 6, so the cause was checked first.",
+    "before": "0% still hold",
+    "after": "98% still hold",
+    "note": "With twice the movement it still drops. The step was passed by eye, at 10.6 to 10.8 mm."
+   },
+   "link": "/mimic#step-13"
+  },
+  {
+   "n": 4,
+   "stage": "mimic",
+   "status": "fail",
+   "what": "Do not drop a contact to get past a check",
+   "decision": "If other fingers lose contact, put the condition back and look for the cause.",
+   "sop": {
+    "when": "One contact cannot be reached, and leaving it out looks like the quick way.",
+    "check": "Try it as a short test, and compare every finger, not only the one that was in the way.",
+    "do": "If other fingers lose contact, put the condition back and look for the cause.",
+    "accept": "Every finger that held before still holds."
+   },
+   "case": {
+    "where": "Step 20 · bottle",
+    "saw": "The palm would not reach the bottle, so it was tried without the palm.",
+    "before": "0.2 mm gap",
+    "after": "8.2 mm gap",
+    "note": "This attempt did not work: the index finger came away as well. Another grip was trained instead and passed as a short piece, with the palm still 12 mm from the place where the glove felt it."
+   },
+   "link": "/mimic#step-20"
+  },
+  {
+   "n": 5,
+   "stage": "memory",
+   "status": "ok",
+   "what": "A person may pass a step, the limit stays",
+   "decision": "Pass this one step, and write down that a person did so.",
+   "sop": {
+    "when": "A step finishes every run, but levels off slightly above the limit.",
+    "check": "Show the video with the numbers next to it, and let a person judge.",
+    "do": "Pass this one step, and write down that a person did so.",
+    "accept": "The real error is kept with the step, and the limit is the same for all the others."
+   },
+   "case": {
+    "where": "Step 9 · green part",
+    "saw": "Raise the limit to 11 mm, or show the video.",
+    "before": "not passed",
+    "after": "passed by eye",
+    "note": "10.9 mm before and after, with a limit of 10 mm. Four more steps were passed this way later, with objects up to 18 mm off, and in step 21 fingertips up to 35 mm off."
+   },
+   "link": "/measure?step=9"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "from_step": 1,
+   "when": "A result sits just above the limit",
+   "then": "Find the moment of the largest error and check that the score can see that kind of failure, before you touch the limit.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R2",
+   "from_step": 2,
+   "when": "An object slips and the explanation is a guess",
+   "then": "Replay the failure, change one thing at a time, and measure each finger before touching the physics.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R3",
+   "from_step": 3,
+   "when": "A grip holds in replay but not in training",
+   "then": "Shake the fingers slightly in the replay. If the object drops, change the grip before training.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R4",
+   "from_step": 4,
+   "when": "One contact stands in the way",
+   "then": "Test without it, compare every finger, and put it back if others lose contact.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R5",
+   "from_step": 5,
+   "when": "A step levels off slightly above the limit",
+   "then": "Let a person decide from the video, for that step only. Record the real error and leave the limit alone.",
+   "support": {
+    "episodes": 1
+   }
+  }
+ ],
+ "open": [
+  "Step 2: the igniter still slips out of a balanced grip.",
+  "Step 20: the bottle still bounces when it lands.",
+  "Step 13: the grip holds 1.5° of finger movement, but not 3°.",
+  "Find out why the palm did not reach the bottle."
+ ]
+}

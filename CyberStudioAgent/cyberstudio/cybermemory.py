@@ -7,7 +7,9 @@ Two kinds of deposit live under `cyberstudio/memory/`:
                            the pinch geometry, the forces and the reference the hand followed. A skill records what
                            it was checked against and which gates it passed, so a failed attempt is kept as a failure.
   chains/<id>.json         one episode through the whole flow: what each step decided, the numbers behind it,
-                           and the rules that came out of it.
+                           and the rules that came out of it. A chain of kind `sop` is a procedure instead: what an
+                           agent summarized from the corrections people gave, step by step (when, judge, change,
+                           accept), each with the correction behind it.
 
 Standard library only. `tools/pipeline/deposit.py` writes these files; the pages and `/api/memory` read them.
 """
@@ -24,6 +26,7 @@ CHAIN_SCHEMA = "cyberstudio.memory.chain/v1"
 SKILL_KINDS = ("weights", "mechanics_module")
 OUTCOMES = ("success", "partial", "failure")
 STAGES = ("data", "scribe", "mimic", "physics", "memory")
+SOP_PARTS = {"sop": ("when", "check", "do", "accept"), "case": ("where", "saw", "before", "after", "note")}
 
 
 def _text(value: Any) -> bool:
@@ -86,6 +89,8 @@ def validate_chain(doc: Dict[str, Any]) -> List[str]:
         for key in ("what", "decision"):
             if not _text(step.get(key)):
                 problems.append(f"step {i}: '{key}' needs a text")
+        for part, keys in SOP_PARTS.items() if doc.get("kind") == "sop" else ():
+            problems += [f"step {i}: '{part}.{key}' needs a text" for key in keys if not _text((step.get(part) or {}).get(key))]
     known = {step.get("n") for step in doc["steps"]}
     for rule in doc["rules"]:
         if not (_text(rule.get("when")) and _text(rule.get("then"))):

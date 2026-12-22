@@ -144,7 +144,7 @@ const carried = () => fit ? `${Math.round(fit.fitted.carried_share * fit.grid.st
 
 // One number and its meaning for each stage. The numbers are read from the files of the last run.
 function nodes() {
-  const t = seg && seg.totals, all = f501 && f501.totals, left = all && all.steps - all.trained, chain = mem && (mem.chains.find(c => c.id === 'f501-steps') || mem.chains[0]), lost = sim && !sim.outcome.success, tone = id => flow && flow.stages[id] ? flow.stages[id].tone : '';
+  const t = seg && seg.totals, all = f501 && f501.totals, left = all && all.steps - all.trained, chain = mem && (mem.chains.find(c => c.id === 'f501-steps') || mem.chains[0]), sops = mem ? mem.chains.filter(c => c.kind === 'sop') : [], learned = sops.reduce((n, c) => n + c.rules.length, 0), lost = sim && !sim.outcome.success, tone = id => flow && flow.stages[id] ? flow.stages[id].tone : '';
   return {
     data: { tone: tone('data'), state: 'recorded', fig: '1', what: 'real recording in this workspace, of 6 scene types', ports: [] },
     scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `sub-clips cut by touch, ${all.steps} steps moved onto CyberDex` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
@@ -156,7 +156,7 @@ function nodes() {
           what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] }
       : { tone: tone('physics') || (lost ? 'bad' : ''), state: lost ? 'not lifted' : 'measured', fig: sim ? sim.agreement.toFixed(2) : '—',
           what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] },
-    memory: { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
+    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules an agent summarized from human corrections', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
       what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
     deploy: { tone: 'off', state: 'not built', fig: '—', what: 'This module is not built yet.', ports: [] },
   };

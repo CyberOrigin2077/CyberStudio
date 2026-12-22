@@ -262,7 +262,7 @@ function result() {
       : `With the fitted friction the piece is lifted, carried and set down. This is a fit of the simulation to one recording, not a measurement of the real pads.` }),
     fitCard(),
     Flow.exchange('physics'),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory#skills', text: 'See what was kept in CyberMemory →' }),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory', text: 'See what was kept in CyberMemory →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'Per pad' }), el('table', { class: 'pads' }, [
       el('tr', {}, [el('th', {}), el('th', { text: 'agree' }), el('th', { text: 'onset' }), el('th', { text: 'peak' }), el('th', { text: 'hold' })]),
       ...sim.rows.filter(r => r.onset_error_s != null).map(r => el('tr', {}, [el('td', { text: Flow.siteName(r.site) }), el('td', { text: r.agreement.toFixed(2) }),

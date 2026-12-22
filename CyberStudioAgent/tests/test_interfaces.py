@@ -387,11 +387,8 @@ class HttpTests(unittest.TestCase):
         status, memory = _env.http_json(self.base + "/api/memory")
         self.assertEqual(status, 200)
         self.assertEqual(memory["problems"], [])
-        self.assertEqual([s["id"] for s in memory["skills"]], ["three-finger-pinch-base-left"])
-        self.assertEqual([c["id"] for c in memory["chains"]], ["f501-L02761", "f501-steps"])
-        skill = memory["skills"][0]
-        self.assertEqual((skill["kind"], skill["outcome"]), ("mechanics_module", "failure"))   # the piece was not lifted, and the deposit says so
-        self.assertFalse(skill["gates"]["lift"])
+        self.assertEqual(memory["skills"], [])
+        self.assertEqual([c["id"] for c in memory["chains"]], ["f501-sop-1-motion", "f501-sop-2-training", "f501-sop-3-body", "f501-steps"])
 
     def test_every_step_of_the_recording_has_its_clips_and_its_motion(self):
         _, doc = _env.http_json(self.base + "/assets/f501/steps.json")

@@ -393,8 +393,9 @@ def flow_state() -> dict:
                                     f"The replay then carries the piece from {carried} of {starts} starts; the other {starts - carried} are left for a policy.",
                             "from": "/fit", "to": "/mimic#pinch"}
     chain = next((c for c in chains if steps and c["id"] == "f501-steps"), None) or next((c for c in chains if seg and c.get("episode") == seg.get("chained")), chains[0] if chains else None)
+    learned = sum(len(c["rules"]) for c in chains if c.get("kind") == "sop")
     if chain:
-        kept = f"{len(chain['rules'])} rules kept"
+        kept = f"{learned} rules from human corrections" if learned else f"{len(chain['rules'])} rules kept"
         stages["memory"] = {"tone": "ok", "note": kept} if chain["outcome"] == "success" else {"tone": "warn", "note": kept + (", with steps still open" if chain["outcome"] == "partial" else f", as a {chain['outcome']}")}
     return {"recording": seg["recording"] if seg else None, "episode": seg.get("chained") if seg else None, "stages": stages,
             "loop": loop, "deploy": {"tone": "off", "note": "not built yet"}}

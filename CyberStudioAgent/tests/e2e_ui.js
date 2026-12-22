@@ -373,9 +373,10 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
   const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));
-  check('memory holds a skill and a chain, with no broken deposit', mem.s >= 1 && mem.c >= 1 && mem.p === 0, JSON.stringify(mem));
+  check('memory holds the procedures and the chain of the steps, with no broken deposit', mem.c === 4 && mem.p === 0, JSON.stringify(mem));
   check('CyberMemory lists every deposit', await ev(`document.querySelectorAll('#rows > *').length`) >= mem.s + mem.c, await ev(`document.querySelectorAll('#rows > *').length`));
-  check('CyberMemory opens on the chain of the 22 steps', /22 steps/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
+  check('CyberMemory opens on what people corrected', /trainable motion/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
+  check('A procedure step says when, how to judge, what to change and when to accept', await ev(`[...document.querySelectorAll('#insp .sop b')].map(b => b.textContent).join(' ')`) === 'When Judge Change Accept' && await ev(`!!document.querySelector('#insp .case .gain')`));
   check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_memory');
@@ -388,6 +389,8 @@ function check(name, ok, detail = '') {
 
   check('no console errors or exceptions', errors.length === 0, errors.slice(0, 4).join(' || '));
   console.log(`\n${failures ? failures + ' check(s) failed' : 'all checks passed'} · screenshots in ${OUT}`);
+  await ev(`[...document.querySelectorAll('#rows > *')].find(r => /22 steps/.test(r.textContent)).click()`);
+  check('CyberMemory still holds the chain of the 22 steps', await waitFor(`/22 steps/.test(document.getElementById('title').textContent) && document.querySelectorAll('#steps .stepr').length === 10`, 5000));
   ws.close(); chrome.kill();
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error(e); chrome.kill(); process.exit(1); });

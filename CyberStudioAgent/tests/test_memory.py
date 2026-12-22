@@ -10,9 +10,10 @@ from unittest import mock
 import _env
 from cyberstudio import cybermemory
 
-SKILL_DIR = cybermemory.MEMORY_ROOT / "skills" / "three-finger-pinch-base-left"
+SAMPLES = Path(__file__).resolve().parent / "fixtures" / "memory"   # what tools/pipeline/deposit.py writes, not part of the app
+SKILL_DIR = SAMPLES / "three-finger-pinch-base-left"
 SKILL = json.loads((SKILL_DIR / "skill.json").read_text(encoding="utf-8"))
-CHAIN = json.loads((cybermemory.MEMORY_ROOT / "chains" / "f501-L02761.json").read_text(encoding="utf-8"))
+CHAIN = json.loads((SAMPLES / "chain.json").read_text(encoding="utf-8"))
 
 
 class SkillDepositTests(unittest.TestCase):
@@ -112,11 +113,35 @@ class StepsChainTests(unittest.TestCase):
                 self.assertEqual((s["passed"], s["error_peak_mm"], s["error_mm"]), (None, None, None))
 
 
+class ProcedureTests(unittest.TestCase):
+    """The procedures an agent summarized from the corrections that people gave."""
+
+    def setUp(self):
+        self.docs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((cybermemory.MEMORY_ROOT / "chains").glob("f501-sop-*.json"))]
+
+    def test_every_step_says_when_how_to_judge_what_to_change_and_when_to_accept(self):
+        self.assertEqual([len(d["steps"]) for d in self.docs], [10, 5, 3])
+        for doc in self.docs:
+            self.assertEqual((doc["kind"], cybermemory.validate_chain(doc)), ("sop", []))
+            self.assertEqual([r["from_step"] for r in doc["rules"]], [s["n"] for s in doc["steps"]])   # one rule from each correction
+            self.assertEqual(doc["episode"], f"{len(doc['steps'])} corrections")
+
+    def test_a_missing_part_is_a_problem(self):
+        doc = copy.deepcopy(self.docs[0])
+        del doc["steps"][0]["sop"]["accept"]
+        doc["steps"][1]["case"]["after"] = " "
+        self.assertEqual(cybermemory.validate_chain(doc), ["step 1: 'sop.accept' needs a text", "step 2: 'case.after' needs a text"])
+
+    def test_a_correction_that_did_not_work_stays_visible(self):
+        self.assertIn("fail", [s["status"] for d in self.docs for s in d["steps"]])
+        self.assertTrue(all(d["open"] and d["outcome"] == "partial" for d in self.docs))
+
+
 class IndexTests(unittest.TestCase):
     def test_the_index_returns_what_is_deposited(self):
         index = cybermemory.index()
         self.assertEqual(index["problems"], [])
-        self.assertEqual(([s["id"] for s in index["skills"]], [c["id"] for c in index["chains"]]), (["three-finger-pinch-base-left"], ["f501-L02761", "f501-steps"]))
+        self.assertEqual(([s["id"] for s in index["skills"]], [c["id"] for c in index["chains"]]), ([], ["f501-sop-1-motion", "f501-sop-2-training", "f501-sop-3-body", "f501-steps"]))
         self.assertEqual(index["schemas"], {"skill": cybermemory.SKILL_SCHEMA, "chain": cybermemory.CHAIN_SCHEMA})
 
     def test_a_broken_file_is_listed_as_a_problem_and_not_returned_as_memory(self):
