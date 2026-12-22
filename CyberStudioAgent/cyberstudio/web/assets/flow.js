@@ -26,6 +26,7 @@
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
     ], pages: [
       { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Friction and mass, fitted so that the replay reproduces the recording' },
+      { id: 'slide', name: 'Plate slide', href: '/slide', under: 'recordings', hint: 'The sliding friction of the plate, fitted to the frames in which it coasts, and replayed in simulation' },
     ] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning from references', views: [
       { id: 'hands', name: 'Hands', href: '/mimic#hand', hint: 'The 22 steps of the recording as references for two CyberDex hands, and the policy learned for each' },

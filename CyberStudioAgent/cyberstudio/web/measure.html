@@ -294,7 +294,9 @@ function fitCard() {
     el('b', { text: `Fingertip friction ${b.pad_friction} → ${f.pad_friction}` }),
     el('small', { text: `Carries the piece from ${Math.round(f.carried_share * n)} of ${n} starts instead of ${Math.round(b.carried_share * n)}, at ${f.mass_kg * 1000} g. Open the map of friction against mass.` })])]),
     el('a', { class: 'x-row', id: 'filed', href: '/physics/recordings?scene=plate&view=parameters' }, [el('i', { text: '≡' }), el('span', { style: 'flex:1;min-width:0' }, [
-      el('b', { text: 'Filed in the parameter ledger' }), el('span', { class: 'origins' }, filed), open])])]);
+      el('b', { text: 'Filed in the parameter ledger' }), el('span', { class: 'origins' }, filed), open])]),
+    el('a', { class: 'x-row', id: 'next-study', href: '/slide' }, [el('i', { text: '→' }), el('span', {}, [
+      el('b', { text: 'Study 01 · Plate slide' }), el('small', { text: 'The same method on an object: the sliding friction of a plate, fitted to the frames in which it coasts.' })])])]);
 }
 function setRun(next) {
   if (!runs[next]) next = 'model';

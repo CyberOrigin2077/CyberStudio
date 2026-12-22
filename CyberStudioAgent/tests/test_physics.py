@@ -117,6 +117,103 @@ class RecordingTests(unittest.TestCase):
                 self.assertEqual(c["expected"], doc["materials"][m]["mu"])
 
 
+class PlateStudyTests(unittest.TestCase):
+    """The plate study at /slide: its file is on the clock of the recording and restates the fit from its samples."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((PHYSICS / "plate-slide.json").read_text(encoding="utf-8"))
+        cls.poses = json.loads((PHYSICS / "live" / "data" / "plate.poses.json").read_text(encoding="utf-8"))
+        cls.records = {r["id"]: r for r in json.loads((PHYSICS / "plate-parameters.json").read_text(encoding="utf-8"))["records"]}
+
+    def test_the_study_is_on_the_clock_of_the_recording(self):
+        doc, poses, frames = self.doc, self.poses, len(self.poses["t"])
+        self.assertEqual((doc["clock"]["frames"], doc["clock"]["first_frame"]), (frames, poses["frame"][0]))
+        self.assertAlmostEqual(doc["clock"]["step_s"], poses["t"][1] - poses["t"][0], places=6)
+        self.assertEqual(doc["tracks"]["speed_m_s"], [round(v, 4) for v in poses["metrics"]["Planar speed (m/s)"]])
+        self.assertEqual(doc["tracks"]["gap_mm"], [round(v, 2) for v in poses["metrics"]["Table gap (mm)"]])
+        up = doc["upstream"]
+        for series in (up["touch"]["left"], up["touch"]["right"], up["glove_near"], up["decel_m_s2"]):
+            self.assertEqual(len(series), frames)
+        for side in ("left", "right"):
+            self.assertTrue(all(0 <= v <= 1 for v in up["touch"][side]))
+
+    def test_every_coasting_sample_is_on_the_table_moving_and_clear_of_the_gloves(self):
+        doc, up = self.doc, self.doc["upstream"]
+        rows = [p["row"] for p in doc["samples"]]
+        self.assertEqual(rows, sorted(up["fit_rows"] + up["held_out_rows"]))
+        self.assertFalse(set(up["fit_rows"]) & set(up["held_out_rows"]))
+        slowest = up["rule"]["min_speed_mm_per_frame"] / 1000 / doc["clock"]["step_s"]
+        for p in doc["samples"]:
+            with self.subTest(row=p["row"]):
+                self.assertEqual(p["set"], "fit" if p["row"] in up["fit_rows"] else "held_out")
+                self.assertEqual(p["speed_m_s"], doc["tracks"]["speed_m_s"][p["row"]])
+                self.assertEqual(p["decel_m_s2"], up["decel_m_s2"][p["row"]])
+                self.assertLessEqual(doc["tracks"]["gap_mm"][p["row"]], 0.5)
+                self.assertGreater(p["speed_m_s"], slowest * 0.9)   # the page shows the smoothed track, the rule read the raw one
+                self.assertLess(p["glove_near"], 0.5)
+
+    def test_the_fit_is_restated_from_the_samples_and_agrees_with_the_ledger(self):
+        doc, up, fit = self.doc, self.doc["upstream"], self.doc["fit"]
+        decel, g = up["decel_m_s2"], fit["gravity_m_s2"]
+
+        def median(values):
+            values = sorted(values)
+            mid = len(values) // 2
+            return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2
+
+        # the rule of the fit: the friction whose braking mu * g is nearest the samples, by the median
+        by_rule = min(fit["grid"], key=lambda cell: median(abs(decel[row] - cell["mu"] * g) for row in up["fit_rows"]))
+        self.assertEqual(by_rule["mu"], up["mu"])
+        for cell in fit["grid"]:
+            self.assertAlmostEqual(cell["rule_fit_median_gap_m_s2"], median(abs(decel[row] - cell["mu"] * g) for row in up["fit_rows"]), places=3)
+        held_out = sum(abs(decel[row] - up["mu"] * g) for row in up["held_out_rows"]) / len(up["held_out_rows"])
+        self.assertAlmostEqual(fit["upstream"]["held_out_mean_gap_m_s2"], held_out, places=3)
+        record = self.records["run.plate.plate.sliding_friction"]
+        self.assertEqual((record["value"], record["kind"], fit["written_in_scene"]), (up["mu"], "fit", up["mu"]))
+        self.assertIn(f"{len(up['fit_rows'])} optically tracked coasting samples", record["evidence"])
+        self.assertIn(f"{held_out:.3f} m/s^2 on {len(up['held_out_rows'])} alternating samples", record["evidence"])
+        self.assertEqual(doc["evidence"], record["evidence"])
+        for filed in doc["filed"]:
+            self.assertEqual((filed["value"], filed["kind"]), (self.records[filed["id"]]["value"], self.records[filed["id"]]["kind"]))
+        self.assertEqual([f["kind"] for f in doc["filed"]], ["fit", "prior", "prior"])
+
+    def test_the_replay_in_simulation_is_reported_as_it_came_out(self):
+        fit = self.doc["fit"]
+        sim, grid = fit["simulation"], fit["grid"]
+        self.assertEqual(sim["best_on_fit"], min(grid, key=lambda cell: cell["fit_median_gap_m_s2"])["mu"])
+        self.assertEqual(sim["best_on_held_out"], min(grid, key=lambda cell: cell["held_out_median_gap_m_s2"])["mu"])
+        at = next(cell for cell in grid if cell["mu"] == fit["upstream"]["mu"])
+        self.assertEqual(sim["decel_at_fit_m_s2"], at["simulated_decel_m_s2"])
+        self.assertLess(abs(sim["decel_at_fit_m_s2"] / (fit["upstream"]["mu"] * fit["gravity_m_s2"]) - 1), 0.05)
+        self.assertEqual([c["simulated_decel_m_s2"] for c in grid], sorted(c["simulated_decel_m_s2"] for c in grid))   # more friction, more braking
+        self.assertTrue(0 <= sim["off_table_share"] <= 1)
+        # the page says the plate skips; the file must say so too, and the page must read it from the file
+        self.assertGreater(sim["off_table_share"], 0.5)
+        page = (PHYSICS.parents[1] / "slide.html").read_text(encoding="utf-8")
+        for name in ("off_table_share", "peak_hop_mm", "best_on_fit", "best_on_held_out", "held_out_mean_gap_m_s2"):
+            self.assertIn(name, page)
+
+    def test_the_film_holds_both_pictures_frame_for_frame(self):
+        media = self.doc["media"]
+        film, poster = PHYSICS / media["film"], PHYSICS / media["poster"]
+        self.assertGreater(film.stat().st_size, 1_000_000)
+        self.assertEqual(poster.read_bytes()[:3], b"\xff\xd8\xff")
+        head = film.read_bytes()[:64]
+        self.assertEqual(head[4:8], b"ftyp")
+        (x0, y0, w0, h0), (x1, y1, w1, h1) = media["views"]["recorded"], media["views"]["rebuilt"]
+        self.assertEqual((x0, y0, x1, y1, h0, h1), (0, 0, w0, 0, media["height"], media["height"]))
+        data = film.read_bytes()
+        at = data.find(b"stsz")   # the sample table: one entry per frame of the recording
+        self.assertGreater(at, 0)
+        self.assertEqual(int.from_bytes(data[at + 12:at + 16], "big"), self.doc["clock"]["frames"])
+        at = data.find(b"tkhd")
+        self.assertGreater(at, 0)
+        version = data[at + 4]
+        end = at + (92 if version == 1 else 80)
+        self.assertEqual((int.from_bytes(data[end:end + 2], "big"), int.from_bytes(data[end + 4:end + 6], "big")), (w0 + w1, media["height"]))
+
+
 class HandFileTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

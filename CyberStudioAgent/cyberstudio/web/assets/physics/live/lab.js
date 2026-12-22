@@ -162,6 +162,8 @@ function ledger(){
 let study=null;
 get('/assets/scribe/scribe-fit.json').then(f=>{study=f;if(view==='par')pin();}).catch(()=>{});
 const massOpen=r=>r.kind==='prior'&&r.name==='mass';
+// The values a study of its own stands behind: the screen that shows the recording they were fitted to.
+const studyOf=r=>r.source==='plate/rig/slide.npz'?'/slide':null;
 function pin(){
   const f=study,box=$('lgStudy');if(!f?.fitted||!lab?.params)return;
   if(!box.firstChild){
@@ -190,17 +192,19 @@ function entry(r){
   const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1];
   const row=node('div',{class:'lg-row','data-kind':r.kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
     node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')}),
-      massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null]),
+      massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null,
+      studyOf(r)?node('em',{class:'lg-tag lg-study',title:'The recording this value was fitted to, on one clock, and the fit replayed in simulation.',text:'Study 01'}):null]),
     node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
     node('span',{class:'lg-kind k-'+r.kind,title:ORIGIN[r.kind]?.[1]||''},[node('i'),ORIGIN[r.kind]?.[0]||words(r.kind)]),
     node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
     node('p',{class:'lg-why',text:r.evidence||''}),
     node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
       node('span',{text:same||!r.bounds?(r.bounds_source||'No range was reported.'):'Range · '+r.bounds.map(x=>+Number(x).toPrecision(4)).join(' to ')+' '+(r.unit==='1'?'':r.unit)+(r.bounds_source?' · '+r.bounds_source:'')}),
-      massOpen(r)?node('span',{text:'Open to Pinch · A recorded lift of this object constrains its mass together with fingertip friction. It was not run for this object, and it does not give the mass alone: a scale does.'}):null]),
+      massOpen(r)?node('span',{text:'Open to Pinch · A recorded lift of this object constrains its mass together with fingertip friction. It was not run for this object, and it does not give the mass alone: a scale does.'}):null,
+      studyOf(r)?node('span',{},[node('a',{href:studyOf(r),text:'See the frames it was fitted to'}),'  ·  the gloves and the plate on one clock, and the fit replayed in MuJoCo']):null]),
   ]);
   const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
-  row.onclick=flip;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+  row.onclick=e=>{if(!e.target.closest('a'))flip();};row.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){e.preventDefault();flip();}};
   return row;
 }
 $('lgFind').oninput=e=>{needle=e.target.value.trim().toLowerCase();ledger();};

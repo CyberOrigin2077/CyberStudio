@@ -38,6 +38,7 @@ const SCREENS = [
   ['CyberScribe', '/scribe/', `document.body.dataset.ready === 'scribe'`],
   ['Pinch', '/pinch/', `document.body.dataset.ready === 'measure'`],
   ['Friction fit', '/fit/', `document.body.dataset.ready === 'fit'`],
+  ['Plate slide', '/slide/?t=3.42', `document.body.dataset.ready === 'slide'`],
   ['Objects', '/physics/recordings/?scene=plate', `document.body.dataset.ready === 'plate'`],
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
@@ -89,6 +90,10 @@ const SCREENS = [
 
   await open('/pinch/');
   check('Pinch shows the recording and the two 3D scenes', await waitFor(`document.body.dataset.ready === 'measure' && document.getElementById('v-rec').readyState >= 2 && document.body.dataset.twin === '3d'`, 30000));
+
+  await open('/slide/?t=3.42');
+  check('Plate slide draws both pictures from the film of the copy', await waitFor(`document.body.dataset.ready === 'slide' && document.body.dataset.film === 'shown' && document.getElementById('film').src.endsWith('${ROOT}/assets/physics/plate-slide.mp4')`, 30000)
+        && await ev(`new URL(document.getElementById('filed').href).pathname + ' ' + new URL(document.getElementById('to-pinch').href).pathname`) === `${ROOT}/physics/recordings/ ${ROOT}/pinch/`);
 
   await open('/physics/recordings/?scene=plate');
   await waitFor(`document.body.dataset.ready === 'plate'`, 60000);

@@ -327,6 +327,7 @@ function check(name, ok, detail = '') {
     return JSON.stringify({ all: m.length, prior: m.filter(r => r.kind === 'prior').length }); })`));
   check('Pinch files what it fitted under the labels of Objects, and counts the masses still assumed there', await waitFor(`!!document.getElementById('filed-open').dataset.masses`, 15000)
         && await ev(`[...document.querySelectorAll('#filed .origins em')].map(e => e.className.slice(2) + ':' + e.textContent).join() + ' ' + new URL(document.getElementById('filed').href).pathname + new URL(document.getElementById('filed').href).search`) === 'fit:Fit,prior:Prior,prior:Prior /physics/recordings?scene=plate&view=parameters'
+        && await ev(`new URL(document.getElementById('next-study').href).pathname`) === '/slide'
         && new RegExp(`^${masses.prior} of ${masses.all} object masses in the ${SCENES.length} scenes`).test(await ev(`document.getElementById('filed-open').textContent`)), JSON.stringify(masses) + ' ' + await ev(`document.getElementById('filed-open').textContent.slice(0, 60)`));
   await sleep(600);
   await shot('flow_pinch');
@@ -343,6 +344,29 @@ function check(name, ok, detail = '') {
   check('Fit maps every cell of the grid', await ev(`document.querySelectorAll('#cells > *').length`) === grid.cells, JSON.stringify(grid));
   check('Fit states the before and after, and what is left for a policy', new RegExp(`friction ${grid.base} → ${grid.best}.*left for a policy`).test(await ev(`document.getElementById('delta').textContent`)), (await ev(`document.getElementById('delta').textContent`)).slice(0, 90));
   check('Fit says what it sends to CyberMimic', /In parallel with CyberMimic.*Sends fitted contact parameters/.test(await ev(`document.getElementById('exchange').textContent`)));
+
+  await send('Page.navigate', { url: BASE + '/slide?t=3.42' });
+  check('Plate slide loads', await waitFor(`document.body.dataset.ready === 'slide'`, 30000));
+  check('Plate slide stands under Objects and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch,recordings*,diag slide true');
+  const slide = JSON.parse(await ev(`fetch('/assets/physics/plate-slide.json').then(r => r.json()).then(d => JSON.stringify({ mu: d.fit.upstream.mu, n: d.samples.length, frames: d.clock.frames, step: d.clock.step_s, sim: d.fit.simulation, views: d.media.views,
+    held: d.fit.upstream.held_out_mean_gap_m_s2, rows: d.samples.map(p => p.row) }))`));
+  check('Plate slide shows the recording and the tracked plate from the same frame', await waitFor(`document.body.dataset.film === 'shown'`, 20000)
+        && await ev(`['v-rec', 'v-twin'].map(id => { const c = document.getElementById(id), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < px.length; i += 4000) lit += px[i] > 24;
+          return c.width + 'x' + c.height + (lit > 20 ? '' : ' dark'); }).join(' ')`) === `${slide.views.recorded[2]}x${slide.views.recorded[3]} ${slide.views.rebuilt[2]}x${slide.views.rebuilt[3]}`);
+  const said = await ev(`document.getElementById('mu').textContent + ' | ' + document.querySelector('.hops').textContent + ' | ' + document.getElementById('replay').textContent + ' | ' + document.getElementById('say').textContent`);
+  check('Plate slide states the fit, its samples and the replay as the file has them', said.startsWith(slide.mu.toFixed(2) + ' | ') && said.includes(`${slide.n} of ${slide.frames}`) && said.includes(`misses by ${slide.held.toFixed(2)} m/s²`)
+        && said.includes(`${slide.sim.best_on_fit.toFixed(2)} · held out ${slide.sim.best_on_held_out.toFixed(2)}`) && said.includes(`off it ${Math.round(slide.sim.off_table_share * 100)} of 100 steps`)
+        && said.includes(`hopping up to ${slide.sim.peak_hop_mm.toFixed(1)} mm`), said.slice(0, 120));
+  check('Plate slide files its values under the labels of Objects', await ev(`[...document.querySelectorAll('#filed .origins em')].map(e => e.className.slice(2) + ':' + e.textContent).join() + ' ' + new URL(document.getElementById('filed').href).search + ' ' + new URL(document.getElementById('to-pinch').href).pathname`)
+        === 'fit:Fit,prior:Prior,prior:Prior ?scene=plate&view=parameters /pinch');
+  const under = Math.round(3.42 / slide.step);
+  check('Plate slide marks the coasting sample under the playhead', slide.rows.includes(under) && await ev(`document.body.dataset.sample`) === String(under), String(under));
+  await ev(`document.getElementById('play').click()`);
+  await sleep(1600);
+  check('Plate slide plays the film and the charts on one clock', await ev(`(() => { const t = parseFloat(document.getElementById('clock').textContent), film = document.getElementById('film'); return t > 3.9 && !film.paused && Math.abs(film.currentTime - t) < 0.3; })()`),
+        await ev(`document.getElementById('clock').textContent + ' ' + document.getElementById('film').currentTime.toFixed(2)`));
+  await ev(`document.getElementById('play').click()`);
+  await shot('flow_slide');
   await sleep(600);
   await shot('flow_fit');
 
@@ -373,6 +397,8 @@ function check(name, ok, detail = '') {
   check('Parameters files the fingertip friction of the hand first, as fitted in Pinch', await waitFor(`!document.getElementById('lgStudy').hidden`, 5000)
         && await ev(`(() => { const r = document.querySelector('#lgStudy .lg-row'); return r.dataset.kind + ' ' + r.querySelector('.lg-val').textContent + ' ' + [...r.querySelectorAll('.lg-more a')].map(a => new URL(a.href).pathname).join(); })()`) === `fit ${pinned.base} → ≥ ${pinned.best} /pinch,/fit`,
         await ev(`document.querySelector('#lgStudy .lg-row').textContent.slice(0, 80)`));
+  check('Parameters leads from the fitted friction of the plate to its study', await ev(`(() => { const r = document.querySelector('.lg-row[data-id="run.plate.plate.sliding_friction"]');
+    return r.querySelector('.lg-study').textContent + ' ' + new URL(r.querySelector('.lg-more a').href).pathname + ' ' + document.querySelectorAll('#lgList .lg-study').length; })()`) === 'Study 01 /slide 2');
   await ev(`document.getElementById('lgOpenShow').click()`);
   check('Parameters marks the masses still assumed as open to the Pinch method', plate.massPrior > 0 && await ev(`(() => { const rows = [...document.querySelectorAll('#lgList .lg-row')];
     return rows.length + ' ' + rows.every(r => r.dataset.kind === 'prior' && !!r.querySelector('.lg-tag')) + ' ' + document.getElementById('lgOpen').textContent.slice(0, 6); })()`) === `${plate.massPrior} true ${plate.massPrior} of ${plate.mass}`,

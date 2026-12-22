@@ -20,6 +20,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
 | CyberPhysics · Pinch | `/pinch` | The measure of the module. One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one. The result is also filed under the labels of the Objects ledger (one fit, two priors), with how many object masses there are still assumed |
 | CyberPhysics · Friction fit | `/fit` | Opened from Pinch. Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
+| CyberPhysics · Plate slide | `/slide` | Opened from Objects (the sliding friction of the plate) and from Pinch. Study 01, a pilot of the Pinch method on an object: the head camera, the tracked plate and the glove signal of each hand on one clock of 26 s, the 41 frames in which the plate coasts with no glove near, and the friction fitted to them (0.30). The fit is replayed in MuJoCo with the plate alone: which friction the simulated plate needs to slow like the samples, and whether it stays on the table |
 | CyberPhysics · Objects | `/physics/recordings` | **Bench**: ten interactive CyberDex scenes with object and simulation downloads and a ten-second reference for each scene. The **Parameters** tab lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence; the selected object shows which of its values were taken from the recording, and its mass and friction carry the same mark. The first row is about the hand and not about the scene: the fingertip friction fitted in Pinch, under the same labels. A mass that is still a prior is marked as open to the Pinch method: a recorded lift would constrain it together with that friction. Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. 22 of the 23 mass values and 28 of the 29 sliding-friction values are priors. **Salon**: six things of the Christmas room close up, to take, pinch and stroke |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
 | CyberMimic · Hands | `/mimic` | The 22 steps of the recording as references for two CyberDex hands, in a 3D room that can be turned: each with the policy that was trained for it, how long that took and its training curve. The list ends with the pinch that was only replayed |
@@ -56,6 +57,13 @@ The pinch (Pinch and Friction fit of CyberPhysics, and the last row of Hands):
 - **The fit is a fit in simulation to this one recording.** The reference is replayed over a grid of fingertip friction and object mass, from 9 starts each (900 rollouts, about 40 s on a CPU). At the assumed mass of 50 g, the hand model's friction of 0.3 carries the piece from 0 of 9 starts and 0.7 carries it from 6 of 9. That value is a lower bound at the assumed mass, not a measured friction of the CyberDex pads: friction and mass trade off against each other and the recording cannot tell them apart. The other 3 starts are left for a policy. The run is still filed as a failure, because the replay at the hand model's own friction is the gate.
 - **The hand twin in Pinch is the recorded hand pose played back.** It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard. The six palm sites are placed on the twin by rule, and the simulation reads the palm as one site.
 - The object's mass is assumed and fingertip friction is the hand model's value. The glove gives contact-related readings, not calibrated forces, so the thresholds that turn them into contact are uncalibrated and slip is never reported. The gift box is not simulated.
+
+The plate (Plate slide of CyberPhysics):
+
+- The recording, the glove signal of each hand and the tracked plate are the upstream assets of the plate scene. The 41 coasting samples, their split into 21 for the fit and 20 held out, and the friction of 0.30 are the upstream fit; the screen restates it from those samples, and the tests recompute it. The glove signal is raw and per hand (11 sites as one number, 0 to 1): it says when a hand presses, not how hard.
+- **The replay is computed here.** The plate of the scene file is set alone on its table and let go at the tracked speed of each sample, for 41 frictions from 0.10 to 0.50 (CPU MuJoCo, about 20 s). The simulated plate is nearest the 21 samples at 0.30 and nearest the 20 held out at 0.28, and at 0.30 it slows by 2.96 m/s² where the rule μ·g gives 2.94.
+- **The simulated plate does not stay on its table.** While it slides it is off the table in 93 of 100 steps and hops up to 2.5 mm, with the solver settings of the scene file or without them. The scene file replays the recorded motion; it is not yet a plate that slides by itself, and the screen says so.
+- A plate slows the same at any mass, so this recording cannot find the mass: it stays a prior (12 g). The friction is that of this plate on this table in one recording, with low confidence: a hand force that the tracking does not see can be in the samples. CyberDex is not in this study.
 
 Nothing ran on a real hand.
 
@@ -351,6 +359,8 @@ python tools/physics/build.py lab --coarse   # one scene with coarse soft bodies
 ```
 
 The material table is `tools/physics/materials.py`, the probes are `tools/physics/probes.py`. `tools/physics/grips.py` writes the grasp poses of the hand in Objects.
+
+The plate study (`/slide`) is written by `tools/physics/slide.py` (MuJoCo and numpy, about 20 s). Without arguments it replays the fit from the files of the package. `--source <checkout of the CyberPhysics assets>` re-reads the coasting samples and the glove signals, and `--film <cases/plate/Full.mp4>` cuts the film into the two pictures of the screen (needs ffmpeg).
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.
@@ -418,14 +428,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 221 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 226 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 155 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 163 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 57 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 62 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
