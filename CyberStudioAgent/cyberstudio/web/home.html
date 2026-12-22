@@ -180,7 +180,7 @@ function draw() {
   document.getElementById('graph').replaceChildren(
     card(S('data'), N.data, 0), card(S('scribe'), N.scribe, 1),
     el('div', { class: 'loop', id: 'loop', style: `--m:${S('mimic').rgb};--p:${S('physics').rgb}` }, [
-      el('div', { class: 'loop-h' }, [el('i', { text: S('physics').n }), el('b', { text: 'Learning loop' }), el('span', { text: 'side by side' })]),
+      el('div', { class: 'loop-h' }, [el('i', { text: S('physics').n }), el('b', { text: 'Learning loop' }), el('span', { text: 'physics first' })]),
       card(S('physics'), N.physics, 2),
       el('div', { class: 'xch' }, [swap('x-down', '↓', loop.to_mimic, '/fit', 'fitted parameters', 'physics'), swap('x-up', '↑', loop.to_physics, '/measure', 'reference replay', 'mimic')]),
       card(S('mimic'), N.mimic, 3),
