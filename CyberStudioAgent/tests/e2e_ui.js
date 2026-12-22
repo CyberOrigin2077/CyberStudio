@@ -235,6 +235,10 @@ function check(name, ok, detail = '') {
   check('picking several sub-clips quickly does not lose the video', await waitFor(`panel.time > 8.6 && panel.time < 14`, 8000) && await ev(`document.getElementById('panel').dataset.video`) === (media ? 'on' : 'off'));
   await sleep(1500);
   await shot('flow_scribe');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1460, height: 660, deviceScaleFactor: 1, mobile: false });
+  await sleep(400);
+  check('CyberScribe keeps the picture in view in a low window', await ev(`['viewer', 'say', 'pose'].every(id => document.getElementById(id).clientHeight >= 240) && document.getElementById('time').clientHeight >= 200`), await ev(`document.getElementById('viewer').clientHeight`));
+  await send('Emulation.clearDeviceMetricsOverride');
 
   await send('Page.navigate', { url: BASE + '/mimic' });
   check('CyberMimic loads', await waitFor(`document.body.dataset.ready === 'mimic'`, 30000));

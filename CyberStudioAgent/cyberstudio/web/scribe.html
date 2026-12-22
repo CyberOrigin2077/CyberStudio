@@ -9,7 +9,7 @@
 <title>CyberStudio · CyberScribe</title>
 <style>
   :root { --hand-l: 237 137 44; --hand-r: 54 170 232; --low-contact: #ff5d7a; --high-contact: #ffd38a; }
-  .desk { grid-template-columns: 270px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "bin view say pose" "bin time time touch"; }
+  .desk { grid-template-columns: 270px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(min(54%, 340px), 1fr) minmax(0, auto); grid-template-areas: "bin view say pose" "bin time time touch"; }
   #bin { grid-area: bin; } #viewer { grid-area: view; } #say { grid-area: say; } #pose { grid-area: pose; } #time { grid-area: time; } #touch { grid-area: touch; }
   .desk:focus { outline: none; }
 
