@@ -12,3 +12,4 @@ config.json
 .DS_Store
 tools/pipeline/out/
 MUJOCO_LOG.TXT
+media/
