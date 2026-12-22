@@ -7,5 +7,6 @@ workspaces/
 real_eval_queue/
 /arena/
 config.json
+.shell_history
 .ref/
 .DS_Store

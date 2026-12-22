@@ -1,6 +1,8 @@
 """
 cyberstudio — command line.
 
+  cyberstudio                           On a terminal: open the interactive session (same as `cyberstudio shell`)
+  cyberstudio shell [--body Adam]       Interactive session: a prompt, slash commands and chat with the body
   cyberstudio init                      Create a body and print the MCP config for your agent
   cyberstudio run [--port 8791]         Open the 3D workspace and the HTTP API
   cyberstudio mcp                       Serve MCP over stdio (any MCP client; also packaged as an agent plugin)
@@ -11,10 +13,17 @@ cyberstudio — command line.
   cyberstudio ingest-eval ...           Record a physics evaluation that ran elsewhere
   cyberstudio report                    Print the latest practice report
   cyberstudio arena rules|board|submit|verify|add   Stage-level arena, scored by the environment
+  cyberstudio doctor                    Check this machine. Read-only
+  cyberstudio completion zsh|bash       Print a shell completion script
+
+Written to a terminal, the commands print aligned tables with a little colour. Written to a pipe or a file they
+print the same plain text as always. `--no-color` or NO_COLOR turns the colour off; `--json` output never changes.
 """
 
 import argparse
+import errno
 import json
+import os
 import sys
 import threading
 import webbrowser
@@ -24,6 +33,16 @@ from typing import List, Optional
 
 def _print(obj) -> None:
     print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _style(args):
+    """What stdout can show. `tty` is False for a pipe or a file, and those keep the plain output."""
+    from .term import Style
+    return Style.detect(sys.stdout, no_color=getattr(args, "no_color", False))
+
+
+def _show(lines) -> None:
+    print("\n".join(lines))
 
 
 def _cmd_init(args) -> int:
@@ -46,8 +65,18 @@ def _cmd_run(args) -> int:
     from .server import run_server
     if args.open:
         threading.Timer(0.8, lambda: webbrowser.open(f"http://{args.host}:{args.port}")).start()
-    run_server(host=args.host, port=args.port)
+    try:
+        run_server(host=args.host, port=args.port)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        raise RuntimeError(f"Port {args.port} is already in use. Pick another with --port; `cyberstudio doctor` says what is there.") from exc
     return 0
+
+
+def _cmd_shell(args) -> int:
+    from .tui import Session
+    return Session(body=args.body, port=args.port, agent_model=args.agent_model, no_color=args.no_color).run()
 
 
 def _cmd_practice(args) -> int:
@@ -59,8 +88,12 @@ def _cmd_practice(args) -> int:
     summary = ws.practice(skill_id=args.skill, rounds=args.rounds, trials_per_round=args.trials,
                           human_demo_boost=0.6 if args.glove_demo else 0.0, seed=args.seed, backend=args.backend,
                           agent={"via": "cli", "client": "cyberstudio-cli", "client_version": __version__, "model": args.agent_model})
+    st = _style(args)
     if args.json:
         _print(summary)
+    elif st.tty:
+        from .tui import practice_view
+        _show(practice_view(st, summary, cert_path=ws.skills_dir / summary["skill_id"] / "eval_cert.json", state=ws.load_state()))
     else:
         from .report import format_morning_report
         print(format_morning_report(ws.load_state()))
@@ -72,7 +105,12 @@ def _cmd_practice(args) -> int:
 
 def _cmd_skill(args) -> int:
     from .skillpack import HUB_ROOT, SkillPackage, SkillPackageError, load_hub
+    st = _style(args)
     if args.action == "list":
+        if st.tty:
+            from .tui import skills_view
+            _show(skills_view(st))
+            return 0
         for sid, pkg in load_hub().items():
             m = pkg.manifest
             train = (m.get("training") or {}).get("task_id", "-")
@@ -82,7 +120,10 @@ def _cmd_skill(args) -> int:
         if not args.targets:
             print("usage: cyberstudio skill info <skill-id>", file=sys.stderr)
             return 2
-        pkg = load_hub()[args.targets[0]]
+        hub = load_hub()
+        if args.targets[0] not in hub:
+            raise ValueError(f"Unknown skill '{args.targets[0]}'. Available: {', '.join(hub)}.")
+        pkg = hub[args.targets[0]]
         out = {"manifest": {k: v for k, v in pkg.manifest.items() if k != "stage_defs"}, "evidence": pkg.evidence()}
         if pkg.reference_path:
             out["reference_summary"] = pkg.reference().summary()
@@ -99,11 +140,11 @@ def _cmd_skill(args) -> int:
         name = t.name
         if problems:
             bad += 1
-            print(f"FAIL {name}")
+            print(f"{st.bad('FAIL')} {name}")
             for p in problems:
                 print(f"     - {p}")
         else:
-            print(f"ok   {name}")
+            print(f"{st.ok('ok')}   {name}")
     return 1 if bad else 0
 
 
@@ -112,6 +153,11 @@ def _cmd_plan(args) -> int:
     plan = get_backend("mimic").plan(args.skill)
     if args.json:
         _print(plan)
+        return 0
+    st = _style(args)
+    if st.tty:
+        from .tui import plan_view
+        _show(plan_view(st, plan))
         return 0
     print(f"Physics training plan for '{plan['skill_id']}' (task {plan['task_id']}, reference {plan['reference_file']})")
     print(f"Requires: {plan['requires']}")
@@ -138,16 +184,35 @@ def _cmd_ingest(args) -> int:
 def _cmd_verify(args) -> int:
     from .certs import verify_cert
     out = verify_cert(json.loads(Path(args.cert).read_text(encoding="utf-8")))
-    _print(out)
+    st = _style(args)
+    if st.tty and not args.json:
+        from .tui import verify_view
+        _show(verify_view(st, out, args.cert))
+    else:
+        _print(out)
     return 0 if out["ok"] else 1
 
 
 def _cmd_arena(args) -> int:
     from . import __version__, arena
     from .workspace import PhysicalWorkspace
+    st = _style(args)
+    pretty = st.tty and not args.json
+
+    def placed(out) -> None:
+        if pretty:
+            from .tui import placement_view
+            _show(placement_view(st, out))
+        else:
+            _print(out)
+
     if args.action == "rules":
         if args.json:
             _print({"season": arena.load_season(args.season), "units": arena.units(args.season), "rules": arena.RULES, "limits": arena.LIMITS})
+            return 0
+        if pretty:
+            from .tui import arena_rules_view
+            _show(arena_rules_view(st, arena.load_season(args.season), arena.units(args.season)))
             return 0
         season = arena.load_season(args.season)
         print(f"{season['title']}  [{season['status']}]\n\nUnits")
@@ -164,6 +229,10 @@ def _cmd_arena(args) -> int:
         b = arena.board(args.season, args.unit)
         if args.json:
             _print(b)
+            return 0
+        if pretty:
+            from .tui import arena_board_view
+            _show(arena_board_view(st, b))
             return 0
         print(f"{b['season']['title']}  [{b['season']['status']}]  environment {b['env_sha256'][:16]}")
         for evidence in arena.BOARDS:
@@ -192,11 +261,11 @@ def _cmd_arena(args) -> int:
         if args.physics_log:
             log = sys.stdin.read() if args.physics_log == "-" else Path(args.physics_log).read_text(encoding="utf-8")
             entry = arena.make_entry(args.unit, physics_log=log, checkpoint=args.checkpoint, author=args.author, agent=agent, season=args.season)
-            _print(arena.add_entry(entry))
+            placed(arena.add_entry(entry))
         else:
             ws = PhysicalWorkspace(args.body)
             ws.ensure_initialized()
-            _print(arena.submit_from_body(ws, args.unit, author=args.author, agent=agent, season=args.season))
+            placed(arena.submit_from_body(ws, args.unit, author=args.author, agent=agent, season=args.season))
         return 0
     if not args.file:
         print(f"usage: cyberstudio arena {args.action} <entry.json>", file=sys.stderr)
@@ -206,7 +275,7 @@ def _cmd_arena(args) -> int:
         out = arena.verify_entry(doc)
         _print(out)
         return 0 if out["ok"] else 1
-    _print(arena.add_entry(doc))
+    placed(arena.add_entry(doc))
     return 0
 
 
@@ -216,8 +285,12 @@ def _cmd_report(args) -> int:
     ws = PhysicalWorkspace(args.body)
     ws.ensure_initialized()
     rep = build_report(ws)
+    st = _style(args)
     if args.json:
         _print(rep)
+    elif st.tty:
+        from .tui import report_view
+        _show(report_view(st, rep))
     else:
         print(rep["text"])
         for a in rep["attachments"]:
@@ -227,17 +300,46 @@ def _cmd_report(args) -> int:
 
 def _cmd_backends(args) -> int:
     from .backends import list_backends
+    st = _style(args)
+    if st.tty:
+        from .tui import backends_view
+        _show(backends_view(st, list_backends()))
+        return 0
     for b in list_backends():
         print(f"{b['name']:10s} evidence: {b['evidence']:18s} {'available' if b['available'] else 'not available here'}")
         print(f"           {b['summary']}" + (f"\n           {b['reason']}" if b["reason"] else ""))
     return 0
 
 
+def _cmd_doctor(args) -> int:
+    from .doctor import broken, doctor_view, run_checks
+    checks = run_checks(args.port)
+    if args.json:
+        _print({"ok": not broken(checks), "checks": checks})
+    else:
+        _show(doctor_view(_style(args), checks))
+    return 1 if broken(checks) else 0
+
+
+def _cmd_completion(args) -> int:
+    from .completion import completion_script
+    sys.stdout.write(completion_script(args.shell, build_parser()))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     from . import __version__
-    parser = argparse.ArgumentParser(prog="cyberstudio", description="Give your AI agent a body: two Virtual CyberDex hands, a skill hub and a practice loop.")
+    parser = argparse.ArgumentParser(prog="cyberstudio", description="Give your AI agent a body: two Virtual CyberDex hands, a skill hub and a practice loop.",
+                                     epilog="On a terminal, `cyberstudio` without a command opens the interactive session.")
     parser.add_argument("--version", action="version", version=f"cyberstudio {__version__}")
+    parser.add_argument("--no-color", action="store_true", help="Never colour the output. NO_COLOR in the environment does the same")
     sub = parser.add_subparsers(dest="cmd")
+
+    p = sub.add_parser("shell", help="Interactive session: a prompt, slash commands and chat with the body")
+    p.add_argument("--body", default="Adam")
+    p.add_argument("--port", type=int, default=8791, help="Where /web looks for the 3D workspace page, or starts it")
+    p.add_argument("--agent-model", default="", help="The model that directs this session. Recorded on certificates as declared, not checked")
+    p.set_defaults(fn=_cmd_shell)
 
     p = sub.add_parser("init", help="Create a body and print the MCP config")
     p.add_argument("--body", default="Adam")
@@ -285,6 +387,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("verify", help="Re-run a practice from its certificate and compare the result")
     p.add_argument("cert")
+    p.add_argument("--json", action="store_true", help="Print the JSON result on a terminal too")
     p.set_defaults(fn=_cmd_verify)
 
     p = sub.add_parser("arena", help="Stage-level arena: rules, boards, submit, verify or add an entry")
@@ -307,6 +410,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("backends", help="List practice backends")
     p.set_defaults(fn=_cmd_backends)
+
+    p = sub.add_parser("doctor", help="Check this machine: Python, home folder, skill hub, optional tools, the workspace port")
+    p.add_argument("--port", type=int, default=8791, help="The port to look at")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=_cmd_doctor)
+
+    p = sub.add_parser("completion", help="Print a shell completion script")
+    p.add_argument("shell", choices=["zsh", "bash"])
+    p.set_defaults(fn=_cmd_completion)
+
+    # `--no-color` is accepted after the subcommand as well. SUPPRESS keeps a subparser from resetting the global flag.
+    for p in set(sub.choices.values()):
+        p.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     return parser
 
 
@@ -314,12 +430,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "fn", None):
-        parser.print_help()
-        return 0
+        # Without a command: the interactive session on a terminal, the help text for a pipe or a script.
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            parser.print_help()
+            return 0
+        args = parser.parse_args(["shell"] + (["--no-color"] if args.no_color else []))
     try:
         return int(args.fn(args) or 0)
-    except (ValueError, RuntimeError, KeyError, FileNotFoundError) as exc:
-        print(f"cyberstudio: {exc}", file=sys.stderr)
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return 130
+    except BrokenPipeError:
+        # The reader went away (`cyberstudio ... | head`). Point stdout at nothing so the flush at exit stays quiet.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
+    except (ValueError, RuntimeError, KeyError, OSError) as exc:
+        from .term import Style
+        message = f"{exc.strerror}: {exc.filename}" if isinstance(exc, OSError) and exc.strerror and exc.filename else str(exc)
+        print(f"{Style.detect(sys.stderr, no_color=args.no_color).bad('cyberstudio:')} {message}", file=sys.stderr)
         return 1
 
 
