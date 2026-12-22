@@ -384,8 +384,8 @@ function check(name, ok, detail = '') {
   const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));
   check('memory holds the procedures and the chain of the steps, with no broken deposit', mem.c === 4 && mem.p === 0, JSON.stringify(mem));
   check('CyberMemory lists every deposit', await ev(`document.querySelectorAll('#rows > *').length`) >= mem.s + mem.c, await ev(`document.querySelectorAll('#rows > *').length`));
-  check('CyberMemory opens on what people corrected', /trainable motion/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
-  check('A procedure step says when, how to judge, what to change and when to accept', await ev(`[...document.querySelectorAll('#insp .sop b')].map(b => b.textContent).join(' ')`) === 'When Judge Change Accept' && await ev(`!!document.querySelector('#insp .case .gain')`));
+  check('CyberMemory opens on the first procedure', /trainable motion/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
+  check('A procedure step says when, how to judge, what to change and when to accept', await ev(`[...document.querySelectorAll('#insp .sop b')].map(b => b.textContent).join(' ')`) === 'When Agent checks Agent changes Agent accepts' && await ev(`!!document.querySelector('#insp .case .gain')`));
   check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_memory');

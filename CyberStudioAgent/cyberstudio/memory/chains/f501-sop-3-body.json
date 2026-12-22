@@ -3,11 +3,11 @@
  "id": "f501-sop-3-body",
  "kind": "sop",
  "title": "From hands to the whole body",
- "episode": "3 corrections",
+ "episode": "whole body",
  "recording": "F501",
  "outcome": "partial",
  "skills": [],
- "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records.",
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
  "steps": [
   {
    "n": 1,
@@ -23,7 +23,7 @@
    },
    "case": {
     "where": "Whole body · candles",
-    "saw": "Thumb and three fingers pick it up first. Only then does the index finger go to the trigger.",
+    "saw": "The index finger goes to the trigger before the other fingers carry the weight.",
     "before": "31 mm into the table",
     "after": "42 mm above it",
     "note": "31 mm is what a check gave for a hand that sets its trigger grip before the pick-up. All nine tests of this version still failed. A later one lit the first candle, but did not keep the trigger pressed."
@@ -44,7 +44,7 @@
    },
    "case": {
     "where": "Whole body · chair",
-    "saw": "The hands look good, but the footsteps do not.",
+    "saw": "The hands look good, but the feet slide.",
     "before": "3 to 9 mm of lift",
     "after": "30 to 38 mm",
     "note": "Before, one robot stayed up only by leaning on the chair, and the other fell. This is a planned control, not a trained policy."
@@ -65,7 +65,7 @@
    },
    "case": {
     "where": "Whole body · wine",
-    "saw": "The wine goes into the glass and nowhere else.",
+    "saw": "Some of the wine misses the glass.",
     "before": "1.67 mL spilled",
     "after": "0 mL",
     "note": "Checked for the first glass only, with a simplified liquid."

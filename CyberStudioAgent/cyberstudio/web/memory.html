@@ -54,7 +54,7 @@
   .rule p b { color: var(--ink); font-weight: 560; }
   .rule .sup { margin-top: 7px; font: 500 10.5px var(--mono); color: var(--ink-4); }
   .stepname { font-size: 17px; font-weight: 620; letter-spacing: -0.015em; margin: 10px 0 10px; line-height: 1.3; }
-  /* Procedure: when, judge, change, accept, and the correction it came from. */
+  /* Procedure: when, judge, change, accept, and an example. */
   .stepr .txt small { white-space: nowrap; }
   .stepr .gain { margin-left: auto; display: flex; gap: 7px; align-items: baseline; font: 500 11px var(--mono); color: var(--ink-4); white-space: nowrap; }
   .stepr .gain b { display: inline; font: 600 11.5px var(--mono); color: var(--ac-hi); }
@@ -114,14 +114,14 @@ function draw() {
   document.getElementById('count').textContent = mem.skills.length + mem.chains.length;
   const row = (kind, i, name, sub, outcome) => el('button', { class: 'row' + (sel.kind === kind && sel.i === i ? ' on' : ''), type: 'button', 'data-kind': kind, onclick: () => { sel = { kind, i }; stepN = 1; tab = 'step'; history.replaceState(null, '', kind === 'skill' ? '#skills' : mem.chains[i].kind === 'sop' ? '#experience' : '#chains'); draw(); } }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: name }), el('span', { class: 't2', text: sub })]),
-    el('span', { class: 'n', text: typeof outcome === 'number' ? outcome : outcome === 'success' ? '✓' : outcome === 'partial' ? '◐' : '✕', style: `color:var(--${outcome === 'success' || typeof outcome === 'number' ? 'ac-hi' : outcome === 'partial' ? 'amber' : 'red'})` })]);
+    outcome ? el('span', { class: 'n', text: outcome === 'success' ? '✓' : outcome === 'partial' ? '◐' : '✕', style: `color:var(--${outcome === 'success' ? 'ac-hi' : outcome === 'partial' ? 'amber' : 'red'})` }) : null]);
   const tally = Object.fromEntries(mem.outcomes.map(o => [o, 0]));
   const filed = mem.skills.concat(mem.chains.filter(c => c.kind !== 'sop'));
   filed.forEach(d => { tally[d.outcome] = (tally[d.outcome] || 0) + 1; });
   const sop = c => c.kind === 'sop', chains = want => mem.chains.map((c, i) => [c, i]).filter(([c]) => sop(c) === want);
   document.getElementById('rows').replaceChildren(
     ...(chains(true).length ? [el('div', { class: 'group', text: 'Experience' })] : []),
-    ...chains(true).map(([c, i]) => row('chain', i, c.title, `from ${c.episode}`, c.steps.length)),
+    ...chains(true).map(([c, i]) => row('chain', i, c.title, `found by the agent · ${c.rules.length} rules`)),
     el('div', { class: 'group', text: 'Chain of thought' }),
     ...chains(false).map(([c, i]) => row('chain', i, c.title, `${c.steps.length} steps · ${c.rules.length} rules`, c.outcome)),
     ...(mem.skills.length ? [el('div', { class: 'group', text: 'Skills' })] : []),
@@ -179,7 +179,7 @@ function drawChain(c) {
   if (!c) return;
   document.getElementById('title').textContent = c.title;
   const sop = c.kind === 'sop';
-  document.getElementById('chips').replaceChildren(chip('real', `${c.recording} · ${c.episode}`.toUpperCase()), sop ? chip('none', 'PEOPLE CORRECTED · AN AGENT SUMMARIZED') : chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('calc', `${c.steps.length} STEPS · ${c.rules.length} RULES`));
+  document.getElementById('chips').replaceChildren(chip('real', `${c.recording} · ${c.episode}`.toUpperCase()), sop ? chip('none', 'FOUND AND REVISED BY THE AGENT') : chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('calc', `${c.steps.length} STEPS · ${c.rules.length} RULES`));
   const stages = Flow.STAGES.map(s => s.id);
   document.getElementById('lanes').replaceChildren(...Flow.STAGES.map(s => el('span', { text: s.name.replace('Cyber', '') })), el('span'));
   if (!c.steps.some(s => s.n === stepN)) stepN = c.steps[0].n;
@@ -205,8 +205,8 @@ function drawChain(c) {
   const body = tab === 'rules' ? c.rules.map(rule)
     : tab === 'open' ? [el('p', { class: 'say', text: sop ? 'What is not solved yet.' : 'What this run leaves for the next one.' }), el('ul', { class: 'plain warn', style: 'margin-top:14px' }, c.open.map(x => el('li', { text: x })))]
     : [el('div', { class: 'chips' }, [chip('calc', `${s.n} / ${c.steps.length}`), chip('none', stage ? stage.name : s.stage), chip(tone, (status[s.status] || s.status).toUpperCase())]),
-      el('div', { class: 'stepname', text: s.what }), sop ? el('ol', { class: 'sop' }, [['When', 'when'], ['Judge', 'check'], ['Change', 'do'], ['Accept', 'accept']].map(([name, k]) => el('li', {}, [el('b', { text: name }), s.sop[k]]))) : el('p', { class: 'say', text: s.decision }),
-      sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Learned from this correction' }), el('div', { class: `case ${s.status}` }, [el('div', { class: 'where', text: s.case.where }), el('p', { class: 'saw', text: s.case.saw }),
+      el('div', { class: 'stepname', text: s.what }), sop ? el('ol', { class: 'sop' }, [['When', 'when'], ['Agent checks', 'check'], ['Agent changes', 'do'], ['Agent accepts', 'accept']].map(([name, k]) => el('li', {}, [el('b', { text: name }), s.sop[k]]))) : el('p', { class: 'say', text: s.decision }),
+      sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Found by the agent' }), el('div', { class: `case ${s.status}` }, [el('div', { class: 'where', text: s.case.where }), el('p', { class: 'saw', text: s.case.saw }),
         el('div', { class: 'gain' }, [el('span', { text: s.case.before }), el('i', { text: '→' }), el('b', { text: s.case.after })]), el('p', { class: 'cap', text: s.case.note })])]) : null,
       Object.keys(s.numbers || {}).length ? el('div', { class: 'sec' }, [el('h4', { text: 'Numbers' }), el('div', { class: 'kvs' }, Object.entries(s.numbers).flatMap(([k, v]) => [el('span', { text: words(k) }), el('span', { text: show(v), style: 'white-space:normal' })]))]) : null,
       mine.length && !sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Rule kept from this step' }), ...mine.map(rule)]) : null,

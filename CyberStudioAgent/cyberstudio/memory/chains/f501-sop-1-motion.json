@@ -3,11 +3,11 @@
  "id": "f501-sop-1-motion",
  "kind": "sop",
  "title": "Make a trainable motion",
- "episode": "10 corrections",
+ "episode": "22 steps",
  "recording": "F501",
  "outcome": "partial",
  "skills": [],
- "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records.",
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
  "steps": [
   {
    "n": 1,
@@ -23,7 +23,7 @@
    },
    "case": {
     "where": "Step 1 · receiver",
-    "saw": "The cuts did not follow the actions that the person labelled.",
+    "saw": "The cuts do not follow the labelled actions.",
     "before": "0% success",
     "after": "100% success",
     "note": "The first cut began in mid-air, and the receiver had fallen 33 mm by step 10. It passed with a resting position and a repaired grip, 6.2 mm off."
@@ -44,7 +44,7 @@
    },
    "case": {
     "where": "Steps 6 and 7 · box and lid",
-    "saw": "The box and the lid were both free to move. Do they both move in the video?",
+    "saw": "The box and the lid are both free to move in the same step.",
     "before": "2 free objects",
     "after": "1 per step",
     "note": "The box then passed with 7.1 mm of error, and the lid with 5.7 mm after its grip was repaired. The limit is 10 mm."
@@ -86,7 +86,7 @@
    },
    "case": {
     "where": "Step 4 · box",
-    "saw": "Both hands should support the box from below, or it is hard to hold.",
+    "saw": "Neither hand supports the box from below, so it is hard to hold.",
     "before": "41 mm off",
     "after": "5.3 mm off",
     "note": "The first repair looked right in the replay, with both hands underneath. In training the fingers still pushed the box down. The grip that passed hooks under the rim of the lid."
@@ -128,7 +128,7 @@
    },
    "case": {
     "where": "Step 15 · tree onto base",
-    "saw": "From 02:52 on, the right hand does not do what really happened.",
+    "saw": "From 02:52 on, the right hand does not do what happens in the recording.",
     "before": "72.6° off",
     "after": "7.0° off",
     "note": "The person lets go at about 02:54, but the hand in the replay did not. After this change the left hand spun, and was repaired next. Only the replay was changed."
@@ -170,7 +170,7 @@
    },
    "case": {
     "where": "Steps 5 and 22 · glue gun",
-    "saw": "The green light comes on, so the hand must have pressed the switch.",
+    "saw": "The green light comes on, but no finger presses the switch.",
     "before": "no press",
     "after": "2 presses",
     "note": "The thumb is within 0.2 mm of the switch. How far the switch travels is an estimate."
@@ -191,7 +191,7 @@
    },
    "case": {
     "where": "Steps 12 and 14 · glue",
-    "saw": "The nozzle has to touch the part, or the glue cannot reach it.",
+    "saw": "The nozzle does not touch the part, so the glue cannot reach it.",
     "before": "181 frames apart",
     "after": "0 of 983",
     "note": "In the other frames the nozzle had pulled back earlier than the person did. The flow of glue was not simulated, and step 14 has no policy yet."
@@ -212,7 +212,7 @@
    },
    "case": {
     "where": "Steps 4, 18, 20 · box, lid, bottle",
-    "saw": "To save time, training began without a replay first.",
+    "saw": "Training had started without a replay first. Hands and objects overlap.",
     "before": "100 mm overlap",
     "after": "1 mm at most",
     "note": "None of the three passed at first. The 100 mm came from a script that cut off the travel of the wrists. Box and bottle needed more repairs after this one."

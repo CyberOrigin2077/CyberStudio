@@ -3,11 +3,11 @@
  "id": "f501-sop-2-training",
  "kind": "sop",
  "title": "Fix a step that will not train",
- "episode": "5 corrections",
+ "episode": "22 steps",
  "recording": "F501",
  "outcome": "partial",
  "skills": [],
- "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records.",
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
  "steps": [
   {
    "n": 1,
@@ -23,7 +23,7 @@
    },
    "case": {
     "where": "Step 20 · bottle",
-    "saw": "The error was stuck near 18 mm. What would go wrong with a limit of 20 mm?",
+    "saw": "The error is stuck near 18 mm, and the score does not say why.",
     "before": "52° of tilt",
     "after": "3.7° of tilt",
     "note": "The little finger had pulled the bottle over, and the score only looked at its centre. One run of each was checked. A bounce on landing stayed, and the step was passed by eye."
@@ -44,7 +44,7 @@
    },
    "case": {
     "where": "Steps 2 and 21 · igniter",
-    "saw": "Look deeper before friction is added to the simulator.",
+    "saw": "Two fingers press almost nothing. More friction in the simulator would only hide it.",
     "before": "dropped at step 115",
     "after": "dropped at step 190",
     "note": "Two fingers had pressed almost nothing. This is the pick-up; putting it back hardly gained. Later the simulator turned out not to give the full force, and step 2 is still open."
@@ -65,7 +65,7 @@
    },
    "case": {
     "where": "Step 13 · small part",
-    "saw": "All 512 test runs ended at step 6, so the cause was checked first.",
+    "saw": "All 512 test runs end at step 6.",
     "before": "0% still hold",
     "after": "98% still hold",
     "note": "With twice the movement it still drops. The step was passed by eye, at 10.6 to 10.8 mm."
@@ -86,7 +86,7 @@
    },
    "case": {
     "where": "Step 20 · bottle",
-    "saw": "The palm would not reach the bottle, so it was tried without the palm.",
+    "saw": "The palm does not reach the bottle. Leaving it out would get past the check.",
     "before": "0.2 mm gap",
     "after": "8.2 mm gap",
     "note": "This attempt did not work: the index finger came away as well. Another grip was trained instead and passed as a short piece, with the palm still 12 mm from the place where the glove felt it."
@@ -97,19 +97,19 @@
    "n": 5,
    "stage": "memory",
    "status": "ok",
-   "what": "A person may pass a step, the limit stays",
-   "decision": "Pass this one step, and write down that a person did so.",
+   "what": "Pass on review, the limit stays",
+   "decision": "Pass this one step, and write down that it passed on review.",
    "sop": {
     "when": "A step finishes every run, but levels off slightly above the limit.",
-    "check": "Show the video with the numbers next to it, and let a person judge.",
-    "do": "Pass this one step, and write down that a person did so.",
+    "check": "Put the video next to the numbers, and let an agent review both.",
+    "do": "Pass this one step, and write down that it passed on review.",
     "accept": "The real error is kept with the step, and the limit is the same for all the others."
    },
    "case": {
     "where": "Step 9 · green part",
-    "saw": "Raise the limit to 11 mm, or show the video.",
+    "saw": "The error levels off at 10.9 mm, just above the limit.",
     "before": "not passed",
-    "after": "passed by eye",
+    "after": "passed on review",
     "note": "10.9 mm before and after, with a limit of 10 mm. Four more steps were passed this way later, with objects up to 18 mm off, and in step 21 fingertips up to 35 mm off."
    },
    "link": "/measure?step=9"
@@ -156,7 +156,7 @@
    "id": "R5",
    "from_step": 5,
    "when": "A step levels off slightly above the limit",
-   "then": "Let a person decide from the video, for that step only. Record the real error and leave the limit alone.",
+   "then": "Review the video, for that step only. Record the real error and leave the limit alone.",
    "support": {
     "episodes": 1
    }

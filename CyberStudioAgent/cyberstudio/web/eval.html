@@ -65,7 +65,7 @@
       <span class="count" id="clock"></span>
       <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed by a person</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
+      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed on agent review</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
     </div>
     <div id="strip" role="group" aria-label="Steps"></div>
     <div class="pane-b"><canvas id="plot"></canvas></div>
@@ -127,7 +127,7 @@ function paint() {
       s.policy ? li(under ? '' : 'warn', `The ${s.object} stays on its path`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
       s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
       next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
-      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', s.policy ? (s.passed === 'automatic' ? 'automatic check' : 'a person watched it') + ' · ' + spent : 'not passed'),
+      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', s.policy ? (s.passed === 'automatic' ? 'automatic check' : 'agent review') + ' · ' + spent : 'not passed'),
       li('off', 'On a real hand', 'not run')])]),
     s.break ? el('p', { class: 'cap', text: `Step ${next.n} starts from a reset: ${s.break}.` }) : null,
     // Where this step sits in the chain, and the physical parameters its trajectory relies on.

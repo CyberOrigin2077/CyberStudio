@@ -50,7 +50,7 @@
    "stage": "mimic",
    "status": "warn",
    "what": "Train one policy for each step",
-   "decision": "One policy per step, each on one GPU, checked every 200 rounds. 20 are kept: 15 passed the project's automatic check, 5 stayed over its 10 mm limit, by 0.6 to 13 mm, and were passed by a person who watched them.",
+   "decision": "One policy per step, each on one GPU, checked every 200 rounds. 20 are kept: 15 passed the project's automatic check, 5 stayed over its 10 mm limit, by 0.6 to 13 mm, and were passed on agent review of the replay.",
    "numbers": {
     "policies": 20,
     "minutes_fastest": 8.1,

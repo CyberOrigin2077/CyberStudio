@@ -156,7 +156,7 @@ function nodes() {
           what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] }
       : { tone: tone('physics') || (lost ? 'bad' : ''), state: lost ? 'not lifted' : 'measured', fig: sim ? sim.agreement.toFixed(2) : '—',
           what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/physics', 'Diag']] },
-    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules an agent summarized from human corrections', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
+    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules the agent found and keeps', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
       what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
     deploy: { tone: 'off', state: 'not built', fig: '—', what: 'This module is not built yet.', ports: [] },
   };

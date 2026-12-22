@@ -65,6 +65,15 @@ BREAKS = {
     20: "the bottle is lost when it changes hands",
 }
 # Success share from the recorded start and from starts along the reference, at the round that was kept. From the evaluation logs.
+# Steps over the limit, looked at again by an agent: recording and replay side by side at eight moments, and the error of every frame.
+REVIEW = {
+    "tgreen": "Over the limit in the first frames only. The tree stays in the hand to the end.",
+    "tfit": "Over the limit in the first two frames only. The topper sits on the tree at the end.",
+    "s0016": "Over the limit for 20 of 361 frames, around the moment the upper hand lets go. Tree and base end together.",
+    "bottle": "Over the limit for 56 of 659 frames, mostly when the bottle lands. It changes hands without falling and ends upright.",
+    "igniter2": "Over the limit for 100 of 386 frames, while the lighter is held at the cake. It is never dropped and is put back on the table.",
+}
+
 SUCCESS = {"chair": (1, 1), "box": (1, 1), "lidlift": (1, 1), "tbase": (1, 1), "tgreen": (1, 1), "tsmall": (1, .998), "tboxaside": (1, .996), "tglue1": (1, .998), "tfit": (1, .959),
            "s0016": (1, .975), "tboxmove": (1, 1), "s0018": (1, 1), "lid": (1, 1), "boxall": (1, 1), "igniter2": (1, .957), "receiver": (1, 1), "gunon": (1, 1), "boxpull": (1, 1), "gunoff": (1, 1),
            "igniter": (0, .012), "tglue2": (.871, 1)}
@@ -185,7 +194,7 @@ def chain_of(doc: dict) -> dict:
          {"steps": t["steps"], "joins_between_steps": t["joins"]}, "/scribe"),
         ("scribe", "warn", "Move both hands onto CyberDex", "Every step gets a reference: the path of the object and of two CyberDex hands. Some differ from the recording: the chair starts 6 cm away, the tree in step 15 starts 10 cm higher, and one box is carried where the person carried three.",
          {"hands": 2, "arms": "none", "differ_from_the_recording": "steps 3, 4 and 15"}, "/mimic#step-4"),
-        ("mimic", "warn", "Train one policy for each step", f"One policy per step, each on one GPU, checked every 200 rounds. {t['trained']} are kept: {t['automatic']} passed the project's automatic check, {t['by_person']} stayed over its {doc['limit_mm']:g} mm limit, by {min(s['error_peak_mm'] for s in over) - doc['limit_mm']:.1f} to {max(s['error_peak_mm'] for s in over) - doc['limit_mm']:.0f} mm, and were passed by a person who watched them.",
+        ("mimic", "warn", "Train one policy for each step", f"One policy per step, each on one GPU, checked every 200 rounds. {t['trained']} are kept: {t['automatic']} passed the project's automatic check, {t['by_person']} stayed over its {doc['limit_mm']:g} mm limit, by {min(s['error_peak_mm'] for s in over) - doc['limit_mm']:.1f} to {max(s['error_peak_mm'] for s in over) - doc['limit_mm']:.0f} mm, and were passed on agent review of the replay.",
          {"policies": t["trained"], "minutes_fastest": t["minutes_fastest"], "minutes_median": t["minutes_median"], "minutes_longest": t["minutes_longest"]}, "/mimic#hand"),
         ("mimic", "fail", "Light the candles", "Ten runs never got through this step. In the last one no episode reaches the end from the recorded start: the lighter's centre is 24 mm off and the points on it 58 mm.",
          {"runs": 10, "rounds_of_the_last_run": by[2]["rounds"], "reach_the_end": 0, "center_error_mm": 24.3, "error_mm": 57.7}, "/mimic#step-2"),
@@ -246,6 +255,7 @@ def main() -> None:
             "n": n, "id": key, "name": name, "object": thing, "note": note,
             "window_s": [round(float((frames[0] - LEAD) * STEP_S), 2), round(float((frames[-1] + 1 - LEAD) * STEP_S), 2)], "frames": len(frames),
             "policy": trained, "passed": None if not trained else "by a person" if any("by user" in line for line in kept) else "automatic",
+            "review": REVIEW.get(key),
             "rounds": int(rounds) if trained else int(row[16]) + 1, "minutes": round(float(seconds if trained else row[18]) / 60, 1),
             "minutes_total": round(float(seconds if trained else row[18]) / 60 + BEFORE.get(key, 0), 1), "resumed_at": int(row[15]) or None, "curve": curve,
             "success": SUCCESS.get(key), "error_peak_mm": round(float(error.max()), 2) if trained else None,

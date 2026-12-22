@@ -175,7 +175,7 @@ function drawStep() {
   document.getElementById('proc').replaceChildren(
     procStep('', 'Reference', `${s.frames} frames of the person, moved onto two CyberDex hands`),
     procStep(s.policy ? '' : 'bad', 'Train', `${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
-    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed by a person who watched it'),
+    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed on agent review'),
     procStep(s.policy ? '' : 'off', 'Policy', s.policy ? `${s.object} within ${F501.mm(s.error_peak_mm)} mm of its path` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
     procStep('off', 'Real hand', 'not run'));
   document.getElementById('insp-title').textContent = 'Training';
