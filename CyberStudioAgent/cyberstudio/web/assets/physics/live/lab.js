@@ -17,7 +17,18 @@ for(const [i,id] of keys.entries()){
 }
 const asked=new URLSearchParams(location.search);
 function requested(){const key=new URLSearchParams(location.search).get('scene');return keys.includes(key)?key:'pour';}
-addEventListener('popstate',()=>load(requested()));
+function set(name){
+  for(const b of $('sets').children)b.setAttribute('aria-pressed',b.dataset.set===name);
+  $('scenes').hidden=name!=='scenes';$('salon').hidden=name!=='salon';
+}
+// The salon objects have their own picture. The bench keeps its canvas and rests meanwhile.
+const closeup=CloseUp({first:keys.length+1,set,rest(){++pending;show('live');if(lab){dispose(lab);lab=null;}canvas.hidden=true;}});
+const open=()=>closeup.asked()?closeup.show(closeup.asked()):load(requested());
+addEventListener('popstate',open);
+for(const b of $('sets').children)b.onclick=()=>{
+  if(closeup.active===(b.dataset.set==='salon'))return;
+  const id=closeup.active?keys[0]:closeup.first();history.pushState({},'','?scene='+id);open();
+};
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.004,10),renderer=new T.WebGLRenderer({antialias:true,alpha:false});
 const canvas=renderer.domElement;stage.prepend(canvas);canvas.setAttribute('aria-label','CyberDex interactive 3D workbench');
 const controls=new T.OrbitControls(cam,canvas);
@@ -65,7 +76,7 @@ function resize(){
   renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,Math.max(1,Math.sqrt(2200000/(w*h)))));
   renderer.setSize(w,h,false);const size=renderer.getDrawingBufferSize(new T.Vector2());post?.resize(size.x,size.y);cam.aspect=w/h;cam.updateProjectionMatrix();home();
 }
-new ResizeObserver(resize).observe(stage);resize();$('home').onclick=home;
+new ResizeObserver(resize).observe(stage);resize();$('home').onclick=()=>closeup.active?closeup.view():home();
 const handReady=loadDexHand(scene,root).then(h=>hand=h);
 function modelGroup(l){
   const alpha={bottle:[.16,.21],dispenser:[.46,.14],flask:[.34,.23],tray:[.34],basin:[.31]};
@@ -215,6 +226,7 @@ function reset(){
   fields();sliders();hand.move(D.grip(l,l.active),false,0,true);awake=1;dirty=true;
 }
 async function load(id){
+  closeup.hide();set('scenes');canvas.hidden=false;
   const ticket=++pending;document.body.dataset.ready='loading';show(view==='par'?'par':'live');drag=null;controls.enabled=true;
   if(lab){dispose(lab);lab=null;}
   $('choice').disabled=true;for(const el of document.querySelectorAll('.export a'))el.removeAttribute('href');
@@ -390,5 +402,5 @@ function frame(t){
   }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);if(asked.get('view')==='parameters')show('par');await load(requested());
+requestAnimationFrame(frame);if(asked.get('view')==='parameters')show('par');await open();
 })().catch(e=>{console.error(e);document.getElementById('readout').textContent='3D could not start. '+e.message;});

@@ -276,6 +276,7 @@ def check_server(link: Path, env: Dict[str, str]) -> None:
                  "/assets/salon/RoomEnvironment.js", "/assets/salon/utils/BufferGeometryUtils.js",
                  "/assets/flow.js", "/assets/flow.css", "/assets/shell.css", "/assets/bench-preview.mp4", "/api/flow", "/assets/cyberdata.json", "/assets/scribe/panel.js", "/assets/scribe/clip-L02761.mp4", "/api/memory", "/assets/studio.js", "/assets/three.bundle.js",
                  "/assets/CyberDex.glb", "/assets/cyberorigin-logo.svg", "/assets/fonts/inter-latin-wght-normal.woff2",
+                 "/assets/physics/live/closeup.js", "/assets/physics/live/closeup/src/mount.js", "/assets/physics/live/closeup/src/objects/gift.js", "/assets/physics/live/closeup/assets/hand.glb", "/assets/physics/live/closeup/assets/objects/gift.glb",
                  "/assets/physics/lab.json.gz", "/assets/physics/hand_right.bin", "/api/arena", "/api/state?body=Eve"]
         bad = [p for p in pages if (lambda r: r[0] != 200 or not r[2])(http(base + p))]
         check(f"all {len(pages)} pages, assets and data routes answer", not bad, bad)

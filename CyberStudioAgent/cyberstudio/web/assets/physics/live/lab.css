@@ -12,14 +12,14 @@ body.shell { --ice:#8cdeed; --muted:#a0aaa7; --panel:#12191b; --rule:#ffffff17; 
 .desk button:disabled {opacity:.36;cursor:default}
 .desk button.primary,.export a.primary {background:var(--ice);border-color:transparent;color:#08242c;font-weight:640}
 .desk button.primary:hover,.export a.primary:hover {background:#acf1f8}
-#scenes {display:grid;gap:4px}
-#scenes a {display:flex;align-items:center;gap:12px;text-decoration:none;padding:11px 7px;border-radius:8px;border:1px solid transparent;color:var(--ink-2);transition:background .15s}
-#scenes a:hover {background:#ffffff08}
-#scenes a[aria-current=true] {border-color:#83daed45;background:#67c9e215;color:#f6fdff}
-#scenes a[aria-current=true] small,#scenes a[aria-current=true] b {color:var(--ice)}
-#scenes b {font:500 11px var(--mono);color:#778683}
-#scenes strong {font:540 13px/1.3 var(--sans)}
-#scenes small {display:block;font-size:11px;color:#8d9c9d;margin-top:3px}
+:is(#scenes,#salon) {display:grid;gap:4px}
+:is(#scenes,#salon) a {display:flex;align-items:center;gap:12px;text-decoration:none;padding:11px 7px;border-radius:8px;border:1px solid transparent;color:var(--ink-2);transition:background .15s}
+:is(#scenes,#salon) a:hover {background:#ffffff08}
+:is(#scenes,#salon) a[aria-current=true] {border-color:#83daed45;background:#67c9e215;color:#f6fdff}
+:is(#scenes,#salon) a[aria-current=true] small,:is(#scenes,#salon) a[aria-current=true] b {color:var(--ice)}
+:is(#scenes,#salon) b {font:500 11px var(--mono);color:#778683}
+:is(#scenes,#salon) strong {font:540 13px/1.3 var(--sans)}
+:is(#scenes,#salon) small {display:block;font-size:11px;color:#8d9c9d;margin-top:3px}
 .title {padding:15px 19px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #category {color:var(--ice);font-size:10px}
 h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;margin:3px 0 0}
@@ -39,9 +39,9 @@ h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;marg
 #scale span {border:solid currentColor;border-width:0 1px 1px;height:5px;transform:translateY(-1px)}
 #tools,#caption {padding:14px 18px 15px}
 .row8 {display:flex;gap:7px;flex-wrap:wrap}
-#reset {margin-left:auto}
-#hint,#caption {font-size:12px;line-height:1.55;color:var(--muted)}
-#hint {margin-top:10px}
+#reset,#again {margin-left:auto}
+#hint,.hint,#caption {font-size:12px;line-height:1.55;color:var(--muted)}
+#hint,.hint {margin-top:10px}
 .props {padding:19px clamp(13px,1.4vw,23px)}
 .props select {width:100%;min-height:40px;font-size:15px;letter-spacing:-.01em;padding:0 11px;color:#f6f8f9;background-color:#182325}
 .props option {background:#172023}
@@ -50,9 +50,9 @@ h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;marg
 .export>div a {padding:0 5px;font-size:12px;flex:1;color:#cfdbdd;min-height:33px}
 .export a.primary {min-height:41px}
 .export small {font:600 10px var(--mono);opacity:.7;margin-left:auto}
-#metrics div,label {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a6b3b5;font-size:12.5px}
-#metrics div {min-height:30px;border-bottom:1px solid #ffffff09}
-#metrics b,output {color:#e4eeee;font:500 12px var(--mono)}
+#metrics div,#facts div,label {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a6b3b5;font-size:12.5px}
+#metrics div,#facts div {min-height:30px;border-bottom:1px solid #ffffff09}
+#metrics b,#facts b,output {color:#e4eeee;font:500 12px var(--mono)}
 #adjust {display:grid;gap:10px;padding:17px 0 20px}
 #adjust label {flex-wrap:wrap}
 #adjust input {width:100%;height:13px;margin:1px 0 5px;accent-color:var(--ice);cursor:pointer}
@@ -112,15 +112,25 @@ h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;marg
 #known b {color:#e4eeee;font:500 12px var(--mono);white-space:nowrap}
 #known p {margin:9px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
 #openPar {width:100%;font-size:12px;min-height:33px;color:#cfdbdd;margin-bottom:18px}
+/* Ten scenes on the bench, six objects of the salon. Only the controls of the set on show are there. */
+body:not(.closeup) .salon,.closeup .bench {display:none!important}
+#sets {margin-bottom:12px} #sets button {flex:1;gap:7px} #sets b {font:500 10.5px var(--mono);color:var(--ice)}
+#moves {align-items:center} #moves .tabs button {padding:0 15px} #press {min-width:92px}
+#thing {font-size:20px;font-weight:560;letter-spacing:-.02em;margin-bottom:2px}
+.touch {display:flex;align-items:center;gap:18px;padding:6px 2px 16px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.touch b {font:500 12px/1.6 var(--mono);color:#e4eeee}
+.desk #glyph {width:92px;height:98px;flex:none;stroke:none} #glyph [data-link] {fill:#ffffff2e;transition:fill .14s ease} #glyph .on {fill:#70eac1}
+#closeup {transition:opacity .22s ease;outline:none;cursor:grab} #closeup.away {opacity:0}
+#closeup[data-over="1"] {cursor:pointer} #closeup[data-over="2"],#closeup[data-over="3"] {cursor:grabbing}
 @media(min-width:1001px) and (max-height:835px) {
- #scenes a{padding:7px 5px} #scenes small{font-size:10px} .scenes,.props{padding:13px} .section{margin-bottom:8px} .export {padding-bottom:12px;margin-bottom:14px}
+ :is(#scenes,#salon) a{padding:7px 5px} :is(#scenes,#salon) small{font-size:10px} .scenes,.props{padding:13px} .section{margin-bottom:8px} .export {padding-bottom:12px;margin-bottom:14px}
  #adjust{padding:13px 0} .foot {padding-top:10px} #metrics div {min-height:26px}
 }
 @media(max-width:1080px),(max-height:600px){
  body.shell {display:block;overflow:auto;height:auto;min-height:100vh}
  .desk {display:grid;grid-template-columns:minmax(0,1fr) 256px;grid-template-rows:auto minmax(590px,calc(100dvh - 215px));margin-top:8px}
  .desk .pane {min-height:0} .scenes {grid-column:1/-1;padding:5px;min-width:0} .scenes .section {display:none}
- #scenes {display:flex;overflow:auto;gap:3px} #scenes a{flex:none;gap:7px;padding:9px 12px} #scenes small {display:none} .title {padding:11px 13px}
+ :is(#scenes,#salon) {display:flex;overflow:auto;gap:3px} :is(#scenes,#salon) a{flex:none;gap:7px;padding:9px 12px} :is(#scenes,#salon) small {display:none} #sets {margin:0 0 5px;width:max-content} .title {padding:11px 13px}
 }
 @media(max-width:760px) {
  .desk {display:flex;flex-direction:column} .workspace {height:clamp(500px,72dvh,700px)} .title {gap:5px;flex-wrap:wrap} .tabs button{padding:0 8px;min-height:28px;font-size:11px}

@@ -369,6 +369,15 @@ function check(name, ok, detail = '') {
   await shot('flow_parameters');
   await ev(`document.getElementById('live').click()`);
   check('Interact brings the bench back', await ev(`document.getElementById('ledger').hidden && !document.getElementById('tools').hidden && document.getElementById('live').getAttribute('aria-pressed')`) === 'true');
+  const near = `document.getElementById('status').textContent`;
+  check('Objects lists the six things of the room', await ev(`[...document.querySelectorAll('#salon a')].map(a => new URL(a.href).searchParams.get('scene')).join(' ')`) === 'lighter santa gift snowman sofa tree');
+  await ev(`document.querySelector('#salon a[href*="scene=gift"]').click()`);
+  check('The gift box opens close up', await waitFor(`document.body.dataset.ready === 'gift' && document.body.classList.contains('closeup')`, 60000));
+  await ev(`document.getElementById('press').click()`);
+  check('The hand takes the gift box', await waitFor(`/Holding/i.test(${near})`, 20000), await ev(near));
+  await shot('flow_closeup');
+  await ev(`document.querySelector('#scenes a[href*="scene=key"]').click()`);
+  check('Objects goes back to the bench scenes', await waitFor(`document.body.dataset.ready === 'key' && !document.body.classList.contains('closeup')`, 30000));
 
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
@@ -380,6 +389,8 @@ function check(name, ok, detail = '') {
   check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_memory');
+  await ev(`[...document.querySelectorAll('#rows > *')].find(r => /22 steps/.test(r.textContent)).click()`);
+  check('CyberMemory still holds the chain of the 22 steps', await waitFor(`/22 steps/.test(document.getElementById('title').textContent) && document.querySelectorAll('#steps .stepr').length === 10`, 5000));
 
   // ---- workspace page held at one stage, for the preview image ----
   await send('Page.navigate', { url: `${BASE}/workspace?t=9.7` });
@@ -389,8 +400,6 @@ function check(name, ok, detail = '') {
 
   check('no console errors or exceptions', errors.length === 0, errors.slice(0, 4).join(' || '));
   console.log(`\n${failures ? failures + ' check(s) failed' : 'all checks passed'} · screenshots in ${OUT}`);
-  await ev(`[...document.querySelectorAll('#rows > *')].find(r => /22 steps/.test(r.textContent)).click()`);
-  check('CyberMemory still holds the chain of the 22 steps', await waitFor(`/22 steps/.test(document.getElementById('title').textContent) && document.querySelectorAll('#steps .stepr').length === 10`, 5000));
   ws.close(); chrome.kill();
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error(e); chrome.kill(); process.exit(1); });
