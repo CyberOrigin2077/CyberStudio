@@ -145,7 +145,9 @@
       if (!loop) return;
       const out = side === 'mimic' ? loop.to_physics : loop.to_mimic, back = side === 'mimic' ? loop.to_mimic : loop.to_physics;
       // Each row opens the screen where what is sent is used, or where what is received was made. On that screen itself it is no link.
-      const row = (dir, arrow, x, href = other.href) => x ? el(href === location.pathname ? 'div' : 'a', { class: 'x-row ' + (x.tone || ''), href: href === location.pathname ? null : href }, [
+      // The static pages serve a screen as a folder, so the two addresses are compared without the ending.
+      const bare = p => p.replace(/index\.html$/, '').replace(/\/$/, ''), here = href => { const u = new URL(href, location.href); return !u.search && !u.hash && bare(u.pathname) === bare(location.pathname); };
+      const row = (dir, arrow, x, href = other.href) => x ? el(here(href) ? 'div' : 'a', { class: 'x-row ' + (x.tone || ''), href: here(href) ? null : href }, [
         el('i', { text: arrow }), el('span', {}, [el('b', { text: dir + ' ' + x.what }), el('small', { text: x.note })])]) : null;
       box.append(...[row('Sends', '→', out, out && out.to), row('Gets', '←', back, back && back.from)].filter(Boolean));
     });

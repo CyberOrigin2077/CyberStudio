@@ -261,7 +261,7 @@ function say(tab) {
 document.querySelectorAll('[data-bin]').forEach(b => b.onclick = () => { bin = b.dataset.bin; drawBin(); });
 document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
 
-Flow.header('scribe', { kind: 'ok', text: 'REAL RECORDING · F501' });
+Flow.header('scribe', { kind: 'ok', text: 'RECORDED · F501' });
 const bar = Flow.status('CyberScribe · every layer on one clock');
 (async () => {
   try {

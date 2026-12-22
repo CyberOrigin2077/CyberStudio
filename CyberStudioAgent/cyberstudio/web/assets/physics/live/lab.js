@@ -119,8 +119,14 @@ function show(mode){
 }
 $('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onclick=$('openPar').onclick=()=>show('par');
 const ORIGIN={fit:['Fit','Estimated so that the model reproduces the recording'],measured:['Measured','Read from the recording'],
+  hand:['By hand','Picked by hand in the recorded frames, not measured'],
   derived:['Derived','Computed from other values'],prior:['Prior','Assumed, not taken from this recording'],numerical:['Numerical','A setting of the solver']};
-const ORDER=Object.keys(ORIGIN),found=r=>r.kind==='fit'||r.kind==='measured';
+// The parameter archive files a value that someone picked by hand in the frames as measured. Here it is a kind of its
+// own and is not counted with what the recording gave.
+const kindOf=r=>r.kind==='measured'&&/^Hand-picked/.test(r.evidence||'')?'hand':r.kind;
+const ORDER=Object.keys(ORIGIN),found=r=>kindOf(r)==='fit'||kindOf(r)==='measured';
+const REST={hand:'picked by hand',derived:'derived',prior:'assumed',numerical:'solver settings'};
+const rest=list=>{const w=Object.keys(REST).filter(k=>list.some(r=>kindOf(r)===k)).map(k=>REST[k]);return w.length>1?w.slice(0,-1).join(', ')+' or '+w.at(-1):w[0]||'derived';};
 // The two deformable objects are filed under the names of their parts. The three keys share an entry for their length.
 const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel'],blade_a:['blade_a','key'],blade_b:['blade_b','key'],blade_c:['blade_c','key']};
 const words=s=>{s=String(s).replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);};
@@ -139,20 +145,20 @@ let origin='found',needle='';
 function ledger(){
   const l=lab,list=$('lgList');
   if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
-  const all=l.params.records,n=k=>all.filter(r=>r.kind===k).length,hits=all.filter(found).length;
+  const all=l.params.records,n=k=>all.filter(r=>kindOf(r)===k).length,hits=all.filter(found).length;
   $('lgLead').textContent=hits+' of '+all.length+' values come from the bench recordings';
-  $('lgSub').textContent='The other '+(all.length-hits)+' are derived, assumed or solver settings.';
+  $('lgSub').textContent='The other '+(all.length-hits)+' are '+rest(all)+'.';
   $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
   $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
-  const tabs=[['found','From a recording',hits,'Fit and measured values'],...ORDER.map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
+  const tabs=[['found','From a recording',hits,'Fit and measured values'],...ORDER.filter(k=>k!=='hand'||n(k)).map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
   $('lgKinds').replaceChildren(...tabs.map(([id,name,count,hint])=>{
     const b=node('button',{type:'button','data-origin':id,'aria-pressed':id===origin,title:hint,class:ORIGIN[id]?'k-'+id:''},[ORIGIN[id]?node('i'):null,name,node('small',{text:count})]);
     b.onclick=()=>{origin=id;ledger();};return b;}));
-  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):r.kind===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
+  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):kindOf(r)===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
   const names=[...new Set(rows.map(r=>r.asset))],place=a=>{const i=Object.keys(l.bodies).indexOf(a);return i<0?99:i;};
   names.sort((a,b)=>place(a)-place(b)||a.localeCompare(b));
   list.replaceChildren(...names.map(a=>{
-    const mine=rows.filter(r=>r.asset===a).sort((x,y)=>ORDER.indexOf(x.kind)-ORDER.indexOf(y.kind)||x.name.localeCompare(y.name));
+    const mine=rows.filter(r=>r.asset===a).sort((x,y)=>ORDER.indexOf(kindOf(x))-ORDER.indexOf(kindOf(y))||x.name.localeCompare(y.name));
     return node('section',{class:'lg-group','data-asset':a},[node('h3',{},[l.bodies[a]?.userData.label||(l.bodies[a]?D.label(a):words(a)),node('small',{text:mine.length})]),...mine.map(entry)]);
   }));
   if(!rows.length)list.append(node('p',{class:'lg-none',text:needle?'No value with this name.':'No value of this kind in this scene.'}));
@@ -190,13 +196,13 @@ function pin(){
   box.hidden=false;
 }
 function entry(r){
-  const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1];
-  const row=node('div',{class:'lg-row','data-kind':r.kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
+  const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1],kind=kindOf(r);
+  const row=node('div',{class:'lg-row','data-kind':kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
     node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')}),
       massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null,
       studyOf(r)?node('em',{class:'lg-tag lg-study',title:'The recording this value was fitted to, on one clock, and the fit replayed in simulation.',text:'Study 01'}):null]),
     node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
-    node('span',{class:'lg-kind k-'+r.kind,title:ORIGIN[r.kind]?.[1]||''},[node('i'),ORIGIN[r.kind]?.[0]||words(r.kind)]),
+    node('span',{class:'lg-kind k-'+kind,title:ORIGIN[kind]?.[1]||''},[node('i'),ORIGIN[kind]?.[0]||words(kind)]),
     node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
     node('p',{class:'lg-why',text:r.evidence||''}),
     node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
@@ -217,8 +223,8 @@ function known(){
   $('knownCount').textContent=hits.length+' of '+scope.length;
   const rows=hits.slice(0,6).map(r=>{const [v,u]=amount(r);
     return node('div',{title:ORIGIN[r.kind][0]+', confidence '+r.confidence+'. '+(r.evidence||'')},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
-  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are derived, assumed or solver settings.'
-    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are derived, assumed or solver settings.'
+  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are '+rest(scope)+'.'
+    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are '+rest(scope.filter(r=>!found(r)))+'.'
     :'Values of the whole scene. This object has no entry of its own.'}));
 }
 function fields(){

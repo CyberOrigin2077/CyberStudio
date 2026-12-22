@@ -108,8 +108,8 @@ class StepsChainTests(unittest.TestCase):
             if s["policy"]:
                 self.assertEqual(len(s["error_mm"]), s["frames"])
                 self.assertEqual(max(s["error_mm"]), s["error_peak_mm"])   # the curve reaches the number next to it
-                self.assertEqual(s["passed"], "automatic" if s["error_peak_mm"] < self.doc["limit_mm"] else "review")
-                self.assertEqual(bool(s["review"]), s["passed"] == "review")   # over the limit: a review says where and why
+                self.assertEqual(s["passed"], "automatic" if s["error_peak_mm"] < self.doc["limit_mm"] else "by a person")
+                self.assertEqual(bool(s["review"]), s["passed"] == "by a person")   # over the limit: a review says where and why
             else:
                 self.assertEqual((s["passed"], s["error_peak_mm"], s["error_mm"]), (None, None, None))
 
@@ -126,6 +126,7 @@ class ProcedureTests(unittest.TestCase):
             self.assertEqual((doc["kind"], cybermemory.validate_chain(doc)), ("sop", []))
             self.assertEqual([r["from_step"] for r in doc["rules"]], [s["n"] for s in doc["steps"]])   # one rule from each correction
             self.assertIn(doc["episode"], ("22 steps", "whole body"))
+            self.assertIn("Corrections that people gave", doc["source"])   # the agent wrote them up; it did not find them alone
 
     def test_a_missing_part_is_a_problem(self):
         doc = copy.deepcopy(self.docs[0])

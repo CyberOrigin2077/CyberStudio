@@ -86,7 +86,7 @@ function draw() {
   picked = scene.id;
   document.getElementById('scene-count').textContent = `${doc.scenes.filter(s => s.recordings).length} of ${doc.scenes.length} with data`;
   document.getElementById('scenes').replaceChildren(...doc.scenes.map(s => el('button', { class: 'row' + (s.id === picked ? ' on' : ''), type: 'button', 'data-scene': s.id, onclick: () => choose(s.id) }, [
-    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? `${s.recordings} real recording` : 'Coming soon' })]),
+    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? `${s.recordings} recording` : 'Coming soon' })]),
     el('span', { class: 'n', text: s.recordings || '·' }),
   ])));
   document.getElementById('scene-name').textContent = scene.name;

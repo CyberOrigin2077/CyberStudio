@@ -108,7 +108,7 @@ const isPinch = () => unit === 'hand' && picked === 'pinch', isRun = () => unit 
 const setHash = h => { history.replaceState(null, '', '#' + h); route(); draw(); };
 const video = document.getElementById('replay');
 // The legend in the bar at the bottom: the dots of the list in Hands, the kinds of result elsewhere.
-const DOTS = [['real', 'PASSED'], ['sim', 'PASSED ON AGENT REVIEW'], ['none', 'NO POLICY YET']], KINDS = [['real', 'RECORDED'], ['calc', 'COMPUTED HERE'], ['sim', 'SIMULATION'], ['none', 'NOT RUN']];
+const DOTS = [['real', 'PASSED'], ['sim', 'PASSED BY A PERSON · AGENT REVIEWED'], ['none', 'NO POLICY YET']], KINDS = [['real', 'RECORDED'], ['calc', 'COMPUTED HERE'], ['sim', 'SIMULATION'], ['none', 'NOT RUN']];
 
 function draw() {
   document.querySelectorAll('#views a').forEach(a => a.classList.toggle('on', a.dataset.view === (unit === 'body' ? 'body' : 'hands')));
@@ -179,7 +179,7 @@ function drawStep() {
   document.getElementById('proc').replaceChildren(
     procStep('', 'Reference', `${s.frames} frames of the person, moved onto two CyberDex hands`),
     procStep(s.policy ? '' : 'bad', 'Train', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
-    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed on agent review'),
+    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed by a person, reviewed by an agent'),
     procStep(s.policy ? '' : 'off', 'Policy', s.policy ? `${s.object} within ${F501.mm(s.error_peak_mm)} mm of its path` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
     procStep('off', 'Real hand', 'not run'));
   document.getElementById('insp-title').textContent = 'Training';
@@ -190,7 +190,7 @@ function drawStep() {
     el('div', { class: 'sec' }, [el('h4', { text: 'Episodes that reach the end, %' }), curve(s)]),
     el('div', { class: 'cap', text: 'Recorded while it trained. ' + (Math.max(...s.curve.map(c => c[1])) < .5 ? 'Almost no episode reached the end.' : s.policy ? 'Reaching the end comes first; getting close enough takes the rest of the time.' : 'Most episodes reach the end, but not close enough.') }),
     s.note ? el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('p', { class: 'say', text: s.note })]) : null,
-    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review })]) : null,
+    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
     // What a training agent starts from: the reference to follow, the thing to move and the check to pass.
     el('div', { class: 'sec', id: 'agent' }, [el('h4', { text: 'What the agent works with' }), el('div', { class: 'kvs' }, [
       el('span', { text: 'Reference' }), el('span', { text: `${s.frames} frames · two hands` }),

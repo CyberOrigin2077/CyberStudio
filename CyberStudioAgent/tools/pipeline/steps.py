@@ -65,7 +65,7 @@ BREAKS = {
     19: "in a run over both steps the bottle is lost when it changes hands",
     20: "in a run over both steps the bottle is lost when it changes hands",
 }
-# Success share from the recorded start and from starts along the reference, at the round that was kept. From the evaluation logs.
+# Success share from the start of the path and from starts along the reference, at the round that was kept. From the evaluation logs.
 # Steps over the limit, looked at again by an agent: recording and replay side by side at eight moments, and the error of every frame.
 REVIEW = {
     "tgreen": "Over the limit in the first frames only. The tree stays in the hand to the end.",
@@ -82,7 +82,7 @@ SUCCESS = {"chair": (1, 1), "box": (1, 1), "lidlift": (1, 1), "tbase": (1, 1), "
 # Two policies were taken up again from earlier runs. The minutes of those runs up to that point, from the event files in 03_training/other_runs:
 # one run of 1,000 rounds for the box, three runs of 5,999, 9,800 and 12,400 rounds for the bottle.
 BEFORE = {"tboxaside": 16.1, "bottle": 343.0}
-# The runs over several steps, from 02_summary/replay.csv and the README of the package (21 to 22): the largest error on the recorded start,
+# The runs over several steps, from 02_summary/replay.csv and the README of the package (21 to 22): the largest error from the start of the path,
 # the largest over all starts that ran through, and how many of them did.
 JOINED = [{"steps": [3, 7], "peak_mm": 17.9, "worst_mm": 17.9, "starts": [9, 9]}, {"steps": [17, 19], "peak_mm": 38.5, "worst_mm": 49.1, "starts": [8, 9]},
           {"steps": [21, 22], "peak_mm": 14.0, "worst_mm": 37.6, "starts": [9, 9]}]
@@ -195,11 +195,11 @@ def chain_of(doc: dict) -> dict:
          {"steps": t["steps"], "joins_between_steps": t["joins"]}, "/scribe"),
         ("scribe", "warn", "Move both hands onto CyberDex", "Every step gets a reference: the path of the object and of two CyberDex hands. Some differ from the recording: the chair starts 6 cm away, the tree in step 15 starts 10 cm higher, one box is carried where the person carried three, and the full box of step 19 is empty and ends on a support block.",
          {"hands": 2, "arms": "none", "differ_from_the_recording": "steps 3, 4, 15 and 19"}, "/mimic#step-4"),
-        ("mimic", "warn", "Train one policy for each step", f"One policy per step, each on one GPU, checked every 200 rounds. {t['trained']} are kept: {t['automatic']} passed the project's automatic check, {t['by_review']} stayed over its {doc['limit_mm']:g} mm limit, by {min(s['error_peak_mm'] for s in over) - doc['limit_mm']:.1f} to {max(s['error_peak_mm'] for s in over) - doc['limit_mm']:.0f} mm, and were passed on agent review of the replay.",
+        ("mimic", "warn", "Train one policy for each step", f"One policy per step, each on one GPU, checked every 200 rounds. {t['trained']} are kept: {t['automatic']} passed the project's automatic check, {t['by_person']} stayed over its {doc['limit_mm']:g} mm limit, by {min(s['error_peak_mm'] for s in over) - doc['limit_mm']:.1f} to {max(s['error_peak_mm'] for s in over) - doc['limit_mm']:.0f} mm. A person passed them while the project ran, and an agent reviewed each one again from recording and replay.",
          {"policies": t["trained"], "minutes_fastest": t["minutes_fastest"], "minutes_median": t["minutes_median"], "minutes_longest": t["minutes_longest"]}, "/mimic#hand"),
-        ("mimic", "fail", "Light the candles", "Ten runs never got through this step. In the last one no episode reaches the end from the recorded start: the lighter's centre is 24 mm off and the points on it 58 mm.",
+        ("mimic", "fail", "Light the candles", "Ten runs never got through this step. In the last one no episode reaches the end from the start of its path: the lighter's centre is 24 mm off and the points on it 58 mm.",
          {"runs": 10, "rounds_of_the_last_run": by[2]["rounds"], "reach_the_end": f"{SUCCESS['igniter'][0]:.0%}", "center_error_mm": 24.3, "error_mm": 57.7}, "/mimic#step-2"),
-        ("mimic", "fail", "Aim the glue gun at the base", f"Three runs, the last of 6,000 rounds. From the recorded start {1 - SUCCESS['tglue2'][0]:.0%} of the episodes do not reach the end, and the base is 11.6 mm off with a limit of 10 mm, so no policy is kept.",
+        ("mimic", "fail", "Aim the glue gun at the base", f"Three runs, the last of 6,000 rounds. From the start of its path {1 - SUCCESS['tglue2'][0]:.0%} of the episodes do not reach the end, and the base is 11.6 mm off with a limit of 10 mm, so no policy is kept.",
          {"runs": 3, "rounds_of_the_last_run": by[14]["rounds"], "hours_of_all_runs": 6.5, "reach_the_end": f"{SUCCESS['tglue2'][0]:.0%}", "error_mm": 11.6}, "/mimic#step-14"),
         ("physics", "warn", "Replay every policy against the person", f"Each policy runs once from the start of its path, on the clock of the recording. The error is the distance between the main object of the step and its path. {t['trained'] - len(over)} stay under {doc['limit_mm']} mm all the way. The second object of a step is not counted: the glue gun in step 12 is up to {by[12]['second']['error_peak_mm']} mm off.",
          {"followed_to_the_end": t["trained"], "under_10_mm": t["trained"] - len(over), "largest_error_of_the_main_object_mm": max(s["error_peak_mm"] for s in over), "in": "step 20, when the bottle lands"}, "/measure"),
@@ -213,7 +213,7 @@ def chain_of(doc: dict) -> dict:
     ]
     rules = [
         (4, "Every episode reaches the end", "Look at the error before stopping. Reaching the end only says that the object was never 50 mm off. Step 15 did so in every episode after 200 rounds, with the tree still 21.6 mm off."),
-        (4, "A policy holds from the recorded start", "Test it from starts along the reference as well, and require both. Then require the same result twice in a row, 200 rounds apart."),
+        (4, "A policy holds from the start of its path", "Test it from starts along the reference as well, and require both. Then require the same result twice in a row, 200 rounds apart."),
         (5, "An object turns while it is held", "Measure its error on points spread over it, not at its centre. The lighter was 24 mm off at the centre and 58 mm at its points."),
         (8, "The next step starts with an object in the air or in the hand", "Give it a support, or add the reach and the grasp, before joining the two steps. " + f"{len(lifted)} of the {t['joins'] - t['joins_ok']} joins that fail do so here."),
         (9, "Fingers hit something the step does not use", "Move it for the whole run before the start, and move the targets of its own step with it. The policies kept working without new training."),
@@ -255,7 +255,7 @@ def main() -> None:
         doc.append({
             "n": n, "id": key, "name": name, "object": thing, "note": note,
             "window_s": [round(float((frames[0] - LEAD) * STEP_S), 2), round(float((frames[-1] + 1 - LEAD) * STEP_S), 2)], "frames": len(frames),
-            "policy": trained, "passed": None if not trained else "review" if any("by user" in line for line in kept) else "automatic",
+            "policy": trained, "passed": None if not trained else "by a person" if any("by user" in line for line in kept) else "automatic",
             "review": REVIEW.get(key),
             "rounds": int(rounds) if trained else int(row[16]) + 1, "minutes": round(float(seconds if trained else row[18]) / 60, 1),
             "minutes_total": round(float(seconds if trained else row[18]) / 60 + BEFORE.get(key, 0), 1), "resumed_at": int(row[15]) or None, "curve": curve,
@@ -277,7 +277,7 @@ def main() -> None:
         if "moved" in b:
             b["moved"] = moved_of(a.moved, b["moved"]) if a.moved else known.get(b["id"])
     out = {"schema": "cyberstudio.f501.steps/v1", "recording": "F501", "step_s": STEP_S, "fps": 30, "limit_mm": LIMIT_MM, "steps": doc, "joined": {"limit_mm": JOIN_LIMIT_MM, "runs": JOINED}, "body": body,
-           "totals": {"steps": len(doc), "trained": len(done), "automatic": sum(s["passed"] == "automatic" for s in done), "by_review": sum(s["passed"] == "review" for s in done),
+           "totals": {"steps": len(doc), "trained": len(done), "automatic": sum(s["passed"] == "automatic" for s in done), "by_person": sum(s["passed"] == "by a person" for s in done),
                       "joins": len(doc) - 1, "joins_ok": sum(bool(s["runs_on"]) for s in doc), "linked": len(linked),
                       "minutes_fastest": minutes[0], "minutes_median": round(float(np.median(minutes)), 1), "minutes_longest": minutes[-1]}}
     (OUT / "steps.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")

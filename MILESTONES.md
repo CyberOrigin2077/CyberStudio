@@ -45,7 +45,7 @@ GitHub stars are only a target for the public challenge. They are not a forecast
 About 100 invited users can install, run and reproduce.
 
 - [x] MVP moved into this repository as `CyberStudioAgent/`, package name `cyberstudio`
-- [x] Skill package format and file registry (CyberHub); all 8 packages pass validation
+- [x] Skill package format and file registry (CyberHub); all 9 packages pass validation
 - [x] Practice backend interface: `surrogate` works; `mimic` gives the exact commands and can import evaluation logs
 - [x] Reproducible certificates: seed, configuration, code hash, result hash; `cyberstudio verify` re-runs and compares
 - [x] Teacher replay page (draws only recorded simulation states), shareable clips with a SIMULATION watermark, channel-neutral reports

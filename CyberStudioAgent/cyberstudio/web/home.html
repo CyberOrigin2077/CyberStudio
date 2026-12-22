@@ -231,11 +231,11 @@ async function playSteps() {
     at('clip').href = '/measure?step=' + n;
     at('clip-tag').replaceChildren(s.policy ? Flow.chip('sim', 'TRAINED POLICY') : Flow.chip('none', 'PLANNED MOTION'));
     at('run-name').textContent = `${n} · ${s.name}`;
-    at('run-sub').textContent = s.policy ? `Trained in ${F501.minutes(s.minutes_total)}. The ${s.object} stays within ${F501.mm(s.error_peak_mm)} mm of its path.` + (F501.tone(s) === 'warn' ? ` Over the ${f501.limit_mm} mm limit, passed on review.` : '') : 'No policy yet. ' + s.note;
+    at('run-sub').textContent = s.policy ? `Trained in ${F501.minutes(s.minutes_total)}. ` + (F501.tone(s) === 'warn' ? `The ${s.object} is up to ${F501.mm(s.error_peak_mm)} mm off its path, over the ${f501.limit_mm} mm limit. Passed by a person, reviewed by an agent.` : `The ${s.object} stays within ${F501.mm(s.error_peak_mm)} mm of its path.`) : 'No policy yet. ' + s.note;
     document.querySelectorAll('#run-bar button').forEach((b, i) => b.classList.toggle('on', i === n - 1));
     reel.prepare(n % steps.length + 1);
   };
-  const said = s => s.name + (F501.tone(s) === 'warn' ? ' · passed on review' : '');
+  const said = s => s.name + (F501.tone(s) === 'warn' ? ' · passed by a person, agent reviewed' : '');
   at('run-bar').replaceChildren(...steps.map(s => el('button', { type: 'button', class: F501.tone(s), title: `${s.n} · ${said(s)}`, 'aria-label': `Step ${s.n}: ${said(s)}`, onclick: () => go(s.n) })));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   go(4).then(() => reel.play(!still));

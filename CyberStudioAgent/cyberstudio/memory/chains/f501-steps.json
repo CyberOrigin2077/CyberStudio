@@ -50,7 +50,7 @@
    "stage": "mimic",
    "status": "warn",
    "what": "Train one policy for each step",
-   "decision": "One policy per step, each on one GPU, checked every 200 rounds. 20 are kept: 15 passed the project's automatic check, 5 stayed over its 10 mm limit, by 0.6 to 13 mm, and were passed on agent review of the replay.",
+   "decision": "One policy per step, each on one GPU, checked every 200 rounds. 20 are kept: 15 passed the project's automatic check, 5 stayed over its 10 mm limit, by 0.6 to 13 mm. A person passed them while the project ran, and an agent reviewed each one again from recording and replay.",
    "numbers": {
     "policies": 20,
     "minutes_fastest": 8.1,
@@ -64,7 +64,7 @@
    "stage": "mimic",
    "status": "fail",
    "what": "Light the candles",
-   "decision": "Ten runs never got through this step. In the last one no episode reaches the end from the recorded start: the lighter's centre is 24 mm off and the points on it 58 mm.",
+   "decision": "Ten runs never got through this step. In the last one no episode reaches the end from the start of its path: the lighter's centre is 24 mm off and the points on it 58 mm.",
    "numbers": {
     "runs": 10,
     "rounds_of_the_last_run": 6000,
@@ -79,7 +79,7 @@
    "stage": "mimic",
    "status": "fail",
    "what": "Aim the glue gun at the base",
-   "decision": "Three runs, the last of 6,000 rounds. From the recorded start 13% of the episodes do not reach the end, and the base is 11.6 mm off with a limit of 10 mm, so no policy is kept.",
+   "decision": "Three runs, the last of 6,000 rounds. From the start of its path 13% of the episodes do not reach the end, and the base is 11.6 mm off with a limit of 10 mm, so no policy is kept.",
    "numbers": {
     "runs": 3,
     "rounds_of_the_last_run": 6000,
@@ -157,7 +157,7 @@
   {
    "id": "R2",
    "from_step": 4,
-   "when": "A policy holds from the recorded start",
+   "when": "A policy holds from the start of its path",
    "then": "Test it from starts along the reference as well, and require both. Then require the same result twice in a row, 200 rounds apart.",
    "support": {
     "episodes": 1

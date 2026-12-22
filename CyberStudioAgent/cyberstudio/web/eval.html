@@ -66,7 +66,7 @@
       <span class="count" id="clock"></span>
       <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed on agent review</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
+      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed by a person, agent reviewed</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
     </div>
     <div id="strip" role="group" aria-label="Steps"></div>
     <div class="pane-b"><canvas id="plot"></canvas></div>
@@ -124,12 +124,12 @@ function paint() {
       ? [el('div', { class: 'big' }, [mm(s.error_peak_mm), el('small', { text: 'mm' })]), el('div', { class: 'v2' }, [el('b', { style: `color:var(--${tone ? 'amber' : 'ac-hi'})`, text: 'Followed to the end' }), el('span', { text: 'largest error of the ' + s.object })])]
       : [el('div', { class: 'big', style: 'color:var(--ink-4)', text: '—' }), el('div', { class: 'v2' }, [el('b', { style: 'color:var(--ink-3)', text: 'No policy yet' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds in the last run, not passed` })])]),
     s.note ? el('div', { class: 'fact', text: s.note }) : null,
-    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review })]) : null,
+    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
     el('div', { class: 'sec' }, [el('h4', { text: 'Against the recording' }), el('ul', { class: 'checks' }, [
       s.policy ? li(under ? '' : 'warn', under ? `The ${s.object} stays on its path` : `The ${s.object}, over the ${doc.limit_mm} mm limit`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
       s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
       next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
-      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'automatic check' : 'agent review'),
+      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'automatic check' : 'a person, then agent review'),
       li('off', 'On a real hand', 'not run')])]),
     s.break ? el('p', { class: 'cap', text: `The join to step ${next.n} does not hold without a reset: ${s.break}.` }) : null,
     // Where this step sits in the chain, and the physical parameters its trajectory relies on.

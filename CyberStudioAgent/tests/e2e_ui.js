@@ -204,7 +204,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/data' });
   check('CyberData loads', await waitFor(`document.body.dataset.ready === 'data'`, 30000));
   check('CyberData lists scene types', await ev(`document.querySelectorAll('#scenes > *').length`) >= 3, await ev(`document.querySelectorAll('#scenes > *').length`));
-  check('CyberData marks the scene types without a recording as coming soon', await ev(`[...document.querySelectorAll('#scenes .row')].map(r => r.querySelector('.t2').textContent).join('|')`) === '1 real recording|Coming soon|Coming soon|Coming soon|Coming soon|Coming soon');
+  check('CyberData marks the scene types without a recording as coming soon', await ev(`[...document.querySelectorAll('#scenes .row')].map(r => r.querySelector('.t2').textContent).join('|')`) === '1 recording|Coming soon|Coming soon|Coming soon|Coming soon|Coming soon');
   check('CyberData shows a scene with its inspector', await ev(`document.getElementById('scene-name').textContent.trim().length > 0 && document.getElementById('insp').textContent.trim().length > 0`));
   check('CyberData offers the room of its recording', await ev(`document.getElementById('to-scene').getAttribute('href') + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === '/scene library,scene');
   await sleep(600);
@@ -254,6 +254,8 @@ function check(name, ok, detail = '') {
   await shot('flow_mimic');
   await ev(`setHash('step-20')`);
   check('the list scrolls to the step on show', await waitFor(`(() => { const r = document.querySelector('#rows .on').getBoundingClientRect(), p = document.querySelector('#list .pane-b').getBoundingClientRect(); return r.top >= p.top - 1 && r.bottom <= p.bottom + 1; })()`, 4000));
+  check('a step over the limit says that a person passed it before the agent reviewed it', /A person passed this step while the project ran/.test(await ev(`(document.querySelector('#inspb #review') || document.body).textContent`))
+        && /passed by a person, reviewed by an agent/.test(await ev(`document.getElementById('proc').textContent`)) && /PASSED BY A PERSON · AGENT REVIEWED/.test(await ev(`document.querySelector('.statusbar').textContent`)));
   await ev(`document.querySelector('#rows [data-step="14"]').click()`);
   check('a step without a policy is shown as planned motion', await waitFor(`rooms.step.step === 14`, 15000) && /NO POLICY YET/.test(await ev(`document.getElementById('tagline').textContent`)) && /not passed/.test(await ev(`document.getElementById('proc').textContent`)));
   await ev(`document.getElementById('row-pinch').click()`);
@@ -432,6 +434,7 @@ function check(name, ok, detail = '') {
   check('CyberMemory lists every deposit', await ev(`document.querySelectorAll('#rows > *').length`) >= mem.s + mem.c, await ev(`document.querySelectorAll('#rows > *').length`));
   check('CyberMemory opens on the first procedure', /trainable motion/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
   check('A procedure step says when, how to judge, what to change and when to accept', await ev(`[...document.querySelectorAll('#insp .sop b')].map(b => b.textContent).join(' ')`) === 'When Agent checks Agent changes Agent accepts' && await ev(`!!document.querySelector('#insp .case .gain')`));
+  check('A procedure says that its corrections came from people', /Corrections that people gave/.test(await ev(`(document.querySelector('#insp #source') || document.createElement('i')).textContent`)));
   check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_memory');

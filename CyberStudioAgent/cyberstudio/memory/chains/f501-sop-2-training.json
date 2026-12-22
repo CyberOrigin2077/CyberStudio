@@ -7,6 +7,7 @@
  "recording": "F501",
  "outcome": "partial",
  "skills": [],
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
  "steps": [
   {
    "n": 1,

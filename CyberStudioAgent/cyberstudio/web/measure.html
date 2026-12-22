@@ -112,7 +112,7 @@
 const { el } = Flow;
 const vRec = document.getElementById('v-rec'), vSim = document.getElementById('v-sim'), plot = document.getElementById('plot'), ctx = plot.getContext('2d');
 const GLOVE = '255 138 60', SIMC = '64 208 232';
-let runs = {}, run = 'model', sim = null, ref = null, fit = null, twin = null;
+let runs = {}, run = 'model', sim = null, ref = null, fit = null, twin = null, step8 = null;
 let s = 0, W = 1, playing = false, rate = .5, last = 0, drag = false, hot = -1;
 const GL = 132, GR = 168;
 
@@ -271,7 +271,8 @@ function result() {
     el('details', { class: 'fold', style: 'margin-top:4px' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
       el('li', { text: 'The hand twin is the recorded pose played back in the scene. It is not simulated and it shows no force.' }),
       el('li', { text: 'The glove signal is raw and not calibrated to force: it says when a site touches, not how hard. Each site is drawn against its own peak.' }),
-      el('li', { text: `Forces on CyberDex are simulated. Object mass ${sim.assumed.object_mass_kg} kg is assumed; fingertip friction ${mu} is ${fitted ? 'fitted to this recording in simulation' : 'the hand model\'s value'}.` }),
+      el('li', { text: `Forces on CyberDex are simulated. Fingertip friction ${mu} is ${fitted ? 'fitted to this recording in simulation' : 'the hand model\'s value'}.` }),
+      el('li', { id: 'mass-note', text: `Object mass ${Math.round(sim.assumed.object_mass_kg * 1000)} g is assumed: the piece was not weighed.` + (step8 ? ` The policy for the same grasp, step ${step8.n} in CyberMimic, was trained at ${Math.round(step8.mass_kg * 1000)} g.` : '') }),
       el('li', { text: 'The gift box is not simulated. The piece is pinned where it rests until the recorded lift; the dashed outline marks that support.' }),
       el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one, and their place on the twin is approximate.' }),
       el('li', { text: 'No policy, no GPU, no real hand.' }),
@@ -343,6 +344,8 @@ const status = Flow.status('CyberPhysics · Pinch');
     if (fit && fit.replay) { runs.fit = fit.replay; document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction); }
     else document.getElementById('run-fit').disabled = true;
     sim = runs.model; W = sim.steps * sim.step_s;
+    // The step of CyberMimic that takes the same piece out of the box, trained at another mass.
+    Flow.json('/assets/f501/steps.json').then(d => { step8 = d.steps.find(s => s.id === 'tbase'); draw(); }).catch(() => {});
     vRec.src = '/assets/scribe/' + sim.media.recording;
     if (head) {
       try {

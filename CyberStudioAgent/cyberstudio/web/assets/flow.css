@@ -100,7 +100,7 @@ a.x-row:hover { text-decoration: none; border-color: var(--ac-line); background:
 .x-row small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); }
 
 /* Where a physical value comes from. Pinch and Objects file their values under the same five labels. */
-.k-fit {--k:#8cdeed} .k-measured {--k:#70eac1} .k-derived {--k:#b6a2f5} .k-prior {--k:#e9bd72} .k-numerical {--k:#7f8f90}
+.k-fit {--k:#8cdeed} .k-measured {--k:#70eac1} .k-hand {--k:#d6dc8a} .k-derived {--k:#b6a2f5} .k-prior {--k:#e9bd72} .k-numerical {--k:#7f8f90}
 .origins { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; margin: 8px 0 7px; font-size: 11.5px; color: var(--ink-3); }
 .origins em { font: 500 11px var(--sans); font-style: normal; color: var(--k); white-space: nowrap; }
 .origins em::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--k); }

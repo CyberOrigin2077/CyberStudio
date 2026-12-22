@@ -126,8 +126,8 @@ function drawSide() {
   const d = (title, before, after, unit, note) => el('div', { class: 'd' }, [el('h5', { text: title }), el('div', {}, [el('s', { text: before }), el('em', { text: '→' }), el('b', { text: after }), unit ? el('em', { text: unit }) : null]), el('p', { text: note })]);
   document.getElementById('delta').replaceChildren(
     d('Carried', Math.round(b.carried_share * n) + '/' + n, Math.round(f.carried_share * n) + '/' + n, 'starts', `friction ${b.pad_friction} → ${f.pad_friction}. The ${n - Math.round(f.carried_share * n)} starts still lost are left for a policy.`),
-    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the recorded start alone it is ${rep.agreement.toFixed(2)}.`),
-    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the recorded start alone it is ${rep.object_error_mm.mean_while_held} mm.`));
+    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the start of its path alone it is ${rep.agreement.toFixed(2)}.`),
+    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the start of its path alone it is ${rep.object_error_mm.mean_while_held} mm.`));
   const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
   document.getElementById('inspb').replaceChildren(
     el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'NOT MEASURED ON HARDWARE')]),
