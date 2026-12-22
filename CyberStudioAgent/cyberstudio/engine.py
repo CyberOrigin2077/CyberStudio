@@ -118,7 +118,7 @@ def _skill_view(pkg) -> dict:
     ref = m.get("reference")
     view = {
         "id": m["id"], "kind": m["kind"], "version": m.get("version", "0.0.0"), "author": m.get("author"),
-        "name": m["name"], "name_cn": m.get("name_cn", m["name"]),
+        "name": m["name"],
         "category": m.get("category", ""), "embodiment": m["embodiment"].get("label", m["embodiment"]["robot"]),
         "reset_mode": m.get("mode", "Simulation"), "description": m["description"],
         "stages": list(m.get("stages", [])), "failure_modes": list(m.get("failure_modes", [])),
@@ -170,7 +170,7 @@ def task_meta() -> dict:
         "id": TASK_ID,
         "request": "Can two hands unbox, glue and assemble a Christmas tree without a reset?",
         "stages": [
-            {"id": s["id"], "idx": s["idx"], "group": s["group"], "label": s["label"], "label_cn": s["label_cn"], "policies": owners[s["id"]]}
+            {"id": s["id"], "idx": s["idx"], "group": s["group"], "label": s["label"], "policies": owners[s["id"]]}
             for s in STAGES
         ],
         "policies": POLICY_ORDER,
@@ -605,7 +605,7 @@ def run_chain_practice(
             out[sid] = mu
         return out
 
-    def add_round(label: str, label_cn: str, policies, warp: bool, train_trials: int, note: str) -> dict:
+    def add_round(label: str, policies, warp: bool, train_trials: int, note: str) -> dict:
         nonlocal total
         t0 = time.monotonic()
         res = _eval_chain(policies, warp, rng, recovery_demo=human_demo_boost)
@@ -615,7 +615,6 @@ def run_chain_practice(
         entry = {
             "round_idx": len(history) + 1,
             "label": label,
-            "label_cn": label_cn,
             "sim_trials": train_trials + res["runs"],
             "training_trials": train_trials,
             "success_rate": res["success_rate"],
@@ -636,7 +635,7 @@ def run_chain_practice(
     # Round 1: every policy trained from the demonstrated start.
     p1 = train_all(demo_sampler, False, cem_rounds)
     alone = {sid: _success_rate(_MODELS[sid], p1[sid], demo_sampler(sid), False, 200, rng) for sid in POLICY_ORDER}
-    add_round("Original starts", "按示范起点训练", p1, False, budget_trials,
+    add_round("Original starts", p1, False, budget_trials,
               "Each policy passes on its own; the chain is run with no reset.")
 
     # CyberPhysics-Diag: compare each policy on its own start vs. the state it is actually handed.
@@ -655,18 +654,18 @@ def run_chain_practice(
 
     # Round 2: same budget, trained from actual hand-offs, original reference motion.
     p2 = train_all(handoff_sampler, False, cem_rounds)
-    add_round("Actual hand-offs", "从真实交接状态训练", p2, False, budget_trials,
+    add_round("Actual hand-offs", p2, False, budget_trials,
               "Same training budget; start states now come from the previous policy.")
 
     # Round 3: same budget, actual hand-offs, reference motion realigned to each start.
     p3 = train_all(handoff_sampler, True, cem_rounds)
-    add_round("Hand-offs + realigned motion", "真实交接 + 重对齐参考动作", p3, True, budget_trials,
+    add_round("Hand-offs + realigned motion", p3, True, budget_trials,
               "Same training budget; the reference motion is realigned to each start state.")
 
     # Round 4: keep the fix, train longer.
     extra_rounds = cem_rounds * 2
     p4 = train_all(handoff_sampler, True, extra_rounds, init=p3)
-    fixed = add_round("More training", "继续训练", p4, True, extra_rounds * trials * len(POLICY_ORDER),
+    fixed = add_round("More training", p4, True, extra_rounds * trials * len(POLICY_ORDER),
                       "Round-3 setup with a longer training run.")
     randomized = _eval_chain(p4, True, rng, randomized=True, recovery_demo=human_demo_boost)
     total += randomized["runs"]
@@ -674,15 +673,12 @@ def run_chain_practice(
     final_breaks = fixed["breaks"]
     if fixed["base_on_side_failures"] and fixed["base_on_side_failures"] >= max(final_breaks.values() or [0]) * 0.5:
         residual = "The base comes to rest on its side after the parts are poured and stays out of reach"
-        residual_cn = "倒出零件后底座侧躺在桌上，手够不到"
     elif fixed["top_break_stage"]:
         st = STAGE_BY_ID[fixed["top_break_stage"]]
         owner = next(s for s in POLICY_ORDER if st["id"] in CYBERHUB_SKILLS[s]["stages"])
         residual = CYBERHUB_SKILLS[owner]["failure_modes"][0]
-        residual_cn = f"第 {st['idx']:02d} 阶段「{st['label_cn']}」仍是最常见的断点"
     else:
         residual = task["failure_modes"][0]
-        residual_cn = "这一轮评测里没有观察到断点"
 
     # 95% half-width for the difference between two success rates measured on CHAIN_RUNS runs each.
     p3r, p4r = history[2]["success_rate"] / 100.0, history[3]["success_rate"] / 100.0
@@ -699,7 +695,6 @@ def run_chain_practice(
         "task_id": TASK_ID,
         "runs_per_eval": CHAIN_RUNS,
         "stage_labels": [s["label"] for s in STAGES],
-        "stage_labels_cn": [s["label_cn"] for s in STAGES],
         "rounds": chain_rounds,
         "handoff_diagnosis": sorted(handoffs, key=lambda h: h["drop_pp"], reverse=True),
         "policy_alone_pct": alone,
@@ -708,7 +703,6 @@ def run_chain_practice(
         "fixed_start": {"successes": fixed["successes"], "runs": fixed["runs"], "success_rate": fixed["success_rate"]},
         "randomized_start": {"successes": randomized["successes"], "runs": randomized["runs"], "success_rate": randomized["success_rate"]},
         "residual_failure": residual,
-        "residual_failure_cn": residual_cn,
         "more_training_delta_pp": more_training_delta_pp,
         "eval_noise_pp": eval_noise_pp,
         "saved_methods": SAVED_METHODS,

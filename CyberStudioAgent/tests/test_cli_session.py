@@ -94,7 +94,7 @@ class ParseTests(unittest.TestCase):
                          ("command", "practice", ["cut-tape", "--seed", "7", "--rounds", "3"]))
         self.assertEqual(tui.parse_line("/arena submit chain --author 'Ada L'"), ("command", "arena", ["submit", "chain", "--author", "Ada L"]))
         self.assertEqual(tui.parse_line("where did it break?"), ("chat", "where did it break?", []))
-        self.assertEqual(tui.parse_line(" 练习开箱 "), ("chat", "练习开箱", []))
+        self.assertEqual(tui.parse_line(" practice open-box "), ("chat", "practice open-box", []))
 
     def test_aliases_case_and_a_bare_slash(self):
         self.assertEqual(tui.parse_line("/?"), ("command", "help", []))
@@ -128,15 +128,15 @@ class TermTests(unittest.TestCase):
 
     def test_width_counts_wide_characters_and_skips_colour_codes(self):
         self.assertEqual(term.display_width("abc"), 3)
-        self.assertEqual(term.display_width("组装"), 4)
-        self.assertEqual(term.display_width(self.colour.ok("组装 ok")), 7)
+        self.assertEqual(term.display_width("\U0001F332\U0001F381"), 4)
+        self.assertEqual(term.display_width(self.colour.ok("\U0001F332\U0001F381 ok")), 7)
 
     def test_table_columns_line_up_with_and_without_colour(self):
-        rows = [[("cut-tape", "bold"), "7", "组装"], ["assembling-christmas", "128", ("x", "red")]]
+        rows = [[("cut-tape", "bold"), "7", "\U0001F332\U0001F381"], ["assembling-christmas", "128", ("x", "red")]]
         plain = term.table(self.plain, ["Skill", "Runs", "Name"], rows, right=(1,))
         self.assertEqual([term.strip_ansi(line) for line in term.table(self.colour, ["Skill", "Runs", "Name"], rows, right=(1,))], plain)
         self.assertEqual(plain[0], "  Skill                 Runs  Name")
-        self.assertEqual(plain[1], "  cut-tape                 7  组装")
+        self.assertEqual(plain[1], "  cut-tape                 7  \U0001F332\U0001F381")
         self.assertEqual(plain[2], "  assembling-christmas   128  x")
 
     def test_bar_keeps_its_width(self):
@@ -147,7 +147,7 @@ class TermTests(unittest.TestCase):
         self.assertEqual(term.bar(self.plain, 1.0, cells=4), "████")
 
     def test_wrap_stays_inside_the_width(self):
-        text = "Practice numbers are surrogate. 练习模型的数字不是物理仿真的结果 and no real-hardware results exist. " * 3
+        text = ("Practice numbers are surrogate. " + "\U0001F332" * 16 + " and no real-hardware results exist. ") * 3
         lines = term.wrap(text, 40, "  ")
         self.assertGreater(len(lines), 3)
         for line in lines:

@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Assemble Tree",
-  "name_cn": "装树并立稳",
   "category": "Assemble · Bimanual Insertion",
   "description": "The left hand steadies the base, the right hand mounts the tree, presses, holds, then lets go first.",
   "embodiment": {

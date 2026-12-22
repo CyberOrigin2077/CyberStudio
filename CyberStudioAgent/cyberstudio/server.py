@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__, arena
+from cyberstudio import __version__, arena, cybermemory
 from cyberstudio.backends import list_backends
 from cyberstudio.connect import cli_name, mcp_config
 from cyberstudio.engine import (
@@ -128,47 +128,49 @@ mimetypes.add_type("font/woff2", ".woff2")
 
 
 SKILL_KEYWORDS = [
-    ("cut-tape", ["割", "划开", "胶带", "tape", "knife", "美工刀"]),
-    ("open-box", ["开箱", "箱盖", "打开纸箱", "打开箱", "flap", "open box", "open-box"]),
-    ("lift-box", ["抬箱", "抬起", "lift"]),
-    ("pour-parts", ["倒出", "倒零件", "pour"]),
-    ("tidy-up", ["推开", "推箱", "tidy", "push"]),
-    ("glue-base", ["胶枪", "打胶", "涂胶", "glue"]),
-    ("assemble-tree", ["装树", "装上", "立稳", "mount", "assemble tree", "assemble-tree"]),
-    (TASK_ID, ["圣诞", "christmas", "xmas", "全流程", "整条", "组装", "chain", "end to end", "12 stage", "12 个阶段"]),
+    ("cut-tape", ["tape", "knife"]),
+    ("open-box", ["flap", "open box", "open the box", "open-box"]),
+    ("lift-box", ["lift"]),
+    ("pour-parts", ["pour"]),
+    ("tidy-up", ["tidy", "push"]),
+    ("glue-base", ["glue"]),
+    ("assemble-tree", ["mount", "assemble tree", "assemble the tree", "assemble-tree"]),
+    (TASK_ID, ["christmas", "xmas", "chain", "end to end", "whole task", "12 stage"]),
 ]
 
 
 def _chain_lines(rep: dict) -> str:
     chain = rep["chain"]
     lines = [
-        f"• R{r['round_idx']} {r['label_cn']}：**{r['success_rate']}%**（{r['chain_successes']}/{r['chain_runs']} 次完整跑通）"
+        f"• R{r['round_idx']} {r['label']}: **{r['success_rate']}%** ({r['chain_successes']}/{r['chain_runs']} full runs completed)"
         for r in chain["rounds"]
     ]
     rs = chain["randomized_start"]
-    lines.append(f"• 随机起点复测：{rs['success_rate']}%（{rs['successes']}/{rs['runs']}）")
+    lines.append(f"• Randomized-start retest: {rs['success_rate']}% ({rs['successes']}/{rs['runs']})")
     delta, noise = chain.get("more_training_delta_pp"), chain.get("eval_noise_pp")
     if delta is not None and noise is not None and abs(delta) <= noise:
-        lines.append(f"• R3→R4 相差 {delta:+} 个百分点，在 {chain['runs_per_eval']} 次评测的抽样误差（±{noise}）以内：继续训练没有带来可分辨的提升。")
+        lines.append(f"• R3→R4 differ by {delta:+} percentage points, inside the sampling noise (±{noise}) of {chain['runs_per_eval']} "
+                     "evaluation runs: more training brought no measurable gain.")
     return "\n".join(lines)
 
 
-def _diagnosis_cn(rep: dict) -> str:
+def _diagnosis(rep: dict) -> str:
     chain = rep["chain"]
     worst = chain["handoff_diagnosis"][0]
     alone = chain["policy_alone_pct"].values()
     r1 = chain["rounds"][0]
     stage_no = max(range(len(r1["stage_done"])), key=lambda i: (r1["stage_done"][i - 1] if i else r1["chain_runs"]) - r1["stage_done"][i])
     return (
-        f"7 个策略单独测都能过（{min(alone)}%–{max(alone)}%），接起来就断。"
-        f"R1 里整条链最常断在第 {stage_no + 1:02d} 阶段「{chain.get('stage_labels_cn', chain['stage_labels'])[stage_no]}」。"
-        f"交接落差最大的是 `{worst['policy']}`：单独成功率 {worst['alone_pct']}%，接在 `{worst['handed_over_by']}` 后面只剩 {worst['after_handoff_pct']}%。"
-        "原因是上一个策略留下的状态，不是它训练时见过的起点。"
+        f"All 7 policies pass when tested alone ({min(alone)}%–{max(alone)}%), but the chain breaks once they are joined. "
+        f"In R1 the chain breaks most often at stage {stage_no + 1:02d}, {chain['stage_labels'][stage_no]}. "
+        f"The largest hand-off drop is `{worst['policy']}`: {worst['alone_pct']}% alone, "
+        f"{worst['after_handoff_pct']}% when it follows `{worst['handed_over_by']}`. "
+        "The cause is the state the previous policy leaves behind, which is not a start it saw in training."
     )
 
 
 def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
-    """Keyword router so users can talk to the body in Chinese or English."""
+    """Keyword router so users can talk to the body in plain English."""
     msg = message.strip()
     low = msg.lower()
     state = ws.load_state()
@@ -178,25 +180,27 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
     matched_skill = next((sid for sid, kws in SKILL_KEYWORDS if any(k in low for k in kws)), None)
     last = state.get("last_report") or {}
 
-    if any(k in low for k in ["真机", "real eval", "real-eval", "real robot", "real hardware", "submit", "提交", "评测"]):
+    if any(k in low for k in ["real eval", "real-eval", "real robot", "real hardware", "real-hardware", "submit"]):
         sid = matched_skill or state.get("active_skill") or TASK_ID
         ticket = ws.submit_real_eval(sid, requester="Workspace User")
         action = {"type": "real_eval", "ticket": ticket}
         reply = (
-            f"已把 `{sid}` 的策略和练习证书打包成一张真机验证工单，保存在本机的 `real_eval_queue/`。\n"
+            f"Packed the policy and the practice certificate of `{sid}` into a real-hardware evaluation ticket, "
+            "saved on this machine in `real_eval_queue/`.\n"
             f"• Ticket ID: `{ticket['ticket_id']}`\n"
             f"• Bundle SHA-256: `{ticket['bundle_sha256'][:16]}...`\n"
-            "• 状态：仅本地工单。这个版本还没有接入远程真机实验室，工单没有发出，也没有排期。"
-            "目前的成功率来自练习模型，真机还没有跑过。"
+            "• Status: local ticket only. This version is not connected to a remote hardware lab, so the ticket was not sent "
+            "and nothing is scheduled. The success rate so far comes from the practice model. Nothing has run on real hardware."
         )
-    elif any(k in low for k in ["飞书", "晨报", "feishu", "report", "汇报"]):
+    elif any(k in low for k in ["feishu", "report"]):
         preview = format_morning_report(state)
         action = {"type": "report_preview", "preview": preview}
-        reply = "这是最新的 **Morning Practice Report**。接入的 Agent 可以用 `get_morning_report` 取走并通过自己的渠道发送，也可以点右上角「Send Feishu Report」：\n\n" + preview
-    elif any(k in low for k in ["练", "学", "practice", "train", "overnight", "通宵", "learn", "can two hands"]):
+        reply = ("Here is the latest **Morning Practice Report**. A connected agent can fetch it with `get_morning_report` and send it "
+                 "through its own channel, or you can use the report button in the header:\n\n" + preview)
+    elif any(k in low for k in ["practice", "train", "overnight", "learn", "can two hands"]):
         sid = matched_skill or state.get("active_skill") or TASK_ID
-        boost = 0.6 if any(k in low for k in ["手套", "demo", "glove", "示范"]) else 0.0
-        rounds = 5 if any(k in low for k in ["通宵", "overnight", "深度"]) else 4
+        boost = 0.6 if any(k in low for k in ["demo", "glove"]) else 0.0
+        rounds = 5 if any(k in low for k in ["overnight", "deep"]) else 4
         try:
             summary = ws.practice(skill_id=sid, rounds=rounds, trials_per_round=280, human_demo_boost=boost,
                                   agent={"via": "http", "client": "web-workspace-chat"})
@@ -204,82 +208,91 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
             summary = None
             st = ws.load_state()
             reply = (
-                f"这次练习没有开始：练习预算不够了（已用 ${st['budget_used_usd']:.2f} / ${st['budget_limit_usd']:.2f}）。\n"
+                f"Practice did not start: the practice budget is used up (${st['budget_used_usd']:.2f} of ${st['budget_limit_usd']:.2f}).\n"
                 f"• {exc}\n"
-                "可以先说「它在哪一步断掉的？」看上一次的结果，或者提高预算后再练。"
+                "Ask \"where did it break?\" to see the last result, or raise the budget and practice again."
             )
         action = {"type": "practice", "report": summary} if summary else None
-        demo_note = "（已加入 CyberGlove 纠偏示范）" if boost > 0 else ""
+        demo_note = " (with a CyberGlove recovery demo)" if boost > 0 else ""
         if summary is None:
             pass
         elif summary.get("chain"):
             reply = (
-                f"练完了{demo_note}。两只 Virtual CyberDex 把「组装圣诞树」12 个阶段不重置地跑了 {len(summary['chain']['rounds'])} 轮，"
-                f"共 **{summary['total_sim_trials']:,} 次**仿真试验：\n"
+                f"Practice finished{demo_note}. Two Virtual CyberDex hands ran the 12 stages of Assembling Christmas with no reset "
+                f"for {len(summary['chain']['rounds'])} rounds, **{summary['total_sim_trials']:,}** simulated trials in all:\n"
                 f"{_chain_lines(summary)}\n"
-                f"• 断在哪：{_diagnosis_cn(summary)}\n"
-                f"• 怎么修的：改成从真实交接状态开始练，并把参考动作对齐到每个新起点。R1–R3 训练预算相同。\n"
-                f"• 还没解决：{summary['chain'].get('residual_failure_cn') or summary['chain']['residual_failure']}\n"
-                f"• 闸门：{summary['cyberphysics_fast_gate']}\n"
-                f"• 证据级别：`{summary['evidence']}`（练习模型，不是物理仿真）。种子 {summary['seed']}，可用 `cyberstudio verify` 复现。\n"
-                "经验已写进 `MEMORY.md`，中间的 3D 视窗正在回放 12 个阶段的关键帧预览。要我出晨报，还是开一张真机验证工单？"
+                f"• Where it breaks: {_diagnosis(summary)}\n"
+                "• What fixed it: training from the actual hand-off states, with the reference motion realigned to each new start. "
+                "R1–R3 use the same training budget.\n"
+                f"• Still open: {summary['chain']['residual_failure']}\n"
+                f"• Gate: {summary['cyberphysics_fast_gate']}\n"
+                f"• Evidence level: `{summary['evidence']}` (practice model, not a physics simulation). "
+                f"Seed {summary['seed']}, reproducible with `cyberstudio verify`.\n"
+                "The lessons are written to `MEMORY.md`, and the 3D view is replaying the keyframe preview of the 12 stages. "
+                "Do you want the morning report, or a real-hardware evaluation ticket?"
             )
         else:
             reply = (
-                f"练完了{demo_note}。`{sid}` 从上一个策略真实留下的状态开始，共 **{summary['total_sim_trials']:,} 次**仿真试验：\n"
-                f"• 仿真成功率：**{summary['initial_success_rate']}% → {summary['final_success_rate']}%**\n"
-                f"• CyberPhysics-Diag：{summary['dominant_failure']}\n"
-                f"• 闸门：{summary['cyberphysics_fast_gate']}\n"
-                "单个策略过关不代表整条链能过。说「通宵练习组装圣诞树」可以把 7 个策略接起来测。"
+                f"Practice finished{demo_note}. `{sid}` started from the state the previous policy actually leaves behind, "
+                f"**{summary['total_sim_trials']:,}** simulated trials in all:\n"
+                f"• Simulated success rate: **{summary['initial_success_rate']}% → {summary['final_success_rate']}%**\n"
+                f"• CyberPhysics-Diag: {summary['dominant_failure']}\n"
+                f"• Gate: {summary['cyberphysics_fast_gate']}\n"
+                "One policy passing does not mean the whole chain passes. "
+                "Say \"practice Assembling Christmas overnight\" to test the 7 policies joined together."
             )
-    elif any(k in low for k in ["哪一步", "哪里", "为什么", "断", "why", "where", "break", "诊断", "diagnos", "失败"]):
+    elif any(k in low for k in ["why", "where", "break", "diagnos", "fail"]):
         if last.get("chain"):
             action = {"type": "diagnosis", "handoffs": last["chain"]["handoff_diagnosis"]}
             reply = (
-                f"{_diagnosis_cn(last)}\n{_chain_lines(last)}\n"
-                f"• 还没解决：{last['chain'].get('residual_failure_cn') or last['chain']['residual_failure']}"
+                f"{_diagnosis(last)}\n{_chain_lines(last)}\n"
+                f"• Still open: {last['chain']['residual_failure']}"
             )
         else:
-            reply = "我还没有把整条链跑过。先说「通宵练习组装圣诞树」，我跑完会告诉你断在哪一步。"
-    elif any(k in low for k in ["演示", "播放", "回放", "走一遍", "replay", "play", "show", "full run"]):
+            reply = ("I have not run the whole chain yet. Say \"practice Assembling Christmas overnight\" first, "
+                     "and I will tell you where it breaks.")
+    elif any(k in low for k in ["replay", "play", "show", "full run"]):
         target = matched_skill if matched_skill and matched_skill != TASK_ID else "all"
         res = ws.play_stage(target)
         action = {"type": "stage", "stages": res["stages"]}
-        names = "、".join(STAGE_BY_ID[s]["label_cn"] for s in res["stages"])
-        reply = f"正在 3D 视窗里用两只手回放 {len(res['stages'])} 个阶段：{names}。这是按阶段关键帧生成的运动预览。"
-    elif not matched_skill and any(k in low for k in ["张开", "松开", "open", "reset", "复位"]):
+        names = ", ".join(STAGE_BY_ID[s]["label"] for s in res["stages"])
+        reply = (f"Replaying {len(res['stages'])} stages with both hands in the 3D view: {names}. "
+                 "This is a motion preview built from per-stage keyframes.")
+    elif not matched_skill and any(k in low for k in ["open", "reset", "release"]):
         ws.set_pose("open")
         action = {"type": "pose", "pose": "open"}
-        reply = "两只手都已回到 `open` 张开姿态，每只手 11 路原始触觉通道回到基线。"
-    elif not matched_skill and any(k in low for k in ["抓", "握", "grasp", "hold", "捏", "pinch", "扳机", "trigger"]):
-        if "扳机" in low or "trigger" in low:
+        reply = "Both hands are back in the `open` pose, and the 11 raw tactile channels of each hand are back at baseline."
+    elif not matched_skill and any(k in low for k in ["grasp", "hold", "pinch", "trigger"]):
+        if "trigger" in low:
             pose, hand = "trigger_pull", "right"
-        elif "捏" in low or "pinch" in low:
+        elif "pinch" in low:
             pose, hand = "tree_pinch", "right"
         else:
             pose, hand = "grasp", "both"
         ws.set_pose(pose, hand=hand)
         action = {"type": "pose", "pose": pose, "hand": hand}
-        reply = f"已执行 `{pose}`（{'双手' if hand == 'both' else '右手'}），关节都在 CyberDex 的安全限位内。右侧可以看到每只手 11 路 200 Hz 原始触觉读数。"
+        reply = (f"Ran `{pose}` ({'both hands' if hand == 'both' else 'right hand'}). Every joint is inside the CyberDex safety limits. "
+                 "The panel on the right shows the raw 200 Hz readings of the 11 tactile channels of each hand.")
     elif matched_skill:
         ws.install_skill(matched_skill)
         res = ws.play_stage(matched_skill)
         action = {"type": "stage", "stages": res["stages"]}
         reply = (
-            f"已安装 `{matched_skill}`（{CYBERHUB_SKILLS[matched_skill]['name_cn']}），并在 3D 视窗回放它的 {len(res['stages'])} 个阶段。"
-            f"说「练习 {CYBERHUB_SKILLS[matched_skill]['name_cn']}」开始仿真练习。"
+            f"Installed `{matched_skill}` ({CYBERHUB_SKILLS[matched_skill]['name']}) and replayed its {len(res['stages'])} stages "
+            f"in the 3D view. Say \"practice {matched_skill}\" to start practice in simulation."
         )
     else:
         reply = (
-            f"我是 {ws.display_name}：两只 Virtual CyberDex v1，每只手 23-DoF。我的任务是把一个密封纸箱变成一棵立起来的圣诞树，12 个阶段，中途不重置。你可以让我：\n"
-            "1. **通宵练习整条链**：「通宵练习组装圣诞树」\n"
-            "2. **问断点**：「它在哪一步断掉的？」\n"
-            "3. **只练一个策略**：「练习开箱」「练习打胶」「用 CyberGlove 示范再练一次」\n"
-            "4. **回放**：「回放 12 个阶段」\n"
-            "5. **闭环**：「发飞书晨报」「提交真机验证」\n"
-            "左侧可以直接改 `BODY.yaml` 和 `MEMORY.md`，也可以用 MCP 或插件接入 Claude Code、Codex、OpenClaw 等智能体。"
+            f"I am {ws.display_name}: two Virtual CyberDex v1 hands, 23-DoF each. My task is to turn a sealed carton into a standing "
+            "Christmas tree in 12 stages with no reset. You can ask me to:\n"
+            "1. **Practice the whole chain overnight**: \"practice Assembling Christmas overnight\"\n"
+            "2. **Find the break**: \"where did it break?\"\n"
+            "3. **Practice one policy**: \"practice open-box\", \"practice glue-base\", \"practice again with a CyberGlove demo\"\n"
+            "4. **Replay**: \"replay the 12 stages\"\n"
+            "5. **Close the loop**: \"send the Feishu report\", \"submit a real-hardware evaluation\"\n"
+            "You can edit `BODY.yaml` and `MEMORY.md` on the left, or connect agents such as Claude Code, Codex and OpenClaw "
+            "through MCP or a plugin."
         )
-
     state = ws.load_state()
     state.setdefault("chat_log", []).append({"role": "user", "ts": user_ts, "text": msg})
     state["chat_log"].append({"role": "agent", "ts": time.strftime("%H:%M", time.localtime()), "text": reply})
@@ -287,6 +300,18 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
     ws.save_state(state)
     return {"reply": reply, "action": action, "state": state}
 
+
+# Pages and the file each one serves. `/` is the overview of the whole flow; the body workspace is at `/workspace`.
+PAGES = {
+    "/": "home.html", "/home": "home.html",
+    "/workspace": "index.html", "/index.html": "index.html",
+    "/data": "data.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
+    "/mimic": "mimic.html", "/measure": "measure.html", "/cyberphysics": "measure.html", "/memory": "memory.html",
+    "/replay": "replay.html", "/replay.html": "replay.html",
+    "/arena": "arena.html", "/arena.html": "arena.html",
+    "/physics": "physics.html", "/physics.html": "physics.html",
+}
+MEDIA_ROOT = HOME / "media"
 
 class CyberStudioHandler(BaseHTTPRequestHandler):
     server_version = "CyberStudio/" + __version__
@@ -310,23 +335,50 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return {}
         return json.loads(self.rfile.read(n).decode("utf-8"))
 
-    def _serve_file(self, path: Path) -> None:
+    def _serve_file(self, path: Path, download: bool = False) -> None:
         if not path.exists() or not path.is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         mime, encoding = mimetypes.guess_type(str(path))
-        data = path.read_bytes()
-        self.send_response(200)
+        size = path.stat().st_size
+        start, end, status = 0, size - 1, 200
+        spec = self.headers.get("Range") or ""
+        if spec.startswith("bytes=") and not encoding and size:   # a video element seeks with byte ranges
+            first, _, last = spec[6:].split(",")[0].strip().partition("-")
+            try:
+                if first:
+                    start, end = int(first), min(int(last), size - 1) if last else size - 1
+                else:
+                    start = max(0, size - int(last))
+            except ValueError:
+                start, end = 0, size - 1
+            else:
+                if start > end or start >= size:
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                status = 206
+        with path.open("rb") as fh:
+            fh.seek(start)
+            data = fh.read(end - start + 1)
+        self.send_response(status)
         self.send_header("Content-Type", mime or "application/octet-stream")
         if encoding:   # recordings are stored gzipped; the browser unpacks them
             self.send_header("Content-Encoding", encoding)
+        else:
+            self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
-        if path.suffix in (".webm", ".mp4"):
+        if download:
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.end_headers()
-        self.wfile.write(data)
-
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):   # the player dropped a range it no longer needs
+            pass
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
@@ -334,14 +386,21 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/mcp":
             return self._mcp("GET")
-        if parsed.path in ("/", "/index.html"):
-            return self._serve_file(WEB_ROOT / "index.html")
-        if parsed.path in ("/replay", "/replay.html"):
-            return self._serve_file(WEB_ROOT / "replay.html")
-        if parsed.path in ("/arena", "/arena.html"):
-            return self._serve_file(WEB_ROOT / "arena.html")
-        if parsed.path in ("/physics", "/physics.html"):
-            return self._serve_file(WEB_ROOT / "physics.html")
+        if parsed.path in PAGES:
+            return self._serve_file(WEB_ROOT / PAGES[parsed.path])
+        if parsed.path.startswith("/media/"):   # large recordings the user keeps outside the package, for example the head-camera video
+            name = parsed.path[len("/media/"):]
+            if not name or "/" in name or name.startswith("."):
+                return self.send_error(HTTPStatus.FORBIDDEN)
+            return self._serve_file(MEDIA_ROOT / name)
+        if parsed.path == "/api/media":   # lets a page ask before it loads, so a missing recording is a notice and not a failed request
+            names = sorted(p.name for p in MEDIA_ROOT.iterdir() if p.is_file() and not p.name.startswith(".")) if MEDIA_ROOT.is_dir() else []
+            return self._send_json({"files": names})
+        if parsed.path == "/api/memory":
+            try:
+                return self._send_json(cybermemory.index())
+            except Exception as exc:
+                return self._send_json({"error": str(exc)}, status=400)
         if parsed.path == "/api/arena":
             try:
                 return self._send_json(arena.board((qs.get("season") or [arena.DEFAULT_SEASON])[0], (qs.get("unit") or [None])[0]))
@@ -403,7 +462,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             target = (ws.dir / clip["path"]).resolve() if clip else None
             if target is None or ws.dir.resolve() not in target.parents:
                 return self.send_error(HTTPStatus.NOT_FOUND)
-            return self._serve_file(target)
+            return self._serve_file(target, download=True)
 
         if parsed.path == "/api/file":
             rel = (qs.get("path") or ["MEMORY.md"])[0]
@@ -529,10 +588,16 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._send_json({"error": str(exc)}, status=400)
 
 
+class StudioServer(ThreadingHTTPServer):
+    # The stdlib backlog of 5 resets connections when a few browsers open a screen at once:
+    # each screen fetches a dozen assets over parallel connections.
+    request_queue_size = 128
+
+
 def run_server(host: str = "127.0.0.1", port: int = 8791) -> None:
     PhysicalWorkspace("Adam").ensure_initialized()
-    srv = ThreadingHTTPServer((host, port), CyberStudioHandler)
-    sys.stderr.write(f"\n[CyberStudio] Adam's Workspace live at http://{host}:{port}\n")
+    srv = StudioServer((host, port), CyberStudioHandler)
+    sys.stderr.write(f"\n[CyberStudio] Live at http://{host}:{port} (pipeline); Adam's workspace at http://{host}:{port}/workspace\n")
     sys.stderr.write(f"[CyberStudio] Workspaces dir: {WORKSPACES_ROOT}\n\n")
     try:
         srv.serve_forever()

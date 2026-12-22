@@ -100,7 +100,7 @@ fi
 say "  Bodies   $PREFIX/workspaces (created on first use)"
 say ""
 say "Next:"
-say "  $CMD run --open       the 3D workspace in your browser"
+say "  $CMD run --open       CyberStudio in your browser"
 say "  $CMD connect          which AI apps are on this machine"
 say "  $CMD connect all      add CyberStudio to Claude, ChatGPT and Claude Code, and say what was written"
 say ""

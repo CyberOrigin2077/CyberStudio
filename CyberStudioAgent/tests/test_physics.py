@@ -163,7 +163,7 @@ class PhysicsPageTests(unittest.TestCase):
             self.assertIsNone(res.headers["Content-Encoding"])
 
     def test_workspace_links_to_the_page(self):
-        with urllib.request.urlopen(self.base + "/", timeout=20) as res:
+        with urllib.request.urlopen(self.base + "/workspace", timeout=20) as res:
             self.assertIn(b"/physics", res.read())
 
 

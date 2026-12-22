@@ -186,7 +186,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "open_workspace",
-        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the arena page at /arena. A page started here stops when this agent session ends.",
+        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the five screens of the flow from recording to memory (pipeline_url) and the arena page at /arena. A page started here stops when this agent session ends.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -299,7 +299,6 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
                     "kind": v["kind"],
                     "stages": v["stages"],
                     "name": v["name"],
-                    "name_cn": v["name_cn"],
                     "category": v["category"],
                     "embodiment": v["embodiment"],
                     "reset_mode": v["reset_mode"],
@@ -349,7 +348,7 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
 
     if name == "open_workspace":
         if workspace_url:
-            return {"url": workspace_url, "arena_url": workspace_url + "/arena", "started": False,
+            return {"url": workspace_url + "/workspace", "pipeline_url": workspace_url + "/", "arena_url": workspace_url + "/arena", "started": False,
                     "note": "This call was served by the workspace page itself; it is already running."}
         global _WORKSPACE_PROC
         port = int(args.get("port") or 8791)
@@ -360,13 +359,13 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
             _stop_workspace()
             _WORKSPACE_PROC = res["process"]
         return {
-            "url": res["url"], "arena_url": res["url"] + "/arena", "started": res["started"],
+            "url": res["url"] + "/workspace", "pipeline_url": res["url"] + "/", "arena_url": res["url"] + "/arena", "started": res["started"],
             "note": "Started for this agent session; it stops when the session ends." if res["started"] else "A workspace page for these bodies was already running.",
         }
 
     if name == "get_arena":
         out = arena.board(unit=args.get("unit") or None)
-        out["note"] = arena.LIMITS[0]["en"]
+        out["note"] = arena.LIMITS[0]["text"]
         return out
 
     if name == "submit_to_arena":

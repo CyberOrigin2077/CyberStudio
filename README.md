@@ -12,7 +12,7 @@ Every robot result in this repository is simulation. None was measured on a phys
 
 | Folder | What it is | Runs on |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
+| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five screens that follow one real recording from CyberData through CyberScribe, CyberMimic and CyberPhysics into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
 | [`CyberStudioWeb/`](CyberStudioWeb/) | The offline researcher showcase: recorded whole-body skills, first-person and demonstration video. Read [`PRODUCT.md`](CyberStudioWeb/PRODUCT.md) first. | Any laptop, Python 3.9+ |
 
@@ -25,7 +25,7 @@ How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ```bash
 pip install ./CyberStudioAgent
 cyberstudio init             # creates a body and prints the MCP config for your agent
-cyberstudio run --open       # 3D workspace at http://127.0.0.1:8791
+cyberstudio run --open       # http://127.0.0.1:8791: the pipeline screen; the 3D workspace is at /workspace
 cyberstudio practice         # practice the 12-stage chain once and write a certificate
 ```
 
@@ -38,7 +38,7 @@ cyberstudio connect          # which AI apps are on this machine; writes nothing
 cyberstudio connect all      # add the server to Claude, ChatGPT and Claude Code, and say what was written
 ```
 
-Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. For a machine with nothing but Python, `python3 packaging/build.py` in `CyberStudioAgent/` builds an installer archive (`install.sh`, the wheel, a `.mcpb` bundle for the Claude desktop app and a guide in English and Chinese). What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
+Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. For a machine with nothing but Python, `python3 packaging/build.py` in `CyberStudioAgent/` builds an installer archive (`install.sh`, the wheel, a `.mcpb` bundle for the Claude desktop app and a guide). What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
 
 ### As an agent plugin (no install step)
 
@@ -91,6 +91,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Practice certificates that anyone can re-run and check (`cyberstudio verify`), naming the skill author and the directing agent | Cloud training backend |
 | Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
+| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and deposited in memory as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; GPU training and evaluation; more than one episode |
 | Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
 | Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
 | Channel-neutral report (Feishu is one optional channel) | Real-hardware evaluation |
@@ -99,9 +100,9 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 175 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings
+python3 -m unittest discover -s tests      # 189 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 50 browser checks
+node tests/e2e_ui.js                       # 71 browser checks
 python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
 ```
 

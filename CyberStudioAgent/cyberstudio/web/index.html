@@ -346,7 +346,7 @@
     </div>
     <div class="hdr-actions">
       <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
-      <button class="hdr-quiet" id="btn-lang" title="Language · 语言">中文</button>
+      <button class="hdr-quiet" id="btn-pipeline" onclick="location.href='/'" data-i18n="hdr.pipeline" data-i18n-title="hdr.pipelineTip" title="The whole flow, from a recording to memory: CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory">Pipeline</button>
       <span class="hdr-sep"></span>
       <button id="btn-physics" onclick="location.href='/physics?scene=' + CyberStage.theme()" data-i18n="hdr.physics" data-i18n-title="hdr.physicsTip" title="One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects">Physics lab</button>
       <button id="btn-arena" onclick="location.href='/arena'" data-i18n="hdr.arena" data-i18n-title="hdr.arenaTip" title="Score boards: compare results per skill and for the whole task">Arena</button>
@@ -367,7 +367,7 @@
 
       <div class="pane active" id="pane-chat">
         <div class="chat-list" id="chat-list"></div>
-        <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion. Replies are in Chinese for now.</div>
+        <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion.</div>
         <div class="quick-chips" id="quick-chips"></div>
         <div class="chat-input-row">
           <input id="chat-input" data-i18n-ph="chat.ph" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
@@ -644,193 +644,96 @@ let lastState = null;
 let lastTrajectoryId = 0;
 let jointHand = 'right';
 
-/* ==================== LANGUAGE AND FIRST-VISIT GUIDE ==================== */
-// Every label on the page has an English and a Chinese text. Chat replies come from the server and are Chinese.
+/* ==================== TEXT AND FIRST-VISIT GUIDE ==================== */
+// Every label on the page is looked up here by key.
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
-const I18N = {
-  en: {
-    'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
-    'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
-    'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
-    'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
-    'hdr.physics': 'Physics lab', 'hdr.physicsTip': 'One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects',
-    'hdr.arena': 'Arena', 'hdr.arenaTip': 'Score boards: compare results per skill and for the whole task',
-    'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
-    'hdr.real': 'Request real-robot test', 'hdr.realTip': 'Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.',
-    'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
-    'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
-    'chat.hint': 'Tell the hands what to do, or tap a suggestion. Replies are in Chinese for now.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
-    'chips': [
-      ['Practice the whole task', 'practice assembling the christmas tree overnight'],
-      ['Where does it break?', 'where does it break?'],
-      ['Practice with glove demos', 'practice assembling the christmas tree again with glove demos'],
-      ['Replay the 12 stages', 'replay the 12 stages'],
-      ['Request a real-robot test', 'request a real robot test'],
-    ],
-    'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
-    'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'Everything in this view is simulation. No real robot is moving.',
-    'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
-    'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
-    'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
-    'now.sub': 'keyframe preview · not a policy rollout',
-    'dock.play': '▶ Play the task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
-    'dock.teacher': 'Teacher replay', 'dock.teacherTip': 'Recorded physics-simulation reference: cut, knife down, four flaps',
-    'dock.clip': 'Record clip', 'dock.clipTip': 'Record the full run as a video with the result and a SIMULATION watermark', 'clip.recording': 'Recording...',
-    'dock.pose': 'Pose', 'pose.open': 'Open', 'pose.grasp': 'Grasp', 'pose.pinch': 'Pinch', 'pose.trigger': 'Trigger',
-    'dock.view': 'View', 'glove.hide': 'Hide glove', 'glove.show': 'Show glove', 'dock.reset': 'Reset view',
-    'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
-    'strip.groupTip': (name) => `Replay ${name}`,
-    'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
-    'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.',
-    'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
-    'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
-    'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
-    'g.foot': 'You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.',
-    'prac.title': 'Practice · simulation', 'prac.budgetTip': 'Practice budget of this body: used / limit',
-    'prac.skillTip': 'What to practice: the whole task, or one skill', 'prac.roundsTip': 'More rounds: more attempts and more adjustment',
-    'prac.optTask': 'Whole task · 12 stages', 'prac.optSkill': (name) => `Skill · ${name}`, 'prac.rounds': (n) => `${n} rounds`,
-    'prac.demo': 'Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.',
-    'prac.start': 'Start practice', 'prac.running': 'Practising...',
-    'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
-    'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
-    'plain.note': 'This number comes from the practice model. It is not a physics simulation and not a real robot.',
-    'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model · not physics', 'kpi.tagTip': 'This number comes from the practice model, not from a physics simulator or a robot.',
-    'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
-    'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
-    'gate.pass': 'SURROGATE GATE: PASS', 'gate.hold': 'SURROGATE GATE: HOLD',
-    'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
-    'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
-    'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ${a} → ${b} → ${c}.`,
-    'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
-    'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
-    'tk.title': 'Real-robot test requests', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
-    'tk.count': (n) => `${n} saved`, 'tk.empty': 'No requests yet.', 'tk.local': 'LOCAL',
-    'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
-    'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
-    'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
-    'mcp.title': 'Connect your AI assistant',
-    'mcp.body': 'Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.',
-    'mcp.claude': '<b>Claude</b>desktop app', 'mcp.chatgpt': '<b>ChatGPT</b>desktop app, and Codex', 'mcp.claudeCode': '<b>Claude Code</b>in a terminal', 'mcp.web': '<b>ChatGPT</b>in a browser',
-    'mcp.webNote': 'A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.',
-    'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
-    'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.',
-    'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
-    'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
-    'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
-    'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
-    'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Surrogate practice numbers. Not a physics result. Not real hardware.',
-    'toast.norec': 'This browser cannot record the canvas.', 'toast.clipSaved': (mb, path) => `Clip saved (${mb} MB): ${path}`, 'toast.clipFail': (m) => 'Clip failed: ' + m,
-    'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
-    'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
-    'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
-    'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
-    'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Saved request ${id} on this computer. No real-robot lab is connected in this build.`,
-    'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
-  },
-  cn: {
-    'title': 'CyberStudio · 组装圣诞树', 'task.name': '组装圣诞树',
-    'body.tip': '你正在使用的身体：一双虚拟机械手，有自己的记忆和技能。',
-    'body.detail': ' · 2 × Virtual CyberDex v1（每只手 23-DoF）', 'body.adopt': '+ 新身体', 'body.adoptTip': '再创建一双手，它有自己独立的记忆',
-    'hdr.guide': '新手引导', 'hdr.guideTip': '显示三步上手引导',
-    'hdr.physics': '物理实验室', 'hdr.physicsTip': '一只手在物理仿真里接触不同材料的录像：摩擦、接触力、软物体',
-    'hdr.arena': '竞技场', 'hdr.arenaTip': '成绩榜：按单项技能和整个任务比较结果',
-    'hdr.feishu': '发送报告', 'hdr.feishuTip': '把最近一次练习报告发到飞书', 'feishu.sending': '发送中…',
-    'hdr.real': '申请真机测试', 'hdr.realTip': '只在这台电脑上写一份申请。这个版本没有接入真机实验室，所以不会发出。',
-    'hdr.connect': '接入你的 AI', 'hdr.connectTip': '让 Claude、ChatGPT、Codex 等 AI 助手来指挥这双手',
-    'tab.chat': '对话', 'tab.hub': '技能', 'tab.hubTip': 'CyberHub：这双手可以安装和练习的技能', 'tab.files': '文件', 'tab.filesTip': '这个身体自己的文件：它是什么，它记得什么',
-    'chat.hint': '告诉这双手要做什么，或者点一条建议：', 'chat.ph': '两只手能不能拆箱、打胶、装好一棵圣诞树？', 'chat.send': '发送', 'chat.you': '你',
-    'chat.greeting': (name) => `你好，我是 ${name}：两只 Virtual CyberDex v1 机械手，每只 23 个自由度。我的任务是「组装圣诞树」：拿到一个封好的纸箱，划开胶带、打开箱盖、倒出零件、给底座打胶、把树立起来。一共 12 个阶段，中途不重置。让我练一晚，我会告诉你这条链断在哪一步。`,
-    'chips': [
-      ['练习整个任务', '通宵练习组装圣诞树'],
-      ['它在哪一步断掉的？', '它在哪一步断掉的？'],
-      ['加上手套示范再练', '用 CyberGlove 示范再练一次组装圣诞树'],
-      ['回放 12 个阶段', '回放 12 个阶段'],
-      ['申请真机测试', '提交真机验证'],
-    ],
-    'files.hint': '这些纯文本文件就是这个身体：它是什么（BODY.yaml）、学到了什么（MEMORY.md），以及它的技能。可以直接阅读和修改。', 'files.reload': '重新读取', 'files.save': '保存',
-    'hud.sim': '仿真 SIMULATION · 2 × 23-DoF', 'hud.simTip': '这个画面里的一切都是仿真，没有真机在动。',
-    'hud.link': '实时同步', 'hud.linkOn': '已开启 · 每 1.2 秒检查一次', 'hud.linkTip': '通过 MCP 接入的 AI 助手移动这双手时，这个画面大约一秒内跟上。',
-    'st.loading': '正在加载两只 CyberDex 手…', 'st.second': '正在加载第二只手…',
-    'st.ready': '两只手 · 每只 23 个关节（J0–J22）· 纸箱、美工刀、胶枪、底座、圣诞树 · 就绪', 'st.fail': (err) => 'CyberDex.glb 加载失败：' + err,
-    'now.sub': '关键帧预览 · 不是策略实跑',
-    'dock.play': '▶ 播放任务', 'dock.playTip': '从头播放任务的全部 12 个阶段', 'dock.replay': '再放一遍', 'dock.replayTip': '把刚才的动作再放一遍',
-    'dock.teacher': '教师回放', 'dock.teacherTip': '物理仿真里录下的参考动作：划胶带、放刀、打开四片箱盖',
-    'dock.clip': '录制视频', 'dock.clipTip': '把整段任务录成视频，带上结果和 SIMULATION 水印', 'clip.recording': '录制中…',
-    'dock.pose': '手势', 'pose.open': '张开', 'pose.grasp': '抓握', 'pose.pinch': '捏取', 'pose.trigger': '扣扳机',
-    'dock.view': '视图', 'glove.hide': '隐藏手套', 'glove.show': '显示手套', 'dock.reset': '重置视角',
-    'dock.sceneTip': '3D 画面的背景。切换后页面会重新加载。', 'scene.lab': '实验室', 'scene.xmas': '圣诞',
-    'strip.groupTip': (name) => `回放「${name}」`,
-    'grp.Unbox': '拆箱', 'grp.Glue': '打胶', 'grp.Assemble': '组装',
-    'short.grab-knife': '拿刀', 'short.cut-tape': '划胶带', 'short.stow-knife': '放刀', 'short.open-box': '开箱盖', 'short.pour-parts': '倒零件', 'short.push-box': '推空箱',
-    'short.grab-gun': '拿胶枪', 'short.glue-base': '打胶', 'short.stow-gun': '放胶枪', 'short.mount-tree': '装树', 'short.press-hold': '按压', 'short.release-check': '松手',
-    'g.title': '从这里开始 · 3 步', 'g.hide': '收起',
-    'g.intro': '这是一双虚拟的 CyberDex 机械手。你给它一个任务，它在仿真里反复练习，然后告诉你练到了什么程度。这里的一切都不会驱动真机。',
-    'g.s1': '看一遍任务', 'g.s1d': '两只手拆箱、打胶、把一棵小圣诞树装起来，一共 12 个阶段。', 'g.s1b': '播放',
-    'g.s2': '让它练习', 'g.s2d': '它会在一个简化的练习模型里把整个任务试很多遍，几秒钟就好。', 'g.s2b': '练习',
-    'g.s3': '看结果', 'g.s3d': '它有多少次做成了，以及最常卡在哪个阶段。', 'g.s3b': '查看',
-    'g.foot': '也可以直接在左边的对话框里打字。想让 Claude、ChatGPT 或 Codex 来指挥这双手，点右上角「接入你的 AI」。',
-    'prac.title': '练习 · 仿真', 'prac.budgetTip': '这个身体的练习预算：已用 / 上限',
-    'prac.skillTip': '练什么：整个任务，或某一项技能', 'prac.roundsTip': '轮数越多，尝试和调整的次数越多',
-    'prac.optTask': '整个任务 · 12 个阶段', 'prac.optSkill': (name) => `单项 · ${name}`, 'prac.rounds': (n) => `${n} 轮`,
-    'prac.demo': '按「补了 CyberGlove 人手纠偏示范」的效果来练。这里只是模型设定，没有真的录示范。',
-    'prac.start': '开始练习', 'prac.running': '练习中…',
-    'plain.chain': (n, p, ok, runs, p1, no, label) => `练了 ${n} 轮之后，两只手把 12 个阶段的整个任务做成了 <b>${p}%</b>（${runs} 次里成功 ${ok} 次）。第 1 轮是 ${p1}%。` + (no ? `现在最常失败的是第 ${no} 阶段「${label}」。` : ''),
-    'plain.one': (name, n, p0, p1) => `练了 ${n} 轮之后，这双手做「${name}」的成功率是 <b>${p1}%</b>，起点是 ${p0}%。单项过关不代表整个任务能做成。`,
-    'plain.note': '这个数字来自练习模型，不是物理仿真，也不是真机。',
-    'kpi.full': '整个任务，12 个阶段', 'kpi.one': '练习成功率', 'kpi.tag': '练习模型 · 不是物理仿真', 'kpi.tagTip': '这个数字来自练习模型，不是物理仿真器，也不是机器人。',
-    'kpi.gain': '比第 1 轮提高', 'kpi.trials': '练习次数',
-    'break.title': '每个阶段做完的次数', 'break.of': '共', 'rand': '随机起点复测',
-    'gate.pass': '练习模型闸门：通过', 'gate.hold': '练习模型闸门：未过',
-    'cert.tip': '这次练习的指纹，凭它可以核对并重跑同一次练习', 'clip.last': '最近的视频：', 'clip.dl': '下载',
-    'diag.main': '主要失败原因：', 'diag.open': '还没解决：', 'diag.demo': '建议补的示范：',
-    'note': (a, b, c) => `这个数字的含义：这里的练习跑在一个小的练习模型（surrogate）上，不是物理仿真器；中间的双手播放的是关键帧预览。标了「教师回放」的技能另带一段物理仿真里录下的参考动作。作为对照，Assembling Christmas 演示（仅仿真）的成绩是 ${a} → ${b} → ${c}。`,
-    'tac.title': '触觉信号', 'tac.badgeTip': '这些是传感器的原始读数，不是力。',
-    'tac.sub': '每只手 11 个通道，200 Hz，和 CyberGlove 的通道布局一致。仿真给出的原始 ADC 读数，不是力。', 'tac.left': '左手', 'tac.right': '右手',
-    'tk.title': '真机测试申请', 'tk.sub': '只保存在这台电脑上。这个版本没有接入真机实验室，所以不会发出，也不会排期。',
-    'tk.count': (n) => `${n} 份`, 'tk.empty': '还没有申请。', 'tk.local': '仅本机',
-    'jt.title': '关节角度', 'jt.sub': '一只手的 23 个关节（J0–J22），单位是度。',
-    'hub.tagTask': '12 个阶段 · 中途不重置', 'hub.install': '安装', 'hub.installed': '已安装', 'hub.preview': '预览', 'hub.previewTip': '关键帧动作预览', 'hub.practice': '练习',
-    'hub.physEval': '物理评测', 'hub.physNone': (id) => `物理任务 <code>${id}</code> · 还没有评测记录`, 'hub.physNo': '还没有挂物理任务',
-    'ev.keyframe_preview': '关键帧预览', 'ev.surrogate': '练习模型', 'ev.teacher_replay': '教师回放', 'ev.policy_evaluation': '策略评测', 'ev.real_hardware': '真机',
-    'evtip.keyframe_preview': '手工编排的示意动作，没有物理。', 'evtip.surrogate': '练习用的参数化替身模型，没有物理仿真，数字是合成的。',
-    'evtip.teacher_replay': '物理仿真里由脚本或教师控制器跑出来并录下的状态，不是训练出来的策略。', 'evtip.policy_evaluation': '训练好的策略在物理仿真里单独运行。', 'evtip.real_hardware': '在真实机器人上测得。',
-    'desc.assembling-christmas': '两只手拆箱、打胶、装好一棵小圣诞树：划开胶带，打开四片箱盖，倒出零件，给底座打胶，把树装上去再松手。七个策略首尾相接地跑。',
-    'desc.cut-tape': '拿起美工刀，左手扶住纸箱，划开封箱胶带，再把刀放回去。', 'desc.open-box': '两只手打开纸箱的四片箱盖。',
-    'desc.lift-box': '两只手从两侧夹住打开的纸箱，把它抬离桌面。', 'desc.pour-parts': '把纸箱倾斜，让底座和树滑到桌面上。', 'desc.tidy-up': '把空纸箱推到一边，给打胶腾出地方。',
-    'desc.glue-base': '拿起胶枪，左手扶稳底座，在底座上方扣动扳机打胶，再把胶枪放回去。', 'desc.assemble-tree': '左手扶稳底座，右手把树装上去，按压、保持，然后先松手。',
-    'cat.assembling-christmas': '长程双手装配', 'cat.cut-tape': '拆箱 · 使用工具', 'cat.open-box': '拆箱 · 铰接物体', 'cat.lift-box': '拆箱 · 双手抓取', 'cat.pour-parts': '拆箱 · 双手倾倒',
-    'cat.tidy-up': '拆箱 · 非抓取推动', 'cat.glue-base': '打胶 · 使用工具', 'cat.assemble-tree': '组装 · 双手插装',
-    'mcp.title': '接入你的 AI 助手',
-    'mcp.body': 'Claude 和 ChatGPT 可以替你指挥这双手。按你用的应用，在终端里运行对应的那一行。命令会说明它改了哪个文件，并保留旧文件的副本；加上 <code>--remove</code> 可以撤销。然后退出应用再打开，用大白话提要求就行。',
-    'mcp.claude': '<b>Claude</b>桌面版', 'mcp.chatgpt': '<b>ChatGPT</b>桌面版，以及 Codex', 'mcp.claudeCode': '<b>Claude Code</b>终端里用', 'mcp.web': '<b>ChatGPT</b>浏览器里用',
-    'mcp.webNote': '浏览器不能启动你电脑上的程序，所以要通过你自己 OpenAI 账号的隧道把这个地址交给它。同一条命令把结尾换成 <code>connect chatgpt-web</code> 会打印步骤。这个地址没有密码。',
-    'mcp.other': '其他 MCP 客户端：配置块', 'mcp.otherNote': '本地（stdio）服务。Claude Code、Codex、Gemini CLI 的插件见 README。',
-    'mcp.foot': '可以这样说：“领一个叫 Eve 的身体，练习组装圣诞树，告诉我它断在哪一步。” 助手从这里汇报的一切都是仿真；练习成功率的证据级别是 <code>surrogate</code>。',
-    'mcp.copy': '复制配置', 'mcp.copyLine': '复制',
-    'close': '关闭', 'cancel': '取消', 'rp.title': '教师参考回放', 'rp.sub': '· 物理仿真里录制，不是训练出来的策略',
-    'ad.title': '创建一个新身体', 'ad.body': '每个身体是两只 Virtual CyberDex 手，有自己的 <code>BODY.yaml</code>、持久的 <code>MEMORY.md</code> 和 <code>skills/</code> 文件夹。', 'ad.ph': '起个名字，例如 Eve、Nova', 'ad.ok': '创建',
-    'clip.sub': '2 × Virtual CyberDex v1 · 每只手 23-DoF · 关键帧动作预览', 'clip.stage': (no, n, label) => `阶段 ${no} / ${n} · ${label}`,
-    'clip.full': '整个任务，12 个阶段，中途不重置', 'clip.seed': (seed) => `练习模型（surrogate）· 种子 ${seed}`, 'clip.note': '练习模型的数字，不是物理仿真结果，也不是真机。',
-    'toast.norec': '这个浏览器不支持录制画面。', 'toast.clipSaved': (mb, path) => `视频已保存（${mb} MB）：${path}`, 'toast.clipFail': (m) => '录制失败：' + m,
-    'toast.installed': (id) => `已安装技能：${id}`, 'toast.replayFail': (m) => '回放失败：' + m,
-    'toast.pracDone': (a, b, id) => `练完了：${a}% → ${b}%（${id}）`, 'toast.pracFail': (m) => '练习失败：' + m,
-    'toast.budget': '练习没有开始：这个身体的练习预算用完了。可以点左上角「+ 新身体」另建一个，或者调高它 state.json 里的 budget_limit_usd。',
-    'toast.chatErr': (m) => '对话出错：' + m, 'toast.nothing': '还没有可以重放的动作。先点「播放任务」。', 'toast.noResult': '还没有结果。先点「练习」。',
-    'toast.saved': (path) => `已保存 ${path}`, 'toast.ticket': (id) => `申请 ${id} 已保存在这台电脑上。这个版本没有接入真机实验室。`,
-    'toast.feishuOk': (id) => `报告已发到飞书（${id}）`, 'toast.feishuErr': (m) => '飞书出错：' + m, 'toast.copied': '已复制 MCP 配置', 'toast.copiedLine': '已复制', 'toast.adopted': (name) => `新身体已创建：${name}`,
-  },
+const TEXT = {
+  'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
+  'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
+  'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
+  'hdr.pipeline': 'Pipeline', 'hdr.pipelineTip': 'The whole flow, from a recording to memory: CyberData, CyberScribe, CyberMimic, CyberPhysics, CyberMemory',
+  'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
+  'hdr.physics': 'Physics lab', 'hdr.physicsTip': 'One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects',
+  'hdr.arena': 'Arena', 'hdr.arenaTip': 'Score boards: compare results per skill and for the whole task',
+  'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
+  'hdr.real': 'Request real-robot test', 'hdr.realTip': 'Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.',
+  'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
+  'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
+  'chat.hint': 'Tell the hands what to do, or tap a suggestion.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
+  'chips': [
+    ['Practice the whole task', 'practice assembling the christmas tree overnight'],
+    ['Where does it break?', 'where does it break?'],
+    ['Practice with glove demos', 'practice assembling the christmas tree again with glove demos'],
+    ['Replay the 12 stages', 'replay the 12 stages'],
+    ['Request a real-robot test', 'request a real robot test'],
+  ],
+  'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
+  'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'Everything in this view is simulation. No real robot is moving.',
+  'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
+  'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
+  'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
+  'now.sub': 'keyframe preview · not a policy rollout',
+  'dock.play': '▶ Play the task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
+  'dock.teacher': 'Teacher replay', 'dock.teacherTip': 'Recorded physics-simulation reference: cut, knife down, four flaps',
+  'dock.clip': 'Record clip', 'dock.clipTip': 'Record the full run as a video with the result and a SIMULATION watermark', 'clip.recording': 'Recording...',
+  'dock.pose': 'Pose', 'pose.open': 'Open', 'pose.grasp': 'Grasp', 'pose.pinch': 'Pinch', 'pose.trigger': 'Trigger',
+  'dock.view': 'View', 'glove.hide': 'Hide glove', 'glove.show': 'Show glove', 'dock.reset': 'Reset view',
+  'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
+  'strip.groupTip': (name) => `Replay ${name}`,
+  'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
+  'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.',
+  'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
+  'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
+  'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
+  'g.foot': 'You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.',
+  'prac.title': 'Practice · simulation', 'prac.budgetTip': 'Practice budget of this body: used / limit',
+  'prac.skillTip': 'What to practice: the whole task, or one skill', 'prac.roundsTip': 'More rounds: more attempts and more adjustment',
+  'prac.optTask': 'Whole task · 12 stages', 'prac.optSkill': (name) => `Skill · ${name}`, 'prac.rounds': (n) => `${n} rounds`,
+  'prac.demo': 'Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.',
+  'prac.start': 'Start practice', 'prac.running': 'Practising...',
+  'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
+  'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
+  'plain.note': 'This number comes from the practice model. It is not a physics simulation and not a real robot.',
+  'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model · not physics', 'kpi.tagTip': 'This number comes from the practice model, not from a physics simulator or a robot.',
+  'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
+  'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
+  'gate.pass': 'SURROGATE GATE: PASS', 'gate.hold': 'SURROGATE GATE: HOLD',
+  'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
+  'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
+  'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ${a} → ${b} → ${c}.`,
+  'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
+  'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
+  'tk.title': 'Real-robot test requests', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
+  'tk.count': (n) => `${n} saved`, 'tk.empty': 'No requests yet.', 'tk.local': 'LOCAL',
+  'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
+  'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
+  'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
+  'mcp.title': 'Connect your AI assistant',
+  'mcp.body': 'Claude and ChatGPT can drive these hands for you. Run the line for your app in a terminal. It says which file it changed and keeps a copy of the old one; add <code>--remove</code> to undo it. Then quit the app, open it again and ask in plain words.',
+  'mcp.claude': '<b>Claude</b>desktop app', 'mcp.chatgpt': '<b>ChatGPT</b>desktop app, and Codex', 'mcp.claudeCode': '<b>Claude Code</b>in a terminal', 'mcp.web': '<b>ChatGPT</b>in a browser',
+  'mcp.webNote': 'A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.',
+  'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
+  'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.',
+  'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
+  'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
+  'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
+  'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
+  'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Surrogate practice numbers. Not a physics result. Not real hardware.',
+  'toast.norec': 'This browser cannot record the canvas.', 'toast.clipSaved': (mb, path) => `Clip saved (${mb} MB): ${path}`, 'toast.clipFail': (m) => 'Clip failed: ' + m,
+  'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
+  'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
+  'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
+  'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
+  'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Saved request ${id} on this computer. No real-robot lab is connected in this build.`,
+  'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
 };
-let LANG = /^(cn|zh)/i.test(urlParams.get('lang') || store.get('cs.lang') || navigator.language || 'en') ? 'cn' : 'en';
-if (urlParams.has('lang')) store.set('cs.lang', LANG);   // a language asked for in the address is a choice: the other pages follow it
 function tr(key, ...args) {
-  const v = key in I18N[LANG] ? I18N[LANG][key] : I18N.en[key];
+  const v = TEXT[key];
   return typeof v === 'function' ? v(...args) : (v === undefined ? key : v);
 }
-// A Chinese text where the page has one, otherwise what the server sent.
-const local = (key, fallback) => (LANG === 'cn' && I18N.cn[key]) || fallback;
 
 let stageStatus = ['st.loading'];
 function showStageStatus() { $('stage-status').textContent = tr(...stageStatus); }
@@ -841,7 +744,7 @@ function showGloveButton() {
 function fillSkillSelect() {
   const sel = $('prac-skill'), keep = sel.value || meta.task.id;
   sel.innerHTML = Object.values(meta.cyberhub || {}).map(s =>
-    `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', LANG === 'cn' ? s.name_cn : s.name)}</option>`).join('');
+    `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', s.name)}</option>`).join('');
   sel.value = keep;
 }
 function renderNote() {
@@ -850,7 +753,7 @@ function renderNote() {
 }
 // The result of a practice run in one sentence, for someone who does not read the numbers below it.
 function plainResult(rep) {
-  const cn = LANG === 'cn', chain = rep.chain;
+  const chain = rep.chain;
   let s;
   if (chain) {
     const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1], done = last.stage_done;
@@ -858,10 +761,10 @@ function plainResult(rep) {
     done.forEach((n, i) => { const d = (i ? done[i - 1] : last.chain_runs) - n; if (d > drop) { drop = d; worst = i; } });
     const st = worst >= 0 && meta ? meta.task.stages[worst] : null;
     s = tr('plain.chain', chain.rounds.length, pct(last.success_rate), last.chain_successes, last.chain_runs, pct(first.success_rate),
-      st ? String(st.idx).padStart(2, '0') : '', st ? escapeHtml(cn ? st.label_cn : st.label) : '');
+      st ? String(st.idx).padStart(2, '0') : '', st ? escapeHtml(st.label) : '');
   } else {
     const sk = meta && meta.cyberhub[rep.skill_id];
-    s = tr('plain.one', escapeHtml(sk ? (cn ? sk.name_cn : sk.name) : rep.skill_name), rep.rounds, pct(rep.initial_success_rate), pct(rep.final_success_rate));
+    s = tr('plain.one', escapeHtml(sk ? sk.name : rep.skill_name), rep.rounds, pct(rep.initial_success_rate), pct(rep.final_success_rate));
   }
   return `${s}<small>${tr('plain.note')}</small>`;
 }
@@ -880,20 +783,12 @@ function renderGuide() {
 }
 function markGuide(key, value = '1') { store.set('cs.guide.' + key, value); renderGuide(); }
 
-// The greeting a new body writes into its chat log is English. In Chinese it is shown translated; every other message is shown as stored.
-const GREETING = /^Hi, I'm (.+): two Virtual CyberDex v1 hands, 23-DoF each\. My task is Assembling Christmas/;
-function chatText(m) {
-  const hit = LANG === 'cn' && m.role === 'agent' ? GREETING.exec(m.text || '') : null;
-  return hit ? tr('chat.greeting', hit[1]) : m.text;
-}
-function applyLang() {
-  document.documentElement.lang = LANG === 'cn' ? 'zh-CN' : 'en';
+function applyText() {
   document.title = tr('title');
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = tr(n.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = tr(n.dataset.i18nTitle); });
   document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = tr(n.dataset.i18nPh); });
-  $('btn-lang').textContent = LANG === 'cn' ? 'EN' : '中文';
   $('quick-chips').innerHTML = tr('chips').map(([label, msg]) => `<button class="chip" data-msg="${msg}">${label}</button>`).join('');
   document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
   const rounds = $('prac-rounds'), keep = rounds.value || '4';
@@ -905,13 +800,6 @@ function applyLang() {
   if (lastState) { $('chat-list').innerHTML = ''; renderState(lastState); }
   renderGuide();
 }
-$('btn-lang').onclick = () => {
-  LANG = LANG === 'cn' ? 'en' : 'cn';
-  store.set('cs.lang', LANG);
-  // A ?lang= in the address wins over the stored choice, so it has to follow the switch or the next reload undoes it.
-  if (urlParams.has('lang')) { urlParams.set('lang', LANG); history.replaceState(null, '', '?' + urlParams.toString()); }
-  applyLang();
-};
 $('guide-close').onclick = () => markGuide('hidden');
 $('btn-guide').onclick = () => { markGuide('hidden', '0'); $('right-scroll').scrollTo({ top: 0, behavior: 'smooth' }); };
 $('g-btn-1').onclick = () => { markGuide('watched'); playStage('all'); };
@@ -1497,8 +1385,8 @@ function updateStageStrip() {
   $('stage-now').classList.toggle('on', !!s);
   if (s) {
     $('sn-idx').textContent = String(s.idx).padStart(2, '0');
-    $('sn-label').textContent = LANG === 'cn' ? s.label_cn : s.label;
-    $('sn-group').textContent = local('grp.' + s.group, s.group);
+    $('sn-label').textContent = s.label;
+    $('sn-group').textContent = s.group;
   }
 }
 
@@ -1544,12 +1432,12 @@ function animate() {
 const clip = { canvas: document.createElement('canvas'), rec: null, chunks: [], t0: 0, tail: 0 };
 clip.canvas.width = 1280; clip.canvas.height = 720;
 const clipCtx = clip.canvas.getContext('2d');
-const CLIP_FONT = '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif';
+const CLIP_FONT = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 const clipLogo = new Image();
 clipLogo.src = '/assets/cyberorigin-logo.svg';
 
 function drawClipFrame() {
-  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx, cn = LANG === 'cn';
+  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
   g.fillStyle = '#070c0a'; g.fillRect(0, 0, W, H);
   // Only the part of the canvas that the panels leave free goes into the clip.
   const free = freeRegion(), q = src.width / stage.clientWidth;
@@ -1577,7 +1465,7 @@ function drawClipFrame() {
   const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(sceneT)));
   if (stages.length) {
     panel(24, H - 96, 420, 72);
-    text(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, cn ? stages[idx].label_cn : stages[idx].label), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
+    text(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, stages[idx].label), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
     const bw = 384 / stages.length;
     stages.forEach((_, i) => { g.fillStyle = i < idx ? 'rgba(0,198,82,0.6)' : i === idx ? '#69edac' : 'rgba(243,242,236,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
   }
@@ -1588,7 +1476,7 @@ function drawClipFrame() {
     panel(W - 404, 24, 380, 62 + rows.length * 30);
     text(tr('clip.full'), W - 386, 52, `700 17px ${CLIP_FONT}`, '#f3f2ec');
     rows.forEach((r, i) => {
-      text(`R${r.round_idx} ${cn && r.label_cn ? r.label_cn : r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c9cec8');
+      text(`R${r.round_idx} ${r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c9cec8');
       text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#69edac' : r.success_rate >= 30 ? '#f0c35a' : '#ff6b5e', 'right');
     });
     text(tr('clip.seed', rep.seed), W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8f9b94');
@@ -1645,17 +1533,17 @@ animate();
 const SHORT = { 'grab-knife': 'Grab knife', 'cut-tape': 'Cut tape', 'stow-knife': 'Stow knife', 'open-box': 'Open box', 'pour-parts': 'Pour parts', 'push-box': 'Push box', 'grab-gun': 'Grab gun', 'glue-base': 'Glue', 'stow-gun': 'Stow gun', 'mount-tree': 'Mount', 'press-hold': 'Press', 'release-check': 'Release' };
 
 function buildStageStrip() {
-  const stages = meta.task.stages, cn = LANG === 'cn';
+  const stages = meta.task.stages;
   const groups = [];
   for (const s of stages) {
     if (!groups.length || groups[groups.length - 1].name !== s.group) groups.push({ name: s.group, n: 0 });
     groups[groups.length - 1].n++;
   }
   $('stage-strip').innerHTML =
-    groups.map(g => { const name = local('grp.' + g.name, g.name); return `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="${tr('strip.groupTip', name)}">${name}</button>`; }).join('') +
+    groups.map(g => { const name = g.name; return `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="${tr('strip.groupTip', name)}">${name}</button>`; }).join('') +
     stages.map(s => `
-      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${cn ? s.label_cn + ' · ' + s.label : s.label + ' · ' + s.label_cn}">
-        <span class="stage-dot">${s.idx}</span><span class="stage-label">${local('short.' + s.id, SHORT[s.id] || s.label)}</span>
+      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${s.label}">
+        <span class="stage-dot">${s.idx}</span><span class="stage-label">${SHORT[s.id] || s.label}</span>
       </button>`).join('');
   document.querySelectorAll('#stage-strip [data-stage]').forEach(b => { b.onclick = () => playStage(b.dataset.stage); });
   shownStage = -2;   // the cells are new, so mark the current stage again
@@ -1688,7 +1576,7 @@ function renderState(state, files) {
   if (msgs.length !== cl.children.length) {
     cl.innerHTML = msgs.map(m =>
       `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : tr('chat.you')}</span><span>${m.ts || ''}</span></div>` +
-      `<div class="msg-body">${formatInlineMd(chatText(m))}</div></div>`).join('');
+      `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
     cl.scrollTop = cl.scrollHeight;
   }
 
@@ -1734,7 +1622,6 @@ function renderState(state, files) {
 
 function renderReport(rep) {
   if (!rep) return;
-  const cn = LANG === 'cn';
   $('report-panel').style.display = 'block';
   const chain = rep.chain;
   $('plain-result').innerHTML = plainResult(rep);
@@ -1751,11 +1638,11 @@ function renderReport(rep) {
   if (chain) {
     const rs = chain.randomized_start;
     $('round-list').innerHTML = chain.rounds.map(r => `
-      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(cn && r.label_cn ? r.label_cn : r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--ac-hi)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--red)'};">${pct(r.success_rate)}%</span></div>
+      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--ac-hi)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--red)'};">${pct(r.success_rate)}%</span></div>
     `).join('') + `
       <div class="round-row"><span class="rk"></span><span style="color:var(--ink-4);">${tr('rand')}</span><span class="rc">${rs.successes}/${rs.runs}</span><span class="rv" style="color:var(--ink-4);">${pct(rs.success_rate)}%</span></div>`;
     const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1];
-    const labels = cn && chain.stage_labels_cn ? chain.stage_labels_cn : chain.stage_labels;
+    const labels = chain.stage_labels;
     $('break-box').style.display = 'block';
     $('break-runs').textContent = first.chain_runs;
     $('break-last').textContent = 'R' + last.round_idx;
@@ -1770,7 +1657,7 @@ function renderReport(rep) {
   }
   $('diag-box').innerHTML = `
     <div><strong>${tr('diag.main')}</strong> ${formatInlineMd(rep.dominant_failure)}</div>
-    ${chain ? `<div><strong>${tr('diag.open')}</strong> ${escapeHtml(cn && chain.residual_failure_cn ? chain.residual_failure_cn : chain.residual_failure)}</div>` : ''}
+    ${chain ? `<div><strong>${tr('diag.open')}</strong> ${escapeHtml(chain.residual_failure)}</div>` : ''}
     <div><strong>${tr('diag.demo')}</strong> ${escapeHtml(rep.recommended_human_demo)}</div>
   `;
 }
@@ -1810,15 +1697,15 @@ function renderSvgChart(history) {
   `;
 }
 function renderCyberHub(installed, activeSkill) {
-  const skills = Object.values(meta.cyberhub || {}), cn = LANG === 'cn';
+  const skills = Object.values(meta.cyberhub || {});
   const evals = (lastState && lastState.physics_evals) || {};
   $('hub-list').innerHTML = skills.map(s => {
     const isInst = installed.includes(s.id);
     const isTask = s.kind === 'task';
     const range = (s.reset_mode || '').split('· ').pop();
-    const tag = isTask ? tr('hub.tagTask') : (cn ? range.replace(/stages?/, '阶段') : range);
+    const tag = isTask ? tr('hub.tagTask') : range;
     const evidence = (s.evidence || []).map(e =>
-      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml(local('evtip.' + e, (meta.evidence_levels || {})[e] || ''))}">${local('ev.' + e, e.replace(/_/g, ' '))}</span>`).join(' ');
+      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
     const pe = evals[s.id];
     const physics = pe
       ? `${tr('hub.physEval')} · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
@@ -1827,13 +1714,13 @@ function renderCyberHub(installed, activeSkill) {
       <div class="skill-card ${activeSkill === s.id ? 'active' : ''}">
         <div class="skill-top">
           <div>
-            <div class="skill-name">${cn ? s.name_cn : s.name}</div>
-            <div class="skill-sub">${cn ? s.name : s.name_cn} · <code>${s.id}</code></div>
+            <div class="skill-name">${s.name}</div>
+            <div class="skill-sub"><code>${s.id}</code></div>
           </div>
           <span class="badge ${isTask ? 'ok' : ''}">${tag}</span>
         </div>
-        <div class="skill-desc">${escapeHtml(local('desc.' + s.id, s.description))}</div>
-        <div class="skill-meta" style="font-family:var(--mono);">${escapeHtml(local('cat.' + s.id, s.category))}</div>
+        <div class="skill-desc">${escapeHtml(s.description)}</div>
+        <div class="skill-meta" style="font-family:var(--mono);">${escapeHtml(s.category)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${evidence}</div>
         <div class="skill-meta" style="margin-top:5px;">${physics}</div>
         <div class="skill-actions">
@@ -2058,12 +1945,12 @@ $('confirm-adopt').onclick = async () => {
 
 /* ==================== BOOTSTRAP ==================== */
 (async function init() {
-  applyLang();
+  applyText();
   meta = await api('/api/meta');
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
   for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;
   $('mcp-url').textContent = location.origin + '/mcp';
-  applyLang();   // the skill list, the note under the result and the stage strip need meta
+  applyText();   // the skill list, the note under the result and the stage strip need meta
 
   await refreshState();
   await loadSelectedFile();

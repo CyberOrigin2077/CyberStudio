@@ -83,7 +83,7 @@
 <div class="app">
   <header class="glass lit">
     <div class="brand">
-      <a class="brand-home" href="/" title="Back to the workspace">
+      <a class="brand-home" href="/" title="Pipeline">
         <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
         <span class="brand-sep"></span>
         <span class="brand-title">CyberStudio</span>
@@ -93,8 +93,8 @@
       <span class="badge warn" id="badge">RECORDED PHYSICS SIMULATION · SCRIPTED PROBE · NOT A POLICY · NOT REAL HARDWARE</span>
     </div>
     <div class="right">
-      <a class="btn" href="/">Workspace</a>
-      <select id="scene-select" title="Scene"><option value="lab">Chemistry lab · 化学实验室</option><option value="xmas">Christmas living room · 圣诞客厅</option></select>
+      <a class="btn" href="/workspace">Workspace</a>
+      <select id="scene-select" title="Scene"><option value="lab">Chemistry lab</option><option value="xmas">Christmas living room</option></select>
     </div>
   </header>
   <main>
@@ -458,7 +458,7 @@ function fillPanel(p) {
     if (m.young) rows.push(["Young's modulus", modulus(m.young)]);
     if (m.poisson !== null && m.poisson !== undefined) rows.push(["Poisson's ratio", m.poisson.toFixed(2)]);
     rows.push(['Friction, pad on it', `μ = ${m.mu.toFixed(2)}`], ['Simulated as', m.kind === 'soft' ? 'soft body (tetrahedra)' : 'rigid body']);
-    return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.en)}<br><small>${esc(m.zh)}</small></span><span class="tag ${m.source}" title="${esc(data.sources[m.source])}">${m.source.toUpperCase()}</span></div>
+    return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.name)}</span><span class="tag ${m.source}" title="${esc(data.sources[m.source])}">${m.source.toUpperCase()}</span></div>
       <div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>${m.note ? `<div class="fine" style="color:var(--ink-4);margin-top:5px;">${esc(m.note)}</div>` : ''}</div>`;
   }).join('') + `<div class="fine" style="color:var(--ink-4);margin-top:8px;">TYPICAL: ${esc(data.sources.typical)}${p.materials.some(id => data.materials[id].source === 'observed') ? '<br>OBSERVED: ' + esc(data.sources.observed) : ''}</div>`;
   $('checks').innerHTML = p.checks.map(c => {
@@ -515,7 +515,7 @@ $('scene-select').onchange = () => { location.search = '?scene=' + $('scene-sele
     if (!res.ok) throw new Error(`No recording for scene ${SCENE} (HTTP ${res.status}). Run tools/physics/build.py.`);
     data = await res.json();
     await loadHand();
-    $('probes').innerHTML = data.probes.map(p => `<button data-id="${p.id}">${esc(p.title)}<small>${esc(p.title_zh)}</small></button>`).join('');
+    $('probes').innerHTML = data.probes.map(p => `<button data-id="${p.id}">${esc(p.title)}</button>`).join('');
     for (const b of $('probes').children) b.onclick = () => show(b.dataset.id);
     resizeStage();
     show(params.get('probe'));

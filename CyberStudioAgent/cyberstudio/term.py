@@ -20,7 +20,7 @@ def strip_ansi(text: str) -> str:
 
 
 def display_width(text: str) -> int:
-    """Columns a string takes on screen: colour codes take none, Chinese characters take two."""
+    """Columns a string takes on screen: colour codes take none, wide characters take two."""
     text = _ANSI_RE.sub("", text)
     return sum(0 if unicodedata.combining(ch) else 2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
 

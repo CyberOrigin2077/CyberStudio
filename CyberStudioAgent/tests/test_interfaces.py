@@ -241,8 +241,10 @@ class OpenWorkspaceTests(unittest.TestCase):
             err, text = call(port=port)
             self.assertFalse(err, text)
             first = json.loads(text)
-            self.assertEqual((first["url"], first["started"]), (f"http://127.0.0.1:{port}", True))
-            status, meta = _env.http_json(first["url"] + "/api/meta")
+            self.assertEqual((first["url"], first["pipeline_url"], first["started"]), (f"http://127.0.0.1:{port}/workspace", f"http://127.0.0.1:{port}/", True))
+            with urllib.request.urlopen(first["url"], timeout=20) as res:
+                self.assertIn(b"Connect your AI", res.read())
+            status, meta = _env.http_json(first["pipeline_url"] + "api/meta")
             self.assertEqual(status, 200)
             self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
             with urllib.request.urlopen(first["arena_url"], timeout=20) as res:
@@ -257,7 +259,7 @@ class OpenWorkspaceTests(unittest.TestCase):
         deadline = time.time() + 10
         while time.time() < deadline:
             try:
-                urllib.request.urlopen(first["url"] + "/api/meta", timeout=1).read()
+                urllib.request.urlopen(first["pipeline_url"] + "api/meta", timeout=1).read()
                 time.sleep(0.2)
             except OSError:
                 break
@@ -288,7 +290,9 @@ class HttpTests(unittest.TestCase):
         self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
 
     def test_pages_and_assets_are_served(self):
-        for path, marker in (("/", b"Connect your AI"), ("/replay", b"TEACHER REPLAY")):
+        for path, marker in (("/workspace", b"Connect your AI"), ("/index.html", b"Connect your AI"), ("/replay", b"TEACHER REPLAY"), ("/", b"CyberStudio \xc2\xb7 Pipeline"),
+                             ("/data", b"CyberStudio \xc2\xb7 CyberData"), ("/scribe", b"CyberStudio \xc2\xb7 CyberScribe"), ("/mimic", b"CyberStudio \xc2\xb7 CyberMimic"),
+                             ("/measure", b"CyberStudio \xc2\xb7 CyberPhysics"), ("/memory", b"CyberStudio \xc2\xb7 CyberMemory")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
                 self.assertIn(marker, res.read())
@@ -305,13 +309,60 @@ class HttpTests(unittest.TestCase):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.headers["Content-Type"], kind, path)
                 self.assertGreater(len(res.read()), 500, path)
-        for path in ("/", "/replay", "/arena", "/physics"):
+        with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
+            flow = res.read().decode("utf-8")
+        self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scribe", "/mimic", "/measure", "/memory"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
-            self.assertIn('src="/assets/cyberorigin-logo.svg"', page, path)
+            if 'src="/assets/flow.js"' in page:
+                self.assertIn('href="/assets/flow.css"', page, path)
+                self.assertIn("Flow.header(", page, path)
+            else:
+                self.assertIn('src="/assets/cyberorigin-logo.svg"', page, path)
             for old in ("#00d4ff", "0,212,255", "#7c6cff", "#a78bfa"):   # the colours of the look this one replaced
                 self.assertNotIn(old, page.lower(), path)
+
+    def test_memory_is_served_with_nothing_broken_in_it(self):
+        status, memory = _env.http_json(self.base + "/api/memory")
+        self.assertEqual(status, 200)
+        self.assertEqual(memory["problems"], [])
+        self.assertEqual([s["id"] for s in memory["skills"]], ["three-finger-pinch-base-left"])
+        self.assertEqual([c["id"] for c in memory["chains"]], ["f501-L02761"])
+        skill = memory["skills"][0]
+        self.assertEqual((skill["kind"], skill["outcome"]), ("mechanics_module", "failure"))   # the piece was not lifted, and the deposit says so
+        self.assertFalse(skill["gates"]["lift"])
+
+    def test_a_video_is_served_in_byte_ranges(self):
+        url = self.base + "/assets/scribe/clip-L02761.mp4"
+        with urllib.request.urlopen(url, timeout=20) as res:
+            whole = res.read()
+            self.assertEqual((res.status, res.headers["Accept-Ranges"]), (200, "bytes"))
+        for spec, want in (("bytes=0-99", whole[:100]), ("bytes=100-", whole[100:]), ("bytes=-50", whole[-50:]), (f"bytes=10-{len(whole) + 500}", whole[10:])):
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": spec}), timeout=20) as res:
+                self.assertEqual(res.status, 206, spec)
+                self.assertEqual(res.read(), want, spec)
+                self.assertRegex(res.headers["Content-Range"], rf"^bytes \d+-\d+/{len(whole)}$")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={len(whole)}-"}), timeout=20)
+        self.assertEqual((caught.exception.code, caught.exception.headers["Content-Range"]), (416, f"bytes */{len(whole)}"))
+        caught.exception.close()
+
+    def test_media_comes_from_the_home_folder_and_nowhere_else(self):
+        media = _env.HOME / "media"
+        media.mkdir(exist_ok=True)
+        (media / "take.mp4").write_bytes(b"0123456789")
+        (media / ".hidden").write_bytes(b"x")
+        with urllib.request.urlopen(self.base + "/media/take.mp4", timeout=20) as res:
+            self.assertEqual((res.read(), res.headers["Content-Type"]), (b"0123456789", "video/mp4"))
+        self.assertEqual(_env.http_json(self.base + "/api/media"), (200, {"files": ["take.mp4"]}))
+        for path, want in (("/media/.hidden", 403), ("/media/", 403), ("/media/a/b.mp4", 403), ("/media/..%2Fconfig.json", 403), ("/media/missing.mp4", 404)):
+            with self.assertRaises(urllib.error.HTTPError, msg=path) as caught:
+                urllib.request.urlopen(self.base + path, timeout=20)
+            self.assertEqual(caught.exception.code, want, path)
+            caught.exception.close()
+
     def test_reference_endpoint_returns_recorded_frames(self):
         status, ref = _env.http_json(self.base + "/api/reference?skill=cut-tape&stride=16")
         self.assertEqual(status, 200)
@@ -407,7 +458,7 @@ class HttpTests(unittest.TestCase):
         cert = json.loads((PhysicalWorkspace("HttpMcp").skills_dir / "glue-base" / "eval_cert.json").read_text(encoding="utf-8"))
         self.assertEqual(cert["agent"], {"via": "mcp", "client": "http-client", "client_version": "2.0", "model": "model-z", "declared": True})
         err, text = call("open_workspace", session, port=1)   # the page that serves the call is the page to open
-        self.assertEqual((err, json.loads(text)["url"], json.loads(text)["started"]), (False, self.base, False))
+        self.assertEqual((err, json.loads(text)["url"], json.loads(text)["started"]), (False, self.base + "/workspace", False))
         self.assertTrue(call("no_such_tool", session)[0])
         # A session the server does not know is served without a client name, not refused.
         err, text = call("practice_skill", {"Mcp-Session-Id": "left-over-from-before-a-restart"}, body="HttpMcpAnon", skill_id="glue-base", seed=5)

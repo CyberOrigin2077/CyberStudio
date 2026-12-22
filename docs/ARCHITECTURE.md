@@ -35,10 +35,29 @@
 | `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API, the workspace page, the teacher replay page, the physics lab page and the arena page |
+| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the five screens of the flow, the workspace (`/workspace`), teacher replay, physics lab and arena. Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
+| `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
 | `mcp_server.py` | 15 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
 | `cli.py` | The `cyberstudio` command |
+
+## The flow
+
+Five stages take one recording to something the Studio remembers. Each has a screen; all are served by `server.py` and share `web/assets/flow.js` (title bar, status bar) and `flow.css`.
+
+| Stage | Screen | Reads | Written by |
+|---|---|---|---|
+| CyberData | `/data` | `web/assets/cyberdata.json` (scene types), `scribe-segments.json` | hand-written, `tools/pipeline/export_web.py` |
+| CyberScribe | `/scribe` | `web/assets/scribe/`: body and tactile signals, hand landmarks, labels, contact events, sub-clips, the retarget report | the recording bundle, `annotate.py`, `retarget.py`, `export_web.py` |
+| CyberMimic | `/mimic` | `/api/arena` (unit A, chained task), `scribe-reference.json` and the replay video (unit B, single hand) | `arena.py`, `simenv.py` |
+| CyberPhysics | `/measure` | `scribe-sim.json`: glove contact and simulated contact per site, forces, object height, gates | `simenv.py`, `export_web.py` |
+| CyberMemory | `/memory` | `/api/memory` | `deposit.py`, validated by `cybermemory.py` |
+
+`tools/pipeline/run.py` runs the six steps (load, annotate, retarget, replay, measure, deposit) on one sub-clip. It needs numpy, scipy and mujoco and reads the CyberDex model from `CyberMimic/`. The package itself stays standard-library only: it serves what the run wrote.
+
+The replay is the retargeted reference followed by joint servos in CPU MuJoCo with no residual, so its evidence level is `teacher_replay`. No policy is trained anywhere in the flow yet. A skill whose gates did not all pass cannot be deposited as a success: `cybermemory.validate_skill` refuses it.
+
+The system is English only. `tests/test_packaging.py` fails if a file in `CyberStudioAgent/` holds Chinese text.
 
 ## Plugin shell
 
@@ -71,7 +90,7 @@ The marketplaces that list the plugin are at the repository root: `.claude-plugi
 
 ## Evidence levels
 
-Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, reports and both pages.
+Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, reports, memory deposits and every screen.
 
 | Level | Produced by | Shown as |
 |---|---|---|
@@ -92,6 +111,8 @@ An ingested evaluation without a checkpoint name is the zero-residual reference 
 | `cyberstudio.ref/v1` | `hub/<id>/reference.npz` | Recorded teacher states |
 | `cyberstudio.cert/v1` | `workspaces/<body>/skills/<id>/eval_cert.json` | What is needed to repeat a practice run |
 | `cyberstudio.eval/v1` | `workspaces/<body>/skills/<id>/physics_eval.json` | A physics evaluation parsed from a log |
+| `cyberstudio.memory.skill/v1` | `memory/skills/<id>/skill.json`, with `reference.npz` | One hand and one object: either weights or a mechanics module (contact plan, pinch geometry, forces, reference), with its gates, outcome and limits |
+| `cyberstudio.memory.chain/v1` | `memory/chains/<id>.json` | One episode through the flow: each step with its decision and numbers, and the rules that came out of it |
 | `cyberstudio.arena-season/v1` | `seasons/<id>/season.json` | Which units a season opens and how many trials each gets |
 | `cyberstudio.arena-entry/v1` | `seasons/<id>/entries/*.json`, `arena/<id>/entries/*.json` | One arena entry: the settings, who declares them, the score computed where it was made |
 
@@ -129,6 +150,7 @@ A CyberDex hand has 23 degrees of freedom: 21 finger joints and a 2-DoF wrist (`
 ```text
 $CYBERSTUDIO_HOME/
 ├── config.json                 optional, untracked (for example feishu_user_id)
+├── media/                      large recordings kept outside the package, for example ego_full.mp4
 ├── real_eval_queue/            local ticket files; nothing is sent anywhere
 ├── arena/<season>/entries/     arena entries made or added on this machine
 └── workspaces/<body>/

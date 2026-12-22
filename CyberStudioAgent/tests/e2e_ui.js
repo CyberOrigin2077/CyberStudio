@@ -16,7 +16,7 @@ const SCENE = process.env.SCENE === 'xmas' ? 'xmas' : 'lab';
 const LOGO = `(() => { const i = document.querySelector('header .co-logo'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 8; })()`;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 fs.mkdirSync(OUT, { recursive: true });
-// The pages remember the language and the guide in localStorage, so every run starts from an empty profile, in English.
+// The pages remember the guide and the backdrop in localStorage, so every run starts from an empty profile.
 const PROFILE = path.join(os.tmpdir(), `cyberstudio-e2e-profile-${PORT}`);
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
@@ -56,7 +56,7 @@ function check(name, ok, detail = '') {
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('cyberstudio.scene', '${SCENE}'); } catch (e) {}` });
 
   // ---- workspace page ----
-  await send('Page.navigate', { url: BASE + '/' });
+  await send('Page.navigate', { url: BASE + '/workspace' });
   check('both hand models load', await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000),
         await ev(`document.getElementById('stage-status').textContent`));
   check('each hand exposes 23 joints from the model', await ev(`[hands.right, hands.left].every(h => h.joints.filter(Boolean).length === 23 && !!h.glove)`));
@@ -70,11 +70,7 @@ function check(name, ok, detail = '') {
   check('certificate line carries the seed', /seed \d+/.test(await ev(`document.getElementById('cert-sha').textContent`)));
   check('the result is also said in one plain sentence', /\d%.*not a physics simulation/.test(await ev(`document.getElementById('plain-result').textContent`)));
   check('practice ticks step 2 of the guide', await ev(`document.getElementById('g-step-2').classList.contains('done')`));
-  await ev(`document.getElementById('btn-lang').click()`);
-  check('workspace switches to Chinese', await ev(`document.documentElement.lang`) === 'zh-CN' && /练/.test(await ev(`document.getElementById('btn-practice').textContent`)) && /不是物理仿真/.test(await ev(`document.getElementById('plain-result').textContent`)));
-  await shot('workspace_cn');
-  await ev(`document.getElementById('btn-lang').click()`);
-  check('and back to English', await ev(`document.getElementById('btn-practice').textContent`) === 'Start practice');
+  check('workspace has no language switch', await ev(`!document.getElementById('btn-lang') && document.documentElement.lang`) === 'en');
   await ev(`document.querySelector('.tab[data-tab="hub"]').click()`);
   await sleep(400);
   check('hub lists 8 skills', await ev(`document.querySelectorAll('#hub-list .skill-card').length`) === 8);
@@ -167,12 +163,60 @@ function check(name, ok, detail = '') {
   check('same settings are refused the second time', await waitFor(`document.getElementById('msg').dataset.state === 'error'`, 30000) && /listed once/.test(await ev(`document.getElementById('msg').textContent`)));
   // The refusal is an HTTP 400 by design; the browser logs it as a failed resource.
   for (let i = errors.length - 1; i >= errorsBefore; i--) if (/status of 400/.test(errors[i])) errors.splice(i, 1);
-  await ev(`document.getElementById('lang').click()`);
-  check('arena switches to Chinese', /规则/.test(await ev(`document.getElementById('rules-title').textContent`)) && /名次不作数/.test(await ev(`document.getElementById('season-badge').textContent`)));
-  await shot('arena_cn');
+  check('arena has no language switch', await ev(`!document.getElementById('lang') && document.documentElement.lang`) === 'en');
+
+  // ---- the five screens of the flow ----
+  await send('Page.navigate', { url: BASE + '/' });
+  check('pipeline screen loads', await waitFor(`document.body.dataset.ready === 'home'`, 30000));
+  check('pipeline draws the five stages in order', await ev(`[...document.querySelectorAll('header .stages a')].map(a => a.getAttribute('href')).join(' ')`) === '/ /data /scribe /mimic /measure /memory');
+  check('pipeline carries the logo', await ev(LOGO));
+  check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
+  check('pipeline links to the workspace', await ev(`document.getElementById('to-workspace').getAttribute('href')`) === '/workspace');
+  await sleep(800);
+  await shot('flow_pipeline');
+
+  await send('Page.navigate', { url: BASE + '/data' });
+  check('CyberData loads', await waitFor(`document.body.dataset.ready === 'data'`, 30000));
+  check('CyberData lists scene types', await ev(`document.querySelectorAll('#scenes > *').length`) >= 3, await ev(`document.querySelectorAll('#scenes > *').length`));
+  check('CyberData shows a scene with its inspector', await ev(`document.getElementById('scene-name').textContent.trim().length > 0 && document.getElementById('insp').textContent.trim().length > 0`));
+  await sleep(600);
+  await shot('flow_data');
+
+  await send('Page.navigate', { url: BASE + '/scribe' });
+  check('CyberScribe loads', await waitFor(`document.body.dataset.ready === 'scribe'`, 40000), await ev(`document.body.dataset.ready`));
+  check('CyberScribe lists the sub-clips cut from touch', await ev(`document.querySelectorAll('#clips > *').length`) === 39, await ev(`document.querySelectorAll('#clips > *').length`));
+  check('CyberScribe shows the tactile pane and the timeline', await ev(`['touch', 'time', 'pose', 'viewer', 'say'].every(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.width > 100 && r.height > 60; })`));
+  const media = await ev(`fetch('/api/media').then(r => r.json()).then(m => m.files.includes('ego_full.mp4'))`);
+  check('CyberScribe plays the head-camera video when it is installed, and says so when it is not', await waitFor(`document.getElementById('panel').dataset.video === '${media ? 'on' : 'off'}'`, 15000)
+        && (media || /NOT INSTALLED/.test(await ev(`document.querySelector('[data-novideo]').textContent`))), media ? 'installed' : 'not installed');
+  await sleep(1500);
+  await shot('flow_scribe');
+
+  await send('Page.navigate', { url: BASE + '/mimic' });
+  check('CyberMimic loads', await waitFor(`document.body.dataset.ready === 'mimic'`, 30000));
+  check('CyberMimic has the two units', await ev(`[...document.querySelectorAll('#unit-tabs button')].map(b => b.dataset.unit).join(',')`) === 'chain,hand');
+  check('CyberMimic rows are text, not objects', await ev(`document.querySelectorAll('#rows > *').length > 0 && !/\\[object Object\\]|undefined|null/.test(document.getElementById('list').textContent)`));
+  await sleep(600);
+  await shot('flow_mimic');
+
+  await send('Page.navigate', { url: BASE + '/measure' });
+  check('CyberPhysics loads', await waitFor(`document.body.dataset.ready === 'measure'`, 30000));
+  check('CyberPhysics says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
+  check('CyberPhysics plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
+  await sleep(600);
+  await shot('flow_physics');
+
+  await send('Page.navigate', { url: BASE + '/memory' });
+  check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
+  const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));
+  check('memory holds a skill and a chain, with no broken deposit', mem.s >= 1 && mem.c >= 1 && mem.p === 0, JSON.stringify(mem));
+  check('CyberMemory lists every deposit', await ev(`document.querySelectorAll('#rows > *').length`) >= mem.s + mem.c, await ev(`document.querySelectorAll('#rows > *').length`));
+  check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
+  await sleep(600);
+  await shot('flow_memory');
 
   // ---- workspace page held at one stage, for the preview image ----
-  await send('Page.navigate', { url: `${BASE}/?t=9.7` });
+  await send('Page.navigate', { url: `${BASE}/workspace?t=9.7` });
   await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
   await sleep(2000);
   await shot('workspace_preview');

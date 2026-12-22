@@ -4,9 +4,47 @@
 
 `cyberstudio` gives any AI agent two **Virtual CyberDex** hands (23-DoF each), a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run and a stage-level arena. One command adds it to the Claude and ChatGPT desktop apps; it also installs as a plugin in Claude Code, Codex and Gemini CLI, or as a plain MCP server over stdio or HTTP. It is one Python package with no third-party dependencies. It runs on a laptop.
 
+![Pipeline](docs/pipeline_preview.png)
+
+## The flow: five screens, from a recording to memory
+
+`cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five stages a recording goes through and how far the one run so far got at each. The 3D workspace is one click away, at `/workspace`.
+
+| Screen | Address | What it is |
+|---|---|---|
+| Pipeline | `/` | The five stages as one graph, with the state of this run on the right |
+| 01 CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds a real recording (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock) |
+| 02 CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It cuts the recording into 39 sub-clips wherever a hand is in contact, and its **To CyberDex** tab shows one sub-clip moved onto the hand |
+| 03 CyberMimic | `/mimic` | Two units. **A · Chained task**: several objects, one policy after another, scored by the arena on the practice model. **B · Single hand**: one hand and one object in a physics engine |
+| 04 CyberPhysics | `/measure` | The recording and the simulation side by side, glove contact against simulated contact on the same sites and the same clock, and the gates the run passed. **Diag** opens the physics lab |
+| 05 CyberMemory | `/memory` | What the run left behind, in two kinds: **Skills** (one hand, one object) and **CoT** (the chain of decisions of one run, and the rules that came out of it) |
+
+The names follow the paper; the fold "Names in the paper" on the Pipeline screen says where the two differ.
+
+**What has gone through the flow so far is one episode:** a three-finger pinch that lasts 1.46 s, cut from the real recording. Read this before quoting anything from these screens:
+
+- The recording, its tactile signal and its labels are real. Contact events, the sub-clips, the retargeted motion and every number on the CyberPhysics screen were computed here.
+- **No policy was trained.** What plays in CyberMimic B and CyberPhysics is the retargeted reference followed by joint servos in CPU MuJoCo (`teacher_replay`). GPU training and GPU evaluation were not run.
+- The pads touch the piece when the glove says they do (within 10 ms), and the grasp holds while the hand is still. **Once the hand moves the piece is left behind: it is not lifted, carried or placed.** Contact agreement is 0.79. The skill is kept in memory as a failure, with the gates it passed and the ones it did not.
+- The object's mass is assumed and fingertip friction is the hand model's value. The glove gives contact-related readings, not calibrated forces, so the thresholds that turn them into contact are uncalibrated and slip is never reported. The gift box is not simulated.
+- Nothing ran on a real hand.
+
+The head-camera video of the recording (14 MB) is not in the package. Put it at `media/ego_full.mp4` in the home folder and the CyberScribe screen plays it; without it the screen says so and shows the data tracks.
+
+The run is one command. It needs numpy, scipy and mujoco, and the CyberDex model from `CyberMimic/`; the Studio itself needs none of these and only reads what the run writes.
+
+```bash
+cd tools/pipeline
+PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, deposit; about 8 s
+```
+
+It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/skills/<id>/` (`cyberstudio.memory.skill/v1`: contact plan, pinch geometry, forces, the reference with its hash, gates, limits) and `cyberstudio/memory/chains/<id>.json` (`cyberstudio.memory.chain/v1`: each step with what it decided and why, and the rules, each pointing at the step it came from). `/api/memory` returns both; a deposit that does not validate is listed as a problem and not returned as memory.
+
+## The workspace
+
 ![Workspace](docs/workspace_preview.png)
 
-The workspace page opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The button in the header switches the page between English and Chinese (`?lang=en` or `?lang=cn` does the same and is remembered). Not translated yet: chat replies are in Chinese, the teacher replay and physics lab pages are in English, and text that comes from skill packages and recordings stays in the language it was written in.
+The workspace page (`/workspace`) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The whole system is in English: pages, chat, command line, tools and stored records.
 
 ## Read this before quoting a number
 
@@ -22,7 +60,7 @@ Each of these is an evidence level. The full table is in the [repository README]
 
 ## Quick start
 
-**From the installer archive** (`cyberstudio-<version>-installer.zip`, built by `packaging/build.py`): unzip it and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9+ and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`; `sh install.sh --uninstall` removes both and keeps your bodies. The archive's own guide, in English and Chinese, is [`packaging/INSTALL.md`](packaging/INSTALL.md).
+**From the installer archive** (`cyberstudio-<version>-installer.zip`, built by `packaging/build.py`): unzip it and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9+ and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`; `sh install.sh --uninstall` removes both and keeps your bodies. The archive's own guide is [`packaging/INSTALL.md`](packaging/INSTALL.md).
 
 **From this folder:**
 
@@ -263,7 +301,7 @@ Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyb
 | `send_morning_report` | Send that report to Feishu through `lark-cli` |
 | `plan_physics_training` | The CyberMimic commands that train and evaluate a skill in physics simulation |
 | `submit_real_eval` | Write a local ticket. Status is `LOCAL_TICKET_ONLY` |
-| `open_workspace` | Start the local 3D page if it is not running and return its URL. It stops with the agent session |
+| `open_workspace` | Start the local 3D page if it is not running and return its URL, with the address of the Pipeline screen and of the arena. It stops with the agent session |
 | `get_arena` | The arena's rules, known limits, units and boards |
 | `submit_to_arena` | Enter a unit with the settings the body last practiced. The environment scores them |
 
@@ -287,9 +325,9 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 175 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 189 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 50 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 71 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
@@ -304,4 +342,4 @@ The package run unpacks the installer archive into a new empty home with only th
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts all four pages share. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder); Chinese text uses the system font. The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.
+Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `flow.js` and `flow.css` hold the title bar and panes of the five screens of the flow. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.

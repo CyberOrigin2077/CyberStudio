@@ -151,7 +151,7 @@ def friction_strip(tiles, force=2.0, speed=0.025):
             samples[i].append(ratio)
         if rec.due(step):
             rec.frame(t, cs, fn=fn, ft=ft, mu=ratio, mu_set=mus[i] if fn > 0.3 else None, power=ft * v * 1000)
-    checks = [check(f"Friction coefficient on {MATERIALS[t]['en']}", mus[i], float(np.median(samples[i])), "", 0.03,
+    checks = [check(f"Friction coefficient on {MATERIALS[t]['name']}", mus[i], float(np.median(samples[i])), "", 0.03,
                     note="median of tangential over normal contact force while sliding over the middle of the tile") for i, t in enumerate(tiles)]
     fn_all = [f for f, pw in zip(rec.ch["fn"], rec.ch["power"]) if pw and pw > 0]
     checks.append(check("Normal force held while sliding", force, float(np.mean(fn_all)), "N", 0.05))

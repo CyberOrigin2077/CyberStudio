@@ -223,11 +223,11 @@ def arena_rules_view(st: Style, season: Dict[str, Any], units: List[dict]) -> Li
                    [[(u["id"], "cyan"), u["kind"], str(u["trials"]), u["starts_from"]] for u in units], right=(2,))
     lines += ["", st.bold("Rules")]
     for i, rule in enumerate(arena.RULES, 1):
-        body = wrap(rule["en"], st.width - 5)
+        body = wrap(rule["text"], st.width - 5)
         lines += [f"  {i}. {body[0]}"] + ["     " + line for line in body[1:]]
     lines += ["", st.bold("Known limits")]
     for limit in arena.LIMITS:
-        body = wrap(limit["en"], st.width - 4)
+        body = wrap(limit["text"], st.width - 4)
         lines += [f"  - {body[0]}"] + ["    " + line for line in body[1:]]
     return lines
 
@@ -256,7 +256,7 @@ def arena_board_view(st: Style, b: Dict[str, Any]) -> List[str]:
         lines += [f"  {rej['file']}: {rej['reason']}" for rej in b["rejected"]]
     lines.append("")
     lines += [st.dim(line) for line in wrap(f"Scores are recomputed by the environment. Author and model are {DECLARED}.", st.width)]
-    lines += [st.warn(line) for line in wrap(arena.LIMITS[0]["en"], st.width)]
+    lines += [st.warn(line) for line in wrap(arena.LIMITS[0]["text"], st.width)]
     return lines
 
 
@@ -737,11 +737,12 @@ class Session:
                 self._web_proc = res["process"]
             else:
                 note = "already running for these bodies"
-        self.say(*_pairs(self.st, [("3D workspace", f"{self._web_url}  ({note})"), ("Arena page", f"{self._web_url}/arena"),
+        self.say(*_pairs(self.st, [("3D workspace", f"{self._web_url}/workspace  ({note})"), ("Pipeline", f"{self._web_url}/  (the five screens, from recording to memory)"),
+                                     ("Arena page", f"{self._web_url}/arena"),
                                      ("Physics lab", f"{self._web_url}/physics  (recorded physics simulation, scripted)")]))
         if action == "open":
             import webbrowser
-            webbrowser.open(self._web_url)
+            webbrowser.open(self._web_url + "/workspace")
 
     def _stop_web(self) -> bool:
         proc, self._web_proc, self._web_url = self._web_proc, None, None

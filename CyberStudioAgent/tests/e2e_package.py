@@ -269,7 +269,8 @@ def check_server(link: Path, env: Dict[str, str]) -> None:
                 time.sleep(0.1)
         check("the installed command serves the workspace", meta.get("version") == __version__, meta.get("version"))
         check("the page shows a command that reaches this install", str(meta.get("cli", "")).endswith("/venv/bin/cyberstudio"), meta.get("cli"))
-        pages = ["/", "/arena", "/replay?skill=assembling-christmas", "/physics", "/assets/cyber.css", "/assets/studio.js", "/assets/three.bundle.js",
+        pages = ["/", "/workspace", "/data", "/scribe", "/mimic", "/measure", "/memory", "/arena", "/replay?skill=assembling-christmas", "/physics", "/assets/cyber.css",
+                 "/assets/flow.js", "/assets/flow.css", "/assets/cyberdata.json", "/assets/scribe/panel.js", "/assets/scribe/clip-L02761.mp4", "/api/memory", "/assets/studio.js", "/assets/three.bundle.js",
                  "/assets/CyberDex.glb", "/assets/cyberorigin-logo.svg", "/assets/fonts/inter-latin-wght-normal.woff2",
                  "/assets/physics/lab.json.gz", "/assets/physics/hand_right.bin", "/api/arena", "/api/state?body=Eve"]
         bad = [p for p in pages if (lambda r: r[0] != 200 or not r[2])(http(base + p))]

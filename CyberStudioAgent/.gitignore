@@ -10,3 +10,5 @@ config.json
 .shell_history
 .ref/
 .DS_Store
+tools/pipeline/out/
+MUJOCO_LOG.TXT

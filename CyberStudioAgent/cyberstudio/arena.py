@@ -34,39 +34,27 @@ MAX_LOG_BYTES = 64 * 1024
 
 RULES = [
     {"id": "environment-scores",
-     "en": "The environment scores, not the submitter. Every score on a board is recomputed from the entry's own settings each time the board is built. A score written in an entry file is never used.",
-     "cn": "由环境打分，不由提交者打分。每次生成榜单都从条目自带的参数重新计算成绩，条目文件里写的分数一律不采用。"},
+     "text": "The environment scores, not the submitter. Every score on a board is recomputed from the entry's own settings each time the board is built. A score written in an entry file is never used."},
     {"id": "seed-from-content",
-     "en": "Nobody picks the evaluation seed. It is derived from the season and the entry's settings, so the same settings always get the same trials.",
-     "cn": "评测种子不能自选。种子由赛季和条目参数推出，同一组参数永远对应同一批试验。"},
+     "text": "Nobody picks the evaluation seed. It is derived from the season and the entry's settings, so the same settings always get the same trials."},
     {"id": "real-handoffs",
-     "en": "A policy starts from what the previous policy actually leaves behind, not from its demonstrated start. The full chain is ranked on randomized starts with no reset.",
-     "cn": "策略从上一个策略真实留下的状态出发，不从示范起点出发。全链条按随机起点、不重置的成绩排名。"},
+     "text": "A policy starts from what the previous policy actually leaves behind, not from its demonstrated start. The full chain is ranked on randomized starts with no reset."},
     {"id": "listed-once",
-     "en": "The same settings are listed once. A second entry with identical settings is refused, whoever submits it.",
-     "cn": "同一组参数只上榜一次。参数完全相同的第二个条目会被拒绝，无论提交者是谁。"},
+     "text": "The same settings are listed once. A second entry with identical settings is refused, whoever submits it."},
     {"id": "one-evidence-level-per-board",
-     "en": "A board holds one evidence level. Practice-model scores and physics evaluations are never ranked together.",
-     "cn": "一张榜只放一种证据等级。练习模型的成绩和物理评测的成绩不会放在一起排名。"},
+     "text": "A board holds one evidence level. Practice-model scores and physics evaluations are never ranked together."},
     {"id": "noise-is-a-tie",
-     "en": "A gap smaller than the sampling noise is a tie. Each row shows its 95% noise band.",
-     "cn": "小于抽样误差的差距算并列。每一行都标出 95% 误差范围。"},
+     "text": "A gap smaller than the sampling noise is a tie. Each row shows its 95% noise band."},
     {"id": "attribution-is-declared",
-     "en": "Author and directing model are what the submitter declared. The arena shows them as declared and does not check them.",
-     "cn": "作者和指挥模型是提交者自己声明的。榜单按“声明”展示，不做核验。"},
+     "text": "Author and directing model are what the submitter declared. The arena shows them as declared and does not check them."},
 ]
 
 LIMITS = [
-    {"en": "Season 0 runs on the practice model. Its best settings are published in each skill package, so the ceiling is known in advance. This season tests the pipeline and carries no ranking weight.",
-     "cn": "第 0 季跑在练习模型上。最优参数就写在每个技能包里，上限是公开的。这一季只验证流程，名次没有分量。"},
-    {"en": "This arena runs entirely on your machine and is fully reproducible, so resubmitting slightly different settings can mine the noise. A hosted arena that re-scores with held-back seeds is needed before rankings count.",
-     "cn": "擂台完全在本机运行、完全可复现，所以反复提交略有不同的参数可以“刷”误差。名次要算数，需要一个用保留种子重新打分的托管擂台。"},
-    {"en": "Contact-level rules, such as a tipped carton not counting as opened, need physics contact logs. They are planned with physics evaluation and are not built.",
-     "cn": "接触层面的规则（例如把纸箱碰倒不算开箱成功）需要物理仿真的接触记录，随物理评测一起做，目前没有实现。"},
-    {"en": "A physics entry is parsed from the evaluator log it carries. The arena does not repeat that run.",
-     "cn": "物理条目的成绩来自它自带的评测日志。擂台没有重跑这次评测。"},
-    {"en": "On the practice model a directing model changes a score only through the settings it chose, so the model board is a placeholder until physics evaluation is connected.",
-     "cn": "在练习模型上，指挥模型只能通过它选的参数影响成绩。物理评测接入之前，模型榜只是占位。"},
+    {"text": "Season 0 runs on the practice model. Its best settings are published in each skill package, so the ceiling is known in advance. This season tests the pipeline and carries no ranking weight."},
+    {"text": "This arena runs entirely on your machine and is fully reproducible, so resubmitting slightly different settings can mine the noise. A hosted arena that re-scores with held-back seeds is needed before rankings count."},
+    {"text": "Contact-level rules, such as a tipped carton not counting as opened, need physics contact logs. They are planned with physics evaluation and are not built."},
+    {"text": "A physics entry is parsed from the evaluator log it carries. The arena does not repeat that run."},
+    {"text": "On the practice model a directing model changes a score only through the settings it chose, so the model board is a placeholder until physics evaluation is connected."},
 ]
 
 _SCORE_CACHE: Dict[Tuple[str, str], dict] = {}
@@ -106,13 +94,13 @@ def units(season: str = DEFAULT_SEASON) -> List[dict]:
     for uid in doc["open_units"]:
         if uid == CHAIN:
             out.append({
-                "id": CHAIN, "kind": "chain", "name": "Full chain, no reset", "name_cn": "全链条，不重置", "stages": list(STAGE_IDS),
+                "id": CHAIN, "kind": "chain", "name": "Full chain, no reset", "stages": list(STAGE_IDS),
                 "starts_from": "a randomized start", "trials": int(doc["chain_runs"]), "skill_author": CYBERHUB_SKILLS[TASK_ID].get("author"),
             })
         else:
             skill, k = CYBERHUB_SKILLS[uid], POLICY_ORDER.index(uid)
             out.append({
-                "id": uid, "kind": "policy", "name": skill["name"], "name_cn": skill["name_cn"], "stages": list(skill["stages"]),
+                "id": uid, "kind": "policy", "name": skill["name"], "stages": list(skill["stages"]),
                 "starts_from": f"what `{POLICY_ORDER[k - 1]}` leaves behind" if k else "the demonstrated start",
                 "trials": int(doc["policy_trials"]), "skill_author": skill.get("author"),
             })
@@ -351,7 +339,7 @@ def board(season: str = DEFAULT_SEASON, unit: Optional[str] = None) -> Dict[str,
 
     boards = {b: ({unit: per_unit[unit]} if unit else per_unit) for b, per_unit in rows.items()}
     return {
-        "season": {k: sdoc.get(k) for k in ("id", "title", "title_cn", "status", "task", "policy_trials", "chain_runs")},
+        "season": {k: sdoc.get(k) for k in ("id", "title", "status", "task", "policy_trials", "chain_runs")},
         "env_sha256": env_fingerprint(season),
         "evidence_levels": {b: EVIDENCE_LEVELS[b] for b in BOARDS},
         "units": [u for u in units(season) if unit in (None, u["id"])],
@@ -404,7 +392,7 @@ def add_entry(doc: Dict[str, Any]) -> Dict[str, Any]:
         "entry_id": entry_id, "season": season, "unit": row["unit"], "evidence": row["evidence"],
         "rank": row["rank"], "of": placed["of"], "tied_with_leader": row["tied_with_leader"],
         "score": score, "author": row["author"], "agent": row["agent"], "file": str(path),
-        "note": LIMITS[3]["en"] if row["evidence"] == "policy_evaluation" else LIMITS[0]["en"],
+        "note": LIMITS[3]["text"] if row["evidence"] == "policy_evaluation" else LIMITS[0]["text"],
     }
 
 

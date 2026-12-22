@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Cut Tape",
-  "name_cn": "划开胶带",
   "category": "Unbox · Tool Use",
   "description": "Grab the utility knife, cut the sealing tape while the left hand braces the box, then stow the knife.",
   "embodiment": {

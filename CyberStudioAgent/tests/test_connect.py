@@ -188,7 +188,7 @@ class ChatGptTests(ConnectCase):
         self.assertFalse(connect.connect("chatgpt", remove=True)["changed"])
 
     def test_a_path_with_quotes_and_backslashes_stays_valid(self):
-        entry = {"command": 'C:\\Program Files\\Py "3"\\python.exe', "args": ["-m", "cyberstudio", "mcp"], "env": {"CYBERSTUDIO_HOME": "/tmp/家 目录"}}
+        entry = {"command": 'C:\\Program Files\\Py "3"\\python.exe', "args": ["-m", "cyberstudio", "mcp"], "env": {"CYBERSTUDIO_HOME": "/tmp/café dir"}}
         block = connect._codex_block(entry)
         self.assertEqual(connect._without_codex_block("a = 1\n\n" + block + "\n[z]\nb = 2\n"), ("a = 1\n\n[z]\nb = 2\n", True))
         if tomllib:

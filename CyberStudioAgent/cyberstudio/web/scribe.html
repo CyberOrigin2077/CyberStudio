@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberScribe</title>
+<style>
+  :root { --hand-l: 237 137 44; --hand-r: 54 170 232; --low-contact: #ff5d7a; --high-contact: #ffd38a; }
+  .desk { grid-template-columns: 250px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "bin view say pose" "bin time time touch"; }
+  #bin { grid-area: bin; } #viewer { grid-area: view; } #say { grid-area: say; } #pose { grid-area: pose; } #time { grid-area: time; } #touch { grid-area: touch; }
+  .desk:focus { outline: none; }
+
+  /* Sub-clip bin */
+  .clip { align-items: flex-start; padding: 10px 10px 10px 12px; gap: 10px; }
+  .clip::before { content: ""; width: 3px; align-self: stretch; border-radius: 3px; background: rgb(var(--tone)); opacity: .85; flex: none; }
+  .clip.left { --tone: var(--hand-l); } .clip.right { --tone: var(--hand-r); } .clip.task { --tone: 105 237 172; }
+  .clip .t1 { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+  .clip .t1 small { font-size: 11px; color: var(--ink-4); font-weight: 400; }
+  .clip .t2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; }
+  .clip.task .t1 { font-family: var(--sans); font-size: 12.5px; white-space: normal; line-height: 1.4; display: block; }
+  .pads { display: inline-flex; gap: 2.5px; margin-left: auto; }
+  .pads i { width: 5px; height: 9px; border-radius: 2px; background: var(--hair-2); }
+  .pads i.on { background: rgb(var(--tone)); box-shadow: 0 0 6px rgb(var(--tone) / .7); }
+  .pads i.palm { width: 9px; border-radius: 3px; margin-left: 2px; }
+  .clip .dex { margin-top: 7px; }
+
+  /* Viewer */
+  #viewer { background: var(--well); }
+  .screen { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; overflow: hidden; }
+  .screen canvas { width: min(100cqw, 160cqh); aspect-ratio: 16 / 10; display: block; border-radius: 2px; }
+  .screen video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  .ov { position: absolute; left: 14px; top: 14px; z-index: 2; background: rgb(7 12 10 / .7); backdrop-filter: blur(8px); border-radius: 99px; padding: 6px 13px; }
+  .nov { position: absolute; right: 14px; top: 14px; z-index: 2; }
+  [data-video="on"] .nov { display: none; }
+  .transport { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex: none; border-top: 1px solid var(--hair); background: rgb(8 14 11 / .9); }
+  .transport [data-play] { min-width: 68px; border-radius: 99px; }
+  .transport input[type=range] { flex: 1; min-width: 60px; }
+  .transport .mono { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+
+  /* Labels */
+  .lab { padding: 10px 0 10px 14px; border-left: 2px solid rgb(var(--tone) / .7); margin-bottom: 12px; }
+  .lab.steps { --tone: 105 237 172; } .lab.touchy { --tone: var(--amber-rgb); background: linear-gradient(90deg, rgb(var(--amber-rgb) / .07), transparent 70%); border-radius: 0 10px 10px 0; } .lab.vis { --tone: 159 198 232; }
+  .lab-h { display: flex; align-items: center; gap: 8px; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--tone)); margin-bottom: 7px; }
+  .lab-h [data-count] { color: var(--ink-4); margin-left: auto; padding-right: 4px; text-transform: none; }
+  .lab-h i { font-style: normal; padding: 1px 7px; border-radius: 5px; background: rgb(var(--tone) / .14); text-transform: none; letter-spacing: 0; }
+  .lab p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .gain { font-size: 12px; color: var(--amber); margin: -4px 0 12px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .handrow { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--hair); }
+  .handrow > i { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: rgb(var(--tone)); box-shadow: 0 0 8px rgb(var(--tone) / .7); }
+  .handrow p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .st { font: 500 10px var(--mono); padding: 2px 7px; border-radius: 99px; border: 1px solid rgb(var(--tone) / .45); color: rgb(var(--tone)); }
+  .st.touch { background: #fff3df; color: #2a1c08; border-color: #fff3df; } .st.stable { background: rgb(var(--tone) / .18); } .st.release { opacity: .7; border-style: dashed; }
+  .st.free { border-color: var(--hair-2); color: var(--ink-4); }
+
+  /* Retarget report */
+  .delta { display: flex; align-items: baseline; gap: 8px; }
+  .delta s { text-decoration: none; font: 500 17px var(--sans); color: var(--ink-4); }
+  .delta s::after { content: " →"; }
+  .delta b { font: 560 34px/1 var(--sans); letter-spacing: -0.035em; color: var(--ac-hi); }
+  .phases { display: flex; gap: 3px; height: 30px; }
+  .phases button { padding: 0 6px; border-radius: 6px; border: 0; font: 500 10.5px var(--mono); color: var(--ink); background: rgb(var(--ac-rgb) / calc(.14 + var(--k) * .12)); overflow: hidden; white-space: nowrap; min-width: 0; }
+  .phases button:hover { background: rgb(var(--ac-rgb) / .5); }
+
+  /* 3D pose */
+  #pose .pane-b { position: relative; padding: 0; overflow: hidden; }
+  #pose canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
+  #pose p[hidden] { display: none; }
+  #pose p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--ink-4); font-size: 12.5px; }
+
+  /* Timeline */
+  #time .pane-b { padding: 0 16px 12px 16px; max-height: 54vh; }
+  .tlbox { position: relative; }
+  .tlbox canvas { display: block; width: 100%; cursor: grab; touch-action: none; }
+  .tlbox canvas:active { cursor: grabbing; }
+  [data-tip] { position: absolute; z-index: 3; max-width: 420px; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.45; background: rgb(5 9 7 / .94); border: 1px solid var(--hair-3); pointer-events: none; }
+
+  /* Palms: both gloves, eleven sites each, on the same log scale. */
+  #touch .pane-b { display: flex; flex-direction: column; padding-bottom: 12px; overflow: hidden; }
+  .palms { flex: 1; min-height: 0; display: flex; gap: 4%; justify-content: center; align-items: center; }
+  .hand { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44%; height: 100%; color: rgb(var(--hand-l)); container-type: size; }
+  .hand + .hand { color: rgb(var(--hand-r)); }
+  .palm { position: relative; width: min(100%, calc((100cqh - 50px) * 218 / 324)); aspect-ratio: 218 / 324; container-type: inline-size; }
+  .palm img { width: 100%; height: 100%; user-select: none; filter: saturate(.4) brightness(.93); display: block; }
+  .hand + .hand img { transform: scaleX(-1); }
+  .reading { text-align: center; font: 550 12px/1.4 var(--sans); margin-top: 8px; }
+  .reading strong { display: block; font: 500 15px/1.2 var(--mono); color: var(--ink); }
+  button.site { position: absolute; translate: -50% -50%; width: 15%; height: 10%; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 0; background: none; }
+  button.site:hover, button.site:active { background: none; transform: none; }
+  .site::before {
+    --warm: clamp(0%, (var(--heat, 0) - .26) * 100% / .62, 100%);
+    content: ""; position: absolute; width: calc(var(--d) * 1cqw); aspect-ratio: 1 / 1.18; z-index: 1; pointer-events: none; rotate: var(--angle);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--low-contact), var(--high-contact) var(--warm)), color-mix(in srgb, #fa4766, #ffac53 var(--warm)) 24%,
+      color-mix(in srgb, #fc4063d1, #ff9847d1 var(--warm)) 48%, color-mix(in srgb, #fe5c7952, #ff3d6052 var(--warm)) 74%, #ff3e6a00);
+    opacity: calc(1.95 * var(--heat, 0)); scale: calc(.51 + .56 * var(--heat, 0));
+  }
+  .site::after { content: ""; position: relative; width: 28%; aspect-ratio: 1; border-radius: 50%; background: rgb(105 237 172 / .75); box-shadow: 0 0 0 1px #f1f5ffb0; transition: scale .15s ease; }
+  .site:hover::after { background: #f5f7fa; scale: 1.4; }
+  .site.fingertip { width: 12.8%; height: auto; aspect-ratio: 2 / 3; }
+  .site[data-selected] { outline: 1.5px solid #f5f7fa; outline-offset: 1px; z-index: 1; }
+  [data-reading] { text-align: center; font: 500 11px var(--mono); color: var(--ink-4); flex: none; padding-top: 6px; min-height: 22px; }
+  .tabbody[hidden] { display: none; }
+  @media (max-width: 1080px), (max-height: 600px) { #viewer { min-height: 420px; } #time { min-height: 520px; } #pose { min-height: 360px; } #touch { min-height: 380px; } }
+</style>
+</head>
+<body class="app">
+<main class="desk" id="panel" tabindex="0" data-video="off">
+  <nav class="pane glass lit" id="bin" aria-label="Sub-clips">
+    <div class="pane-h"><div class="seg" id="bin-tabs"><button type="button" data-bin="touch" class="on"></button><button type="button" data-bin="task"></button></div></div>
+    <div class="pane-b" style="padding-inline:8px"><div class="rows" id="clips"></div></div>
+  </nav>
+
+  <section class="pane glass lit" id="viewer" aria-label="Video">
+    <div class="screen">
+      <canvas data-view width="960" height="600"></canvas>
+      <video muted playsinline preload="auto"></video>
+      <button type="button" class="ov on" data-overlay></button>
+      <span class="badge warn nov" data-novideo></span>
+    </div>
+    <div class="transport">
+      <button type="button" class="primary" data-play></button>
+      <span class="mono" data-time></span>
+      <input type="range" data-scrub min="0" max="10000" value="0" aria-label="Position">
+      <select data-speed aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+  </section>
+
+  <section class="pane glass lit" id="say" aria-label="Labels">
+    <div class="pane-h"><div class="seg" id="say-tabs"><button type="button" data-say="labels" class="on">Labels</button><button type="button" data-say="dex">To CyberDex</button></div></div>
+    <div class="pane-b">
+      <div class="tabbody" id="tab-labels">
+        <div class="lab steps"><div class="lab-h"><span>Subtask</span><span data-count="steps"></span></div><p data-label="steps"></p></div>
+        <div class="lab touchy"><div class="lab-h"><span>Vision + touch</span><i data-verb="actions" hidden></i><span data-count="actions"></span></div><p data-label="actions"></p></div>
+        <div class="gain" data-gain></div>
+        <div class="lab vis"><div class="lab-h"><span>Vision only</span><i data-verb="vision" hidden></i><span data-count="vision"></span></div><p data-label="vision"></p></div>
+        <div class="handrow" style="--tone: var(--hand-l)"><i></i><div><p data-hand-label="0"></p><div class="sts" data-hand-contact="0"></div></div></div>
+        <div class="handrow" style="--tone: var(--hand-r)"><i></i><div><p data-hand-label="1"></p><div class="sts" data-hand-contact="1"></div></div></div>
+      </div>
+      <div class="tabbody" id="tab-dex" hidden></div>
+    </div>
+  </section>
+
+  <section class="pane glass lit" id="pose" aria-label="3D pose">
+    <div class="pane-h"><h3>3D pose</h3><span class="sp"></span><span class="count">drag to turn</span></div>
+    <div class="pane-b"><canvas data-pose></canvas><p data-pose-error hidden>The 3D body cannot be drawn in this browser.</p></div>
+  </section>
+
+  <section class="pane glass lit" id="time" aria-label="Timeline">
+    <div class="pane-h"><h3>Timeline</h3><span class="count" data-frame></span><span class="sp"></span>
+      <div class="seg"><button type="button" data-span="6">6 s</button><button type="button" data-span="12" class="on">12 s</button><button type="button" data-span="30">30 s</button></div></div>
+    <div class="pane-b"><div class="tlbox"><canvas data-timeline></canvas><div data-tip hidden></div></div></div>
+  </section>
+
+  <section class="pane glass lit" id="touch" aria-label="Tactile signal">
+    <div class="pane-h"><h3>Tactile signal</h3><span class="sp"></span><span class="chip real">22 CH · RECORDED</span></div>
+    <div class="pane-b"><div class="palms" data-palms></div><div data-reading></div></div>
+  </section>
+</main>
+<script src="/assets/flow.js"></script>
+<script src="/assets/scribe/panel.js"></script>
+<script>
+const { el, chip } = Flow;
+const root = document.getElementById('panel'), panel = ScribePanel(root);
+let seg = null, ref = null, bin = 'touch', live = '';
+
+function open(row) {
+  panel.setSpan(row.end - row.start > 10 ? 30 : row.end - row.start > 4 ? 12 : 6);
+  panel.seek(Math.max(0, row.start - .15));
+  panel.play();
+}
+function drawBin() {
+  if (!seg) return;
+  const tabs = document.querySelectorAll('[data-bin]');
+  tabs[0].replaceChildren('By touch', el('b', { text: seg.episodes.length }));
+  tabs[1].replaceChildren('By subtask', el('b', { text: seg.subtasks.length }));
+  tabs.forEach(b => b.classList.toggle('on', b.dataset.bin === bin));
+  const list = document.getElementById('clips');
+  if (bin === 'touch') list.replaceChildren(...seg.episodes.map(e => {
+    const pads = el('span', { class: 'pads' }, Flow.SITES.slice(0, 5).map(s => el('i', { class: e.sites.includes(s) ? 'on' : '' })).concat(el('i', { class: 'palm' + (e.palm ? ' on' : '') })));
+    return el('button', { class: 'row clip ' + e.hand, type: 'button', 'data-id': e.id, onclick: () => open(e), title: e.action || '' }, [
+      el('span', { class: 'grow' }, [
+        el('span', { class: 't1' }, [e.id, el('small', { text: (e.end - e.start).toFixed(2) + ' s' }), pads]),
+        el('span', { class: 't2', text: e.action || 'No action labelled in this span.' }),
+        e.id === seg.chained ? el('span', { class: 'chip calc dex', text: 'TAKEN TO CYBERDEX' }) : null,
+      ]),
+    ]);
+  }));
+  else list.replaceChildren(...seg.subtasks.map(s => el('button', { class: 'row clip task', type: 'button', 'data-id': s.id, onclick: () => open(s) }, [
+    el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label }),
+      el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${s.actions} actions · ${s.episodes.left + s.episodes.right} sub-clips` })]),
+  ])));
+  live = '';
+  mark(panel.time);
+}
+function mark(t) {
+  if (!seg) return;
+  const rows = bin === 'touch' ? seg.episodes : seg.subtasks;
+  const now = rows.filter(r => r.start <= t && t < r.end).map(r => r.id).join();
+  if (now === live) return;
+  live = now;
+  const ids = now.split(',');
+  let first = null;
+  document.querySelectorAll('#clips .row').forEach(n => { const on = ids.includes(n.dataset.id); n.classList.toggle('on', on); if (on && !first) first = n; });
+  if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function drawDex() {
+  const box = document.getElementById('tab-dex');
+  if (!ref) return box.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No sub-clip has been retargeted' })]));
+  const r = ref.report, lost = !ref.replay.outcome.success, cr = r.registration.contact_registration, total = ref.steps;
+  const li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
+  box.replaceChildren(
+    el('div', { class: 'chips' }, [chip('calc', 'COMPUTED HERE'), chip('real', ref.episode)]),
+    el('p', { class: 'say', style: 'margin-top:12px', text: `The ${ref.hand} hand's pinch, moved onto CyberDex so that the same pads touch at the same time.` }),
+    el('div', { class: 'sec' }, [el('div', { class: 'delta' }, [el('s', { text: r.contact_plan_match.plain.toFixed(2) }), el('b', { text: r.contact_plan_match.tactile.toFixed(2) })]),
+      el('div', { class: 'cap', text: 'contact plan match: positions only, then with touch' })]),
+    el('div', { class: 'sec' }, [el('div', { class: 'delta' }, [el('s', { text: r.pinch_off_axis_deg.plain_median.toFixed(1) + '°' }), el('b', { text: r.pinch_off_axis_deg.tactile_median.toFixed(1) + '°' })]),
+      el('div', { class: 'cap', text: 'pinch off axis, median' })]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Reference phases' }), el('div', { class: 'phases' }, ref.phases.map((p, i) =>
+      el('button', { type: 'button', style: `flex:${p.steps[1] - p.steps[0]} 1 0;--k:${i}`, title: `${p.s[0].toFixed(2)} – ${p.s[1].toFixed(2)} s`, text: p.name, onclick: () => { panel.setSpan(6); panel.seek(p.s[0]); } })))]),
+    el('ul', { class: 'checks sec' }, [
+      li('', 'Contact plan', r.contact_plan_match.tactile.toFixed(2)),
+      li('', 'Fingertip drift', '≤ ' + Math.max(...r.fingertip_error_mm.tactile_median).toFixed(1) + ' mm'),
+      li('warn', 'Object pose, solved from touch', `${cr.tilt_from_flat_deg.published}° → ${cr.tilt_from_flat_deg.from_touch}°`),
+      li(lost ? 'bad' : '', 'Fast Gate', lost ? 'not lifted' : 'passed'),
+    ]),
+    el('div', { style: 'display:flex;gap:8px;margin-top:18px' }, [
+      el('a', { class: 'btn btn-primary btn-lg', style: 'flex:1;text-align:center', href: '/mimic#hand', text: 'Open in CyberMimic →' }),
+      el('a', { class: 'btn btn-lg', href: '/measure', text: 'Measure' })]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What was assumed' }), el('ul', { class: 'plain warn' }, [
+      el('li', { text: `The hand path is placed in the scene by one turn and one shift. Median residual ${r.registration.residual_median_mm} mm.` }),
+      el('li', { text: `The object's resting pose is solved again from touch. It moved ${cr.object_moved_mm} mm.` }),
+      el('li', { text: 'Object mass is assumed. The gloves are not calibrated to force.' }),
+    ])]));
+}
+function say(tab) {
+  document.querySelectorAll('[data-say]').forEach(b => b.classList.toggle('on', b.dataset.say === tab));
+  document.getElementById('tab-labels').hidden = tab !== 'labels';
+  document.getElementById('tab-dex').hidden = tab !== 'dex';
+}
+document.querySelectorAll('[data-bin]').forEach(b => b.onclick = () => { bin = b.dataset.bin; drawBin(); });
+document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+
+Flow.header('scribe', { kind: 'ok', text: 'REAL RECORDING · F501' });
+const bar = Flow.status('CyberScribe · every layer on one clock');
+(async () => {
+  try {
+    const [, s, r] = await Promise.all([panel.load(), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/assets/scribe/scribe-reference.json').catch(() => null)]);
+    seg = s; ref = r;
+    drawBin(); drawDex();
+    panel.onFrame(mark);
+    const q = Flow.query, clip = q.get('clip') && seg.episodes.find(e => e.id === q.get('clip')), chained = seg.episodes.find(e => e.id === seg.chained);
+    const t = q.get('t');
+    if (location.hash === '#reference') say('dex');
+    if (t != null && isFinite(Number(t))) panel.seek(Number(t));
+    else { const e = clip || chained; if (e) { panel.setSpan(6); panel.seek(Math.max(0, e.start - .6)); } }
+    const tt = seg.totals;
+    bar.set(`F501 · ${Flow.clock(seg.duration_s)} · ${tt.actions} actions with touch, ${tt.actions_vision_only} from vision alone · ${tt.episodes} sub-clips`);
+  } catch (e) { bar.set('Could not load the recording: ' + (e.message || e)); }
+  document.body.dataset.ready = 'scribe';
+})();
+</script>
+</body>
+</html>

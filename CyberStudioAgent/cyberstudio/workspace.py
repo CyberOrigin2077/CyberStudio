@@ -397,13 +397,11 @@ class PhysicalWorkspace:
             ]
             chain_summary = {
                 "stage_labels": ch["stage_labels"],
-                "stage_labels_cn": ch["stage_labels_cn"],
                 "runs_per_eval": ch["runs_per_eval"],
                 "more_training_delta_pp": ch["more_training_delta_pp"],
                 "eval_noise_pp": ch["eval_noise_pp"],
-                "residual_failure_cn": ch["residual_failure_cn"],
                 "rounds": [
-                    {k: r[k] for k in ("round_idx", "label", "label_cn", "success_rate", "chain_successes", "chain_runs", "stage_done", "breaks", "training_trials")}
+                    {k: r[k] for k in ("round_idx", "label", "success_rate", "chain_successes", "chain_runs", "stage_done", "breaks", "training_trials")}
                     for r in ch["rounds"]
                 ],
                 "handoff_diagnosis": ch["handoff_diagnosis"][:3],

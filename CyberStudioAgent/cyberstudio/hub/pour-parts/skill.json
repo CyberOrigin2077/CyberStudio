@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Pour Parts",
-  "name_cn": "倒出零件",
   "category": "Unbox · Bimanual Tilt",
   "description": "Tilt the carton so the base and the tree slide out onto the table.",
   "embodiment": {

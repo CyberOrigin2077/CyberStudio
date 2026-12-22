@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Open Box",
-  "name_cn": "打开箱盖",
   "category": "Unbox · Articulated Object",
   "description": "Both hands open all four carton flaps.",
   "embodiment": {

@@ -54,10 +54,12 @@ class SeasonTests(ArenaCase):
         with self.assertRaises(ArenaError):
             arena.board(unit="no-such-unit")
 
-    def test_rules_and_limits_come_in_both_languages(self):
+    def test_every_rule_and_limit_is_one_plain_text(self):
+        for item in arena.RULES:
+            self.assertEqual(sorted(item), ["id", "text"])
         for item in arena.RULES + arena.LIMITS:
-            self.assertTrue(item["en"] and item["cn"])
-        self.assertIn("no ranking weight", arena.LIMITS[0]["en"])
+            self.assertTrue(all(isinstance(v, str) and v for v in item.values()) and item["text"])
+        self.assertIn("no ranking weight", arena.LIMITS[0]["text"])
 
     def test_bundled_baselines_all_load_and_are_scored_here(self):
         board = arena.board()

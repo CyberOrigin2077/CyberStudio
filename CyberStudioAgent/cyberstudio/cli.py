@@ -255,10 +255,10 @@ def _cmd_arena(args) -> int:
             print(f"  {u['id']:14s} {u['kind']:6s} {u['trials']:5d} trials from {u['starts_from']}")
         print("\nRules")
         for i, rule in enumerate(arena.RULES, 1):
-            print(f"  {i}. {rule['en']}")
+            print(f"  {i}. {rule['text']}")
         print("\nKnown limits")
         for limit in arena.LIMITS:
-            print(f"  - {limit['en']}")
+            print(f"  - {limit['text']}")
         return 0
     if args.action == "board":
         b = arena.board(args.season, args.unit)
@@ -286,7 +286,7 @@ def _cmd_arena(args) -> int:
             print(f"\n{len(b['rejected'])} entry file(s) refused:")
             for rej in b["rejected"]:
                 print(f"  {rej['file']}: {rej['reason']}")
-        print("\n" + arena.LIMITS[0]["en"])
+        print("\n" + arena.LIMITS[0]["text"])
         return 0
     if args.action == "submit":
         if not args.unit:

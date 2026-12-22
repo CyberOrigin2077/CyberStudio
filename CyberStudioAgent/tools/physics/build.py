@@ -39,33 +39,33 @@ LIMITS = [
 
 SCENES = {
     "lab": {
-        "title": "Chemistry lab bench", "title_zh": "化学实验室",
+        "title": "Chemistry lab bench",
         "probes": [
-            ("friction", "Friction strip", "摩擦条", "The index fingertip is pressed down with 2 N and dragged over PTFE, brushed stainless steel and a nitrile rubber mat. "
+            ("friction", "Friction strip", "The index fingertip is pressed down with 2 N and dragged over PTFE, brushed stainless steel and a nitrile rubber mat. "
              "The friction force steps as the fingertip crosses from one material to the next; the normal force does not.",
              lambda coarse: probes.friction_strip(["ptfe", "steel", "nitrile"])),
-            ("press-silicone", "Press a silicone stopper", "按压硅胶塞", "The fingertip presses a block of soft silicone with a force ramp to 6 N, holds, and lets go. "
+            ("press-silicone", "Press a silicone stopper", "The fingertip presses a block of soft silicone with a force ramp to 6 N, holds, and lets go. "
              "Silicone is stiff for a soft material: the block dents by about a millimetre, bulges sideways a little and springs back.",
              lambda coarse: probes.press_soft("silicone", 6.0, count=(7, 7, 4) if coarse else (9, 9, 5))),
-            ("press-sponge", "Press a damp sponge", "按压湿海绵", "The same press with 2 N on a sponge that is seventeen times softer than the silicone. A third of the force sinks the fingertip several times deeper.",
+            ("press-sponge", "Press a damp sponge", "The same press with 2 N on a sponge that is seventeen times softer than the silicone. A third of the force sinks the fingertip several times deeper.",
              lambda coarse: probes.press_soft("sponge", 2.0, count=(7, 7, 4) if coarse else (9, 9, 5))),
-            ("pinch-glass", "Pinch and lift a glass block", "捏起玻璃块", "Thumb against index and middle finger on a borosilicate glass block held by a fixture. The thumb closes to a set force, "
+            ("pinch-glass", "Pinch and lift a glass block", "Thumb against index and middle finger on a borosilicate glass block held by a fixture. The thumb closes to a set force, "
              "the fixture lets go and the hand lifts. Then the thumb force is ramped down. The block stays until friction on its two faces can no longer carry its weight, and slides out.",
              lambda coarse: probes.pinch_lift("glass")),
         ],
     },
     "xmas": {
-        "title": "Christmas living room", "title_zh": "圣诞客厅",
+        "title": "Christmas living room",
         "probes": [
-            ("friction", "Friction strip", "摩擦条", "The index fingertip is pressed down with 2 N and dragged over coated wrapping paper, varnished oak and wool felt. "
+            ("friction", "Friction strip", "The index fingertip is pressed down with 2 N and dragged over coated wrapping paper, varnished oak and wool felt. "
              "The friction force steps as the fingertip crosses from one material to the next; the normal force does not.",
              lambda coarse: probes.friction_strip(["wrap", "oak", "felt"])),
-            ("press-plush", "Press a plush toy", "按压毛绒玩具", "The fingertip presses a soft toy, modelled as one soft solid, with a force ramp to 1 N, holds, and lets go.",
+            ("press-plush", "Press a plush toy", "The fingertip presses a soft toy, modelled as one soft solid, with a force ramp to 1 N, holds, and lets go.",
              lambda coarse: probes.press_soft("plush", 1.0, count=(7, 7, 4) if coarse else (9, 9, 5))),
-            ("flap", "Open a carton flap", "推开纸箱盖", "The fingertip pushes a carton flap open along an arc about its crease, then lets go. The crease has dry friction and no spring-back, "
+            ("flap", "Open a carton flap", "The fingertip pushes a carton flap open along an arc about its crease, then lets go. The crease has dry friction and no spring-back, "
              "so the flap stays where it is left. The torque from the fingertip equals crease friction plus the weight of the flap.",
              lambda coarse: probes.carton_flap()),
-            ("pinch-giftbox", "Pinch and lift a gift box", "捏起礼盒", "Thumb against index and middle finger on a small gift box held by a fixture. The thumb closes to a set force, "
+            ("pinch-giftbox", "Pinch and lift a gift box", "Thumb against index and middle finger on a small gift box held by a fixture. The thumb closes to a set force, "
              "the fixture lets go and the hand lifts. Then the thumb force is ramped down. The box is lighter than the glass block but more slippery, and slides out once friction on its two faces can no longer carry its weight.",
              lambda coarse: probes.pinch_lift("giftbox")),
         ],
@@ -90,13 +90,13 @@ def clean(x):
 
 def build_scene(scene_id, coarse=False):
     spec = SCENES[scene_id]
-    out = {"format": "cyberstudio.physics/1", "scene": scene_id, "title": spec["title"], "title_zh": spec["title_zh"], "coarse": coarse,
+    out = {"format": "cyberstudio.physics/1", "scene": scene_id, "title": spec["title"], "coarse": coarse,
            "engine": {"name": "MuJoCo", "version": mj.__version__, "device": "CPU"},
            "limits": LIMITS, "sources": SOURCES, "materials": {}, "probes": []}
-    for pid, title, title_zh, summary, run in spec["probes"]:
+    for pid, title, summary, run in spec["probes"]:
         t0 = time.time()
         rec, _ = run(coarse)
-        rec.update({"id": pid, "title": title, "title_zh": title_zh, "summary": summary})
+        rec.update({"id": pid, "title": title, "summary": summary})
         for m in rec["materials"]:
             out["materials"][m] = MATERIALS[m]
         out["probes"].append(rec)

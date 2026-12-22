@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Tidy Up",
-  "name_cn": "推开空箱",
   "category": "Unbox · Non-Prehensile Push",
   "description": "Push the empty carton aside so the work area is clear for gluing.",
   "embodiment": {

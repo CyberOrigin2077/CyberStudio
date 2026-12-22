@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Glue Base",
-  "name_cn": "底座打胶",
   "category": "Glue · Tool Use",
   "description": "Pick up the glue gun, squeeze the trigger over the base while the left hand steadies it, then stow the gun.",
   "embodiment": {

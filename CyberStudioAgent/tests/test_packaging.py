@@ -1,7 +1,10 @@
 """What the build script puts in the packages, and how the installer script behaves before it installs anything."""
 
+import gzip
 import importlib.util
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -60,10 +63,10 @@ class BundleTests(unittest.TestCase):
         data = {p for p in package.rglob("*") if p.is_file() and p.suffix not in (".py", ".pyc") and p.name != ".DS_Store"}
         self.assertEqual(sorted(str(p.relative_to(package)) for p in data - shipped), [])
 
-    def test_the_install_guide_covers_every_app_in_both_languages(self):
+    def test_the_install_guide_covers_every_app(self):
         guide = (PACKAGING / "INSTALL.md").read_text(encoding="utf-8")
         for needle in ("sh install.sh", "--uninstall", "connect claude", "connect chatgpt", "connect claude-code", "connect all",
-                       "connect chatgpt-web", ".mcpb", "surrogate", "Python 3.9", "全部是仿真", "不是真机结果", "has not been tested", "没有测试过"):
+                       "connect chatgpt-web", ".mcpb", "surrogate", "Python 3.9", "Everything it shows is simulation", "not real-robot results", "has not been tested"):
             self.assertIn(needle, guide)
         for wrong in ("21-DoF", "CyberHand"):
             self.assertNotIn(wrong, guide)
@@ -114,6 +117,39 @@ class InstallerScriptTests(unittest.TestCase):
         self.assertFalse(os.path.lexists(home / ".local" / "bin" / "cyberstudio"))
         self.assertEqual((prefix / "workspaces" / "adam" / "MEMORY.md").read_text(encoding="utf-8"), "kept\n")
         self.assertIn("Your bodies are still in", run.stdout)
+
+
+class EnglishOnlyTests(unittest.TestCase):
+    """The system is English only: no Chinese text in any file that is kept in the repository or packaged."""
+
+    SKIPPED = {"workspaces", "build", "dist", "__pycache__", "real_eval_queue", ".ref", "out", ".git"}
+    TEXT = {".py", ".js", ".json", ".html", ".css", ".md", ".txt", ".toml", ".sh", ".command", ".svg", ".gz"}
+    BLOCKS = ((0x2E80, 0x9FFF), (0xF900, 0xFAFF), (0xFF00, 0xFFEF), (0x20000, 0x2FA1F))   # CJK scripts, their punctuation and full-width forms
+
+    def test_no_file_holds_chinese_text(self):
+        written = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in self.BLOCKS) + "]")
+        escaped = re.compile(r"\\u(?:2[eE][89a-fA-F][0-9a-fA-F]|2[fF][0-9a-fA-F]{2}|[3-9][0-9a-fA-F]{3}|[fF](?:9|[aA]|[fF])[0-9a-fA-F]{2})")   # the same blocks, written as escapes
+        found = []
+        for path in sorted(_env.ROOT.rglob("*")):
+            rel = path.relative_to(_env.ROOT)
+            if path.suffix not in self.TEXT or self.SKIPPED & set(rel.parts) or rel.parts[0] == "arena" or any(p.endswith(".egg-info") for p in rel.parts) or not path.is_file():
+                continue
+            raw = path.read_bytes()
+            try:
+                text = (gzip.decompress(raw) if path.suffix == ".gz" else raw).decode("utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for number, line in enumerate(text.split("\n"), 1):
+                if written.search(line) or escaped.search(line):
+                    found.append(f"{rel}:{number}")
+                    break
+        self.assertEqual(found, [])
+
+    def test_no_second_language_field_is_left(self):
+        from cyberstudio import arena, engine
+        data = json.dumps([arena.RULES, arena.LIMITS, arena.load_season(arena.DEFAULT_SEASON), arena.units(), engine.task_meta()], default=str)
+        for name in ("name_cn", "label_cn", "title_cn", "residual_cn", '"cn"', '"zh"'):
+            self.assertNotIn(name, data)
 
 
 if __name__ == "__main__":

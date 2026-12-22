@@ -7,7 +7,6 @@
   },
   "kind": "policy",
   "name": "Lift Box",
-  "name_cn": "抬起纸箱",
   "category": "Unbox · Bimanual Grasp",
   "description": "Both hands grip the open carton by its sides and lift it clear of the table.",
   "embodiment": {

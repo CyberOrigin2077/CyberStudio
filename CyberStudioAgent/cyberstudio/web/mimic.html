@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberMimic</title>
+<style>
+  .desk { grid-template-columns: 276px minmax(0, 1fr) 350px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "list main insp" "list dock insp"; }
+  #list { grid-area: list; } #main { grid-area: main; } #dock { grid-area: dock; } #insp { grid-area: insp; }
+  #main { background: var(--well); }
+  .screen { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .track { position: relative; display: flex; gap: 3px; height: 34px; margin: 0 16px 14px; flex: none; }
+  .track button { padding: 0 8px; border: 0; border-radius: 7px; font: 500 11px var(--mono); color: var(--ink); background: rgb(var(--ac-rgb) / calc(.12 + var(--k) * .1)); overflow: hidden; white-space: nowrap; min-width: 0; }
+  .track button:hover { background: rgb(var(--ac-rgb) / .5); }
+  .track i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 8px rgb(var(--cr) / .7); pointer-events: none; }
+  /* The steps of a unit, in order, with what happened at each. */
+  .proc { display: flex; align-items: stretch; gap: 0; padding: 4px 18px 20px; }
+  .proc .p { flex: 1 1 0; min-width: 0; position: relative; padding: 14px 14px 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .7); }
+  .proc .p + .p { margin-left: 26px; }
+  .proc .p + .p::before { content: ""; position: absolute; left: -27px; top: 50%; width: 26px; height: 1px; background: linear-gradient(90deg, var(--hair-3), rgb(var(--ac-rgb) / .6)); }
+  .proc .p b { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+  .proc .p b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .8); flex: none; }
+  .proc .p span { display: block; margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--ink-4); }
+  .proc .p.warn { border-color: rgb(var(--amber-rgb) / .35); } .proc .p.warn b::before { background: var(--amber); box-shadow: 0 0 8px rgb(var(--amber-rgb) / .7); } .proc .p.warn span { color: var(--amber); }
+  .proc .p.bad { border-color: rgb(var(--red-rgb) / .4); } .proc .p.bad b::before { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); } .proc .p.bad span { color: var(--red); }
+  .proc .p.off { border-style: dashed; } .proc .p.off b { color: var(--ink-3); } .proc .p.off b::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
+  /* Unit A: the chain of units, and the board of the one that is picked. */
+  #chainview { flex: 1; min-height: 0; overflow: auto; padding: 64px 28px 24px; background: var(--well); }
+  .units { display: flex; align-items: center; gap: 0; }
+  .unit { flex: 1 1 0; min-width: 0; text-align: left; padding: 14px 12px; border-radius: 14px; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .9); color: inherit; transition: all .22s cubic-bezier(.2, .8, .2, 1); }
+  .unit + .unit { margin-left: 18px; position: relative; }
+  .unit + .unit::before { content: ""; position: absolute; left: -19px; top: 50%; width: 18px; height: 1px; background: rgb(var(--amber-rgb) / .5); }
+  .unit:hover { transform: translateY(-3px); border-color: rgb(var(--amber-rgb) / .6); background: rgb(11 19 16 / .9); }
+  .unit.on { border-color: rgb(var(--amber-rgb) / .8); box-shadow: 0 0 24px rgb(var(--amber-rgb) / .16); }
+  .unit b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit em { display: block; font: 560 22px/1 var(--sans); font-style: normal; letter-spacing: -0.03em; margin-top: 10px; color: var(--amber); }
+  .unit small { display: block; font: 500 10px var(--mono); color: var(--ink-4); margin-top: 5px; }
+  .board { margin-top: 34px; max-width: 760px; }
+  .board h2 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .entry { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px 64px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 13px; }
+  .entry .bar { height: 6px; border-radius: 6px; background: var(--fill-2); overflow: hidden; }
+  .entry .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgb(var(--amber-rgb) / .5), var(--amber)); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  .entry .pc { text-align: right; font-family: var(--mono); }
+  .entry .who small { display: block; font-size: 11.5px; color: var(--ink-4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [hidden] { display: none !important; }
+  @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <nav class="pane glass lit" id="list" aria-label="Units">
+    <div class="pane-h"><div class="seg" id="unit-tabs"><button type="button" data-unit="chain">A · Chained task</button><button type="button" data-unit="hand">B · Single hand</button></div></div>
+    <div class="pane-b" style="padding-inline:10px"><div class="rows" id="rows"></div></div>
+  </nav>
+  <section class="pane glass lit" id="main" aria-label="Stage">
+    <div class="tagline" id="tagline"></div>
+    <div id="handview" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="screen"><video id="replay" muted loop playsinline preload="auto"></video></div>
+      <div class="track" id="track"></div>
+    </div>
+    <div id="chainview" hidden></div>
+  </section>
+  <section class="pane glass lit" id="dock" aria-label="Steps">
+    <div class="pane-h"><h3 id="dock-title"></h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
+    <div class="proc" id="proc"></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Inspector">
+    <div class="pane-h"><h3 id="insp-title"></h3></div>
+    <div class="pane-b" id="inspb"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const { el, chip } = Flow;
+let ref = null, seg = null, arena = null, unit = location.hash === '#chain' ? 'chain' : 'hand', pickedUnit = 'chain';
+const video = document.getElementById('replay');
+const pretty = id => id.replace(/-/g, ' ');
+const best = id => arena ? Math.max(0, ...(arena.boards.surrogate[id] || []).map(e => e.success_rate_pct)) : 0;
+
+function draw() {
+  document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === unit));
+  document.getElementById('handview').hidden = unit !== 'hand';
+  document.getElementById('handview').style.display = unit === 'hand' ? 'flex' : 'none';
+  document.getElementById('chainview').hidden = unit !== 'chain';
+  unit === 'hand' ? drawHand() : drawChain();
+}
+
+// ---- B: one hand, one object ------------------------------------------------------------------------------
+function drawHand() {
+  const rows = document.getElementById('rows'), insp = document.getElementById('inspb');
+  document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · REFERENCE REPLAY · NO POLICY'));
+  document.getElementById('insp-title').textContent = 'Reference';
+  document.getElementById('dock-title').textContent = 'One hand, one object';
+  if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'Retarget a sub-clip in CyberScribe first.' })])); return; }
+  const lost = !ref.replay.outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
+  rows.replaceChildren(
+    el('div', { class: 'group', text: 'References' }),
+    el('button', { class: 'row on', type: 'button' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: 'Three-finger pinch' }),
+      el('span', { class: 't2', text: `${ref.episode} · ${ref.hand === 'left' ? 'left hand' : 'right hand'} · ${ref.steps} steps` })]), el('span', { class: 'n', text: lost ? '✕' : '✓', style: `color:var(--${lost ? 'red' : 'ac-hi'})` })]),
+    el('div', { class: 'group', text: 'Not retargeted' }),
+    el('a', { class: 'row', href: '/scribe#clips' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: `${others} other sub-clips` }), el('span', { class: 't2', text: 'pick one in CyberScribe' })]), el('span', { class: 'n', text: '→' })]));
+  const head = el('i', { id: 'head' });
+  document.getElementById('track').replaceChildren(...ref.phases.map((p, i) => el('button', { type: 'button', style: `flex:${p.steps[1] - p.steps[0]} 1 0;--k:${i}`, text: p.name,
+    onclick: () => { if (video.duration) video.currentTime = p.steps[0] / ref.steps * video.duration; } })), head);
+  document.getElementById('dock-note').textContent = 'physics-engine level · CPU MuJoCo here';
+  const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
+  document.getElementById('proc').replaceChildren(
+    step('', 'Reference', `${ref.steps} steps, from touch`),
+    step(lost ? 'bad' : '', 'Replay, no policy', lost ? 'contact agrees, piece not lifted' : 'lifted and placed'),
+    step('off', 'Train residual policy', 'not run'),
+    step('off', 'Evaluate the policy', 'not run'),
+    step(lost ? 'warn' : '', 'Deposit', lost ? 'kept as a failure' : 'kept as a skill'));
+  const r = ref.report.reference, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
+  insp.replaceChildren(
+    el('div', { class: 'big warn', text: '0' }), el('div', { class: 'cap', text: 'policies trained. What plays here is the reference itself, followed by the joint servos.' }),
+    el('div', { class: 'sec kvs' }, [
+      el('span', { text: 'Hand' }), el('span', { text: `CyberDex v1 · ${ref.embodiment.dof}-DoF` }),
+      el('span', { text: 'Object' }), el('span', { text: `${ref.object.size_mm.join(' × ')} mm` }),
+      el('span', { text: 'Steps' }), el('span', { text: `${r.steps} × ${r.dt * 1000} ms` }),
+      el('span', { text: 'Slowed' }), el('span', { text: r.slow + '×' }),
+      el('span', { text: 'Press depth' }), el('span', { text: r.press_mm + ' mm' }),
+      el('span', { text: 'Tip error in replay' }), el('span', { text: ref.replay.tip_error_mm + ' mm' }),
+    ]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Why training has not run' }), el('p', { class: 'say', text: 'The reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold is fixed first. GPU training was not available here.' })]),
+    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', text: 'Train residual policy · needs GPU' }),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/measure', text: 'Measure in CyberPhysics →' }));
+}
+function head() {
+  const h = document.getElementById('head');
+  if (h && video.duration) h.style.left = `calc(${video.currentTime / video.duration * 100}% - 1px)`;
+  requestAnimationFrame(head);
+}
+
+// ---- A: many objects, chained -----------------------------------------------------------------------------
+function drawChain() {
+  const rows = document.getElementById('rows'), insp = document.getElementById('inspb'), view = document.getElementById('chainview');
+  document.getElementById('tagline').replaceChildren(chip('sim', 'PRACTICE MODEL · NOT PHYSICS'));
+  document.getElementById('insp-title').textContent = 'Arena';
+  document.getElementById('dock-title').textContent = 'Many objects, chained';
+  document.getElementById('dock-note').textContent = 'scores are from the practice model';
+  const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
+  document.getElementById('proc').replaceChildren(
+    step('', 'Units', 'one skill each, then the chain'),
+    step('warn', 'Practice', 'practice model, not physics'),
+    step('warn', 'Board', 'scored by the environment'),
+    step('off', 'Physics evaluation', 'not run'));
+  if (!arena) { view.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'The arena could not be read' })])); rows.replaceChildren(); insp.replaceChildren(); return; }
+  const u = arena.units.find(x => x.id === pickedUnit) || arena.units[arena.units.length - 1];
+  const choose = id => { pickedUnit = id; drawChain(); };
+  rows.replaceChildren(el('div', { class: 'group', text: 'Units' }), ...arena.units.map(x => el('button', { class: 'row' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
+    el('span', { class: 'grow' }, [el('span', { class: 't1', text: x.name }), el('span', { class: 't2', text: `${x.stages.length} stages` })]), el('span', { class: 'n', text: best(x.id).toFixed(0) + '%' })])));
+  const entries = (arena.boards.surrogate[u.id] || []).slice().sort((a, b) => b.success_rate_pct - a.success_rate_pct);
+  view.replaceChildren(
+    el('div', { class: 'units' }, arena.units.filter(x => x.kind === 'policy').map(x => el('button', { class: 'unit' + (x.id === u.id ? ' on' : ''), type: 'button', onclick: () => choose(x.id) }, [
+      el('b', { text: x.name }), el('em', { text: best(x.id).toFixed(0) + '%' }), el('small', { text: `${x.stages.length} stages` })]))),
+    el('div', { class: 'board' }, [el('h2', { text: u.name }), el('p', { class: 'cap', style: 'margin:0 0 14px', text: u.stages.map(pretty).join('  →  ') }),
+      ...entries.map((e, i) => el('div', { class: 'entry' }, [el('span', { class: 'mono dim', text: i + 1 }),
+        el('span', { class: 'who' }, [e.label || e.author, el('small', { text: `${e.author} · directed by ${(e.agent && e.agent.model) || 'not declared'}` })]),
+        el('span', { class: 'bar' }, [el('i', { style: `width:${e.success_rate_pct}%` })]), el('span', { class: 'pc', text: e.success_rate_pct.toFixed(1) + '%' })]))]));
+  insp.replaceChildren(
+    el('div', { class: 'big warn' }, [best('chain').toFixed(0), el('small', { text: '%' })]),
+    el('div', { class: 'cap', text: 'best full chain on the practice model. This is not a physics result.' }),
+    el('div', { class: 'sec kvs' }, [
+      el('span', { text: 'Season' }), el('span', { text: arena.season.id + ' · ' + arena.season.status }),
+      el('span', { text: 'Units' }), el('span', { text: arena.units.length }),
+      el('span', { text: 'Entries' }), el('span', { text: arena.entries }),
+      el('span', { text: 'Trials per unit' }), el('span', { text: arena.season.policy_trials }),
+      el('span', { text: 'Physics entries' }), el('span', { text: Object.values(arena.boards.policy_evaluation).reduce((n, a) => n + a.length, 0) }),
+    ]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'What these numbers are' }), el('p', { class: 'say', text: 'A parametric stand-in for practice. No physics, and the best settings are published, so the ceiling is known. Author and directing model are declared, not checked.' })]),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/arena', text: 'Open the Arena →' }));
+}
+
+document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { unit = b.dataset.unit; history.replaceState(null, '', '#' + unit); draw(); });
+addEventListener('hashchange', () => { unit = location.hash === '#chain' ? 'chain' : 'hand'; draw(); });
+Flow.header('mimic', { kind: 'warn', text: 'NO TRAINED POLICY' });
+Flow.status('CyberMimic · A: chained task on the practice model · B: one hand in CPU MuJoCo, reference replay only');
+(async () => {
+  const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/api/arena')]);
+  [ref, seg, arena] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  if (ref) { video.src = '/assets/scribe/sim-' + ref.episode + '.mp4'; video.play().catch(() => {}); }
+  draw();
+  requestAnimationFrame(head);
+  document.body.dataset.ready = 'mimic';
+})();
+</script>
+</body>
+</html>

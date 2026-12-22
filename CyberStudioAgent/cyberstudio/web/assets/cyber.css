@@ -33,7 +33,7 @@
   --red-rgb: 255 107 94; --red: #ff6b5e;
   --data-1: #69edac; --data-2: #9fc6e8; --contact: #ff7a1a;
   --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -122,8 +122,6 @@ button.active, button.on {
 .card h4, .card-title {
   margin: 0; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
 }
-/* Wide tracking suits Latin capitals, not Chinese. */
-:lang(zh-CN) .card h4, :lang(zh-CN) .card-title, :lang(zh-CN) .badge, :lang(zh-CN) .wm, :lang(zh-CN) th { letter-spacing: 0.02em; }
 .fine { font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
 .kv { display: grid; grid-template-columns: 112px 1fr; gap: 3px 8px; font-size: 11.5px; margin-top: 7px; }
 .kv span:nth-child(odd) { color: var(--ink-4); }

@@ -7,7 +7,6 @@
   },
   "kind": "task",
   "name": "Assembling Christmas (12 stages, no reset)",
-  "name_cn": "组装圣诞树（12 个阶段，中途不重置）",
   "category": "Long-Horizon Bimanual Assembly",
   "description": "Two hands unbox, glue and assemble a small Christmas tree: cut the tape, open four flaps, pour the parts, glue the base, mount the tree and let go. Seven policies run back to back.",
   "embodiment": {
@@ -56,7 +55,6 @@
       "id": "grab-knife",
       "group": "Unbox",
       "label": "Grab knife",
-      "label_cn": "拿起美工刀",
       "right": [
         "tool_grip"
       ],
@@ -74,7 +72,6 @@
       "id": "cut-tape",
       "group": "Unbox",
       "label": "Cut tape",
-      "label_cn": "划开封箱胶带",
       "right": [
         "tool_cut",
         "tool_grip"
@@ -94,7 +91,6 @@
       "id": "stow-knife",
       "group": "Unbox",
       "label": "Stow knife",
-      "label_cn": "放回美工刀",
       "right": [
         "open"
       ],
@@ -110,7 +106,6 @@
       "id": "open-box",
       "group": "Unbox",
       "label": "Open box",
-      "label_cn": "打开四片箱盖",
       "right": [
         "flap_hook",
         "flap_lift"
@@ -130,7 +125,6 @@
       "id": "pour-parts",
       "group": "Unbox",
       "label": "Pour parts",
-      "label_cn": "抬箱倒出零件",
       "right": [
         "box_hold",
         "box_tilt"
@@ -150,7 +144,6 @@
       "id": "push-box",
       "group": "Unbox",
       "label": "Push box",
-      "label_cn": "把空箱推到一边",
       "right": [
         "push_flat",
         "push_through"
@@ -170,7 +163,6 @@
       "id": "grab-gun",
       "group": "Glue",
       "label": "Grab glue gun",
-      "label_cn": "拿起胶枪",
       "right": [
         "gun_grip"
       ],
@@ -188,7 +180,6 @@
       "id": "glue-base",
       "group": "Glue",
       "label": "Glue base",
-      "label_cn": "给底座打胶",
       "right": [
         "trigger_pull",
         "gun_grip"
@@ -207,7 +198,6 @@
       "id": "stow-gun",
       "group": "Glue",
       "label": "Stow glue gun",
-      "label_cn": "放回胶枪",
       "right": [
         "open"
       ],
@@ -223,7 +213,6 @@
       "id": "mount-tree",
       "group": "Assemble",
       "label": "Mount tree",
-      "label_cn": "把树装上底座",
       "right": [
         "tree_pinch"
       ],
@@ -240,7 +229,6 @@
       "id": "press-hold",
       "group": "Assemble",
       "label": "Press & hold",
-      "label_cn": "按压并保持",
       "right": [
         "press_hold"
       ],
@@ -258,7 +246,6 @@
       "id": "release-check",
       "group": "Assemble",
       "label": "Release & check",
-      "label_cn": "松手并检查",
       "right": [
         "open",
         "open"

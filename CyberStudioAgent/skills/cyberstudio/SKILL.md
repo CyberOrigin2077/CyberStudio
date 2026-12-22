@@ -35,7 +35,7 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 10. `send_morning_report(body, user_id)`: send that report to Feishu through `lark-cli`, if a recipient is configured.
 11. `plan_physics_training(skill_id)`: the CyberMimic commands that train and evaluate a skill in physics simulation. They need Linux and an NVIDIA GPU. Do not claim you ran them.
 12. `submit_real_eval(skill_id)`: write a local ticket. Its status is `LOCAL_TICKET_ONLY`.
-13. `open_workspace(port=8791)`: start the local 3D workspace page if it is not running and return its URL. The arena page is at `/arena` on the same address. A page started this way stops when your session ends.
+13. `open_workspace(port=8791)`: start the local 3D workspace page if it is not running and return its URL (`url`). The same address serves the five screens of the flow from a recording to memory (`pipeline_url`) and the arena page (`arena_url`). A page started this way stops when your session ends.
 14. `get_arena(unit=None)`: the arena's rules, its known limits, the units that can be entered (each policy and `chain`) and the boards.
 15. `submit_to_arena(unit, body="Adam", author="", agent_model=None)`: enter a unit with the settings the body last practiced. The environment recomputes the score from the settings, so it cannot be chosen. For a physics result pass `physics_log` and `checkpoint`.
 

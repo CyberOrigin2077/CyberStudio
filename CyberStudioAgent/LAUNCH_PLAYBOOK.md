@@ -69,6 +69,6 @@ Keep "12 stages, 7 policies" for this demo. Do not combine it with action counts
 | 0:00–0:08 | Assembling Christmas simulation video: sealed carton, two hands, cut to the standing tree. | "A sealed carton. Two hands. A standing Christmas tree. 12 stages, no reset. Simulation." |
 | 0:08–0:18 | Agent terminal on the left, workspace on the right. Prompt: "Replay the glue stages." | "We gave an AI agent this body over MCP." |
 | 0:18–0:32 | Start Practice. Round bars appear: R1 collapses, R2 barely moves, R3 jumps. Label: "surrogate practice". Overlay the demo reference. | "Every policy passes alone. Chained, the full run succeeds 3.9% of the time. Train from the real hand-offs and realign the motion, same budget: 69.9%." |
-| 0:32–0:44 | Chat: "它在哪一步断掉的？" The answer names the stage and the hand-off. Switch to `MEMORY.md`. | "It tells you where the chain broke, why, and what is still unsolved." |
+| 0:32–0:44 | Chat: "Where did it break?" The answer names the stage and the hand-off. Switch to `MEMORY.md`. | "It tells you where the chain broke, why, and what is still unsolved." |
 | 0:44–0:52 | Teacher replay page, then `cyberstudio verify` printing `"ok": true`. | "Recorded physics references. Certificates anyone can re-run." |
 | 0:52–1:00 | Terminal: `cyberstudio run --open`. | "While you sleep, your robot learns." |
