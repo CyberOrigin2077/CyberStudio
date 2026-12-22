@@ -296,6 +296,19 @@ class HttpTests(unittest.TestCase):
         status, _ = _env.http_json(self.base + "/assets/../../pyproject.toml")
         self.assertIn(status, (403, 404))
 
+    def test_every_page_wears_the_shared_look(self):
+        for path, kind in (("/assets/cyber.css", "text/css"), ("/assets/cyberorigin-logo.svg", "image/svg+xml"), ("/assets/cyberorigin-mark.svg", "image/svg+xml"),
+                           ("/assets/fonts/inter-latin-wght-normal.woff2", "font/woff2"), ("/assets/fonts/jetbrains-mono-latin-wght-normal.woff2", "font/woff2")):
+            with urllib.request.urlopen(self.base + path, timeout=20) as res:
+                self.assertEqual(res.headers["Content-Type"], kind, path)
+                self.assertGreater(len(res.read()), 500, path)
+        for path in ("/", "/replay", "/arena", "/physics"):
+            with urllib.request.urlopen(self.base + path, timeout=20) as res:
+                page = res.read().decode("utf-8")
+            self.assertIn('href="/assets/cyber.css"', page, path)
+            self.assertIn('src="/assets/cyberorigin-logo.svg"', page, path)
+            for old in ("#00d4ff", "0,212,255", "#7c6cff", "#a78bfa"):   # the colours of the look this one replaced
+                self.assertNotIn(old, page.lower(), path)
     def test_reference_endpoint_returns_recorded_frames(self):
         status, ref = _env.http_json(self.base + "/api/reference?skill=cut-tape&stride=16")
         self.assertEqual(status, 200)

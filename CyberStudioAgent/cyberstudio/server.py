@@ -133,6 +133,10 @@ def reference_replay(skill_id: str, stride: int = 4) -> dict:
 
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("application/javascript", ".js")
+# Older Pythons and some systems do not know these; a font or stylesheet sent as octet-stream is ignored by the browser.
+mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 SKILL_KEYWORDS = [
@@ -329,7 +333,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if encoding:   # recordings are stored gzipped; the browser unpacks them
             self.send_header("Content-Encoding", encoding)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") else "no-cache")
+        self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
         if path.suffix in (".webm", ".mp4"):
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.end_headers()

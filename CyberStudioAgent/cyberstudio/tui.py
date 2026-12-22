@@ -738,7 +738,7 @@ class Session:
             else:
                 note = "already running for these bodies"
         self.say(*_pairs(self.st, [("3D workspace", f"{self._web_url}  ({note})"), ("Arena page", f"{self._web_url}/arena"),
-                                     ("Physics probes", f"{self._web_url}/physics  (recorded physics simulation, scripted)")]))
+                                     ("Physics lab", f"{self._web_url}/physics  (recorded physics simulation, scripted)")]))
         if action == "open":
             import webbrowser
             webbrowser.open(self._web_url)

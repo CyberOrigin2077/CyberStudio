@@ -82,7 +82,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Practice certificates that anyone can re-run and check (`cyberstudio verify`), naming the skill author and the directing agent | Cloud training backend |
 | Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
-| Physics probes page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
+| Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
 | Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
 | Channel-neutral report (Feishu is one optional channel) | Real-hardware evaluation |
 
@@ -90,9 +90,9 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 145 tests: hub, practice, certificates, arena, plugin, MCP over stdio, HTTP, CLI session, physics recordings
+python3 -m unittest discover -s tests      # 146 tests: hub, practice, certificates, arena, plugin, MCP over stdio, HTTP, CLI session, physics recordings
 cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 32 browser checks
+node tests/e2e_ui.js                       # 47 browser checks
 ```
 
 ## Hardware notes

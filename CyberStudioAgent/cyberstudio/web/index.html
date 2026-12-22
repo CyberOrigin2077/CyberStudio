@@ -3,359 +3,271 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
 <title>CyberStudio · Assembling Christmas</title>
 <style>
-  :root {
-    --bg: #05070c;
-    --panel: #0b1019;
-    --panel-2: #111826;
-    --ink: rgba(4,7,13,0.58);
-    --border: rgba(148,178,220,0.12);
-    --border-hi: rgba(0,212,255,0.42);
-    --text: #eaf1fb;
-    --muted: #8696b0;
-    --cyan: #00d4ff;
-    --violet: #7c6cff;
-    --green: #17d6a0;
-    --amber: #f5a524;
-    --rose: #f43f5e;
-    --glow: 0 0 0 1px rgba(0,212,255,0.16), 0 8px 30px rgba(0,140,255,0.12);
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
-    font-family: var(--sans); font-size: 13px;
-    -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
-  }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: rgba(148,178,220,0.16); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0,212,255,0.4); background-clip: padding-box; }
+  html, body { height: 100%; overflow: hidden; }
   .app { position: relative; height: 100vh; overflow: hidden; --side-l: 350px; --side-r: 355px; }
   /* Narrower windows: slimmer side panels, so the bench keeps a usable strip between them. */
   @media (max-width: 1240px) { .app { --side-l: 300px; --side-r: 312px; } }
   @media (max-width: 1040px) { .app { --side-l: 252px; --side-r: 272px; } }
 
-  /* Top Header */
+  /* Top bar */
   header {
     position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 14px; gap: 12px;
-    background: linear-gradient(180deg, rgba(14,20,32,0.82) 0%, rgba(8,12,20,0.86) 100%);
-    backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
-    border: 1px solid rgba(190,215,255,0.13); border-radius: 16px;
-    box-shadow: 0 16px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  header::after {
-    content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.75) 22%, rgba(124,108,255,0.6) 55%, transparent 88%);
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .logo-dot {
-    width: 22px; height: 22px; border-radius: 7px; position: relative;
-    background: conic-gradient(from 210deg, #00d4ff, #7c6cff, #00d4ff);
-    box-shadow: 0 0 18px rgba(0,212,255,0.55);
-  }
-  .logo-dot::after { content: ""; position: absolute; inset: 5px; border-radius: 3px; background: #0a0e16; }
-  .brand-title {
-    font-weight: 800; letter-spacing: 0.16em; font-size: 13.5px;
-    background: linear-gradient(90deg, #ffffff, #a9e9ff); -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .brand-pkg {
-    font-family: var(--mono); font-size: 11px; color: var(--cyan);
-    background: rgba(0,212,255,0.09); border: 1px solid rgba(0,212,255,0.28);
-    padding: 2px 8px; border-radius: 99px;
+    padding: 0 10px 0 16px; gap: 12px; border-radius: var(--r-lg);
   }
   .body-switcher {
-    display: flex; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 99px;
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: var(--fill); border: 1px solid var(--hair); padding: 3px 4px 3px 10px; border-radius: 9px; margin-left: 4px;
   }
   .status-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--green); box-shadow: 0 0 0 0 rgba(23,214,160,0.6);
+    width: 7px; height: 7px; border-radius: 50%; flex: none;
+    background: var(--ac); box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .6);
     animation: ping 2.4s ease-out infinite;
   }
-  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(23,214,160,0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(23,214,160,0); } }
-  .body-meta { font-size: 12px; color: var(--muted); }
-  .body-meta strong { color: var(--text); }
-  .hdr-actions { display: flex; align-items: center; gap: 8px; }
-
-  button, .btn {
-    font-family: inherit; font-size: 12px; font-weight: 600;
-    color: var(--text); background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 12px; cursor: pointer; transition: 0.16s ease;
-  }
-  button:hover { border-color: rgba(190,215,255,0.34); background: rgba(255,255,255,0.08); }
-  button:active { transform: translateY(1px); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary {
-    background: linear-gradient(135deg, #19dcff 0%, #1487ff 60%, #6a5cff 100%);
-    border-color: rgba(120,220,255,0.7); color: #03101c;
-    box-shadow: 0 6px 22px rgba(0,150,255,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
-  }
-  .btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, #19dcff 0%, #1487ff 60%, #6a5cff 100%); border-color: #b9efff; }
-  .btn-emerald { background: rgba(23,214,160,0.1); border-color: rgba(23,214,160,0.42); color: #7ff0cd; }
-  .btn-emerald:hover { background: rgba(23,214,160,0.2); border-color: rgba(23,214,160,0.7); }
-  .btn-cyan { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); color: var(--cyan); }
-  .btn-cyan:hover { background: rgba(0,212,255,0.18); border-color: rgba(0,212,255,0.75); }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .55); } 70%, 100% { box-shadow: 0 0 0 8px rgb(var(--ac-rgb) / 0); } }
+  .body-meta { font-size: 12px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .body-meta strong { color: var(--ink); font-weight: 600; }
+  .hdr-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .hdr-actions .hdr-sep { width: 1px; height: 18px; background: var(--hair-2); margin: 0 3px; }
+  .hdr-quiet { background: transparent; border-color: transparent; color: var(--ink-3); padding: 6px 9px; }
+  .hdr-quiet:hover { color: var(--ink); }
+  @media (max-width: 1320px) { .body-meta .body-detail { display: none; } }
+  @media (max-width: 1160px) { .brand-sep, .brand-title { display: none; } }
 
   /* The 3D stage fills the window; header and side panels float over it as glass. */
   main { position: absolute; inset: 0; overflow: hidden; }
   .col {
     position: absolute; top: 72px; bottom: 12px; left: 12px; width: var(--side-l); z-index: 3;
-    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-    background: linear-gradient(180deg, rgba(12,17,27,0.76) 0%, rgba(7,11,18,0.84) 100%);
-    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
-    border: 1px solid rgba(190,215,255,0.13); border-radius: 18px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: var(--r-lg);
   }
   .col:last-child { left: auto; right: 12px; width: var(--side-r); }
 
   /* Tabs */
-  .tabs {
-    display: flex; border-bottom: 1px solid var(--border);
-    background: rgba(255,255,255,0.015); padding: 8px 8px; gap: 4px;
-  }
+  .tabs { display: flex; gap: 2px; margin: 9px 9px 0; padding: 3px; border-radius: 10px; background: var(--fill); flex: none; }
   .tab {
-    flex: 1; padding: 7px 6px; text-align: center;
-    background: transparent; border: 1px solid transparent;
-    border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 600;
+    flex: 1; padding: 6px 6px; text-align: center; background: transparent; border-color: transparent;
+    border-radius: 7px; color: var(--ink-4); font-size: 12px;
   }
-  .tab.active {
-    color: var(--cyan); border-color: rgba(0,212,255,0.32);
-    background: linear-gradient(180deg, rgba(0,212,255,0.14), rgba(0,212,255,0.04));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-  }
+  .tab:not(.active):hover { background: transparent; border-color: transparent; color: var(--ink); }
   .pane { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
   .pane.active { display: flex; }
 
-  /* Chat Pane */
+  /* Chat */
   .chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .msg {
-    padding: 10px 12px; border-radius: 12px; line-height: 1.55;
-    border: 1px solid var(--border); font-size: 12.5px;
-  }
+  .msg { padding: 9px 12px 10px; border-radius: 10px; line-height: 1.55; font-size: 12.5px; }
   .msg-body { white-space: pre-wrap; }
+  .msg-body code { background: var(--ac-soft); padding: 1px 4px; border-radius: 4px; font-size: 11px; }
   .msg.agent {
-    background: linear-gradient(180deg, rgba(20,30,48,0.9), rgba(13,19,31,0.9));
-    border-color: rgba(0,212,255,0.2); align-self: flex-start; max-width: 96%;
-    border-top-left-radius: 4px; box-shadow: inset 2px 0 0 rgba(0,212,255,0.7);
+    background: linear-gradient(180deg, rgb(16 28 22 / .92), rgb(11 19 15 / .92));
+    box-shadow: inset 0 0 0 1px rgb(var(--ac-rgb) / .18), inset 2px 0 0 var(--ac);
+    align-self: flex-start; max-width: 96%; border-top-left-radius: 4px;
   }
-  .msg.user {
-    background: linear-gradient(135deg, rgba(31,78,160,0.55), rgba(64,52,150,0.5));
-    border-color: rgba(110,150,255,0.4); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px;
+  .msg.user { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hair); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px; }
+  .msg-head { font: 500 10px var(--mono); color: var(--ink-4); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+  .chat-hint { padding: 8px 12px 0; font-size: 11px; color: var(--ink-4); border-top: 1px solid var(--hair); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px 9px; }
+  .chip { font-size: 11.5px; font-weight: 450; padding: 4px 9px; border-radius: 7px; border-color: var(--hair); color: var(--ink-2); }
+  .chip:hover { border-color: var(--ac-line); color: var(--ac-hi); background: var(--ac-soft); }
+  .chat-input-row { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--hair); }
+  .chat-input-row input, .text-input {
+    flex: 1; min-width: 0; background: var(--well); border: 1px solid var(--hair-2);
+    color: var(--ink); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12.5px; outline: none;
   }
-  .msg-head { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
-  .quick-chips {
-    display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 10px;
-    border-top: 1px solid var(--border); background: rgba(255,255,255,0.015);
-  }
-  .chip {
-    font-size: 11px; padding: 4px 9px; border-radius: 99px;
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #c7d4e8;
-  }
-  .chip:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.08); }
-  .chat-input-row { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: var(--ink); }
-  .chat-input-row input {
-    flex: 1; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; outline: none;
-  }
-  .chat-input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,0.14); }
+  .chat-input-row input:focus, .text-input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
 
-  /* CyberHub Skills */
-  .scroll-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .skill-card, .card {
-    position: relative; border-radius: 12px; padding: 12px;
-    background: linear-gradient(180deg, rgba(26,37,57,0.5), rgba(13,19,31,0.46));
-    box-shadow: 0 10px 28px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.05);
-  }
-  /* Gradient hairline border that leaves the card itself see-through. */
-  .skill-card::before, .card::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: linear-gradient(140deg, rgba(0,212,255,0.36), rgba(148,178,220,0.10) 38%, rgba(124,108,255,0.30));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  }
-  .skill-card.active { background: linear-gradient(180deg, rgba(24,44,78,0.62), rgba(13,24,42,0.56)); box-shadow: var(--glow); }
-  .skill-card.active::before { background: linear-gradient(140deg, #00d4ff, rgba(124,108,255,0.8)); }
+  /* Skills */
+  .scroll-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .skill-card, .card { position: relative; padding: 12px; }
+  .skill-card { background: var(--fill); border: 1px solid var(--hair); border-radius: var(--r-md); }
+  .skill-card.active { background: rgb(var(--ac-rgb) / .07); border-color: var(--ac-line); box-shadow: var(--glow); }
   .skill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .skill-name { font-weight: 700; font-size: 13px; color: var(--text); }
-  .skill-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .badge {
-    font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 6px;
-    background: rgba(255,255,255,0.07); color: var(--muted); white-space: nowrap;
-    border: 1px solid rgba(255,255,255,0.06);
-  }
-  .badge.ok { background: rgba(23,214,160,0.13); color: #7ff0cd; border-color: rgba(23,214,160,0.3); }
-  .badge.warn { background: rgba(245,165,36,0.13); color: #ffd27a; border-color: rgba(245,165,36,0.32); }
-  .badge.cyan { background: rgba(0,212,255,0.12); color: var(--cyan); border-color: rgba(0,212,255,0.32); }
-  .skill-desc { color: #b4c2d8; font-size: 11.8px; line-height: 1.45; margin: 7px 0; }
+  .skill-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .skill-sub { font-size: 11px; color: var(--ink-4); margin-top: 2px; }
+  .skill-desc { color: var(--ink-3); font-size: 11.8px; line-height: 1.45; margin: 7px 0; }
+  .skill-meta { font-size: 10.5px; color: var(--ink-4); }
   .skill-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
-  /* File Editor */
-  .file-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.015);
-  }
-  select {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 5px 8px; font-size: 12px; font-family: var(--mono);
-  }
+  /* Files */
+  .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--hair); }
+  .file-bar select { flex: 1 1 auto; min-width: 0; }
+  .file-bar > div { flex: none; }
+  .file-hint { padding: 8px 12px; font-size: 11px; line-height: 1.45; color: var(--ink-4); border-bottom: 1px solid var(--hair); }
   textarea.editor {
     flex: 1; width: 100%; resize: none; border: none; outline: none;
-    background: var(--ink); color: #dbe7fa; padding: 12px;
+    background: var(--well); color: var(--ink-2); padding: 12px;
     font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
   }
 
-  /* Center 3D Viewport */
+  /* Center 3D viewport */
   .stage-wrap { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
   #stage { position: absolute; inset: 0; }
   /* Soft fades keep the HUD legible over the lit bench. */
-  .stage-wrap::before, .stage-wrap::after {
-    content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1;
-  }
-  .stage-wrap::before { top: 0; height: 150px; background: linear-gradient(180deg, rgba(5,7,12,0.6), transparent); }
-  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgba(5,7,12,0.88), transparent); }
+  .stage-wrap::before, .stage-wrap::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  .stage-wrap::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  .stage-wrap::after { bottom: 0; height: 210px; background: linear-gradient(0deg, rgb(7 12 10 / .9), transparent); }
   .stage-hud-top {
     position: absolute; top: 84px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
     display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
   }
-  .hud-pill {
-    pointer-events: auto;
-    background: rgba(10,15,24,0.62); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(190,215,255,0.14); border-radius: 12px; padding: 9px 13px;
-    box-shadow: 0 12px 34px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
-  }
-  .hud-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
-  .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .hud-pill { pointer-events: auto; border-radius: var(--r-md); padding: 9px 13px; }
+  .hud-title { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .hud-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+  .hud-k { font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); }
+  .hud-v { font-family: var(--mono); font-size: 11px; color: var(--ac-hi); margin-top: 2px; }
   .stage-bottom {
     position: absolute; bottom: 14px; left: calc(var(--side-l) + 26px); right: calc(var(--side-r) + 26px); z-index: 2;
     display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
   }
   .stage-bottom > * { pointer-events: auto; }
-  .stage-dock {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    background: rgba(10,15,24,0.66); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(190,215,255,0.14); border-radius: 14px; padding: 7px 10px;
-    max-width: 100%; box-shadow: 0 12px 34px rgba(0,0,0,0.45);
-  }
-  .dock-btn { padding: 5px 11px; font-size: 11.5px; border-radius: 8px; }
-  .dock-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.14); box-shadow: 0 0 14px rgba(0,212,255,0.25); }
+  .stage-dock { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; border-radius: 12px; padding: 7px 10px; max-width: 100%; }
+  .dock-group { display: flex; align-items: center; gap: 5px; }
+  .dock-btn { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+  .dock-k { font: 500 9px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); margin: 0 1px 0 2px; }
   .scene-switch { display: inline-flex; }
-  .scene-switch .dock-btn:first-child { border-radius: 8px 0 0 8px; }
-  .scene-switch .dock-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  .scene-switch .dock-btn:first-child { border-radius: 7px 0 0 7px; }
+  .scene-switch .dock-btn:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
   .scene-switch .dock-btn.active { position: relative; }
+  @media (max-width: 1320px) { .dock-k { display: none; } }
 
   /* Lower third: which stage the hands are showing right now */
   .stage-now {
     align-self: flex-start; pointer-events: none; display: flex; align-items: flex-end; gap: 12px;
     opacity: 0; transform: translateY(8px); transition: opacity 0.35s ease, transform 0.35s ease;
-    text-shadow: 0 2px 18px rgba(0,0,0,0.85);
+    text-shadow: 0 2px 18px rgb(0 0 0 / .85);
   }
   .stage-now.on { opacity: 1; transform: none; }
   .sn-idx {
-    font-family: var(--mono); font-weight: 800; font-size: 58px; line-height: 0.86; letter-spacing: -0.03em;
-    background: linear-gradient(180deg, #ffffff 10%, #00d4ff 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 18px rgba(0,212,255,0.45));
+    font-family: var(--mono); font-weight: 700; font-size: 58px; line-height: 0.86; letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #ffffff 8%, var(--ac-hi) 45%, var(--ac) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgb(var(--ac-rgb) / .5));
   }
-  .sn-label { font-size: 21px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; text-shadow: 0 1px 10px rgba(4,8,14,0.85), 0 0 2px rgba(4,8,14,0.9); }
+  .sn-label { font-size: 21px; font-weight: 600; letter-spacing: -0.005em; line-height: 1.15; text-shadow: 0 1px 10px rgb(4 9 6 / .85), 0 0 2px rgb(4 9 6 / .9); }
   .sn-sub {
-    display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #d3deee;
-    margin-top: 5px; padding: 4px 8px; border-radius: 5px; background: rgba(7,11,18,0.8); border: 1px solid rgba(255,255,255,0.08);
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
+    margin-top: 5px; padding: 4px 8px; border-radius: 5px; background: rgb(7 12 10 / .82); border: 1px solid var(--hair-2);
   }
-  .sn-sub b { color: var(--cyan); font-weight: 700; }
+  .sn-sub b { color: var(--ac-hi); font-weight: 600; }
 
-  /* Right Telemetry & Practice Column */
-  .card-title {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
-    color: #9fb0c9; font-weight: 700; margin-bottom: 9px;
-    display: flex; justify-content: space-between; align-items: center;
+  /* Right column: guide, practice, signals */
+  .card-title { margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card-title .badge { text-transform: none; letter-spacing: 0.02em; }
+  .card-sub { font-size: 11px; line-height: 1.45; color: var(--ink-4); margin: -3px 0 9px; }
+  .opt-row { display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); margin-bottom: 9px; cursor: pointer; }
+  .opt-row input { margin: 1px 0 0; }
+
+  /* Start here: three steps for a first visit */
+  .guide { background: linear-gradient(160deg, rgb(var(--ac-rgb) / .13), rgb(var(--ac-rgb) / .03) 58%), var(--face); border-color: rgb(var(--ac-rgb) / .34); box-shadow: var(--glow); }
+  .guide .card-title { color: var(--ac-hi); }
+  .guide-x { padding: 1px 7px; font-size: 10.5px; border-radius: 5px; background: transparent; color: var(--ink-4); }
+  .guide-intro { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .step { display: grid; grid-template-columns: 22px 1fr auto; gap: 9px; align-items: center; padding: 8px 9px; border-radius: 9px; background: rgb(5 9 7 / .55); border: 1px solid var(--hair); }
+  .step-n {
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: 600 11px var(--mono); color: var(--ac-hi); border: 1.5px solid var(--ac-line); background: var(--ac-deep);
   }
+  .step.done .step-n { background: var(--ac); border-color: var(--ac); color: var(--ac-ink); }
+  .step b { display: block; font-size: 12.5px; font-weight: 600; }
+  .step small { display: block; font-size: 11px; line-height: 1.4; color: var(--ink-4); margin-top: 1px; }
+  .step button { padding: 5px 10px; font-size: 11.5px; white-space: nowrap; }
+  .guide-foot { margin-top: 9px; font-size: 11px; line-height: 1.45; color: var(--ink-4); }
+
+  /* Result in one sentence, above the numbers */
+  .plain { font-size: 12.5px; line-height: 1.55; color: var(--ink); margin: 0 0 9px; padding: 9px 11px; border-radius: 9px; background: var(--ac-soft); border: 1px solid rgb(var(--ac-rgb) / .26); }
+  .plain small { display: block; margin-top: 4px; font-size: 11px; color: var(--amber); }
+  .plain b { color: var(--ac-hi); font-weight: 600; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgb(var(--ac-rgb) / .7); } 100% { box-shadow: 0 0 0 12px rgb(var(--ac-rgb) / 0); } }
+  .plain.flash { animation: flash 0.9s ease-out 2; }
+
   .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
-  .kpi {
-    background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
-  }
+  .kpi { background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 8px 10px; }
   .kpi:first-child {
     grid-column: 1 / -1; position: relative; overflow: hidden; padding: 11px 12px 12px;
-    background: radial-gradient(120% 140% at 0% 0%, rgba(0,212,255,0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(124,108,255,0.14), transparent 55%), var(--ink);
-    border-color: rgba(0,212,255,0.28);
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgb(var(--ac-rgb) / .2), transparent 55%),
+      radial-gradient(rgb(var(--cr) / .05) 1px, transparent 1.2px) 0 0 / 12px 12px,
+      var(--well);
+    border-color: rgb(var(--ac-rgb) / .32);
   }
-  .kpi-label { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
-  .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
-  .kpi-val.green { color: var(--green); }
-  .kpi-val.cyan { color: var(--cyan); }
+  .kpi-label { font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); }
+  .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+  .kpi-val.pos { color: var(--ac-hi); }
   .kpi:first-child .kpi-val {
-    font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; margin-top: 3px;
-    background: linear-gradient(92deg, #7dffd8 0%, #19dcff 55%, #8f86ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 16px rgba(0,212,255,0.32));
+    font-size: 42px; line-height: 1.05; letter-spacing: -0.04em; margin-top: 3px;
+    background: linear-gradient(92deg, #d9ffe9 0%, var(--ac-hi) 40%, var(--ac) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgb(var(--ac-rgb) / .38));
   }
   .kpi-tag {
-    display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
-    color: #ffd27a; background: rgba(245,165,36,0.1); border: 1px solid rgba(245,165,36,0.3); border-radius: 6px; padding: 2px 6px;
+    display: inline-block; margin-top: 8px; font: 500 9.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--amber); background: rgb(var(--amber-rgb) / .1); border: 1px solid rgb(var(--amber-rgb) / .3); border-radius: 5px; padding: 2px 6px;
   }
-
-  .chart-box {
-    background: var(--ink); border: 1px solid var(--border); border-radius: 10px;
-    padding: 6px 6px 2px; margin: 8px 0;
-  }
+  .chart-box { background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 6px 6px 2px; margin: 8px 0; }
   .diag-box {
-    background: linear-gradient(180deg, rgba(245,165,36,0.10), rgba(245,165,36,0.04)); border: 1px solid rgba(245,165,36,0.3);
-    border-radius: 10px; padding: 9px 11px; font-size: 11.5px; line-height: 1.5; margin-top: 9px;
+    background: linear-gradient(180deg, rgb(var(--amber-rgb) / .09), rgb(var(--amber-rgb) / .03)); border: 1px solid rgb(var(--amber-rgb) / .28);
+    border-radius: 9px; padding: 9px 11px; font-size: 11.5px; line-height: 1.5; margin-top: 9px; color: var(--ink-2);
   }
-  .diag-box strong { color: #ffd27a; }
+  .diag-box strong { color: var(--amber); font-weight: 600; }
+  .diag-box div + div { margin-top: 5px; }
 
-  /* Tactile bars */
+  /* Touch bars */
   .tactile-grid { display: flex; flex-direction: column; gap: 5px; }
   .t-row { display: grid; grid-template-columns: 66px 1fr 1fr; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; }
-  .t-bar-bg { height: 7px; background: var(--ink); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #1487ff, #00d4ff 55%, #17d6a0); border-radius: 99px; transition: width 0.25s ease; box-shadow: 0 0 8px rgba(0,212,255,0.5); }
+  .t-row > span:first-child { color: var(--ink-4); }
+  .t-head { color: var(--ink-4); margin-bottom: 4px; }
+  .t-bar-bg { height: 6px; background: var(--well); border-radius: 99px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); }
+  .t-bar-fill { height: 100%; background: linear-gradient(90deg, #0a8f40, var(--ac) 60%, var(--ac-hi)); border-radius: 99px; transition: width 0.25s ease; box-shadow: 0 0 8px rgb(var(--ac-rgb) / .5); }
 
-  /* Joints mini grid */
+  /* Joint grid */
   .joint-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-family: var(--mono); font-size: 10px; }
-  .j-cell { background: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; display: flex; justify-content: space-between; }
-  .j-cell span:first-child { color: var(--muted); }
+  .j-cell { background: var(--well); border: 1px solid var(--hair); border-radius: 6px; padding: 4px 6px; display: flex; justify-content: space-between; }
+  .j-cell span:first-child { color: var(--ink-4); }
+
+  .ticket { padding: 6px 0; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 8px; }
+  .ticket b { display: block; font: 600 11.5px var(--mono); color: var(--ac-hi); }
+  .ticket small { font-size: 10.5px; color: var(--ink-4); }
 
   /* Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(3,5,9,0.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    position: fixed; inset: 0; background: rgb(3 6 4 / .74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     display: none; align-items: center; justify-content: center; z-index: 50;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 560px; max-width: calc(100vw - 32px);
-    background: linear-gradient(180deg, #111927, #0a0f18); border: 1px solid var(--border-hi); border-radius: 16px; padding: 18px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(0,150,255,0.14);
+    position: relative; width: 560px; max-width: calc(100vw - 32px);
+    background: linear-gradient(180deg, #0f1a15, #0a110d); border: 1px solid rgb(var(--ac-rgb) / .36); border-radius: var(--r-lg); padding: 18px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / .7), 0 0 60px rgb(var(--ac-rgb) / .1);
   }
-  .modal h3 { margin: 0 0 8px; font-size: 16px; }
+  .modal h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .modal p { color: var(--ink-3); line-height: 1.5; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 11.5px; color: var(--ink-4); }
   .modal pre {
-    background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
-    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: #b8f1ff; line-height: 1.5;
+    background: var(--well); border: 1px solid var(--hair); border-radius: 9px; padding: 11px; margin: 0;
+    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; color: var(--ac-hi); line-height: 1.5;
   }
   .toast {
     position: fixed; right: 18px; bottom: 18px; z-index: 60;
-    background: rgba(13,20,33,0.92); backdrop-filter: blur(12px); border: 1px solid var(--cyan); color: var(--text);
-    padding: 10px 14px; border-radius: 12px; font-size: 12.5px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.2); display: none;
+    background: rgb(11 19 15 / .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ac-line); color: var(--ink);
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgb(0 0 0 / .5), 0 0 30px rgb(var(--ac-rgb) / .18); display: none;
   }
 
   /* Assembling Christmas stage timeline */
   .stage-strip {
     align-self: stretch;
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px 0;
-    background: rgba(10,15,24,0.66); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(190,215,255,0.14); border-radius: 14px; padding: 8px 10px 7px;
-    box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+    border-radius: 12px; padding: 8px 10px 7px;
   }
   .stage-group {
-    font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
-    color: var(--muted); border-bottom: 1px solid var(--border); padding: 0 0 4px; margin: 0 3px;
-    background: none; border-radius: 0; border-width: 0 0 1px 0; font-weight: 700;
+    font: 500 9px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+    color: var(--ink-4); border-bottom: 1px solid var(--hair-2); padding: 0 0 4px; margin: 0 3px;
+    background: none; border-radius: 0; border-width: 0 0 1px 0;
   }
-  .stage-group:hover { color: var(--cyan); background: none; border-color: var(--cyan); }
+  .stage-group:hover { color: var(--ac-hi); background: none; border-color: var(--ac-line); }
   .stage-cell {
     position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
     padding: 4px 0 0; background: none; border: none; min-width: 0;
@@ -364,85 +276,88 @@
   /* Rail between the dots; it fills in as stages complete. */
   .stage-cell::before {
     content: ""; position: absolute; top: 13px; left: 50%; width: 100%; height: 2px; border-radius: 2px;
-    background: rgba(148,178,220,0.16);
+    background: var(--hair-2);
   }
   .stage-cell:last-child::before { display: none; }
-  .stage-cell.done::before { background: linear-gradient(90deg, var(--green), rgba(23,214,160,0.55)); box-shadow: 0 0 8px rgba(23,214,160,0.5); }
+  .stage-cell.done::before { background: linear-gradient(90deg, var(--ac), rgb(var(--ac-rgb) / .55)); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .45); }
   .stage-dot {
     position: relative; width: 20px; height: 20px; border-radius: 50%;
-    border: 1.5px solid rgba(190,215,255,0.26); color: var(--muted); background: #0d131e;
-    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+    border: 1.5px solid var(--hair-3); color: var(--ink-4); background: #0c1410;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 600;
     display: flex; align-items: center; justify-content: center; transition: 0.2s ease;
   }
-  .stage-label { font-size: 9.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .stage-cell.done .stage-dot { background: #0f2f2a; border-color: var(--green); color: #7ff0cd; }
+  .stage-label { font-size: 9.5px; font-weight: 500; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .stage-cell.done .stage-dot { background: var(--ac-deep); border-color: var(--ac); color: var(--ac-hi); }
   .stage-cell.active .stage-dot {
-    background: var(--cyan); border-color: #c8f6ff; color: #03101c; transform: scale(1.18);
-    box-shadow: 0 0 0 4px rgba(0,212,255,0.18), 0 0 18px rgba(0,212,255,0.9);
+    background: var(--ac); border-color: #c9ffe0; color: var(--ac-ink); transform: scale(1.18);
+    box-shadow: 0 0 0 4px rgb(var(--ac-rgb) / .2), 0 0 18px rgb(var(--ac-rgb) / .9);
   }
-  .stage-cell.active .stage-label, .stage-cell:hover .stage-label { color: var(--text); }
-  .stage-cell:hover .stage-dot { border-color: var(--cyan); }
+  .stage-cell.active .stage-label, .stage-cell:hover .stage-label { color: var(--ink); }
+  .stage-cell:hover .stage-dot { border-color: var(--ac); }
   @media (max-width: 1180px) { .stage-label { display: none; } }
 
-  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 4px 0; border-bottom: 1px solid rgba(148,178,220,0.08); }
-  .round-row .rk { font-family: var(--mono); color: var(--muted); }
-  .round-row .rc { font-family: var(--mono); color: var(--muted); font-size: 10.5px; }
-  .round-row .rv { font-family: var(--mono); font-weight: 700; min-width: 46px; text-align: right; }
+  .round-row { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: baseline; font-size: 11.5px; padding: 4px 0; border-bottom: 1px solid var(--hair); }
+  .round-row .rk { font-family: var(--mono); color: var(--ink-4); }
+  .round-row .rc { font-family: var(--mono); color: var(--ink-4); font-size: 10.5px; }
+  .round-row .rv { font-family: var(--mono); font-weight: 600; min-width: 46px; text-align: right; }
+  .break-head { font-size: 10.5px; color: var(--ink-4); display: flex; justify-content: space-between; gap: 8px; }
   .break-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 58px; margin-top: 6px; }
   .break-col { display: flex; gap: 1px; align-items: flex-end; height: 100%; }
   .break-col i { flex: 1; display: block; border-radius: 3px 3px 0 0; min-height: 1px; }
-  .break-col i.a { background: linear-gradient(180deg, #ff6b86, rgba(244,63,94,0.45)); }
-  .break-col i.b { background: linear-gradient(180deg, #5cf2c8, rgba(23,214,160,0.5)); box-shadow: 0 0 8px rgba(23,214,160,0.35); }
-  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); text-align: center; margin-top: 3px; }
-  .fine { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .break-col i.a { background: linear-gradient(180deg, var(--red), rgb(var(--red-rgb) / .4)); }
+  .break-col i.b { background: linear-gradient(180deg, var(--ac-hi), rgb(var(--ac-rgb) / .55)); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .35); }
+  .break-nums { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-family: var(--mono); font-size: 8.5px; color: var(--ink-4); text-align: center; margin-top: 3px; }
+  .gate-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; margin-top: 9px; }
+  .gate-row .mono-fine, .mono-fine { font-family: var(--mono); color: var(--ink-4); font-size: 10px; }
+  .fine-note { font-size: 10.5px; color: var(--ink-4); line-height: 1.45; margin-top: 8px; }
   .lr-switch { display: flex; gap: 3px; }
-  .lr-switch button { padding: 1px 7px; font-size: 10px; border-radius: 5px; }
-  .lr-switch button.active { border-color: var(--cyan); color: var(--cyan); }
-  @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }</style>
+  .lr-switch button { padding: 1px 7px; font: 500 10px var(--mono); border-radius: 5px; }
+  @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }
+</style>
 </head>
 <body>
 <div class="app">
-  <header>
+  <header class="glass lit">
     <div class="brand">
-      <div class="logo-dot"></div>
-      <div class="brand-title">CYBERSTUDIO</div>
-      <span class="brand-pkg">cyberstudio</span>
-      <div class="body-switcher">
+      <span class="brand-home" title="CyberOrigin">
+        <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
+        <span class="brand-sep"></span>
+        <span class="brand-title">CyberStudio</span>
+      </span>
+      <div class="body-switcher" data-i18n-title="body.tip" title="The body you are working with: a pair of virtual robot hands with its own memory and skills.">
         <span class="status-dot"></span>
-        <span class="body-meta"><strong id="hdr-body-name">Adam</strong> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span>
-        <button id="btn-adopt" style="padding:3px 8px;font-size:11px;">+ Adopt</button>
+        <span class="body-meta"><strong id="hdr-body-name">Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
+        <button id="btn-adopt" style="padding:3px 8px;font-size:11px;" data-i18n="body.adopt" data-i18n-title="body.adoptTip" title="Create another pair of hands with its own memory">+ New body</button>
       </div>
     </div>
     <div class="hdr-actions">
-      <button id="btn-physics" onclick="location.href='/physics?scene=' + CyberStage.theme()" title="Recorded physics probes: materials, contact forces, friction, soft bodies">Physics</button>
-      <button id="btn-arena" onclick="location.href='/arena'" title="Stage-level arena: boards per policy and for the chain">Arena</button>
-      <button class="btn-cyan" id="btn-mcp">Connect an Agent</button>
-      <button class="btn-emerald" id="btn-feishu">Send Feishu Report</button>
-      <button class="btn-primary" id="btn-real-eval" title="Writes a ticket on this machine. No remote lab is connected in this build.">File Real-Eval Ticket</button>
+      <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
+      <button class="hdr-quiet" id="btn-lang" title="Language · 语言">中文</button>
+      <span class="hdr-sep"></span>
+      <button id="btn-physics" onclick="location.href='/physics?scene=' + CyberStage.theme()" data-i18n="hdr.physics" data-i18n-title="hdr.physicsTip" title="One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects">Physics lab</button>
+      <button id="btn-arena" onclick="location.href='/arena'" data-i18n="hdr.arena" data-i18n-title="hdr.arenaTip" title="Score boards: compare results per skill and for the whole task">Arena</button>
+      <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
+      <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.">Request real-robot test</button>
+      <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
     </div>
   </header>
 
   <main>
-    <!-- LEFT COLUMN: Chat / CyberHub / Hackable Files -->
-    <section class="col">
+    <!-- LEFT COLUMN: chat, skills, files -->
+    <section class="col glass lit">
       <div class="tabs">
-        <button class="tab active" data-tab="chat">Chat with Body</button>
-        <button class="tab" data-tab="hub">CyberHub Skills</button>
-        <button class="tab" data-tab="files">BODY &amp; MEMORY</button>
+        <button class="tab active" data-tab="chat" data-i18n="tab.chat">Chat</button>
+        <button class="tab" data-tab="hub" data-i18n="tab.hub" data-i18n-title="tab.hubTip" title="CyberHub: skills these hands can install and practice">Skills</button>
+        <button class="tab" data-tab="files" data-i18n="tab.files" data-i18n-title="tab.filesTip" title="The body's own files: what it is, what it remembers">Files</button>
       </div>
 
       <div class="pane active" id="pane-chat">
         <div class="chat-list" id="chat-list"></div>
-        <div class="quick-chips">
-          <button class="chip" data-msg="通宵练习组装圣诞树">通宵练习组装圣诞树</button>
-          <button class="chip" data-msg="它在哪一步断掉的？">它在哪一步断掉的？</button>
-          <button class="chip" data-msg="用 CyberGlove 示范再练一次">CyberGlove 示范再练</button>
-          <button class="chip" data-msg="回放 12 个阶段">回放 12 个阶段</button>
-          <button class="chip" data-msg="提交真机验证">提交真机验证</button>
-        </div>
+        <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion. Replies are in Chinese for now.</div>
+        <div class="quick-chips" id="quick-chips"></div>
         <div class="chat-input-row">
-          <input id="chat-input" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
-          <button class="btn-primary" id="chat-send">Send</button>
+          <input id="chat-input" data-i18n-ph="chat.ph" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
+          <button class="btn-primary" id="chat-send" data-i18n="chat.send">Send</button>
         </div>
       </div>
 
@@ -451,32 +366,33 @@
       </div>
 
       <div class="pane" id="pane-files">
+        <div class="file-hint" data-i18n="files.hint">These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.</div>
         <div class="file-bar">
           <select id="file-select"></select>
           <div style="display:flex;gap:6px;">
-            <button id="file-reload" style="padding:4px 8px;font-size:11px;">Reload</button>
-            <button class="btn-primary" id="file-save" style="padding:4px 9px;font-size:11px;">Save to Disk</button>
+            <button id="file-reload" style="padding:4px 8px;font-size:11px;" data-i18n="files.reload">Reload</button>
+            <button class="btn-primary" id="file-save" style="padding:4px 9px;font-size:11px;" data-i18n="files.save">Save</button>
           </div>
         </div>
         <textarea class="editor" id="file-editor" spellcheck="false"></textarea>
       </div>
     </section>
 
-    <!-- CENTER STAGE: two articulated CyberDex hands over the Christmas workbench -->
+    <!-- CENTER STAGE: two articulated CyberDex hands over the workbench -->
     <section class="stage-wrap">
       <div id="stage"></div>
 
       <div class="stage-hud-top">
-        <div class="hud-pill">
+        <div class="hud-pill glass">
           <div class="hud-title">
             <span id="stage-agent-title">Adam · Assembling Christmas</span>
-            <span class="badge cyan">SIMULATION · 2 × 23-DoF</span>
+            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="Everything in this view is simulation. No real robot is moving.">SIMULATION · 2 × 23-DoF</span>
           </div>
           <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
         </div>
-        <div class="hud-pill" style="text-align:right;white-space:nowrap;flex:0 0 auto;margin-left:8px;">
-          <div style="font-size:11px;color:var(--muted);">MCP Live Sync</div>
-          <div style="font-family:var(--mono);font-size:11px;color:var(--green);" id="sync-status">Connected · Polling 1.2s</div>
+        <div class="hud-pill glass" style="text-align:right;white-space:nowrap;flex:0 0 auto;margin-left:8px;" data-i18n-title="hud.linkTip" title="When an AI assistant connected over MCP moves the hands, this view follows within about a second.">
+          <div class="hud-k" data-i18n="hud.link">Live sync</div>
+          <div class="hud-v" id="sync-status" data-i18n="hud.linkOn">On · checks every 1.2 s</div>
         </div>
       </div>
 
@@ -485,113 +401,144 @@
         <span class="sn-idx" id="sn-idx">01</span>
         <div>
           <div class="sn-label" id="sn-label"></div>
-          <div class="sn-sub"><b id="sn-group"></b> · keyframe preview · not a policy rollout</div>
+          <div class="sn-sub"><b id="sn-group"></b> · <span data-i18n="now.sub">keyframe preview · not a policy rollout</span></div>
         </div>
       </div>
-      <div class="stage-strip" id="stage-strip"></div>
-      <div class="stage-dock">
-        <button class="dock-btn" id="btn-full-run" style="border-color:rgba(0,212,255,0.4);color:var(--cyan);">Play full run</button>
-        <button class="dock-btn" id="btn-replay">Replay</button>
-        <button class="dock-btn" id="btn-teacher" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;" title="Recorded physics-simulation reference: cut, knife down, four flaps">Teacher replay</button>
-        <button class="dock-btn" id="btn-clip" title="Record the full run as a video with the result and a SIMULATION watermark">Record clip</button>
-        <button class="dock-btn" data-pose="open">Open</button>
-        <button class="dock-btn" data-pose="grasp">Grasp</button>
-        <button class="dock-btn" data-pose="tree_pinch">Pinch</button>
-        <button class="dock-btn" data-pose="trigger_pull" data-hand="right">Trigger</button>
-        <button class="dock-btn" id="btn-glove">Hide Glove</button>
-        <button class="dock-btn" id="btn-reset-cam">Reset view</button>
-        <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
-          <button class="dock-btn" data-scene="lab">Lab</button><button class="dock-btn" data-scene="xmas">Christmas</button>
+      <div class="stage-strip glass" id="stage-strip"></div>
+      <div class="stage-dock glass">
+        <span class="dock-group">
+          <button class="dock-btn btn-line" id="btn-full-run" data-i18n="dock.play" data-i18n-title="dock.playTip" title="Play all 12 stages of the task from the start">▶ Play the task</button>
+          <button class="dock-btn" id="btn-replay" data-i18n="dock.replay" data-i18n-title="dock.replayTip" title="Play the last motion again">Again</button>
+          <button class="dock-btn btn-amber" id="btn-teacher" data-i18n="dock.teacher" data-i18n-title="dock.teacherTip" title="Recorded physics-simulation reference: cut, knife down, four flaps">Teacher replay</button>
+          <button class="dock-btn" id="btn-clip" data-i18n="dock.clip" data-i18n-title="dock.clipTip" title="Record the full run as a video with the result and a SIMULATION watermark">Record clip</button>
         </span>
-      </div>
-      </div>
+        <span class="dock-group">
+          <span class="dock-k" data-i18n="dock.pose">Pose</span>
+          <button class="dock-btn" data-pose="open" data-i18n="pose.open">Open</button>
+          <button class="dock-btn" data-pose="grasp" data-i18n="pose.grasp">Grasp</button>
+          <button class="dock-btn" data-pose="tree_pinch" data-i18n="pose.pinch">Pinch</button>
+          <button class="dock-btn" data-pose="trigger_pull" data-hand="right" data-i18n="pose.trigger">Trigger</button>
+        </span>
+        <span class="dock-group">
+          <span class="dock-k" data-i18n="dock.view">View</span>
+          <button class="dock-btn" id="btn-glove">Hide glove</button>
+          <button class="dock-btn" id="btn-reset-cam" data-i18n="dock.reset">Reset view</button>
+          <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" data-i18n-title="dock.sceneTip" title="Backdrop of the 3D view. Changing it reloads the page.">
+            <button class="dock-btn" data-scene="lab" data-i18n="scene.lab">Lab</button><button class="dock-btn" data-scene="xmas" data-i18n="scene.xmas">Christmas</button>
+          </span>
+        </span>
+      </div>      </div>
     </section>
 
-    <!-- RIGHT COLUMN: practice, tactile, queue, joints -->
-    <section class="col">
-      <div class="scroll-body">
-        <div class="card">
+    <!-- RIGHT COLUMN: guide, practice, signals -->
+    <section class="col glass lit">
+      <div class="scroll-body" id="right-scroll">
+        <div class="card guide" id="guide">
           <div class="card-title">
-            <span>Overnight Practice · Simulation</span>
-            <span class="badge ok" id="budget-badge">$0.00 / $30</span>
+            <span data-i18n="g.title">Start here · 3 steps</span>
+            <button class="guide-x" id="guide-close" data-i18n="g.hide">Hide</button>
+          </div>
+          <p class="guide-intro" data-i18n="g.intro">This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.</p>
+          <ol class="steps">
+            <li class="step" id="g-step-1">
+              <span class="step-n">1</span>
+              <div><b data-i18n="g.s1">Watch the task</b><small data-i18n="g.s1d">Two hands unbox, glue and assemble a small Christmas tree in 12 stages.</small></div>
+              <button id="g-btn-1" data-i18n="g.s1b">Play</button>
+            </li>
+            <li class="step" id="g-step-2">
+              <span class="step-n">2</span>
+              <div><b data-i18n="g.s2">Let them practice</b><small data-i18n="g.s2d">They try the whole task many times in a simplified practice model. It takes a few seconds.</small></div>
+              <button id="g-btn-2" data-i18n="g.s2b">Practice</button>
+            </li>
+            <li class="step" id="g-step-3">
+              <span class="step-n">3</span>
+              <div><b data-i18n="g.s3">Read the result</b><small data-i18n="g.s3d">How often they finished, and the stage where they fail most.</small></div>
+              <button id="g-btn-3" data-i18n="g.s3b">Show</button>
+            </li>
+          </ol>
+          <div class="guide-foot" data-i18n="g.foot">You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.</div>
+        </div>
+
+        <div class="card" id="practice-card">
+          <div class="card-title">
+            <span data-i18n="prac.title">Practice · simulation</span>
+            <span class="badge ok" id="budget-badge" data-i18n-title="prac.budgetTip" title="Practice budget of this body: used / limit">$0.00 / $30</span>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <select id="prac-skill" style="flex:1;min-width:0;"></select>
-            <select id="prac-rounds" style="flex:0 0 86px;">
-              <option value="4" selected>4 Rounds</option>
-              <option value="6">6 Rounds</option>
-              <option value="8">8 Rounds</option>
-            </select>
+            <select id="prac-skill" style="flex:1;min-width:0;" data-i18n-title="prac.skillTip" title="What to practice: the whole task, or one skill"></select>
+            <select id="prac-rounds" style="flex:0 0 96px;" data-i18n-title="prac.roundsTip" title="More rounds: more attempts and more adjustment"></select>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#b8c7de;margin-bottom:9px;cursor:pointer;">
+          <label class="opt-row">
             <input type="checkbox" id="prac-demo" />
-            Include targeted CyberGlove (200 Hz) recovery demos
+            <span data-i18n="prac.demo">Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.</span>
           </label>
-          <button class="btn-primary" id="btn-practice" style="width:100%;padding:8px;">Start Practice</button>
+          <button class="btn-primary" id="btn-practice" style="width:100%;padding:8px;" data-i18n="prac.start">Start practice</button>
 
           <div id="report-panel" style="margin-top:10px;display:none;">
+            <div class="plain" id="plain-result"></div>
             <div class="kpi-row">
               <div class="kpi">
-                <div class="kpi-label" id="kpi-sr-label">Sim Success</div>
-                <div class="kpi-val green" id="kpi-sr">--%</div>
-                <span class="kpi-tag" title="This number comes from the practice model, not from a physics simulator or a robot.">practice model · not physics</span>
+                <div class="kpi-label" id="kpi-sr-label">Success in practice</div>
+                <div class="kpi-val" id="kpi-sr">--%</div>
+                <span class="kpi-tag" data-i18n="kpi.tag" data-i18n-title="kpi.tagTip" title="This number comes from the practice model, not from a physics simulator or a robot.">practice model · not physics</span>
               </div>
               <div class="kpi">
-                <div class="kpi-label">vs. Round 1</div>
-                <div class="kpi-val cyan" id="kpi-gain">+0 pp</div>
+                <div class="kpi-label" data-i18n="kpi.gain">Gain since round 1</div>
+                <div class="kpi-val pos" id="kpi-gain">+0 pp</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label">Sim Trials</div>
+                <div class="kpi-label" data-i18n="kpi.trials">Practice attempts</div>
                 <div class="kpi-val" id="kpi-trials">0</div>
               </div>
             </div>
             <div class="chart-box" id="prac-chart"></div>
             <div id="round-list"></div>
             <div id="break-box" style="display:none;margin-top:9px;">
-              <div style="font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;">
-                <span>Runs that finish each stage (of <span id="break-runs">256</span>)</span>
-                <span><span style="color:var(--rose);">■</span> R1 <span style="color:var(--green);">■</span> R4</span>
+              <div class="break-head">
+                <span><span data-i18n="break.title">Runs that finish each stage</span> (<span data-i18n="break.of">of</span> <span id="break-runs">256</span>)</span>
+                <span><span style="color:var(--red);">■</span> R1 <span style="color:var(--ac-hi);">■</span> <span id="break-last">R4</span></span>
               </div>
               <div class="break-grid" id="break-grid"></div>
               <div class="break-nums" id="break-nums"></div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:9px;">
+            <div class="gate-row">
               <span id="fast-gate-badge" class="badge ok">PASS</span>
-              <span style="font-family:var(--mono);color:var(--muted);font-size:10px;text-align:right;" id="cert-sha">cert: --</span>
+              <span class="mono-fine" style="text-align:right;" id="cert-sha" data-i18n-title="cert.tip" title="Fingerprint of this practice run, so the same run can be checked and repeated">cert: --</span>
             </div>
-            <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row">Last clip: <a id="clip-link" style="color:var(--cyan);" href="#">download</a> <span id="clip-info" style="color:var(--muted);font-family:var(--mono);"></span></div>
+            <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row"><span data-i18n="clip.last">Last clip:</span> <a id="clip-link" href="#" data-i18n="clip.dl">download</a> <span id="clip-info" class="mono-fine"></span></div>
             <div class="diag-box" id="diag-box"></div>
           </div>
-          <div class="fine" id="surrogate-note"></div>
+          <div class="fine-note" id="surrogate-note"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Tactile · 11-ch 200 Hz Raw ADC</span>
-            <span class="badge warn">calibrated_force: false</span>
+            <span data-i18n="tac.title">Touch signals</span>
+            <span class="badge warn" data-i18n-title="tac.badgeTip" title="These are raw sensor counts. They are not forces.">calibrated_force: false</span>
           </div>
-          <div class="t-row" style="color:var(--muted);margin-bottom:4px;"><span></span><span>Left hand</span><span>Right hand</span></div>
+          <div class="card-sub" data-i18n="tac.sub">11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.</div>
+          <div class="t-row t-head"><span></span><span data-i18n="tac.left">Left hand</span><span data-i18n="tac.right">Right hand</span></div>
           <div class="tactile-grid" id="tactile-grid"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Real-Evaluation Tickets · local only</span>
-            <span class="badge" id="queue-count">0 tickets</span>
+            <span data-i18n="tk.title">Real-robot test requests</span>
+            <span class="badge" id="queue-count">0</span>
           </div>
-          <div id="queue-list" style="font-size:11.5px;color:var(--muted);">
-            No tickets yet. A ticket is a request written to this machine; no remote lab is connected in this build, so nothing is sent or scheduled.
-          </div>
+          <div class="card-sub" data-i18n="tk.sub">Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.</div>
+          <div id="queue-list" style="font-size:11.5px;color:var(--ink-4);"></div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>23-DoF State (J0–J22 deg)</span>
+            <span data-i18n="jt.title">Joint angles</span>
             <span class="lr-switch">
-              <button data-jhand="left">L</button>
-              <button data-jhand="right" class="active">R</button>
+              <button data-jhand="left" data-i18n-title="tac.left" title="Left hand">L</button>
+              <button data-jhand="right" class="active" data-i18n-title="tac.right" title="Right hand">R</button>
             </span>
           </div>
+          <div class="card-sub" data-i18n="jt.sub">The 23 joints of one hand (J0–J22), in degrees.</div>
           <div class="joint-grid" id="joint-grid"></div>
         </div>
       </div>
@@ -601,41 +548,41 @@
 
 <div class="modal-bg" id="modal-mcp">
   <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3>Connect Your AI Agent (plugin or MCP)</h3>
-      <button id="close-mcp">Close</button>
+    <div class="modal-head">
+      <h3 data-i18n="mcp.title">Connect your AI assistant</h3>
+      <button id="close-mcp" data-i18n="close">Close</button>
     </div>
-    <p style="color:var(--muted);line-height:1.5;margin:6px 0 10px;">
-      Add <code style="color:var(--cyan);">cyberstudio</code> as a standard stdio MCP server. Tool calls such as <code style="color:var(--cyan);">practice_skill</code>, <code style="color:var(--cyan);">play_stage</code>, <code style="color:var(--cyan);">move_hand</code> and <code style="color:var(--cyan);">submit_real_eval</code> drive this live workspace.
+    <p style="margin:6px 0 10px;" data-i18n-html="mcp.body">
+      CyberStudio speaks MCP, the standard way AI assistants call tools. Add <code>cyberstudio</code> as a local (stdio) MCP server in your assistant, then ask it in plain words. Its tool calls, such as <code>practice_skill</code>, <code>play_stage</code>, <code>move_hand</code> and <code>submit_real_eval</code>, drive this live workspace.
     </p>
     <pre id="mcp-json-code"></pre>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-      <span style="font-size:11.5px;color:var(--muted);">Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code></span>
-      <button class="btn-primary" id="copy-mcp">Copy MCP Config</button>
+    <div class="modal-foot">
+      <span data-i18n-html="mcp.foot">Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code></span>
+      <button class="btn-primary" id="copy-mcp" data-i18n="mcp.copy" style="flex:none;">Copy config</button>
     </div>
   </div>
 </div>
 
 <div class="modal-bg" id="modal-replay">
   <div class="modal" style="width:min(1240px,95vw);max-width:none;height:88vh;padding:0;overflow:hidden;display:flex;flex-direction:column;">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);">
-      <span style="font-weight:700;">Teacher reference replay <span style="color:var(--muted);font-weight:400;">· recorded in physics simulation, not a trained policy</span></span>
-      <button id="close-replay">Close</button>
+    <div class="modal-head" style="padding:8px 12px;border-bottom:1px solid var(--hair-2);">
+      <span style="font-weight:600;"><span data-i18n="rp.title">Teacher reference replay</span> <span style="color:var(--ink-4);font-weight:400;" data-i18n="rp.sub">· recorded in physics simulation, not a trained policy</span></span>
+      <button id="close-replay" data-i18n="close">Close</button>
     </div>
-    <iframe id="replay-frame" title="Teacher reference replay" style="flex:1 1 auto;width:100%;border:0;background:#080b11;"></iframe>
+    <iframe id="replay-frame" title="Teacher reference replay" style="flex:1 1 auto;width:100%;border:0;background:#070c0a;"></iframe>
   </div>
 </div>
 
 <div class="modal-bg" id="modal-adopt">
   <div class="modal" style="width:420px;">
-    <h3>Adopt a New Body</h3>
-    <p style="color:var(--muted);line-height:1.5;margin:6px 0 12px;">
+    <h3 data-i18n="ad.title">Create a new body</h3>
+    <p style="margin:6px 0 12px;" data-i18n-html="ad.body">
       Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.
     </p>
-    <input id="adopt-name-input" placeholder="e.g. Eve, Nova" style="width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:8px;font-size:13px;" />
+    <input id="adopt-name-input" class="text-input" data-i18n-ph="ad.ph" placeholder="A name, e.g. Eve, Nova" style="width:100%;padding:9px 11px;font-size:13px;" />
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-      <button id="close-adopt">Cancel</button>
-      <button class="btn-primary" id="confirm-adopt">Adopt Body</button>
+      <button id="close-adopt" data-i18n="cancel">Cancel</button>
+      <button class="btn-primary" id="confirm-adopt" data-i18n="ad.ok">Create</button>
     </div>
   </div>
 </div>
@@ -654,12 +601,277 @@ let lastState = null;
 let lastTrajectoryId = 0;
 let jointHand = 'right';
 
+/* ==================== LANGUAGE AND FIRST-VISIT GUIDE ==================== */
+// Every label on the page has an English and a Chinese text. Chat replies come from the server and are Chinese.
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const I18N = {
+  en: {
+    'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
+    'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
+    'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
+    'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
+    'hdr.physics': 'Physics lab', 'hdr.physicsTip': 'One hand touching different materials in a recorded physics simulation: friction, contact force, soft objects',
+    'hdr.arena': 'Arena', 'hdr.arenaTip': 'Score boards: compare results per skill and for the whole task',
+    'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
+    'hdr.real': 'Request real-robot test', 'hdr.realTip': 'Writes a request on this computer. No real-robot lab is connected in this build, so nothing is sent.',
+    'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
+    'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
+    'chat.hint': 'Tell the hands what to do, or tap a suggestion. Replies are in Chinese for now.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
+    'chips': [
+      ['Practice the whole task', 'practice assembling the christmas tree overnight'],
+      ['Where does it break?', 'where does it break?'],
+      ['Practice with glove demos', 'practice assembling the christmas tree again with glove demos'],
+      ['Replay the 12 stages', 'replay the 12 stages'],
+      ['Request a real-robot test', 'request a real robot test'],
+    ],
+    'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
+    'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'Everything in this view is simulation. No real robot is moving.',
+    'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
+    'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
+    'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
+    'now.sub': 'keyframe preview · not a policy rollout',
+    'dock.play': '▶ Play the task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
+    'dock.teacher': 'Teacher replay', 'dock.teacherTip': 'Recorded physics-simulation reference: cut, knife down, four flaps',
+    'dock.clip': 'Record clip', 'dock.clipTip': 'Record the full run as a video with the result and a SIMULATION watermark', 'clip.recording': 'Recording...',
+    'dock.pose': 'Pose', 'pose.open': 'Open', 'pose.grasp': 'Grasp', 'pose.pinch': 'Pinch', 'pose.trigger': 'Trigger',
+    'dock.view': 'View', 'glove.hide': 'Hide glove', 'glove.show': 'Show glove', 'dock.reset': 'Reset view',
+    'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
+    'strip.groupTip': (name) => `Replay ${name}`,
+    'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
+    'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.',
+    'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
+    'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
+    'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
+    'g.foot': 'You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.',
+    'prac.title': 'Practice · simulation', 'prac.budgetTip': 'Practice budget of this body: used / limit',
+    'prac.skillTip': 'What to practice: the whole task, or one skill', 'prac.roundsTip': 'More rounds: more attempts and more adjustment',
+    'prac.optTask': 'Whole task · 12 stages', 'prac.optSkill': (name) => `Skill · ${name}`, 'prac.rounds': (n) => `${n} rounds`,
+    'prac.demo': 'Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.',
+    'prac.start': 'Start practice', 'prac.running': 'Practising...',
+    'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
+    'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
+    'plain.note': 'This number comes from the practice model. It is not a physics simulation and not a real robot.',
+    'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model · not physics', 'kpi.tagTip': 'This number comes from the practice model, not from a physics simulator or a robot.',
+    'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
+    'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
+    'gate.pass': 'SURROGATE GATE: PASS', 'gate.hold': 'SURROGATE GATE: HOLD',
+    'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
+    'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
+    'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ${a} → ${b} → ${c}.`,
+    'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
+    'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
+    'tk.title': 'Real-robot test requests', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
+    'tk.count': (n) => `${n} saved`, 'tk.empty': 'No requests yet.', 'tk.local': 'LOCAL',
+    'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
+    'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
+    'hub.physEval': 'Physics evaluation', 'hub.physNone': (id) => `Physics task <code>${id}</code> · no evaluation recorded yet`, 'hub.physNo': 'No physics task attached yet',
+    'mcp.title': 'Connect your AI assistant',
+    'mcp.body': 'CyberStudio speaks MCP, the standard way AI assistants call tools. Add <code>cyberstudio</code> as a local (stdio) MCP server in your assistant, then ask it in plain words. Its tool calls, such as <code>practice_skill</code>, <code>play_stage</code>, <code>move_hand</code> and <code>submit_real_eval</code>, drive this live workspace.',
+    'mcp.foot': 'Plugin for Claude Code, Codex and Gemini CLI: see the README. Agent skill file: <code>skills/cyberstudio/SKILL.md</code>', 'mcp.copy': 'Copy config',
+    'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
+    'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
+    'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
+    'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Surrogate practice numbers. Not a physics result. Not real hardware.',
+    'toast.norec': 'This browser cannot record the canvas.', 'toast.clipSaved': (mb, path) => `Clip saved (${mb} MB): ${path}`, 'toast.clipFail': (m) => 'Clip failed: ' + m,
+    'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
+    'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
+    'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
+    'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
+    'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Saved request ${id} on this computer. No real-robot lab is connected in this build.`,
+    'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.adopted': (name) => `New body created: ${name}`,
+  },
+  cn: {
+    'title': 'CyberStudio · 组装圣诞树', 'task.name': '组装圣诞树',
+    'body.tip': '你正在使用的身体：一双虚拟机械手，有自己的记忆和技能。',
+    'body.detail': ' · 2 × Virtual CyberDex v1（每只手 23-DoF）', 'body.adopt': '+ 新身体', 'body.adoptTip': '再创建一双手，它有自己独立的记忆',
+    'hdr.guide': '新手引导', 'hdr.guideTip': '显示三步上手引导',
+    'hdr.physics': '物理实验室', 'hdr.physicsTip': '一只手在物理仿真里接触不同材料的录像：摩擦、接触力、软物体',
+    'hdr.arena': '竞技场', 'hdr.arenaTip': '成绩榜：按单项技能和整个任务比较结果',
+    'hdr.feishu': '发送报告', 'hdr.feishuTip': '把最近一次练习报告发到飞书', 'feishu.sending': '发送中…',
+    'hdr.real': '申请真机测试', 'hdr.realTip': '只在这台电脑上写一份申请。这个版本没有接入真机实验室，所以不会发出。',
+    'hdr.connect': '接入你的 AI', 'hdr.connectTip': '让 Claude、ChatGPT、Codex 等 AI 助手来指挥这双手',
+    'tab.chat': '对话', 'tab.hub': '技能', 'tab.hubTip': 'CyberHub：这双手可以安装和练习的技能', 'tab.files': '文件', 'tab.filesTip': '这个身体自己的文件：它是什么，它记得什么',
+    'chat.hint': '告诉这双手要做什么，或者点一条建议：', 'chat.ph': '两只手能不能拆箱、打胶、装好一棵圣诞树？', 'chat.send': '发送', 'chat.you': '你',
+    'chips': [
+      ['练习整个任务', '通宵练习组装圣诞树'],
+      ['它在哪一步断掉的？', '它在哪一步断掉的？'],
+      ['加上手套示范再练', '用 CyberGlove 示范再练一次组装圣诞树'],
+      ['回放 12 个阶段', '回放 12 个阶段'],
+      ['申请真机测试', '提交真机验证'],
+    ],
+    'files.hint': '这些纯文本文件就是这个身体：它是什么（BODY.yaml）、学到了什么（MEMORY.md），以及它的技能。可以直接阅读和修改。', 'files.reload': '重新读取', 'files.save': '保存',
+    'hud.sim': '仿真 SIMULATION · 2 × 23-DoF', 'hud.simTip': '这个画面里的一切都是仿真，没有真机在动。',
+    'hud.link': '实时同步', 'hud.linkOn': '已开启 · 每 1.2 秒检查一次', 'hud.linkTip': '通过 MCP 接入的 AI 助手移动这双手时，这个画面大约一秒内跟上。',
+    'st.loading': '正在加载两只 CyberDex 手…', 'st.second': '正在加载第二只手…',
+    'st.ready': '两只手 · 每只 23 个关节（J0–J22）· 纸箱、美工刀、胶枪、底座、圣诞树 · 就绪', 'st.fail': (err) => 'CyberDex.glb 加载失败：' + err,
+    'now.sub': '关键帧预览 · 不是策略实跑',
+    'dock.play': '▶ 播放任务', 'dock.playTip': '从头播放任务的全部 12 个阶段', 'dock.replay': '再放一遍', 'dock.replayTip': '把刚才的动作再放一遍',
+    'dock.teacher': '教师回放', 'dock.teacherTip': '物理仿真里录下的参考动作：划胶带、放刀、打开四片箱盖',
+    'dock.clip': '录制视频', 'dock.clipTip': '把整段任务录成视频，带上结果和 SIMULATION 水印', 'clip.recording': '录制中…',
+    'dock.pose': '手势', 'pose.open': '张开', 'pose.grasp': '抓握', 'pose.pinch': '捏取', 'pose.trigger': '扣扳机',
+    'dock.view': '视图', 'glove.hide': '隐藏手套', 'glove.show': '显示手套', 'dock.reset': '重置视角',
+    'dock.sceneTip': '3D 画面的背景。切换后页面会重新加载。', 'scene.lab': '实验室', 'scene.xmas': '圣诞',
+    'strip.groupTip': (name) => `回放「${name}」`,
+    'grp.Unbox': '拆箱', 'grp.Glue': '打胶', 'grp.Assemble': '组装',
+    'short.grab-knife': '拿刀', 'short.cut-tape': '划胶带', 'short.stow-knife': '放刀', 'short.open-box': '开箱盖', 'short.pour-parts': '倒零件', 'short.push-box': '推空箱',
+    'short.grab-gun': '拿胶枪', 'short.glue-base': '打胶', 'short.stow-gun': '放胶枪', 'short.mount-tree': '装树', 'short.press-hold': '按压', 'short.release-check': '松手',
+    'g.title': '从这里开始 · 3 步', 'g.hide': '收起',
+    'g.intro': '这是一双虚拟的 CyberDex 机械手。你给它一个任务，它在仿真里反复练习，然后告诉你练到了什么程度。这里的一切都不会驱动真机。',
+    'g.s1': '看一遍任务', 'g.s1d': '两只手拆箱、打胶、把一棵小圣诞树装起来，一共 12 个阶段。', 'g.s1b': '播放',
+    'g.s2': '让它练习', 'g.s2d': '它会在一个简化的练习模型里把整个任务试很多遍，几秒钟就好。', 'g.s2b': '练习',
+    'g.s3': '看结果', 'g.s3d': '它有多少次做成了，以及最常卡在哪个阶段。', 'g.s3b': '查看',
+    'g.foot': '也可以直接在左边的对话框里打字。想让 Claude、ChatGPT 或 Codex 来指挥这双手，点右上角「接入你的 AI」。',
+    'prac.title': '练习 · 仿真', 'prac.budgetTip': '这个身体的练习预算：已用 / 上限',
+    'prac.skillTip': '练什么：整个任务，或某一项技能', 'prac.roundsTip': '轮数越多，尝试和调整的次数越多',
+    'prac.optTask': '整个任务 · 12 个阶段', 'prac.optSkill': (name) => `单项 · ${name}`, 'prac.rounds': (n) => `${n} 轮`,
+    'prac.demo': '按「补了 CyberGlove 人手纠偏示范」的效果来练。这里只是模型设定，没有真的录示范。',
+    'prac.start': '开始练习', 'prac.running': '练习中…',
+    'plain.chain': (n, p, ok, runs, p1, no, label) => `练了 ${n} 轮之后，两只手把 12 个阶段的整个任务做成了 <b>${p}%</b>（${runs} 次里成功 ${ok} 次）。第 1 轮是 ${p1}%。` + (no ? `现在最常失败的是第 ${no} 阶段「${label}」。` : ''),
+    'plain.one': (name, n, p0, p1) => `练了 ${n} 轮之后，这双手做「${name}」的成功率是 <b>${p1}%</b>，起点是 ${p0}%。单项过关不代表整个任务能做成。`,
+    'plain.note': '这个数字来自练习模型，不是物理仿真，也不是真机。',
+    'kpi.full': '整个任务，12 个阶段', 'kpi.one': '练习成功率', 'kpi.tag': '练习模型 · 不是物理仿真', 'kpi.tagTip': '这个数字来自练习模型，不是物理仿真器，也不是机器人。',
+    'kpi.gain': '比第 1 轮提高', 'kpi.trials': '练习次数',
+    'break.title': '每个阶段做完的次数', 'break.of': '共', 'rand': '随机起点复测',
+    'gate.pass': '练习模型闸门：通过', 'gate.hold': '练习模型闸门：未过',
+    'cert.tip': '这次练习的指纹，凭它可以核对并重跑同一次练习', 'clip.last': '最近的视频：', 'clip.dl': '下载',
+    'diag.main': '主要失败原因：', 'diag.open': '还没解决：', 'diag.demo': '建议补的示范：',
+    'note': (a, b, c) => `这个数字的含义：这里的练习跑在一个小的练习模型（surrogate）上，不是物理仿真器；中间的双手播放的是关键帧预览。标了「教师回放」的技能另带一段物理仿真里录下的参考动作。作为对照，Assembling Christmas 演示（仅仿真）的成绩是 ${a} → ${b} → ${c}。`,
+    'tac.title': '触觉信号', 'tac.badgeTip': '这些是传感器的原始读数，不是力。',
+    'tac.sub': '每只手 11 个通道，200 Hz，和 CyberGlove 的通道布局一致。仿真给出的原始 ADC 读数，不是力。', 'tac.left': '左手', 'tac.right': '右手',
+    'tk.title': '真机测试申请', 'tk.sub': '只保存在这台电脑上。这个版本没有接入真机实验室，所以不会发出，也不会排期。',
+    'tk.count': (n) => `${n} 份`, 'tk.empty': '还没有申请。', 'tk.local': '仅本机',
+    'jt.title': '关节角度', 'jt.sub': '一只手的 23 个关节（J0–J22），单位是度。',
+    'hub.tagTask': '12 个阶段 · 中途不重置', 'hub.install': '安装', 'hub.installed': '已安装', 'hub.preview': '预览', 'hub.previewTip': '关键帧动作预览', 'hub.practice': '练习',
+    'hub.physEval': '物理评测', 'hub.physNone': (id) => `物理任务 <code>${id}</code> · 还没有评测记录`, 'hub.physNo': '还没有挂物理任务',
+    'ev.keyframe_preview': '关键帧预览', 'ev.surrogate': '练习模型', 'ev.teacher_replay': '教师回放', 'ev.policy_evaluation': '策略评测', 'ev.real_hardware': '真机',
+    'evtip.keyframe_preview': '手工编排的示意动作，没有物理。', 'evtip.surrogate': '练习用的参数化替身模型，没有物理仿真，数字是合成的。',
+    'evtip.teacher_replay': '物理仿真里由脚本或教师控制器跑出来并录下的状态，不是训练出来的策略。', 'evtip.policy_evaluation': '训练好的策略在物理仿真里单独运行。', 'evtip.real_hardware': '在真实机器人上测得。',
+    'desc.assembling-christmas': '两只手拆箱、打胶、装好一棵小圣诞树：划开胶带，打开四片箱盖，倒出零件，给底座打胶，把树装上去再松手。七个策略首尾相接地跑。',
+    'desc.cut-tape': '拿起美工刀，左手扶住纸箱，划开封箱胶带，再把刀放回去。', 'desc.open-box': '两只手打开纸箱的四片箱盖。',
+    'desc.lift-box': '两只手从两侧夹住打开的纸箱，把它抬离桌面。', 'desc.pour-parts': '把纸箱倾斜，让底座和树滑到桌面上。', 'desc.tidy-up': '把空纸箱推到一边，给打胶腾出地方。',
+    'desc.glue-base': '拿起胶枪，左手扶稳底座，在底座上方扣动扳机打胶，再把胶枪放回去。', 'desc.assemble-tree': '左手扶稳底座，右手把树装上去，按压、保持，然后先松手。',
+    'cat.assembling-christmas': '长程双手装配', 'cat.cut-tape': '拆箱 · 使用工具', 'cat.open-box': '拆箱 · 铰接物体', 'cat.lift-box': '拆箱 · 双手抓取', 'cat.pour-parts': '拆箱 · 双手倾倒',
+    'cat.tidy-up': '拆箱 · 非抓取推动', 'cat.glue-base': '打胶 · 使用工具', 'cat.assemble-tree': '组装 · 双手插装',
+    'mcp.title': '接入你的 AI 助手',
+    'mcp.body': 'CyberStudio 支持 MCP，这是 AI 助手调用工具的通用方式。在你的助手里把 <code>cyberstudio</code> 添加为本地（stdio）MCP 服务，然后用大白话提要求就行。它调用的工具，比如 <code>practice_skill</code>、<code>play_stage</code>、<code>move_hand</code>、<code>submit_real_eval</code>，会直接驱动这个工作台。',
+    'mcp.foot': 'Claude Code、Codex、Gemini CLI 的插件见 README。Agent 技能文件：<code>skills/cyberstudio/SKILL.md</code>', 'mcp.copy': '复制配置',
+    'close': '关闭', 'cancel': '取消', 'rp.title': '教师参考回放', 'rp.sub': '· 物理仿真里录制，不是训练出来的策略',
+    'ad.title': '创建一个新身体', 'ad.body': '每个身体是两只 Virtual CyberDex 手，有自己的 <code>BODY.yaml</code>、持久的 <code>MEMORY.md</code> 和 <code>skills/</code> 文件夹。', 'ad.ph': '起个名字，例如 Eve、Nova', 'ad.ok': '创建',
+    'clip.sub': '2 × Virtual CyberDex v1 · 每只手 23-DoF · 关键帧动作预览', 'clip.stage': (no, n, label) => `阶段 ${no} / ${n} · ${label}`,
+    'clip.full': '整个任务，12 个阶段，中途不重置', 'clip.seed': (seed) => `练习模型（surrogate）· 种子 ${seed}`, 'clip.note': '练习模型的数字，不是物理仿真结果，也不是真机。',
+    'toast.norec': '这个浏览器不支持录制画面。', 'toast.clipSaved': (mb, path) => `视频已保存（${mb} MB）：${path}`, 'toast.clipFail': (m) => '录制失败：' + m,
+    'toast.installed': (id) => `已安装技能：${id}`, 'toast.replayFail': (m) => '回放失败：' + m,
+    'toast.pracDone': (a, b, id) => `练完了：${a}% → ${b}%（${id}）`, 'toast.pracFail': (m) => '练习失败：' + m,
+    'toast.budget': '练习没有开始：这个身体的练习预算用完了。可以点左上角「+ 新身体」另建一个，或者调高它 state.json 里的 budget_limit_usd。',
+    'toast.chatErr': (m) => '对话出错：' + m, 'toast.nothing': '还没有可以重放的动作。先点「播放任务」。', 'toast.noResult': '还没有结果。先点「练习」。',
+    'toast.saved': (path) => `已保存 ${path}`, 'toast.ticket': (id) => `申请 ${id} 已保存在这台电脑上。这个版本没有接入真机实验室。`,
+    'toast.feishuOk': (id) => `报告已发到飞书（${id}）`, 'toast.feishuErr': (m) => '飞书出错：' + m, 'toast.copied': '已复制 MCP 配置', 'toast.adopted': (name) => `新身体已创建：${name}`,
+  },
+};
+let LANG = /^(cn|zh)/i.test(urlParams.get('lang') || store.get('cs.lang') || navigator.language || 'en') ? 'cn' : 'en';
+if (urlParams.has('lang')) store.set('cs.lang', LANG);   // a language asked for in the address is a choice: the other pages follow it
+function tr(key, ...args) {
+  const v = key in I18N[LANG] ? I18N[LANG][key] : I18N.en[key];
+  return typeof v === 'function' ? v(...args) : (v === undefined ? key : v);
+}
+// A Chinese text where the page has one, otherwise what the server sent.
+const local = (key, fallback) => (LANG === 'cn' && I18N.cn[key]) || fallback;
+
+let stageStatus = ['st.loading'];
+function showStageStatus() { $('stage-status').textContent = tr(...stageStatus); }
+function showGloveButton() {
+  const g = hands.right.glove;
+  $('btn-glove').textContent = tr(!g || g.visible ? 'glove.hide' : 'glove.show');
+}
+function fillSkillSelect() {
+  const sel = $('prac-skill'), keep = sel.value || meta.task.id;
+  sel.innerHTML = Object.values(meta.cyberhub || {}).map(s =>
+    `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', LANG === 'cn' ? s.name_cn : s.name)}</option>`).join('');
+  sel.value = keep;
+}
+function renderNote() {
+  const ref = meta.task.demo_reference, first = (s) => s.split(' ')[0];
+  $('surrogate-note').textContent = tr('note', first(ref.end_to_end_original_starts), first(ref.actual_handoffs_realigned_motion), first(ref.fixed_start_after_more_training));
+}
+// The result of a practice run in one sentence, for someone who does not read the numbers below it.
+function plainResult(rep) {
+  const cn = LANG === 'cn', chain = rep.chain;
+  let s;
+  if (chain) {
+    const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1], done = last.stage_done;
+    let worst = -1, drop = 0;
+    done.forEach((n, i) => { const d = (i ? done[i - 1] : last.chain_runs) - n; if (d > drop) { drop = d; worst = i; } });
+    const st = worst >= 0 && meta ? meta.task.stages[worst] : null;
+    s = tr('plain.chain', chain.rounds.length, pct(last.success_rate), last.chain_successes, last.chain_runs, pct(first.success_rate),
+      st ? String(st.idx).padStart(2, '0') : '', st ? escapeHtml(cn ? st.label_cn : st.label) : '');
+  } else {
+    const sk = meta && meta.cyberhub[rep.skill_id];
+    s = tr('plain.one', escapeHtml(sk ? (cn ? sk.name_cn : sk.name) : rep.skill_name), rep.rounds, pct(rep.initial_success_rate), pct(rep.final_success_rate));
+  }
+  return `${s}<small>${tr('plain.note')}</small>`;
+}
+
+// Three first steps. What has been done is remembered in this browser.
+function renderGuide() {
+  $('guide').style.display = store.get('cs.guide.hidden') === '1' ? 'none' : '';
+  const done = [store.get('cs.guide.watched') === '1', !!(lastState && lastState.last_report), store.get('cs.guide.read') === '1'];
+  const next = done.indexOf(false);
+  done.forEach((d, i) => {
+    const li = $('g-step-' + (i + 1));
+    li.classList.toggle('done', d);
+    li.querySelector('.step-n').textContent = d ? '✓' : String(i + 1);
+    $('g-btn-' + (i + 1)).classList.toggle('btn-primary', i === next);
+  });
+}
+function markGuide(key, value = '1') { store.set('cs.guide.' + key, value); renderGuide(); }
+
+function applyLang() {
+  document.documentElement.lang = LANG === 'cn' ? 'zh-CN' : 'en';
+  document.title = tr('title');
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = tr(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = tr(n.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = tr(n.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = tr(n.dataset.i18nPh); });
+  $('btn-lang').textContent = LANG === 'cn' ? 'EN' : '中文';
+  $('quick-chips').innerHTML = tr('chips').map(([label, msg]) => `<button class="chip" data-msg="${msg}">${label}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
+  const rounds = $('prac-rounds'), keep = rounds.value || '4';
+  rounds.innerHTML = [4, 6, 8].map(n => `<option value="${n}">${tr('prac.rounds', n)}</option>`).join('');
+  rounds.value = keep;
+  showStageStatus();
+  showGloveButton();
+  if (meta) { fillSkillSelect(); renderNote(); buildStageStrip(); }
+  if (lastState) { $('chat-list').innerHTML = ''; renderState(lastState); }
+  renderGuide();
+}
+$('btn-lang').onclick = () => {
+  LANG = LANG === 'cn' ? 'en' : 'cn';
+  store.set('cs.lang', LANG);
+  // A ?lang= in the address wins over the stored choice, so it has to follow the switch or the next reload undoes it.
+  if (urlParams.has('lang')) { urlParams.set('lang', LANG); history.replaceState(null, '', '?' + urlParams.toString()); }
+  applyLang();
+};
+$('guide-close').onclick = () => markGuide('hidden');
+$('btn-guide').onclick = () => { markGuide('hidden', '0'); $('right-scroll').scrollTo({ top: 0, behavior: 'smooth' }); };
+$('g-btn-1').onclick = () => { markGuide('watched'); playStage('all'); };
+$('g-btn-2').onclick = () => { $('prac-skill').value = meta.task.id; runPractice(); };
+$('g-btn-3').onclick = () => {
+  if (!lastState || !lastState.last_report) { toast(tr('toast.noResult')); return; }
+  markGuide('read');
+  const p = $('plain-result');
+  p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+};
+
 function toast(msg) {
   const el = $('toast');
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, Math.max(3400, msg.length * 60));
 }
 
 async function api(path, body = null) {
@@ -985,15 +1197,15 @@ function loadHand(h) {
     });
     h.glove = g.scene.getObjectByName('Glove');
     h.tips = TIP_NODES.map(n => g.scene.getObjectByName('P' + n)).filter(Boolean);
-    h.trails = h.tips.map(() => makeTrail(h.side === 'left' ? [0.2, 1.5, 2.3] : [1.5, 0.65, 2.5]));
+    h.trails = h.tips.map(() => makeTrail(h.side === 'left' ? [0.3, 2.2, 1.1] : [0.75, 1.45, 2.4]));
     h.roll.add(g.scene);
     applyJoints(h, h.cur);
     handsLoaded++;
-    $('stage-status').textContent = handsLoaded === 2
-      ? 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready'
-      : 'Loading the second hand...';
+    stageStatus = [handsLoaded === 2 ? 'st.ready' : 'st.second'];
+    showStageStatus();
   }, undefined, (err) => {
-    $('stage-status').textContent = 'Failed to load CyberDex.glb: ' + err;
+    stageStatus = ['st.fail', String(err)];
+    showStageStatus();
   });
 }
 loadHand(hands.right);
@@ -1099,7 +1311,7 @@ function makeMarker(rgb) {
   benchGroup.add(CyberStage.decor(m));
   return m;
 }
-const markers = { right: makeMarker([1.2, 0.5, 2.0]), left: makeMarker([0.15, 1.2, 1.9]) };
+const markers = { right: makeMarker([0.6, 1.15, 1.9]), left: makeMarker([0.2, 1.7, 0.85]) };
 function updateMarkers(show) {
   for (const side of ['right', 'left']) {
     const g = hands[side].grip, m = markers[side], u = m.material.uniforms;
@@ -1227,8 +1439,8 @@ function updateStageStrip() {
   $('stage-now').classList.toggle('on', !!s);
   if (s) {
     $('sn-idx').textContent = String(s.idx).padStart(2, '0');
-    $('sn-label').textContent = s.label;
-    $('sn-group').textContent = s.group;
+    $('sn-label').textContent = LANG === 'cn' ? s.label_cn : s.label;
+    $('sn-group').textContent = local('grp.' + s.group, s.group);
   }
 }
 
@@ -1274,59 +1486,68 @@ function animate() {
 const clip = { canvas: document.createElement('canvas'), rec: null, chunks: [], t0: 0, tail: 0 };
 clip.canvas.width = 1280; clip.canvas.height = 720;
 const clipCtx = clip.canvas.getContext('2d');
-const CLIP_FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif';
+const CLIP_FONT = '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif';
+const clipLogo = new Image();
+clipLogo.src = '/assets/cyberorigin-logo.svg';
 
 function drawClipFrame() {
-  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
-  g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
+  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx, cn = LANG === 'cn';
+  g.fillStyle = '#070c0a'; g.fillRect(0, 0, W, H);
   // Only the part of the canvas that the panels leave free goes into the clip.
   const free = freeRegion(), q = src.width / stage.clientWidth;
   const sw = free.w * q, sh = free.h * q, k = Math.max(W / sw, H / sh), dw = sw * k, dh = sh * k;
   g.drawImage(src, free.x * q, free.y * q, sw, sh, (W - dw) / 2, (H - dh) * 0.36, dw, dh);   // the hands work in the upper half of the view, so crop a little high
   const panel = (x, y, w, h) => {
     g.beginPath(); roundedRect(g, x, y, w, h, 12);
-    g.fillStyle = 'rgba(6,9,15,0.74)'; g.fill();
-    g.lineWidth = 1; g.strokeStyle = 'rgba(190,215,255,0.18)'; g.stroke();
+    g.fillStyle = 'rgba(7,12,10,0.8)'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(243,242,236,0.16)'; g.stroke();
   };
   const text = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
 
-  panel(24, 24, 560, 78);
-  text(`${lastState ? lastState.name : currentBody} · Assembling Christmas`, 42, 58, `700 25px ${CLIP_FONT}`, '#e8eef8');
-  text('2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 42, 86, `15px ${CLIP_FONT}`, '#8a99b3');
+  panel(24, 24, 560, 108);
+  let x = 42;
+  if (clipLogo.complete && clipLogo.naturalWidth) {
+    const lw = 15 * clipLogo.naturalWidth / clipLogo.naturalHeight;
+    g.drawImage(clipLogo, x, 41, lw, 15);
+    x += lw + 14;
+  }
+  text('CYBERSTUDIO', x, 53.5, `600 12px ${MONO}`, '#69edac');
+  text(`${lastState ? lastState.name : currentBody} · ${tr('task.name')}`, 42, 90, `700 25px ${CLIP_FONT}`, '#f3f2ec');
+  text(tr('clip.sub'), 42, 116, `15px ${CLIP_FONT}`, '#8f9b94');
 
   const stages = meta ? meta.task.stages : [];
   const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(sceneT)));
   if (stages.length) {
     panel(24, H - 96, 420, 72);
-    text(`Stage ${String(idx + 1).padStart(2, '0')} / ${stages.length} · ${stages[idx].label}`, 42, H - 62, `700 22px ${CLIP_FONT}`, '#e8eef8');
+    text(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, cn ? stages[idx].label_cn : stages[idx].label), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
     const bw = 384 / stages.length;
-    stages.forEach((_, i) => { g.fillStyle = i < idx ? '#10b981' : i === idx ? '#00d4ff' : 'rgba(255,255,255,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
+    stages.forEach((_, i) => { g.fillStyle = i < idx ? 'rgba(0,198,82,0.6)' : i === idx ? '#69edac' : 'rgba(243,242,236,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
   }
 
   const rep = lastState && lastState.last_report;
   if (rep && rep.chain) {
     const rows = rep.chain.rounds;
     panel(W - 404, 24, 380, 62 + rows.length * 30);
-    text('Full run, 12 stages, no reset', W - 386, 52, `700 17px ${CLIP_FONT}`, '#e8eef8');
+    text(tr('clip.full'), W - 386, 52, `700 17px ${CLIP_FONT}`, '#f3f2ec');
     rows.forEach((r, i) => {
-      text(`R${r.round_idx} ${r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c4d0e4');
-      text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#34d399' : r.success_rate >= 30 ? '#fbbf24' : '#fb7185', 'right');
+      text(`R${r.round_idx} ${cn && r.label_cn ? r.label_cn : r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c9cec8');
+      text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#69edac' : r.success_rate >= 30 ? '#f0c35a' : '#ff6b5e', 'right');
     });
-    text(`practice model (surrogate) · seed ${rep.seed}`, W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8a99b3');
+    text(tr('clip.seed', rep.seed), W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8f9b94');
   }
 
   panel(W - 524, H - 100, 508, 86);
-  text('SIMULATION', W - 28, H - 52, `800 40px ${CLIP_FONT}`, 'rgba(252,211,77,0.88)', 'right');
-  text('Surrogate practice numbers. Not a physics result. Not real hardware.', W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(232,238,248,0.82)', 'right');
+  text('SIMULATION', W - 28, H - 52, `800 40px ${CLIP_FONT}`, 'rgba(240,195,90,0.9)', 'right');
+  text(tr('clip.note'), W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(243,242,236,0.82)', 'right');
 }
 
 async function recordClip() {
   if (clip.rec) return;
   const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
   const type = window.MediaRecorder && clip.canvas.captureStream ? types.find(t => MediaRecorder.isTypeSupported(t)) : null;
-  if (!type) { toast('This browser cannot record the canvas.'); return; }
+  if (!type) { toast(tr('toast.norec')); return; }
   const btn = $('btn-clip');
-  btn.disabled = true; btn.textContent = 'Recording...';
+  btn.disabled = true; btn.textContent = tr('clip.recording');
   await playStage('all');
   drawClipFrame();
   const rec = new MediaRecorder(clip.canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 4000000 });
@@ -1340,13 +1561,13 @@ async function recordClip() {
       const out = await res.json();
       if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
       window.__lastClip = out;
-      toast(`Clip saved (${(blob.size / 1e6).toFixed(1)} MB): ${out.clip.path}`);
+      toast(tr('toast.clipSaved', (blob.size / 1e6).toFixed(1), out.clip.path));
       await refreshState();
     } catch (e) {
-      toast('Clip failed: ' + e.message);
+      toast(tr('toast.clipFail', e.message));
     } finally {
       clip.rec = null;
-      btn.disabled = false; btn.textContent = 'Record clip';
+      btn.disabled = false; btn.textContent = tr('dock.clip');
     }
   };
   clip.t0 = performance.now(); clip.tail = 0; clip.rec = rec;
@@ -1366,17 +1587,17 @@ animate();
 const SHORT = { 'grab-knife': 'Grab knife', 'cut-tape': 'Cut tape', 'stow-knife': 'Stow knife', 'open-box': 'Open box', 'pour-parts': 'Pour parts', 'push-box': 'Push box', 'grab-gun': 'Grab gun', 'glue-base': 'Glue', 'stow-gun': 'Stow gun', 'mount-tree': 'Mount', 'press-hold': 'Press', 'release-check': 'Release' };
 
 function buildStageStrip() {
-  const stages = meta.task.stages;
+  const stages = meta.task.stages, cn = LANG === 'cn';
   const groups = [];
   for (const s of stages) {
     if (!groups.length || groups[groups.length - 1].name !== s.group) groups.push({ name: s.group, n: 0 });
     groups[groups.length - 1].n++;
   }
   $('stage-strip').innerHTML =
-    groups.map(g => `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="Replay ${g.name}">${g.name}</button>`).join('') +
+    groups.map(g => { const name = local('grp.' + g.name, g.name); return `<button class="stage-group" style="grid-column:span ${g.n};" data-stage="${g.name}" title="${tr('strip.groupTip', name)}">${name}</button>`; }).join('') +
     stages.map(s => `
-      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${s.label} · ${s.label_cn}">
-        <span class="stage-dot">${s.idx}</span><span class="stage-label">${SHORT[s.id] || s.label}</span>
+      <button class="stage-cell" data-stage="${s.id}" title="${String(s.idx).padStart(2, '0')} ${cn ? s.label_cn + ' · ' + s.label : s.label + ' · ' + s.label_cn}">
+        <span class="stage-dot">${s.idx}</span><span class="stage-label">${local('short.' + s.id, SHORT[s.id] || s.label)}</span>
       </button>`).join('');
   document.querySelectorAll('#stage-strip [data-stage]').forEach(b => { b.onclick = () => playStage(b.dataset.stage); });
   shownStage = -2;   // the cells are new, so mark the current stage again
@@ -1385,7 +1606,7 @@ function buildStageStrip() {
 function renderState(state, files) {
   lastState = state;
   $('hdr-body-name').textContent = state.name;
-  $('stage-agent-title').textContent = `${state.name} · Assembling Christmas`;
+  $('stage-agent-title').textContent = `${state.name} · ${tr('task.name')}`;
   $('budget-badge').textContent = `$${Number(state.budget_used_usd || 0).toFixed(2)} / $${state.budget_limit_usd || 30}`;
 
   // New trajectory from the UI or from an external MCP tool call
@@ -1408,18 +1629,18 @@ function renderState(state, files) {
   const msgs = state.chat_log || [];
   if (msgs.length !== cl.children.length) {
     cl.innerHTML = msgs.map(m =>
-      `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : 'You'}</span><span>${m.ts || ''}</span></div>` +
+      `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : tr('chat.you')}</span><span>${m.ts || ''}</span></div>` +
       `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
     cl.scrollTop = cl.scrollHeight;
   }
 
-  const tr = state.tactile_adc || {}, tl = state.tactile_adc_left || {};
+  const tacR = state.tactile_adc || {}, tacL = state.tactile_adc_left || {};
   const bar = (val) => {
     const pct = Math.max(4, Math.min(100, Math.round(((val - 10000) / 52000) * 100)));
     return `<div class="t-bar-bg" title="${val}"><div class="t-bar-fill" style="width:${pct}%"></div></div>`;
   };
-  $('tactile-grid').innerHTML = Object.keys(tr).map(ch => `
-    <div class="t-row"><span style="color:var(--muted);">${ch}</span>${bar(tl[ch] || 0)}${bar(tr[ch])}</div>
+  $('tactile-grid').innerHTML = Object.keys(tacR).map(ch => `
+    <div class="t-row"><span>${ch}</span>${bar(tacL[ch] || 0)}${bar(tacR[ch])}</div>
   `).join('');
 
   const q = (jointHand === 'left' ? state.joints_deg_left : state.joints_deg) || new Array(23).fill(0);
@@ -1433,18 +1654,12 @@ function renderState(state, files) {
   }
 
   const tickets = state.real_eval_tickets || [];
-  $('queue-count').textContent = `${tickets.length} ticket${tickets.length === 1 ? '' : 's'}`;
-  if (tickets.length) {
-    $('queue-list').innerHTML = tickets.slice(0, 4).map(t => `
-      <div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;">
-        <div>
-          <div style="font-family:var(--mono);color:var(--cyan);font-weight:700;">${t.ticket_id} · ${t.skill_id}</div>
-          <div style="font-size:10.5px;color:var(--muted);">SHA-256: ${t.bundle_sha256.slice(0,14)}...</div>
-        </div>
-        <span class="badge warn">LOCAL</span>
-      </div>
-    `).join('');
-  }
+  $('queue-count').textContent = tr('tk.count', tickets.length);
+  $('queue-list').innerHTML = tickets.length ? tickets.slice(0, 4).map(t => `
+    <div class="ticket">
+      <div><b>${t.ticket_id} · ${t.skill_id}</b><small>SHA-256: ${t.bundle_sha256.slice(0, 14)}...</small></div>
+      <span class="badge warn">${tr('tk.local')}</span>
+    </div>`).join('') : tr('tk.empty');
 
   if (files && files.length) {
     const sel = $('file-select');
@@ -1456,33 +1671,38 @@ function renderState(state, files) {
   }
 
   if (meta) renderCyberHub(state.installed_skills || [], state.active_skill);
+  renderGuide();
 }
 
 function renderReport(rep) {
   if (!rep) return;
+  const cn = LANG === 'cn';
   $('report-panel').style.display = 'block';
   const chain = rep.chain;
-  $('kpi-sr-label').textContent = chain ? 'Full run, 12 stages' : 'Sim Success';
+  $('plain-result').innerHTML = plainResult(rep);
+  $('kpi-sr-label').textContent = tr(chain ? 'kpi.full' : 'kpi.one');
   $('kpi-sr').textContent = `${pct(rep.final_success_rate)}%`;
   $('kpi-gain').textContent = `${rep.improvement_pp >= 0 ? '+' : ''}${pct(rep.improvement_pp)} pp`;
   $('kpi-trials').textContent = Number(rep.total_sim_trials).toLocaleString();
   $('cert-sha').textContent = `cert: ${rep.cert_sha256}${rep.seed !== undefined ? ' · seed ' + rep.seed : ''}`;
   const pass = (rep.cyberphysics_fast_gate || '').startsWith('PASS');
   $('fast-gate-badge').className = 'badge ' + (pass ? 'ok' : 'warn');
-  $('fast-gate-badge').textContent = pass ? 'SURROGATE GATE: PASS' : 'SURROGATE GATE: HOLD';
+  $('fast-gate-badge').textContent = tr(pass ? 'gate.pass' : 'gate.hold');
   $('fast-gate-badge').title = rep.cyberphysics_fast_gate || '';
   $('prac-chart').innerHTML = renderSvgChart(rep.history || []);
   if (chain) {
     const rs = chain.randomized_start;
     $('round-list').innerHTML = chain.rounds.map(r => `
-      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--green)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--rose)'};">${pct(r.success_rate)}%</span></div>
+      <div class="round-row"><span class="rk">R${r.round_idx}</span><span>${escapeHtml(cn && r.label_cn ? r.label_cn : r.label)}</span><span class="rc">${r.chain_successes}/${r.chain_runs}</span><span class="rv" style="color:${r.success_rate >= 75 ? 'var(--ac-hi)' : r.success_rate >= 30 ? 'var(--amber)' : 'var(--red)'};">${pct(r.success_rate)}%</span></div>
     `).join('') + `
-      <div class="round-row"><span class="rk"></span><span style="color:var(--muted);">Randomized start</span><span class="rc">${rs.successes}/${rs.runs}</span><span class="rv" style="color:var(--muted);">${pct(rs.success_rate)}%</span></div>`;
+      <div class="round-row"><span class="rk"></span><span style="color:var(--ink-4);">${tr('rand')}</span><span class="rc">${rs.successes}/${rs.runs}</span><span class="rv" style="color:var(--ink-4);">${pct(rs.success_rate)}%</span></div>`;
     const first = chain.rounds[0], last = chain.rounds[chain.rounds.length - 1];
+    const labels = cn && chain.stage_labels_cn ? chain.stage_labels_cn : chain.stage_labels;
     $('break-box').style.display = 'block';
     $('break-runs').textContent = first.chain_runs;
+    $('break-last').textContent = 'R' + last.round_idx;
     $('break-grid').innerHTML = first.stage_done.map((n, i) => `
-      <div class="break-col" title="${chain.stage_labels[i]}: R1 ${n}, R${last.round_idx} ${last.stage_done[i]}">
+      <div class="break-col" title="${labels[i]}: R1 ${n}, R${last.round_idx} ${last.stage_done[i]}">
         <i class="a" style="height:${(100 * n / first.chain_runs).toFixed(1)}%"></i><i class="b" style="height:${(100 * last.stage_done[i] / last.chain_runs).toFixed(1)}%"></i>
       </div>`).join('');
     $('break-nums').innerHTML = first.stage_done.map((_, i) => `<span>${String(i + 1).padStart(2, '0')}</span>`).join('');
@@ -1491,9 +1711,9 @@ function renderReport(rep) {
     $('break-box').style.display = 'none';
   }
   $('diag-box').innerHTML = `
-    <div><strong>CyberPhysics-Diag:</strong> ${formatInlineMd(rep.dominant_failure)}</div>
-    ${chain ? `<div style="margin-top:5px;"><strong>Still open:</strong> ${escapeHtml(chain.residual_failure)}</div>` : ''}
-    <div style="margin-top:5px;color:#cfe7ff;"><strong>CyberGlove Help:</strong> ${escapeHtml(rep.recommended_human_demo)}</div>
+    <div><strong>${tr('diag.main')}</strong> ${formatInlineMd(rep.dominant_failure)}</div>
+    ${chain ? `<div><strong>${tr('diag.open')}</strong> ${escapeHtml(cn && chain.residual_failure_cn ? chain.residual_failure_cn : chain.residual_failure)}</div>` : ''}
+    <div><strong>${tr('diag.demo')}</strong> ${escapeHtml(rep.recommended_human_demo)}</div>
   `;
 }
 
@@ -1508,19 +1728,19 @@ function renderSvgChart(history) {
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
   const area = `${line} L${pts[pts.length - 1].x.toFixed(1)},${base} L${pts[0].x.toFixed(1)},${base} Z`;
   const grid = [0, 50, 100].map(v => `
-    <line x1="${padX}" y1="${yOf(v)}" x2="${w - padX}" y2="${yOf(v)}" stroke="rgba(160,190,235,${v ? 0.07 : 0.16})" stroke-dasharray="${v ? '2 4' : ''}" />
-    <text x="${padX - 5}" y="${yOf(v) + 3}" text-anchor="end" fill="#5f7190" font-size="8" font-family="monospace">${v}</text>`).join('');
+    <line x1="${padX}" y1="${yOf(v)}" x2="${w - padX}" y2="${yOf(v)}" stroke="rgba(243,242,236,${v ? 0.07 : 0.16})" stroke-dasharray="${v ? '2 4' : ''}" />
+    <text x="${padX - 5}" y="${yOf(v) + 3}" text-anchor="end" fill="#8f9b94" font-size="8" font-family="JetBrains Mono, monospace">${v}</text>`).join('');
   const dots = pts.map(p => `
-    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="rgba(25,220,255,0.16)" />
-    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#05070c" stroke="#7fe9ff" stroke-width="1.8" />
-    <text x="${p.x.toFixed(1)}" y="${Math.max(9, p.y - 9).toFixed(1)}" text-anchor="middle" fill="#d9f6ff" font-size="9.5" font-weight="700" font-family="monospace">${pct(p.sr)}%</text>
-    <text x="${p.x.toFixed(1)}" y="${h - 3}" text-anchor="middle" fill="#7c8ea8" font-size="8.5" font-family="monospace">R${p.r}</text>
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="rgba(0,198,82,0.2)" />
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#050907" stroke="#69edac" stroke-width="1.8" />
+    <text x="${p.x.toFixed(1)}" y="${Math.max(9, p.y - 9).toFixed(1)}" text-anchor="middle" fill="#eafff3" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${pct(p.sr)}%</text>
+    <text x="${p.x.toFixed(1)}" y="${h - 3}" text-anchor="middle" fill="#8f9b94" font-size="8.5" font-family="JetBrains Mono, monospace">R${p.r}</text>
   `).join('');
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
       <defs>
-        <linearGradient id="cg-line" gradientUnits="userSpaceOnUse" x1="${padX}" y1="0" x2="${w - padX}" y2="0"><stop offset="0" stop-color="#19dcff" /><stop offset="1" stop-color="#8f86ff" /></linearGradient>
-        <linearGradient id="cg-area" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${base}"><stop offset="0" stop-color="rgba(25,220,255,0.30)" /><stop offset="1" stop-color="rgba(25,220,255,0)" /></linearGradient>
+        <linearGradient id="cg-line" gradientUnits="userSpaceOnUse" x1="${padX}" y1="0" x2="${w - padX}" y2="0"><stop offset="0" stop-color="#00c652" /><stop offset="1" stop-color="#69edac" /></linearGradient>
+        <linearGradient id="cg-area" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${base}"><stop offset="0" stop-color="rgba(0,198,82,0.32)" /><stop offset="1" stop-color="rgba(0,198,82,0)" /></linearGradient>
         <filter id="cg-glow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.8" /></filter>
       </defs>
       ${grid}
@@ -1532,36 +1752,37 @@ function renderSvgChart(history) {
   `;
 }
 function renderCyberHub(installed, activeSkill) {
-  const skills = Object.values(meta.cyberhub || {});
+  const skills = Object.values(meta.cyberhub || {}), cn = LANG === 'cn';
   const evals = (lastState && lastState.physics_evals) || {};
   $('hub-list').innerHTML = skills.map(s => {
     const isInst = installed.includes(s.id);
     const isTask = s.kind === 'task';
-    const tag = isTask ? '12 stages · no reset' : (s.reset_mode || '').split('· ').pop();
+    const range = (s.reset_mode || '').split('· ').pop();
+    const tag = isTask ? tr('hub.tagTask') : (cn ? range.replace(/stages?/, '阶段') : range);
     const evidence = (s.evidence || []).map(e =>
-      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml((meta.evidence_levels || {})[e] || '')}">${e.replace(/_/g, ' ')}</span>`).join(' ');
+      `<span class="badge ${e === 'teacher_replay' ? 'warn' : ''}" title="${escapeHtml(local('evtip.' + e, (meta.evidence_levels || {})[e] || ''))}">${local('ev.' + e, e.replace(/_/g, ' '))}</span>`).join(' ');
     const pe = evals[s.id];
     const physics = pe
-      ? `Physics evaluation · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
-      : (s.training ? `Physics task <code>${escapeHtml(s.training.task_id)}</code> · no evaluation recorded yet` : 'No physics task attached yet');
+      ? `${tr('hub.physEval')} · <code>${escapeHtml(pe.task_id)}</code> · ${pe.modes.map(m => `${m.mode} ${m.successes}/${m.n} (${m.success_rate_pct}%)`).join(' · ')} · ${pe.evidence.replace(/_/g, ' ')}`
+      : (s.training ? tr('hub.physNone', escapeHtml(s.training.task_id)) : tr('hub.physNo'));
     return `
       <div class="skill-card ${activeSkill === s.id ? 'active' : ''}">
         <div class="skill-top">
           <div>
-            <div class="skill-name">${s.name}</div>
-            <div class="skill-sub">${s.name_cn} · <code>${s.id}</code></div>
+            <div class="skill-name">${cn ? s.name_cn : s.name}</div>
+            <div class="skill-sub">${cn ? s.name : s.name_cn} · <code>${s.id}</code></div>
           </div>
-          <span class="badge ${isTask ? 'ok' : 'cyan'}">${tag}</span>
+          <span class="badge ${isTask ? 'ok' : ''}">${tag}</span>
         </div>
-        <div class="skill-desc">${s.description}</div>
-        <div style="font-size:10.5px;color:var(--muted);font-family:var(--mono);">${s.category}</div>
+        <div class="skill-desc">${escapeHtml(local('desc.' + s.id, s.description))}</div>
+        <div class="skill-meta" style="font-family:var(--mono);">${escapeHtml(local('cat.' + s.id, s.category))}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${evidence}</div>
-        <div style="font-size:10.5px;color:var(--muted);margin-top:5px;">${physics}</div>
+        <div class="skill-meta" style="margin-top:5px;">${physics}</div>
         <div class="skill-actions">
-          <button onclick="installSkill('${s.id}')" ${isInst ? 'disabled' : ''}>${isInst ? 'Installed' : 'Install'}</button>
-          <button onclick="playStage('${isTask ? 'all' : s.id}')" title="Keyframe motion preview">Preview</button>
-          ${s.reference ? `<button onclick="openReplay('${s.id}')" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;" title="${escapeHtml(s.reference.note || '')}">Teacher replay</button>` : ''}
-          <button class="btn-cyan" onclick="quickPractice('${s.id}')">Practice</button>
+          <button onclick="installSkill('${s.id}')" ${isInst ? 'disabled' : ''}>${tr(isInst ? 'hub.installed' : 'hub.install')}</button>
+          <button onclick="playStage('${isTask ? 'all' : s.id}')" title="${tr('hub.previewTip')}">${tr('hub.preview')}</button>
+          ${s.reference ? `<button class="btn-amber" onclick="openReplay('${s.id}')" title="${escapeHtml(s.reference.note || '')}">${tr('dock.teacher')}</button>` : ''}
+          <button class="btn-line" onclick="quickPractice('${s.id}')">${tr('hub.practice')}</button>
         </div>
       </div>
     `;
@@ -1575,7 +1796,7 @@ function escapeHtml(str) {
 function formatInlineMd(str) {
   return escapeHtml(str)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code style="background:rgba(0,212,255,0.12);color:#9eefff;padding:1px 4px;border-radius:4px;font-family:var(--mono);font-size:11px;">$1</code>');
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
 /* ==================== ACTIONS ==================== */
@@ -1593,7 +1814,7 @@ async function loadSelectedFile() {
 window.installSkill = async (skillId) => {
   const res = await api('/api/skills/install', { body: currentBody, skill_id: skillId });
   renderState(res.state);
-  toast(`Installed CyberHub skill: ${skillId}`);
+  toast(tr('toast.installed', skillId));
 };
 
 window.playStage = async (stage) => {
@@ -1601,7 +1822,7 @@ window.playStage = async (stage) => {
     const res = await api('/api/stage', { body: currentBody, stage });
     renderState(res.state);
   } catch (e) {
-    toast('Replay failed: ' + e.message);
+    toast(tr('toast.replayFail', e.message));
   }
 };
 
@@ -1613,7 +1834,7 @@ window.quickPractice = async (skillId) => {
 async function runPractice() {
   const btn = $('btn-practice');
   btn.disabled = true;
-  btn.textContent = 'Running simulation...';
+  btn.textContent = tr('prac.running');
   try {
     const res = await api('/api/practice', {
       body: currentBody,
@@ -1624,12 +1845,12 @@ async function runPractice() {
     });
     renderState(res.state);
     await loadSelectedFile();
-    toast(`Practice done: ${pct(res.report.initial_success_rate)}% -> ${pct(res.report.final_success_rate)}% (${res.report.skill_id})`);
+    toast(tr('toast.pracDone', pct(res.report.initial_success_rate), pct(res.report.final_success_rate), res.report.skill_id));
   } catch (e) {
-    toast('Practice failed: ' + e.message);
+    toast(/budget/i.test(e.message) ? tr('toast.budget') : tr('toast.pracFail', e.message));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Start Practice';
+    btn.textContent = tr('prac.start');
   }
 }
 
@@ -1643,7 +1864,7 @@ async function sendChat(text) {
     renderState(res.state);
     await loadSelectedFile();
   } catch (e) {
-    toast('Chat error: ' + e.message);
+    toast(tr('toast.chatErr', e.message));
   } finally {
     $('chat-send').disabled = false;
   }
@@ -1675,13 +1896,13 @@ document.querySelectorAll('[data-jhand]').forEach(btn => {
   };
 });
 
-$('btn-full-run').onclick = () => playStage('all');
+$('btn-full-run').onclick = () => { markGuide('watched'); playStage('all'); };
 $('btn-replay').onclick = () => {
   if (play.r.length > 2) {
     play.idx = 0;
     play.playing = true;
   } else {
-    toast('Nothing to replay yet. Click "Play full run" or a stage.');
+    toast(tr('toast.nothing'));
   }
 };
 
@@ -1690,7 +1911,7 @@ $('btn-glove').onclick = () => {
   if (!gloves.length) return;
   const show = !gloves[0].visible;
   gloves.forEach(g => { g.visible = show; });
-  $('btn-glove').textContent = show ? 'Hide Glove' : 'Show Glove';
+  showGloveButton();
 };
 
 $('btn-reset-cam').onclick = resetCamera;
@@ -1710,33 +1931,32 @@ $('close-replay').onclick = () => { $('modal-replay').classList.remove('open'); 
 $('btn-practice').onclick = runPractice;
 $('chat-send').onclick = () => sendChat();
 $('chat-input').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
-document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
 
 $('file-select').onchange = loadSelectedFile;
 $('file-reload').onclick = loadSelectedFile;
 $('file-save').onclick = async () => {
   const path = $('file-select').value;
   await api('/api/file', { body: currentBody, path, content: $('file-editor').value });
-  toast(`Saved ${path} to disk`);
+  toast(tr('toast.saved', path));
 };
 
 $('btn-real-eval').onclick = async () => {
   const sid = $('prac-skill').value || (lastState && lastState.active_skill) || meta.task.id;
   const res = await api('/api/real_eval', { body: currentBody, skill_id: sid });
   renderState(res.state);
-  toast(`Filed local ticket ${res.ticket.ticket_id}. No remote lab is connected in this build.`);
+  toast(tr('toast.ticket', res.ticket.ticket_id));
 };
 
 $('btn-feishu').onclick = async () => {
   const btn = $('btn-feishu');
   btn.disabled = true;
-  btn.textContent = 'Sending...';
+  btn.textContent = tr('feishu.sending');
   try {
     const res = await api('/api/feishu_report', { body: currentBody });
-    toast(res.ok ? `Morning Report sent to Feishu (${res.message_id || 'ok'})` : `Feishu error: ${res.error}`);
+    toast(res.ok ? tr('toast.feishuOk', res.message_id || 'ok') : tr('toast.feishuErr', res.error));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Send Feishu Report';
+    btn.textContent = tr('hdr.feishu');
   }
 };
 
@@ -1744,7 +1964,7 @@ $('btn-mcp').onclick = () => $('modal-mcp').classList.add('open');
 $('close-mcp').onclick = () => $('modal-mcp').classList.remove('open');
 $('copy-mcp').onclick = () => {
   navigator.clipboard.writeText($('mcp-json-code').textContent);
-  toast('Copied MCP config JSON');
+  toast(tr('toast.copied'));
 };
 
 $('btn-adopt').onclick = () => {
@@ -1761,22 +1981,15 @@ $('confirm-adopt').onclick = async () => {
   $('modal-adopt').classList.remove('open');
   await refreshState();
   await loadSelectedFile();
-  toast(`Adopted new body: ${currentBody}`);
+  toast(tr('toast.adopted', currentBody));
 };
 
 /* ==================== BOOTSTRAP ==================== */
 (async function init() {
+  applyLang();
   meta = await api('/api/meta');
-  const skills = Object.values(meta.cyberhub || {});
-  $('prac-skill').innerHTML = skills.map(s => `<option value="${s.id}">${s.kind === 'task' ? s.name : 'Policy · ' + s.name}</option>`).join('');
-  $('prac-skill').value = meta.task.id;
-  const ref = meta.task.demo_reference;
-  $('surrogate-note').textContent =
-    `Evidence level: surrogate. Practice here runs on a small parametric model, not a physics simulator, and the hands above play a keyframe preview. ` +
-    `Skills marked "teacher replay" in CyberHub also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ` +
-    `${ref.end_to_end_original_starts.split(' ')[0]} → ${ref.actual_handoffs_realigned_motion.split(' ')[0]} → ${ref.fixed_start_after_more_training.split(' ')[0]}.`;
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
-  buildStageStrip();
+  applyLang();   // the skill list, the note under the result and the stage strip need meta
 
   await refreshState();
   await loadSelectedFile();

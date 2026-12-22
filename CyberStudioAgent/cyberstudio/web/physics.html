@@ -3,93 +3,97 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:,">
-<title>CyberStudio · Physics probes</title>
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<title>CyberStudio · Physics lab</title>
 <style>
-  :root {
-    --bg: #05070c; --panel: #0b1019; --panel-2: #111826; --border: rgba(148,178,220,0.12);
-    --text: #e8eef8; --muted: #8a99b3; --cyan: #00d4ff; --violet: #a78bfa; --green: #10b981; --amber: #f59e0b; --orange: #ff7a1a; --red: #f87171;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
+  html, body { height: 100%; overflow: hidden; }
   .app { position: relative; height: 100vh; }
-  .glass {
-    background: linear-gradient(180deg, rgba(12,17,27,0.8), rgba(8,12,20,0.84));
-    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
-    border: 1px solid rgba(160,190,235,0.13);
-    box-shadow: 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  header {
+    position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px; border-radius: var(--r-lg);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 16px;
   }
-  header { position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); flex: 0 0 auto; }
-  .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(0,212,255,0.14); color: #7fe6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-  .right a { color: var(--muted); text-decoration: none; font-size: 12px; }
-  select, button { background: rgba(17,24,38,0.7); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  .brand .badge { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .brand-page { flex: none; }
+  .right { display: flex; align-items: center; gap: 8px; flex: none; }
   main, #stage { position: absolute; inset: 0; }
   #stage { background: var(--bg); }
   #stage canvas { display: block; }
-  .wm { position: absolute; left: 24px; top: 70px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: #7fe6ff; background: rgba(8,11,17,0.78); border: 1px solid rgba(0,212,255,0.3); padding: 4px 9px; border-radius: 7px; pointer-events: none; }
-  #probes { position: absolute; z-index: 4; left: 24px; top: 104px; display: flex; flex-direction: column; gap: 6px; width: 228px; }
-  #probes button { text-align: left; padding: 7px 10px; border-radius: 10px; background: rgba(8,11,17,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  #probes button.on { border-color: rgba(0,212,255,0.6); background: rgba(0,60,80,0.6); }
-  #probes small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
-  #phase { position: absolute; left: 24px; bottom: 76px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
-  #scale { position: absolute; left: 24px; bottom: 110px; font-family: var(--mono); font-size: 11px; color: #c4d0e4; background: rgba(8,11,17,0.78); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; line-height: 1.6; }
+  /* Soft fades keep the labels legible over the lit bench. */
+  #stage::before, #stage::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  #stage::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  #stage::after { bottom: 0; height: 170px; background: linear-gradient(0deg, rgb(7 12 10 / .85), transparent); }
+  .wm { z-index: 2; }
+  #probes { position: absolute; z-index: 4; left: 24px; top: 106px; display: flex; flex-direction: column; gap: 6px; width: 232px; }
+  #probes button {
+    text-align: left; padding: 8px 11px; border-radius: var(--r-md); font-weight: 600; font-size: 12.5px;
+    background: var(--glass-flat); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  #probes button:hover { border-color: var(--ac-line); }
+  #probes button.on { background: rgb(9 30 19 / .9); border-color: var(--ac-line); box-shadow: inset 2px 0 0 var(--ac), 0 0 18px rgb(var(--ac-rgb) / .2); }
+  #probes small { display: block; color: var(--ink-4); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  #phase, #scale {
+    position: absolute; z-index: 2; left: 24px; pointer-events: none; font-family: var(--mono);
+    background: var(--glass-flat); border: 1px solid var(--hair-2); border-radius: 8px; padding: 5px 10px;
+  }
+  #phase { bottom: 76px; font-size: 12px; color: var(--ink); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #scale { bottom: 110px; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
   #scale i { display: inline-block; width: 22px; height: 3px; vertical-align: 3px; margin-right: 6px; border-radius: 2px; }
   #scale .ramp { display: inline-block; width: 90px; height: 7px; vertical-align: -1px; margin: 0 6px; border-radius: 3px; }
-  aside { position: absolute; z-index: 4; top: 68px; right: 12px; bottom: 74px; width: 326px; overflow-y: auto; padding: 10px; border-radius: 18px; scrollbar-width: thin; scrollbar-color: rgba(148,178,220,0.22) transparent; }
-  .card { background: rgba(10,16,27,0.5); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
+  aside { position: absolute; z-index: 4; top: 72px; right: 12px; bottom: 74px; width: 330px; overflow-y: auto; padding: 10px; border-radius: var(--r-lg); }
+  .card { padding: 11px 12px; margin-bottom: 9px; }
   .card:last-child { margin-bottom: 0; }
-  .card h4 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .fine { font-size: 11.5px; line-height: 1.5; color: #c4d0e4; }
-  .kv { display: grid; grid-template-columns: 112px 1fr; gap: 3px 8px; font-size: 11.5px; margin-top: 7px; }
-  .kv span:nth-child(odd) { color: var(--muted); }
-  .kv span:nth-child(even) { font-family: var(--mono); word-break: break-word; }
-  .mat { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+  .card h4 { margin-bottom: 8px; }
+  .mat { border-top: 1px solid var(--hair); padding-top: 8px; margin-top: 8px; }
   .mat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
   .mat-name { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12px; }
-  .mat-name i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); flex: 0 0 auto; }
-  .mat-name small { color: var(--muted); font-weight: 400; }
-  .tag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; margin-left: auto; white-space: nowrap; }
-  .tag.typical { background: rgba(245,158,11,0.16); color: #fcd34d; }
-  .tag.observed { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+  .mat-name i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgb(var(--cr) / .28); flex: none; }
+  .mat-name small { color: var(--ink-4); font-weight: 400; }
+  .tag { font: 600 9.5px var(--mono); letter-spacing: 0.04em; padding: 2px 6px; border-radius: 5px; margin-left: auto; white-space: nowrap; }
+  .tag.typical { background: rgb(var(--amber-rgb) / .12); color: var(--amber); }
+  .tag.observed { background: var(--ac-soft); color: var(--ac-hi); }
   .plot { margin-top: 9px; }
   .plot:first-of-type { margin-top: 0; }
-  .plot-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-  .plot canvas { width: 100%; height: 78px; display: block; border-radius: 6px; background: rgba(255,255,255,0.03); }
+  .plot-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); margin-bottom: 3px; }
+  .plot canvas { width: 100%; height: 78px; display: block; border-radius: 6px; background: var(--well); border: 1px solid var(--hair); }
   .plot-legend { font-family: var(--mono); font-size: 10.5px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
   .check { display: grid; grid-template-columns: 16px 1fr; gap: 2px 6px; font-size: 11.5px; line-height: 1.45; margin-top: 7px; }
   .check:first-of-type { margin-top: 0; }
   .check b { font-family: var(--mono); }
-  .check .ok { color: var(--green); } .check .bad { color: var(--red); }
-  .check .num { grid-column: 2; font-family: var(--mono); font-size: 10.5px; color: #c4d0e4; }
-  .check .note { grid-column: 2; font-size: 10.5px; color: var(--muted); }
+  .check .ok { color: var(--ac-hi); } .check .bad { color: var(--red); }
+  .check .num { grid-column: 2; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+  .check .note { grid-column: 2; font-size: 10.5px; color: var(--ink-4); }
   ul.limits { margin: 0; padding-left: 16px; }
   ul.limits li { margin-bottom: 4px; }
-  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: 16px; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  ul.limits li::marker { color: var(--amber); }
+  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  #btn-play { min-width: 68px; }
   .track { position: relative; flex: 1 1 auto; height: 22px; }
-  .track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--cyan); }
-  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--amber); opacity: 0.85; pointer-events: none; }
-  #time { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 96px; text-align: right; }
-  footer label { font-size: 12px; color: #c4d0e4; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
-  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fca5a5; padding: 30px; text-align: center; }
-  @media (max-width: 900px) { aside, #probes small { display: none; } #probes { width: 160px; } }
+  .track input { position: absolute; inset: 0; width: 100%; margin: 0; }
+  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--ink-2); border-radius: 1px; pointer-events: none; }
+  #time { font-family: var(--mono); font-size: 12px; color: var(--ink-4); min-width: 96px; text-align: right; }
+  footer label { font-size: 12px; color: var(--ink-3); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  #err { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; color: var(--red); padding: 30px; text-align: center; }
+  @media (max-width: 1000px) { .brand .badge { display: none; } }
+  @media (max-width: 900px) { aside, #probes small { display: none; } #probes { width: 164px; } }
+  @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="glass">
+  <header class="glass lit">
     <div class="brand">
-      <span class="dot"></span>
-      <span class="title" id="title">Physics probes</span>
-      <span class="badge" id="badge">RECORDED PHYSICS SIMULATION · SCRIPTED PROBE · NOT A POLICY · NOT REAL HARDWARE</span>
+      <a class="brand-home" href="/" title="Back to the workspace">
+        <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
+        <span class="brand-sep"></span>
+        <span class="brand-title">CyberStudio</span>
+      </a>
+      <span class="brand-sep"></span>
+      <span class="brand-page" id="title">Physics lab</span>
+      <span class="badge warn" id="badge">RECORDED PHYSICS SIMULATION · SCRIPTED PROBE · NOT A POLICY · NOT REAL HARDWARE</span>
     </div>
     <div class="right">
-      <a href="/">Workspace</a>
+      <a class="btn" href="/">Workspace</a>
       <select id="scene-select" title="Scene"><option value="lab">Chemistry lab · 化学实验室</option><option value="xmas">Christmas living room · 圣诞客厅</option></select>
     </div>
   </header>
@@ -122,13 +126,13 @@
       <div class="card">
         <h4>What this is not</h4>
         <div class="fine"><ul class="limits" id="limits"></ul>
-          <div style="color:var(--muted);margin-top:6px;">The bench or table, the room and everything else around the probe, the lighting, the reflections and the soft shadows are a backdrop drawn by this page. They were not simulated.</div>
+          <div style="color:var(--ink-4);margin-top:6px;">The bench or table, the room and everything else around the probe, the lighting, the reflections and the soft shadows are a backdrop drawn by this page. They were not simulated.</div>
         </div>
       </div>
     </aside>
   </main>
   <footer class="glass">
-    <button id="btn-play">Pause</button>
+    <button id="btn-play" class="btn-line">Pause</button>
     <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
     <span id="time">0.0 / 0.0 s</span>
     <label><input type="checkbox" id="show-forces" checked />Forces</label>
@@ -261,7 +265,7 @@ function boxMesh(half, material) {
   const b = new THREE.Mesh(geo, material);
   b.castShadow = b.receiveShadow = true;
   if (material.transparent) {   // an outline, so a clear object still reads against the backdrop
-    b.add(CyberStage.decor(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xe6f6ff, transparent: true, opacity: 0.55 }))));
+    b.add(CyberStage.decor(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xf3f2ec, transparent: true, opacity: 0.55 }))));
   }
   return b;
 }
@@ -272,12 +276,12 @@ const coneGeo = new THREE.ConeGeometry(1, 1, 28, 1, true); coneGeo.rotateX(Math.
 const shaftGeo = new THREE.CylinderGeometry(1, 1, 1, 12); shaftGeo.translate(0, 0.5, 0);
 const headGeo = new THREE.ConeGeometry(1, 1, 16); headGeo.translate(0, 0.5, 0);
 const overlay = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-const C_HOLD = new THREE.Color(0.1, 1.6, 2.2), C_SLIDE = new THREE.Color(2.4, 0.9, 0.15);
+const C_HOLD = new THREE.Color(0.12, 2.1, 0.8), C_SLIDE = new THREE.Color(2.4, 0.9, 0.15);
 const arrows = [];
 function arrow() {
   const g = new THREE.Group();
   const m = overlay(C_HOLD.clone(), 0.95);
-  const shaft = new THREE.Mesh(shaftGeo, m), head = new THREE.Mesh(headGeo, m), cone = new THREE.Mesh(coneGeo, overlay(new THREE.Color(0.5, 0.9, 1.0), 0.16));
+  const shaft = new THREE.Mesh(shaftGeo, m), head = new THREE.Mesh(headGeo, m), cone = new THREE.Mesh(coneGeo, overlay(new THREE.Color(0.45, 1.0, 0.7), 0.16));
   for (const o of [shaft, head, cone]) { o.renderOrder = 20; o.frustumCulled = false; }
   cone.renderOrder = 19;
   g.add(shaft, head);
@@ -399,7 +403,7 @@ function apply(T) {
 }
 
 /* ---------- plots ---------- */
-const SERIES = ['#00d4ff', '#f59e0b'];
+const SERIES = ['#2fe07a', '#f0c35a'];
 let plots = [];
 function buildPlots(p) {
   $('plots').innerHTML = p.plots.map((pl, i) => `<div class="plot"><div class="plot-head"><span>${pl.title}</span><span>${pl.unit}</span></div><canvas id="plot-${i}"></canvas><div class="plot-legend" id="legend-${i}"></div></div>`).join('');
@@ -417,7 +421,7 @@ function drawPlots(frame) {
     const g = cv.getContext('2d'), n = P.n;
     g.clearRect(0, 0, w, h);
     const X = (i) => 4 + (w - 8) * i / (n - 1), Y = (v) => h - 5 - (h - 10) * (v - pl.lo) / (pl.hi - pl.lo);
-    g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(243,242,236,0.16)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
     pl.series.forEach((s, k) => {
       g.strokeStyle = SERIES[k]; g.lineWidth = 2.4; g.setLineDash(k ? [7, 5] : []);
@@ -427,7 +431,7 @@ function drawPlots(frame) {
       g.stroke();
     });
     g.setLineDash([]);
-    g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(243,242,236,0.8)'; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(X(frame), 0); g.lineTo(X(frame), h); g.stroke();
     pl.legend.innerHTML = pl.series.map((s, k) => { const v = s.v[frame]; return `<span style="color:${SERIES[k]}">${s.name}: ${v === null || v === undefined ? '–' : v.toFixed(Math.abs(v) < 10 ? 3 : 1)}${pl.unit ? ' ' + pl.unit : ''}</span>`; }).join('');
   }
@@ -441,7 +445,7 @@ const FACT_LABEL = { mass_g: ['Mass', 'g'], weight_N: ['Weight', 'N'], hold_grip
   peak_disp_mm: ['Peak displacement', 'mm'], tip_stiffness_N_per_mm: ['Stiffness at fingertip', 'N/mm'], vertices: ['Mesh vertices', ''], elements: ['Tetrahedra', ''], footprint_cell_mm2: ['Footprint resolution', 'mm²'],
   residual_mm: ['Shape change left, whole block', 'mm'], dent_left_mm: ['Dent left after release', 'mm'], hold_ripple_pct: ['Force ripple while holding', '% of command'], crease_friction_mNm: ['Crease friction', 'mN·m'], flap_mass_g: ['Flap mass', 'g'], final_angle_deg: ['Flap left at', 'deg'] };
 function fillPanel(p) {
-  $('title').textContent = `Physics probes · ${data.title} · ${p.title}`;
+  $('title').textContent = `Physics lab · ${p.title}`;
   $('summary').textContent = p.summary;
   const facts = [['Engine', `${data.engine.name} ${data.engine.version} · ${data.engine.device}`], ['Time step', `${(p.engine.timestep * 1000).toFixed(2)} ms · ${p.engine.integrator}`],
     ['Recording', `${p.duration} s · ${p.frames} frames at ${p.fps} Hz`], ['Control', 'fixed script, no policy']];
@@ -455,8 +459,8 @@ function fillPanel(p) {
     if (m.poisson !== null && m.poisson !== undefined) rows.push(["Poisson's ratio", m.poisson.toFixed(2)]);
     rows.push(['Friction, pad on it', `μ = ${m.mu.toFixed(2)}`], ['Simulated as', m.kind === 'soft' ? 'soft body (tetrahedra)' : 'rigid body']);
     return `<div class="mat"><div class="mat-name"><i style="background:${m.color}"></i><span>${esc(m.en)}<br><small>${esc(m.zh)}</small></span><span class="tag ${m.source}" title="${esc(data.sources[m.source])}">${m.source.toUpperCase()}</span></div>
-      <div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>${m.note ? `<div class="fine" style="color:var(--muted);margin-top:5px;">${esc(m.note)}</div>` : ''}</div>`;
-  }).join('') + `<div class="fine" style="color:var(--muted);margin-top:8px;">TYPICAL: ${esc(data.sources.typical)}${p.materials.some(id => data.materials[id].source === 'observed') ? '<br>OBSERVED: ' + esc(data.sources.observed) : ''}</div>`;
+      <div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('')}</div>${m.note ? `<div class="fine" style="color:var(--ink-4);margin-top:5px;">${esc(m.note)}</div>` : ''}</div>`;
+  }).join('') + `<div class="fine" style="color:var(--ink-4);margin-top:8px;">TYPICAL: ${esc(data.sources.typical)}${p.materials.some(id => data.materials[id].source === 'observed') ? '<br>OBSERVED: ' + esc(data.sources.observed) : ''}</div>`;
   $('checks').innerHTML = p.checks.map(c => {
     const tol = c.tolerance_kind === 'rel' ? `±${(c.tolerance * 100).toFixed(0)}%` : c.tolerance_kind === 'max' ? 'upper limit' : `±${+c.tolerance.toFixed(3)} ${c.unit}`;
     return `<div class="check"><b class="${c.pass ? 'ok' : 'bad'}">${c.pass ? '✓' : '✗'}</b><span>${esc(c.label)}</span>
@@ -465,7 +469,7 @@ function fillPanel(p) {
   $('limits').innerHTML = data.limits.map(l => `<li>${esc(l)}</li>`).join('');
   $('ticks').innerHTML = p.events.map(e => `<div class="tick" title="${esc(e.label)}" style="left:${(100 * e.t / duration).toFixed(2)}%"></div>`).join('');
   const mm = (0.01 / P.forceScale);
-  $('scale').innerHTML = `<div><i style="background:#39d0ff"></i>contact force on the hand · 10 mm = ${mm.toFixed(mm < 1 ? 2 : 1)} N</div><div><i style="background:#ff9a3d"></i>same, at the edge of its friction cone (sliding)</div><div><i style="background:rgba(140,220,255,0.45);height:8px;vertical-align:0"></i>friction cone, half-angle atan μ</div>`
+  $('scale').innerHTML = `<div><i style="background:#2fe07a"></i>contact force on the hand · 10 mm = ${mm.toFixed(mm < 1 ? 2 : 1)} N</div><div><i style="background:#ff9a3d"></i>same, at the edge of its friction cone (sliding)</div><div><i style="background:rgba(105,237,172,0.4);height:8px;vertical-align:0"></i>friction cone, half-angle atan μ</div>`
     + (P.flex.length ? `<div>displacement 0<span class="ramp" style="background:linear-gradient(90deg, ${data.materials[P.flex[0].fx.material].color}, #ff7a1a 60%, #fff1c9)"></span>${(P.flex[0].peak * 1000).toFixed(1)} mm</div>` : '');
 }
 

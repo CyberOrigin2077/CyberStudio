@@ -6,13 +6,15 @@
 
 ![Workspace](docs/workspace_preview.png)
 
+The workspace page opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. The button in the header switches the page between English and Chinese (`?lang=en` or `?lang=cn` does the same and is remembered). Not translated yet: chat replies are in Chinese, the teacher replay and physics lab pages are in English, and text that comes from skill packages and recordings stays in the language it was written in.
+
 ## Read this before quoting a number
 
 - **Everything here is simulation.** No result comes from a physical robot.
 - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so the agent loop, diagnosis, memory and reports can be exercised in seconds. Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
 - **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins. The bench or table and the room around it are a backdrop the page draws procedurally. There are two, switched with **Lab | Christmas** under the 3D view or with `?scene=lab` / `?scene=xmas`: a chemistry lab bench (cutting mat, steel top, casework, shelves, bottles) and a Christmas living room (wooden table, felt mat, trees, gifts, fireplace). Neither is a scan or footage of a real site, and neither is recorded data. The coloured ribbons trace the fingertips of that preview and the rings on the mat mark where each hand sits over it. They are not contact or tactile signals.
 - **The teacher replay page shows recorded physics-simulation states** from a scripted or teacher controller. It is not a trained policy.
-- **The physics probes page shows recorded physics simulation driven by a fixed script.** Its contact forces are simulated, not CyberGlove readings and not measurements. Its material numbers are typical handbook values, not measured on our objects. Its checks compare the simulation with its own inputs and textbook formulas, not with a real object.
+- **The physics lab page shows recorded physics simulation driven by a fixed script.** Its contact forces are simulated, not CyberGlove readings and not measurements. Its material numbers are typical handbook values, not measured on our objects. Its checks compare the simulation with its own inputs and textbook formulas, not with a real object.
 - **Real-evaluation tickets are local files.** Nothing is sent anywhere.
 - **Practice cost is an illustrative compute budget, not a price.**
 
@@ -159,11 +161,11 @@ Each policy and the full chain has its own board. The environment recomputes eve
 
 `cut-tape`, `open-box` and the first part of the chain carry a recorded reference from CyberMimic. Open it from a skill card or at `/replay?skill=cut-tape`. The page draws only what was recorded: the carton, its four flaps, the 32 tape cells, the knife, the wrist frames, and the fingertips coloured by contact. The mat, the bench or table and the room around them are a backdrop drawn by the page (lab or Christmas, the same switch as the workspace), not part of the recording. Stages 05 to 12 have no recorded reference yet.
 
-## Physics probes
+## Physics lab
 
-![Physics probes](docs/physics_preview.png)
+![Physics lab](docs/physics_preview.png)
 
-`/physics` (the **Physics** button in the workspace) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
+`/physics` (the **Physics lab** button in the workspace) plays eight recorded probes, four in each of two scenes. In each probe one CyberDex hand touches real simulated matter: rigid bodies with friction, and soft bodies that deform. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
 
 | Probe | Chemistry lab (`?scene=lab`) | Christmas living room (`?scene=xmas`) | What it shows |
 |---|---|---|---|
@@ -253,16 +255,17 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 145 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 146 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 32 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 47 browser checks; needs Chrome and Node 22+
+SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 ```
 
-The browser run also writes the screenshots used in this README. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
+The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
 
 ## Hardware notes
 
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
 
-Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.
+Third-party code: `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts all four pages share. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder); Chinese text uses the system font. The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.

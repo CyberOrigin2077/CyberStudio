@@ -35,7 +35,7 @@
 | `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API, the workspace page, the teacher replay page and the arena page |
+| `server.py`, `web/` | Local HTTP API, the workspace page, the teacher replay page, the physics lab page and the arena page |
 | `mcp_server.py` | JSON-RPC over stdio, 15 tools. Records the connected client's name from the handshake |
 | `cli.py` | The `cyberstudio` command |
 

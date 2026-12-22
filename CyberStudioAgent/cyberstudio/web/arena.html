@@ -3,65 +3,86 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
 <title>CyberStudio · Arena</title>
 <style>
-  :root {
-    --bg: #05070c; --panel: #0b1019; --panel-2: #111826; --border: rgba(148,178,220,0.12);
-    --text: #e8eef8; --muted: #8a99b3; --cyan: #00d4ff; --violet: #a78bfa; --green: #10b981; --amber: #f59e0b; --orange: #ff7a1a;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+  html, body { min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 16% -10%, rgb(var(--ac-rgb) / .11), transparent 62%),
+      radial-gradient(900px 460px at 104% 0%, rgb(159 198 232 / .05), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: #0b0f18; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
-  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
-  .title { font-weight: 700; font-size: 14px; }
-  .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(245,158,11,0.16); color: #fcd34d; white-space: nowrap; }
-  .badge.grey { background: rgba(255,255,255,0.07); color: var(--muted); }
-  .badge.green { background: rgba(16,185,129,0.16); color: #6ee7b7; }
-  a, a:visited { color: var(--cyan); text-decoration: none; }
-  button, select, input { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font: inherit; }
-  button { cursor: pointer; }
-  button.primary { background: var(--cyan); color: #04121a; border-color: transparent; font-weight: 700; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 14px 16px 30px; max-width: 1400px; margin: 0 auto; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-  .card h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .fine { font-size: 12px; line-height: 1.55; color: #c4d0e4; }
+  /* A faint measuring grid behind the boards, fading out down the page. */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgb(var(--cr) / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--cr) / .035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 72%); mask-image: linear-gradient(180deg, #000, transparent 72%);
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 10px 16px; min-height: 54px;
+  }
+  header.glass { border-width: 0 0 1px; }
+  .brand { flex-wrap: wrap; row-gap: 6px; }
+  .brand-page { font-size: 14px; }
+  .right { display: flex; align-items: center; gap: 8px; flex: none; }
+  input {
+    background: var(--well); color: var(--ink); border: 1px solid var(--hair-2); border-radius: 8px; padding: 7px 10px; font: inherit; outline: none;
+  }
+  input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
+  main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 16px 16px 34px; max-width: 1400px; margin: 0 auto; }
+  .card { background: rgb(11 19 16 / .82); border-color: var(--hair-2); padding: 13px 15px; margin-bottom: 12px; }
+  .card h4 { margin-bottom: 8px; }
+  .fine { font-size: 12px; line-height: 1.55; }
   .units { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .unit { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; text-align: left; }
-  .unit.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
-  .unit small { display: block; color: var(--muted); font-family: var(--mono); font-size: 10px; margin-top: 2px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-  td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+  .unit { padding: 7px 11px; border-radius: 9px; text-align: left; font-weight: 600; background: rgb(11 19 16 / .82); }
+  .unit small { display: block; color: var(--ink-4); font: 400 10px var(--mono); margin-top: 2px; }
+  .unit.on small { color: var(--ac-hi); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  th { text-align: left; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); padding: 6px 8px; border-bottom: 1px solid var(--hair-2); }
+  td { padding: 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tr:hover td { background: rgb(var(--cr) / .02); }
   td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
-  td .sub { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .bar { height: 5px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; margin-top: 5px; min-width: 90px; }
-  .bar i { display: block; height: 100%; background: var(--green); }
+  td .sub { display: block; color: var(--ink-4); font-size: 11px; margin-top: 2px; }
+  td .badge { margin-left: 2px; }
+  .bar { height: 5px; background: var(--fill-2); border-radius: 4px; overflow: hidden; margin-top: 5px; min-width: 90px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac-hi)); }
   .mono { font-family: var(--mono); }
-  .empty { color: var(--muted); padding: 14px 8px; line-height: 1.55; }
+  .empty { color: var(--ink-4); padding: 14px 8px; line-height: 1.55; }
   ol.rules { margin: 0; padding-left: 18px; }
-  ol.rules li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: #c4d0e4; }
+  ol.rules li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: var(--ink-3); }
+  ol.rules li::marker { color: var(--ac-hi); font-family: var(--mono); }
   ul.limits { margin: 0; padding-left: 16px; }
-  ul.limits li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: #fcd9a0; }
+  ul.limits li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: var(--ink-3); }
+  ul.limits li::marker { color: var(--amber); }
   .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .row input { flex: 1 1 110px; min-width: 0; }
   #msg { margin-top: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+  #msg[data-state="ok"] { color: var(--ac-hi); }
+  #msg[data-state="error"] { color: var(--red); }
   @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
 </style>
 </head>
 <body>
-<header>
+<header class="glass lit">
   <div class="brand">
-    <span class="dot"></span>
-    <span class="title" id="season-title">Arena</span>
-    <span class="badge" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
+    <a class="brand-home" href="/" title="Back to the workspace">
+      <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
+      <span class="brand-sep"></span>
+      <span class="brand-title">CyberStudio</span>
+    </a>
+    <span class="brand-sep"></span>
+    <span class="brand-page" id="season-title">Arena</span>
+    <span class="badge warn" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
   </div>
-  <div class="brand">
+  <div class="right">
     <button id="lang">中文</button>
-    <a href="/">Workspace</a>
+    <a class="btn" href="/" id="back">Workspace</a>
   </div>
 </header>
 <main>
@@ -110,7 +131,7 @@ const T = {
     enterNote: u => `Takes the settings ${u.kind === 'chain' ? 'of all seven policies' : 'of this policy'} from the body's last practice and lets the environment score them: ${u.trials} trials from ${u.starts_from}.`,
     cols: ['#', 'Author', 'Directed by', 'Score', '95% noise', 'Entry'], noPhysics: 'No physics entries yet. A physics entry needs a policy trained and evaluated in physics simulation on a GPU machine, then `cyberstudio arena submit --unit <unit> --physics-log eval.log --checkpoint <name>`.',
     noRows: 'No entries.', tie: 'tied with the leader', base: 'baseline', notDeclared: 'not declared', differs: 'stated score differs, ignored', notRerun: 'parsed from a log, not re-run',
-    fixed: 'fixed start', breaks: 'breaks most at', mcols: ['Model', 'Entries', 'Units', 'Top or tied'], stages: 'stages', lang: '中文', submit: 'Submit', author: 'Author (declared)', model: 'Directing model (declared, optional)', rejected: n => `${n} entry file(s) refused. See \`cyberstudio arena board --json\`.`,
+    fixed: 'fixed start', breaks: 'breaks most at', mcols: ['Model', 'Entries', 'Units', 'Top or tied'], stages: 'stages', lang: '中文', back: 'Workspace', submit: 'Submit', author: 'Author (declared)', model: 'Directing model (declared, optional)', rejected: n => `${n} entry file(s) refused. See \`cyberstudio arena board --json\`.`,
   },
   cn: {
     badge: '第 0 季 · 骨架版 · 练习模型 · 名次不作数', b1: '练习模型榜 · 证据等级：surrogate', b2: '物理评测榜 · 证据等级：policy_evaluation',
@@ -118,11 +139,12 @@ const T = {
     enterNote: u => `取这个身体最近一次练习留下的${u.kind === 'chain' ? '七个策略的' : '这个策略的'}参数，由环境打分：${u.trials} 次试验。`,
     cols: ['#', '作者', '指挥模型', '成绩', '95% 误差', '条目'], noPhysics: '还没有物理评测条目。物理条目需要先在 GPU 机器上训练并评测策略，再用 `cyberstudio arena submit --unit <unit> --physics-log eval.log --checkpoint <name>` 提交。',
     noRows: '暂无条目。', tie: '与榜首并列', base: '基线', notDeclared: '未声明', differs: '条目自报分数不一致，已忽略', notRerun: '来自日志，未重跑',
-    fixed: '固定起点', breaks: '最常断在', mcols: ['模型', '条目数', '单元数', '榜首或并列'], stages: '阶段', lang: 'EN', submit: '提交', author: '作者（自行声明）', model: '指挥模型（自行声明，可不填）',
+    fixed: '固定起点', breaks: '最常断在', mcols: ['模型', '条目数', '单元数', '榜首或并列'], stages: '阶段', lang: 'EN', back: '工作台', submit: '提交', author: '作者（自行声明）', model: '指挥模型（自行声明，可不填）',
     m1: '练习用的参数化替身模型，没有物理仿真，数字是合成的。', m2: '训练好的策略在物理仿真里单独运行得到的评测。', rejected: n => `有 ${n} 个条目文件被拒绝，详见 \`cyberstudio arena board --json\`。`,
   },
 };
-let lang = 'en', data = null, unit = new URLSearchParams(location.search).get('unit');
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let lang = /^(cn|zh)/i.test(new URLSearchParams(location.search).get('lang') || store.get('cs.lang') || navigator.language || 'en') ? 'cn' : 'en', data = null, unit = new URLSearchParams(location.search).get('unit');
 const $ = id => document.getElementById(id);
 function el(tag, props = {}, kids = []) {
   const n = document.createElement(tag);
@@ -145,10 +167,10 @@ function boardTable(rows, t, physics) {
   if (!rows.length) return el('div', { class: 'empty', text: physics ? t.noPhysics : t.noRows });
   return table(t.cols, rows.map(r => {
     const tags = [];
-    if (r.baseline) tags.push(el('span', { class: 'badge grey', text: t.base }));
-    if (r.rank > 1 && r.tied_with_leader) tags.push(el('span', { class: 'badge green', text: t.tie }));
-    if (r.stated_score_differs) tags.push(el('span', { class: 'badge', text: t.differs }));
-    if (!r.rerun) tags.push(el('span', { class: 'badge', text: t.notRerun }));
+    if (r.baseline) tags.push(el('span', { class: 'badge', text: t.base }));
+    if (r.rank > 1 && r.tied_with_leader) tags.push(el('span', { class: 'badge ok', text: t.tie }));
+    if (r.stated_score_differs) tags.push(el('span', { class: 'badge warn', text: t.differs }));
+    if (!r.rerun) tags.push(el('span', { class: 'badge warn', text: t.notRerun }));
     const detail = [];
     if (r.fixed_start) detail.push(`${t.fixed} ${r.fixed_start.success_rate_pct}%`);
     if (r.top_break_stage) detail.push(`${t.breaks} ${r.top_break_stage}`);
@@ -165,15 +187,17 @@ function boardTable(rows, t, physics) {
 }
 function render() {
   const t = T[lang], cn = lang === 'cn';
+  document.documentElement.lang = cn ? 'zh-CN' : 'en';
   $('lang').textContent = t.lang;
-  $('season-title').textContent = 'CyberStudio Arena · ' + (cn ? data.season.title_cn : data.season.title);
+  $('back').textContent = t.back;
+  $('season-title').textContent = 'Arena · ' + (cn ? data.season.title_cn : data.season.title);
   $('season-badge').textContent = t.badge;
   for (const [id, key] of [['b1-title', 'b1'], ['b2-title', 'b2'], ['models-title', 'models'], ['enter-title', 'enter'], ['rules-title', 'rules'], ['limits-title', 'limits']]) $(id).textContent = t[key];
   const current = data.units.find(u => u.id === unit) || data.units[0];
   unit = current.id;
   $('units').replaceChildren(...data.units.map(u => {
     const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id }, [cn ? u.name_cn : u.name, el('small', { text: `${u.id} · ${u.stages.length} ${t.stages}` })]);
-    b.onclick = () => { unit = u.id; history.replaceState(null, '', '?unit=' + u.id); render(); };
+    b.onclick = () => { unit = u.id; const q = new URLSearchParams(location.search); q.set('unit', u.id); history.replaceState(null, '', '?' + q.toString()); render(); };
     return b;
   }));
   $('b1-meaning').textContent = (t.m1 || data.evidence_levels.surrogate) + ' ' + data.limits[0][lang];
@@ -199,7 +223,13 @@ async function load() {
   render();
   document.body.dataset.ready = 'arena';
 }
-$('lang').onclick = () => { lang = lang === 'en' ? 'cn' : 'en'; render(); };
+$('lang').onclick = () => {
+  lang = lang === 'en' ? 'cn' : 'en';
+  store.set('cs.lang', lang);
+  const q = new URLSearchParams(location.search);
+  if (q.has('lang')) { q.set('lang', lang); history.replaceState(null, '', '?' + q.toString()); }
+  render();
+};
 $('btn-submit').onclick = async () => {
   $('msg').textContent = '...';
   const res = await fetch('/api/arena/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },

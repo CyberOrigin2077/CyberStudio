@@ -3,73 +3,74 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
 <title>CyberStudio · Teacher reference replay</title>
 <style>
-  :root {
-    --bg: #05070c; --panel: #0b1019; --panel-2: #111826; --border: rgba(148,178,220,0.12);
-    --text: #e8eef8; --muted: #8a99b3; --cyan: #00d4ff; --violet: #a78bfa; --green: #10b981; --amber: #f59e0b; --orange: #ff7a1a;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
+  html, body { height: 100%; overflow: hidden; }
   /* The scene fills the window. The header, the side panel and the transport bar float over it as glass. */
   .app { position: relative; height: 100vh; }
-  .glass {
-    background: linear-gradient(180deg, rgba(12,17,27,0.8), rgba(8,12,20,0.84));
-    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
-    border: 1px solid rgba(160,190,235,0.13);
-    box-shadow: 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  header {
+    position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 52px; border-radius: var(--r-lg);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 16px;
   }
-  header { position: absolute; z-index: 5; top: 10px; left: 12px; right: 12px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); flex: 0 0 auto; }
-  .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(245,158,11,0.16); color: #fcd34d; white-space: nowrap; }
-  select, button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  .brand .badge { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .brand-page { flex: none; }
+  /* Inside the workspace the page is a panel of the workspace, which already carries the logo. */
+  .embedded .brand-home, .embedded .brand-home + .brand-sep { display: none; }
   main, #stage { position: absolute; inset: 0; }
   #stage { background: var(--bg); }
   #stage canvas { display: block; }
-  .wm { position: absolute; left: 24px; top: 70px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: #fcd34d; background: rgba(8,11,17,0.72); border: 1px solid rgba(252,211,77,0.3); padding: 4px 9px; border-radius: 7px; pointer-events: none; }
-  #phase { position: absolute; left: 24px; bottom: 76px; font-family: var(--mono); font-size: 12px; color: var(--text); background: rgba(8,11,17,0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; pointer-events: none; }
-  aside { position: absolute; z-index: 4; top: 68px; right: 12px; bottom: 74px; width: 300px; overflow-y: auto; padding: 10px; border-radius: 18px; scrollbar-width: thin; scrollbar-color: rgba(148,178,220,0.22) transparent; }
-  .card { background: rgba(10,16,27,0.5); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
+  #stage::before, #stage::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+  #stage::before { top: 0; height: 150px; background: linear-gradient(180deg, rgb(7 12 10 / .62), transparent); }
+  #stage::after { bottom: 0; height: 170px; background: linear-gradient(0deg, rgb(7 12 10 / .85), transparent); }
+  .wm { z-index: 2; }
+  #phase {
+    position: absolute; z-index: 2; left: 24px; bottom: 76px; pointer-events: none; font-family: var(--mono); font-size: 12px; color: var(--ink);
+    background: var(--glass-flat); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hair-2); padding: 5px 10px; border-radius: 8px;
+  }
+  aside { position: absolute; z-index: 4; top: 72px; right: 12px; bottom: 74px; width: 304px; overflow-y: auto; padding: 10px; border-radius: var(--r-lg); }
+  .card { padding: 11px 12px; margin-bottom: 9px; }
   .card:last-child { margin-bottom: 0; }
-  .card h4 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .fine { font-size: 11.5px; line-height: 1.5; color: #c4d0e4; }
-  .kv { display: grid; grid-template-columns: 86px 1fr; gap: 3px 8px; font-size: 11.5px; margin-top: 7px; }
-  .kv span:nth-child(odd) { color: var(--muted); }
-  .kv span:nth-child(even) { font-family: var(--mono); word-break: break-word; }
-  .bar-row { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; font-size: 11px; margin: 5px 0 1px; font-family: var(--mono); }
-  .bar-bg { height: 6px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
-  .bar-fill { height: 100%; width: 0%; background: var(--green); }
+  .card h4 { margin-bottom: 8px; }
+  .kv { grid-template-columns: 86px 1fr; }
+  .bar-row { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; font-size: 11px; margin: 5px 0 2px; font-family: var(--mono); }
+  .bar-bg { height: 6px; background: var(--fill-2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ac), var(--ac-hi)); }
   .tips { display: grid; grid-template-columns: 44px repeat(5, 1fr); gap: 6px; align-items: center; font-size: 11px; font-family: var(--mono); margin-top: 5px; }
-  .tip { height: 16px; border-radius: 5px; background: rgba(255,255,255,0.07); text-align: center; font-size: 9.5px; line-height: 16px; color: var(--muted); }
-  .tip.on { background: var(--orange); color: #1b0d02; font-weight: 700; }
+  .tip { height: 17px; border-radius: 5px; background: var(--fill-2); text-align: center; font-size: 9.5px; line-height: 17px; color: var(--ink-4); }
+  .tip.on { background: var(--contact); color: #1b0d02; font-weight: 700; box-shadow: 0 0 10px rgb(255 122 26 / .45); }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: 16px; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  #btn-play { min-width: 68px; }
   .track { position: relative; flex: 1 1 auto; height: 22px; }
-  .track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--amber); }
-  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--cyan); opacity: 0.8; pointer-events: none; }
-  #time { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 108px; text-align: right; }
-  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fca5a5; padding: 30px; text-align: center; }
-  select, button { background: rgba(17,24,38,0.7); }
-  .head-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .track input { position: absolute; inset: 0; width: 100%; margin: 0; }
+  .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--ink-2); border-radius: 1px; pointer-events: none; }
+  #time { font-family: var(--mono); font-size: 12px; color: var(--ink-4); min-width: 108px; text-align: right; }
+  #err { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; color: var(--red); padding: 30px; text-align: center; }
+  .head-tools { display: flex; align-items: center; gap: 8px; flex: none; }
   .scene-switch { display: inline-flex; }
-  .scene-switch button:first-child { border-radius: 7px 0 0 7px; }
-  .scene-switch button:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
-  .scene-switch button.active { position: relative; border-color: var(--amber); color: #fcd34d; background: rgba(245,158,11,0.14); }
+  .scene-switch button:first-child { border-radius: 8px 0 0 8px; }
+  .scene-switch button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  .scene-switch button.active { position: relative; }
+  @media (max-width: 1000px) { .brand .badge { display: none; } }
   @media (max-width: 760px) { aside { display: none; } }
+  @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="glass">
+  <header class="glass lit">
     <div class="brand">
-      <span class="dot"></span>
-      <span class="title" id="title">Teacher reference</span>
-      <span class="badge">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
+      <a class="brand-home" href="/" target="_top" title="Back to the workspace">
+        <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin" />
+        <span class="brand-sep"></span>
+        <span class="brand-title">CyberStudio</span>
+      </a>
+      <span class="brand-sep"></span>
+      <span class="brand-page" id="title">Teacher reference</span>
+      <span class="badge warn">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
     </div>
     <div class="head-tools">
       <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
@@ -103,16 +104,16 @@
       <div class="card legend">
         <h4>Legend</h4>
         <div class="fine">
-          <div><i style="background:var(--cyan)"></i>Left hand: wrist frame and five fingertips</div>
-          <div><i style="background:var(--violet)"></i>Right hand: wrist frame and five fingertips</div>
-          <div><i style="background:var(--orange)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--muted);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and were not recorded.</div>
+          <div><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
+          <div><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
+          <div><i style="background:var(--contact)"></i>Fingertip touching the object</div>
+          <div style="margin-top:6px;color:var(--ink-4);">Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and were not recorded.</div>
         </div>
       </div>
     </aside>
   </main>
   <footer class="glass">
-    <button id="btn-play">Pause</button>
+    <button id="btn-play" class="btn-line">Pause</button>
     <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
     <span id="time">0.0 / 0.0 s</span>
     <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
@@ -252,7 +253,7 @@ const blade = rod(0.0022, mat(0xdfe6ee, { metalness: 0.7, roughness: 0.3 }));
 const handle = rod(0.0075, mat(0xf2a23a, { transparent: true, opacity: 0.75 }));
 const knifePts = [0, 1].map(() => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 12, 12), mat(0xffffff)); world.add(s); return s; });
 
-const HAND_COLOR = { l: 0x00d4ff, r: 0xa78bfa };
+const HAND_COLOR = { l: 0x69edac, r: 0x9fc6e8 };
 // Markers glow so that the recorded points read against the dark bench; a touching fingertip flares orange.
 const contactMat = mat(0xff7a1a, { emissive: 0xff5a00, emissiveIntensity: 1.7 });
 function makeHand(c) {
@@ -361,7 +362,7 @@ async function load(skillId) {
   T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
   playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
   buildCarton(d.scene);
-  $('title').textContent = `Teacher reference · ${d.name}`;
+  document.title = `CyberStudio · Teacher reference · ${d.name}`;
   $('meaning').textContent = d.evidence_meaning;
   $('note').textContent = d.note;
   const s = d.summary;
@@ -372,7 +373,7 @@ async function load(skillId) {
   $('state-bars').innerHTML = (s.object_state || []).map((n, i) =>
     `<div class="bar-row"><span>${n}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
   for (const [c, name] of [['l', 'Left'], ['r', 'Right']]) {
-    $('tips-' + c).innerHTML = `<span style="color:var(--muted);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
+    $('tips-' + c).innerHTML = `<span style="color:var(--ink-4);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
   }
   $('ticks').innerHTML = d.events.map(e => `<div class="tick" title="${e.label}" style="left:${(100 * e.step * d.source_dt / duration).toFixed(2)}%"></div>`).join('');
   document.body.dataset.ready = skillId;
@@ -388,7 +389,7 @@ $('speed').onchange = () => { speed = Number($('speed').value); };
 $('speed').value = String(speed);
 $('skill-select').onchange = () => load($('skill-select').value);
 // Inside the workspace the replay follows the workspace's backdrop, so the switch is offered on the standalone page only.
-if (window.parent !== window) $('scene-switch').style.display = 'none';
+if (window.parent !== window) { $('scene-switch').style.display = 'none'; document.body.classList.add('embedded'); }
 document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
   const on = b.dataset.scene === CyberStage.theme();
   b.classList.toggle('active', on);
