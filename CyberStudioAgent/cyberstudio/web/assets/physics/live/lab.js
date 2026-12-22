@@ -155,18 +155,49 @@ function ledger(){
     return node('section',{class:'lg-group','data-asset':a},[node('h3',{},[l.bodies[a]?.userData.label||(l.bodies[a]?D.label(a):words(a)),node('small',{text:mine.length})]),...mine.map(entry)]);
   }));
   if(!rows.length)list.append(node('p',{class:'lg-none',text:needle?'No value with this name.':'No value of this kind in this scene.'}));
-  list.scrollTop=0;
+  list.scrollTop=0;pin();
+}
+// The hand is the same in every scene. What one grasp taught about it, in Pinch, is filed above the values of the
+// scene under the same labels. A mass that is still assumed is what the same method could take on next.
+let study=null;
+get('/assets/scribe/scribe-fit.json').then(f=>{study=f;if(view==='par')pin();}).catch(()=>{});
+const massOpen=r=>r.kind==='prior'&&r.name==='mass';
+function pin(){
+  const f=study,box=$('lgStudy');if(!f?.fitted||!lab?.params)return;
+  if(!box.firstChild){
+    const n=f.grid.starts,b=f.baseline,fit=f.fitted,mu=f.parameters.find(p=>p.id==='pad_friction');
+    const rest=f.parameters.filter(p=>p!==mu).map(p=>node('span',{class:'k-prior'},[node('i'),p.name+' '+(p.unit==='kg'?p.model_value*1000+' g':p.model_value)+' · '+ORIGIN.prior[0]+' · '+p.identified+': '+p.note+'.']));
+    const row=node('div',{class:'lg-row','data-kind':'fit','data-id':'pinch.pad_friction',role:'button',tabindex:0,'aria-expanded':false},[
+      node('span',{class:'lg-name'},[node('b',{text:mu.name+' of the CyberDex pads'}),node('small',{text:'Study 00 · Pinch · one grasp'})]),
+      node('span',{class:'lg-val',title:'The hand model had '+b.pad_friction},[node('b',{text:b.pad_friction+' → ≥ '+fit.pad_friction})]),
+      node('span',{class:'lg-kind k-fit',title:ORIGIN.fit[1]},[node('i'),ORIGIN.fit[0]]),
+      node('span',{class:'lg-conf c-low',title:'Confidence: low'},[node('i'),node('i'),node('i')]),
+      node('p',{class:'lg-why',text:'The lowest friction that carries the piece from '+Math.round(fit.carried_share*n)+' of '+n+' starts instead of '+Math.round(b.carried_share*n)+', at an assumed '+fit.mass_kg*1000+' g. Fitted in simulation to one recorded grasp, not measured on the pads.'}),
+      node('p',{class:'lg-more'},[...rest,node('span',{text:'Not used on this page: an object here follows the hand by a target, not by friction.'}),
+        node('span',{},[node('a',{href:'/pinch',text:'Open the grasp'}),'  ·  ',node('a',{href:'/fit',text:'Friction against mass'})])]),
+    ]);
+    const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
+    row.onclick=e=>{if(!e.target.closest('a'))flip();};row.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){e.preventDefault();flip();}};
+    box.append(row,node('p',{class:'lg-open',id:'lgOpen'}));
+  }
+  const mass=lab.params.records.filter(r=>r.name==='mass'),open=mass.filter(massOpen),show=node('button',{type:'button',id:'lgOpenShow',text:'Show '+(open.length===1?'it':'them')});
+  show.onclick=()=>{origin='prior';needle='mass';$('lgFind').value='mass';ledger();};
+  $('lgOpen').replaceChildren(...(open.length?[node('span',{},[node('b',{text:open.length+' of '+mass.length}),' '+(mass.length===1?'mass':'masses')+' in this scene '+(open.length===1?'is':'are')+' assumed. A recorded lift would constrain each together with this friction.']),show]
+    :[node('span',{text:'This scene files no assumed mass.'})]));
+  box.hidden=false;
 }
 function entry(r){
   const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1];
   const row=node('div',{class:'lg-row','data-kind':r.kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
-    node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')})]),
+    node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')}),
+      massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null]),
     node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
     node('span',{class:'lg-kind k-'+r.kind,title:ORIGIN[r.kind]?.[1]||''},[node('i'),ORIGIN[r.kind]?.[0]||words(r.kind)]),
     node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
     node('p',{class:'lg-why',text:r.evidence||''}),
     node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
-      node('span',{text:same||!r.bounds?(r.bounds_source||'No range was reported.'):'Range · '+r.bounds.map(x=>+Number(x).toPrecision(4)).join(' to ')+' '+(r.unit==='1'?'':r.unit)+(r.bounds_source?' · '+r.bounds_source:'')})]),
+      node('span',{text:same||!r.bounds?(r.bounds_source||'No range was reported.'):'Range · '+r.bounds.map(x=>+Number(x).toPrecision(4)).join(' to ')+' '+(r.unit==='1'?'':r.unit)+(r.bounds_source?' · '+r.bounds_source:'')}),
+      massOpen(r)?node('span',{text:'Open to Pinch · A recorded lift of this object constrains its mass together with fingertip friction. It was not run for this object, and it does not give the mass alone: a scale does.'}):null]),
   ]);
   const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
   row.onclick=flip;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};

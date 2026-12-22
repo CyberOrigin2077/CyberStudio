@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 import unittest
@@ -176,6 +177,11 @@ class PhysicsPageTests(unittest.TestCase):
             page = res.read()
         self.assertEqual(page, (PHYSICS.parents[1] / "recordings.html").read_bytes())
         self.assertIn(b"<html", page.lower())
+
+    def test_pinch_counts_the_masses_of_every_object_scene(self):
+        page = (PHYSICS.parents[1] / "measure.html").read_text(encoding="utf-8")
+        listed = re.search(r"const SCENES = \[([^\]]*)\]", page).group(1)
+        self.assertEqual(sorted(re.findall(r"'(\w+)'", listed)), sorted(RECORDINGS))
 
     def test_recording_videos_are_seekable_and_posters_are_jpeg(self):
         for scene in RECORDINGS:

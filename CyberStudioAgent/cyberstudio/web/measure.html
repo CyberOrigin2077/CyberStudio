@@ -277,13 +277,24 @@ function result() {
       el('li', { text: 'No policy, no GPU, no real hand.' }),
     ])]));
 }
-// What this grasp taught: the friction that carries the piece. The map of friction against mass is one step away.
+// What this grasp taught: the friction that carries the piece. The map of friction against mass is one step away,
+// and the values are filed in the ledger of Objects under the labels used there.
+const SCENES = ['bottle', 'eggplant', 'bread', 'box', 'key', 'onset', 'plate', 'pour', 'scoop', 'spatula'];   // the object scenes of /physics/recordings
+let masses = null;
 function fitCard() {
   if (!(fit && fit.fitted)) return null;
   const n = fit.grid.starts, b = fit.baseline, f = fit.fitted;
+  const filed = fit.parameters.flatMap(p => { const kind = p.fitted != null ? 'fit' : 'prior';
+    return [el('em', { class: 'k-' + kind, text: kind === 'fit' ? 'Fit' : 'Prior' }), el('span', { text: p.name }),
+      el('strong', { text: kind === 'fit' ? (p.identified === 'lower bound' ? '≥ ' : '') + p.fitted : p.unit === 'kg' ? p.model_value * 1000 + ' g' : String(p.model_value) })]; });
+  const open = el('small', { id: 'filed-open', text: 'Objects files the values of its scenes under the same labels.' });
+  masses = masses || Promise.all(SCENES.map(id => Flow.json('/api/physics/parameters?scene=' + id))).then(docs => docs.flatMap(d => d.records.filter(r => r.name === 'mass')));
+  masses.then(all => { open.textContent = `${all.filter(r => r.kind === 'prior').length} of ${all.length} object masses in the ${SCENES.length} scenes of Objects are still assumed. A recorded lift would constrain each together with this friction.`; open.dataset.masses = all.length; }).catch(() => {});
   return el('div', { class: 'sec xchg', id: 'fitted' }, [el('h4', { text: 'Fitted to this grasp' }), el('a', { class: 'x-row', href: '/fit' }, [el('i', { text: '≥' }), el('span', {}, [
     el('b', { text: `Fingertip friction ${b.pad_friction} → ${f.pad_friction}` }),
-    el('small', { text: `Carries the piece from ${Math.round(f.carried_share * n)} of ${n} starts instead of ${Math.round(b.carried_share * n)}, at ${f.mass_kg * 1000} g. Open the map of friction against mass.` })])])]);
+    el('small', { text: `Carries the piece from ${Math.round(f.carried_share * n)} of ${n} starts instead of ${Math.round(b.carried_share * n)}, at ${f.mass_kg * 1000} g. Open the map of friction against mass.` })])]),
+    el('a', { class: 'x-row', id: 'filed', href: '/physics/recordings?scene=plate&view=parameters' }, [el('i', { text: '≡' }), el('span', { style: 'flex:1;min-width:0' }, [
+      el('b', { text: 'Filed in the parameter ledger' }), el('span', { class: 'origins' }, filed), open])])]);
 }
 function setRun(next) {
   if (!runs[next]) next = 'model';
