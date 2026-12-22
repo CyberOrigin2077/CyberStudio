@@ -314,7 +314,7 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
-        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/pinch", "/fit", "/memory"):
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/pinch", "/fit", "/slide", "/memory"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
@@ -366,7 +366,7 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertLess(flow.index("id: 'physics'"), flow.index("id: 'mimic'"))   # the parameters are checked first, then the trajectories
-        for stage, view, href in (("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "diag", "/physics"),
+        for stage, view, href in (("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "slide", "/slide"), ("physics", "diag", "/physics"),
                                   ("physics", "recordings", "/physics/recordings"), ("mimic", "chain", "/measure")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)

@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Build a copy of the Studio screens that a static host can serve, for example GitHub Pages.
+
+    python3 packaging/pages.py                                    # from CyberStudioAgent/, writes dist/pages
+    python3 packaging/pages.py --base /CyberStudio --serve 8800   # the same under a path, then served for a look
+
+The screens are written for the local app, which answers some addresses with a program. A static host only hands
+out files, so this script
+
+  - starts the app on an empty home, asks those addresses once and writes the answers as files,
+  - writes every screen of the flow as <route>/index.html,
+  - puts `--base` in front of every address a screen names, because a project site is served under a path,
+  - adds a few lines to each screen (pages_static.js) that send the remaining addresses of the app to those files.
+
+The bench, the teacher replay and the arena change a body on disk, so they stay with the local app.
+"""
+
+import argparse
+import json
+import mimetypes
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Callable, Dict, List
+from urllib.parse import unquote, urlparse
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+
+from cyberstudio.paths import WEB_ROOT   # noqa: E402
+from cyberstudio.server import PAGES   # noqa: E402
+
+# Screens that write to a body on disk. They need the local app.
+LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
+# What the app answers with a program and a screen of the flow asks for.
+ANSWERS = ["/api/flow", "/api/memory", "/api/media"]
+TEXT = {".html", ".js", ".mjs", ".css", ".svg", ".json"}
+# Larger text files are recorded data. They name no address and are copied as they are.
+MAX_TEXT = 4 << 20
+NOT_FOUND = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberStudio · Not in this copy</title>
+<style>
+body {margin:0;min-height:100vh;display:grid;place-items:center;background:#070d0c;color:#efe9da;font:15px/1.6 system-ui,sans-serif}
+main {max-width:440px;padding:32px}
+h1 {margin:0 0 10px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+p {margin:0 0 18px;color:#9fb0aa}
+a {color:#6fe3a8}
+</style>
+</head>
+<body>
+<main>
+<h1>This address is not in the static copy</h1>
+<p>This copy holds the screens of the flow, from CyberData to CyberMemory. The bench, the teacher replay and the arena change a body on disk and open in the local app only.</p>
+<a href="__BASE__/">Open the pipeline →</a>
+</main>
+</body>
+</html>
+"""
+
+
+def routes() -> Dict[str, str]:
+    """The screens of the flow: route of the local app -> file under web/."""
+    return {route: name for route, name in PAGES.items() if name not in LOCAL_ONLY and not route.endswith(".html")}
+
+
+def rewriter(base: str) -> Callable[[str], str]:
+    """Rewrite the addresses in a text. A screen becomes a folder, so its address ends with a slash."""
+    names = sorted((route.strip("/") for route in routes() if route != "/"), key=len, reverse=True)
+    prefix = re.compile(r"""(?<=["'`(])/(assets|api|media)/""")
+    screen = re.compile(r"""(?<=["'`])/(%s)(?=["'`#?])""" % "|".join(map(re.escape, names)))
+    home = re.compile(r"""(href\s*[:=]\s*["'])/(?=["'])""")
+
+    def rewrite(text: str) -> str:
+        text = prefix.sub(lambda m: f"{base}/{m.group(1)}/", text)
+        text = screen.sub(lambda m: f"{base}/{m.group(1)}/", text)
+        return home.sub(lambda m: f"{m.group(1)}{base}/", text)
+
+    return rewrite
+
+
+def answers(paths: List[str]) -> Dict[str, str]:
+    """Ask a server that runs on an empty home, so that no body of this machine ends up in the copy."""
+    with tempfile.TemporaryDirectory() as home:
+        if (ROOT / "media").is_dir():
+            (Path(home) / "media").symlink_to(ROOT / "media")
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        app = subprocess.Popen([sys.executable, "-m", "cyberstudio", "run", "--port", str(port)], cwd=ROOT,
+                               env={**os.environ, "CYBERSTUDIO_HOME": home}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            got = {}
+            for path in paths:
+                for attempt in range(150):
+                    try:
+                        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=30) as res:
+                            got[path] = res.read().decode("utf-8")
+                        break
+                    except OSError:
+                        if attempt == 149 or app.poll() is not None:
+                            raise SystemExit(f"The app did not answer {path}.")
+                        time.sleep(0.1)
+            return got
+        finally:
+            app.terminate()
+            try:
+                app.wait(10)
+            except subprocess.TimeoutExpired:
+                app.kill()
+
+
+def build(out: Path, base: str = "", link: bool = False) -> Dict[str, int]:
+    """Write the static copy into `out`. `link` hard-links the files that need no change instead of copying them."""
+    base = "/" + base.strip("/") if base.strip("/") else ""
+    rewrite = rewriter(base)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    place = (lambda src, dst: os.link(src, dst)) if link else shutil.copyfile
+    count = {"screens": 0, "files": 0, "bytes": 0}
+
+    def put(target: Path, text: str) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        count["files"] += 1
+        count["bytes"] += target.stat().st_size
+
+    def carry(src: Path, target: Path) -> None:
+        # Third-party code names no address of the app, and its own paths must stay: the simulator's file system has a /home.
+        if src.suffix in TEXT and "vendor" not in src.parts and src.stat().st_size <= MAX_TEXT:
+            return put(target, rewrite(src.read_text(encoding="utf-8")))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        place(src, target)
+        count["files"] += 1
+        count["bytes"] += src.stat().st_size
+
+    lines = "<script>\n" + (HERE / "pages_static.js").read_text(encoding="utf-8").replace("__BASE__", base) + "</script>"
+    for route, name in routes().items():
+        html, added = re.subn(r"<meta charset=[^>]*>", lambda m: m.group(0) + "\n" + lines, rewrite((WEB_ROOT / name).read_text(encoding="utf-8")), count=1)
+        if not added:
+            raise SystemExit(f"{name} has no <meta charset> to put the static lines after.")
+        put(out / route.strip("/") / "index.html", html)
+        count["screens"] += 1
+    for src in sorted((WEB_ROOT / "assets").rglob("*")):
+        if src.is_file() and not src.name.startswith("."):
+            carry(src, out / "assets" / src.relative_to(WEB_ROOT / "assets"))
+    if (ROOT / "media").is_dir():
+        for src in sorted((ROOT / "media").iterdir()):
+            if src.is_file() and not src.name.startswith("."):
+                carry(src, out / "media" / src.name)
+    for path, text in answers(ANSWERS).items():
+        json.loads(text)
+        put(out / (path.strip("/") + ".json"), rewrite(text))
+    put(out / "404.html", NOT_FOUND.replace("__BASE__", base))
+    put(out / ".nojekyll", "")
+    return count
+
+
+def serve(out: Path, base: str, port: int) -> None:
+    """Serve the copy the way a static host does: folders open their index.html, .gz files arrive packed."""
+    base = "/" + base.strip("/") if base.strip("/") else ""
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            parsed = urlparse(self.path)
+            path = unquote(parsed.path)
+            inside = path == base or path.startswith(base + "/")
+            target = (out / path[len(base):].lstrip("/")).resolve() if inside else None
+            if target is None or (target != out.resolve() and out.resolve() not in target.parents):
+                return self.miss()
+            if target.is_dir():
+                if not path.endswith("/"):
+                    self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+                    self.send_header("Location", path + "/" + ("?" + parsed.query if parsed.query else ""))
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                target = target / "index.html"
+            if not target.is_file():
+                return self.miss()
+            self.send(target)
+
+        def miss(self) -> None:
+            self.send(out / "404.html", HTTPStatus.NOT_FOUND)
+
+        def send(self, target: Path, status: int = 200) -> None:
+            mime, packed = mimetypes.guess_type(str(target))
+            size = target.stat().st_size
+            start, end = 0, size - 1
+            spec = self.headers.get("Range") or ""
+            if status == 200 and spec.startswith("bytes=") and size:   # a video element seeks with byte ranges
+                first, _, last = spec[6:].split(",")[0].strip().partition("-")
+                try:
+                    start, end = (int(first), min(int(last), size - 1) if last else size - 1) if first else (max(0, size - int(last)), size - 1)
+                    status = 206 if start <= end else 200
+                except ValueError:
+                    pass
+                if status != 206:
+                    start, end = 0, size - 1
+            with target.open("rb") as fh:
+                fh.seek(start)
+                data = fh.read(end - start + 1)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/gzip" if packed else mime or "application/octet-stream")
+            self.send_header("Accept-Ranges", "bytes")
+            if status == 206:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            if self.command == "HEAD":
+                return
+            try:
+                self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        do_HEAD = do_GET
+
+    print(f"Serving {out} at http://127.0.0.1:{port}{base}/   (Ctrl-C stops it)", flush=True)
+    try:
+        ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build a static copy of the Studio screens.")
+    parser.add_argument("--out", type=Path, default=ROOT / "dist" / "pages", help="Where the copy is written. The folder is replaced")
+    parser.add_argument("--base", default="", help="The path the host serves the copy under, for example /CyberStudio. Empty for the root of a host")
+    parser.add_argument("--link", action="store_true", help="Hard-link the files that need no change instead of copying them")
+    parser.add_argument("--serve", type=int, metavar="PORT", help="Serve the copy on this port after building it")
+    args = parser.parse_args()
+    count = build(args.out, args.base, args.link)
+    print(f"{count['screens']} screens and {count['files']} files, {count['bytes'] / 1e6:.0f} MB, in {args.out}")
+    if args.serve:
+        serve(args.out, args.base, args.serve)
+
+
+if __name__ == "__main__":
+    main()
