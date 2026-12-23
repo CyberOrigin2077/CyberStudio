@@ -43,6 +43,7 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 18. `search_physics_policy(rollouts=600, seed=0, start_policy=None, agent_model=None)`: a starting point when you have no policy: random search over one joint offset, then a full score. Read the policy it returns and improve on it.
 19. `get_physics_board(level="pinch")`: this machine's board for the level. Every entry is played again on starts drawn from the policy itself.
 20. `submit_physics_policy(policy=None, run=None, author="", agent_model=None)`: enter a policy on that board.
+21. `record_physics_clip(policy=None, run=None, pad_friction=None, start=None, grams=None, compare=True, format=None)`: record one rollout as a short video file you can send, with a still of its last picture and a caption. The recording alone is on the left and the policy on the right. `grams`, or a friction the level does not score, makes it a what-if and never a score.
 
 ## The physics level
 
@@ -52,6 +53,9 @@ The practice model above has no physics. The level `pinch` does: a three-finger 
 2. Write a policy as data, or call `search_physics_policy` for a first one.
 3. `run_physics_policy`, read which check failed in which cell, change the policy, and run again.
 4. Give the user the points with the evidence line, and the `watch` address if they want to see the rollout.
+5. `record_physics_clip` writes a video of one rollout. Send the file with its `caption` through whatever channel you have.
+
+The skill `cyberstudio-hand` is the same level for an agent with a shell and no MCP: the `cyberstudio play` commands, and nothing else.
 
 ## A good first session
 

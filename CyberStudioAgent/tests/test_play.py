@@ -3,6 +3,7 @@
 import copy
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -102,15 +103,16 @@ class LevelTests(unittest.TestCase):
             told = mcp_server.execute_tool("get_physics_level", {})
             self.assertEqual((told["physics_available"], told["score"]["of"]), (False, 63))
             self.assertIn(INSTALL_HINT, told["physics_missing"])
-            for tool in ("run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy"):
+            for tool in ("run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip"):
                 with self.assertRaisesRegex(RuntimeError, re.escape(INSTALL_HINT), msg=tool):
                     mcp_server.execute_tool(tool, {"policy": {"kind": "linear"}})
 
     def test_the_agent_is_told_the_evidence_of_the_level(self):
         self.assertIn("physics_rollout", mcp_server.INSTRUCTIONS)
         names = [t["name"] for t in mcp_server.TOOLS_SCHEMA]
-        for tool in ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy"):
+        for tool in ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip"):
             self.assertIn(tool, names)
+        self.assertIn("record_physics_clip", mcp_server.INSTRUCTIONS)
         self.assertNotIn("code", json.dumps(next(t for t in mcp_server.TOOLS_SCHEMA if t["name"] == "run_physics_policy")["inputSchema"]))
 
 
@@ -264,6 +266,135 @@ class RolloutTests(unittest.TestCase):
         self.assertEqual(([len(row) for row in out["grid"]], out["cells"]), ([9] * 7, 63))
         self.assertIn(f"/play?run={self.got['run']}", out["watch"])
         self.assertEqual([p.name for p in home.iterdir()], ["play"])
+
+
+@unittest.skipUnless(PHYSICS, NEEDS)
+class NoDisplayTests(unittest.TestCase):
+    def test_where_nothing_can_be_drawn_no_file_is_begun_and_the_error_says_what_to_do(self):
+        from cyberstudio.play import clip
+        level, out = load_level(), Path(tempfile.mkdtemp(prefix="cyberstudio-noclip-")) / "none.mp4"
+        refusal = PlayError("no context could be opened here. " + clip.NO_CONTEXT[True])
+        with mock.patch.object(clip, "_open_gl", side_effect=refusal), mock.patch.object(clip.run, "evaluate") as scored, \
+                mock.patch.object(clip.subprocess, "Popen") as started:
+            with self.assertRaises(PlayError) as caught:
+                clip.record(level, level.doc["starter"]["policy"], out=str(out))
+        self.assertEqual((scored.called, started.called, list(out.parent.iterdir())), (False, False, []))
+        for words in ("sandbox", "record_physics_clip"):
+            self.assertIn(words, str(caught.exception))
+        self.assertIn("EGL or OSMesa", clip.NO_CONTEXT[False])
+
+
+def can_draw() -> bool:
+    """Whether an OpenGL context opens without a window here. Asked in a process of its own, as `cyberstudio doctor` does."""
+    if not PHYSICS:
+        return False
+    probe = subprocess.run([sys.executable, "-c", "from cyberstudio.play.clip import _open_gl; _open_gl(64, 64).free()"],
+                           cwd=_env.ROOT, env=_env.child_env(), capture_output=True, timeout=60)
+    return probe.returncode == 0
+
+
+@unittest.skipUnless(can_draw(), "a clip needs numpy, mujoco and an OpenGL context without a window")
+class ClipTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from cyberstudio.play import clip
+        cls.clip, cls.level = clip, load_level()
+        cls.policy = cls.level.doc["starter"]["policy"]
+        cls.score = run.evaluate(cls.level, run._factory(cls.level, run.normalize(cls.level, cls.policy)))
+        cls.out = Path(tempfile.mkdtemp(prefix="cyberstudio-clip-"))
+
+    def cell(self, pad, start):
+        return next(c for c in self.score["cells"] if (c["pad_friction"], c["start"]) == (pad, start))
+
+    def test_a_clip_shows_the_rollout_the_score_judges(self):
+        got = self.clip.record(self.level, self.policy, grid=self.score["grid"], out=str(self.out / "one.png"), fmt="apng")
+        pad, start = got["pad_friction"], got["start"]
+        row = self.level.doc["score"]["pad_friction"].index(pad)
+        # left to itself the clip shows a rollout the policy holds and the recording does not
+        self.assertEqual((self.score["grid"][row][start], self.level.doc["baseline"]["grid"][row][start]), (1, 0))
+        self.assertEqual(got["cells"]["policy"], self.cell(pad, start))
+        self.assertEqual((got["cells"]["reference"]["ok"], got["verdicts"]), (False, {"reference": got["verdicts"]["reference"], "policy": "CARRIED AND SET DOWN"}))
+        self.assertEqual((got["what_if"], got["evidence"], got["format"]), (False, "physics_rollout", "apng"))
+        self.assertTrue(got["caption"].startswith("Simulation. One rollout, "), got["caption"])
+        self.assertIn(f"start {start + 1} of 9", got["caption"])
+        data, still = Path(got["file"]).read_bytes(), Path(got["still"]).read_bytes()
+        self.assertEqual((data[:8], data[12:16], still[:8]), (b"\x89PNG\r\n\x1a\n", b"IHDR", b"\x89PNG\r\n\x1a\n"))
+        frames = int.from_bytes(data[data.index(b"acTL") + 4:data.index(b"acTL") + 8], "big")
+        self.assertEqual((frames, data.count(b"fcTL")), (data.count(b"fdAT") + 1, frames))
+        self.assertGreater(frames, 60)
+        # the still is the picture as it was drawn: two rollouts side by side
+        self.assertEqual((int.from_bytes(still[16:20], "big"), int.from_bytes(still[20:24], "big")), (2 * self.clip.PANEL, self.clip.PANEL))
+        self.assertEqual((got["width"], got["height"], got["bytes"]), (self.clip.PANEL, self.clip.PANEL // 2, len(data)))
+
+    def test_another_weight_or_an_unscored_friction_is_a_what_if_and_says_so(self):
+        heavy = self.clip.record(self.level, self.policy, pad_friction=0.8, start=0, mass_kg=0.2, compare=False, out=str(self.out / "heavy.png"), fmt="apng")
+        self.assertEqual((heavy["what_if"], list(heavy["cells"]), heavy["mass_kg"]), (True, ["policy"], 0.2))
+        self.assertIn("a piece of 200 g instead of 50 g", heavy["caption"])
+        self.assertTrue(heavy["caption"].endswith("A what-if, not a score."), heavy["caption"])
+        self.assertIn("what-if", heavy["say"])
+        self.assertIn("not part of any score", heavy["say"])
+        between = self.clip.record(self.level, None, pad_friction=0.5, start=0, out=str(self.out / "between.png"), fmt="apng")
+        self.assertEqual((between["what_if"], list(between["cells"])), (True, ["reference"]))
+        scored = self.clip.record(self.level, None, pad_friction=0.8, start=2, out=str(self.out / "scored.png"), fmt="apng")
+        self.assertEqual((scored["what_if"], scored["cells"]["reference"]["ok"]), (False, bool(self.level.doc["baseline"]["grid"][0][2])))
+        # the weight of the level is back for the next score
+        self.assertEqual(run.evaluate(self.level)["grid"], self.level.doc["baseline"]["grid"])
+        for bad in ({"start": 99}, {"pad_friction": 9.0}, {"mass_kg": 50.0}, {"fmt": "avi"}):
+            with self.assertRaises(PlayError, msg=str(bad)):
+                self.clip.record(self.level, None, **{"pad_friction": 0.8, "start": 0, "out": str(self.out / "bad.png"), **bad})
+
+    def test_the_verdict_on_the_picture_is_the_check_that_failed(self):
+        placed = self.level.doc["score"]["checks"]["placed"]
+        cell = {"ok": False, "lifted": True, "carried": True, "placed": False, "final_xy_mm": 5.0, "final_speed_mm_s": 55.0}
+        self.assertEqual(self.clip._words(cell, placed)[0], "NOT AT REST AT THE END")
+        self.assertIn("55 mm/s", self.clip._words(cell, placed)[1])
+        self.assertEqual(self.clip._words({**cell, "final_xy_mm": 500.0}, placed)[0], "NOT SET DOWN IN PLACE")
+        self.assertEqual(self.clip._words({**cell, "carried": False}, placed)[0], "NOT CARRIED")
+        self.assertEqual(self.clip._words({**cell, "lifted": False}, placed)[0], "NOT LIFTED")
+        self.assertEqual(self.clip._words({**cell, "ok": True}, placed)[0], "CARRIED AND SET DOWN")
+        # the same words as the replay page
+        page = (WEB_ROOT / "play.html").read_text(encoding="utf-8")
+        for words in ("CARRIED AND SET DOWN", "NOT LIFTED", "NOT CARRIED", "NOT AT REST AT THE END", "NOT SET DOWN IN PLACE"):
+            self.assertIn(f"'{words}'", page)
+
+    def test_the_command_line_and_the_agent_record_into_the_home_folder(self):
+        home = Path(tempfile.mkdtemp(prefix="cyberstudio-clip-cli-"))
+        policy = home / "policy.json"
+        policy.write_text(json.dumps(self.policy), encoding="utf-8")
+        ran = _env.cli("play", "clip", str(policy), "--friction", "0.8", "--start", "2", "--format", "apng", "--json", home=home)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        out = json.loads(ran.stdout)
+        self.assertEqual((out["start"], out["pad_friction"], out["cells"]["policy"]), (1, 0.8, self.cell(0.8, 1)))   # the command line counts starts from 1
+        self.assertEqual(Path(out["file"]).parent, (home / "play" / "pinch" / "clips").resolve())
+        shown = _env.cli("play", "clip", "--friction", "0.8", "--start", "1", "--format", "apng", home=home)
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertIn("Simulation. One rollout, fingertip friction 0.80, start 1 of 9", shown.stdout)
+        refused = _env.cli("play", "clip", "--start", "12", home=home)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("1 to 9", refused.stderr)
+        code = ("import json\nfrom cyberstudio import mcp_server as m\nfrom cyberstudio.play.level import load_level\n"
+                "out = m.execute_tool('record_physics_clip', {'policy': load_level().doc['starter']['policy'], 'pad_friction': 0.8, 'start': 1, 'grams': 80, 'format': 'apng'})\n"
+                "print(json.dumps(out))")
+        ran = subprocess.run([sys.executable, "-c", code], cwd=_env.ROOT, env=_env.child_env(home), capture_output=True, text=True, timeout=120)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        out = json.loads(ran.stdout)
+        self.assertEqual((out["what_if"], out["start"], sorted(out["cells"])), (True, 1, ["policy", "reference"]))
+        self.assertTrue(all(isinstance(line, str) and line.startswith("friction 0.80 start 1:") for line in out["cells"].values()), out["cells"])
+        self.assertTrue(Path(out["file"]).is_file() and Path(out["still"]).is_file())
+        self.assertEqual(sorted(p.name for p in home.iterdir()), ["play", "policy.json"])
+        self.assertEqual(sorted(p.name for p in (home / "play" / "pinch").iterdir()), ["clips"])
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "mp4 and gif are written by ffmpeg")
+    def test_with_ffmpeg_a_clip_is_a_video(self):
+        got = self.clip.record(self.level, None, pad_friction=0.8, start=0, out=str(self.out / "one.mp4"))
+        data = Path(got["file"]).read_bytes()
+        self.assertEqual((got["format"], data[4:8], got["width"]), ("mp4", b"ftyp", self.clip.PANEL))
+        self.assertTrue(Path(got["still"]).name == "one.end.png" and Path(got["still"]).is_file())
+        with mock.patch("shutil.which", return_value=None):
+            with self.assertRaisesRegex(PlayError, "ffmpeg"):
+                self.clip.record(self.level, None, pad_friction=0.8, start=0, out=str(self.out / "two.gif"), fmt="gif")
+            fallback = self.clip.record(self.level, None, pad_friction=0.8, start=0, out=str(self.out / "three.png"))
+            self.assertEqual(fallback["format"], "apng")
 
 
 if __name__ == "__main__":

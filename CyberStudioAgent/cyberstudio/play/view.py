@@ -49,6 +49,7 @@ def level_view(st: Style, s: Dict[str, Any]) -> List[str]:
         [("cyberstudio play search", "cyan"), "random search for a first policy; writes policy.json"],
         [("cyberstudio play run policy.json", "cyan"), "score a policy written as data"],
         [("cyberstudio play run policy.py", "cyan"), "score a policy written as code: def policy(observation)"],
+        [("cyberstudio play clip policy.json", "cyan"), "record one rollout as a short video you can send"],
         [("cyberstudio play submit policy.json", "cyan"), "enter a policy on this machine's board"],
     ])
     lines += ["", *[st.dim(line) for line in wrap(s["evidence_meaning"], st.width)]]
@@ -131,3 +132,15 @@ def placement_view(st: Style, out: Dict[str, Any]) -> List[str]:
         ["Note", (out["note"], "yellow")],
     ]
     return [st.bold(f"Entered level `{out['level']}` as entry {out['entry_id']}")] + table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+
+def clip_view(st: Style, out: Dict[str, Any]) -> List[str]:
+    size = f"{out['bytes'] / 1e6:.1f} MB" if out["bytes"] >= 1e6 else f"{out['bytes'] / 1e3:.0f} kB"
+    rows = [["Clip", out["file"]], ["Still", out["still"]], ["Rollout", out["rollout"]]]
+    for who, label in (("reference", "The recording alone"), ("policy", "With the policy")):
+        if who in out["cells"]:
+            rows.append([label, (out["verdicts"][who], "green" if out["cells"][who]["ok"] else "red")])
+    rows.append(["Caption", out["caption"]])
+    lines = [st.bold("A clip of one rollout") + st.dim(f"  {out['format']} {st.dot()} {out['seconds']} s {st.dot()} {out['width']}x{out['height']} {st.dot()} {size} {st.dot()} evidence {out['evidence']}"), ""]
+    lines += table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+    lines += ["", *[(st.warn if out["what_if"] else st.dim)(line) for line in wrap(out["say"], st.width)]]
+    return lines

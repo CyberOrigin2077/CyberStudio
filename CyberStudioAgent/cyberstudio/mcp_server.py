@@ -45,7 +45,9 @@ INSTRUCTIONS = (
     "then get_morning_report. open_workspace gives the user a 3D page to watch. "
     "The physics level is the one place with contact physics: get_physics_level, then run_physics_policy with a "
     "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
-    "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts."
+    "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts. "
+    "record_physics_clip writes a short video of one rollout that you can send to the person you work for: send its "
+    "caption with it."
 )
 
 TOOLS_SCHEMA = [
@@ -284,6 +286,23 @@ TOOLS_SCHEMA = [
             },
         },
     },
+    {
+        "name": "record_physics_clip",
+        "description": "Record one rollout of the physics level as a short video file (about 9 seconds) that you can send to the person you work for. On the left the recorded grasp with nothing added, on the right the same rollout with the policy, and the verdict of the level on the last picture. Pass 'policy' or the 'run' id of an earlier run; with neither the reference is recorded alone. What 'pad_friction' and 'start' leave open is chosen for you: the most slippery rollout the policy holds and the reference does not. 'grams', or a 'pad_friction' the level does not score, makes the clip a what-if: something to look at, never part of a score, and the picture says so. Returns the file, a still of the last picture and a caption to send with it. Draws with OpenGL on this machine; mp4 and gif need ffmpeg, apng needs nothing. Simulation only.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document. Omit, and omit 'run', to record the reference alone."},
+                "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine."},
+                "pad_friction": {"type": "number", "description": "Fingertip friction of the rollout, 0.01 to 5. The level scores 0.8, 0.6, 0.4, 0.3, 0.2, 0.15 and 0.1; any other value is a what-if."},
+                "start": {"type": "integer", "minimum": 0, "description": "Which start, counted from 0 as in the cells of run_physics_policy."},
+                "grams": {"type": "number", "description": "Weigh the piece differently, 1 to 2000. A what-if, never part of a score."},
+                "compare": {"type": "boolean", "default": True, "description": "False records the policy alone, without the recording next to it."},
+                "format": {"type": "string", "enum": ["mp4", "gif", "apng"], "description": "Default: mp4 when ffmpeg is installed, else apng."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
 ]
 
 # What each tool does to the machine, for apps that ask their user before a tool that changes something.
@@ -312,7 +331,7 @@ def _stop_workspace() -> None:
     _WORKSPACE_PROC = None
 
 
-PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy")
+PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip")
 
 
 def _cell_line(c: Dict[str, Any]) -> str:
@@ -329,7 +348,8 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     if name == "get_physics_level":
         out = level.summary()
         out["examples"] = [{k: ex[k] for k in ("id", "title", "what", "points", "of", "by_friction") if k in ex} for ex in level.doc.get("examples") or []]
-        out["how"] = ("run_physics_policy scores a policy; search_physics_policy gives a starting point; submit_physics_policy enters one on this machine's board. "
+        out["how"] = ("run_physics_policy scores a policy; search_physics_policy gives a starting point; record_physics_clip writes a short video of one rollout "
+                      "that you can send; submit_physics_policy enters a policy on this machine's board. "
                       "A policy written as Python runs from a shell only: cyberstudio play run policy.py")
         return out
     ready, missing = physics_ready()
@@ -345,6 +365,13 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         if policy is None:
             raise PlayError("Pass 'policy' or the 'run' id of an earlier run. The reference alone is already on the board.")
         return play_board.submit(level.id, policy, author=str(args.get("author") or ""), agent=agent)
+    if name == "record_physics_clip":
+        from cyberstudio.play import clip as play_clip
+        grams = args.get("grams")
+        out = play_clip.record(level, policy, pad_friction=args.get("pad_friction"), start=args.get("start"), mass_kg=None if grams is None else float(grams) / 1000.0,
+                               compare=args.get("compare") is not False, fmt=args.get("format") or None)
+        out["cells"] = {who: _cell_line(cell) for who, cell in out["cells"].items()}
+        return out
     search = None
     if name == "search_physics_policy":
         search = play_run.search(level, rollouts=max(100, min(int(args.get("rollouts") or play_run.SEARCH_DEFAULT), 1500)), seed=int(args.get("seed") or 0),

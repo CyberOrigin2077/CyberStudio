@@ -8,7 +8,7 @@ cyberstudio — command line.
   cyberstudio mcp                       Serve MCP over stdio (any MCP client; also packaged as an agent plugin)
   cyberstudio connect [app]             Add this copy to Claude, ChatGPT or Claude Code, and say what was written
   cyberstudio practice [--seed N]       Practice the Assembling Christmas chain or one of its policies
-  cyberstudio play [run|search|board|submit]   Physics level: your own policy on a recorded grasp, in CPU MuJoCo
+  cyberstudio play [run|search|clip|board|submit]   Physics level: your own policy on a recorded grasp, in CPU MuJoCo
   cyberstudio verify <certificate.json> Re-run a practice or a physics level from its certificate and compare
   cyberstudio skill list|info|validate  Inspect and check skill packages
   cyberstudio plan <skill>              Commands that train and evaluate a skill in physics (CUDA machine)
@@ -268,6 +268,26 @@ def _cmd_play(args) -> int:
         out = play_board.submit(level.id, data_policy(args.file), author=args.author, agent=agent)
         _print(out) if args.json else _show(view.placement_view(st, out))
         return 0
+    if args.action == "clip":
+        from .play import clip as play_clip
+        starts = len(level.doc["score"]["starts_mm"])
+        if args.start is not None and not 1 <= args.start <= starts:
+            raise PlayError(f"--start is the column of the grid, 1 to {starts}.")
+        doc = python_file = None
+        if args.file and args.file.endswith(".py"):
+            python_file = args.file
+        elif args.file and Path(args.file).is_file():
+            doc = json.loads(Path(args.file).read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and isinstance(doc.get("policy"), dict):      # a certificate or an entry: the policy inside it
+                doc = doc["policy"].get("document", doc["policy"])
+        elif args.file:
+            doc = run.policy_of(level, args.file)
+        if (doc is not None or python_file) and args.start is None and sys.stderr.isatty() and not args.json:
+            print("Choosing the rollout to show; scoring the policy first when it has no certificate here ...", file=sys.stderr)
+        out = play_clip.record(level, doc, python_file=python_file, pad_friction=args.friction, start=None if args.start is None else args.start - 1,
+                               mass_kg=None if args.grams is None else args.grams / 1000.0, compare=not args.no_compare, out=args.out, fmt=args.format)
+        _print(out) if args.json else _show(view.clip_view(st, out))
+        return 0
     title, policy_file = "The reference alone, nothing added", None
     if args.action == "search":
         note = sys.stderr.isatty() and not args.json
@@ -503,14 +523,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=_cmd_verify)
 
     p = sub.add_parser("play", help="Physics level: run a policy of your own on a recorded grasp, in CPU MuJoCo")
-    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "board", "submit"],
+    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "clip", "board", "submit"],
                    help="info: the level and how to play (default). run: score a policy. search: random search for a starting point. "
-                        "board, submit: this machine's board")
-    p.add_argument("file", nargs="?", help="policy.json (data) or policy.py (code) for run; policy.json for submit, or to continue a search from")
+                        "clip: record one rollout as a short video file. board, submit: this machine's board")
+    p.add_argument("file", nargs="?", help="policy.json (data) or policy.py (code) for run and clip; policy.json for submit, or to continue a search from. "
+                                           "clip also takes the id of a run kept here, or nothing for the reference alone")
     p.add_argument("--level", default="pinch")
     p.add_argument("--rollouts", type=int, default=600, help="How many rollouts a search may spend (the default takes about half a minute on a recent laptop)")
     p.add_argument("--seed", type=int, default=0, help="Seed of the search. The same seed gives the same policy")
-    p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json)")
+    p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json). clip: where to write the video")
+    p.add_argument("--friction", type=float, default=None, help="clip: fingertip friction of the rollout. One the level does not score makes the clip a what-if")
+    p.add_argument("--start", type=int, default=None, help="clip: which start, as the column of the grid counted from 1. Default: the most slippery rollout the policy holds and the reference does not")
+    p.add_argument("--grams", type=float, default=None, help="clip: weigh the piece differently. A what-if, never part of a score")
+    p.add_argument("--format", default=None, choices=["mp4", "gif", "apng"], help="clip: mp4 and gif need ffmpeg, apng needs nothing (default mp4 when ffmpeg is installed)")
+    p.add_argument("--no-compare", action="store_true", help="clip: the policy alone, without the recording next to it")
     p.add_argument("--author", default="", help="Who enters (submit). Declared, not checked")
     p.add_argument("--agent-model", default="", help="The model that directed the run. Recorded as declared, not checked")
     p.add_argument("--json", action="store_true")

@@ -82,6 +82,34 @@ class ManifestTests(unittest.TestCase):
             self.assertIn(phrase, text)
         self.assertNotIn("21-DoF", text)
 
+    def test_the_hand_skill_is_one_file_for_an_agent_with_a_shell(self):
+        from cyberstudio import cli
+        folder = PLUGIN / "skills" / "cyberstudio-hand"
+        self.assertEqual([p.name for p in folder.iterdir()], ["SKILL.md"])
+        text = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(text.isascii())
+        front = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        fields = dict(line.split(": ", 1) for line in front.group(1).splitlines())
+        self.assertEqual(fields["name"], folder.name)                                   # the name of a skill is the name of its folder
+        self.assertLess(len(fields["description"]), 160)
+        self.assertIn("Simulation only", fields["description"])
+        self.assertEqual(json.loads(fields["metadata"]), {"openclaw": {"requires": {"bins": ["cyberstudio"]}}})
+        # every command the skill names is one the command line has
+        source = (PLUGIN / "cyberstudio" / "cli.py").read_text(encoding="utf-8")
+        actions = set(re.search(r'"action", nargs="\?", default="info", choices=\[(.*?)\]', source).group(1).replace('"', "").split(", "))
+        named = set(re.findall(r"cyberstudio play (\w+)", text))
+        self.assertTrue({"info", "run", "search", "clip"} <= named <= actions, named)
+        flags = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", text))
+        self.assertEqual(sorted(flag for flag in flags if f'"{flag}"' not in source), [])
+        self.assertTrue({"--json", "--grams", "--friction", "--start"} <= flags, flags)
+        self.assertTrue(callable(cli.main))
+        for phrase in ("Everything here is simulation", "It is not a score", "never say a real hand did anything", "assumed, not measured",
+                       "Never state a score you did not get back", "your own memory", "your own scheduler", "with the `caption`"):
+            self.assertIn(phrase, text)
+        for tool in ("get_physics_level", "run_physics_policy", "record_physics_clip"):
+            self.assertIn(tool, [t["name"] for t in TOOLS_SCHEMA])
+            self.assertIn(f"`{tool}`", text)
+
 
 class PluginRunTests(unittest.TestCase):
     def setUp(self):

@@ -5,6 +5,7 @@ import os
 import platform
 import shutil
 import socket
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -107,6 +108,29 @@ def _physics_check() -> Dict[str, str]:
     return _check("Physics level", "ok", f"{', '.join(found)}: `cyberstudio play` runs here. Its numbers are simulation only")
 
 
+def _clip_check() -> Dict[str, str]:
+    from .play.level import physics_ready
+    if not physics_ready()[0]:
+        return _check("Clips", "missing", "need the physics level", "Optional. `cyberstudio play clip` records a rollout as a short video you can send.")
+    # In a process of its own: a broken graphics driver can take the process that asks down with it.
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in (str(Path(__file__).resolve().parent.parent), os.environ.get("PYTHONPATH", "")) if p)}
+    try:
+        drawn = subprocess.run([sys.executable, "-c", "from cyberstudio.play.clip import _open_gl; _open_gl(64, 64).free()"],
+                               env=env, capture_output=True, timeout=40).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        drawn = False
+    if not drawn:
+        if sys.platform == "darwin":
+            return _check("Clips", "missing", "no OpenGL context opens from where this command runs",
+                          "Optional. On a Mac that is a sandbox keeping the command away from the display. `cyberstudio play clip` works outside it, "
+                          "and so does `record_physics_clip` of a `cyberstudio` MCP server your client started. Scores do not need it.")
+        return _check("Clips", "missing", "no OpenGL context opens without a window on this machine",
+                      "Optional. On Linux without a screen install EGL or OSMesa, for example `apt install libegl1 libosmesa6`. Scores do not need it.")
+    if shutil.which("ffmpeg"):
+        return _check("Clips", "ok", "OpenGL opens without a window, ffmpeg writes mp4 and gif: `cyberstudio play clip` records a rollout here")
+    return _check("Clips", "ok", "OpenGL opens without a window: `cyberstudio play clip` writes an animated PNG here", "Install ffmpeg for mp4 and gif.")
+
+
 def _tool_check(name: str, command: str, hint: str) -> Dict[str, str]:
     path = shutil.which(command)
     return _check(name, "ok", path) if path else _check(name, "missing", "not on the PATH", hint)
@@ -180,7 +204,7 @@ def run_checks(port: int = 8791) -> List[Dict[str, str]]:
     python = (_check("Python", "ok", f"{version} at {sys.executable}") if sys.version_info >= MIN_PYTHON
               else _check("Python", "fail", f"{version} at {sys.executable}", f"CyberStudio needs Python {needs} or newer."))
     return [
-        python, _home_check(), _bodies_check(), _hub_check(), _engine_check(), _physics_check(), _mimic_check(),
+        python, _home_check(), _bodies_check(), _hub_check(), _engine_check(), _physics_check(), _clip_check(), _mimic_check(),
         _tool_check("lark-cli", "lark-cli", "Optional. Only `cyberstudio practice --feishu` sends through it."),
         _chrome_check(), _port_check(port), _readline_check(),
     ]

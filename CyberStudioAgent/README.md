@@ -155,7 +155,7 @@ Windows and Linux were not tested.
 
 **The `/mcp` address has no password.** It is the same trust as the page next to it: on `127.0.0.1` only programs on your machine reach it, and a web page from another site is turned away (403). With `--host 0.0.0.0` or a tunnel, anyone who can reach the address can drive the hands and read the files of these bodies.
 
-**As a plugin.** The folder is an agent plugin: one MCP server, one skill file, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
+**As a plugin.** The folder is an agent plugin: one MCP server, two skill files, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
 
 ```bash
 # Claude Code
@@ -177,7 +177,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Client | Manifest | Checked on macOS |
 |---|---|---|
 | Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
-| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 20 now) |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 21 now) |
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
@@ -223,7 +223,7 @@ cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
 cyberstudio practice --agent-model <model>   # record who directed the run (declared)
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
-cyberstudio play [run|search|board|submit]   # the physics level: a policy of your own, in CPU simulation (needs numpy and mujoco)
+cyberstudio play [run|search|clip|board|submit]   # the physics level: a policy of your own, in CPU simulation (needs numpy and mujoco)
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio backends                         # which practice backends work on this machine
@@ -376,6 +376,8 @@ cyberstudio play info --json                 # the same as data: every entry of 
 cyberstudio play search [--rollouts 600] [--seed 0] [policy.json]   # random search, written to policy.json
 cyberstudio play run [policy.json | policy.py]                      # 63 rollouts, the grid, a certificate
 cyberstudio verify <certificate.json>        # play a certificate again and compare
+cyberstudio play clip [policy.json | policy.py | <run id>]          # one rollout as a short video you can send
+cyberstudio play clip policy.json --grams 120 --friction 0.3 --start 2   # a what-if: another weight, a chosen rollout
 cyberstudio play submit policy.json --author <name>                 # enter it on this machine's board
 cyberstudio play board
 ```
@@ -392,6 +394,10 @@ A policy written as data is a `cyberstudio.policy/v1` document of kind `schedule
 
 Every run writes a certificate (`cyberstudio.play-cert/v1`) into `play/<level>/runs/` in the home folder: the policy, a hash of the level's code and files, the grid, the numbers of every cell, and the versions it was made with. The page at `/play` lists the runs of this machine and replays any cell of a data policy: the hand and the piece in 3D, the contact force on each pad, the height of the piece and its distance from the recording. It can also score the policy in its text box and search for one.
 
+`cyberstudio play clip` records one rollout as a short video: the recording alone on the left, the same rollout with the policy on the right, the word SIMULATION on every picture and the verdict of the level on the last one. It draws the states of the same rollout the score judges, with MuJoCo's own renderer, into `play/<level>/clips/` in the home folder, and prints a caption to send with the file and a still of the last picture. Left to itself it shows the most slippery rollout the policy holds and the recording does not. `--grams`, or a `--friction` the level does not score, makes the clip a what-if: the picture and the caption say that it is not part of any score. mp4 and gif need ffmpeg; without it the clip is an animated PNG at half the size.
+
+For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](skills/cyberstudio-hand/SKILL.md) is this level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of this package. It was tried once, with Codex 0.146.0 on macOS and one sentence from its owner. Codex found the skill in `.agents/skills` by itself, practised with `cyberstudio play search`, and its certificate re-runs. Its command sandbox hides the display, so `cyberstudio play clip` could not draw there; Codex drew a flat picture of its own and said so. The same clip came out of `record_physics_clip` over MCP, which runs outside that sandbox. It was not tried inside any other agent.
+
 The board is scored by the machine it runs on. An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be typed in and the public starts cannot be learned by heart.
 
 **What this is not.**
@@ -400,6 +406,8 @@ The board is scored by the machine it runs on. An entry is played again on 12 st
 - The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. The friction of the real fingertips was not measured. The gift box is not simulated.
 - The same policy gives the same result every time on one machine. Whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
 - Everything runs on your machine and the starts are public, so a policy can be tuned to them and the board's noise can be mined. Places that count need a hosted board with held-back starts.
+- A clip was drawn on macOS only. On Linux without a screen it needs EGL or OSMesa, and that was not tried. Inside a sandbox that hides the display, as the command sandbox of Codex does on macOS, it cannot be drawn at all; the MCP tool can, because the server runs outside. The score needs none of this.
+- The checks look at where the piece ends and whether it lies still, not at which way up it lies. A clip can show a piece set down on its edge with the verdict that it was set down.
 - The numbers in this section were measured on the machine that built the level. In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
 
 The level's files are in `cyberstudio/play/levels/pinch/`. `tools/pipeline/level.py` writes them from the pinch scene, checks that the level's model is that scene, and writes the rollouts the static copy shows.
@@ -456,8 +464,9 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `search_physics_policy` | A first policy by random search (`rollouts`, `seed`, `start_policy`), returned as data |
 | `get_physics_board` | This machine's board for the level. Every entry is played again |
 | `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared |
+| `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
 
-The five physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
+The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 ## Files of a body
 
@@ -479,7 +488,7 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 242 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
+python3 -m unittest discover -s tests        # 249 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
