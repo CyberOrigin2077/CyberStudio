@@ -3,9 +3,10 @@
 window.CloseUp = page => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const list = { lighter: ['Igniter', 'Rigid + flame'], santa: ['Santa tin', 'Glazed ceramic'], gift: ['Gift box', 'Rigid + ribbon'],
+  const list = { lighter: ['Long lighter', 'Rigid + flame'], santa: ['Santa jar', 'Glazed ceramic'], gift: ['Gift box', 'Rigid + ribbon'],
     snowman: ['Snowman', 'Plush'], sofa: ['Sofa', 'Rigid + fleece'], tree: ['Christmas tree', 'Rigid + foliage'] };
   const keys = Object.keys(list), modes = { hold: 'Take', pinch: 'Pinch', touch: 'Stroke' };
+  const how = { touch: 'Move over the object to stroke it. Press to push harder.', other: $('how').textContent };
   let scene = null, making = null, active = false, wanted = null, mode = 'hold';
   const asked = () => { const key = new URLSearchParams(location.search).get('scene'); return keys.includes(key) ? key : null; };
 
@@ -22,7 +23,7 @@ window.CloseUp = page => {
     mode = s.mode;
     buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === s.mode));
     $('press').textContent = s.mode === 'touch' ? s.pressed ? 'Ease off' : 'Press' : s.pressed ? 'Let go' : s.mode === 'pinch' ? 'Pinch it' : 'Take it';
-    $('tip').textContent = s.tip;
+    $('tip').textContent = s.tip; $('how').textContent = how[s.mode] || how.other;
     $('status').textContent = s.doing[0].toUpperCase() + s.doing.slice(1);
     const rows = [['Action', modes[s.mode]], ['Lifted', Math.round(s.height * 1000) + ' mm'], ['Tilt', Math.round(s.tilt) + '°'], ['Model mass', s.mass < 1 ? Math.round(s.mass * 1000) + ' g' : s.mass.toFixed(1) + ' kg']];
     const html = rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');

@@ -49,7 +49,7 @@
   .tag.typical { background: rgb(var(--amber-rgb) / .12); color: var(--amber); }
   .tag.observed { background: var(--ac-soft); color: var(--ac-hi); }
   .tag.assumed { background: rgb(var(--cr) / .08); color: var(--ink-3); }
-  #probes .group { font: 600 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-4); margin: 8px 2px 0; }
+  #probes .group { font: 600 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin: 8px 0 0; padding: 4px 8px; border-radius: 6px; background: var(--glass-flat); }
   .plot { margin-top: 9px; }
   .plot:first-of-type { margin-top: 0; }
   .plot-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); margin-bottom: 3px; }
@@ -125,7 +125,7 @@
         <div id="materials"></div>
       </div>
       <div class="card">
-        <h4>Recorded signals</h4>
+        <h4>Simulated signals</h4>
         <div id="plots"></div>
       </div>
       <div class="card">
@@ -524,7 +524,7 @@ $('scene-select').onchange = () => { location.search = '?scene=' + $('scene-sele
 (async function init() {
   try {
     const res = await fetch(`/assets/physics/${SCENE}.json.gz`);
-    if (!res.ok) throw new Error(`No recording for scene ${SCENE} (HTTP ${res.status}). Run tools/physics/build.py.`);
+    if (!res.ok) throw new Error(`The probes of scene ${SCENE} have not been simulated yet (HTTP ${res.status}).`);
     data = await res.json();
     // The deformable-object probes are one recording, listed under both scenes.
     const soft = await fetch('/assets/physics/soft.json.gz').then(r => r.ok ? r.json() : null).catch(() => null);

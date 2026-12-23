@@ -4,7 +4,7 @@ name: Publish the Studio screens to GitHub Pages
 # The copy is served under the path GitHub Pages gives this repository, or at the root of a host.
 on:
   push:
-    branches: [max]
+    branches: [main]
     paths:
       - 'CyberStudioAgent/**'
       - '.github/workflows/pages.yml'

@@ -74,7 +74,7 @@
       </a>
       <span class="brand-sep"></span>
       <span class="brand-page" id="title">Reference</span>
-      <span class="badge warn">TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY</span>
+      <span class="badge warn">TEACHER REPLAY · NOT A TRAINED POLICY</span>
     </div>
     <div class="head-tools">
       <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
@@ -411,11 +411,11 @@ const BACKDROP = 'The mat, the bench or table under it, the room and everything 
 // What each kind of reference is, in the badge, on the picture and in the legend.
 const KINDS = {
   teacher_replay: {
-    badge: 'TEACHER REPLAY · RECORDED SIMULATION · NOT A TRAINED POLICY', wm: 'SIMULATION · TEACHER REPLAY', tips: 'Fingertip contact flags (recorded)',
+    badge: 'TEACHER REPLAY · NOT A TRAINED POLICY', wm: 'SIMULATION · TEACHER REPLAY', tips: 'Fingertip contact flags (recorded)',
     note: 'Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. ',
   },
   kinematic_reference: {
-    badge: 'KINEMATIC REFERENCE · A PERSON\'S MOTION ON THE ROBOT HAND · NO PHYSICS', wm: 'KINEMATIC REFERENCE · NO PHYSICS', tips: 'Fingertip contact flags (from the glove)',
+    badge: 'KINEMATIC REFERENCE · NO PHYSICS', wm: 'KINEMATIC REFERENCE · NO PHYSICS', tips: 'Fingertip contact flags (from the glove)',
     note: 'Only what the reference holds is drawn: the wrist pose and the fingertip positions of the robot hand fitted to the person\'s hand, the contact flags of the glove, and the object pose. No simulator ran, so nothing here shows that the hand can hold the object. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The bottle is drawn from an estimated size: a cylinder for the body, a box for the head. ',
   },
 };

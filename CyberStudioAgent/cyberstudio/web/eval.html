@@ -45,6 +45,7 @@
   .verdict .v2 b { display: block; font-size: 16px; font-weight: 620; letter-spacing: -0.01em; }
   .verdict .v2 span { font-size: 12px; color: var(--ink-4); }
   .fact { margin-top: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgb(var(--amber-rgb) / .28); background: rgb(var(--amber-rgb) / .06); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .checks li em { white-space: nowrap; }
   @media (max-width: 1320px) { .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 312px; } #strip { gap: 4px; } .legend .opt { display: none; } }
   @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 300px; } #scope { min-height: 0; } #strip { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); row-gap: 8px; } #scope .pane-h { flex-wrap: wrap; } #strip button.join::after { display: none; } .legend { flex-wrap: wrap; row-gap: 4px; } }
 </style>
@@ -65,7 +66,7 @@
       <span class="count" id="clock"></span>
       <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed on agent review</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
+      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed by a person, agent reviewed</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
     </div>
     <div id="strip" role="group" aria-label="Steps"></div>
     <div class="pane-b"><canvas id="plot"></canvas></div>
@@ -121,34 +122,37 @@ function paint() {
   $('result').replaceChildren(...[
     el('div', { class: 'verdict' }, s.policy
       ? [el('div', { class: 'big' }, [mm(s.error_peak_mm), el('small', { text: 'mm' })]), el('div', { class: 'v2' }, [el('b', { style: `color:var(--${tone ? 'amber' : 'ac-hi'})`, text: 'Followed to the end' }), el('span', { text: 'largest error of the ' + s.object })])]
-      : [el('div', { class: 'big', style: 'color:var(--ink-4)', text: '—' }), el('div', { class: 'v2' }, [el('b', { style: 'color:var(--ink-3)', text: 'No policy yet' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds, not passed` })])]),
+      : [el('div', { class: 'big', style: 'color:var(--ink-4)', text: '—' }), el('div', { class: 'v2' }, [el('b', { style: 'color:var(--ink-3)', text: 'No policy yet' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds in the last run, not passed` })])]),
     s.note ? el('div', { class: 'fact', text: s.note }) : null,
+    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
     el('div', { class: 'sec' }, [el('h4', { text: 'Against the recording' }), el('ul', { class: 'checks' }, [
-      s.policy ? li(under ? '' : 'warn', `The ${s.object} stays on its path`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
+      s.policy ? li(under ? '' : 'warn', under ? `The ${s.object} stays on its path` : `The ${s.object}, over the ${doc.limit_mm} mm limit`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
       s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
       next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
-      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', s.policy ? (s.passed === 'automatic' ? 'automatic check' : 'agent review') + ' · ' + spent : 'not passed'),
+      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'automatic check' : 'a person, then agent review'),
       li('off', 'On a real hand', 'not run')])]),
-    s.break ? el('p', { class: 'cap', text: `Step ${next.n} starts from a reset: ${s.break}.` }) : null,
+    s.break ? el('p', { class: 'cap', text: `The join to step ${next.n} does not hold without a reset: ${s.break}.` }) : null,
     // Where this step sits in the chain, and the physical parameters its trajectory relies on.
     el('div', { class: 'sec', id: 'chain' }, [el('h4', { text: 'The chain' }), el('div', { class: 'kvs' }, [
       el('span', { text: 'Policies' }), el('span', { text: `${t.trained} of ${t.steps} steps` }),
       el('span', { text: 'Joins that hold' }), el('span', { text: `${t.joins_ok} of ${t.joins}` }),
-      el('span', { text: 'This step' }), el('span', { text: run ? `in one run, steps ${run.steps[0]} – ${run.steps[1]}` : 'on its own' })])]),
+      el('span', { text: 'This step' }), el('span', { text: run ? `in one run, steps ${run.steps[0]} – ${run.steps[1]}` : 'on its own' }),
+      el('span', { text: s.policy ? 'Trained' : 'Last training run' }), el('span', { text: spent })])]),
     el('div', { class: 'sec', id: 'physics' }, [el('h4', { text: 'Physical parameters' }), el('div', { class: 'kvs' }, [
       el('span', { text: 'Object' }), el('span', { text: s.object }),
       el('span', { text: 'Mass' }), el('span', { text: grams(s.mass_kg) + ' · assumed' }),
       el('span', { text: 'Friction' }), el('span', { text: s.friction + ' · assumed' })])]),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/mimic#step-' + s.n, text: s.policy ? 'See how it was trained →' : 'See the training so far →' }),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: 'Check the contact in CyberPhysics' }),
+    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: s.n === 8 ? 'Check the contact in CyberPhysics' : 'See one grasp checked in CyberPhysics' }),
     Flow.exchange('mimic'),
     el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
-      el('li', { text: `Everything on the right is simulated: two CyberDex hands with no arms, one step at a time. The ${s.object} weighs ${s.mass_kg * 1000 >= 1000 ? s.mass_kg.toFixed(2) + ' kg' : Math.round(s.mass_kg * 1000) + ' g'} and friction is ${s.friction}; both are assumed.` }),
-      el('li', { text: 'The policies were trained on an earlier model of the hand, with the last link of the thumb reversed. The hand is drawn as it was corrected since, and its thumb was solved again to touch the object where it did in the run. The numbers are from the original run.' }),
-      el('li', { text: `The simulation runs at ${s.slow === 2 ? 'half' : '1/' + s.slow} the person's speed. It is shown here at the person's speed.` }),
+      el('li', { text: (s.policy ? 'Everything on the right is simulated: two CyberDex hands with no arms, one step at a time.' : 'What plays on the right is the planned motion of two CyberDex hands with no arms. No policy and no physics run is behind it.') + ` The ${s.object} weighs ${s.mass_kg * 1000 >= 1000 ? s.mass_kg.toFixed(2) + ' kg' : Math.round(s.mass_kg * 1000) + ' g'} and friction is ${s.friction}; both are assumed.` }),
+      s.policy ? el('li', { text: 'The policies were trained on an earlier model of the hand, in which the last link of the thumb is reversed. The hand on show is the current model, with the thumb placed so that it touches the object where it did in the run. The numbers are from the original run.' }) : null,
+      s.policy ? el('li', { text: `The simulation runs at ${s.slow === 2 ? 'half' : '1/' + s.slow} the person's speed. It is shown here at the person's speed.` }) : null,
       el('li', { text: 'The error is the distance between the object and the path the policy was trained to follow, averaged over its key points.' + (s.n === 3 || s.n === 15 ? ' In this step that path differs from the recording.' : '') }),
-      run ? el('li', { text: `Steps ${run.steps[0]} to ${run.steps[1]} also ran in one go, from ${run.starts[0]} of ${run.starts[1]} starts, and were stopped only above ${doc.joined.limit_mm} mm. There the object was up to ${run.peak_mm} mm off from the recorded start${run.worst_mm > run.peak_mm ? ` and up to ${run.worst_mm} mm from the others` : ''}; the number above is from this step alone.` }) : null,
-      s.policy ? el('li', { text: 'One run from the recorded start. The automatic check was tightened while the project ran, so early steps passed an earlier version of it.' }) : null,
+      s.policy ? el('li', { text: 'One run from the start of that path.' + (s.passed === 'automatic' ? ' Early steps passed an earlier, less strict version of the automatic check.' : '') }) : null,
+      s.second ? el('li', { text: `The limit is for the ${s.object}. The ${s.second.object} has a path too, and its error is shown without a limit.` }) : null,
+      run ? el('li', { text: `Steps ${run.steps[0]} to ${run.steps[1]} also ran in one go, from ${run.starts[0]} of ${run.starts[1]} starts, and were stopped only above ${doc.joined.limit_mm} mm. Begun at the start of the path, the object was up to ${run.peak_mm} mm off it${run.worst_mm > run.peak_mm ? `; begun at the other starts, up to ${run.worst_mm} mm` : ''}. The number above is from this step alone.` }) : null,
       el('li', { text: 'Things the step does not move are set where the recording has them. They are not simulated. The recording has the glue gun 3 to 5 cm above the table, so it seems to float.' }),
     ].filter(Boolean))])].filter(Boolean));
 }
@@ -166,7 +170,10 @@ function draw() {
   if (e) {
     const ly = y(doc.limit_mm);
     ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(GL, ly); ctx.lineTo(W - GR, ly); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#f0c35a'; ctx.fillText(`limit ${doc.limit_mm} mm`, GL + 8, ly - 9);
+    // The label stands above the line, at the first place where the curve stays under it.
+    const word = `limit ${doc.limit_mm} mm`, w = ctx.measureText(word).width, gap = 4 + (W - GL - GR) / (e.length - 1), free = k => !e.some((v, i) => v >= doc.limit_mm && x(i / (e.length - 1)) > k - gap && x(i / (e.length - 1)) < k + w + gap);
+    let lx = GL + 8; while (lx + w < W - GR && !free(lx)) lx += 4;
+    ctx.fillStyle = '#f0c35a'; ctx.fillText(word, lx + w < W - GR ? lx : GL + 8, ly - 9);
     const line = () => { ctx.beginPath(); e.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](x(i / (e.length - 1)), y(v))); };
     line(); ctx.lineTo(x(1), floor); ctx.lineTo(x(0), floor); ctx.closePath(); ctx.fillStyle = 'rgb(64 208 232 / .14)'; ctx.fill();
     line(); ctx.strokeStyle = 'rgb(64 208 232)'; ctx.lineWidth = 1.6; ctx.stroke();

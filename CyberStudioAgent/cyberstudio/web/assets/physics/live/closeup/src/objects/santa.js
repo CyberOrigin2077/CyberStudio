@@ -1,4 +1,4 @@
-// Santa tin: a slip-cast, hand-painted cookie jar. +Z faces the viewer; the hat falls to the
+// Santa jar: a slip-cast, hand-painted cookie jar. +Z faces the viewer; the hat falls to the
 // viewer's left. The mesh carries what the glaze needs to know (see tools/export/santa.py):
 // vertex colour R = glaze pooled in a groove, G = open to the sky, B = distance to the next
 // colour, A = how convex the clay is there.
@@ -147,10 +147,10 @@ const curl = k => [-80 * k, 0, 100 * k, -60 * k];
 const unit = (...a) => a.map(x => x / Math.hypot(...a));       // a hinge axis must be exactly one long, or the hand never counts as still
 
 export default {
-  key: 'santa', name: 'Santa tin', url: 'assets/objects/santa.glb',
+  key: 'santa', name: 'Santa jar', url: 'assets/objects/santa.glb',
   tips: {
-    hold: 'Five fingers close over the hat and lift the whole tin.',
-    pinch: 'Pinch the tip of the hat and the tin sways. Pinch his fist and he hangs sideways.',
+    hold: 'Five fingers close over the hat and lift the whole jar.',
+    pinch: 'Pinch the tip of the hat and the jar sways. Pinch his fist and he hangs sideways.',
     touch: 'The fingertips glide over the glaze, rise at the brim and follow the beard.',
   },
   mass: 1.1, scale: .13, snap: .035,

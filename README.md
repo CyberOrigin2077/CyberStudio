@@ -12,7 +12,7 @@ Every robot result in this repository is simulation. None was measured on a phys
 
 | Folder | What it is | Runs on |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five screens that follow one real recording from CyberData through CyberScribe, CyberMimic and CyberPhysics into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
+| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five modules that follow one real recording from CyberData through CyberScribe, CyberPhysics and CyberMimic into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
 | [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
 
 The offline researcher showcase (recorded whole-body skills, first-person and demonstration video) is in its own repository, [`CyberOrigin2077/CyberStudioWeb`](https://github.com/CyberOrigin2077/CyberStudioWeb). Its video and meshes are large, so it is kept apart from the code here.
@@ -77,7 +77,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 
 | Level | Meaning | Available today |
 |---|---|---|
-| `keyframe_preview` | Hand-authored motion for illustration. No physics. | The hands in the agent workspace |
+| `keyframe_preview` | Scripted keyframes for illustration. No physics. | The hands in the agent workspace |
 | `surrogate` | A parametric practice model. No physics. Its numbers are synthetic. | The 8 skills of the Assembling Christmas chain |
 | `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows. | `spray-bottle` (right hand, from a head-camera and glove recording) |
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy. | `cut-tape`, `open-box`, and stages 02 to 04 of the chain. The physics probes page is at this level too: a fixed script, no skill and no policy |
@@ -94,7 +94,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | Practice certificates that anyone can re-run and check (`cyberstudio verify`), naming the skill author and the directing agent | Cloud training backend |
 | Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
-| The recorded person replayed in a 3D twin of the room, with the 23 subtasks and the objects that move in each | Object poses measured from the recording (the twin's were built by hand) |
+| The recorded person replayed in a 3D twin of the room, with the 23 subtasks and the objects that move in each | Object poses measured from the recording (how the twin's were obtained is not recorded, so they count as part of the twin) |
 | The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and filed as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; more than one recording |
 | The same recording cut into 22 steps, shown next to the person: 20 with a policy trained for CyberDex, 7 of 21 joins without a reset, and four whole-body tasks as a planned control (all simulation) | Policies for the two open steps; the whole recording in one go; the weights in this repository; a real hand |
 | Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |

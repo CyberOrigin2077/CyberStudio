@@ -2,7 +2,7 @@
    and CyberPhysics all read `f501/steps.json` through this file.
 
      F501.load()              the document, or null when it is not there
-     F501.tone(step)          '' passed the automatic check, 'warn' over the limit, passed on review, 'off' no policy yet
+     F501.tone(step)          '' passed the automatic check, 'warn' over the limit, passed by a person and reviewed by an agent, 'off' no policy yet
      F501.Reel(panes, opts)   videos on one clock. panes: [{ host, src(key) }]. The next clip is loaded behind the
                               one on show, so going from step to step has no black frame.
      F501.Room(host, kind)    resolves to the furnished room in 3D with the runs in it ('steps' or 'tasks'), see
@@ -79,5 +79,7 @@
     return made;
   };
 
-  window.F501 = { load, tone, minutes, mm, clip, still, Reel, Room, BASE };
+  // Said next to every agent review, so that the review is not read as the decision.
+  const PASSED = 'A person passed this step while the project ran. The agent looked at it again afterwards, from recording and replay.';
+  window.F501 = { load, tone, minutes, mm, clip, still, Reel, Room, BASE, PASSED };
 })();

@@ -1,4 +1,4 @@
-"""The whole-body runs of recording F501, for the 3D view of CyberMimic C.
+"""The whole-body runs of recording F501, for the 3D view of CyberMimic, Whole body.
 
     python body.py --package CyberStudio        writes web/assets/f501/body.json, body.bin and body-TASK-HANDS.bin
 

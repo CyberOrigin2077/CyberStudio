@@ -101,9 +101,9 @@ Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, 
 
 | Level | Produced by | Shown as |
 |---|---|---|
-| `keyframe_preview` | Hand-authored poses in a skill's `stage_defs` | The 3D hands in the workspace, captioned "keyframe motion preview" |
+| `keyframe_preview` | Scripted poses in a skill's `stage_defs` | The 3D hands in the workspace, captioned "keyframe motion preview" |
 | `surrogate` | `backends/surrogate` | Practice numbers, the "SURROGATE GATE" badge, the clip watermark |
-| `kinematic_reference` | A `reference.npz` made by moving a person's recorded hand onto CyberDex, with no physics | The reference replay page, badge "NOT A TRAINED POLICY", the object drawn as an estimate |
+| `kinematic_reference` | A `reference.npz` made by moving a person's recorded hand onto CyberDex, with no physics | The reference replay page, badge "KINEMATIC REFERENCE · NO PHYSICS", the object drawn as an estimate |
 | `teacher_replay` | A `reference.npz` recorded in physics simulation | The teacher replay page, badge "NOT A TRAINED POLICY" |
 | `policy_evaluation` | `eval_track.py` with a checkpoint, ingested from its log | A separate line in the report, with the checkpoint name |
 | `real_hardware` | Nothing yet | Tickets are marked `LOCAL_TICKET_ONLY` |

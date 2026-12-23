@@ -112,7 +112,7 @@
 const { el } = Flow;
 const vRec = document.getElementById('v-rec'), vSim = document.getElementById('v-sim'), plot = document.getElementById('plot'), ctx = plot.getContext('2d');
 const GLOVE = '255 138 60', SIMC = '64 208 232';
-let runs = {}, run = 'model', sim = null, ref = null, fit = null, twin = null;
+let runs = {}, run = 'model', sim = null, ref = null, fit = null, twin = null, step8 = null;
 let s = 0, W = 1, playing = false, rate = .5, last = 0, drag = false, hot = -1;
 const GL = 132, GR = 168;
 
@@ -151,13 +151,13 @@ function draw() {
   const x = step => GL + step / n * (Wd - GL - GR), xs = sec => x((sec - sim.window_s[0]) / sim.step_s);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, Wd, H); ctx.textBaseline = 'middle';
   const top = 22, zH = 58, live = sim.rows.map(r => r.glove.length || r.sim.length || signalPeak(r) > sim.assumed.glove_threshold.on);
-  const idleH = 15, free = H - top - zH - 16 - idleH * live.filter(v => !v).length, liveH = Math.min(54, free / Math.max(1, live.filter(Boolean).length));
+  const idleH = 15, free = H - top - zH - 16 - idleH * live.filter(v => !v).length, liveH = Math.min(54, free / Math.max(1, live.filter(Boolean).length)), tight = liveH < 34;   // tight: a row has room for one line of text
   ctx.font = '10.5px "JetBrains Mono", monospace';
   (ref ? ref.phases : []).forEach((p, i) => {
     ctx.fillStyle = `rgb(243 242 236 / ${i % 2 ? .032 : .012})`; ctx.fillRect(x(p.steps[0]), top - 4, x(p.steps[1]) - x(p.steps[0]), H - top);
     ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; ctx.fillText(p.name, (x(p.steps[0]) + x(p.steps[1])) / 2, 9);
   });
-  ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 9); ctx.textAlign = 'right'; ctx.fillText('onset · agree', Wd - 2, 9);
+  ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 9); ctx.textAlign = 'right'; ctx.fillText(tight ? 'agree' : 'onset · agree', Wd - 2, 9);
   const peak = Math.max(1, ...Object.values(runs).flatMap(d => d.rows.map(r => r.peak_force_n)));
   let y = top; draw.rows = [];
   sim.rows.forEach((r, i) => {
@@ -168,7 +168,7 @@ function draw() {
     ctx.fillStyle = i === hot ? '#fff' : live[i] ? 'rgb(243 242 236 / .55)' : 'rgb(243 242 236 / .22)'; ctx.beginPath(); ctx.arc(7, mid, i === hot ? 4 : 3, 0, 7); ctx.fill();
     if (!live[i]) {
       ctx.fillStyle = 'rgb(243 242 236 / .07)'; ctx.fillRect(GL, mid - .5, Wd - GL - GR, 1);
-      ctx.textAlign = 'right'; ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#6f7a74'; ctx.fillText(i === 5 ? 'no contact · 6 glove sites as one' : 'no contact', Wd - 2, mid);
+      ctx.textAlign = 'right'; ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#6f7a74'; ctx.fillText(i === 5 ? 'no contact · 6 sites' : 'no contact', Wd - 2, mid);
       y += h; return;
     }
     const half = h / 2 - 5, g = r.glove_signal || [], gs = gloveScale(r);
@@ -199,25 +199,25 @@ function draw() {
     ctx.fillStyle = 'rgb(243 242 236 / .2)'; ctx.fillRect(GL, mid - .5, Wd - GL - GR, 1);
     // what each side reads now
     ctx.textAlign = 'left'; ctx.font = '11px "JetBrains Mono", monospace';
-    ctx.fillStyle = `rgb(${GLOVE})`; ctx.fillText('glove ' + (g[k] || 0).toFixed(3), Wd - GR + 12, mid - 8);
-    ctx.fillStyle = `rgb(${SIMC})`; ctx.fillText('sim   ' + r.force_n[k].toFixed(1) + ' N', Wd - GR + 12, mid + 8);
+    if (!tight) { ctx.fillStyle = `rgb(${GLOVE})`; ctx.fillText('glove ' + (g[k] || 0).toFixed(3), Wd - GR + 12, mid - 8); }
+    ctx.fillStyle = `rgb(${SIMC})`; ctx.fillText('sim   ' + r.force_n[k].toFixed(1) + ' N', Wd - GR + 12, tight ? mid : mid + 8);
     ctx.textAlign = 'right'; ctx.fillStyle = '#8f9b94';
-    if (r.onset_error_s != null) ctx.fillText((r.onset_error_s >= 0 ? '+' : '') + Math.round(r.onset_error_s * 1000) + ' ms', Wd - 2, mid - 8);
-    ctx.fillStyle = r.agreement < .9 ? '#ff6b5e' : '#69edac'; ctx.fillText(r.agreement.toFixed(2), Wd - 2, mid + 8);
+    if (!tight && r.onset_error_s != null) ctx.fillText((r.onset_error_s >= 0 ? '+' : '') + Math.round(r.onset_error_s * 1000) + ' ms', Wd - 2, mid - 8);
+    ctx.fillStyle = r.agreement < .9 ? '#ff6b5e' : '#69edac'; ctx.fillText(r.agreement.toFixed(2), Wd - 2, tight ? mid : mid + 8);
     y += h;
   });
   // object height: where the reference wants the piece, and where each replay has it
-  const zTop = y + 10, zr = sim.object_z_mm.reference, all = Object.values(runs).flatMap(d => d.object_z_mm.simulation), zmax = Math.max(10, ...zr, ...all);
-  const zy = v => zTop + zH - 4 - (zH - 10) * Math.max(0, v) / zmax;
+  const zTop = y + 10, zr = sim.object_z_mm.reference, all = Object.values(runs).flatMap(d => d.object_z_mm.simulation), zmax = Math.max(10, ...zr, ...all), zmin = Math.min(0, ...zr, ...all);
+  const zy = v => zTop + zH - 4 - (zH - 10) * (v - zmin) / (zmax - zmin);
   ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, zTop, Wd - GL - GR, zH);
   ctx.textAlign = 'left'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#f3f2ec'; ctx.fillText('Object height', 2, zTop + zH / 2 - 8);
-  ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.fillText('0 – ' + Math.round(zmax) + ' mm', 2, zTop + zH / 2 + 9);
+  ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.fillText(Math.round(zmin) + ' – ' + Math.round(zmax) + ' mm', 2, zTop + zH / 2 + 9);
   const trace = (arr, color, dash, width) => { ctx.beginPath(); arr.forEach((v, j) => j ? ctx.lineTo(x(j), zy(v)) : ctx.moveTo(x(j), zy(v))); ctx.setLineDash(dash); ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]); };
   for (const [id, d] of Object.entries(runs)) if (id !== run) trace(d.object_z_mm.simulation, `rgb(${SIMC} / .28)`, [], 1.3);
   trace(zr, 'rgb(243 242 236 / .7)', [4, 4], 1.3); trace(sim.object_z_mm.simulation, sim.outcome.lifted ? `rgb(${SIMC})` : '#ff6b5e', [], 2);
   ctx.textAlign = 'left'; ctx.font = '11px "JetBrains Mono", monospace';
-  ctx.fillStyle = 'rgb(243 242 236 / .8)'; ctx.fillText('ref   ' + zr[k].toFixed(0) + ' mm', Wd - GR + 12, zTop + zH / 2 - 8);
-  ctx.fillStyle = sim.outcome.lifted ? `rgb(${SIMC})` : '#ff6b5e'; ctx.fillText('sim   ' + sim.object_z_mm.simulation[k].toFixed(0) + ' mm', Wd - GR + 12, zTop + zH / 2 + 8);
+  ctx.fillStyle = 'rgb(243 242 236 / .8)'; ctx.fillText('ref   ' + (Math.round(zr[k]) || 0) + ' mm', Wd - GR + 12, zTop + zH / 2 - 8);
+  ctx.fillStyle = sim.outcome.lifted ? `rgb(${SIMC})` : '#ff6b5e'; ctx.fillText('sim   ' + (Math.round(sim.object_z_mm.simulation[k]) || 0) + ' mm', Wd - GR + 12, zTop + zH / 2 + 8);
   const ux = x(sim.unpin_step);
   ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ux, top - 2); ctx.lineTo(ux, H); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#f0c35a'; ctx.textAlign = 'left'; ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillText('pin released', ux + 6, zTop + 9);
@@ -237,14 +237,14 @@ function result() {
   const mu = sim.assumed.fingertip_friction, fitted = run === 'fit';
   document.getElementById('ep').textContent = sim.episode;
   document.getElementById('rec-sub').textContent = `F501 · ${sim.episode} · ${sim.window_s[0].toFixed(2)} – ${sim.window_s[1].toFixed(2)} s`;
-  document.getElementById('dex-sub').replaceChildren(rep ? 'fingertips within ' : '', rep ? el('b', { text: Math.max(...rep.fingertip_error_mm.tactile_median).toFixed(1) + ' mm' }) : '', rep ? ' of the person\'s · ' : '',
+  document.getElementById('dex-sub').replaceChildren(...(rep ? ['fingertips ', el('b', { text: Math.max(...rep.fingertip_error_mm.tactile_median).toFixed(1) + ' mm' }), ' off the person\'s (median), ', el('b', { text: Math.max(...rep.fingertip_error_mm.tactile_max).toFixed(1) + ' mm' }), ' at most · '] : []),
     'fingertip friction ', el('b', { text: String(mu) }), fitted ? ' fitted' : ' hand model');
   const hop = (cls, n, title, value, unit, note) => el('li', { class: cls }, [el('i', { text: n }), el('b', { text: title }), el('em', {}, [value, unit ? el('small', { text: unit }) : null]), el('span', { text: note })]);
   const other = runs[fitted ? 'model' : 'fit'];
   document.getElementById('result').replaceChildren(
     el('div', { class: 'verdict' }, [el('div', { class: 'big', text: sim.agreement.toFixed(2) }), el('div', { class: 'v2' }, [
       el('b', { style: `color:var(--${lost ? 'red' : 'ac-hi'})`, text: lost ? 'Not lifted' : 'Carried and placed' }), el('span', { text: 'Fast Gate ' + (lost ? 'not passed' : 'passed') + ' · friction ' + mu })])]),
-    el('div', { class: 'cap', text: 'contact agreement: share of the time each site of CyberDex is in contact exactly when the glove is' }),
+    el('div', { class: 'cap', text: 'contact agreement: how often a finger pad of CyberDex touches, or stays clear, exactly as the glove does. Averaged over the five fingers, over the replay and the 0.8 s after it. Ring and little never touch here and count as agreeing.' }),
     el('div', { class: 'sec' }, [el('h4', { text: 'Where the gap is' }), el('ol', { class: 'hops' }, [
       rep ? hop('', '1', 'Recording → hand twin', rep.registration.residual_median_mm.toFixed(1), 'mm', 'The tracked hand is placed in the scene by one turn and one shift. Median distance left at the palm.') : null,
       rep ? hop('good', '2', 'Hand twin → CyberDex', rep.contact_plan_match.tactile.toFixed(2), '', `Pads touch the piece when the glove does, in the geometry. ${rep.contact_plan_match.plain.toFixed(2)} before touch was used.`) : null,
@@ -262,7 +262,7 @@ function result() {
       : `With the fitted friction the piece is lifted, carried and set down. This is a fit of the simulation to one recording, not a measurement of the real pads.` }),
     fitCard(),
     Flow.exchange('physics'),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory', text: 'See what was kept in CyberMemory →' }),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/memory', text: 'Open CyberMemory →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'Per pad' }), el('table', { class: 'pads' }, [
       el('tr', {}, [el('th', {}), el('th', { text: 'agree' }), el('th', { text: 'onset' }), el('th', { text: 'peak' }), el('th', { text: 'hold' })]),
       ...sim.rows.filter(r => r.onset_error_s != null).map(r => el('tr', {}, [el('td', { text: Flow.siteName(r.site) }), el('td', { text: r.agreement.toFixed(2) }),
@@ -271,7 +271,8 @@ function result() {
     el('details', { class: 'fold', style: 'margin-top:4px' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
       el('li', { text: 'The hand twin is the recorded pose played back in the scene. It is not simulated and it shows no force.' }),
       el('li', { text: 'The glove signal is raw and not calibrated to force: it says when a site touches, not how hard. Each site is drawn against its own peak.' }),
-      el('li', { text: `Forces on CyberDex are simulated. Object mass ${sim.assumed.object_mass_kg} kg is assumed; fingertip friction ${mu} is ${fitted ? 'fitted to this recording in simulation' : 'the hand model\'s value'}.` }),
+      el('li', { text: `Forces on CyberDex are simulated. Fingertip friction ${mu} is ${fitted ? 'fitted to this recording in simulation' : 'the hand model\'s value'}.` }),
+      el('li', { id: 'mass-note', text: `Object mass ${Math.round(sim.assumed.object_mass_kg * 1000)} g is assumed: the piece was not weighed.` + (step8 ? ` The policy for the same grasp, step ${step8.n} in CyberMimic, was trained at ${Math.round(step8.mass_kg * 1000)} g.` : '') }),
       el('li', { text: 'The gift box is not simulated. The piece is pinned where it rests until the recorded lift; the dashed outline marks that support.' }),
       el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one, and their place on the twin is approximate.' }),
       el('li', { text: 'No policy, no GPU, no real hand.' }),
@@ -304,7 +305,7 @@ function setRun(next) {
   document.body.dataset.run = run;
   document.querySelectorAll('#runs button').forEach(b => b.classList.toggle('on', b.dataset.run === run));
   const badge = document.getElementById('page-badge');
-  if (badge) badge.textContent = run === 'fit' ? 'CPU SIMULATION · FITTED FRICTION · NO TRAINED POLICY' : 'CPU SIMULATION · NO TRAINED POLICY';
+  if (badge) badge.textContent = run === 'fit' ? 'CPU SIMULATION · FITTED FRICTION · REFERENCE REPLAY, NO POLICY' : 'CPU SIMULATION · REFERENCE REPLAY · NO POLICY';
   if (!twin && !vSim.hidden && sim.media && sim.media.simulation) { vSim.src = '/assets/scribe/' + sim.media.simulation; vSim.onloadedmetadata = () => seek(s); }
   history.replaceState(null, '', location.pathname + (run === 'fit' ? '?fit=1' : ''));
   result(); invalidate(); draw();
@@ -333,7 +334,7 @@ const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameter
   el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
   el('button', { type: 'button', 'data-run': 'fit', id: 'run-fit' }, ['Fitted', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => setRun(b.dataset.run));
-Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · NO TRAINED POLICY' }, { view: 'pinch', tools: [pick] });
+Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · REFERENCE REPLAY · NO POLICY' }, { view: 'pinch', tools: [pick] });
 const status = Flow.status('CyberPhysics · Pinch');
 (async () => {
   try {
@@ -343,6 +344,8 @@ const status = Flow.status('CyberPhysics · Pinch');
     if (fit && fit.replay) { runs.fit = fit.replay; document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction); }
     else document.getElementById('run-fit').disabled = true;
     sim = runs.model; W = sim.steps * sim.step_s;
+    // The step of CyberMimic that takes the same piece out of the box, trained at another mass.
+    Flow.json('/assets/f501/steps.json').then(d => { step8 = d.steps.find(s => s.id === 'tbase'); draw(); }).catch(() => {});
     vRec.src = '/assets/scribe/' + sim.media.recording;
     if (head) {
       try {
@@ -358,7 +361,7 @@ const status = Flow.status('CyberPhysics · Pinch');
     }
     document.body.dataset.twin = twin ? '3d' : 'video';
     setRun(Flow.query.get('fit') === '1' || Flow.query.get('run') === 'fit' ? 'fit' : 'model'); setPlaying(false);
-    status.set(`Same sites, same clock, same camera · ${sim.steps} steps of ${sim.step_s * 1000} ms · evidence: ${sim.evidence.replace('_', ' ')}`);
+    status.set(`Same sites, same clock${twin ? ', both 3D scenes from one camera' : ''} · ${sim.steps} steps of ${sim.step_s * 1000} ms, simulated at ${sim.slow === 2 ? 'half' : '1/' + sim.slow} the person's speed · reference replay`);
     await Promise.all(videos().map(v => new Promise(r => { if (v.readyState >= 1) r(); else { v.onloadedmetadata = r; v.onerror = r; } })));
     const t = Number(Flow.query.get('t'));
     if (Flow.query.get('t') != null && isFinite(t)) seek(t - sim.window_s[0]); else setPlaying(true);

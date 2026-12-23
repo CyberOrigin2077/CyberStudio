@@ -126,6 +126,7 @@ class ProcedureTests(unittest.TestCase):
             self.assertEqual((doc["kind"], cybermemory.validate_chain(doc)), ("sop", []))
             self.assertEqual([r["from_step"] for r in doc["rules"]], [s["n"] for s in doc["steps"]])   # one rule from each correction
             self.assertIn(doc["episode"], ("22 steps", "whole body"))
+            self.assertIn("Corrections that people gave", doc["source"])   # the agent wrote them up; it did not find them alone
 
     def test_a_missing_part_is_a_problem(self):
         doc = copy.deepcopy(self.docs[0])

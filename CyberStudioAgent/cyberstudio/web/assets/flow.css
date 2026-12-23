@@ -22,7 +22,7 @@
 .statusbar .sp { flex: 1; }
 .statusbar .key { display: inline-flex; align-items: center; gap: 6px; }
 .statusbar .key::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.statusbar .real { color: var(--ac-hi); } .statusbar .calc { color: var(--data-2); } .statusbar .sim { color: var(--amber); } .statusbar .none { color: var(--ink-4); }
+.statusbar .real { color: var(--ac-hi); } .statusbar .calc { color: var(--data-2); } .statusbar .sim { color: var(--amber); } .statusbar .none { color: var(--ink-4); } .statusbar .fail { color: var(--red); }
 .statusbar .none::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
 .statusbar .note { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
 
@@ -93,14 +93,14 @@
 .xchg { display: flex; flex-direction: column; gap: 6px; }
 .xchg > h4 { margin-bottom: 4px; }
 .x-row { display: flex; align-items: flex-start; gap: 11px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--fill); color: inherit; transition: all .16s ease; }
-.x-row:hover { text-decoration: none; border-color: var(--ac-line); background: var(--ac-soft); }
+a.x-row:hover { text-decoration: none; border-color: var(--ac-line); background: var(--ac-soft); }
 .x-row i { flex: none; width: 15px; font: 500 13px/1.35 var(--mono); font-style: normal; color: var(--ac-hi); }
 .x-row.warn i { color: var(--amber); }
 .x-row b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .x-row small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); }
 
 /* Where a physical value comes from. Pinch and Objects file their values under the same five labels. */
-.k-fit {--k:#8cdeed} .k-measured {--k:#70eac1} .k-derived {--k:#b6a2f5} .k-prior {--k:#e9bd72} .k-numerical {--k:#7f8f90}
+.k-fit {--k:#8cdeed} .k-measured {--k:#70eac1} .k-hand {--k:#d6dc8a} .k-derived {--k:#b6a2f5} .k-prior {--k:#e9bd72} .k-numerical {--k:#7f8f90}
 .origins { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; margin: 8px 0 7px; font-size: 11.5px; color: var(--ink-3); }
 .origins em { font: 500 11px var(--sans); font-style: normal; color: var(--k); white-space: nowrap; }
 .origins em::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--k); }

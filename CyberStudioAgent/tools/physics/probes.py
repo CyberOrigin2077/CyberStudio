@@ -160,7 +160,7 @@ def friction_strip(tiles, force=2.0, speed=0.025):
         "statics": [static_box(f"tile{i}", (L / 2, W, T), (X0 + i * L, 0, T), t) for i, t in enumerate(tiles)],
         "bodies": [], "checks": checks, "materials": list(tiles), "engine": {"timestep": dt, "integrator": "implicitfast"},
         "plots": [{"title": "Contact force", "unit": "N", "series": [["fn", "normal"], ["ft", "tangential"]]},
-                  {"title": "Friction coefficient", "unit": "", "series": [["mu", "measured"], ["mu_set", "material table"]]},
+                  {"title": "Friction coefficient", "unit": "", "series": [["mu", "simulated"], ["mu_set", "material table"]]},
                   {"title": "Friction power", "unit": "mW", "series": [["power", "dissipated"]]}],
         "focus": [X0 + L, 0, 0.02], "view": {"distance": 0.42},
     })

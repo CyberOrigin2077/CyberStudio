@@ -5,13 +5,13 @@
 3) 重定向：cyberDex 右手（浮动手腕，铰链放宽）逐帧最小二乘拟合 5 个指尖 + 掌面朝向（弱）
 4) 检查：指尖到瓶子表面的有符号距离 vs 触觉（该接触时贴着、不该接触时离开、穿模深度）
 输出 ~/dexhand/ego_tactile/3204-2/spray_ref.npz + spray_check.png"""
-import sys, json, numpy as np, mujoco as mj
-sys.path.insert(0, "/home/youxin/dexhand/ego_tactile/3204-2")
+import os, sys, json, numpy as np, mujoco as mj
+sys.path.insert(0, os.path.expanduser("~/dexhand/ego_tactile/3204-2"))
 from chanmap import remap
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 from dex_supermimic.assets.cyberdex import get_floating_cyberdex_spec
-D = "/home/youxin/dexhand/ego_tactile/3204-2/"
+D = os.path.expanduser("~/dexhand/ego_tactile/3204-2/")
 T0, T1 = 113.0, 124.0
 H = np.load(D + "hands_world.npz"); T = H["T"]; m = (T >= T0) & (T <= T1); T = T[m]; P = H["R"][m]
 # ---- 1) 触觉：每指是否接触（相对底噪 >10 倍且 >10^4.3），插到手跟踪帧

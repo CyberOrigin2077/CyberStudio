@@ -52,6 +52,7 @@
   .row .num { flex: none; width: 18px; font: 500 11px var(--mono); color: var(--ink-4); text-align: right; }
   .row .led2 { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); } .row .led2.warn { background: var(--amber); } .row .led2.off { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); }
   [hidden] { display: none !important; }
+  @media (max-width: 1360px) { .proc .p { padding: 14px 9px 12px; } .proc .p b { gap: 6px; } }
   @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
 </style>
 </head>
@@ -106,6 +107,8 @@ function route() {
 const isPinch = () => unit === 'hand' && picked === 'pinch', isRun = () => unit === 'body' || (unit === 'hand' && !isPinch());
 const setHash = h => { history.replaceState(null, '', '#' + h); route(); draw(); };
 const video = document.getElementById('replay');
+// The legend in the bar at the bottom: the dots of the list in Hands, the kinds of result elsewhere.
+const DOTS = [['real', 'PASSED'], ['sim', 'PASSED BY A PERSON · AGENT REVIEWED'], ['none', 'NO POLICY YET']], KINDS = [['real', 'RECORDED'], ['calc', 'COMPUTED HERE'], ['sim', 'SIMULATION'], ['none', 'NOT RUN']];
 
 function draw() {
   document.querySelectorAll('#views a').forEach(a => a.classList.toggle('on', a.dataset.view === (unit === 'body' ? 'body' : 'hands')));
@@ -116,7 +119,8 @@ function draw() {
   document.getElementById('runview').hidden = !isRun();
   document.getElementById('runview').classList.toggle('body', unit === 'body');
   document.body.dataset.unit = isPinch() ? 'pinch' : unit;
-  document.getElementById('list-note').textContent = !f501 ? '' : unit === 'body' ? `${f501.body.length} tasks` : `${f501.totals.steps} steps`;
+  document.getElementById('list-note').textContent = !f501 ? '' : unit === 'body' ? `${f501.body.length} tasks` : 'training time';
+  status.keys(f501 && unit === 'hand' && !isPinch() ? DOTS : KINDS);
   unit === 'body' ? drawBody() : isPinch() ? drawHand() : drawStep();
   play();
 }
@@ -171,11 +175,11 @@ function drawStep() {
   document.getElementById('rows').replaceChildren(...stepRows());
   document.querySelector('#rows .on').scrollIntoView({ block: 'nearest' });
   document.getElementById('dock-title').textContent = `${s.n} · ${s.name}`;
-  document.getElementById('dock-note').textContent = 'one policy for each step';
+  document.getElementById('dock-note').textContent = `${f501.totals.trained} of ${f501.totals.steps} steps have a policy`;
   document.getElementById('proc').replaceChildren(
     procStep('', 'Reference', `${s.frames} frames of the person, moved onto two CyberDex hands`),
-    procStep(s.policy ? '' : 'bad', 'Train', `${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
-    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed on agent review'),
+    procStep(s.policy ? '' : 'bad', 'Train', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
+    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed by a person, reviewed by an agent'),
     procStep(s.policy ? '' : 'off', 'Policy', s.policy ? `${s.object} within ${F501.mm(s.error_peak_mm)} mm of its path` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
     procStep('off', 'Real hand', 'not run'));
   document.getElementById('insp-title').textContent = 'Training';
@@ -184,20 +188,21 @@ function drawStep() {
     el('div', { class: 'big' + (s.policy ? tone ? ' warn' : ' good' : ''), style: s.policy ? null : 'color:var(--ink-3)' }, [span[0], el('small', { text: span[1] })]),
     el('div', { class: 'cap', text: s.policy ? (s.resumed_at ? `of training on one GPU, over several runs. The curve is the last one, taken up at round ${s.resumed_at.toLocaleString('en')}` : 'from nothing to the policy that is kept, on one GPU') : 'in the last run, on one GPU, and still not good enough' }),
     el('div', { class: 'sec' }, [el('h4', { text: 'Episodes that reach the end, %' }), curve(s)]),
-    el('div', { class: 'cap', text: 'Recorded while it trained. Reaching the end comes first; getting close enough takes the rest of the time.' }),
+    el('div', { class: 'cap', text: 'Recorded while it trained. ' + (Math.max(...s.curve.map(c => c[1])) < .5 ? 'Almost no episode reached the end.' : s.policy ? 'Reaching the end comes first; getting close enough takes the rest of the time.' : 'Most episodes reach the end, but not close enough.') }),
     s.note ? el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('p', { class: 'say', text: s.note })]) : null,
+    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
     // What a training agent starts from: the reference to follow, the thing to move and the check to pass.
-    el('div', { class: 'sec', id: 'agent' }, [el('h4', { text: 'What an agent gets' }), el('div', { class: 'kvs' }, [
+    el('div', { class: 'sec', id: 'agent' }, [el('h4', { text: 'What the agent works with' }), el('div', { class: 'kvs' }, [
       el('span', { text: 'Reference' }), el('span', { text: `${s.frames} frames · two hands` }),
-      el('span', { text: 'Object' }), el('span', { text: `${s.object} · ${grams(s.mass_kg)} · friction ${s.friction}` }),
-      el('span', { text: 'Passes when' }), el('span', { text: `within ${f501.limit_mm} mm, to the end` }),
-      el('span', { text: 'Spent so far' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds · ${F501.minutes(s.minutes_total)}` })]),
+      el('span', { text: 'Object' }), el('span', { text: `${s.object} · ${grams(s.mass_kg)} · friction\u00a0${s.friction}` }),
+      el('span', { text: 'Passes when' }), el('span', { style: 'text-wrap:balance', text: `${s.object} within ${f501.limit_mm}\u00a0mm, to the end` }),
+      el('span', { text: s.policy ? 'Spent so far' : 'Last run' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds · ${F501.minutes(s.minutes_total)}` })]),
       el('p', { class: 'cap', text: 'Mass and friction are assumed. The scene files of these steps are not in this package yet; until they are, the command line and the MCP tools drive the practice model.' })]),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/measure?step=' + s.n, text: 'Verify the trajectory in Chain →' }),
     Flow.exchange('mimic'),
-    el('details', { class: 'fold' }, [el('summary', { text: 'How these were trained' }), el('ul', { class: 'plain' }, [
-      el('li', { text: `The fastest step took ${F501.minutes(f501.totals.minutes_fastest)}, half are done in ${F501.minutes(f501.totals.minutes_median)}, the longest took ${F501.minutes(f501.totals.minutes_longest)}.` }),
-      el('li', { text: 'You need one NVIDIA GPU, the reference of the step and the trainer in CyberMimic (scripts/ego/train.py).' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'How a step is trained' }), el('ul', { class: 'plain' }, [
+      el('li', { text: `Of the ${f501.totals.trained} steps with a policy, the fastest took ${F501.minutes(f501.totals.minutes_fastest)}, half were done in ${F501.minutes(f501.totals.minutes_median)} and the longest took ${F501.minutes(f501.totals.minutes_longest)}.` }),
+      el('li', { text: 'A run takes one NVIDIA GPU, the reference of the step and the trainer in CyberMimic (scripts/ego/train.py).' }),
       el('li', { text: 'Thousands of copies of the scene run at once. The policy is checked every 200 rounds and has to pass twice in a row, so 400 rounds is the shortest run.' }),
       el('li', { text: 'The trained weights and the scene files of these steps are not in this package, so training cannot be started from this screen yet.' })])])].filter(Boolean));
 }
@@ -234,14 +239,14 @@ function drawBody() {
     el('div', { class: 'big', text: h.figure }), el('div', { class: 'cap', text: h.what }),
     el('div', { class: 'sec' }, [el('h4', { text: 'What it does' }), el('p', { class: 'say', text: task.steps + '.' })]),
     r ? el('div', { class: 'sec', id: 'moved' }, [el('h4', { text: `${r.things.length > 1 ? 'Glasses' : r.things[0]} moved, up to ${r.range_mm / 10} cm` }), movedMaps(r),
-      el('div', { class: 'cap', text: (r.how.start_moved ? `${r.how.kept} work with the robot starting where it did, ${r.how.start_moved} only with its start moved along with the chair, by up to 3 cm and 2°. `
-        : `${r.how.kept} work with the control as it was, ${r.how.planned} after planning it again. `) + (r.turned.of ? `Not drawn: ${r.turned.of} tries with a turn, ${r.turned.work} work.` : '') })]) : null,
+      el('div', { class: 'cap', text: (r.turned.of ? `Not drawn: ${r.turned.of} tries with a turn, ${r.turned.work} work. ` : '') + `Of all ${r.all.of} tries, ` + (r.how.start_moved ? `${r.how.kept} work with the robot starting where it did, ${r.how.start_moved} only with its start moved along with the chair, by up to 3 cm and 2°.`
+        : `${r.how.kept} work with the control as it was, ${r.how.planned} after planning it again.`) })]) : null,
     recipe ? el('div', { class: 'sec', id: 'recipe' }, [el('h4', { text: 'Training for a moved chair' }), el('p', { class: 'say', text: `Learn from at least ${recipe.runs_needed} replanned runs, improve with PPO, test on ${recipe.unseen} unseen places. The chair varies by up to ±${recipe.place_mm} mm, its mass and friction by up to ±${recipe.mass_friction_pct}%.` }),
-      el('p', { class: 'cap', text: 'The code came with the package, a trained result did not.' })]) : null,
+      el('p', { class: 'cap', text: 'The training code is there. There is no trained result yet.' })]) : null,
     el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back. No policy decides anything here, and nothing ran on a real robot.' }),
       el('li', { text: 'The robot plays at its own speed. The person took another time for it, so the recording is stretched to match.' }),
       el('li', { text: 'The room is scenery. Only the robot and the things it handles are simulated.' })])]),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe', text: 'See the recording in CyberScribe' })].filter(Boolean));
+    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe?t=' + task.window_s[0], text: 'See the recording in CyberScribe' })].filter(Boolean));
 }
 
 // ---- the pinch: one hand, one object ------------------------------------------------------------------------
@@ -252,7 +257,7 @@ function drawHand() {
   document.getElementById('dock-title').textContent = 'One hand, one object';
   if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'Retarget a sub-clip in CyberScribe first.' })])); return; }
   const fitted = runId === 'fit' && fit && fit.replay, shown = fitted ? fit.replay : sim || ref.replay, mu = fitted ? fit.replay.assumed.fingertip_friction : 0.3;
-  const lost = !shown.outcome.success, kept = (sim || ref.replay).outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
+  const lost = !shown.outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
   if (f501) rows.replaceChildren(...stepRows()); else rows.replaceChildren(
     el('div', { class: 'group', text: 'References' }),
     el('button', { class: 'row on', type: 'button' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: 'Three-finger pinch' }),
@@ -266,18 +271,18 @@ function drawHand() {
   const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
   document.getElementById('proc').replaceChildren(
     step('', 'Reference', `${ref.steps} steps, from touch`),
-    step(lost ? 'bad' : '', 'Replay, no policy', `friction ${mu}: ` + (lost ? 'contact agrees, piece not lifted' : 'lifted, carried and placed')),
+    step(lost ? 'bad' : '', 'Replay, no policy', `friction ${mu}: ` + (lost ? 'pads touch on time, piece not lifted' : 'lifted, carried and placed')),
     step('off', 'Train residual policy', 'not run'),
     step('off', 'Evaluate the policy', 'not run'),
-    step(kept ? '' : 'warn', 'Deposit', kept ? 'kept as a skill' : 'kept as a failure, at friction 0.3'));
+    step('off', 'Deposit', 'not kept yet'));
   const r = ref.report.reference, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
   insp.replaceChildren(
     el('div', { class: 'big warn', text: '0' }), el('div', { class: 'cap', text: 'policies trained. What plays here is the reference itself, followed by the joint servos.' }),
     el('div', { class: 'sec kvs' }, [
       el('span', { text: 'Hand' }), el('span', { text: `CyberDex v1 · ${ref.embodiment.dof}-DoF` }),
       el('span', { text: 'Object' }), el('span', { text: `${ref.object.size_mm.join(' × ')} mm` }),
-      el('span', { text: 'Steps' }), el('span', { text: `${r.steps} × ${r.dt * 1000} ms` }),
-      el('span', { text: 'Slowed' }), el('span', { text: r.slow + '×' }),
+      el('span', { text: 'Steps' }), el('span', { text: `${r.steps} × ${ref.step_s * 1000} ms of the recording` }),
+      el('span', { text: 'Speed' }), el('span', { text: `simulated at ${r.slow === 2 ? 'half' : '1/' + r.slow} speed` }),
       el('span', { text: 'Press depth' }), el('span', { text: r.press_mm + ' mm' }),
       el('span', { text: 'Tip error in replay' }), el('span', { text: ref.replay.tip_error_mm + ' mm' }),
     ]),
@@ -287,7 +292,7 @@ function drawHand() {
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: 'Measure in CyberPhysics →' }));
 }
 function why() {
-  const base = 'At the hand model\'s fingertip friction the reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold was fixed first.';
+  const base = 'At the hand model\'s fingertip friction the reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold comes first.';
   if (!(fit && fit.fitted)) return base + ' No policy was trained.';
   const n = fit.grid.starts, ok = Math.round(fit.fitted.carried_share * n), each = fit.seconds / fit.rollouts;
   return `${base} CyberPhysics fitted the friction this recording needs: with ${fit.fitted.pad_friction} the same reference carries the piece from ${ok} of ${n} starts. A residual policy for the other ${n - ok} was not trained. One replay takes about ${each.toFixed(2)} s on a CPU, so a small search can run here.`;
@@ -316,11 +321,12 @@ const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameter
   el('button', { type: 'button', 'data-run': 'fit' }, ['From CyberPhysics', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; document.body.dataset.run = runId; pick.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); if (twin) twin.invalidate(); draw(); });
 Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
-Flow.status('CyberMimic · hands: one reference and one policy for each step of the recording · whole body: planned control');
+const status = Flow.status('CyberMimic');
 (async () => {
   const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'),
     Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-fit.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
   f501 = await F501.load();
+  if (f501) status.set(`CyberMimic · hands: ${f501.totals.steps} steps of one recording, ${f501.totals.trained} with a policy of their own · whole body: planned control`);
   route();
   let twinDoc = null;
   [ref, seg, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);

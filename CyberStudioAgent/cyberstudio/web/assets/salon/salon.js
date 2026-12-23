@@ -1,6 +1,7 @@
-/* The furnished room of recording F501 in 3D, with a run in it: two hands for a step (CyberMimic B, Eval) or the whole robot
-   for a task (CyberMimic C). Room, lights and materials come from the Christmas Salon demo; the people who made it exported
-   it from christmas_salon_scene.blend. Only what a run touches comes from the simulation. The room itself is scenery.
+/* The furnished room of recording F501 in 3D, with a run in it: two hands for a step (CyberMimic, Hands and Chain) or the
+   whole robot for a task (CyberMimic, Whole body). Room, lights and materials come from the Christmas Salon demo;
+   the people who made it exported it from christmas_salon_scene.blend. Only what a run touches comes from the simulation.
+   The room itself is scenery.
 
      Room(host, 'steps' | 'tasks')   show(key), pose(0..1), reset(). Dragging turns the view, the wheel moves closer,
                                      a double click goes back.

@@ -36,19 +36,19 @@
       "name": "Festive craft table",
       "recordings": 1,
       "recording": "F501",
-      "summary": "Unboxing and assembling a small Christmas tree at a round table: boxes, loose parts, tape, glue.",
+      "summary": "Unboxing and assembling a small Christmas tree at a round table: boxes, loose parts, glue.",
       "tasks": [
         "open a gift box",
         "take small parts out",
         "assemble",
-        "cut tape",
+        "glue parts",
         "tidy up"
       ],
       "objects": [
         "gift boxes",
         "small rigid parts",
-        "tape",
-        "scissors",
+        "glue gun",
+        "bottle",
         "lighter"
       ],
       "touch": "Short pinches with two or three pads on small parts, and long whole-hand holds on boxes.",
