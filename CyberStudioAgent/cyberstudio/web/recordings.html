@@ -41,10 +41,10 @@
       <div class="row8 bench"><button id="action" class="primary"></button><button id="grab">Grab</button><button id="lift">Lift</button><button id="release">Release</button><button id="reset">Reset</button></div>
       <div id="hint" class="bench">Drag an object to lift it. Drag empty space to orbit. Scroll to zoom.</div>
       <div class="row8 salon" id="moves"><div class="tabs"><button data-mode="hold" aria-pressed="true">Take</button><button data-mode="pinch" aria-pressed="false">Pinch</button><button data-mode="touch" aria-pressed="false">Stroke</button></div><button id="press" class="primary">Take it</button><button id="again">Reset</button></div>
-      <div class="hint salon"><span id="tip"></span> Press on the object to close the hand and drag to carry it. Drag empty space to orbit. Scroll to zoom.</div>
+      <div class="hint salon"><span id="tip"></span> <span id="how">Press on the object to close the hand and drag to carry it.</span> Drag empty space to orbit. Scroll to zoom.</div>
     </div>
-    <div id="caption" hidden>10 s · Recorded camera views, touch signals and observation-guided simulation</div>
-    <div id="legend" hidden>Every value says where it comes from. <b>Fit</b> and <b>measured</b> values were taken from the recording. <b>Derived</b> values follow from them. A <b>prior</b> is an assumption. <b>Numerical</b> values are solver settings. Select a row to read its evidence. The first row is about the hand and not about this scene: its fingertip friction was fitted on one grasp, in <a href="/pinch">Pinch</a>.</div>
+    <div id="caption" hidden>10 s of the recording of this scene · camera views, touch signals and observation-guided simulation</div>
+    <div id="legend" hidden>Every value says where it comes from. <b>Fit</b> and <b>measured</b> values were taken from the recording of this scene, or from another bench recording with the same object; the evidence says which. <b>Derived</b> values follow from them. A <b>prior</b> is an assumption. <b>Numerical</b> values are solver settings. Select a row to read its evidence. The first row is about the hand and not about this scene: its fingertip friction was fitted on one grasp, in <a href="/pinch">Pinch</a>.</div>
   </article>
   <aside class="pane glass props bench">
     <div class="section">Selected object <span id="count"></span></div>
@@ -59,7 +59,7 @@
       <label id="tiltLabel"><span>Tilt</span><output id="angle">0°</output><input id="tilt" type="range" min="-140" max="140" value="0" step="1"></label>
       <label><span>Lift</span><output id="height">0 mm</output><input id="raise" type="range" min="0" max="225" step="1" value="0"></label>
     </div>
-    <div class="section">From the recording <span id="knownCount"></span></div>
+    <div class="section">From the bench recordings <span id="knownCount"></span></div>
     <div id="known"></div>
     <button id="openPar" type="button">All parameters of this scene</button>
     <div class="foot">

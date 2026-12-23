@@ -91,6 +91,12 @@ const SCREENS = [
   await open('/pinch/');
   check('Pinch shows the recording and the two 3D scenes', await waitFor(`document.body.dataset.ready === 'measure' && document.getElementById('v-rec').readyState >= 2 && document.body.dataset.twin === '3d'`, 30000));
 
+  // A row of the exchange that points at the screen it is on is plain text. The copy serves a screen as a folder.
+  await open('/measure/');
+  await waitFor(`document.querySelectorAll('#exchange .x-row').length === 2`, 30000);
+  check('Chain links only the row of the exchange that leads elsewhere', await ev(`[...document.querySelectorAll('#exchange .x-row')].map(r => r.tagName + (r.getAttribute('href') || '')).join(' ')`) === `DIV A${ROOT}/fit/`,
+        await ev(`[...document.querySelectorAll('#exchange .x-row')].map(r => r.tagName + (r.getAttribute('href') || '')).join(' ')`));
+
   await open('/slide/?t=3.42');
   check('Plate slide draws both pictures from the film of the copy', await waitFor(`document.body.dataset.ready === 'slide' && document.body.dataset.film === 'shown' && document.getElementById('film').src.endsWith('${ROOT}/assets/physics/plate-slide.mp4')`, 30000)
         && await ev(`new URL(document.getElementById('filed').href).pathname + ' ' + new URL(document.getElementById('to-pinch').href).pathname`) === `${ROOT}/physics/recordings/ ${ROOT}/pinch/`);

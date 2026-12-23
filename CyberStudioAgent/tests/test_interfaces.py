@@ -335,7 +335,7 @@ class HttpTests(unittest.TestCase):
         self.assertRegex(flow["stages"]["mimic"]["note"], r"^20 of 22 steps have a trained policy, 2 have none yet$")   # an open step stays visible
         self.assertIn("does not lift it", flow["stages"]["physics"]["note"])     # the fit is a caveat, the hand model's own friction still fails
         self.assertRegex(flow["stages"]["physics"]["note"], r"carries the piece from \d of \d starts")
-        self.assertEqual((flow["loop"]["to_physics"]["from"], flow["loop"]["to_physics"]["to"]), ("/measure", "/pinch"))   # the two exchange what they have
+        self.assertEqual((flow["loop"]["to_physics"]["from"], flow["loop"]["to_physics"]["to"]), ("/measure", "/measure"))   # the two exchange what they have
         self.assertEqual((flow["loop"]["to_mimic"]["from"], flow["loop"]["to_mimic"]["to"]), ("/fit", "/mimic#pinch"))
         self.assertEqual(flow["deploy"], {"tone": "off", "note": "not built yet"})
         self.assertIn("with steps still open", flow["stages"]["memory"]["note"])

@@ -6,17 +6,18 @@ window.DexTasks=(()=>{
   const rot=(a,r)=>Q().setFromAxisAngle(a,r),tilt=r=>rot(Z,-r*pi/180);
   const up=rot(X,-pi/2),pet=rot(X,pi/2);
   const clamp=(a,l=0,h=1)=>Math.min(h,Math.max(l,a));
+  // Title, name in the list, object the hand takes first, button, height of the view, title of the reference clip.
   const scenes={
-    pour:['Water transfer','Dispenser','dispenser','Pour water',.49],
-    scoop:['Scoop & return','Ladle','ladle','Scoop water',.51],
-    onset:['Flow onset','Flask','flask','Find onset',.62],
-    bottle:['Bottle opening','Water bottle','bottle','Twist cap',.4],
-    bread:['Bread folding','Bread','bread','Fold bread',.32],
-    eggplant:['Eggplant slicing','Eggplant','eggplant','Slice',.43],
-    box:['Lid removal','Lunch box','lid','Open box',.415],
-    spatula:['Spatula lift','Spatula','spatula','Lift box',.6],
-    plate:['Plate sliding','Plate','plate','Slide plate',.365],
-    key:['Key pickup','Keys','wire_ring','Pick up keys',.255],
+    pour:['Water transfer','Dispenser','dispenser','Pour water',.49,'Water pouring'],
+    scoop:['Scoop & return','Ladle','ladle','Scoop water',.51,'Water scooping'],
+    onset:['Flow onset','Flask','flask','Open and pour',.62,'Pour onset'],
+    bottle:['Bottle opening','Water bottle','bottle','Twist cap',.4,'Bottle cap twisting'],
+    bread:['Bread folding','Bread','bread','Fold bread',.32,'Bread compression'],
+    eggplant:['Eggplant slicing','Eggplant','eggplant','Slice',.43,'Eggplant slicing'],
+    box:['Lid removal','Lunch box','lid','Open box',.415,'Lunch box opening'],
+    spatula:['Spatula lift','Spatula','spatula','Lift box',.6,'Spatula lift'],
+    plate:['Plate sliding','Plate','plate','Slide plate',.365,'Plate sliding'],
+    key:['Key pickup','Keys','wire_ring','Pick up keys',.255,'Key selection'],
   };
   const names={container:'Lunch box',tray:'Water tray',dispenser:'Water dispenser',basin:'Wash basin',wire_ring:'Key ring',blade_a:'Key A',blade_b:'Key B',blade_c:'Key C',protector:'Flip cover',tube:'Straw',closure:'Flask lid',cap:'Bottle cap',bottle:'Water bottle'};
   const label=n=>names[n]||n.replace(/^./,a=>a.toUpperCase());
@@ -220,7 +221,7 @@ window.DexTasks=(()=>{
     }
     if(id==='plate'){p.x+=.099*(ease(.29,1.41)-1.75*ease(1.57,2.77));p.z+=.035*ease(.29,2.77);}
     if(id==='box'){p.y+=.096*ease(.3,1.34);p.z-=.091*ease(1.21,2.22);q.premultiply(rot(X,-.35*ease(1.2,2.03)));}
-    if(id==='key'){p.y+=.098*ease(.3,1.26);p.x+=.032*ease(1.3,2.21);q.premultiply(tilt(46*ease(.79,1.68)));}
+    if(id==='key'){p.y+=.098*ease(.3,1.26);p.x+=.032*ease(1.3,2.21);lab.angle=46*ease(.79,1.68);q.premultiply(tilt(lab.angle));}
     move(lab,p,q);return time>(id==='plate'?2.93:2.42);
   }
   return {scenes,label,arrange,assembly,grip,hold,move,release,guide,tilt,clamp};

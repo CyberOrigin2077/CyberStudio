@@ -33,16 +33,17 @@ OBJECTS = [
     ("receiver", "Phone receiver", ["receiver"]),
     ("lighter", "Long lighter", ["igniter", "ig_trigger"]),
     ("chair", "Chair", ["chair0"]),
-    ("boxes", "Stacked gift boxes", ["box0", "box1", "box2"]),
+    ("boxes", "Stacked gift boxes", ["box0", "box1"]),
+    ("box", "Gift box", ["box2"]),   # carried on top of the other two, then opened, filled and closed on its own
     ("lid", "Box lid", ["lid"]),
     ("gluegun", "Glue gun", ["gluegun_body", "gg_trigger"]),
     ("bottle", "Bottle", ["bottle"]),
 ]
 
-# Subtasks that CyberMimic C plays with CyberDex hands, as whole-body tasks (body.py).
+# Subtasks that CyberMimic, Whole body, plays with CyberDex hands (body.py).
 EXECUTIONS = [
     {"from": "S02", "to": "S06", "what": "Light three candles and put the lighter down"},
-    {"from": "S02", "to": "S07", "what": "Light the candles, put the lighter down, pull the chair"},
+    {"from": "S07", "to": "S07", "what": "Pull the chair back and let go"},
     {"from": "S08", "to": "S11", "what": "Carry the boxes and take the lid off"},
     {"from": "S20", "to": "S20", "what": "Pour two glasses, changing hands"},
 ]
@@ -113,8 +114,8 @@ def main():
         "source": "the `human` clip of the showcase repository, CyberStudioWeb/assets/library/human",
         "what": {
             "person": "recorded: 64 joints of the body capture, 22 of the body and 21 of each hand",
-            "room": "built by hand to match the recording; not scanned",
-            "objects": "poses played in the twin on the clock of the recording; the files do not say how each pose was obtained",
+            "room": "modelled to match the recording; not scanned",
+            "objects": "poses played in the twin on the clock of the recording. How each pose was obtained is not recorded, so take them as part of the twin and not as measured",
         },
         "frame": "z up, metres, the floor at z = 0",
         "fps": round(meta["fps"] / STRIDE, 6), "frames": len(frames), "source_frames": n, "stride": STRIDE,

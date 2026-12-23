@@ -58,7 +58,7 @@
       <h3>Parameter map</h3>
       <div class="seg" id="layers"><button type="button" data-layer="carried_share" class="on">Carried</button><button type="button" data-layer="agreement">Contact agreement</button><button type="button" data-layer="object_error_mm">Object error</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span><i class="bar"></i>friction needed at this mass</span></div>
+      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span title="The lowest friction from which most starts are carried, there and at every higher value. No bar where the grid has no such value."><i class="bar"></i>friction needed at this mass</span></div>
     </div>
     <div id="map">
       <div class="ax-y" id="ax-y"></div><div id="cells"></div>
@@ -126,8 +126,8 @@ function drawSide() {
   const d = (title, before, after, unit, note) => el('div', { class: 'd' }, [el('h5', { text: title }), el('div', {}, [el('s', { text: before }), el('em', { text: '→' }), el('b', { text: after }), unit ? el('em', { text: unit }) : null]), el('p', { text: note })]);
   document.getElementById('delta').replaceChildren(
     d('Carried', Math.round(b.carried_share * n) + '/' + n, Math.round(f.carried_share * n) + '/' + n, 'starts', `friction ${b.pad_friction} → ${f.pad_friction}. The ${n - Math.round(f.carried_share * n)} starts still lost are left for a policy.`),
-    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the recorded start alone it is ${rep.agreement.toFixed(2)}.`),
-    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the recorded start alone it is ${rep.object_error_mm.mean_while_held} mm.`));
+    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the start of its path alone it is ${rep.agreement.toFixed(2)}.`),
+    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the start of its path alone it is ${rep.object_error_mm.mean_while_held} mm.`));
   const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
   document.getElementById('inspb').replaceChildren(
     el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'NOT MEASURED ON HARDWARE')]),
@@ -152,7 +152,7 @@ const bar = Flow.status('CyberPhysics · Fit');
     fit = await Flow.json('/assets/scribe/scribe-fit.json');
     drawSide(); drawMap();
   } catch (e) {
-    document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'Run tools/pipeline/run.py to fit friction and mass to the recording. ' + String(e.message || e) })]));
+    document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'The friction of this grasp has not been fitted yet. ' + String(e.message || e) })]));
   }
   document.body.dataset.ready = 'fit';
 })();

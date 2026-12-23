@@ -112,16 +112,23 @@ function show(mode){
   view=mode;ref=mode!=='live';const clip=mode==='ref',par=mode==='par';
   video.hidden=!clip;$('ledger').hidden=!par;$('tools').hidden=ref;$('adjust').hidden=ref;$('caption').hidden=!clip;$('legend').hidden=!par;
   for(const id of ['live','ref','par'])$(id).setAttribute('aria-pressed',id===mode);
+  $('heading').textContent=scenes[lab?.id||requested()][clip?5:0];
   if(clip){video.src='/assets/physics/'+(lab?.id||requested())+'.mp4';video.poster=video.src.replace('.mp4','.jpg');video.play().catch(()=>{});}
   else {video.pause();dirty=true;}
   if(par)ledger();
 }
 $('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onclick=$('openPar').onclick=()=>show('par');
 const ORIGIN={fit:['Fit','Estimated so that the model reproduces the recording'],measured:['Measured','Read from the recording'],
+  hand:['By hand','Picked by hand in the recorded frames, not measured'],
   derived:['Derived','Computed from other values'],prior:['Prior','Assumed, not taken from this recording'],numerical:['Numerical','A setting of the solver']};
-const ORDER=Object.keys(ORIGIN),found=r=>r.kind==='fit'||r.kind==='measured';
-// The two deformable objects are filed under the names of their parts.
-const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel']};
+// The parameter archive files a value that someone picked by hand in the frames as measured. Here it is a kind of its
+// own and is not counted with what the recording gave.
+const kindOf=r=>r.kind==='measured'&&/^Hand-picked/.test(r.evidence||'')?'hand':r.kind;
+const ORDER=Object.keys(ORIGIN),found=r=>kindOf(r)==='fit'||kindOf(r)==='measured';
+const REST={hand:'picked by hand',derived:'derived',prior:'assumed',numerical:'solver settings'};
+const rest=list=>{const w=Object.keys(REST).filter(k=>list.some(r=>kindOf(r)===k)).map(k=>REST[k]);return w.length>1?w.slice(0,-1).join(', ')+' or '+w.at(-1):w[0]||'derived';};
+// The two deformable objects are filed under the names of their parts. The three keys share an entry for their length.
+const PARTS={bread:['loaf'],eggplant:['fruit','flesh','peel'],blade_a:['blade_a','key'],blade_b:['blade_b','key'],blade_c:['blade_c','key']};
 const words=s=>{s=String(s).replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1);};
 const node=(tag,props,kids)=>{const n=document.createElement(tag);for(const k in props||{})k==='text'?n.textContent=props[k]:n.setAttribute(k,props[k]);n.append(...(kids||[]).filter(Boolean));return n;};
 // Values are stored in SI units. Small lengths and masses read better in mm and g, angles in degrees.
@@ -138,20 +145,20 @@ let origin='found',needle='';
 function ledger(){
   const l=lab,list=$('lgList');
   if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
-  const all=l.params.records,n=k=>all.filter(r=>r.kind===k).length,hits=all.filter(found).length;
-  $('lgLead').textContent=hits+' of '+all.length+' values come from the recording';
-  $('lgSub').textContent='The other '+(all.length-hits)+' are derived, assumed or solver settings.';
+  const all=l.params.records,n=k=>all.filter(r=>kindOf(r)===k).length,hits=all.filter(found).length;
+  $('lgLead').textContent=hits+' of '+all.length+' values come from the bench recordings';
+  $('lgSub').textContent='The other '+(all.length-hits)+' are '+rest(all)+'.';
   $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
   $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
-  const tabs=[['found','From the recording',hits,'Fit and measured values'],...ORDER.map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
+  const tabs=[['found','From a recording',hits,'Fit and measured values'],...ORDER.filter(k=>k!=='hand'||n(k)).map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
   $('lgKinds').replaceChildren(...tabs.map(([id,name,count,hint])=>{
     const b=node('button',{type:'button','data-origin':id,'aria-pressed':id===origin,title:hint,class:ORIGIN[id]?'k-'+id:''},[ORIGIN[id]?node('i'):null,name,node('small',{text:count})]);
     b.onclick=()=>{origin=id;ledger();};return b;}));
-  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):r.kind===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
+  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):kindOf(r)===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
   const names=[...new Set(rows.map(r=>r.asset))],place=a=>{const i=Object.keys(l.bodies).indexOf(a);return i<0?99:i;};
   names.sort((a,b)=>place(a)-place(b)||a.localeCompare(b));
   list.replaceChildren(...names.map(a=>{
-    const mine=rows.filter(r=>r.asset===a).sort((x,y)=>ORDER.indexOf(x.kind)-ORDER.indexOf(y.kind)||x.name.localeCompare(y.name));
+    const mine=rows.filter(r=>r.asset===a).sort((x,y)=>ORDER.indexOf(kindOf(x))-ORDER.indexOf(kindOf(y))||x.name.localeCompare(y.name));
     return node('section',{class:'lg-group','data-asset':a},[node('h3',{},[l.bodies[a]?.userData.label||(l.bodies[a]?D.label(a):words(a)),node('small',{text:mine.length})]),...mine.map(entry)]);
   }));
   if(!rows.length)list.append(node('p',{class:'lg-none',text:needle?'No value with this name.':'No value of this kind in this scene.'}));
@@ -189,13 +196,13 @@ function pin(){
   box.hidden=false;
 }
 function entry(r){
-  const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1];
-  const row=node('div',{class:'lg-row','data-kind':r.kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
+  const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1],kind=kindOf(r);
+  const row=node('div',{class:'lg-row','data-kind':kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
     node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')}),
       massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null,
       studyOf(r)?node('em',{class:'lg-tag lg-study',title:'The recording this value was fitted to, on one clock, and the fit replayed in simulation.',text:'Study 01'}):null]),
     node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
-    node('span',{class:'lg-kind k-'+r.kind,title:ORIGIN[r.kind]?.[1]||''},[node('i'),ORIGIN[r.kind]?.[0]||words(r.kind)]),
+    node('span',{class:'lg-kind k-'+kind,title:ORIGIN[kind]?.[1]||''},[node('i'),ORIGIN[kind]?.[0]||words(kind)]),
     node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
     node('p',{class:'lg-why',text:r.evidence||''}),
     node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
@@ -216,8 +223,8 @@ function known(){
   $('knownCount').textContent=hits.length+' of '+scope.length;
   const rows=hits.slice(0,6).map(r=>{const [v,u]=amount(r);
     return node('div',{title:ORIGIN[r.kind][0]+', confidence '+r.confidence+'. '+(r.evidence||'')},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
-  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are derived or assumed.'
-    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are derived or assumed.'
+  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are '+rest(scope)+'.'
+    :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are '+rest(scope.filter(r=>!found(r)))+'.'
     :'Values of the whole scene. This object has no entry of its own.'}));
 }
 function fields(){
@@ -230,12 +237,12 @@ function fields(){
   }
   $('object').title=l.soft?'Complete deformable object, solver, materials and run parameters':'Individual model, collisions, material and physical parameters';
   $('sceneZip').textContent=l.soft?'Solver + model':'Full scene';
-  $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections with ten guided cuts.'):
+  $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections. This model can be cut in ten places; the recording has 19 cuts.'):
     'MuJoCo WASM.'+(l.liquid?' Reduced liquid model with estimated volume.':''))+' Guided grasp. Downloads include fitted values and simulation settings.';
   $('action').textContent=l.soft?.actionLabel||scenes[l.id][3];
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
-  $('hint').textContent='Drag an object to lift and carry. Drag the grid to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
+  $('hint').textContent='Drag an object to lift and carry. Drag the table or empty space to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
   known();stats();dirty=true;
 }
 function sliders(){
@@ -392,9 +399,10 @@ function step(dt){
     }else if(D.guide(l,l.auto)){
       l.auto=null;
       if(['box','key'].includes(l.id)){
+        // The sliders stay at the reached pose. Lift counts from the bench, and tilt from the pose without it.
         const h=l.held;
-        h.start.copy(h.target);h.startQ.copy(h.q);l.rigid.setGuard(true);
-        sliders();fields();
+        h.startQ.copy(h.q).premultiply(D.tilt(-l.angle));l.rigid.setGuard(true);
+        fields();
       }
       else release();
     }

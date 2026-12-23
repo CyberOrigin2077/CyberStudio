@@ -41,7 +41,7 @@ h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;marg
 .row8 {display:flex;gap:7px;flex-wrap:wrap}
 #reset,#again {margin-left:auto}
 #hint,.hint,#caption {font-size:12px;line-height:1.55;color:var(--muted)}
-#hint,.hint {margin-top:10px}
+#hint,.hint {margin-top:10px} .hint {min-height:3.1em}
 .props {padding:19px clamp(13px,1.4vw,23px)}
 .props select {width:100%;min-height:40px;font-size:15px;letter-spacing:-.01em;padding:0 11px;color:#f6f8f9;background-color:#182325}
 .props option {background:#172023}

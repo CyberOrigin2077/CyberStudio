@@ -204,7 +204,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/data' });
   check('CyberData loads', await waitFor(`document.body.dataset.ready === 'data'`, 30000));
   check('CyberData lists scene types', await ev(`document.querySelectorAll('#scenes > *').length`) >= 3, await ev(`document.querySelectorAll('#scenes > *').length`));
-  check('CyberData marks the scene types without a recording as coming soon', await ev(`[...document.querySelectorAll('#scenes .row')].map(r => r.querySelector('.t2').textContent).join('|')`) === '1 real recording|Coming soon|Coming soon|Coming soon|Coming soon|Coming soon');
+  check('CyberData marks the scene types without a recording as coming soon', await ev(`[...document.querySelectorAll('#scenes .row')].map(r => r.querySelector('.t2').textContent).join('|')`) === '1 recording|Coming soon|Coming soon|Coming soon|Coming soon|Coming soon');
   check('CyberData shows a scene with its inspector', await ev(`document.getElementById('scene-name').textContent.trim().length > 0 && document.getElementById('insp').textContent.trim().length > 0`));
   check('CyberData offers the room of its recording', await ev(`document.getElementById('to-scene').getAttribute('href') + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view).join(',')`) === '/scene library,scene');
   await sleep(600);
@@ -254,6 +254,8 @@ function check(name, ok, detail = '') {
   await shot('flow_mimic');
   await ev(`setHash('step-20')`);
   check('the list scrolls to the step on show', await waitFor(`(() => { const r = document.querySelector('#rows .on').getBoundingClientRect(), p = document.querySelector('#list .pane-b').getBoundingClientRect(); return r.top >= p.top - 1 && r.bottom <= p.bottom + 1; })()`, 4000));
+  check('a step over the limit says that a person passed it before the agent reviewed it', /A person passed this step while the project ran/.test(await ev(`(document.querySelector('#inspb #review') || document.body).textContent`))
+        && /passed by a person, reviewed by an agent/.test(await ev(`document.getElementById('proc').textContent`)) && /PASSED BY A PERSON · AGENT REVIEWED/.test(await ev(`document.querySelector('.statusbar').textContent`)));
   await ev(`document.querySelector('#rows [data-step="14"]').click()`);
   check('a step without a policy is shown as planned motion', await waitFor(`rooms.step.step === 14`, 15000) && /NO POLICY YET/.test(await ev(`document.getElementById('tagline').textContent`)) && /not passed/.test(await ev(`document.getElementById('proc').textContent`)));
   await ev(`document.getElementById('row-pinch').click()`);
@@ -271,7 +273,7 @@ function check(name, ok, detail = '') {
   check('dragging turns the whole-body view, and it can be put back', await waitFor(`Math.abs(rooms.body.camera.position.x - (${body0[2]})) > .2 && !document.getElementById('reset').hidden`, 4000)
         && await ev(`(document.getElementById('reset').click(), !rooms.body.turned)`));
   await ev(`document.querySelector('#rows [data-task="chair"]').click()`);
-  check('Whole body maps where the chair was put, and says that no trained result came with the code', await waitFor(`document.querySelectorAll('#moved circle').length === 14 && document.querySelectorAll('#moved circle.no').length === 2`, 8000) && /trained result did not/.test(await ev(`document.getElementById('recipe').textContent`)));
+  check('Whole body maps where the chair was put, and says that there is no trained result yet', await waitFor(`document.querySelectorAll('#moved circle').length === 14 && document.querySelectorAll('#moved circle.no').length === 2`, 8000) && /no trained result yet/.test(await ev(`document.getElementById('recipe').textContent`)));
   await shot('flow_mimic_moved');
   // Turned by 135 and 180 degrees the camera would be outside the room: it has to come closer. A picture of one colour is a wall.
   const spread = turn => ev(`(async () => { reel.play(false); rooms.body.reset(); const c = rooms.body.canvas, r = c.getBoundingClientRect(), o = { bubbles: true, pointerId: 1 }; c.setPointerCapture = () => {};
@@ -391,7 +393,7 @@ function check(name, ok, detail = '') {
         && await ev(`document.getElementById('knownCount').textContent`) === `${plate.ownFound} of ${plate.own}`, JSON.stringify(plate));
   check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#metrics i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('metrics').innerHTML.slice(0, 160)`));
   await ev(`document.getElementById('openPar').click()`);
-  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the recording`
+  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the bench recordings`
         && await ev(`document.querySelectorAll('#lgList .lg-row').length + ' ' + [...document.querySelectorAll('#lgList .lg-row')].every(r => /^(fit|measured)$/.test(r.dataset.kind) && r.querySelector('.lg-why').textContent.length > 10)`) === `${plate.found} true`);
   const pinned = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Parameters files the fingertip friction of the hand first, as fitted in Pinch', await waitFor(`!document.getElementById('lgStudy').hidden`, 5000)
@@ -432,6 +434,7 @@ function check(name, ok, detail = '') {
   check('CyberMemory lists every deposit', await ev(`document.querySelectorAll('#rows > *').length`) >= mem.s + mem.c, await ev(`document.querySelectorAll('#rows > *').length`));
   check('CyberMemory opens on the first procedure', /trainable motion/.test(await ev(`document.getElementById('title').textContent`)) && await ev(`document.querySelectorAll('#steps .stepr').length`) === 10);
   check('A procedure step says when, how to judge, what to change and when to accept', await ev(`[...document.querySelectorAll('#insp .sop b')].map(b => b.textContent).join(' ')`) === 'When Agent checks Agent changes Agent accepts' && await ev(`!!document.querySelector('#insp .case .gain')`));
+  check('A procedure says that its corrections came from people', /Corrections that people gave/.test(await ev(`(document.querySelector('#insp #source') || document.createElement('i')).textContent`)));
   check('CyberMemory shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_memory');

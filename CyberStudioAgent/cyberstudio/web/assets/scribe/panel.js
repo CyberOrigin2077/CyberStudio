@@ -1,6 +1,6 @@
 /* The annotation panel: one recording, every layer on one time axis.
-   Video with the tracked body and hands, the semantic labels, the two gloves, and, for the sub-clip that was
-   taken into simulation, the simulated CyberDex contact drawn in the same six rows as the glove contact. */
+   Video with the tracked body and hands, the semantic labels, the two gloves, and, for the sub-clip that is
+   compared pad by pad, the simulated CyberDex contact drawn in the same six rows as the glove contact. */
 (function () {
   const { el } = Flow;
   const STEP = 0.033216, FRAMES = 7357, LAST = FRAMES - 1, DURATION = FRAMES * STEP, FPS = 30;
@@ -8,7 +8,7 @@
   const HANDS = ['left', 'right'];
   const HAND = [{ line: '#ed892c', joint: '#f8aa59', rgb: '237 137 44' }, { line: '#209fdb', joint: '#65c3ef', rgb: '54 170 232' }];
   const BODY = { line: '#2cc18e', joint: '#6ddcb2' }, OUTLINE = '#071019b8';
-  const SIM_RGB = '0 198 82';
+  const SIM_RGB = '64 208 232';
   // The first 22 SMPL-X joints, pelvis first.
   const JOINTS = 22, TORSO = [0, 3, 6, 9, 12, 15];
   const ARMS = [[9, 13, 16, 18, 20], [9, 14, 17, 19, 21]], LEGS = [[0, 1, 4, 7, 10], [0, 2, 5, 8, 11]];
@@ -212,7 +212,7 @@
         { id: 'c1', kind: 'contact', side: 1, name: 'Right contact', h: 6 * ROW + 2 },
         { id: 'p1', kind: 'pressure', side: 1, name: 'Right pressure', h: 31 },
       ];
-      if (sim) lanes.push({ id: 'sim', kind: 'sim', name: 'Glove / CyberDex sim', h: 6 * (ROW + 3) + 2 });
+      if (sim) lanes.splice(lanes.findIndex(l => l.id === (sim.hand === 'left' ? 'p0' : 'p1')) + 1, 0, { id: 'sim', kind: 'sim', name: 'Glove / CyberDex sim', h: 6 * (ROW + 3) + 2 });   // under the hand it belongs to
       let y = 4;
       for (const lane of lanes) { lane.y = y; y += lane.h + 3; }
       tl.style.height = y + 2 + 'px';
@@ -289,7 +289,7 @@
           });
           if (x(a) > W || x(b) < GUTTER) {
             ctx.font = '10.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94';
-            ctx.fillText(`Only ${sim.episode} was taken into simulation: ${a.toFixed(1)} to ${b.toFixed(1)} s`, GUTTER + 10, y + h / 2);
+            ctx.fillText(`Contact compared pad by pad for ${sim.episode} only: ${a.toFixed(1)} to ${b.toFixed(1)} s`, GUTTER + 10, y + h / 2);
           }
         }
         ctx.restore();
@@ -463,7 +463,7 @@
       touch = new Float32Array(signals, body.byteLength);
       hands = new Int16Array(landmarks);
       words = w; changes = c; contacts = ev; sim = s;
-      const median = rows => { const d = rows.map(r => r.end - r.start).sort((a, b) => a - b); return d[d.length >> 1]; };
+      const median = rows => { const d = rows.map(r => r.end - r.start).sort((a, b) => a - b), n = d.length; return (d[n >> 1] + d[(n - 1) >> 1]) / 2; };
       stats.ratio = words.actions.length / words.vision.length;
       stats.finer = median(words.vision) / median(words.actions);
       relabel();
