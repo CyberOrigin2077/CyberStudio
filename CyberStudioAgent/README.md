@@ -67,7 +67,7 @@ The plate (Plate slide of CyberPhysics):
 
 Nothing ran on a real hand.
 
-The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry the full video, only clips of it in `cyberstudio/web/assets/f501/`: one for each of the 22 steps and four for the whole-body tasks, together about 219 of its 244 s. An installed Studio plays the full one once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video and the clips show a real person at work, so ask before either leaves the team.
+The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry the full video, only clips of it in `cyberstudio/web/assets/f501/`: one for each of the 22 steps and four for the whole-body tasks, together about 219 of its 244 s. An installed Studio plays the full one once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video and the clips show a real person at work. They are not covered by the licences of this repository: see [`NOTICE`](../NOTICE).
 
 The run is one command. It needs numpy, scipy and mujoco, and the CyberDex model from `CyberMimic/`; the Studio itself needs none of these and only reads what the run writes.
 
@@ -181,7 +181,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
-The model sessions run so far are the one through Codex above; no session was run in Claude Code or Gemini CLI. Publishing to a plugin directory needs a licence and a plugin icon, which the folder does not have yet.
+The model sessions run so far are the one through Codex above; no session was run in Claude Code or Gemini CLI. Publishing to a plugin directory needs a plugin icon, which the folder does not have yet.
 
 **As a plain MCP server.** `cyberstudio init` and `cyberstudio connect --json` print the exact block for your machine. For an install it looks like this, with your own path:
 
@@ -386,7 +386,7 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 - The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
-`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `max` that touches `CyberStudioAgent/`.
+`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
 
 ## MCP tools
 
@@ -430,21 +430,23 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ```bash
 python3 -m unittest discover -s tests        # 226 tests, about 15 seconds
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 163 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 165 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 62 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 63 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
 
-The package run unpacks the installer archive into a new empty home with only the system's own Python on the `PATH`, installs, compares the installed files with the source tree, practices, serves every page and `/mcp`, connects Claude and ChatGPT into that empty home, starts the servers those entries name from a folder that holds a decoy `cyberstudio` package, installs again, uninstalls, and starts the `.mcpb` bundle the way its manifest says. Where the real `claude` and `codex` commands are on the machine it also has them read the entries (4 of the 64 checks; they are skipped otherwise). It does not open the desktop apps.
+The package run unpacks the installer archive into a new empty home with only the system's own Python on the `PATH`, installs, compares the installed files with the source tree, practices, serves every page and `/mcp`, connects Claude and ChatGPT into that empty home, starts the servers those entries name from a folder that holds a decoy `cyberstudio` package, installs again, uninstalls, and starts the `.mcpb` bundle the way its manifest says. Where the real `claude` and `codex` commands are on the machine it also has them read the entries (those checks are skipped otherwise). It does not open the desktop apps.
 
 ## Hardware notes
 
 - **CyberDex v1** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist (`J0` to `J22`).
 - **CyberGlove** provides 11 channels per hand at 200 Hz. Readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values in the workspace are simulated.
+
+Licence: the code and the CyberDex hand model are under the Apache License 2.0 ([`LICENSE`](LICENSE)). Data, media and documentation are under CC BY 4.0. The footage of the recorded person, the recorded body surface and the Christmas room models are not licensed. The full list is in [`NOTICE`](../NOTICE) at the top of the repository.
 
 Third-party models and code: `cyberstudio/web/assets/f501/body.bin` holds the Apollo robot body (Apache-2.0, `LICENSE.apollo`) and the Wuji Hand 2 by Wuji Technology (MIT, `LICENSE.wuji`); `tools/pipeline/body.py` changed both by reducing their triangles. `cyberstudio/web/assets/salon/` holds three.js r170 with GLTFLoader, RoomEnvironment and BufferGeometryUtils (MIT, `THREE-LICENSE.txt`) and the room of the Christmas Salon demo. `cyberstudio/web/assets/physics/live/closeup/` holds six objects of that demo and the CyberDex hand for close-ups; its `src/meshopt_decoder.js` is from meshoptimizer (MIT, notice in the file). `cyberstudio/web/assets/three.bundle.js` is three.js (MIT licence, notice in the file). `cyberstudio/web/assets/studio.js` (lighting, the two room backdrops, reflections and post-processing shared by the workspace, the replay page and the physics page) is part of this project. `cyberstudio/web/assets/cyber.css` holds the colours and parts every screen shares; `shell.css` and `flow.js` hold the shell every screen sits in (the title bar with the five stages, and the bar of the stage with its views); `flow.css` holds the panes of the flow screens; `bench-preview.mp4` is a 10 s recording of the bench page itself. The files in `cyberstudio/web/assets/scribe/` come from one real recording (signals, labels, one frame and a 3 s clip of its head-camera video) and from `tools/pipeline/run.py`. `cyberstudio/web/assets/fonts/` holds Inter and JetBrains Mono, Latin subsets, under the SIL Open Font License 1.1 (licence texts in that folder). The CyberOrigin logo files are CyberOrigin's mark. The files in `cyberstudio/web/assets/physics/` are generated by `tools/physics/build.py` from the CyberDex v1 simulation model; MuJoCo (Apache-2.0) is needed only to regenerate them and is not bundled.

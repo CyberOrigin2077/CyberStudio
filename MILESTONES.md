@@ -1,147 +1,110 @@
-# CyberStudio milestones
+# CyberStudio roadmap
 
-> While you sleep, your robot learns. · Give Your AI a Body.
+> Give your AI a body.
 
-This document sets out the goals and the pace of CyberStudio. T is the day work started on the max branch. Times are relative, so the whole plan can shift together.
+This is the plan for CyberStudio. It has no dates. Work is listed as **Now**, **Next**, **Then** and **Later**, and each item is tied to a number in the table below. An item is done when its number has moved and someone else can check it.
 
-## Goal
+Everything a robot does in CyberStudio today is simulation. Nothing was measured on a physical robot.
 
-CyberStudio is the physical counterpart of a digital agent. Through a standard set of tools, an agent adopts a virtual body (2 × Virtual CyberDex, 23-DoF per hand), practices a dexterous manipulation skill over and over, and hands back a report in which every number is marked with its evidence level.
+## The numbers the project measures itself by
 
-What three days can produce is a **seed release** for about 100 invited users, not a public launch. The public launch comes after the physics evidence is in place.
+This is the baseline. It is the same table as in the [README](README.md#where-it-stands-and-what-comes-next).
 
-## Positioning: large models have taken over the brain, nobody has taken over the hands
-
-General-purpose large models and the agent platforms are turning "general agent + simulation workbench" into a standard offering. CyberStudio does not compete at that layer. It builds the layer they all need and none of them has: **body, skills, evidence**.
-
-- One core, many thin shells. The core is skill packages, practice backends, certificates and the Arena. The shells are plugins for each ecosystem. Any vendor's agent can put on the same body.
-- The interface is "run a skill", not "turn a joint". A large model that directs trained policies is far more reliable than one that emits low-level actions.
-- The certificate records which model directed the run and who wrote the skill. Every call then adds to the record of both the skill author and the model.
-
-## Four highlights
-
-| # | Highlight | In one sentence | Where it stands |
-|---|---|---|---|
-| 1 | Skills on the shelf | Skills go into CyberHub with the author's name, and any mainstream large model can call them | Plugin shells are built; they install and connect in Claude Code, Codex and Gemini CLI; 9 skill packages carry an author field. Accepting outside skill packages has not started (M2) |
-| 2 | A public Arena that opens stage by stage | You do not have to finish the whole chain to get on a board: one board per policy, one for the full chain, scored by the environment, hard to game | The season 0 skeleton is built: the environment recomputes scores, seeds cannot be chosen, the same parameters are listed only once, and boards are split by evidence level. It runs on the practice model, so rankings do not count. The physics board and the hosted Arena have not started (M1) |
-| 3 | The certificate is the track record | A certificate states the evidence level, seed, skill version, skill author and directing model | Done. Skill author and version are checked by `verify`; the directing model and client are declared, not checked |
-| 4 | Give large models a sense of touch | Use contact signals to judge whether a step really succeeded, instead of guessing from the picture | Not started (M1). Uses raw contact observations only, not calibrated forces |
-
-## Measures
-
-| Metric | Definition |
-|---|---|
-| North star: certificates reproduced independently | A second person re-runs the same certificate on their own machine (`cyberstudio verify`) and gets the same result |
-| Time from install to first certificate | Median time on a new machine from getting the code to the first practice certificate |
-| Skills with physics evidence | Number of skill packages with at least one physics policy evaluation record (`policy_evaluation`) |
-| Agent ecosystems connected | Number of agent clients where the plugin installs and the server connects (now 3) |
-
-GitHub stars are only a target for the public challenge. They are not a forecast, and they are not an exit criterion for any milestone.
-
-## Milestones
-
-### M0 · T+3 days · Seed release
-
-About 100 invited users can install, run and reproduce.
-
-- [x] MVP moved into this repository as `CyberStudioAgent/`, package name `cyberstudio`
-- [x] Skill package format and file registry (CyberHub); all 9 packages pass validation
-- [x] Practice backend interface: `surrogate` works; `mimic` gives the exact commands and can import evaluation logs
-- [x] Reproducible certificates: seed, configuration, code hash, result hash; `cyberstudio verify` re-runs and compares
-- [x] Teacher replay page (draws only recorded simulation states), shareable clips with a SIMULATION watermark, channel-neutral reports
-- [x] Hand model reduced from 29.6 MB to 6.7 MB
-- [x] Plugin shells: manifests for Claude Code, Codex and Gemini CLI, plus a generic one; they work on install, with no `pip install`
-- [x] Certificate attribution: skill author, skill version, directing model and client
-- [x] Arena skeleton (season 0): command line, MCP tools, HTTP interface, page, 32 built-in baseline entries
-- [x] Packages: offline install script (macOS, Linux), wheel, `.mcpb` extension for Claude Desktop; `cyberstudio connect` connects Claude Desktop, ChatGPT Desktop (which shares its settings with Codex) and Claude Code in one command, keeps a copy of the original settings, and can be undone
-- [x] MCP server over both stdio and HTTP (the workspace's `/mcp` address); the handshake carries the rules for quoting numbers, and every tool states whether it is read-only
-- [x] Tests: 226 unit and interface tests (including MCP over stdio and HTTP, the connect command, packaging, the static copy for GitHub Pages, plugin start-up, the Arena, the command-line session, physics probe records, memory deposits and the English-only guard), 163 browser checks, 62 browser checks on the static copy, 64 package checks (install, run, connect and uninstall with the system Python in an empty user folder)
-- [x] Docs: README, architecture, skill package spec, Arena guide, this document
-- [ ] Walk through everything from scratch on a clean machine
-- [ ] Run one full model session in each client (Codex has done one: adopt a body, practice, report as surrogate; Claude Code and Gemini CLI are only verified for install and server connection; Claude Desktop and ChatGPT Desktop have not been clicked through in the app)
-- [ ] Verify the packages on Windows and Linux; sign the `.mcpb`; add an access token to `/mcp` before considering a public address
-- [ ] Invitation material for seed users; try with 5 to 10 people first, then open to about 100
-
-Exit criteria: a new machine goes from getting the code to the first certificate in no more than 10 minutes; the same seed reproduces the same result; every number on screen carries an evidence label.
-
-### M1 · T+3 weeks · Physics evidence loop
-
-At least one skill has physics policy evaluation evidence, and the Arena has its first physics board.
-
-- [ ] CyberMimic runs training and evaluation of `Dex-Track-ConnCut`, `Dex-Track-ConnFlap` and `Dex-Track-Conn` on a GPU, and the results are imported into the workspace
-- [ ] The merged chained-task commits are re-run on a GPU to confirm them
-- [ ] Teacher references for stages 05 to 12
-- [ ] Asynchronous training jobs: submit, query, fetch
-- [ ] A read-only hosted showcase page
-- [ ] Arena physics board: the first physics entries; the Arena re-runs the evaluation instead of only parsing logs
-- [ ] Success judged at the contact level (for example, knocking the carton over does not count as opening it), based on the contact records of the physics simulation
-- [ ] A completion-check tool (highlight 4): the agent asks "did this step succeed?", and the answer comes from contact signals
-- [ ] A "run skill" interface: the agent calls a trained policy and does not emit joint actions directly
-- [ ] Hosted Arena: held-out seeds for re-scoring, and a cap on submissions per author
-- [ ] Remove third-party names from the CyberMimic docs before going public
-
-Exit criteria: the physics policy evaluation of at least 1 skill can be reproduced by a second person; the morning report shows practice-model numbers and physics evaluation numbers side by side, each labelled; the Arena physics board has at least 1 entry.
-
-### M2 · T+8 weeks · Public launch
-
-Launch in public and start the first season that counts.
-
-- [ ] Cloud training backend (cloud PPU)
-- [ ] Local physics inference: replay a trained policy on a laptop
-- [ ] CyberHub accepts outside skill packages, and the author's name travels with the skill into every certificate
-- [ ] Season 1 public Arena: opens stage by stage, accepts physics evidence only, separate boards for models and skills
-- [ ] Plugins submitted to each vendor's plugin directory (a licence has to be chosen first)
-
-Exit criteria: a certificate submitted from outside has been reproduced independently; a skill package contributed from outside is in the registry; season 1 has at least 1 outside entry.
-
-### M3 · from T+12 weeks · Real-hardware loop
-
-Simulation results and real-hardware results side by side.
-
-- [ ] Real-hardware evaluation tickets go into a real queue (today they are only local files)
-- [ ] Data flows back from CyberDex and CyberGlove
-- [ ] A report that compares simulation with real hardware
-
-Exit criteria: the first skill has a real-hardware evaluation record, shown next to the simulation evaluation of the same skill.
-
-## Target numbers (suggested, to be confirmed)
-
-| Stage | Product metrics |
-|---|---|
-| M0 | About 100 invited; at least 40 complete a first practice; median time from install to first certificate no more than 10 minutes |
-| M1 | At least 1 skill with physics policy evaluation evidence; at least 1 reproduction by a second person; at least 1 physics board entry |
-| M2 | At least 10 outside skill packages; at least 30 certificates reproduced independently; challenge target of 1,000 stars |
-| M3 | At least 1 skill with a real-hardware evaluation record |
-
-## Progress on the six improvements
-
-| # | Improvement | Status |
+| What | Measure | Today |
 |---|---|---|
-| 1 | One skill package format | Done, with a new author field |
-| 2 | Replaceable practice backends | surrogate works; mimic only plans and imports results; cloud not started |
-| 3 | Local physics inference + cloud training | Not started (M2) |
-| 4 | Shareable clips + channel-neutral reports | Done |
-| 5 | A light way in | Command line, packages, slimmer model and plugins for three agents are done; the hosted showcase page is not (M1) |
-| 6 | Registry + reproducible certificates + first public challenge | Registry, certificates and the Arena skeleton are done; the season that counts has not started (M2) |
+| Data | Recordings followed through the whole flow | 1, of 6 scene types |
+| CyberScribe | Sub-clips cut by touch · actions found with touch against vision alone | 39 · 298 against 103 |
+| CyberPhysics | Mass and sliding-friction values that come from a recording and not from a prior | 1 of 23 · 1 of 29 |
+| CyberMimic, single steps | Steps with a trained policy · passed by the automatic check | 20 of 22 · 15 |
+| CyberMimic, chain | Joins that hold without a reset · longest run without a reset | 7 of 21 · 5 steps |
+| Reproducibility | Policies that anyone can run again from this repository | 0 of 20 |
+| CyberMemory | Rules kept · corrections that still came from a person | 18 · all of them |
+| Real hand | Steps run on a physical CyberDex hand | 0 |
+
+Next to these, the agent side has its own measures:
+
+| Measure | Definition | Today |
+|---|---|---|
+| Certificates reproduced independently | A second person re-runs a certificate on their own machine with `cyberstudio verify` and gets the same result | Checked on one machine only |
+| Time from install to first certificate | Median time on a new machine from getting the code to the first practice certificate | Not measured on a clean machine |
+| Skills with physics evidence | Skill packages with at least one `policy_evaluation` record | 0 of 9 |
+| Agent clients connected | Clients where the plugin installs and the server connects | 3 |
+
+## How a number is allowed to move
+
+- A number carries its evidence level. A practice-model result never moves a physics number, and a simulation result never moves the real-hand number.
+- A step counts as trained when its policy passes the automatic check, or when a person passes it and the screen says so.
+- A result counts as reproducible when the files needed to run it again are in this repository and a second person has run them.
+- When a number gets worse, the table says so.
+
+## Now: what is in the repository
+
+The flow, on one real recording:
+
+- [x] CyberData: the library of scene types, and the recording replayed in a 3D twin of its room
+- [x] CyberScribe: the annotation panel, the cut by touch into 39 sub-clips, and one sub-clip moved onto CyberDex with its contact plan
+- [x] CyberPhysics: the pinch followed touch by touch, the friction fit over 900 rollouts, the plate-slide pilot, ten interactive scenes with a ledger of 939 values, six close-up objects, and ten material probes with their checks
+- [x] CyberMimic: 22 steps as references for two CyberDex hands, 20 of them with a trained policy shown as a recorded run, the chain view against the person, and four whole-body tasks as planned controls
+- [x] CyberMemory: three procedures and one chain of decisions, as files with a schema that is validated
+- [x] A static copy of all screens, published from this repository
+
+The agent side:
+
+- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 15 tools
+- [x] Skill package format and file registry (CyberHub), 9 packages, all validated
+- [x] Practice backends: `surrogate` runs, `mimic` prints the exact training commands and reads evaluation logs back in
+- [x] Certificates with seed, settings, code hash and result hash, and `cyberstudio verify` to re-run them
+- [x] Certificates name the skill author and version (checked) and the directing agent (declared)
+- [x] Arena season 0: a board per policy and for the chain, scored by the environment, on the practice model
+- [x] Teacher replay drawn only from recorded simulation states
+- [x] Plugins for Claude Code, Codex and Gemini CLI, a desktop bundle, an offline installer, and `cyberstudio connect`
+- [x] Tests: 226 unit tests, 165 browser checks, 63 browser checks on the static copy, 64 package checks
+- [x] Licences: Apache-2.0 for code and the CyberDex hand model, CC BY 4.0 for data, media and documentation, with the exceptions listed in [`NOTICE`](NOTICE)
+
+## Next
+
+| Item | Number it moves | Done when |
+|---|---|---|
+| **Make the trained steps re-runnable.** Publish the weights and the evaluation for the 20 policies | Reproducibility, 0 of 20 | A second person runs a policy from this repository and files the result as `policy_evaluation` |
+| **First entries on the physics board** of the arena | Skills with physics evidence, 0 of 9 | The board has an entry that the arena scored from a physics evaluation |
+| **Close the two open steps**: lighting the candles and aiming the glue gun | Steps with a trained policy, 20 of 22 | Both pass the automatic check, or are passed by a person and marked so |
+| **Lengthen the chain** | Joins that hold, 7 of 21 | More joins hold without a reset, with the object error of each joined run reported |
+| **Walk through the install on a clean machine**, on macOS, Linux and Windows | Time from install to first certificate | The median is measured and written here |
+
+## Then
+
+| Item | Number it moves | Done when |
+|---|---|---|
+| **More parameters from recordings.** A recorded lift constrains an object's mass together with the fingertip friction | Mass and sliding friction from a recording, 1 of 23 and 1 of 29 | The ledger marks the new values as fits, with their evidence |
+| **A second recording**, from another scene type | Recordings through the flow, 1 | It passes through all four modules, and the corrections a person had to make are counted against the first recording |
+| **Training launched by the agent**, with the fitted parameters fed back into it | Corrections that came from a person | One step is trained, evaluated and deposited without a person in between |
+| **Teacher references for stages 05 to 12** of the Assembling Christmas chain | Stages with a recorded reference, 3 of 12 | The replay page plays all 12 stages from recorded states |
+| **Success judged by contact**, not by position alone | Arena rules | Knocking the carton over no longer counts as opening it |
+
+## Later
+
+| Item | Number it moves | Done when |
+|---|---|---|
+| **Calibrated glove readings** | Contact becomes force | A reading is reported in newtons with its calibration |
+| **Deploy: the first step on a real CyberDex hand** | Real hand, 0 | One step has a `real_hardware` record next to its simulation record |
+| **A hosted arena** with held-back seeds, and the first season that counts | Arena | Season 1 accepts physics evidence only and has an entry from outside the team |
+| **CyberHub accepts skill packages from outside** | Skills in the hub, 9 | A package from an outside author is in the registry, and its author is named on every certificate |
+| **A trained policy replayed on a laptop** | Reproducibility | A policy runs in physics on a CPU from this repository |
 
 ## Not yet verified
 
-- The `mimic` backend has never run on a GPU. Only command generation and log parsing are verified. This is still the first priority.
-- The merged chained-task commits (cut the tape, stow the knife, open the box) have not been re-run on a GPU.
-- The full install walk-through on a clean machine has not been done (install and first practice were verified in a fresh virtual environment on this machine).
-- The plugins are only verified on macOS for install and server connection. No client has run a full model session with them. Windows and Linux are not verified.
-- Arena season 0 runs on the practice model. The best parameters are public, and most single-policy boards reach 100%. It only verifies the process.
-- The Arena runs entirely on the local machine and is fully reproducible, so repeated submissions with nearby parameters can farm the noise. For rankings to count, there must be a hosted Arena with held-out seeds.
-- The author and the directing model in the Arena are declared by the submitter and are not checked.
-- The score of a physics entry comes from log parsing; the Arena does not re-run it. There are no physics entries yet.
+- The path from `cyberstudio plan` to `cyberstudio ingest-eval` has not been run end to end on a GPU. Only the command generation and the log parsing are checked.
+- The policies shown on the screens were trained outside this repository. Their weights are not here.
+- The install was checked in a fresh virtual environment on one machine, not on a clean machine.
+- The plugins were checked on macOS for install and server start. One full model session was run, through Codex. Windows and Linux are not checked.
+- Arena season 0 runs on the practice model. The best settings are public and most single-policy boards reach 100%. It tests the mechanics and nothing else.
+- The arena runs on the local machine, so repeated entries with nearby settings can farm the noise. Rankings will count only on a hosted arena with held-back seeds.
+- The author and the directing agent of an arena entry are declared by whoever enters and are not checked.
+- A physics entry would be scored from a parsed log. The arena does not re-run it yet.
+- Every rule in CyberMemory rests on one recording.
 
 ## Open decisions
 
-1. When the repository goes public, and under which licence. Without a licence, the plugins cannot enter the vendors' plugin directories.
-2. Where the GPU time for M1 comes from. M1 cannot finish on time without it.
-3. Which domain hosts the showcase page and the hosted Arena.
-4. The tasks and rules of season 1.
-5. The list of seed users.
-6. The target numbers above.
-7. How `cyberstudiolocal/` (the local version on another branch) relates to `CyberStudioAgent/`, and whether the two need to be aligned.
-8. Whether to apply for the model vendors' robotics research previews or partner programs.
+1. The tasks and the rules of season 1.
+2. Where the hosted arena runs.
+3. The status of the material that is not licensed yet (see [`NOTICE`](NOTICE)).

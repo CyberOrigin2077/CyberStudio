@@ -77,6 +77,6 @@ A physics entry carries the output of CyberMimic's `eval_track.py` and the name 
 
 | When | What |
 |---|---|
-| With physics evaluation (M1) | Real physics entries, contact-level success rules, entries re-run by the arena |
-| Hosted arena (M1 to M2) | Held-back seeds, a submission limit per author, signed attribution |
-| Season 1 (M2) | The first season with ranking weight, on physics evidence only |
+| With physics evaluation | Real physics entries, contact-level success rules, entries re-run by the arena |
+| Hosted arena | Held-back seeds, a submission limit per author, signed attribution |
+| Season 1 | The first season with ranking weight, on physics evidence only |

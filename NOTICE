@@ -1,0 +1,134 @@
+CyberStudio
+Copyright 2026 CyberOrigin
+
+This file says which licence covers which part of this repository, which
+parts are not licensed, and which third-party material the repository
+includes. Where this file and a README or a badge disagree, this file
+is the one that counts.
+
+
+1. What the two licences cover
+==============================
+
+Apache License, Version 2.0 (the file LICENSE)
+
+  - The source code in CyberStudioAgent/ and CyberMimic/, except the
+    third-party code listed in section 4.
+  - The skill packages in CyberStudioAgent/cyberstudio/hub/.
+  - The CyberDex hand model, in every form it has here:
+      CyberStudioAgent/cyberstudio/web/assets/CyberDex.glb
+      CyberStudioAgent/cyberstudio/web/assets/physics/hand_right.bin
+      CyberStudioAgent/cyberstudio/web/assets/physics/hand_right.json
+      CyberStudioAgent/cyberstudio/web/assets/physics/live/closeup/assets/hand.glb
+      CyberMimic/src/dex_supermimic/assets/resources/cyberdex_v1/
+
+Creative Commons Attribution 4.0 International (the file LICENSE-DATA)
+
+  - Data: the recorded signals, labels, motion references, simulation
+    recordings, parameter ledgers and memory deposits, except the files
+    listed in section 2.
+  - Media: the pictures and animations of the screens and of the
+    simulation, except what is listed in section 2.
+  - Documentation: the README files, MILESTONES.md and docs/.
+
+  To give credit, write "CyberStudio, by CyberOrigin", link to
+  https://github.com/CyberOrigin2077/CyberStudio, and say whether you
+  changed the material.
+
+
+2. Not licensed
+===============
+
+The files below are in the repository so that the screens work. No
+licence is granted for them, and all rights are reserved. This section
+will change when their status is settled.
+
+2.1 Video and pictures that show the recorded person
+
+  CyberStudioAgent/media/ego_full.mp4
+  CyberStudioAgent/cyberstudio/web/assets/f501/person-01.mp4 to person-22.mp4
+  CyberStudioAgent/cyberstudio/web/assets/f501/person-01.jpg to person-22.jpg
+  CyberStudioAgent/cyberstudio/web/assets/f501/body-boxes-person.mp4
+  CyberStudioAgent/cyberstudio/web/assets/f501/body-chair-person.mp4
+  CyberStudioAgent/cyberstudio/web/assets/f501/body-ignite-person.mp4
+  CyberStudioAgent/cyberstudio/web/assets/f501/body-wine-person.mp4
+  CyberStudioAgent/cyberstudio/web/assets/scribe/clip-L02761.mp4
+  CyberStudioAgent/cyberstudio/web/assets/scribe/words-start.jpg
+  CyberStudioAgent/cyberstudio/web/assets/physics/ : the .mp4 and .jpg
+    files of bottle, box, bread, eggplant, key, onset, plate, pour,
+    scoop, spatula and plate-slide
+  docs/readme/ : the parts of the pictures and animations that show
+    this footage
+
+2.2 The recorded body surface
+
+  CyberStudioAgent/cyberstudio/web/assets/scribe/f501-smplx.bin
+
+  This file follows the mesh layout of the SMPL-X body model. SMPL-X
+  has its own licence terms, set by its owners, and they apply to any
+  use of this file.
+
+2.3 The Christmas room and its objects
+
+  CyberStudioAgent/cyberstudio/web/assets/salon/salon.glb
+  CyberStudioAgent/cyberstudio/web/assets/physics/live/closeup/assets/objects/
+    gift.glb, lighter.glb, santa.glb, snowman.glb, sofa.glb, tree.glb
+
+  Where these models come from is not recorded in this repository.
+
+
+3. Names and marks
+==================
+
+Neither licence grants a right to the names and logos of CyberOrigin,
+CyberStudio and CyberDex, including
+CyberStudioAgent/cyberstudio/web/assets/cyberorigin-logo.svg and
+cyberorigin-mark.svg. You may use the names to say where the material
+comes from.
+
+
+4. Third-party material
+=======================
+
+The material below keeps its own licence. The licence texts are in the
+folders named here.
+
+In CyberMimic/
+
+  - CyberMimic is derived from Dex-Supermimic
+    (https://github.com/CumulusAlpha/Dex-Supermimic), which is published
+    under the Apache License 2.0.
+  - src/dex_supermimic/tasks/dex_reorient/ and
+    src/dex_supermimic/tasks/pen_spin/ are adapted from wuji-mjlab, the
+    Wuji Hand RL Training Framework, Copyright 2026 Wuji Technology Co.,
+    Ltd., Apache License 2.0. Each folder carries its LICENSE and NOTICE.
+    The cube and pen assets in src/dex_supermimic/assets/resources/
+    belong to these tasks.
+  - packages/wuji-description/ and the Wuji hand models in
+    src/dex_supermimic/assets/resources/ are by Wuji Technology, MIT
+    License (packages/wuji-description/LICENSE).
+  - The training code builds on rsl-rl (BSD-3-Clause), mjlab
+    (Apache-2.0), MuJoCo Warp (Apache-2.0) and PyTorch (BSD-3-Clause).
+    They are installed as dependencies and are not copied here.
+  - The method follows SuperMimic (https://supermimic.github.io/). The
+    projects that CyberMimic thanks are listed in CyberMimic/README.md.
+
+In CyberStudioAgent/cyberstudio/web/assets/
+
+  - f501/body.bin holds the Apollo robot body (Apache License 2.0,
+    f501/LICENSE.apollo) and the Wuji Hand 2 by Wuji Technology (MIT
+    License, f501/LICENSE.wuji). Both were changed by reducing their
+    triangles.
+  - three.bundle.js, and in salon/ the files three.js, GLTFLoader.js,
+    RoomEnvironment.js and utils/BufferGeometryUtils.js: three.js, MIT
+    License (salon/THREE-LICENSE.txt, and the notice in three.bundle.js).
+  - physics/live/closeup/src/meshopt_decoder.js: meshoptimizer, MIT
+    License (notice in the file).
+  - physics/live/vendor/: the MuJoCo WebAssembly runtime (Apache License
+    2.0) built with Emscripten (MIT License and University of
+    Illinois/NCSA Open Source License). The licence texts and notices
+    are in that folder.
+  - fonts/: Inter and JetBrains Mono, Latin subsets, SIL Open Font
+    License 1.1 (licence texts in that folder).
+  - physics/live/wood.jpg, wood-normal.jpg and wood-rough.jpg: Wood
+    Table 001 from Poly Haven, CC0 1.0 (physics/live/SOURCES.txt).
