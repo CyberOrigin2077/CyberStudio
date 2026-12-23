@@ -214,7 +214,9 @@ function drawChecks() {
   const c = rep && rep.cell, ck = L.score.checks, mu = L.score.pad_friction[rung];
   $('cell-chip').textContent = `FRICTION ${mu.toFixed(2)} · START ${start + 1}`;
   const v = $('verdict-chip'); v.hidden = !c;
-  if (c) { v.className = 'chip ' + (c.ok ? 'real' : 'fail'); v.textContent = c.ok ? 'CARRIED AND SET DOWN' : !c.lifted ? 'NOT LIFTED' : !c.carried ? 'NOT CARRIED' : 'NOT SET DOWN IN PLACE'; }
+  // A piece can end in place and still fail the last check: it has to lie still as well.
+  const moving = c && c.final_speed_mm_s > ck.placed.final_speed_max_m_s * 1000 && c.final_xy_mm <= ck.placed.final_xy_max_m * 1000;
+  if (c) { v.className = 'chip ' + (c.ok ? 'real' : 'fail'); v.textContent = c.ok ? 'CARRIED AND SET DOWN' : !c.lifted ? 'NOT LIFTED' : !c.carried ? 'NOT CARRIED' : moving ? 'NOT AT REST AT THE END' : 'NOT SET DOWN IN PLACE'; }
   $('view-title').textContent = cur.title;
   $('view-sub').replaceChildren(...(c ? ['fingertip friction ', el('b', { text: String(mu) }), ' · peak contact force ', el('b', { text: c.peak_force_n + ' N' }), ' · contact agreement with the glove ', el('b', { text: c.contact_agreement.toFixed(2) })] : ['no rollout on show']));
   const need = c ? Math.max(...rep.object_z_mm.reference) * ck.lifted.lift_min_fraction : 0;
@@ -222,7 +224,7 @@ function drawChecks() {
   $('checks').replaceChildren(
     li('Lifted', c && c.lifted, c && `${c.lift_mm} mm, needs ${need.toFixed(0)} mm`, ck.lifted.what),
     li('Carried', c && c.carried, c && `${far(c.error_max_mm)} off at most, limit ${ck.carried.error_max_m * 1000} mm`, ck.carried.what),
-    li('Set down', c && c.placed, c && `${far(c.final_xy_mm)} off, limit ${ck.placed.final_xy_max_m * 1000} mm`, ck.placed.what));
+    li('Set down', c && c.placed, c && (moving ? `moving at ${c.final_speed_mm_s.toFixed(0)} mm/s, limit ${ck.placed.final_speed_max_m_s * 1000} mm/s` : `${far(c.final_xy_mm)} off, limit ${ck.placed.final_xy_max_m * 1000} mm`), ck.placed.what));
 }
 
 /* ---------- one clock, in seconds of simulation, drives the scene and the playhead ---------- */

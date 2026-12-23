@@ -73,7 +73,7 @@ def _cell(raw: Dict[str, Any], verdict: Dict[str, bool], pad: float, start: int)
     return {
         "pad_friction": pad, "start": start, **verdict,
         "lift_mm": round(raw["lift_m"] * 1000, 1), "error_max_mm": round(raw["error_max_while_held_m"] * 1000, 1),
-        "final_xy_mm": round(raw["final_xy_m"] * 1000, 1), "contact_agreement": round(raw["contact_agreement"], 3),
+        "final_xy_mm": round(raw["final_xy_m"] * 1000, 1), "final_speed_mm_s": round(raw["final_speed_m_s"] * 1000, 1), "contact_agreement": round(raw["contact_agreement"], 3),
         "peak_force_n": round(max(raw["peak_force_n"]), 1),
     }
 

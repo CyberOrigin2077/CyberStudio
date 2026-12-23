@@ -177,6 +177,10 @@ class RolloutTests(unittest.TestCase):
         score = run.evaluate(self.level)
         self.assertEqual(score["grid"], self.level.doc["baseline"]["grid"])
         self.assertEqual(len(score["cells"]), score["of"])
+        # every number a check judges is in the cell, so that a failed check can be read from it
+        limits = self.level.doc["score"]["checks"]["placed"]
+        for cell in score["cells"]:
+            self.assertEqual(cell["placed"], cell["final_xy_mm"] <= limits["final_xy_max_m"] * 1000 + .05 and cell["final_speed_mm_s"] <= limits["final_speed_max_m_s"] * 1000 + .05, cell)
 
     def test_a_run_writes_a_certificate_and_an_edited_one_is_caught(self):
         cert = self.got["certificate"]

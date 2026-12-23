@@ -435,6 +435,9 @@ function check(name, ok, detail = '') {
         && await ev(`document.getElementById('points').firstChild.textContent + ' ' + document.querySelectorAll('#grid .c.ok').length`) === `${lvl.example} ${lvl.example}`, JSON.stringify(lvl));
   check('Play shows one rollout in 3D and says which of the three checks held', await waitFor(`document.body.dataset.twin === '3d' && document.querySelectorAll('#checks li').length === 3 && !document.getElementById('verdict-chip').hidden`, 30000),
         await ev(`document.getElementById('cell-chip').textContent + ' · ' + document.getElementById('verdict-chip').textContent`));
+  const moving = JSON.parse(await ev(`(() => { const keep = rep.cell; rep.cell = { ...keep, ok: false, lifted: true, carried: true, placed: false, final_xy_mm: 8.8, final_speed_mm_s: 163.2 }; drawChecks();
+    const out = [document.getElementById('verdict-chip').textContent, document.querySelector('#checks li:last-child em').textContent]; rep.cell = keep; drawChecks(); return JSON.stringify(out); })()`));
+  check('Play says when a piece ends in place but is not at rest', moving[0] === 'NOT AT REST AT THE END' && moving[1] === 'moving at 163 mm/s, limit 20 mm/s', moving.join(' · '));
   check('Play says that it is a simulation and what stays open', /SIMULATION/.test(await ev(`document.querySelector('#view .chip').textContent`)) && /^Open: /.test(await ev(`document.getElementById('open').textContent`))
         && await ev(`document.querySelectorAll('#side details.fold li').length`) > 0);
   await ev(`document.querySelector('#runs [data-run="reference"]').click()`);
