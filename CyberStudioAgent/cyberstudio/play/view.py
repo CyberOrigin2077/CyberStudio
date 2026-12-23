@@ -1,0 +1,133 @@
+"""What the `cyberstudio play` commands print. The same lines go to a terminal and to a pipe; colour is added only
+where the stream can show it. Standard library only."""
+
+from typing import Any, Dict, List
+
+from ..term import Style, table, wrap
+
+
+def _marks(st: Style):
+    return ("■", "·") if st.unicode else ("#", ".")
+
+
+def grid_view(st: Style, score: Dict[str, Any], baseline: Dict[str, Any] = None) -> List[str]:
+    """One row per fingertip friction, one mark per start: carried or not."""
+    yes, no = _marks(st)
+    n = len(score["grid"][0]) if score["grid"] else 0
+    lines = ["  " + st.dim("friction   start " + " ".join(str(i + 1) for i in range(n)))]
+    for pad, row in zip(score["pad_friction"], score["grid"]):
+        cells = " ".join(st.ok(yes) if ok else st.dim(no) for ok in row)
+        lines.append(f"  {pad:>8.2f}         {cells}   {sum(row)}/{n}")
+    total = f"{score['points']} of {score['of']} points"
+    if baseline and baseline.get("points") is not None:
+        total += f"   (the reference alone: {baseline['points']})"
+    lines += ["", "  " + st.bold(total)]
+    return lines
+
+
+def level_view(st: Style, s: Dict[str, Any]) -> List[str]:
+    lines = [st.bold(s["title"]) + st.dim(f"  level `{s['id']}` {st.dot()} evidence {s['evidence']}"), ""]
+    lines += wrap(s["task"], st.width - 2, "  ")
+    lines += ["", st.bold("Score")]
+    lines += wrap(s["score"]["points"], st.width - 2, "  ")
+    for name, check in s["score"]["checks"].items():
+        lines += wrap(f"{name}: {check['what']}", st.width - 4, "    ")
+    lines += ["", st.bold("The reference alone, nothing added")]
+    lines += grid_view(st, {**s["baseline"], "pad_friction": s["score"]["pad_friction"]})
+    lines += ["", st.bold("A policy")]
+    lines += wrap(f"Sees {s['observation']['size']} numbers and returns {s['action']['size']}, one per joint, {s['steps'] + s['settle_steps']} times per rollout. "
+                  "`cyberstudio play info --json` lists every entry.", st.width - 2, "  ")
+    lines += table(st, [], [[(kind, "cyan"), what.split(". ")[0] + "."] for kind, what in s["policy_kinds"].items()])
+    lines += ["", st.bold("Next")]
+    if not s["physics_available"]:
+        # The command stays on a line of its own, so that it can be copied whole.
+        what, _, command = s["physics_missing"].partition(" Install with: ")
+        lines += [st.warn(line) for line in wrap(what + (" Install with:" if command else ""), st.width - 2, "  ")]
+        lines += ["    " + command, ""] if command else []
+    lines += table(st, [], [
+        [("cyberstudio play run", "cyan"), "score the reference with nothing added"],
+        [("cyberstudio play search", "cyan"), "random search for a first policy; writes policy.json"],
+        [("cyberstudio play run policy.json", "cyan"), "score a policy written as data"],
+        [("cyberstudio play run policy.py", "cyan"), "score a policy written as code: def policy(observation)"],
+        [("cyberstudio play submit policy.json", "cyan"), "enter a policy on this machine's board"],
+    ])
+    lines += ["", *[st.dim(line) for line in wrap(s["evidence_meaning"], st.width)]]
+    if s.get("open_question"):
+        lines += [st.dim(line) for line in wrap(s["open_question"], st.width)]
+    return lines
+
+
+def score_view(st: Style, result: Dict[str, Any], title: str) -> List[str]:
+    score = result["score"]
+    lines = [st.bold(title) + st.dim(f"  evidence {result['certificate']['evidence']} {st.dot()} {score['rollouts']} rollouts in {score['seconds']} s"), ""]
+    lines += grid_view(st, score, result.get("baseline"))
+    failed = score["failed_checks"]
+    if score["points"] < score["of"]:
+        lines.append("  " + st.dim(f"failed checks: lifted {failed['lifted']}, carried {failed['carried']}, placed {failed['placed']} (a cell can fail more than one)"))
+    lines.append("")
+    if result.get("policy_file"):
+        lines.append(f"  Policy       {result['policy_file']}")
+    if result.get("file"):
+        lines.append(f"  Certificate  {result['file']}")
+        lines.append(f"  Check it     cyberstudio verify {result['file']}")
+        if result["certificate"]["policy"]["form"] == "data":
+            lines.append(f"  Watch it     cyberstudio run, then open /play?run={result['run']}")
+    lines += ["", st.dim(result["certificate"]["evidence_meaning"])]
+    return lines
+
+
+def verify_view(st: Style, out: Dict[str, Any], path: str = "") -> List[str]:
+    verdict = st.ok("ok   ") if out["ok"] else st.bad("FAIL ")
+    if "points" not in out:
+        return [verdict + out.get("reason", "The certificate could not be checked.")]
+    agent = out.get("agent") or {}
+    made, here = out.get("made_with") or {}, out["checked_with"]
+    rows = [
+        ["Level", f"{out['level']} {st.dot()} " + ("same as the certificate" if out["same_level"] else "differs from the one the certificate was made on")],
+        ["Re-run", f"{out['points']} of {out['of']} points here; the certificate states {out['stated_points']}. Evidence {out['evidence']}."],
+        ["Policy", "data, read and not executed" if out["policy_form"] == "data" else "Python code, executed because you said you trust it"],
+        ["Made with", f"MuJoCo {made.get('mujoco', '?')} on {made.get('platform', '?')}; checked with MuJoCo {here['mujoco']} on {here['platform']}"],
+        ["Directed by", f"{agent.get('model') or 'model not declared'} via {agent.get('client') or agent.get('via') or 'unknown'} (declared, not checked)"],
+    ]
+    if out.get("reason"):
+        rows.append(["Reason", (out["reason"], "green" if out["ok"] else "red")])
+    if path:
+        rows.append(["Certificate", path])
+    head = "The score reproduces from its certificate." if out["ok"] else "The certificate does not hold."
+    return [verdict + st.bold(head)] + table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+
+
+def board_view(st: Style, b: Dict[str, Any]) -> List[str]:
+    lines = [st.bold(b["level"]["title"]) + st.dim(f"  board {st.dot()} evidence {b['evidence']} {st.dot()} level {b['level_sha256'][:16]}"), ""]
+    if not b["physics_available"]:
+        return lines + [st.warn(line) for line in wrap(b["physics_missing"], st.width - 2, "  ")]
+    if not b["rows"]:
+        lines.append("  no entries")
+    cells = []
+    for r in b["rows"]:
+        notes = ", ".join(x for x in ("baseline" if r["baseline"] else "", "tied with the leader" if r["rank"] > 1 and r["tied_with_leader"] else "") if x)
+        cells.append([str(r["rank"]), f"{r['success_rate_pct']:.1f}%", f"±{r['noise_pp']}", f"{r['successes']}/{r['trials']}",
+                      " ".join(str(n) for n in r["by_friction"]), r["entry_id"], r["author"], r["agent"]["model"] or ("not declared", "dim"), (notes, "dim")])
+    lines += table(st, ["#", "Carried", "Noise", "Cells", "Per friction", "Entry", "Author", "Model", ""], cells, right=(0, 1, 2, 3))
+    if b["rejected"]:
+        lines += ["", st.warn(f"{len(b['rejected'])} entry file(s) refused:")] + [f"  {rej['file']}: {rej['reason']}" for rej in b["rejected"]]
+    lines.append("")
+    lines += [st.dim(line) for line in wrap(f"{b['scoring']} Per friction: {', '.join(str(f) for f in b['rows'][0]['pad_friction']) if b['rows'] else ''}. "
+                                            "Author and model are declared, not checked.", st.width)]
+    lines += [st.warn(line) for line in wrap(b["limits"][0]["text"], st.width)]
+    return lines
+
+
+def placement_view(st: Style, out: Dict[str, Any]) -> List[str]:
+    score, agent = out["score"], out.get("agent") or {}
+    tied = ", tied with the leader" if out["tied_with_leader"] and out["rank"] > 1 else ""
+    rows = [
+        ["Score", f"{score['successes']} of {score['trials']} cells carried ({score['success_rate_pct']}% ±{score['noise_pp']} pp), on {score['starts']} starts drawn from the policy"],
+        ["Place", f"{out['rank']} of {out['of']}{tied}"],
+        ["Evidence", out["evidence"]],
+        ["Author", f"{out['author']} (declared, not checked)"],
+        ["Model", f"{agent.get('model') or 'not declared'} (declared, not checked)"],
+        ["File", out["file"]],
+        ["Note", (out["note"], "yellow")],
+    ]
+    return [st.bold(f"Entered level `{out['level']}` as entry {out['entry_id']}")] + table(st, [], [[(r[0], "dim"), r[1]] for r in rows])

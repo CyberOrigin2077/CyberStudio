@@ -43,6 +43,7 @@ const SCREENS = [
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
   ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
+  ['Play', '/play/', `document.body.dataset.ready === 'play'`],
   ['CyberMemory', '/memory/', `document.body.dataset.ready === 'memory'`],
 ];
 
@@ -119,6 +120,10 @@ const SCREENS = [
   check('Diag unpacks its recording, which a static host hands out packed', await waitFor(`/^xmas\\//.test(document.body.dataset.ready || '')`, 60000)
         && await ev(`fetch('${ROOT}/assets/physics/soft.json.gz').then(r => r.json()).then(d => typeof d === 'object' && Object.keys(d).length > 0)`));
 
+  await open('/play/?run=random-search&rung=3&start=0');
+  check('Play replays a rollout made with the level and says how to play at home', await waitFor(`document.body.dataset.ready === 'play' && document.body.dataset.live === '0' && document.body.dataset.twin === '3d' && !document.getElementById('verdict-chip').hidden`, 60000)
+        && await ev(`document.querySelectorAll('#grid .c.kept').length > 0 && !document.getElementById('btn-score') && /pip install numpy mujoco/.test(document.getElementById('yours').textContent)`), await ev(`document.getElementById('notice').textContent`));
+  check('the rollout on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   await open('/memory/');
   await waitFor(`document.body.dataset.ready === 'memory'`, 30000);
   const kept = JSON.parse(await ev(`fetch('${ROOT}/api/memory').then(r => r.json()).then(m => JSON.stringify({ chains: m.chains.length, rows: document.querySelectorAll('button.row').length }))`));

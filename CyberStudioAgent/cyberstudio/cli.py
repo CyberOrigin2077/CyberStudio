@@ -8,7 +8,8 @@ cyberstudio — command line.
   cyberstudio mcp                       Serve MCP over stdio (any MCP client; also packaged as an agent plugin)
   cyberstudio connect [app]             Add this copy to Claude, ChatGPT or Claude Code, and say what was written
   cyberstudio practice [--seed N]       Practice the Assembling Christmas chain or one of its policies
-  cyberstudio verify <eval_cert.json>   Re-run a practice from its certificate and compare
+  cyberstudio play [run|search|board|submit]   Physics level: your own policy on a recorded grasp, in CPU MuJoCo
+  cyberstudio verify <certificate.json> Re-run a practice or a physics level from its certificate and compare
   cyberstudio skill list|info|validate  Inspect and check skill packages
   cyberstudio plan <skill>              Commands that train and evaluate a skill in physics (CUDA machine)
   cyberstudio ingest-eval ...           Record a physics evaluation that ran elsewhere
@@ -217,9 +218,18 @@ def _cmd_ingest(args) -> int:
 
 
 def _cmd_verify(args) -> int:
-    from .certs import verify_cert
-    out = verify_cert(json.loads(Path(args.cert).read_text(encoding="utf-8")))
+    cert = json.loads(Path(args.cert).read_text(encoding="utf-8"))
     st = _style(args)
+    if isinstance(cert, dict) and str(cert.get("schema", "")).startswith("cyberstudio.play-cert/"):
+        from .play import view
+        from .play.level import require_physics
+        require_physics()
+        from .play.run import verify_cert as verify_play
+        out = verify_play(cert, trust_code=args.trust_code)
+        _print(out) if args.json else _show(view.verify_view(st, out, args.cert))
+        return 0 if out["ok"] else 1
+    from .certs import verify_cert
+    out = verify_cert(cert)
     if st.tty and not args.json:
         from .tui import verify_view
         _show(verify_view(st, out, args.cert))
@@ -227,6 +237,63 @@ def _cmd_verify(args) -> int:
         _print(out)
     return 0 if out["ok"] else 1
 
+
+def _cmd_play(args) -> int:
+    from . import __version__
+    from .play import board as play_board
+    from .play import view
+    from .play.level import PlayError, load_level, require_physics
+    st = _style(args)
+    level = load_level(args.level)
+    agent = {"via": "cli", "client": "cyberstudio-cli", "client_version": __version__, "model": args.agent_model}
+    if args.action == "info":
+        _print(level.summary()) if args.json else _show(view.level_view(st, level.summary()))
+        return 0
+    if args.action == "board":
+        b = play_board.board(level.id)
+        _print(b) if args.json else _show(view.board_view(st, b))
+        return 0
+    require_physics()
+    from .play import run
+
+    def data_policy(path: str):
+        if path.endswith(".py"):
+            raise PlayError("A policy written as code runs on your machine only. The board and the search take a policy written as data (.json).")
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+
+    if args.action == "submit":
+        if not args.file:
+            print("usage: cyberstudio play submit <policy.json> [--author NAME] [--agent-model MODEL]", file=sys.stderr)
+            return 2
+        out = play_board.submit(level.id, data_policy(args.file), author=args.author, agent=agent)
+        _print(out) if args.json else _show(view.placement_view(st, out))
+        return 0
+    title, policy_file = "The reference alone, nothing added", None
+    if args.action == "search":
+        note = sys.stderr.isatty() and not args.json
+        if note:
+            print(f"Searching for {min(args.rollouts, run.SEARCH_MAX)} rollouts, about {min(args.rollouts, run.SEARCH_MAX) * 0.04:.0f} s on a laptop ...", file=sys.stderr)
+        found = run.search(level, rollouts=args.rollouts, seed=args.seed, start=data_policy(args.file) if args.file else None,
+                           on_progress=(lambda p: print(f"  {p['rollouts']:5d}/{p['of']}  better", file=sys.stderr)) if note else None)
+        policy_file = Path(args.out or "policy.json")
+        policy_file.write_text(json.dumps(found["policy"]) + "\n", encoding="utf-8")
+        result = run.play(level, found["policy"], agent=agent)
+        result["search"] = {k: found[k] for k in ("rollouts", "candidates", "kept", "seconds", "what")}
+        title = f"Random search, seed {args.seed}, {found['rollouts']} rollouts"
+    elif args.file and args.file.endswith(".py"):
+        result = run.play(level, python_file=args.file, agent=agent)
+        title = f"{Path(args.file).name}, a policy written as code"
+    else:
+        result = run.play(level, json.loads(Path(args.file).read_text(encoding="utf-8")) if args.file else None, agent=agent)
+        if args.file:
+            title = f"{Path(args.file).name}, a policy written as data"
+    if policy_file:
+        result["policy_file"] = str(policy_file)
+    if args.action == "run" and args.out:
+        Path(args.out).write_text(json.dumps(result["certificate"], indent=1) + "\n", encoding="utf-8")
+        result["file"] = args.out
+    _print(result) if args.json else _show(view.score_view(st, result, title))
+    return 0
 
 def _cmd_arena(args) -> int:
     from . import __version__, arena
@@ -429,10 +496,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--body", default="Adam")
     p.set_defaults(fn=_cmd_ingest)
 
-    p = sub.add_parser("verify", help="Re-run a practice from its certificate and compare the result")
+    p = sub.add_parser("verify", help="Re-run a practice or a physics level from its certificate and compare the result")
     p.add_argument("cert")
+    p.add_argument("--trust-code", action="store_true", help="Run the Python policy inside a physics certificate. Only for code you have read")
     p.add_argument("--json", action="store_true", help="Print the JSON result on a terminal too")
     p.set_defaults(fn=_cmd_verify)
+
+    p = sub.add_parser("play", help="Physics level: run a policy of your own on a recorded grasp, in CPU MuJoCo")
+    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "board", "submit"],
+                   help="info: the level and how to play (default). run: score a policy. search: random search for a starting point. "
+                        "board, submit: this machine's board")
+    p.add_argument("file", nargs="?", help="policy.json (data) or policy.py (code) for run; policy.json for submit, or to continue a search from")
+    p.add_argument("--level", default="pinch")
+    p.add_argument("--rollouts", type=int, default=600, help="How many rollouts a search may spend (the default takes about half a minute on a recent laptop)")
+    p.add_argument("--seed", type=int, default=0, help="Seed of the search. The same seed gives the same policy")
+    p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json)")
+    p.add_argument("--author", default="", help="Who enters (submit). Declared, not checked")
+    p.add_argument("--agent-model", default="", help="The model that directed the run. Recorded as declared, not checked")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=_cmd_play)
 
     p = sub.add_parser("arena", help="Stage-level arena: rules, boards, submit, verify or add an entry")
     p.add_argument("action", choices=["rules", "board", "submit", "verify", "add"])

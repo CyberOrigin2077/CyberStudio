@@ -91,6 +91,22 @@ def _mimic_check() -> Dict[str, str]:
     return _check("CyberMimic", "ok", str(root), hint)
 
 
+def _physics_check() -> Dict[str, str]:
+    from .play.level import install_command, physics_ready
+    ok, _ = physics_ready()
+    if not ok:
+        return _check("Physics level", "missing", "numpy and mujoco are not both installed for this Python",
+                      f"Optional. `{install_command()}` lets `cyberstudio play` run a policy of your own in CPU simulation.")
+    from importlib.metadata import PackageNotFoundError, version
+    found = []
+    for name in ("numpy", "mujoco"):
+        try:
+            found.append(f"{name} {version(name)}")
+        except PackageNotFoundError:
+            found.append(name)
+    return _check("Physics level", "ok", f"{', '.join(found)}: `cyberstudio play` runs here. Its numbers are simulation only")
+
+
 def _tool_check(name: str, command: str, hint: str) -> Dict[str, str]:
     path = shutil.which(command)
     return _check(name, "ok", path) if path else _check(name, "missing", "not on the PATH", hint)
@@ -164,7 +180,7 @@ def run_checks(port: int = 8791) -> List[Dict[str, str]]:
     python = (_check("Python", "ok", f"{version} at {sys.executable}") if sys.version_info >= MIN_PYTHON
               else _check("Python", "fail", f"{version} at {sys.executable}", f"CyberStudio needs Python {needs} or newer."))
     return [
-        python, _home_check(), _bodies_check(), _hub_check(), _engine_check(), _mimic_check(),
+        python, _home_check(), _bodies_check(), _hub_check(), _engine_check(), _physics_check(), _mimic_check(),
         _tool_check("lark-cli", "lark-cli", "Optional. Only `cyberstudio practice --feishu` sends through it."),
         _chrome_check(), _port_check(port), _readline_check(),
     ]

@@ -82,6 +82,8 @@ cyberstudio practice         # practice the 12-stage chain once and write a cert
 
 Without installing: `cd CyberStudioAgent && python3 run.py run --open`. The package is Python standard library only and needs Python 3.9 or newer.
 
+One part asks for two more packages: the [physics level](#play-a-policy-of-your-own-in-physics), where a policy of your own moves the hand in a contact simulation. `pip install numpy mujoco`, then `cyberstudio play search`. The two packages must be in the Python that runs CyberStudio. An installed copy has an environment of its own, and `cyberstudio doctor` prints the command for it.
+
 ### Let Claude or ChatGPT call it
 
 ```bash
@@ -398,7 +400,7 @@ Deployment on the real CyberDex hand is the last step of the flow. It is not bui
 
 ## The agent side: a body any AI can put on
 
-`cyberstudio` gives an AI agent two Virtual CyberDex hands, a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run, and a stage-level arena. It is one Python package with no third-party dependencies.
+`cyberstudio` gives an AI agent two Virtual CyberDex hands, a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run, a stage-level arena, and one physics level where a policy of its own moves a hand in a contact simulation. It is one Python package with no third-party dependencies; only the physics level needs `numpy` and `mujoco`.
 
 <p align="center">
   <img src="docs/readme/bench.gif" width="49%" alt="Two CyberDex hands open a carton and assemble a small tree on a cutting mat">
@@ -431,7 +433,7 @@ Each policy passes on its own. The chain breaks because a policy starts from wha
 
 The `/mcp` address has no password. On `127.0.0.1` only programs on your machine reach it. Do not expose it on a public address.
 
-### The 15 MCP tools
+### The 20 MCP tools
 
 | Tool | What it does |
 |---|---|
@@ -450,6 +452,11 @@ The `/mcp` address has no password. On `127.0.0.1` only programs on your machine
 | `open_workspace` | Start the local 3D page if it is not running and return its address |
 | `get_arena` | The arena's rules, known limits, units and boards |
 | `submit_to_arena` | Enter a unit with the settings the body last practiced. The environment scores them |
+| `get_physics_level` | The physics level: what a policy sees and moves, the policy format, the score grid, a policy to start from, the limits |
+| `run_physics_policy` | Score a policy written as data: the points, the grid, the check that failed in each cell, a certificate |
+| `search_physics_policy` | A first policy by random search, returned as data to read and improve |
+| `get_physics_board` | This machine's board for the level. Every entry is played again |
+| `submit_physics_policy` | Enter a policy on that board |
 
 The handshake carries the rules for quoting a number, so a client that never loads the skill file still gets them. Each tool says whether it only reads, and none deletes anything.
 
@@ -461,6 +468,7 @@ cyberstudio practice                         # the 12-stage chain; writes a cert
 cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
+cyberstudio play [run|search|board|submit]   # the physics level: a policy of your own, in CPU simulation
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio plan cut-tape                    # commands for physics training with CyberMimic
@@ -475,6 +483,27 @@ cyberstudio doctor                           # check this machine; read-only
 Every practice writes `eval_cert.json` with the backend, the evidence level, the seed, the settings, a hash of the practice model and skill definitions, and a hash of the result. `cyberstudio verify` re-runs the practice and fails if the result differs or if a number printed on the certificate was edited.
 
 A certificate also names the skill author and version, which `verify` checks against the skill package, and the agent that directed the run, which is declared and not checked.
+
+### Play: a policy of your own, in physics
+
+The practice model above has no physics. One level does. `cyberstudio play` takes the pinch of the [Pinch view](#pinch-the-measure-of-the-module), the same recording on the same simulated CyberDex hand, and lets a policy of your own correct it: at each of 333 control steps the policy sees 18 numbers and adds a value between -1 and 1 to each of the 27 joint targets. The simulation is MuJoCo on the processor of your machine. No GPU, no training.
+
+![The level: the score grid on the left, one rollout in 3D with its contact forces over time, and the policy on the right](docs/readme/play.jpg)
+
+```bash
+pip install numpy mujoco                     # the only two packages the level needs
+cyberstudio play                             # the level: what a policy sees, what it moves, how it is scored
+cyberstudio play search                      # a first policy by random search, written to policy.json
+cyberstudio play run policy.json             # score it: 63 rollouts, a certificate, and where each one failed
+cyberstudio run --open                       # then open /play to watch any rollout
+```
+
+- **The score is a grid.** Seven fingertip frictions, from 0.8 down to 0.1, by nine starts of the piece 2 mm apart: 63 cells. A cell counts when the piece is lifted, stays within 30 mm of the recorded path while it is carried, and is set down within 40 mm. The reference with nothing added holds 9 cells and none at the hand model's friction of 0.3.
+- **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document (a schedule, a linear map, a small network, or a sum of these). It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
+- **A score can be checked.** Each run writes a certificate with the policy, the level's hash and every cell. `cyberstudio verify <certificate>` plays it again and compares.
+- **An agent has the same level** as five MCP tools, and gets back one line per failed cell, so it can read what went wrong and write the next policy.
+
+What it is not: one recording of one person and one object, in simulation. The mass and friction of the piece are assumed and the servo gains of the hand are placeholders. The starts are public, so a policy can be tuned to them, and a policy that scores well has learned this grasp, not grasping. The same policy gives the same result every time on one machine; whether two machines agree to the last cell has not been checked, so a certificate records what it was made with. The board is local, and the numbers above were measured on the machine that built the level. In our own short searches nothing passed at friction 0.15 or below. Whether a policy exists there is an open question.
 
 ### Arena
 
@@ -508,6 +537,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | `surrogate` | A parametric practice model. No physics. Its numbers are synthetic | The 8 skills of the Assembling Christmas chain |
 | `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows | `spray-bottle` |
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy | `cut-tape`, `open-box`, stages 02 to 04 of the chain, the pinch, and the material probes |
+| `physics_rollout` | A policy anyone supplies, run in a CPU physics simulation of one recorded grasp and re-run by whoever checks it | The level `pinch` of `cyberstudio play` |
 | `policy_evaluation` | A trained policy run on its own in a physics simulation | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository |
 | `real_hardware` | Measured on a physical robot | None |
 
@@ -557,6 +587,7 @@ The longer plan is in [`MILESTONES.md`](MILESTONES.md).
 | Agent plugin for Claude Code, Codex and Gemini CLI (install and server start checked) | A full model session in each client; Windows and Linux |
 | Skill packages loaded from a file registry, with validation | Running a trained policy in the browser or on the laptop |
 | Practice certificates that anyone can re-run and check | Cloud training backend |
+| One physics level that runs a policy of your own on a laptop processor, with a replay page and certificates | More levels; a hosted board with held-back starts; a check that two machines agree |
 | Arena skeleton: a board per policy and for the chain, scored by the environment | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | Interactive physics scenes with a ledger of every parameter and its origin | Material values measured on real objects; probes driven by a policy |
@@ -571,6 +602,7 @@ CyberStudio/
 │   │   ├── hub/                 CyberHub: the bundled skill packages
 │   │   ├── memory/              CyberMemory deposits: procedures and chains
 │   │   ├── backends/            practice backends: surrogate, and the plan for CyberMimic
+│   │   ├── play/                the physics level: its model, the rollout, policies, certificates, the local board
 │   │   └── seasons/             arena seasons and their baseline entries
 │   ├── tools/pipeline/          from a recording to the files the screens read (needs numpy, scipy, mujoco)
 │   ├── tools/physics/           the material probes, the hand model, the plate study
@@ -588,15 +620,15 @@ CyberStudio/
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests        # 226 tests, about 15 seconds
+python3 -m unittest discover -s tests        # 242 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 165 browser checks; needs Chrome and Node 22+
-python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
+node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
+python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 63 browser checks on the static copy
+node tests/e2e_pages.js                      # 69 browser checks on the static copy
 ```
 
-The unit suite covers the hub, practice, certificates, the arena, the plugin, MCP over stdio and HTTP, `connect`, packaging, the static copy, the command-line session, the physics recordings, the memory deposits and an English-only guard. The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home as above.
+The unit suite covers the hub, practice, certificates, the arena, the plugin, MCP over stdio and HTTP, `connect`, packaging, the static copy, the command-line session, the physics recordings, the physics level, the memory deposits and an English-only guard. The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home as above.
 
 ## Hardware notes
 

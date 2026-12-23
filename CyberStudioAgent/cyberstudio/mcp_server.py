@@ -42,7 +42,10 @@ INSTRUCTIONS = (
     "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-evaluation ticket is a "
     "local file and a request, never a result. Arena season 0 tests the pipeline and has no ranking weight. "
     "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
-    "then get_morning_report. open_workspace gives the user a 3D page to watch."
+    "then get_morning_report. open_workspace gives the user a 3D page to watch. "
+    "The physics level is the one place with contact physics: get_physics_level, then run_physics_policy with a "
+    "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
+    "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts."
 )
 
 TOOLS_SCHEMA = [
@@ -186,7 +189,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "open_workspace",
-        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the five screens of the flow from recording to memory (pipeline_url) and the arena page at /arena. A page started here stops when this agent session ends.",
+        "description": "Start the local 3D workspace page for this machine's bodies, if it is not already running, and return its URL. The same server also serves the five screens of the flow from recording to memory (pipeline_url), the arena page at /arena and the physics level at /play. A page started here stops when this agent session ends.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -220,12 +223,73 @@ TOOLS_SCHEMA = [
             "required": ["unit"],
         },
     },
+    {
+        "name": "get_physics_level",
+        "description": "The physics level: one recorded grasp of a person, moved onto a CyberDex hand and run in a CPU physics simulation (MuJoCo) on this machine. Returns the task, what a policy sees (18 numbers) and moves (one residual per joint), the policy formats, the timeline of the grasp, how a run is scored (a grid of fingertip frictions and starts), what the reference scores with nothing added, a small policy to start from and the known limits. Unlike practice_skill this is real contact physics: report its numbers as evidence 'physics_rollout', simulation only. Needs numpy and mujoco here; the answer says if they are missing.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "run_physics_policy",
+        "description": "Score a policy of your own on the physics level: 63 rollouts (7 fingertip frictions x 9 starts), a few seconds on a recent laptop. 'policy' is a cyberstudio.policy/v1 document (kind schedule, linear, mlp or sum; see get_physics_level). It is read as data and never executed. Without 'policy' the reference is played with nothing added. Returns the points, the grid, one line per cell saying which check failed and by how much, and the certificate file that `cyberstudio verify` re-runs. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document. Omit to score the reference alone."},
+                "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine, to score it again."},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user. Recorded on the certificate as declared; it does not change the run."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "search_physics_policy",
+        "description": "A starting point when you have no policy yet: random search over one joint offset held from the first touch to the release, then a full score of the best one found. The default 600 rollouts take about half a minute on a recent laptop; keep it under your client's tool timeout. The same seed gives the same policy on the same machine. Returns the policy, so you can read it, change it and score it with run_physics_policy. It tunes to the public starts and knows nothing about the hand: improve on it.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "rollouts": {"type": "integer", "default": 600, "minimum": 100, "maximum": 1500},
+                "seed": {"type": "integer", "default": 0},
+                "start_policy": {"type": "object", "description": "Optional. A schedule policy to continue the search from."},
+                "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "get_physics_board",
+        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "submit_physics_policy",
+        "description": "Enter a policy on this machine's board for the physics level. It is scored again on starts nobody chose (about 4 seconds). The same policy is listed once. 'author' and 'agent_model' are recorded as declared, not checked.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document."},
+                "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine."},
+                "author": {"type": "string", "description": "Who enters: a person, a team or a handle"},
+                "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user"},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
 ]
 
 # What each tool does to the machine, for apps that ask their user before a tool that changes something.
 # Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
 # so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
-READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena")
+READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level")
 OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
 for _tool in TOOLS_SCHEMA:
     _tool["annotations"] = {"readOnlyHint": _tool["name"] in READ_ONLY_TOOLS, "destructiveHint": False,
@@ -248,10 +312,69 @@ def _stop_workspace() -> None:
     _WORKSPACE_PROC = None
 
 
+PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy")
+
+
+def _cell_line(c: Dict[str, Any]) -> str:
+    failed = [name for name in ("lifted", "carried", "placed") if not c[name]]
+    return (f"friction {c['pad_friction']:.2f} start {c['start']}: {'ok' if c['ok'] else 'FAIL ' + ', '.join(failed)} | lift {c['lift_mm']} mm, "
+            f"max {c['error_max_mm']} mm off the reference while held, ends {c['final_xy_mm']} mm off, contact agreement {c['contact_agreement']}")
+
+
+def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], workspace_url: Optional[str]) -> Dict[str, Any]:
+    """The tools of the physics level. They use no body, so none is created for them."""
+    from cyberstudio.play import board as play_board, run as play_run
+    from cyberstudio.play.level import PlayError, load_level, physics_ready
+    level = load_level(args.get("level"))
+    if name == "get_physics_level":
+        out = level.summary()
+        out["examples"] = [{k: ex[k] for k in ("id", "title", "what", "points", "of", "by_friction") if k in ex} for ex in level.doc.get("examples") or []]
+        out["how"] = ("run_physics_policy scores a policy; search_physics_policy gives a starting point; submit_physics_policy enters one on this machine's board. "
+                      "A policy written as Python runs from a shell only: cyberstudio play run policy.py")
+        return out
+    ready, missing = physics_ready()
+    if not ready:
+        raise RuntimeError(missing + " Then call this tool again.")
+    if name == "get_physics_board":
+        out = play_board.board(level.id)
+        out["note"] = play_board.LIMITS[1]["text"]
+        return out
+    agent = _agent(args, client)
+    policy = args.get("policy") if args.get("policy") is not None else play_run.policy_of(level, args.get("run"))
+    if name == "submit_physics_policy":
+        if policy is None:
+            raise PlayError("Pass 'policy' or the 'run' id of an earlier run. The reference alone is already on the board.")
+        return play_board.submit(level.id, policy, author=str(args.get("author") or ""), agent=agent)
+    search = None
+    if name == "search_physics_policy":
+        search = play_run.search(level, rollouts=max(100, min(int(args.get("rollouts") or play_run.SEARCH_DEFAULT), 1500)), seed=int(args.get("seed") or 0),
+                                 start=args.get("start_policy"))
+        policy = search["policy"]
+    got = play_run.play(level, policy, agent=agent)
+    score = got["score"]
+    out = {
+        "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": got["certificate"]["evidence_meaning"],
+        "points": score["points"], "of": score["of"], "reference_alone_points": got["baseline"]["points"],
+        "pad_friction": score["pad_friction"], "points_by_friction": score["by_friction"],
+        "grid": ["".join("#" if ok else "." for ok in row) for row in score["grid"]],
+        "grid_note": "One row per fingertip friction, grippy to slippery; one mark per start. # carried, . not.",
+        "failed_checks": score["failed_checks"], "cells": [_cell_line(c) for c in score["cells"]],
+        "certificate_file": got["file"], "verify": f"cyberstudio verify {got['file']}",
+        "watch": (workspace_url + f"/play?run={got['run']}") if workspace_url else f"open_workspace, then open /play?run={got['run']} on that address",
+        "seconds": score["seconds"], "limits": level.doc["limits"][:3],
+    }
+    if search:
+        out["policy"] = search["policy"]
+        out["search"] = {k: search[k] for k in ("rollouts", "candidates", "kept", "seconds", "what")}
+    return out
+
+
 def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, str]] = None, workspace_url: Optional[str] = None) -> Dict[str, Any]:
     """Run one tool. `client` is what the caller said about itself in its handshake. `workspace_url` is set when the
     workspace page itself is serving the call, so `open_workspace` has nothing to start."""
     client = _CLIENT if client is None else client
+    if name in PHYSICS_TOOLS:
+        return _physics_tool(name, args, client, workspace_url)
     body_name = str(args.get("body") or args.get("name") or "Adam")
     ws = PhysicalWorkspace(body_name)
     if name not in READ_ONLY_TOOLS:
@@ -349,7 +472,7 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
 
     if name == "open_workspace":
         if workspace_url:
-            return {"url": workspace_url + "/workspace", "pipeline_url": workspace_url + "/", "arena_url": workspace_url + "/arena", "started": False,
+            return {"url": workspace_url + "/workspace", "pipeline_url": workspace_url + "/", "arena_url": workspace_url + "/arena", "play_url": workspace_url + "/play", "started": False,
                     "note": "This call was served by the workspace page itself; it is already running."}
         global _WORKSPACE_PROC
         port = int(args.get("port") or 8791)
@@ -360,7 +483,7 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
             _stop_workspace()
             _WORKSPACE_PROC = res["process"]
         return {
-            "url": res["url"] + "/workspace", "pipeline_url": res["url"] + "/", "arena_url": res["url"] + "/arena", "started": res["started"],
+            "url": res["url"] + "/workspace", "pipeline_url": res["url"] + "/", "arena_url": res["url"] + "/arena", "play_url": res["url"] + "/play", "started": res["started"],
             "note": "Started for this agent session; it stops when the session ends." if res["started"] else "A workspace page for these bodies was already running.",
         }
 

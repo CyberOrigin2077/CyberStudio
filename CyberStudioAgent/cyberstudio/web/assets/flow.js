@@ -26,6 +26,7 @@
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
     ], pages: [
       { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Fingertip friction, fitted at an assumed mass so that the replay carries the piece' },
+      { id: 'play', name: 'Play', href: '/play', under: 'pinch', hint: 'The same grasp as a level: a policy of your own, scored on a grid of fingertip frictions and starts' },
       { id: 'slide', name: 'Plate slide', href: '/slide', under: 'recordings', hint: 'The sliding friction of the plate, fitted to the frames in which it coasts, and replayed in simulation' },
     ] },
     { id: 'mimic', n: '03', rgb: '176 148 255', pair: 'physics', name: 'CyberMimic', href: '/mimic', role: 'Policy learning from references', views: [

@@ -427,6 +427,27 @@ function check(name, ok, detail = '') {
   await ev(`document.querySelector('#scenes a[href*="scene=key"]').click()`);
   check('Objects goes back to the bench scenes', await waitFor(`document.body.dataset.ready === 'key' && !document.body.classList.contains('closeup')`, 30000));
 
+  // ---- the physics level: the screen holds with numpy and mujoco behind the server and without them ----
+  await send('Page.navigate', { url: BASE + '/play?run=random-search&rung=3&start=0' });
+  check('Play loads', await waitFor(`document.body.dataset.ready === 'play'`, 60000));
+  const lvl = JSON.parse(await ev(`fetch('/api/play/level').then(r => r.json()).then(l => JSON.stringify({ of: l.score.of, live: !!l.physics_available, starter: l.starter.points, example: l.examples[0].points, first: l.baseline.points }))`));
+  check('Play draws the score of the run on show, one cell per rollout', await ev(`document.querySelectorAll('#grid [data-cell]').length`) === lvl.of
+        && await ev(`document.getElementById('points').firstChild.textContent + ' ' + document.querySelectorAll('#grid .c.ok').length`) === `${lvl.example} ${lvl.example}`, JSON.stringify(lvl));
+  check('Play shows one rollout in 3D and says which of the three checks held', await waitFor(`document.body.dataset.twin === '3d' && document.querySelectorAll('#checks li').length === 3 && !document.getElementById('verdict-chip').hidden`, 30000),
+        await ev(`document.getElementById('cell-chip').textContent + ' · ' + document.getElementById('verdict-chip').textContent`));
+  check('Play says that it is a simulation and what stays open', /SIMULATION/.test(await ev(`document.querySelector('#view .chip').textContent`)) && /^Open: /.test(await ev(`document.getElementById('open').textContent`))
+        && await ev(`document.querySelectorAll('#side details.fold li').length`) > 0);
+  await ev(`document.querySelector('#runs [data-run="reference"]').click()`);
+  check('Play moves to the reference alone', await waitFor(`document.getElementById('points').firstChild.textContent === '${lvl.first}' && new URLSearchParams(location.search).get('run') === 'reference'`, 30000));
+  if (lvl.live) {
+    await ev(`document.getElementById('btn-score').click()`);
+    check('Play scores the policy in the box, or says what to install', await waitFor(`document.getElementById('msg').dataset.state === 'ok' && document.getElementById('points').firstChild.textContent === '${lvl.starter}'`, 120000), await ev(`document.getElementById('msg').textContent.slice(0, 60)`));
+  } else {
+    check('Play scores the policy in the box, or says what to install', await ev(`!document.getElementById('btn-score') && /pip install numpy mujoco/.test(document.getElementById('yours').textContent)`), 'numpy and mujoco are not installed for this server');
+  }
+  check('Play shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
+  await sleep(600);
+  await shot('flow_play');
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
   const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));

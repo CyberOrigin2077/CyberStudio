@@ -132,7 +132,8 @@ def find_status(ticket):
 class McpStdioTests(unittest.TestCase):
     TOOLS = {"adopt_body", "get_body_status", "move_hand", "play_stage", "list_cyberhub_skills", "install_skill", "practice_skill",
              "read_physical_memory", "submit_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training",
-             "open_workspace", "get_arena", "submit_to_arena"}
+             "open_workspace", "get_arena", "submit_to_arena",
+             "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy"}
 
     @classmethod
     def setUpClass(cls):
@@ -606,7 +607,7 @@ class McpMessageTests(unittest.TestCase):
     def test_tools_say_what_they_change_and_read_only_ones_write_nothing(self):
         from cyberstudio.mcp_server import TOOLS_SCHEMA
         notes = {t["name"]: t["annotations"] for t in TOOLS_SCHEMA}
-        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["get_arena", "list_cyberhub_skills", "plan_physics_training"])
+        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["get_arena", "get_physics_level", "list_cyberhub_skills", "plan_physics_training"])
         self.assertEqual([n for n, a in notes.items() if a["openWorldHint"]], ["send_morning_report"])
         self.assertFalse(any(a["destructiveHint"] for a in notes.values()))
         home = Path(tempfile.mkdtemp(prefix="cyberstudio-readonly-"))

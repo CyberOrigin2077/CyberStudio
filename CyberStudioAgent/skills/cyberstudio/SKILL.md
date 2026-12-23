@@ -1,13 +1,13 @@
 ---
 name: cyberstudio
-description: Give your AI agent two 23-DoF Virtual CyberDex hands. Use when the user wants to practice, diagnose or replay the 12-stage "Assembling Christmas" task (sealed carton to standing tree, no reset), run or install a CyberHub skill, read the body's MEMORY.md and BODY.yaml, get a practice report or certificate, enter the stage-level arena, or plan physics training. Simulation only.
+description: Give your AI agent two 23-DoF Virtual CyberDex hands. Use when the user wants to practice, diagnose or replay the 12-stage "Assembling Christmas" task (sealed carton to standing tree, no reset), run or install a CyberHub skill, read the body's MEMORY.md and BODY.yaml, get a practice report or certificate, enter the stage-level arena, plan physics training, or write and score a policy on the physics level (a recorded grasp in CPU simulation). Simulation only.
 ---
 
 # CyberStudio: give your AI a body
 
 The `cyberstudio` MCP server gives you a body named `Adam`: two **Virtual CyberDex v1** hands (23-DoF each, `J0–J22`) with simulated 11-channel 200 Hz raw tactile observations (`tactile_calibrated_force: false`).
 
-Installed as a plugin, the server starts with your session and needs nothing else: Python 3.9+ and no third-party packages. Bodies, certificates and arena entries are kept in `~/.cyberstudio`, so every agent client on this machine sees the same bodies. Call `open_workspace` when the user wants to watch: it starts the local 3D page and returns its URL.
+Installed as a plugin, the server starts with your session and needs nothing else: Python 3.9+ and no third-party packages. Only the physics level needs two: `numpy` and `mujoco`. Bodies, certificates and arena entries are kept in `~/.cyberstudio`, so every agent client on this machine sees the same bodies. Call `open_workspace` when the user wants to watch: it starts the local 3D page and returns its URL.
 
 Without the plugin: after installing, `cyberstudio connect all` adds the server to the Claude and ChatGPT desktop apps and to Claude Code, and `cyberstudio connect --json` prints the block for any other MCP client.
 
@@ -38,6 +38,20 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 13. `open_workspace(port=8791)`: start the local 3D workspace page if it is not running and return its URL (`url`). The same address serves the five screens of the flow from a recording to memory (`pipeline_url`) and the arena page (`arena_url`). A page started this way stops when your session ends.
 14. `get_arena(unit=None)`: the arena's rules, its known limits, the units that can be entered (each policy and `chain`) and the boards.
 15. `submit_to_arena(unit, body="Adam", author="", agent_model=None)`: enter a unit with the settings the body last practiced. The environment recomputes the score from the settings, so it cannot be chosen. For a physics result pass `physics_log` and `checkpoint`.
+16. `get_physics_level(level="pinch")`: the physics level. One recorded grasp of a person on one CyberDex hand, run in a CPU physics simulation (MuJoCo) on this machine. Returns what a policy sees and moves, the policy format, how a run is scored, what the reference scores with nothing added, a small policy to start from and the limits. It needs `numpy` and `mujoco`; the answer says if they are missing.
+17. `run_physics_policy(policy=None, run=None, agent_model=None)`: score a policy you wrote as a `cyberstudio.policy/v1` document. It is read as data and never executed. Returns the points, the grid, one line per cell with the check that failed, the certificate file and a `watch` address for the replay page.
+18. `search_physics_policy(rollouts=600, seed=0, start_policy=None, agent_model=None)`: a starting point when you have no policy: random search over one joint offset, then a full score. Read the policy it returns and improve on it.
+19. `get_physics_board(level="pinch")`: this machine's board for the level. Every entry is played again on starts drawn from the policy itself.
+20. `submit_physics_policy(policy=None, run=None, author="", agent_model=None)`: enter a policy on that board.
+
+## The physics level
+
+The practice model above has no physics. The level `pinch` does: a three-finger grasp recorded from a person, moved onto a CyberDex hand, and simulated with contact on the processor of this machine. Your policy adds a correction between -1 and 1 to each joint target at every control step. The score is a grid: fingertip frictions from grippy to slippery, by nine starts of the piece. A cell counts when the piece is lifted, carried along the recorded path and set down.
+
+1. `get_physics_level`, and read `observation`, `action`, `timeline` and `starter`.
+2. Write a policy as data, or call `search_physics_policy` for a first one.
+3. `run_physics_policy`, read which check failed in which cell, change the policy, and run again.
+4. Give the user the points with the evidence line, and the `watch` address if they want to see the rollout.
 
 ## A good first session
 
@@ -50,7 +64,9 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 ## What to tell the user
 
 - Everything is simulation. Practice runs on a surrogate, a practice model without physics, so its success rates are synthetic. Report them as surrogate results, with the seed.
-- Keep the evidence line with every number you pass on: `keyframe_preview`, `surrogate`, `teacher_replay`, `policy_evaluation` or `real_hardware`.
+- Keep the evidence line with every number you pass on: `keyframe_preview`, `surrogate`, `teacher_replay`, `physics_rollout`, `policy_evaluation` or `real_hardware`.
+- A physics level score is evidence `physics_rollout`: a policy run in a CPU simulation of one recorded grasp of one object. It is simulation only. The starts are public, the mass and friction of the piece are assumed, and a policy that scores well has learned this grasp, not grasping. Say so with the number, and never state a score you did not get back from `run_physics_policy`.
+- The physics board runs on this machine and its starts are public. Do not present a place on it as an achievement.
 - The `demo_reference` numbers come from the Assembling Christmas demo video, which is also simulation only. Do not mix them with a practice run's own numbers.
 - The 3D hands are a keyframe motion preview. The teacher replay page shows recorded simulation states from a teacher controller, not a trained policy.
 - A certificate records who directed the run (`agent`) and who wrote the skill (`skill_author`). The agent's client and model are declared, not checked. `cyberstudio verify` re-runs the practice and compares the result, the skill version and the skill author.

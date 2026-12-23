@@ -32,12 +32,13 @@ The offline showcase of recorded whole-body skills is a separate repository, `Cy
 | `backends/` | `surrogate` runs locally. `mimic` writes the training plan and parses the evaluator's output |
 | `workspace.py` | One body: files, practice records, certificates, clips, physics evaluations, local tickets |
 | `certs.py` | Re-runs a certificate and compares the result, the printed numbers, and the skill author and version |
+| `play/` | The physics level. `level.py` reads a level and hashes its code and files (standard library only, so the level can be described without physics). `sim.py` steps one rollout in MuJoCo, `policy.py` reads a policy written as data or loads one written as code, `run.py` scores a policy on the grid, writes and re-runs certificates and records a rollout for the page, `board.py` keeps the local board. Needs `numpy` and `mujoco`, which nothing else in the package does |
 | `arena.py`, `seasons/` | Stage-level arena: entry files, scores recomputed from an entry's settings, boards per evidence level. See [ARENA.md](ARENA.md) |
 | `report.py` | The practice report as text plus attachments, for any channel |
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
-| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the screens of the flow with the views they open into (CyberPhysics: the pinch at `/pinch` with its friction fit at `/fit`, the objects at `/physics/recordings`, the material probes at `/physics`; CyberMimic: hands and whole body at `/mimic`, the chain at `/measure`), and three pages of the practice model that no screen links to (the bench at `/workspace`, `/replay`, `/arena`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
+| `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the screens of the flow with the views they open into (CyberPhysics: the pinch at `/pinch` with its friction fit at `/fit`, the objects at `/physics/recordings`, the material probes at `/physics`, the level at `/play`; CyberMimic: hands and whole body at `/mimic`, the chain at `/measure`), and three pages of the practice model that no screen links to (the bench at `/workspace`, `/replay`, `/arena`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
 | `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
-| `mcp_server.py` | 15 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
+| `mcp_server.py` | 20 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
 | `cli.py` | The `cyberstudio` command |
 
@@ -52,6 +53,7 @@ Five modules take one recording to something the Studio remembers. CyberPhysics 
 | CyberScribe | `/scribe` | `web/assets/scribe/`: body and tactile signals, hand landmarks, labels, contact events, sub-clips, the retarget report | the recording bundle, `annotate.py`, `retarget.py`, `export_web.py` |
 | CyberPhysics · Pinch | `/pinch` | `scribe-sim.json`: glove contact and simulated contact per site, forces, object height, gates. `scribe-twin.json` and `.bin`: the person's hand, the object and CyberDex in one frame and on one clock, drawn in the browser by `web/assets/twin.js` | `simenv.py`, `twin.py`, `export_web.py` |
 | CyberPhysics · Friction fit | `/fit` | `scribe-fit.json` (`cyberstudio.physics_fit/v1`): the grid of fingertip friction and object mass, the baseline, the fitted value, and the replay at it | `identify.py` |
+| CyberPhysics · Play | `/play` | `/api/play/level` (the level, the runs of this machine), `/api/play/replay` (one rollout of a policy written as data, simulated when asked), `/api/play/board`; it posts to `/api/play/run`, `/api/play/search` and `/api/play/submit`. The scene is the one of the Pinch screen, with the rollout written into it. Without `numpy` and `mujoco`, and in the static copy, it replays the rollouts in `web/assets/play/` | `cyberstudio/play/`, `tools/pipeline/level.py` |
 | CyberPhysics · Objects | `/physics/recordings` | `web/assets/physics/live/`: per scene `data/SCENE.json` with its MuJoCo model and poses, `grips.json` (the grasp poses of the rig), `data/downloads.json` and `downloads/` (object and scene archives), `web/assets/physics/SCENE-parameters.json` (every value of the run with its origin, confidence and evidence, read through `/api/physics/parameters`), stepped in the browser by the MuJoCo WebAssembly runtime in `vendor/` | the delivered scene assets |
 | CyberPhysics · Diag | `/physics` | `web/assets/physics/`: `lab.json.gz`, `xmas.json.gz`, and `soft.json.gz` (the deformable-object probes, listed under both scenes) | `tools/physics/build.py` |
 | CyberMimic · Hands, Whole body | `/mimic` | `web/assets/f501/`: `steps.json`, `room.json` with `motion-NN.bin` (hands), `body.json` with `body-TASK-HANDS.bin` (whole body) and the clips of the person, `web/assets/salon/` (the room and `salon.js`, which draws both), `scribe-reference.json` and the replay of the pinch (last row of Hands) | `steps.py`, `hands.py`, `body.py`, `salon.py`, `simenv.py` |
@@ -105,6 +107,7 @@ Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, 
 | `surrogate` | `backends/surrogate` | Practice numbers, the "SURROGATE GATE" badge, the clip watermark |
 | `kinematic_reference` | A `reference.npz` made by moving a person's recorded hand onto CyberDex, with no physics | The reference replay page, badge "KINEMATIC REFERENCE · NO PHYSICS", the object drawn as an estimate |
 | `teacher_replay` | A `reference.npz` recorded in physics simulation | The teacher replay page, badge "NOT A TRAINED POLICY" |
+| `physics_rollout` | `play/run.py`: a policy anyone supplies, run in MuJoCo on the recorded pinch and re-run by `cyberstudio verify` | The level page, badge "CPU SIMULATION · YOUR POLICY · ONE RECORDED GRASP", and the last line of every `cyberstudio play` answer |
 | `policy_evaluation` | `eval_track.py` with a checkpoint, ingested from its log | A separate line in the report, with the checkpoint name |
 | `real_hardware` | Nothing yet | Tickets are marked `LOCAL_TICKET_ONLY` |
 
@@ -121,6 +124,11 @@ An ingested evaluation without a checkpoint name is the zero-residual reference 
 | `cyberstudio.eval/v1` | `workspaces/<body>/skills/<id>/physics_eval.json` | A physics evaluation parsed from a log |
 | `cyberstudio.memory.skill/v1` | `memory/skills/<id>/skill.json`, with `reference.npz` | One hand and one object: either weights or a mechanics module (contact plan, pinch geometry, forces, reference), with its gates, outcome and limits |
 | `cyberstudio.memory.chain/v1` | `memory/chains/<id>.json` | One episode through the flow: each step with its decision and numbers, and the rules that came out of it. With `kind: sop`, a procedure summarized from human corrections: each step also has `sop` (when, check, do, accept) and `case` (an example, before and after) |
+| `cyberstudio.level/v1` | `play/levels/<id>/level.json`, with `model.xml` and `reference.json` | One physics level: the model, the recorded joint targets, what a policy sees and moves, the score grid and its checks, the score of the reference alone, the limits |
+| `cyberstudio.policy/v1` | any file | A policy written as data: `schedule`, `linear`, `mlp` or `sum`. Read, never executed |
+| `cyberstudio.play-cert/v1` | `play/<level>/runs/<id>.json` in the home folder | One scored run: the policy, the hash of the level, the grid, every cell, what it was made with |
+| `cyberstudio.play-entry/v1` | `play/levels/<id>/entries/*.json`, `play/<level>/entries/*.json` in the home folder | One board entry: a policy written as data and who declares it |
+| `cyberstudio.play-replay/v1` | `web/assets/play/*.json`, `/api/play/replay` | One rollout for the page: poses, contact forces, the piece against the recording |
 | `cyberstudio.arena-season/v1` | `seasons/<id>/season.json` | Which units a season opens and how many trials each gets |
 | `cyberstudio.arena-entry/v1` | `seasons/<id>/entries/*.json`, `arena/<id>/entries/*.json` | One arena entry: the settings, who declares them, the score computed where it was made |
 
@@ -161,6 +169,7 @@ $CYBERSTUDIO_HOME/
 ├── media/                      large recordings kept out of the installers; the repository carries ego_full.mp4
 ├── real_eval_queue/            local ticket files; nothing is sent anywhere
 ├── arena/<season>/entries/     arena entries made or added on this machine
+├── play/<level>/               the physics level: runs/ (certificates), entries/ (board), cache/ (board scores)
 └── workspaces/<body>/
     ├── BODY.yaml  MEMORY.md  state.json
     ├── clips/                  recorded clips, watermark burned in

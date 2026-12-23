@@ -12,7 +12,8 @@ out files, so this script
   - puts `--base` in front of every address a screen names, because a project site is served under a path,
   - adds a few lines to each screen (pages_static.js) that send the remaining addresses of the app to those files.
 
-The bench, the teacher replay and the arena change a body on disk, so they stay with the local app.
+The bench, the teacher replay and the arena change a body on disk, so they stay with the local app. The physics
+level is in the copy with the rollouts that were made with it: scoring a policy needs the local app.
 """
 
 import argparse
@@ -43,7 +44,9 @@ from cyberstudio.server import PAGES   # noqa: E402
 # Screens that write to a body on disk. They need the local app.
 LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
 # What the app answers with a program and a screen of the flow asks for.
-ANSWERS = ["/api/flow", "/api/memory", "/api/media"]
+ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level"]
+# What an answer says about the machine that built the copy. A reader of the copy has no use for it.
+MACHINE = {"/api/play/level": ("cli", "physics_available", "physics_missing", "physics_install")}
 TEXT = {".html", ".js", ".mjs", ".css", ".svg", ".json"}
 # Larger text files are recorded data. They name no address and are copied as they are.
 MAX_TEXT = 4 << 20
@@ -163,7 +166,9 @@ def build(out: Path, base: str = "", link: bool = False) -> Dict[str, int]:
             if src.is_file() and not src.name.startswith("."):
                 carry(src, out / "media" / src.name)
     for path, text in answers(ANSWERS).items():
-        json.loads(text)
+        doc = json.loads(text)
+        if path in MACHINE:
+            text = json.dumps({k: v for k, v in doc.items() if k not in MACHINE[path]})
         put(out / (path.strip("/") + ".json"), rewrite(text))
     put(out / "404.html", NOT_FOUND.replace("__BASE__", base))
     put(out / ".nojekyll", "")

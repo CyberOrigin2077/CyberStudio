@@ -49,7 +49,7 @@ _cyberstudio() {
     case "$cmd:$sub" in
         skill:info) COMPREPLY=($(compgen -W "@SKILLS@" -- "$cur")) ;;
         skill:validate) compopt -o filenames 2>/dev/null; COMPREPLY=($(compgen -d -- "$cur")) ;;
-        arena:verify|arena:add) compopt -o filenames 2>/dev/null; COMPREPLY=($(compgen -f -- "$cur")) ;;
+        arena:verify|arena:add|play:run|play:search|play:submit) compopt -o filenames 2>/dev/null; COMPREPLY=($(compgen -f -- "$cur")) ;;
     esac
 }
 complete -F _cyberstudio cyberstudio
@@ -105,7 +105,7 @@ _cyberstudio() {
     case $cmd:$sub in
         skill:info) compadd -- @SKILLS@ ;;
         skill:validate) _files -/ ;;
-        arena:verify|arena:add) _files ;;
+        arena:verify|arena:add|play:run|play:search|play:submit) _files ;;
     esac
 }
 if [[ ${funcstack[1]} == _cyberstudio ]]; then

@@ -6,6 +6,7 @@ dist/
 workspaces/
 real_eval_queue/
 /arena/
+/play/
 config.json
 .shell_history
 .ref/

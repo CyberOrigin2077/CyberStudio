@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay, the arena page, the JSON API behind
-them, and the MCP tools at /mcp.
+CyberStudio live HTTP server: the 3D web workspace, the teacher-reference replay, the arena page, the physics level,
+the JSON API behind them, and the MCP tools at /mcp.
 Zero external dependencies (Python 3.8+ stdlib ThreadingHTTPServer).
 """
 
@@ -319,6 +319,7 @@ PAGES = {
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
     "/physics/recordings": "recordings.html", "/slide": "slide.html",
+    "/play": "play.html",
 }
 MEDIA_ROOT = HOME / "media"
 
@@ -499,12 +500,59 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         name = f"{scene}-{body}.zip" if body else f"{scene}.zip"
         return self._serve_file(folder / "live" / "downloads" / name, download=True)
 
+    def _play(self, path: str, qs: dict, payload: dict = None) -> None:
+        """The physics level: what it is, the runs kept here, one rollout to watch, and the board. Nothing here
+        touches a body, and nothing here executes code: a policy arrives as data."""
+        from cyberstudio.play import board as play_board, run as play_run
+        from cyberstudio.play.level import PhysicsUnavailable, PlayError, load_level, require_physics
+        one = lambda key, default=None: (qs.get(key) or [default])[0]
+        try:
+            level = load_level((payload or {}).get("level") or one("level"))
+            if payload is None:
+                if path == "/api/play/level":
+                    return self._send_json({**play_run.overview(level), "cli": cli_name()})
+                if path == "/api/play/board":
+                    return self._send_json(play_board.board(level.id))
+                if path == "/api/play/policy":
+                    from cyberstudio.play import policy as policies
+                    doc = play_run.policy_of(level, one("run"))
+                    return self._send_json({"run": one("run") or "reference", "policy": doc if doc is not None else policies.zero(level.doc["control"]["joints"])})
+                if path == "/api/play/replay":
+                    require_physics()
+                    rung, ladder = int(one("rung", "0")), level.doc["score"]["pad_friction"]
+                    if not 0 <= rung < len(ladder):
+                        raise PlayError(f"rung must be between 0 and {len(ladder) - 1}.")
+                    out = play_run.replay(level, play_run.policy_of(level, one("run")), start=int(one("start", "0")), pad_friction=float(ladder[rung]))
+                    return self._send_json({**out, "run": one("run") or "reference", "rung": rung})
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            require_physics()
+            agent = {"via": "http", "client": payload.get("agent_client") or "web-play", "model": payload.get("agent_model")}
+            policy = payload.get("policy") if payload.get("policy") is not None else play_run.policy_of(level, payload.get("run"))
+            if path == "/api/play/run":
+                out = play_run.play(level, policy, agent=agent)
+                return self._send_json({"ok": True, "run": out["run"], "score": out["score"], "file": out["file"]})
+            if path == "/api/play/search":
+                found = play_run.search(level, rollouts=min(int(payload.get("rollouts") or play_run.SEARCH_DEFAULT), 1500), seed=int(payload.get("seed") or 0), start=policy)
+                out = play_run.play(level, found["policy"], agent=agent)
+                return self._send_json({"ok": True, "run": out["run"], "score": out["score"], "file": out["file"], "policy": found["policy"],
+                                        "search": {k: found[k] for k in ("rollouts", "candidates", "kept", "seconds", "what")}})
+            if path == "/api/play/submit":
+                if policy is None:
+                    raise PlayError("The reference alone is already on the board. Enter a policy of your own.")
+                return self._send_json({"ok": True, "placement": play_board.submit(level.id, policy, author=str(payload.get("author") or ""), agent=agent)})
+            return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
+        except PhysicsUnavailable as exc:
+            return self._send_json({"error": str(exc), "physics_missing": True}, status=503)
+        except (PlayError, ValueError, TypeError) as exc:
+            return self._send_json({"error": str(exc)}, status=400)
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
             return self._physics_download(parsed.query, objects=parsed.path == "/api/physics/objects")
 
         qs = parse_qs(parsed.query)
+        if parsed.path.startswith("/api/play/"):
+            return self._play(parsed.path, qs)
         body_name = (qs.get("body") or ["Adam"])[0]
 
         if parsed.path == "/mcp":
@@ -641,6 +689,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
         except Exception as exc:
             return self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
+        if parsed.path.startswith("/api/play/"):   # before a body is made: a physics level has none
+            return self._play(parsed.path, parse_qs(parsed.query), payload if isinstance(payload, dict) else {})
 
         body_name = str(payload.get("body") or payload.get("name") or "Adam")
         ws = PhysicalWorkspace(body_name)
