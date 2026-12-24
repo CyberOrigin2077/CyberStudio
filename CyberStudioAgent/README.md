@@ -10,7 +10,7 @@
 
 `cyberstudio run --open` now opens on the **Pipeline** screen. It draws the five modules a recording goes through and how far the one run so far got at each.
 
-Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberPhysics and CyberMimic are one step, done side by side, with CyberPhysics first: it learns the physical parameters, CyberMimic learns the policy from references, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberPhysics has Pinch, Objects and Diag; CyberMimic has Hands, Whole body and Chain. A page that belongs to a view without being one (the friction fit under Pinch) is named after the views.
+Every screen sits in one shell. The title bar is the process: Pipeline, then the steps in order, each marked by how the run stands there (passed, passed with a caveat, failed, not run), with a back arrow and a button for the next step. CyberPhysics and CyberMimic are one step, done side by side, with CyberPhysics first: it learns the physical parameters, CyberMimic learns the policy from references, and each screen says what it sends to the other and what it gets back. Both deposit into CyberMemory. The last step, **Deploy** (on the CyberDex hand), is not built and is drawn as a placeholder. Under the title bar, the bar of the module you are in lists its views. CyberPhysics has Pinch, Objects, Attributes and Diag; CyberMimic has Hands, Whole body and Chain. A page that belongs to a view without being one (the friction fit under Pinch) is named after the views.
 
 | Screen | Address | What it is |
 |---|---|---|
@@ -475,6 +475,7 @@ What it does not say:
 - The matrix carries a hash of the code and files that made it. The command and the screen say when the code of a copy differs from it.
 
 The code is in `cyberstudio/attributes/`: `spec.py` holds what is tried and how it is scored, `catalog.py` reads the matrix with the standard library alone. `python tools/attributes/build.py` writes the matrix, a picture of every cell and the clips into `cyberstudio/web/assets/attributes/` (the file `pick.json` is a `cyberstudio.hand-attributes/v1` document). It needs numpy and mujoco, and for the pictures ffmpeg and an OpenGL context that opens without a window. The pictures were drawn on macOS only.
+
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.

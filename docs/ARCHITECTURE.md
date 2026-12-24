@@ -39,7 +39,7 @@ The offline showcase of recorded whole-body skills is a separate repository, `Cy
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
 | `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the screens of the flow with the views they open into (CyberPhysics: the pinch at `/pinch` with its friction fit at `/fit`, the objects at `/physics/recordings`, the material probes at `/physics`, the level at `/play`, the hand attributes at `/attributes`; CyberMimic: hands and whole body at `/mimic`, the chain at `/measure`), and three pages of the practice model that no screen links to (the bench at `/workspace`, `/replay`, `/arena`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
 | `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
-| `mcp_server.py` | 20 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
+| `mcp_server.py` | 21 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code |
 | `cli.py` | The `cyberstudio` command |
 

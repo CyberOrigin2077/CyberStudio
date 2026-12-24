@@ -80,6 +80,7 @@ cyberstudio play board
 - It has the limits of season 0: it runs on your machine, the draw is reproducible, and resubmitting slightly different policies can mine the noise. Author and model are declared.
 
 The same is available to an agent (`get_physics_board`, `submit_physics_policy`), over HTTP (`GET /api/play/board`, `POST /api/play/submit`) and on the page at `/play`.
+
 ## Known limits
 
 - **Season 0 has no ranking weight.** The best settings are public. On most single-policy boards the practice and reference baselines both reach 100%.
