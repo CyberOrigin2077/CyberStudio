@@ -204,13 +204,16 @@ def _states(level: Level, factory: Optional[Callable[[], Callable[[Any], Any]]],
     return raw, np.stack(seen)
 
 
-def _words(cell: Dict[str, Any], placed: Dict[str, Any]) -> Tuple[str, str]:
+def _words(cell: Dict[str, Any], checks: Dict[str, Any]) -> Tuple[str, str]:
     """The verdict of one rollout: as it stands on the picture, and as part of a sentence."""
+    carried, placed = checks["carried"], checks["placed"]
     if cell["ok"]:
         return "CARRIED AND SET DOWN", "is lifted, carried and set down"
     if not cell["lifted"]:
         return "NOT LIFTED", "is not lifted"
     if not cell["carried"]:
+        if cell["error_max_mm"] <= carried["error_max_m"] * 1000:
+            return "TURNED IN THE FINGERS", f"is lifted and stays with the hand, but turns {cell['turn_max_deg']:.0f} degrees in the fingers (the limit is {carried['turn_max_deg']:.0f})"
         return "NOT CARRIED", "is lifted but does not stay with the hand"
     # A piece can end in place and still fail the last check: it has to lie still as well.
     if cell["final_xy_mm"] <= placed["final_xy_max_m"] * 1000 and cell["final_speed_mm_s"] > placed["final_speed_max_m_s"] * 1000:
@@ -371,7 +374,7 @@ def record(level: Level, doc: Optional[Dict[str, Any]] = None, python_file: Opti
         def picture(k: int, final: bool) -> np.ndarray:
             for i, (title, cell, states) in enumerate(shown):
                 painter.draw(i, states[k], ghost(k), title, foot, "" if final else _phase(level, k),
-                             (_words(cell, spec["checks"]["placed"])[0], cell["ok"]) if final else None, what_if)
+                             (_words(cell, spec["checks"])[0], cell["ok"]) if final else None, what_if)
             return painter.read()
         first = picture(0, False)
         for _ in range(round(LEAD * fps)):
@@ -405,8 +408,8 @@ def record(level: Level, doc: Optional[Dict[str, Any]] = None, python_file: Opti
 
     cells = {("policy" if title == "WITH THE POLICY" else "reference"): cell for title, cell, _ in shown}
     where = f"fingertip friction {pad:.2f}, start {col + 1} of {len(spec['starts_mm'])}" + (f", a piece of {mass * 1000:.0f} g instead of {mass0 * 1000:.0f} g" if mass is not None else "")
-    verdicts = {who: _words(cell, spec["checks"]["placed"])[0] for who, cell in cells.items()}
-    words = lambda who: _words(cells[who], spec["checks"]["placed"])[1]
+    verdicts = {who: _words(cell, spec["checks"])[0] for who, cell in cells.items()}
+    words = lambda who: _words(cells[who], spec["checks"])[1]
     told = [f"with the recorded grasp alone the piece {words('reference')}"] if "reference" in cells else []
     if "policy" in cells:
         told.append(f"with the policy it {words('policy')}" if told else f"with the policy the piece {words('policy')}")

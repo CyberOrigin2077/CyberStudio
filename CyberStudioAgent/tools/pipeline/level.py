@@ -153,9 +153,10 @@ LIMITS = [
     "One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.",
     "The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. Friction of the real fingertips was not measured.",
     "The gift box is not simulated. The piece is pinned where it rests until the step at which the recording shows it leaving the box.",
+    "In the recording the piece ends lying flat. In the simulation it stays standing where the fingers leave it, and the last check does not ask for more than that it is in place and at rest.",
     "Each link of the hand collides as the convex hull of its mesh.",
     "MuJoCo gives the same result every time on one machine. Another processor or MuJoCo version can resolve a contact differently, so a certificate records what it was made with.",
-    "Everything runs on your machine and the starts are public, so a policy can be tuned to them. The board scores on starts derived from the policy itself.",
+    "On your machine everything is public, the starts included, so a policy can be tuned to them. The public board judges on trials that are not published.",
 ]
 
 
@@ -203,13 +204,18 @@ def level_doc(env: simenv.HandObjectEnv, meta: dict, side: str, sha) -> dict:
             "starts_mm": STARTS_MM, "pad_friction": PAD_FRICTION,
             "checks": {
                 "lifted": {"lift_min_fraction": 0.8, "what": "The piece rises to at least 80% of the height the recording lifts it to."},
-                "carried": {"error_max_m": 0.03, "what": "From the first touch to the release the piece is never more than 30 mm from where the recording has it."},
+                "carried": {"error_max_m": 0.03, "turn_max_deg": 30.0,
+                            "what": "From the first touch to the release the piece is never more than 30 mm from where the recording has it, "
+                                    "and never turned more than 30 degrees from how the recording holds it."},
                 "placed": {"final_xy_max_m": 0.04, "final_speed_max_m_s": 0.02, "what": "At the end the piece lies within 40 mm of where the recording sets it down, at rest."},
             },
             "points": "One point for every start and friction on which all three checks hold.",
             "of": len(STARTS_MM) * len(PAD_FRICTION),
             "board": {"starts": 12, "start_box_mm": 2.0,
                       "what": "A board entry is scored again on 12 starts inside the same 2 mm box, drawn from a seed derived from the policy."},
+            "public": {"starts": 24, "start_box_mm": 2.0, "held_back": {"trials": 72, "pad_friction": [0.2, 0.8], "mass_kg": [0.03, 0.08]},
+                       "what": "On the public board every entry is played on the same 240 trials, drawn from a secret of the judge: the 7 frictions above "
+                               "on 24 starts inside the same 2 mm box, and 72 held-back trials with a fingertip friction between 0.2 and 0.8 and a piece of 30 to 80 g."},
         },
         "baseline": None, "starter": None, "examples": [],
         "open_question": "In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.",
@@ -299,8 +305,9 @@ def main() -> None:
 
     lv = play_level.load_level(LEVEL_ID)
     ladder, base, mine = level["score"]["pad_friction"], level["baseline"]["grid"], got["grid"]
-    rung = ladder.index(identify.MODEL_PAD_FRICTION)
-    start = next((i for i in range(len(STARTS_MM)) if mine[rung][i] and not base[rung][i]), 0)
+    # The same rollout without and with the example: the most slippery friction at which the example holds a start the reference loses.
+    won = [(r, -i) for r in range(len(ladder)) for i in range(len(STARTS_MM)) if mine[r][i] and not base[r][i]]
+    rung, start = (max(won)[0], -max(won)[1]) if won else (ladder.index(identify.MODEL_PAD_FRICTION), 0)
     shown = [("reference", rung, start), ("random-search", rung, start)]
     lost = next((r for r in range(len(ladder)) if not any(mine[r])), None)
     if lost is not None:

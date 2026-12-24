@@ -11,23 +11,23 @@
  "replays": [
   {
    "run": "reference",
-   "rung": 3,
-   "start": 0,
-   "file": "pinch-reference-3-0.json",
+   "rung": 2,
+   "start": 1,
+   "file": "pinch-reference-2-1.json",
    "ok": false
   },
   {
    "run": "random-search",
-   "rung": 3,
-   "start": 0,
-   "file": "pinch-random-search-3-0.json",
+   "rung": 2,
+   "start": 1,
+   "file": "pinch-random-search-2-1.json",
    "ok": true
   },
   {
    "run": "random-search",
-   "rung": 4,
-   "start": 0,
-   "file": "pinch-random-search-4-0.json",
+   "rung": 3,
+   "start": 1,
+   "file": "pinch-random-search-3-1.json",
    "ok": false
   }
  ]

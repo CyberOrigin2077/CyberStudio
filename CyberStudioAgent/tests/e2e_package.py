@@ -233,7 +233,7 @@ def check_install(dist: Path, work: Path) -> None:
 
     level = run([link, "play"], env)
     check("the installed command describes the physics level and names the Python that needs the two packages",
-          level.returncode == 0 and "9 of 63 points" in level.stdout and f"{venv / 'bin' / 'python'} -m pip install numpy mujoco" in " ".join(level.stdout.split()), level.stdout[-400:])
+          level.returncode == 0 and "6 of 63 points" in level.stdout and f"{venv / 'bin' / 'python'} -m pip install numpy mujoco" in " ".join(level.stdout.split()), level.stdout[-400:])
     practice = run([link, "practice", "--body", "Eve", "--seed", "7", "--json"], env)
     report = json.loads(practice.stdout) if practice.returncode == 0 else {}
     check("practice runs and labels its gate surrogate", "surrogate" in report.get("cyberphysics_fast_gate", ""), (practice.stderr or practice.stdout)[-200:])

@@ -337,7 +337,7 @@ PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_poli
 def _cell_line(c: Dict[str, Any]) -> str:
     failed = [name for name in ("lifted", "carried", "placed") if not c[name]]
     return (f"friction {c['pad_friction']:.2f} start {c['start']}: {'ok' if c['ok'] else 'FAIL ' + ', '.join(failed)} | lift {c['lift_mm']} mm, "
-            f"max {c['error_max_mm']} mm off the reference while held, ends {c['final_xy_mm']} mm off moving at {c['final_speed_mm_s']} mm/s, contact agreement {c['contact_agreement']}")
+            f"max {c['error_max_mm']} mm off the reference and turned {c['turn_max_deg']} degrees at most while held, ends {c['final_xy_mm']} mm off moving at {c['final_speed_mm_s']} mm/s, contact agreement {c['contact_agreement']}")
 
 
 def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], workspace_url: Optional[str]) -> Dict[str, Any]:

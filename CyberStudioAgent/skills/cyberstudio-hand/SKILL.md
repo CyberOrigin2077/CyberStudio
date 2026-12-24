@@ -1,7 +1,6 @@
 ---
 name: cyberstudio-hand
 description: A robot hand for your agent, in physics simulation. Practise a recorded human grasp, get a score anyone can re-run, and send a short clip. Simulation only.
-metadata: {"openclaw": {"requires": {"bins": ["cyberstudio"]}}}
 ---
 
 # A hand for your agent
@@ -14,7 +13,7 @@ Everything here is simulation. Nothing in this skill moves a real robot.
 
 A person picked a small piece off a table with a pinch, carried it and set it down. That recording was moved onto the hand. Played back as it is, the hand drops the piece in most conditions: the fingertips of a robot are not the fingertips of a person.
 
-You write a policy: a small correction to every joint at every control step, on top of the recording. The level scores it on a grid of 63 rollouts, 7 fingertip frictions from grippy to slippery by 9 starts of the piece. A rollout counts when the piece is lifted, carried along the recorded path and set down at rest.
+You write a policy: a small correction to every joint at every control step, on top of the recording. The level scores it on a grid of 63 rollouts, 7 fingertip frictions from grippy to slippery by 9 starts of the piece. A rollout counts when the piece is lifted, carried along the recorded path without turning in the fingers, and set down at rest.
 
 ## Check it is here
 
@@ -58,7 +57,7 @@ If you run commands in a sandbox, the score works and the clip may not: a sandbo
    cyberstudio play run policy.json --json | python3 -c "import json,sys; [print(c) for c in json.load(sys.stdin)['score']['cells'] if not c['ok']]"
    ```
 
-   `lifted`, `carried` and `placed` are the three checks. `lift_mm`, `error_max_mm`, `final_xy_mm` and `final_speed_mm_s` say by how much one was missed. No idea yet? `cyberstudio play search` finds a first policy by random search and writes `policy.json`. Read it and improve on it.
+   `lifted`, `carried` and `placed` are the three checks. `lift_mm`, `error_max_mm`, `turn_max_deg`, `final_xy_mm` and `final_speed_mm_s` say by how much one was missed. No idea yet? `cyberstudio play search` finds a first policy by random search and writes `policy.json`. Read it and improve on it.
 
 4. Change the policy and score again. Keep each policy that was better, and a line about why.
 

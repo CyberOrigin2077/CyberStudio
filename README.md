@@ -498,7 +498,7 @@ cyberstudio play run policy.json             # score it: 63 rollouts, a certific
 cyberstudio run --open                       # then open /play to watch any rollout
 ```
 
-- **The score is a grid.** Seven fingertip frictions, from 0.8 down to 0.1, by nine starts of the piece 2 mm apart: 63 cells. A cell counts when the piece is lifted, stays within 30 mm of the recorded path while it is carried, and is set down within 40 mm. The reference with nothing added holds 9 cells and none at the hand model's friction of 0.3.
+- **The score is a grid.** Seven fingertip frictions, from 0.8 down to 0.1, by nine starts of the piece 2 mm apart: 63 cells. A cell counts when the piece is lifted, stays within 30 mm of the recorded path and does not turn more than 30° in the fingers while it is carried, and is set down within 40 mm. The reference with nothing added holds 6 cells and none at the hand model's friction of 0.3.
 - **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document (a schedule, a linear map, a small network, or a sum of these). It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
 - **A score can be checked.** Each run writes a certificate with the policy, the level's hash and every cell. `cyberstudio verify <certificate>` plays it again and compares.
 - **An agent has the same level** as five MCP tools, and gets back one line per failed cell, so it can read what went wrong and write the next policy.

@@ -200,6 +200,12 @@ class LevelEnv:
         return at, push
 
 
+def _turn(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """The angle in radians between two orientations, row by row. Both are quaternions, w first."""
+    dot = np.abs(np.sum(a * b, axis=1)) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1))
+    return 2.0 * np.arccos(np.clip(dot, 0.0, 1.0))
+
+
 Policy = Callable[[np.ndarray], np.ndarray]
 
 
@@ -245,7 +251,9 @@ def rollout(env: LevelEnv, policy: Optional[Policy] = None, sc: Scenario = Scena
     lift_ref = float(env.obj_ref[:, 2].max() - z0)
     k_rel = int(np.flatnonzero(held)[-1]) if held.any() else K - 1
     agree = contact[:, :5] == ref_c
+    turn = _turn(obj[:K, 3:], env.obj_ref[:K, 3:])
     out: Dict[str, Any] = {
+        "turn_max_while_held_rad": float(turn[held].max()) if held.any() else 0.0,
         "lift_m": float((obj[:K, 2][held] - z0).max()) if held.any() else 0.0,
         "lift_ref_m": lift_ref,
         "error_at_release_m": float(obj_err[k_rel]),

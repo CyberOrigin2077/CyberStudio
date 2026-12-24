@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -254,6 +255,22 @@ class RolloutTests(unittest.TestCase):
         with self.assertRaises(PlayError):
             run.search(self.level, rollouts=10, start={"kind": "linear"})
 
+    def test_a_piece_that_turns_in_the_fingers_is_not_carried(self):
+        checks = self.level.doc["score"]["checks"]
+        self.assertEqual(checks["carried"]["turn_max_deg"], 30.0)
+        raw = {"lift_m": 0.1, "lift_ref_m": 0.1, "error_max_while_held_m": 0.01, "turn_max_while_held_rad": math.radians(29.0), "final_xy_m": 0.0, "final_speed_m_s": 0.0}
+        self.assertEqual(run.judge(raw, checks), {"lifted": True, "carried": True, "placed": True, "ok": True})
+        self.assertEqual(run.judge({**raw, "turn_max_while_held_rad": math.radians(31.0)}, checks), {"lifted": True, "carried": False, "placed": True, "ok": False})
+        # the turn is measured against the recording, step by step, and every cell of a score says how far it went
+        from cyberstudio.play import sim
+        same = sim._turn(sim.np.array([[1.0, 0, 0, 0], [0.0, 1, 0, 0]]), sim.np.array([[-1.0, 0, 0, 0], [0.7071068, 0.7071068, 0, 0]]))
+        self.assertAlmostEqual(float(same[0]), 0.0, places=6)                 # q and -q are the same orientation
+        self.assertAlmostEqual(math.degrees(float(same[1])), 90.0, places=3)
+        cells = run.evaluate(self.level)["cells"]
+        self.assertTrue(all(0.0 <= c["turn_max_deg"] <= 180.0 for c in cells))
+        self.assertTrue(all(c["turn_max_deg"] <= 30.0 for c in cells if c["ok"]))
+        self.assertTrue(any(c["lifted"] and c["error_max_mm"] <= 30.0 and c["turn_max_deg"] > 30.0 and not c["carried"] for c in cells))
+
     def test_an_agent_scores_a_policy_over_mcp_and_gets_no_body(self):
         home = Path(tempfile.mkdtemp(prefix="cyberstudio-play-mcp-"))
         code = ("import json\nfrom cyberstudio import mcp_server as m\nfrom cyberstudio.play.level import load_level\n"
@@ -344,17 +361,20 @@ class ClipTests(unittest.TestCase):
                 self.clip.record(self.level, None, **{"pad_friction": 0.8, "start": 0, "out": str(self.out / "bad.png"), **bad})
 
     def test_the_verdict_on_the_picture_is_the_check_that_failed(self):
-        placed = self.level.doc["score"]["checks"]["placed"]
-        cell = {"ok": False, "lifted": True, "carried": True, "placed": False, "final_xy_mm": 5.0, "final_speed_mm_s": 55.0}
-        self.assertEqual(self.clip._words(cell, placed)[0], "NOT AT REST AT THE END")
-        self.assertIn("55 mm/s", self.clip._words(cell, placed)[1])
-        self.assertEqual(self.clip._words({**cell, "final_xy_mm": 500.0}, placed)[0], "NOT SET DOWN IN PLACE")
-        self.assertEqual(self.clip._words({**cell, "carried": False}, placed)[0], "NOT CARRIED")
-        self.assertEqual(self.clip._words({**cell, "lifted": False}, placed)[0], "NOT LIFTED")
-        self.assertEqual(self.clip._words({**cell, "ok": True}, placed)[0], "CARRIED AND SET DOWN")
+        checks = self.level.doc["score"]["checks"]
+        cell = {"ok": False, "lifted": True, "carried": True, "placed": False, "final_xy_mm": 5.0, "final_speed_mm_s": 55.0, "error_max_mm": 10.0, "turn_max_deg": 12.0}
+        self.assertEqual(self.clip._words(cell, checks)[0], "NOT AT REST AT THE END")
+        self.assertIn("55 mm/s", self.clip._words(cell, checks)[1])
+        self.assertEqual(self.clip._words({**cell, "final_xy_mm": 500.0}, checks)[0], "NOT SET DOWN IN PLACE")
+        self.assertEqual(self.clip._words({**cell, "carried": False, "error_max_mm": 80.0, "turn_max_deg": 48.0}, checks)[0], "NOT CARRIED")
+        turned = self.clip._words({**cell, "carried": False, "turn_max_deg": 48.0}, checks)
+        self.assertEqual(turned[0], "TURNED IN THE FINGERS")
+        self.assertIn("turns 48 degrees in the fingers (the limit is 30)", turned[1])
+        self.assertEqual(self.clip._words({**cell, "lifted": False}, checks)[0], "NOT LIFTED")
+        self.assertEqual(self.clip._words({**cell, "ok": True}, checks)[0], "CARRIED AND SET DOWN")
         # the same words as the replay page
         page = (WEB_ROOT / "play.html").read_text(encoding="utf-8")
-        for words in ("CARRIED AND SET DOWN", "NOT LIFTED", "NOT CARRIED", "NOT AT REST AT THE END", "NOT SET DOWN IN PLACE"):
+        for words in ("CARRIED AND SET DOWN", "NOT LIFTED", "NOT CARRIED", "TURNED IN THE FINGERS", "NOT AT REST AT THE END", "NOT SET DOWN IN PLACE"):
             self.assertIn(f"'{words}'", page)
 
     def test_the_command_line_and_the_agent_record_into_the_home_folder(self):

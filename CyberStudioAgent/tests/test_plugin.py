@@ -93,7 +93,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(fields["name"], folder.name)                                   # the name of a skill is the name of its folder
         self.assertLess(len(fields["description"]), 160)
         self.assertIn("Simulation only", fields["description"])
-        self.assertEqual(json.loads(fields["metadata"]), {"openclaw": {"requires": {"bins": ["cyberstudio"]}}})
+        self.assertEqual(sorted(fields), ["description", "name"])                       # nothing in it belongs to one agent product
         # every command the skill names is one the command line has
         source = (PLUGIN / "cyberstudio" / "cli.py").read_text(encoding="utf-8")
         actions = set(re.search(r'"action", nargs="\?", default="info", choices=\[(.*?)\]', source).group(1).replace('"', "").split(", "))

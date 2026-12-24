@@ -64,7 +64,8 @@ def normalize(level: Level, doc: Any) -> Dict[str, Any]:
 def judge(raw: Dict[str, Any], checks: Dict[str, Any]) -> Dict[str, bool]:
     """The three checks of a level on what one rollout did."""
     lifted = raw["lift_m"] >= checks["lifted"]["lift_min_fraction"] * raw["lift_ref_m"]
-    carried = raw["error_max_while_held_m"] <= checks["carried"]["error_max_m"]
+    carried = (raw["error_max_while_held_m"] <= checks["carried"]["error_max_m"]
+               and raw["turn_max_while_held_rad"] <= math.radians(checks["carried"]["turn_max_deg"]))
     placed = raw["final_xy_m"] <= checks["placed"]["final_xy_max_m"] and raw["final_speed_m_s"] <= checks["placed"]["final_speed_max_m_s"]
     return {"lifted": bool(lifted), "carried": bool(carried), "placed": bool(placed), "ok": bool(lifted and carried and placed)}
 
@@ -73,6 +74,7 @@ def _cell(raw: Dict[str, Any], verdict: Dict[str, bool], pad: float, start: int)
     return {
         "pad_friction": pad, "start": start, **verdict,
         "lift_mm": round(raw["lift_m"] * 1000, 1), "error_max_mm": round(raw["error_max_while_held_m"] * 1000, 1),
+        "turn_max_deg": round(math.degrees(raw["turn_max_while_held_rad"]), 1),
         "final_xy_mm": round(raw["final_xy_m"] * 1000, 1), "final_speed_mm_s": round(raw["final_speed_m_s"] * 1000, 1), "contact_agreement": round(raw["contact_agreement"], 3),
         "peak_force_n": round(max(raw["peak_force_n"]), 1),
     }
@@ -348,7 +350,8 @@ def _fitness(level: Level, doc: Dict[str, Any], budget: int) -> Tuple[float, int
             raw = _rollout(level, factory(), sim.Scenario(dxy=(x / 1000.0, y / 1000.0), pad_friction=float(pad)))
             used += 1
             passed += int(judge(raw, spec["checks"])["ok"])
-            near += 0.3 * min(raw["lift_m"] / raw["lift_ref_m"], 1.0) + 0.3 * math.exp(-raw["error_max_while_held_m"] / 0.03)
+            near += (0.3 * min(raw["lift_m"] / raw["lift_ref_m"], 1.0) + 0.2 * math.exp(-raw["error_max_while_held_m"] / 0.03)
+                     + 0.2 * math.exp(-raw["turn_max_while_held_rad"] / math.radians(spec["checks"]["carried"]["turn_max_deg"])))
         total += passed + near / len(spec["starts_mm"])
         if passed == 0:
             break

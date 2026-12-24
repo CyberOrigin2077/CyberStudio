@@ -353,7 +353,8 @@
    },
    "carried": {
     "error_max_m": 0.03,
-    "what": "From the first touch to the release the piece is never more than 30 mm from where the recording has it."
+    "turn_max_deg": 30.0,
+    "what": "From the first touch to the release the piece is never more than 30 mm from where the recording has it, and never turned more than 30 degrees from how the recording holds it."
    },
    "placed": {
     "final_xy_max_m": 0.04,
@@ -367,19 +368,35 @@
    "starts": 12,
    "start_box_mm": 2.0,
    "what": "A board entry is scored again on 12 starts inside the same 2 mm box, drawn from a seed derived from the policy."
+  },
+  "public": {
+   "starts": 24,
+   "start_box_mm": 2.0,
+   "held_back": {
+    "trials": 72,
+    "pad_friction": [
+     0.2,
+     0.8
+    ],
+    "mass_kg": [
+     0.03,
+     0.08
+    ]
+   },
+   "what": "On the public board every entry is played on the same 240 trials, drawn from a secret of the judge: the 7 frictions above on 24 starts inside the same 2 mm box, and 72 held-back trials with a fingertip friction between 0.2 and 0.8 and a piece of 30 to 80 g."
   }
  },
  "baseline": {
   "what": "zero residual: the hand follows the reference as it is",
-  "points": 9,
+  "points": 6,
   "of": 63,
   "grid": [
    [
-    1,
-    1,
     0,
     1,
-    1,
+    0,
+    0,
+    0,
     0,
     1,
     1,
@@ -453,7 +470,7 @@
    ]
   ],
   "by_friction": [
-   6,
+   3,
    3,
    0,
    0,
@@ -492,12 +509,12 @@
     }
    ]
   },
-  "points": 20,
+  "points": 9,
   "of": 63,
   "by_friction": [
-   7,
-   7,
-   5,
+   2,
+   3,
+   3,
    1,
    0,
    0,
@@ -511,44 +528,10 @@
    "entry": "entries/random-search.json",
    "what": "What the built-in search finds in about a minute: one joint offset, held from the first touch to the release, tuned to the public starts.",
    "command": "cyberstudio play search --rollouts 1500 --seed 0",
-   "points": 35,
+   "points": 17,
    "of": 63,
    "grid": [
     [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    [
-     1,
      1,
      1,
      1,
@@ -556,7 +539,41 @@
      1,
      1,
      1,
+     1,
      1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     [
      0,
@@ -593,10 +610,10 @@
     ]
    ],
    "by_friction": [
-    9,
-    9,
-    9,
     8,
+    8,
+    1,
+    0,
     0,
     0,
     0
@@ -609,8 +626,9 @@
   "One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.",
   "The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. Friction of the real fingertips was not measured.",
   "The gift box is not simulated. The piece is pinned where it rests until the step at which the recording shows it leaving the box.",
+  "In the recording the piece ends lying flat. In the simulation it stays standing where the fingers leave it, and the last check does not ask for more than that it is in place and at rest.",
   "Each link of the hand collides as the convex hull of its mesh.",
   "MuJoCo gives the same result every time on one machine. Another processor or MuJoCo version can resolve a contact differently, so a certificate records what it was made with.",
-  "Everything runs on your machine and the starts are public, so a policy can be tuned to them. The board scores on starts derived from the policy itself."
+  "On your machine everything is public, the starts included, so a policy can be tuned to them. The public board judges on trials that are not published."
  ]
 }

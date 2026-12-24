@@ -387,8 +387,8 @@ cyberstudio play board
 | A rollout | 333 control steps of 20 ms: the recording at half speed, then a hold. The piece is pinned in its box until the step at which the recording shows it leaving |
 | A policy sees | 18 numbers: a constant, where the person's glove reads a touch on each finger at this step, which of those touches the simulation is missing, where the recording has the piece minus where it is, and four bumps that mark the time. It does not see where the piece started |
 | A policy returns | 27 numbers between -1 and 1, one per joint, added to the joint target and scaled per joint |
-| The score | 63 cells: fingertip friction 0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1 by nine starts of the piece, 2 mm apart. A cell counts when the piece is lifted to 80% of the recorded height, stays within 30 mm of the recorded path from first touch to release, and ends at rest within 40 mm of where the recording sets it down |
-| The reference alone | 9 of 63, and 0 of 9 at the hand model's friction of 0.3 |
+| The score | 63 cells: fingertip friction 0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1 by nine starts of the piece, 2 mm apart. A cell counts when the piece is lifted to 80% of the recorded height, stays within 30 mm of the recorded path and within 30° of how the recording holds it from first touch to release, and ends at rest within 40 mm of where the recording sets it down |
+| The reference alone | 6 of 63, and 0 of 9 at the hand model's friction of 0.3 |
 
 A policy written as data is a `cyberstudio.policy/v1` document of kind `schedule` (open loop: joint offsets at chosen steps, interpolated), `linear` or `mlp` (feedback on the observation), or `sum`. It is read and never executed, so the page, the MCP tools and the board accept it. A policy written as code is a Python file with `def policy(observation)`. Only the command line runs it, and `cyberstudio verify` asks for `--trust-code` before it runs one from a certificate.
 
@@ -407,7 +407,7 @@ The board is scored by the machine it runs on. An entry is played again on 12 st
 - The same policy gives the same result every time on one machine. Whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
 - Everything runs on your machine and the starts are public, so a policy can be tuned to them and the board's noise can be mined. Places that count need a hosted board with held-back starts.
 - A clip was drawn on macOS only. On Linux without a screen it needs EGL or OSMesa, and that was not tried. Inside a sandbox that hides the display, as the command sandbox of Codex does on macOS, it cannot be drawn at all; the MCP tool can, because the server runs outside. The score needs none of this.
-- The checks look at where the piece ends and whether it lies still, not at which way up it lies. A clip can show a piece set down on its edge with the verdict that it was set down.
+- Which way up the piece lies is checked while it is held, not at the end. The scene has no box to set it into, and every rollout that passes ends with the piece at rest on its edge. A clip shows that with the verdict that it was set down.
 - The numbers in this section were measured on the machine that built the level. In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
 
 The level's files are in `cyberstudio/play/levels/pinch/`. `tools/pipeline/level.py` writes them from the pinch scene, checks that the level's model is that scene, and writes the rollouts the static copy shows.
