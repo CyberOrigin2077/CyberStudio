@@ -1,6 +1,6 @@
 # Skill package format (`cyberstudio.skill/v1`)
 
-A skill package is a folder. CyberHub is a folder of such folders with an `index.json`. The bundled hub is `CyberStudioAgent/cyberstudio/hub/`.
+A skill package is a folder. CyberHub is a folder of such folders with an `index.json`. The bundled hub is `CyberAgent/cyberstudio/hub/`.
 
 ```text
 hub/

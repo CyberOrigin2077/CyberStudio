@@ -28,7 +28,7 @@ jobs:
       ACCOUNT: ${{ github.event.issue.user.login }}
       CYBERSTUDIO_BOARD_SECRET: ${{ secrets.CYBERSTUDIO_BOARD_SECRET }}
       CYBERSTUDIO_BOARD_REPO: ${{ github.repository }}
-      PYTHONPATH: ${{ github.workspace }}/CyberStudioAgent
+      PYTHONPATH: ${{ github.workspace }}/CyberAgent
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -6,7 +6,7 @@
  agent (desktop app, plugin, MCP client) person (browser, terminal)
             │  MCP over stdio or HTTP /mcp        │  HTTP / CLI
             ▼                                     ▼
- ┌──────────────────────────── CyberStudioAgent ────────────────────────────┐
+ ┌─────────────────────────────── CyberAgent ───────────────────────────────┐
  │  mcp_server.py   server.py + web/   cli.py                               │
  │        └──────────────┬─────────────────┘                                │
  │                 workspace.py     one folder per body: BODY.yaml,         │
@@ -22,7 +22,7 @@
 
 The offline showcase of recorded whole-body skills is a separate repository, `CyberOrigin2077/CyberStudioWeb`. It shares the evidence rules below, and `tools/pipeline/room.py` reads its `human` clip to build the Scene view of CyberData. Nothing else is shared.
 
-## CyberStudioAgent modules
+## CyberAgent modules
 
 | Module | Role |
 |---|---|
@@ -68,11 +68,11 @@ Five modules take one recording to something the Studio remembers. CyberPhysics 
 
 The replay of the pinch is the retargeted reference followed by joint servos in CPU MuJoCo with no residual, so its evidence level is `teacher_replay`. The fit is a fit in simulation to one recording: it gives a lower bound on fingertip friction at an assumed mass, and the replay at the hand model's own friction stays the gate. A skill whose gates did not all pass cannot be deposited as a success: `cybermemory.validate_skill` refuses it.
 
-The system is English only. `tests/test_packaging.py` fails if a file in `CyberStudioAgent/` holds Chinese text.
+The system is English only. `tests/test_packaging.py` fails if a file in `CyberAgent/` holds Chinese text.
 
 ## Plugin shell
 
-The folder `CyberStudioAgent/` is also an agent plugin. Every manifest starts the same server, `python3 run.py mcp`, with `CYBERSTUDIO_PLUGIN=1`.
+The folder `CyberAgent/` is also an agent plugin. Every manifest starts the same server, `python3 run.py mcp`, with `CYBERSTUDIO_PLUGIN=1`.
 
 | File | Read by | How the plugin folder is found |
 |---|---|---|

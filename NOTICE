@@ -12,14 +12,14 @@ is the one that counts.
 
 Apache License, Version 2.0 (the file LICENSE)
 
-  - The source code in CyberStudioAgent/ and CyberMimic/, except the
+  - The source code in CyberAgent/ and CyberMimic/, except the
     third-party code listed in section 4.
-  - The skill packages in CyberStudioAgent/cyberstudio/hub/.
+  - The skill packages in CyberAgent/cyberstudio/hub/.
   - The CyberDex hand model, in every form it has here:
-      CyberStudioAgent/cyberstudio/web/assets/CyberDex.glb
-      CyberStudioAgent/cyberstudio/web/assets/physics/hand_right.bin
-      CyberStudioAgent/cyberstudio/web/assets/physics/hand_right.json
-      CyberStudioAgent/cyberstudio/web/assets/physics/live/closeup/assets/hand.glb
+      CyberAgent/cyberstudio/web/assets/CyberDex.glb
+      CyberAgent/cyberstudio/web/assets/physics/hand_right.bin
+      CyberAgent/cyberstudio/web/assets/physics/hand_right.json
+      CyberAgent/cyberstudio/web/assets/physics/live/closeup/assets/hand.glb
       CyberMimic/src/dex_supermimic/assets/resources/cyberdex_v1/
 
 Creative Commons Attribution 4.0 International (the file LICENSE-DATA)
@@ -45,16 +45,16 @@ will change when their status is settled.
 
 2.1 Video and pictures that show the recorded person
 
-  CyberStudioAgent/media/ego_full.mp4
-  CyberStudioAgent/cyberstudio/web/assets/f501/person-01.mp4 to person-22.mp4
-  CyberStudioAgent/cyberstudio/web/assets/f501/person-01.jpg to person-22.jpg
-  CyberStudioAgent/cyberstudio/web/assets/f501/body-boxes-person.mp4
-  CyberStudioAgent/cyberstudio/web/assets/f501/body-chair-person.mp4
-  CyberStudioAgent/cyberstudio/web/assets/f501/body-ignite-person.mp4
-  CyberStudioAgent/cyberstudio/web/assets/f501/body-wine-person.mp4
-  CyberStudioAgent/cyberstudio/web/assets/scribe/clip-L02761.mp4
-  CyberStudioAgent/cyberstudio/web/assets/scribe/words-start.jpg
-  CyberStudioAgent/cyberstudio/web/assets/physics/ : the .mp4 and .jpg
+  CyberAgent/media/ego_full.mp4
+  CyberAgent/cyberstudio/web/assets/f501/person-01.mp4 to person-22.mp4
+  CyberAgent/cyberstudio/web/assets/f501/person-01.jpg to person-22.jpg
+  CyberAgent/cyberstudio/web/assets/f501/body-boxes-person.mp4
+  CyberAgent/cyberstudio/web/assets/f501/body-chair-person.mp4
+  CyberAgent/cyberstudio/web/assets/f501/body-ignite-person.mp4
+  CyberAgent/cyberstudio/web/assets/f501/body-wine-person.mp4
+  CyberAgent/cyberstudio/web/assets/scribe/clip-L02761.mp4
+  CyberAgent/cyberstudio/web/assets/scribe/words-start.jpg
+  CyberAgent/cyberstudio/web/assets/physics/ : the .mp4 and .jpg
     files of bottle, box, bread, eggplant, key, onset, plate, pour,
     scoop, spatula and plate-slide
   docs/readme/ : the parts of the pictures and animations that show
@@ -62,7 +62,7 @@ will change when their status is settled.
 
 2.2 The recorded body surface
 
-  CyberStudioAgent/cyberstudio/web/assets/scribe/f501-smplx.bin
+  CyberAgent/cyberstudio/web/assets/scribe/f501-smplx.bin
 
   This file follows the mesh layout of the SMPL-X body model. SMPL-X
   has its own licence terms, set by its owners, and they apply to any
@@ -70,8 +70,8 @@ will change when their status is settled.
 
 2.3 The Christmas room and its objects
 
-  CyberStudioAgent/cyberstudio/web/assets/salon/salon.glb
-  CyberStudioAgent/cyberstudio/web/assets/physics/live/closeup/assets/objects/
+  CyberAgent/cyberstudio/web/assets/salon/salon.glb
+  CyberAgent/cyberstudio/web/assets/physics/live/closeup/assets/objects/
     gift.glb, lighter.glb, santa.glb, snowman.glb, sofa.glb, tree.glb
 
   Where these models come from is not recorded in this repository.
@@ -82,7 +82,7 @@ will change when their status is settled.
 
 Neither licence grants a right to the names and logos of CyberOrigin,
 CyberStudio and CyberDex, including
-CyberStudioAgent/cyberstudio/web/assets/cyberorigin-logo.svg and
+CyberAgent/cyberstudio/web/assets/cyberorigin-logo.svg and
 cyberorigin-mark.svg. You may use the names to say where the material
 comes from.
 
@@ -113,7 +113,7 @@ In CyberMimic/
   - The method follows SuperMimic (https://supermimic.github.io/). The
     projects that CyberMimic thanks are listed in CyberMimic/README.md.
 
-In CyberStudioAgent/cyberstudio/web/assets/
+In CyberAgent/cyberstudio/web/assets/
 
   - f501/body.bin holds the Apollo robot body (Apache License 2.0,
     f501/LICENSE.apollo) and the Wuji Hand 2 by Wuji Technology (MIT

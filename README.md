@@ -6,8 +6,8 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-48e08e)](LICENSE)
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-48e08e)](LICENSE-DATA)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](CyberStudioAgent/pyproject.toml)
-[![Laptop package: no dependencies](https://img.shields.io/badge/laptop%20package-standard%20library%20only-48e08e)](CyberStudioAgent/pyproject.toml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](CyberAgent/pyproject.toml)
+[![Laptop package: no dependencies](https://img.shields.io/badge/laptop%20package-standard%20library%20only-48e08e)](CyberAgent/pyproject.toml)
 [![Agents: MCP, early access](https://img.shields.io/badge/agents-MCP%20%C2%B7%20early%20access-8fe3b4)](#for-agents)
 [![Evidence: simulation only](https://img.shields.io/badge/evidence-simulation%20only-e0a948)](#evidence-levels)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
@@ -250,14 +250,14 @@ Five minutes, no GPU. The package is Python standard library only and needs Pyth
 ```bash
 git clone https://github.com/CyberOrigin2077/CyberStudio.git
 cd CyberStudio
-pip install ./CyberStudioAgent
+pip install ./CyberAgent
 cyberstudio init             # creates a body and prints the MCP config for your agent
 cyberstudio run --open       # http://127.0.0.1:8791: the Pipeline screen; the 3D workspace is at /workspace
 cyberstudio practice         # practice the 12-stage chain once and write a certificate
 cyberstudio doctor           # check this machine; read-only
 ```
 
-Without installing: `cd CyberStudioAgent && python3 run.py run --open`.
+Without installing: `cd CyberAgent && python3 run.py run --open`.
 
 `cyberstudio practice --seed 42` prints a report like this one. The numbers come from the practice model, and the report says so on its third line.
 
@@ -292,7 +292,7 @@ Each app keeps a copy of its settings file as it was, and `--remove` undoes the 
 One part asks for two more packages: the [physics level](#play-the-physics-level), where a policy of your own moves the hand in a contact simulation.
 
 ```bash
-pip install numpy mujoco           # or: pip install "./CyberStudioAgent[physics]"
+pip install numpy mujoco           # or: pip install "./CyberAgent[physics]"
 cyberstudio play                   # the level: what a policy sees, what it moves, how it is scored
 cyberstudio play search            # a first policy by random search, written to policy.json
 cyberstudio play run policy.json   # score it: 63 rollouts, a certificate, and where each one failed
@@ -312,12 +312,12 @@ cyberstudio run --open                                            # then open /a
 <details>
 <summary><b>As an agent plugin, with no install step</b></summary>
 
-The folder `CyberStudioAgent/` is also an agent plugin: one MCP server, two skill files, nothing to `pip install`. It needs `python3` (3.9 or newer) on the `PATH`.
+The folder `CyberAgent/` is also an agent plugin: one MCP server, two skill files, nothing to `pip install`. It needs `python3` (3.9 or newer) on the `PATH`.
 
 ```bash
 claude plugin marketplace add /path/to/CyberStudio && claude plugin install cyberstudio@cyberstudio   # Claude Code
 codex plugin marketplace add /path/to/CyberStudio && codex plugin add cyberstudio@cyberstudio         # Codex
-gemini extensions link /path/to/CyberStudio/CyberStudioAgent                                          # Gemini CLI
+gemini extensions link /path/to/CyberStudio/CyberAgent                                          # Gemini CLI
 ```
 
 A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine sees the same ones.
@@ -327,7 +327,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 <details>
 <summary><b>From the installer archive, with no network</b></summary>
 
-`python3 packaging/build.py` writes four files into `CyberStudioAgent/dist/`: the wheel, its source distribution, a `.mcpb` bundle for the Claude desktop app, and an installer archive. Unzip the archive and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9 or newer and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`. `sh install.sh --uninstall` removes both and keeps your bodies.
+`python3 packaging/build.py` writes four files into `CyberAgent/dist/`: the wheel, its source distribution, a `.mcpb` bundle for the Claude desktop app, and an installer archive. Unzip the archive and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9 or newer and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`. `sh install.sh --uninstall` removes both and keeps your bodies.
 
 </details>
 
@@ -345,7 +345,7 @@ cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <checkpoint
 
 </details>
 
-What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
+What was checked for each route, and what was not, is in [`CyberAgent/README.md`](CyberAgent/README.md#connect-an-agent).
 
 <p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
@@ -382,7 +382,7 @@ The **Scene** view replays the recording in its room. The recorded body and hand
 > - One recording, of one person, in one scene type.
 
 **Screens:** Library `/data` ([live](https://cyberorigin2077.github.io/CyberStudio/data/)) · Scene `/scene` ([live](https://cyberorigin2077.github.io/CyberStudio/scene/))<br>
-**Code:** [`cyberstudio/web/data.html`](CyberStudioAgent/cyberstudio/web/data.html), [`scene.html`](CyberStudioAgent/cyberstudio/web/scene.html), [`tools/pipeline/room.py`](CyberStudioAgent/tools/pipeline/room.py)
+**Code:** [`cyberstudio/web/data.html`](CyberAgent/cyberstudio/web/data.html), [`scene.html`](CyberAgent/cyberstudio/web/scene.html), [`tools/pipeline/room.py`](CyberAgent/tools/pipeline/room.py)
 
 ### CyberScribe: annotate, cut by touch, move onto CyberDex
 
@@ -402,12 +402,12 @@ The recording, its tactile signal and its labels are real. Contact events, the s
 > - Moving a motion onto the hand is geometry. Nothing at this stage has checked that the object follows.
 
 **Screens:** CyberScribe `/scribe` ([live](https://cyberorigin2077.github.io/CyberStudio/scribe/))<br>
-**Code:** [`cyberstudio/web/scribe.html`](CyberStudioAgent/cyberstudio/web/scribe.html), [`tools/pipeline/annotate.py`](CyberStudioAgent/tools/pipeline/annotate.py), [`retarget.py`](CyberStudioAgent/tools/pipeline/retarget.py), [`export_web.py`](CyberStudioAgent/tools/pipeline/export_web.py)
+**Code:** [`cyberstudio/web/scribe.html`](CyberAgent/cyberstudio/web/scribe.html), [`tools/pipeline/annotate.py`](CyberAgent/tools/pipeline/annotate.py), [`retarget.py`](CyberAgent/tools/pipeline/retarget.py), [`export_web.py`](CyberAgent/tools/pipeline/export_web.py)
 
 One command runs the whole chain for the pinch, in about 50 s on a CPU. It needs numpy, scipy and mujoco. The app itself needs none of these: it only reads what the run writes.
 
 ```bash
-cd CyberStudioAgent/tools/pipeline
+cd CyberAgent/tools/pipeline
 PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, fit, twin, deposit
 ```
 
@@ -518,7 +518,7 @@ The reference alone, nothing added
 - **A score can be checked.** Each run writes a certificate with the policy, a hash of the level's code and files, the grid, every cell and the versions it was made with. `cyberstudio verify <certificate>` plays it again and compares.
 - **The page replays any cell.** `/play` lists the runs of this machine and plays one rollout in 3D: the hand and the piece, the contact force on each pad, the height of the piece, and its distance from the recording. It can also score the policy in its text box and search for one.
 - **The board cannot be typed into.** An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be written in and the public starts cannot be learned by heart.
-- **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberStudioAgent/README.md#the-public-board).
+- **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberAgent/README.md#the-public-board).
 
 > **Limits**
 > - One recording of one person and one object, in simulation. A policy that scores well has learned this grasp, not grasping.
@@ -709,7 +709,7 @@ The tests fail if any check in the committed recordings did not pass.
 > - The probes are a fixed script, not a learned policy. The wrist is an ideal scripted rig, and the finger servo gains are placeholders.
 
 **Screens:** Pinch `/pinch` ([live](https://cyberorigin2077.github.io/CyberStudio/pinch/)) · Friction fit `/fit` ([live](https://cyberorigin2077.github.io/CyberStudio/fit/)) · Play `/play` ([live](https://cyberorigin2077.github.io/CyberStudio/play/)) · Plate slide `/slide` ([live](https://cyberorigin2077.github.io/CyberStudio/slide/)) · Objects `/physics/recordings` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/)) · Attributes `/attributes` ([live](https://cyberorigin2077.github.io/CyberStudio/attributes/)) · Diag `/physics` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/))<br>
-**Code:** [`tools/pipeline/simenv.py`](CyberStudioAgent/tools/pipeline/simenv.py), [`twin.py`](CyberStudioAgent/tools/pipeline/twin.py) and [`identify.py`](CyberStudioAgent/tools/pipeline/identify.py) for the pinch and its fit; [`cyberstudio/play/`](CyberStudioAgent/cyberstudio/play/) for the level; [`cyberstudio/attributes/`](CyberStudioAgent/cyberstudio/attributes/) and [`tools/attributes/build.py`](CyberStudioAgent/tools/attributes/build.py) for the matrix; [`tools/physics/`](CyberStudioAgent/tools/physics/) for the probes, the materials, the hand model and the plate study; [`cyberstudio/web/assets/physics/live/`](CyberStudioAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
+**Code:** [`tools/pipeline/simenv.py`](CyberAgent/tools/pipeline/simenv.py), [`twin.py`](CyberAgent/tools/pipeline/twin.py) and [`identify.py`](CyberAgent/tools/pipeline/identify.py) for the pinch and its fit; [`cyberstudio/play/`](CyberAgent/cyberstudio/play/) for the level; [`cyberstudio/attributes/`](CyberAgent/cyberstudio/attributes/) and [`tools/attributes/build.py`](CyberAgent/tools/attributes/build.py) for the matrix; [`tools/physics/`](CyberAgent/tools/physics/) for the probes, the materials, the hand model and the plate study; [`cyberstudio/web/assets/physics/live/`](CyberAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
 
 ### CyberMimic: learn a policy for each step
 
@@ -838,7 +838,7 @@ A deposit is a file with a schema (`cyberstudio.memory.skill/v1`, `cyberstudio.m
 > - Every rule rests on one recording so far.
 
 **Screens:** CyberMemory `/memory` ([live](https://cyberorigin2077.github.io/CyberStudio/memory/))<br>
-**Code:** [`cyberstudio/cybermemory.py`](CyberStudioAgent/cyberstudio/cybermemory.py), [`cyberstudio/memory/`](CyberStudioAgent/cyberstudio/memory/)
+**Code:** [`cyberstudio/cybermemory.py`](CyberAgent/cyberstudio/cybermemory.py), [`cyberstudio/memory/`](CyberAgent/cyberstudio/memory/)
 
 ### Deploy: the step that is not built
 
@@ -864,7 +864,7 @@ The workspace page (`/workspace`) opens with a three-step guide: watch the task,
 | Claude desktop app | `cyberstudio connect claude`, or double-click the `.mcpb` bundle | The entry starts a server that completes a handshake, lists its tools and practices. Not loaded in the app itself |
 | ChatGPT desktop app and Codex | `cyberstudio connect chatgpt` | Codex reads the entry, and one model session through it adopted a body, practiced and answered with the rate and its evidence level. The desktop app reads the same file and was not clicked through |
 | Claude Code | `cyberstudio connect claude-code`, or install the plugin | Listed as Connected. No model session was run |
-| Gemini CLI | `gemini extensions link <path>/CyberStudioAgent` | Linked, server Connected, skill listed. No model session was run |
+| Gemini CLI | `gemini extensions link <path>/CyberAgent` | Linked, server Connected, skill listed. No model session was run |
 | Any MCP client | `cyberstudio mcp` over stdio, or `http://127.0.0.1:8791/mcp` while `cyberstudio run` is up | The official MCP inspector lists and calls the tools over HTTP |
 
 Windows and Linux were not tested. The MCP server is early access: treat the table above as the extent of what is known to work.
@@ -980,7 +980,7 @@ A skill is a folder with a manifest. CyberHub is a folder of such folders. A pac
 
 An agent has the [physics level](#play-the-physics-level) as six MCP tools. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
 
-For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](CyberStudioAgent/skills/cyberstudio-hand/SKILL.md) is the level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of the package. It was tried once, in one agent, on macOS.
+For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](CyberAgent/skills/cyberstudio-hand/SKILL.md) is the level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of the package. It was tried once, in one agent, on macOS.
 
 ### Sharing a result
 
@@ -1082,7 +1082,7 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 
 </details>
 
-Everything else about this part (what was checked in each client, the public board, the static copy, the packages) is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md).
+Everything else about this part (what was checked in each client, the public board, the static copy, the packages) is in [`CyberAgent/README.md`](CyberAgent/README.md).
 
 <p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
@@ -1158,8 +1158,8 @@ flowchart TB
 - **One package, no dependencies.** `cyberstudio` runs on the Python standard library alone: the server, the MCP protocol, the practice model, the validators, even the `.npz` reader. Only stepping a contact simulation asks for `numpy` and `mujoco`.
 - **The app serves what the tools wrote.** `tools/pipeline/` turns a recording into the files the screens read. The app needs none of the tools' dependencies.
 - **Everything is a file with a schema.** Skills, certificates, policies, levels, entries and memory deposits are JSON documents with a named schema, and each has a validator.
-- **The static copy is the same screens.** `packaging/pages.py` writes the screens of the flow as plain files, and a workflow publishes them to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
-- **English only.** A test fails if a file in `CyberStudioAgent/` holds text in another script.
+- **The static copy is the same screens.** `packaging/pages.py` writes the screens of the flow as plain files, and a workflow publishes them to GitHub Pages on every push to `main` that touches `CyberAgent/`.
+- **English only.** A test fails if a file in `CyberAgent/` holds text in another script.
 
 The full description is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -1182,7 +1182,7 @@ The full description is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```text
 CyberStudio/
-├── CyberStudioAgent/            the laptop package: screens, command line, MCP server (Python standard library only)
+├── CyberAgent/                  the laptop package: screens, command line, MCP server (Python standard library only)
 │   ├── cyberstudio/             the package
 │   │   ├── web/                 every screen, and the recordings and 3D assets they draw
 │   │   ├── hub/                 CyberHub: the bundled skill packages
@@ -1210,7 +1210,7 @@ CyberStudio/
 ## Tests
 
 ```bash
-cd CyberStudioAgent
+cd CyberAgent
 python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+

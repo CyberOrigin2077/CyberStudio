@@ -253,7 +253,7 @@ function pips(arr, cls, of) {
 function howTo(o, a) {
   const cli = D.cli || 'cyberstudio', one = `${cli} attributes cell ${o.id} ${a.id}`;
   if (STATIC) return [el('p', { class: 'cap', id: 'local', text: 'This copy of the screen cannot simulate. On your own machine the cell runs again in a few seconds:' }),
-    el('div', { class: 'cmd' }, el('code', { text: ['git clone https://github.com/CyberOrigin2077/CyberStudio', 'cd CyberStudio/CyberStudioAgent', 'pip install numpy mujoco', 'python run.py attributes cell ' + o.id + ' ' + a.id].join('\n') }))];
+    el('div', { class: 'cmd' }, el('code', { text: ['git clone https://github.com/CyberOrigin2077/CyberStudio', 'cd CyberStudio/CyberAgent', 'pip install numpy mujoco', 'python run.py attributes cell ' + o.id + ' ' + a.id].join('\n') }))];
   if (!D.physics_available) return [el('p', { class: 'cap', id: 'local', text: D.physics_missing.split(' Install with: ')[0].replace('Physics levels need', 'Running a cell needs') + ' Install with:' }),
     el('div', { class: 'cmd' }, el('code', { text: D.physics_install }))];
   return [

@@ -403,7 +403,7 @@ function drawSide() {
     el('div', { class: 'msg', id: 'msg' })])
     : el('div', { class: 'sec', id: 'yours' }, [el('h4', { text: 'Play it on your machine' }),
       el('div', { class: 'cap', style: 'margin:0 0 8px', text: STATIC ? 'This copy only shows rollouts that were made with the level. The level itself is a CPU simulation and needs no GPU.' : 'numpy and mujoco are not installed for the Python that runs this Studio. Install them and start the Studio again. Until then this screen shows the rollouts that were made with the level.' }),
-      cmd(STATIC ? [['git clone https://github.com/CyberOrigin2077/CyberStudio'], ['cd CyberStudio/CyberStudioAgent'], ['pip install numpy mujoco'], [cli + ' play search', 'a first policy, by random search'], [cli + ' run', 'the Studio, with this screen at /play']] : [[L.physics_install || 'pip install numpy mujoco']])]);
+      cmd(STATIC ? [['git clone https://github.com/CyberOrigin2077/CyberStudio'], ['cd CyberStudio/CyberAgent'], ['pip install numpy mujoco'], [cli + ' play search', 'a first policy, by random search'], [cli + ' run', 'the Studio, with this screen at /play']] : [[L.physics_install || 'pip install numpy mujoco']])]);
   $('lv-id').textContent = L.id + ' · evidence ' + L.evidence;
   $('side').replaceChildren(
     el('h2', { class: 'lv-title', text: L.title }), el('p', { class: 'say', text: L.task }),

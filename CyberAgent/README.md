@@ -1,4 +1,4 @@
-# CyberStudioAgent: give your AI a body
+# CyberAgent: give your AI a body
 
 > **While you sleep, your robot learns.**
 
@@ -82,7 +82,7 @@ It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/sk
 The 22 steps come from a training package that is not in this repository. The four whole-body tasks come from a second one, and the furnished room they all stand in from the Christmas Salon demo. These scripts bring them in; they need numpy, scipy, Pillow, mujoco, ffmpeg and `fast_simplification`:
 
 ```bash
-# from the CyberStudioAgent folder
+# from the CyberAgent folder
 python tools/pipeline/hands.py --package <package> --hand <hand model>   # hands and things in 3D, and one file of poses per step
 python tools/pipeline/body.py --package <whole-body package>     # the robot in 3D, and one file of poses per task and pair of hands
 python tools/pipeline/salon.py --room <salon.glb>                # the room, made smaller for the web
@@ -168,7 +168,7 @@ codex plugin marketplace add /path/to/CyberStudio
 codex plugin add cyberstudio@cyberstudio
 
 # Gemini CLI
-gemini extensions link /path/to/CyberStudio/CyberStudioAgent
+gemini extensions link /path/to/CyberStudio/CyberAgent
 ```
 
 Once you have access to the repository on GitHub, `CyberOrigin2077/CyberStudio` can stand in for the local path, and inside Claude Code `/plugin install cyberstudio --marketplace CyberOrigin2077/CyberStudio` does both steps. Only the local path was tested.
@@ -503,7 +503,7 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 - Attributes (`/attributes/`) is in the copy without its simulation too: it shows the matrix and the pictures that ship, and says how to run a cell on your own machine.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
-`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
+`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberAgent/`.
 
 ## MCP tools
 

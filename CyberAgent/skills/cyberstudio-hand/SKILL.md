@@ -24,7 +24,7 @@ cyberstudio play info
 If the command is missing, install it with the physics extra (Python 3.9 or newer; it pulls `numpy` and `mujoco`):
 
 ```
-pip install "cyberstudio[physics] @ git+https://github.com/CyberOrigin2077/CyberStudio#subdirectory=CyberStudioAgent"
+pip install "cyberstudio[physics] @ git+https://github.com/CyberOrigin2077/CyberStudio#subdirectory=CyberAgent"
 ```
 
 `ffmpeg` is optional. With it a clip is an mp4 or a gif; without it an animated PNG. A clip is drawn with OpenGL: on a machine without a screen that means EGL or OSMesa. `cyberstudio doctor` says what this machine has.

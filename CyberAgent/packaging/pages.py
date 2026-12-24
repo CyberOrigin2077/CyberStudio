@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a copy of the Studio screens that a static host can serve, for example GitHub Pages.
 
-    python3 packaging/pages.py                                    # from CyberStudioAgent/, writes dist/pages
+    python3 packaging/pages.py                                    # from CyberAgent/, writes dist/pages
     python3 packaging/pages.py --base /CyberStudio --serve 8800   # the same under a path, then served for a look
 
 The screens are written for the local app, which answers some addresses with a program. A static host only hands
