@@ -120,6 +120,12 @@ _RUN_ID = re.compile(r"^[0-9a-f]{12}$")
 _ENTRY_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 
 
+def _named(folder: Path, name: str) -> Optional[Path]:
+    """The file of that name among the files of a folder. The name can come from a request, so it is compared
+    with what is there and never made into a path."""
+    return next((path for path in sorted(folder.glob("*.json")) if path.stem == name), None) if folder.is_dir() else None
+
+
 def policy_of(level: Level, name: Any) -> Optional[Dict[str, Any]]:
     """The policy behind a name the page or an agent uses: `reference` for none, the id of a run kept on this
     machine, or the name of an entry that ships with the level. Only policies written as data have a name here."""
@@ -127,13 +133,15 @@ def policy_of(level: Level, name: Any) -> Optional[Dict[str, Any]]:
     if name == "reference":
         return None
     try:
-        if _RUN_ID.match(name) and (runs_dir(level.id) / f"{name}.json").is_file():
-            policy = json.loads((runs_dir(level.id) / f"{name}.json").read_text(encoding="utf-8"))["policy"]
+        kept = _named(runs_dir(level.id), name) if _RUN_ID.match(name) else None
+        if kept:
+            policy = json.loads(kept.read_text(encoding="utf-8"))["policy"]
             if policy.get("form") != "data":
                 raise PlayError("That run is a policy written as code. It runs from the command line only: cyberstudio play run policy.py")
             return policy["document"]
-        if _ENTRY_NAME.match(name) and (level.dir / "entries" / f"{name}.json").is_file():
-            return json.loads((level.dir / "entries" / f"{name}.json").read_text(encoding="utf-8"))["policy"]
+        bundled = _named(level.dir / "entries", name) if _ENTRY_NAME.match(name) else None
+        if bundled:
+            return json.loads(bundled.read_text(encoding="utf-8"))["policy"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise PlayError(f"Run '{name}' cannot be read: {exc}") from exc
     raise PlayError(f"No run '{name}' on this machine.")

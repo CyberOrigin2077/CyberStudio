@@ -386,7 +386,7 @@ def record(level: Level, doc: Optional[Dict[str, Any]] = None, python_file: Opti
             yield end[0]
 
     size = (PANEL * len(shown), PANEL)
-    kind = fmt or ("mp4" if shutil.which("ffmpeg") else "apng")
+    kind = next((known for known in FORMATS if known == fmt), None) or ("mp4" if shutil.which("ffmpeg") else "apng")
     stem = f"{re.sub(r'[^A-Za-z0-9_-]+', '-', name)[:40] or 'reference'}-f{round(pad * 100):03d}-s{col + 1}" + (f"-m{mass * 1000:.0f}g" if mass is not None else "")
     path = Path(out) if out else clips_dir(level.id) / f"{stem}.{'png' if kind == 'apng' else kind}"
     path.parent.mkdir(parents=True, exist_ok=True)

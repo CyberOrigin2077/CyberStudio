@@ -50,6 +50,10 @@ class LevelTests(unittest.TestCase):
         self.assertNotIn("/Users/", json.dumps(self.level.doc))
         with self.assertRaises(PlayError):
             load_level("no-such-level")
+        # A name is matched against the folders that are there. One written as a path is not a level.
+        for name in ("../levels/pinch", "pinch/", "./pinch", "pinch/../pinch", "/pinch", "PINCH"):
+            with self.assertRaises(PlayError, msg=name):
+                load_level(name)
 
     def test_a_policy_written_as_data_is_checked_and_never_run(self):
         joints = self.level.doc["control"]["joints"]

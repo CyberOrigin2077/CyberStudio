@@ -77,14 +77,17 @@ def _sha256(path: Path) -> str:
 
 class Level:
     def __init__(self, level_id: str) -> None:
-        self.dir = LEVELS_ROOT / level_id
-        path = self.dir / "level.json"
-        if not path.is_file():
+        # The name asked for can come from a request. It is only compared with the folders that are there, and
+        # every path is built from the folder that matched, so no name can point outside the levels.
+        known = next((name for name in list_levels() if name == level_id), None)
+        if known is None:
             raise PlayError(f"Unknown level '{level_id}'. Available: {', '.join(list_levels()) or 'none'}.")
+        self.dir = LEVELS_ROOT / known
+        path = self.dir / "level.json"
         self.doc: Dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-        if self.doc.get("schema") != LEVEL_SCHEMA or self.doc.get("id") != level_id:
-            raise PlayError(f"{path} is not a {LEVEL_SCHEMA} file for level '{level_id}'.")
-        self.id = level_id
+        if self.doc.get("schema") != LEVEL_SCHEMA or self.doc.get("id") != known:
+            raise PlayError(f"{path} is not a {LEVEL_SCHEMA} file for level '{known}'.")
+        self.id = known
         self._reference: Optional[Dict[str, Any]] = None
 
     def model_xml(self) -> str:
