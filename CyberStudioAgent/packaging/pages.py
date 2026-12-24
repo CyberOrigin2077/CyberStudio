@@ -44,9 +44,10 @@ from cyberstudio.server import PAGES   # noqa: E402
 # Screens that write to a body on disk. They need the local app.
 LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
 # What the app answers with a program and a screen of the flow asks for.
-ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level"]
+ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level", "/api/attributes/pick"]
 # What an answer says about the machine that built the copy. A reader of the copy has no use for it.
-MACHINE = {"/api/play/level": ("cli", "physics_available", "physics_missing", "physics_install")}
+MACHINE = {"/api/play/level": ("cli", "physics_available", "physics_missing", "physics_install"),
+           "/api/attributes/pick": ("cli", "physics_available", "physics_missing", "physics_install", "same_code")}
 TEXT = {".html", ".js", ".mjs", ".css", ".svg", ".json"}
 # Larger text files are recorded data. They name no address and are copied as they are.
 MAX_TEXT = 4 << 20

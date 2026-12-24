@@ -319,7 +319,7 @@ PAGES = {
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
     "/physics/recordings": "recordings.html", "/slide": "slide.html",
-    "/play": "play.html",
+    "/play": "play.html", "/attributes": "attributes.html",
 }
 MEDIA_ROOT = HOME / "media"
 
@@ -556,6 +556,30 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._send_json({"error": str(exc), "physics_missing": True}, status=503)
         except (PlayError, ValueError, TypeError) as exc:
             return self._send_json({"error": str(exc)}, status=400)
+
+    def _attributes(self, path: str, payload: dict = None) -> None:
+        """Hand attributes: the matrix that ships with the package, and one cell of it run again on this machine.
+        Nothing here touches a body."""
+        from cyberstudio.attributes import catalog
+        from cyberstudio.play.level import PhysicsUnavailable, PlayError, require_physics
+        try:
+            if payload is None:
+                if path == "/api/attributes/pick":
+                    return self._send_json({**catalog.overview(), "cli": cli_name()})
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            if path == "/api/attributes/cell":
+                object_id = catalog.known_object(str(payload.get("object") or ""))
+                attribute_id = catalog.attribute(str(payload.get("attribute") or ""))["id"]
+                require_physics()
+                from cyberstudio.attributes import matrix
+                shipped = catalog.shipped_cell(catalog.load(), object_id, attribute_id)
+                return self._send_json({"ok": True, **matrix.cell(object_id, attribute_id, shipped=shipped, search=bool(payload.get("search")))})
+            return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
+        except PhysicsUnavailable as exc:
+            return self._send_json({"error": str(exc), "physics_missing": True}, status=503)
+        except (PlayError, ValueError, TypeError) as exc:
+            return self._send_json({"error": str(exc)}, status=400)
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
@@ -564,6 +588,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
         if parsed.path.startswith("/api/play/"):
             return self._play(parsed.path, qs)
+        if parsed.path.startswith("/api/attributes/"):
+            return self._attributes(parsed.path)
         body_name = (qs.get("body") or ["Adam"])[0]
 
         if parsed.path == "/mcp":
@@ -702,6 +728,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
         if parsed.path.startswith("/api/play/"):   # before a body is made: a physics level has none
             return self._play(parsed.path, parse_qs(parsed.query), payload if isinstance(payload, dict) else {})
+        if parsed.path.startswith("/api/attributes/"):
+            return self._attributes(parsed.path, payload if isinstance(payload, dict) else {})
 
         body_name = str(payload.get("body") or payload.get("name") or "Adam")
         ws = PhysicalWorkspace(body_name)
