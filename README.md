@@ -2,59 +2,229 @@
 
 **Give your AI a body.**
 
-CyberStudio takes one recording of a person at work and turns it, step by step, into skills for a pair of CyberDex hands. An AI agent works in the loop from annotation to memory, and every number it reports says what kind of evidence it is.
+CyberStudio is an open workbench for dexterous robot hands. It takes one recording of a person at work and turns it, step by step, into skills for a pair of CyberDex hands: the recording is filed, annotated, cut by touch, moved onto the hand, replayed in physics, trained as one policy per step, and what was learned on the way is kept. An AI agent works in the loop from annotation to memory, and every number it reports says what kind of evidence it is.
 
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-48e08e)](LICENSE)
 [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-48e08e)](LICENSE-DATA)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](CyberStudioAgent/pyproject.toml)
+[![Laptop package: no dependencies](https://img.shields.io/badge/laptop%20package-standard%20library%20only-48e08e)](CyberStudioAgent/pyproject.toml)
+[![Agents: MCP, early access](https://img.shields.io/badge/agents-MCP%20%C2%B7%20early%20access-8fe3b4)](#for-agents)
 [![Evidence: simulation only](https://img.shields.io/badge/evidence-simulation%20only-e0a948)](#evidence-levels)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
 
-**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · [Quick start](#quick-start) · [The flow](#the-flow-module-by-module) · [For agents](#for-agents) · [Where it stands](#where-it-stands-and-what-comes-next) · [License](#license)
+**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
+
+<p align="center">
+  <a href="https://cyberorigin2077.github.io/CyberStudio/"><img src="docs/readme/pipeline.jpg" width="100%" alt="The Pipeline screen of CyberStudio: CyberData, CyberScribe, a learning loop of CyberPhysics and CyberMimic, CyberMemory and Deploy drawn as one graph, each with one number from the run so far"></a>
+</p>
+
+<p align="center"><sub>The first screen of CyberStudio, and the whole project on one page: five modules, one loop, and on the right the state of the one run so far. Click the picture to open the live demo.</sub></p>
+
+> [!IMPORTANT]
+> **Everything a robot does here is simulation.** Nothing was measured on a physical robot. The video of the person is the recording the work starts from. It is source material, not a robot result.
+
+<details>
+<summary><b>Contents</b></summary>
+
+- [The pipeline](#the-pipeline): what each module is for
+  - [01 · CyberData](#01--cyberdata) · [02 · CyberScribe](#02--cyberscribe) · [03 · The learning loop](#03--the-learning-loop) ([CyberPhysics](#cyberphysics), [CyberMimic](#cybermimic)) · [04 · CyberMemory](#04--cybermemory) · [05 · Deploy](#05--deploy)
+- [The run so far](#the-run-so-far): one recording, in numbers
+- [Milestones](#milestones): [shipped](#shipped) · [next, then, later](#next-then-later)
+- [What you can do today](#what-you-can-do-today)
+- [Quick start](#quick-start): [look](#1-look-without-installing-anything) · [run](#2-run-it-on-a-laptop) · [connect an agent](#3-connect-an-agent) · [play the physics level](#4-play-the-physics-level) · [read the hand attributes](#5-read-the-hand-attributes)
+- [The modules in depth](#the-modules-in-depth)
+  - [CyberData](#cyberdata-the-recording-and-its-room): the recording and its room
+  - [CyberScribe](#cyberscribe-annotate-cut-by-touch-move-onto-cyberdex): annotate, cut by touch, move onto CyberDex
+  - [CyberPhysics](#cyberphysics-learn-the-physical-parameters): [Pinch](#pinch-the-measure-of-the-module) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Play](#play-the-physics-level) · [Plate slide](#plate-slide-the-same-method-on-an-object) · [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Attributes](#attributes-which-ways-of-taking-an-object-work) · [Diag](#diag-material-probes)
+  - [CyberMimic](#cybermimic-learn-a-policy-for-each-step): [Hands](#hands-22-steps-one-policy-each) · [Chain](#chain-the-person-and-the-hands-on-one-clock) · [Whole body](#whole-body-a-planned-control-not-a-policy) · [the training code](#the-training-code)
+  - [CyberMemory](#cybermemory-keep-what-was-learned): what the runs left behind
+  - [Deploy](#deploy-the-step-that-is-not-built): not built
+- [For agents](#for-agents): [connect](#connect-an-agent) · [a body](#a-body-is-a-folder) · [practice](#practice-assembling-christmas) · [certificates](#certificates-anyone-can-re-run) · [arena](#arena) · [teacher replay](#teacher-replay) · [skill packages](#skill-packages) · [the physics level, for an agent](#the-physics-level-for-an-agent) · [sharing](#sharing-a-result) · [tools and commands](#tools-and-commands)
+- [Evidence levels](#evidence-levels)
+- [What works today, and what does not](#what-works-today-and-what-does-not)
+- [Under the hood](#under-the-hood): [how the parts fit](#how-the-parts-fit) · [data contracts](#data-contracts) · [repository layout](#repository-layout)
+- [Tests](#tests) · [Hardware notes](#hardware-notes) · [Questions people ask](#questions-people-ask) · [License](#license) · [Acknowledgments](#acknowledgments)
+
+</details>
+
+## The pipeline
+
+The screen above is the first one CyberStudio opens. Read it from left to right. A recording of a person comes in at **CyberData**. **CyberScribe** turns it into steps a hand can follow. The **learning loop** in the middle works out the physics and the policies, side by side. **CyberMemory** keeps what was learned. **Deploy** is where it reaches a real hand.
+
+Three things on it are worth a second look:
+
+- **Each card carries one number and one dot.** The number comes from the run so far. The dot says how that run stands: done, done with a caveat, failed, or no result yet. Today two modules are done, three are done with a caveat, and one has no result.
+- **The middle is a loop, and physics comes first.** CyberPhysics hands CyberMimic the friction it fitted. CyberMimic hands back 20 policies, and where they fail.
+- **The dashed line turns the flow into a circle.** What CyberMemory keeps comes back to the next annotation.
+
+Each module is there because the one after it cannot do its work without it. This is what each one is for.
+
+### 01 · CyberData
+
+**One recording, followed all the way.**
+
+A hand learns a task from the way a person does it, so the first thing that has to hold is the record of the person. CyberData files each recording under the scene people work in, keeps its five streams (head camera, body, hands, touch and labels) on one clock, and rebuilds the room as a 3D twin. Every later module points back at a frame of this recording, so a number further down the flow can be traced to something a person did. The library goes for depth before breadth: one session goes through every module before a second one is added, so that each module is tested by what the next one needs.
+
+| Takes in | Hands on | Views | Today |
+|---|---|---|---|
+| Recordings of people at work | One recording filed under its scene type, five streams on one clock, and a 3D twin of its room | Library · Scene | 1 recording followed through the flow, of 6 scene types |
+
+**Without it,** a result further down has nothing to be checked against. More in [CyberData, in depth](#cyberdata-the-recording-and-its-room).
+
+### 02 · CyberScribe
+
+**Touch decides the cut.**
+
+A recording of four minutes is one long motion, and no policy learns that in one piece. CyberScribe turns it into steps. The glove says where a contact starts and where it ends, so a step begins and ends with a touch and does not depend on what the camera can see. Touch also finds more: 298 labelled actions with the tactile signal, against 103 from vision alone. The motion is then moved onto CyberDex. For the pinch that the physics module follows, it comes with a contact plan: which pads touch, when and where. That plan is what the learning loop is measured against.
+
+| Takes in | Hands on | Views | Today |
+|---|---|---|---|
+| The recording and its tactile signal | Labels, contact events, sub-clips cut by touch, and the motion moved onto CyberDex with a contact plan | CyberScribe, with the tabs Labels and To CyberDex | 39 sub-clips cut by touch, 22 steps moved onto CyberDex |
+
+**Without it,** the cut would follow the camera, and the hand would get a motion with no statement of where it has to touch. More in [CyberScribe, in depth](#cyberscribe-annotate-cut-by-touch-move-onto-cyberdex).
+
+### 03 · The learning loop
+
+CyberPhysics and CyberMimic carry the same number because they are one step, done side by side, with physics first. Two things cross between them, and the screen draws both. Down goes the fingertip friction that CyberPhysics fitted. Up come the policies that CyberMimic trained, and where they fail.
+
+#### CyberPhysics
+
+**Physics before policy.**
+
+A policy trained in simulation is only as good as the simulation's physics: it learns whatever friction and mass the simulation was given. CyberPhysics asks one question of every value the simulation uses: where does it come from? It measures the simulation against one recorded grasp, fits the fingertip friction at which the replay carries the piece, keeps a ledger of 939 values with the origin of each, tries 24 named ways of taking an object on 16 objects, and probes materials against numbers known before the run. It also files its own failure. At the hand model's friction the recorded pinch does not lift its piece, and the pipeline says so.
+
+| Takes in | Hands on | Views | Today |
+|---|---|---|---|
+| The motion on CyberDex, the glove signal, and the scenes with their objects | Fitted parameters for CyberMimic, a ledger of every value with its origin, and a matrix of which grasps work | Pinch · Objects · Attributes · Diag | Fingertip friction fitted from 0.3 to at least 0.7, in simulation |
+
+**Without it,** a policy can pass in a simulation whose numbers nobody has asked about. More in [CyberPhysics, in depth](#cyberphysics-learn-the-physical-parameters).
+
+#### CyberMimic
+
+**One step, one policy.**
+
+A reference is only a motion until something has shown that the object follows. CyberMimic takes the 22 steps of the recording as references for two CyberDex hands and learns one policy for each, in physics simulation. Then it puts the person and the policy on one clock, measures how far the object is from its path, and reports where one step does not run on into the next. Those failures are what goes back to CyberPhysics.
+
+| Takes in | Hands on | Views | Today |
+|---|---|---|---|
+| The 22 steps as references, and the parameters CyberPhysics fitted | One policy per step, how it passed, and where the chain breaks | Hands · Whole body · Chain | 20 of 22 steps have a trained policy. 7 of the 21 joins between steps hold without a reset |
+
+**Without it,** nothing has shown that a simulated hand can do what the person did. More in [CyberMimic, in depth](#cybermimic-learn-a-policy-for-each-step).
+
+### 04 · CyberMemory
+
+**What is kept comes back.**
+
+Every run teaches something the next run should not have to learn again: where to cut, which grip to change, what to check first. CyberMemory keeps it in two forms. Experience is written as procedures an agent can follow: when it applies, what to check, what to change, when to accept. The chain keeps the decisions that led from the recording to the trained steps. Each deposit is a file with a schema, and one that does not validate is not returned as memory. So far the corrections behind the rules came from people. The test of this module is how many of them a second recording no longer needs.
+
+| Takes in | Hands on | Views | Today |
+|---|---|---|---|
+| What CyberPhysics and CyberMimic found, and the corrections made on the way | Procedures and a chain of decisions that the next annotation can read | CyberMemory | 18 rules in 3 procedures, and 1 chain of decisions |
+
+**Without it,** every correction is paid for again on the next recording. More in [CyberMemory, in depth](#cybermemory-keep-what-was-learned).
+
+### 05 · Deploy
+
+**Not built, and drawn that way.**
+
+The flow ends on a real CyberDex hand. That step is not built. The screen draws it as an empty card, and the number of steps run on a real hand is 0. It stays in the picture because it is what every module before it is for, and because a flow drawn without its missing step would read as finished.
+
+**Without it,** everything here is simulation. That is where the project stands today.
+
+### Two rules that run through every module
+
+- **A number carries its evidence.** A practice-model number is never reported as physics, a simulation is never reported as a robot, and a demonstration's success is never reported as a policy's success. The [seven levels](#evidence-levels) are one table, used by every screen, command and file.
+- **Anyone can run it again.** Practice runs and physics rollouts write certificates. `cyberstudio verify` plays them again and compares.
+
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
+
+## The run so far
+
+One recording has gone through the flow. A person sets a Christmas table: opens a gift box, takes out a small tree, fits its topper, passes a wine bottle. Four minutes, recorded once, with a head camera, body and hand tracking, and a CyberGlove on each hand. This is what comes out at the other end.
 
 <p align="center">
   <img src="docs/readme/hero-chain.gif" width="100%" alt="A person joins a small tree to its base; next to it two CyberDex hands do the same step in simulation">
 </p>
 
-<p align="center"><sub>Left: a person, recorded once. Right: two CyberDex hands driven by the policy trained for this step, in simulation, on the same clock.</sub></p>
+<p align="center"><sub>Left: the person, recorded once. Right: two CyberDex hands driven by the policy trained for this step, in simulation, on the same clock.</sub></p>
 
-> [!IMPORTANT]
-> **Everything a robot does here is simulation.** Nothing was measured on a physical robot. The video of the person is the recording the work starts from. It is source material, not a robot result.
+These are the numbers of that run, each with the kind of evidence behind it.
 
-## Contents
-
-- [What is in the repository](#what-is-in-the-repository)
-- [Quick start](#quick-start)
-- [The flow, module by module](#the-flow-module-by-module): [CyberData](#01--cyberdata) · [CyberScribe](#02--cyberscribe) · [CyberPhysics](#03--cyberphysics) · [CyberMimic](#03--cybermimic) · [CyberMemory](#04--cybermemory) · [Deploy](#05--deploy)
-- [For agents](#for-agents): [connect](#connect-an-agent) · [the physics level](#the-physics-level) · [practice](#practice-assembling-christmas) · [arena](#arena) · [tools and commands](#tools-and-commands)
-- [Evidence levels](#evidence-levels)
-- [Where it stands, and what comes next](#where-it-stands-and-what-comes-next)
-- [Repository layout](#repository-layout) · [Tests](#tests) · [Hardware notes](#hardware-notes) · [License](#license) · [Acknowledgments](#acknowledgments)
-
-## What is in the repository
-
-A person sets a Christmas table: opens a gift box, takes out a small tree, fits its topper, passes a wine bottle. The session is recorded once, with a head camera, body and hand tracking, and a CyberGlove on each hand. Everything here starts from that one recording.
-
-| Part | What it is | Runs on |
+| What | Number | Evidence |
 |---|---|---|
-| [The flow](#the-flow-module-by-module) | Five modules that take the recording to trained steps and kept experience. Each has its own screen | A laptop, or the [live demo](https://cyberorigin2077.github.io/CyberStudio/) |
-| [The agent side](#for-agents) | What an AI agent talks to: a command line, an MCP server, a practice loop with certificates, an arena, and one physics level | A laptop, Python 3.9 or newer |
-| [CyberMimic](#the-training-code) | The physics training and evaluation code | Linux with an NVIDIA GPU |
+| Recording | 1, of 4 minutes, five streams on one clock | Recorded |
+| Labels | 23 subtasks · 298 actions with touch, 103 from vision alone | Recorded and labelled |
+| Sub-clips cut by touch | 39 | Computed from the glove signal |
+| Steps moved onto two CyberDex hands | 22 | Computed, no physics |
+| Steps with a trained policy | 20 of 22 | Recorded runs of policies trained outside this repository, in simulation |
+| Joins between steps that hold without a reset | 7 of 21 | Simulation |
+| Fingertip friction | 0.3 → at least 0.7 | A fit in simulation to one recorded grasp |
+| Values in the parameter ledger | 939, of which 62 are fits and 27 measurements | Listed with their origin |
+| Hand attributes | 24 ways × 16 objects = 384 cells, 128 could be tried · 834 of 2,560 trials held | CPU simulation, one machine |
+| Physics level | 63 cells · the recording alone holds 6 | CPU simulation, re-run by `verify` |
+| Rules kept in memory | 18, in 3 procedures | Written from the corrections of people |
+| Steps run on a real CyberDex hand | 0 | None |
 
-The first screen draws the five modules as one graph, with the state of the run so far.
+## Milestones
 
-![The Pipeline screen: five modules as one graph, with the state of the run](docs/readme/pipeline.jpg)
+The plan has no dates. A milestone is done when its number has moved and someone else can check it.
 
-| # | Module | What it does | Where the run stands |
-|---|---|---|---|
-| 01 | [CyberData](#01--cyberdata) | Files recordings by the scene people work in | 1 recording followed through the flow, of 6 scene types |
-| 02 | [CyberScribe](#02--cyberscribe) | Annotates the recording, cuts it by touch, moves the motion onto CyberDex | 39 sub-clips cut by touch, 22 steps moved onto the hands |
-| 03 | [CyberPhysics](#03--cyberphysics) | Learns the physical parameters the simulation needs | Fingertip friction fitted from 0.3 to at least 0.7, in simulation |
-| 03 | [CyberMimic](#03--cybermimic) | Learns a policy for each step from the references | 20 of 22 steps have a trained policy |
-| 04 | [CyberMemory](#04--cybermemory) | Keeps the experience and the chain of decisions | 3 procedures and 1 chain of decisions, 18 rules |
-| 05 | [Deploy](#05--deploy) | Runs the result on a real CyberDex hand | Not built |
+```mermaid
+flowchart LR
+    S["Shipped<br/><br/>The flow on one recording<br/>The agent side<br/>Physics you can check<br/>The physics level<br/>Hand attributes"]
+    N["Next<br/><br/>Policies anyone can run again<br/>The two open steps<br/>A longer chain"]
+    T["Then<br/><br/>More parameters from recordings<br/>A second recording<br/>Training launched by the agent"]
+    L["Later<br/><br/>Calibrated touch<br/>A real CyberDex hand<br/>A hosted arena"]
+    S --> N --> T --> L
+    style S stroke:#48e08e,stroke-width:2px
+    style L stroke-dasharray: 5 5
+```
 
-CyberPhysics and CyberMimic are one step done side by side, with CyberPhysics first. CyberPhysics hands CyberMimic the parameters it fitted. CyberMimic hands back the policies and where they fail. Both deposit into CyberMemory, and what CyberMemory keeps comes back to the next annotation.
+### Shipped
+
+In the order it was built. The last row is the newest.
+
+| Milestone | What it put in the repository | Read on |
+|---|---|---|
+| **The flow on one real recording** | Five modules as screens, from CyberData to CyberMemory: the room as a 3D twin, the cut by touch into 39 sub-clips, the pinch followed touch by touch, 22 steps with the recorded runs of 20 policies, three procedures in memory. A static copy of every screen is published from this repository | [The modules in depth](#the-modules-in-depth) · [live](https://cyberorigin2077.github.io/CyberStudio/) |
+| **The agent side** | One package on the Python standard library: a command line, a 3D workspace, an MCP server, 9 skill packages, practice with certificates anyone can re-run, arena season 0, and plugins for three agent clients | [For agents](#for-agents) |
+| **Physics you can check** | Ten interactive scenes with a ledger of 939 values and the origin of each, ten material probes with their checks, the friction fit over 900 rollouts, and the plate study that tries the method on an object | [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Diag](#diag-material-probes) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Plate slide](#plate-slide-the-same-method-on-an-object) |
+| **The physics level** | The one place where a policy of your own meets contact physics: the recorded pinch on a simulated CyberDex hand, scored on 63 cells on a laptop processor, with certificates, a replay page, clips to send, a board that plays every entry again, and six MCP tools for an agent. The mechanics of one public board are in the package. That board is not open yet | [Play](#play-the-physics-level) · `cyberstudio play` · [live](https://cyberorigin2077.github.io/CyberStudio/play/) |
+| **Hand attributes** · newest | A matrix of 24 named ways for one CyberDex hand to take an object, each tried on 16 objects in CPU MuJoCo: close, lift 120 mm, hold one second, 20 trials per cell. A cell that cannot be tried says why. Any cell runs again on your machine from the screen or the command line | [Attributes](#attributes-which-ways-of-taking-an-object-work) · `cyberstudio attributes` · [live](https://cyberorigin2077.github.io/CyberStudio/attributes/) |
+
+### Next, then, later
+
+Each milestone is tied to a number, and the number is where it stands today.
+
+| When | Milestone | The number it moves |
+|---|---|---|
+| Next | **Make the trained steps re-runnable.** Publish the weights and the evaluation for the 20 policies, so that anyone can run them and file the result as `policy_evaluation`. This also puts the first entries on the arena's physics board | Policies anyone can run again from this repository: 0 of 20 |
+| Next | **Close the two open steps.** Lighting the candles and aiming the glue gun have no policy yet | Steps with a trained policy: 20 of 22 |
+| Next | **Lengthen the chain** toward the whole recording in one go | Joins that hold without a reset: 7 of 21 |
+| Then | **More parameters from recordings.** A recorded lift constrains an object's mass together with the fingertip friction | Mass and sliding-friction values that come from a recording and not from a prior: 1 of 23 · 1 of 29 |
+| Then | **A second recording.** It tests whether what CyberMemory keeps from the first one reduces the corrections a person has to make | Recordings followed through the whole flow: 1 |
+| Then | **Training launched by the agent,** with the fitted parameters fed back into it, so that the loop between CyberPhysics and CyberMimic closes without a person in between | Corrections that still came from a person: all of them |
+| Later | **Calibrated glove readings** | Contact becomes force |
+| Later | **The first step on a real CyberDex hand** | Steps run on a physical CyberDex hand: 0 |
+| Later | **A hosted arena with held-back seeds** | The first season that counts, on physics evidence only |
+
+The whole plan, with what makes each item done and how a number is allowed to move, is in [`MILESTONES.md`](MILESTONES.md).
+
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
+
+## What you can do today
+
+The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 21 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
+
+| You want to | Start here | It needs |
+|---|---|---|
+| Walk the flow from the recording to memory, with every 3D scene and every download | The [live demo](https://cyberorigin2077.github.io/CyberStudio/) | A browser |
+| Run the same screens yourself, plus the workspace, the arena and the MCP endpoint | [Run it on a laptop](#2-run-it-on-a-laptop) | One `pip install`, no third-party packages, no GPU |
+| Give an AI agent the hands | [Connect an agent](#3-connect-an-agent) | The Claude or ChatGPT desktop app, Claude Code, Codex or Gemini CLI |
+| Write a policy and score it in contact physics | [Play the physics level](#4-play-the-physics-level) | `numpy` and `mujoco`, on a laptop processor |
+| Read which grasps work at all for one CyberDex hand | [Read the hand attributes](#5-read-the-hand-attributes) | Nothing to read the matrix. `numpy` and `mujoco` to run a cell again |
+| Check where every simulation value comes from | [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value), the Parameters tab | A browser |
+| Train a policy in physics | [The training code](#the-training-code) | Linux with an NVIDIA GPU |
 
 ## Quick start
 
@@ -62,7 +232,16 @@ CyberPhysics and CyberMimic are one step done side by side, with CyberPhysics fi
 
 The screens of the flow are published as a static copy: **https://cyberorigin2077.github.io/CyberStudio/**
 
-The copy has the same screens, 3D scenes, recordings and downloads as the local app. It has no workspace, no arena and no MCP endpoint, because those change files on disk.
+The copy has the same screens, 3D scenes, recordings and downloads as the local app. The physics level and the hand attributes are in it without their simulation: they show the rollouts and the matrix that ship, and say how to run them on your own machine. It has no workspace, no arena and no MCP endpoint, because those change files on disk.
+
+| Start here | What you see |
+|---|---|
+| [Pipeline](https://cyberorigin2077.github.io/CyberStudio/) | The five modules and the state of the run |
+| [Scene](https://cyberorigin2077.github.io/CyberStudio/scene/) | The recorded person walking through a 3D twin of the room |
+| [Pinch](https://cyberorigin2077.github.io/CyberStudio/pinch/) | One grasp in three panes on one clock: video, hand twin, CyberDex in simulation |
+| [Objects](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/) | Ten interactive scenes, stepped in your browser |
+| [Attributes](https://cyberorigin2077.github.io/CyberStudio/attributes/) | The matrix of ways to take an object |
+| [Chain](https://cyberorigin2077.github.io/CyberStudio/measure/) | The person and the trained policy, step by step |
 
 ### 2. Run it on a laptop
 
@@ -75,9 +254,29 @@ pip install ./CyberStudioAgent
 cyberstudio init             # creates a body and prints the MCP config for your agent
 cyberstudio run --open       # http://127.0.0.1:8791: the Pipeline screen; the 3D workspace is at /workspace
 cyberstudio practice         # practice the 12-stage chain once and write a certificate
+cyberstudio doctor           # check this machine; read-only
 ```
 
 Without installing: `cd CyberStudioAgent && python3 run.py run --open`.
+
+`cyberstudio practice --seed 42` prints a report like this one. The numbers come from the practice model, and the report says so on its third line.
+
+```text
+[Adam · CyberStudio Morning Report]
+Body: Virtual 2 x CyberDex v1 (23-DoF per hand), simulation only
+Skill: Assembling Christmas (12 stages, no reset) (`assembling-christmas`)
+Evidence: surrogate · Parametric stand-in for practice. No physics. Numbers are synthetic.
+Full run, 12 stages, no reset (20,880 practice trials):
+  R1 Original starts: 1/256 (0.4%)
+  R2 Actual hand-offs: 28/256 (10.9%)
+  R3 Hand-offs + realigned motion: 228/256 (89.1%)
+  R4 More training: 232/256 (90.6%)
+  Randomized start: 218/256 (85.2%)
+Where it broke: Each policy passes on its own (100.0-100.0%), but `assemble-tree` drops from 100.0% to 7.5%
+once it starts from what `glue-base` leaves behind. Training from actual hand-offs with a realigned
+reference lifts the full chain from 0.4% to 89.1% on the same budget.
+Gate: PASS · surrogate gate (practice model only; not evidence for physics or real hardware)
+```
 
 ### 3. Connect an agent
 
@@ -86,28 +285,49 @@ cyberstudio connect          # which AI apps are on this machine; writes nothing
 cyberstudio connect all      # add the server to Claude, ChatGPT and Claude Code, and say what was written
 ```
 
-Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. Other routes are under [Connect an agent](#connect-an-agent).
+Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. Other routes are under [Connect an agent](#connect-an-agent). The MCP server is early access: what was checked in each client, and what was not, is listed there.
 
 ### 4. Play the physics level
 
-One part asks for two more packages: the [physics level](#the-physics-level), where a policy of your own moves the hand in a contact simulation.
+One part asks for two more packages: the [physics level](#play-the-physics-level), where a policy of your own moves the hand in a contact simulation.
 
 ```bash
-pip install numpy mujoco
+pip install numpy mujoco           # or: pip install "./CyberStudioAgent[physics]"
+cyberstudio play                   # the level: what a policy sees, what it moves, how it is scored
 cyberstudio play search            # a first policy by random search, written to policy.json
 cyberstudio play run policy.json   # score it: 63 rollouts, a certificate, and where each one failed
+cyberstudio verify <certificate>   # play a certificate again and compare
 ```
 
 The two packages must be in the Python that runs CyberStudio. An installed copy has an environment of its own, and `cyberstudio doctor` prints the command for it.
 
+### 5. Read the hand attributes
+
+```bash
+cyberstudio attributes                                            # the matrix that ships, as a table; needs nothing installed
+cyberstudio attributes cell bottle-cap tripod.top.narrow.centre   # run one cell again here, a few seconds (needs numpy and mujoco)
+cyberstudio run --open                                            # then open /attributes
+```
+
 <details>
 <summary><b>As an agent plugin, with no install step</b></summary>
+
+The folder `CyberStudioAgent/` is also an agent plugin: one MCP server, two skill files, nothing to `pip install`. It needs `python3` (3.9 or newer) on the `PATH`.
 
 ```bash
 claude plugin marketplace add /path/to/CyberStudio && claude plugin install cyberstudio@cyberstudio   # Claude Code
 codex plugin marketplace add /path/to/CyberStudio && codex plugin add cyberstudio@cyberstudio         # Codex
 gemini extensions link /path/to/CyberStudio/CyberStudioAgent                                          # Gemini CLI
 ```
+
+A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine sees the same ones.
+
+</details>
+
+<details>
+<summary><b>From the installer archive, with no network</b></summary>
+
+`python3 packaging/build.py` writes four files into `CyberStudioAgent/dist/`: the wheel, its source distribution, a `.mcpb` bundle for the Claude desktop app, and an installer archive. Unzip the archive and run `sh install.sh`, or double-click `Install CyberStudio.command` on a Mac. It needs Python 3.9 or newer and no network. The program goes to `~/.cyberstudio/venv` and the command to `~/.local/bin/cyberstudio`. `sh install.sh --uninstall` removes both and keeps your bodies.
 
 </details>
 
@@ -127,17 +347,17 @@ cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <checkpoint
 
 What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
 
-## The flow, module by module
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
-All screens sit in one shell. The title bar is the process: Pipeline, then the modules in order, each marked by how the run stands there (done, done with a caveat, failed, not run). Under it, the bar of the module you are in lists its views.
+## The modules in depth
 
-What has gone through the flow so far is one recording of 4 minutes, in two ways: cut into 22 steps with a policy trained for each, and one three-finger pinch of 1.46 s followed touch by touch. Each module below says what it shows, and under **Limits** what it does not.
+All screens sit in one shell. The title bar is the process: Pipeline, then the modules in order, each marked by how the run stands there (done, done with a caveat, failed, not run). Under it, the bar of the module you are in lists its views. A badge on the right of that bar says what kind of evidence the screen shows, and the bar along the bottom keeps the key to the colours: recorded, computed here, simulation, not run.
 
-### 01 · CyberData
+What has gone through the flow so far is one recording of 4 minutes, in two ways: cut into 22 steps with a policy trained for each, and one three-finger pinch of 1.46 s followed touch by touch. Each module below says what it shows, and under **Limits** what it does not. Read the limits before quoting anything from a screen.
 
-*The recording and the room it was made in.*
+### CyberData: the recording and its room
 
-CyberData files recordings by the scene people work in. Six scene types are listed. One of them, the festive craft table, holds the recording that is followed through the flow. The other five are marked as coming soon.
+CyberData files recordings by the scene people work in. Six scene types are listed: the festive craft table, the laboratory, the supermarket, home storage, the hotel and factory logistics. One of them, the festive craft table, holds the recording that is followed through the flow. The other five are marked as coming soon.
 
 The recording carries five streams on one clock:
 
@@ -145,34 +365,33 @@ The recording carries five streams on one clock:
 |---|---|
 | Head camera | First-person video, 960 × 600, 30 frames a second |
 | Body | 22 joints and the body surface |
-| Hands | Hand landmarks for both hands |
-| Touch | 2 × 11 tactile channels from two CyberGloves |
-| Labels | 23 subtasks and 298 actions |
+| Hands | 21 landmarks on each hand |
+| Touch | 2 × 11 tactile channels from two CyberGloves: five finger pads and six palm sites on each hand |
+| Labels | 23 subtasks and 298 actions, and what each hand is doing |
 
 <p align="center">
   <img src="docs/readme/data.jpg" width="49%" alt="The CyberData library: scene types on the left, the recording and its streams on the right">
   <img src="docs/readme/scene.gif" width="49%" alt="The recorded body walking through a 3D twin of the room">
 </p>
 
-The **Scene** view replays the recording in its room. The recorded body and hands move through a 3D twin of the room, its furniture and the eight objects the person handles, with the subtasks on the timeline and the head camera beside it.
+The **Scene** view replays the recording in its room. The recorded body and hands move through a 3D twin of the room, its furniture and the eight objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. For each subtask the screen says how long it lasts, how many actions it holds with touch and from vision alone, which objects move in the twin, and which step of CyberMimic it became.
 
 > **Limits**
 > - The person is recorded. The room was modelled to match the recording. It was not scanned.
 > - How each object pose was obtained is not recorded, so the poses count as part of the twin and not as measured.
+> - One recording, of one person, in one scene type.
 
 **Screens:** Library `/data` ([live](https://cyberorigin2077.github.io/CyberStudio/data/)) · Scene `/scene` ([live](https://cyberorigin2077.github.io/CyberStudio/scene/))<br>
 **Code:** [`cyberstudio/web/data.html`](CyberStudioAgent/cyberstudio/web/data.html), [`scene.html`](CyberStudioAgent/cyberstudio/web/scene.html), [`tools/pipeline/room.py`](CyberStudioAgent/tools/pipeline/room.py)
 
-### 02 · CyberScribe
-
-*Annotate, cut by touch, move onto CyberDex.*
+### CyberScribe: annotate, cut by touch, move onto CyberDex
 
 CyberScribe is the annotation panel. It plays the video with the pose overlay, the labels, the 3D pose, a timeline with contact events and pressure for each hand, and the tactile map.
 
 ![CyberScribe: video with pose overlay, labels, 3D pose, the timeline with contact events, and the tactile map](docs/readme/scribe.jpg)
 
-- **It cuts by touch.** The recording becomes 39 sub-clips. Each one is a stretch in which one hand touches something. The glove decides where a sub-clip starts and ends, so the cut does not depend on what the camera can see.
-- **Touch finds more than vision does.** With the tactile signal the recording has 298 labelled actions. From vision alone it has 103. The screen shows both rows on one timeline.
+- **It cuts by touch.** The recording becomes 39 sub-clips. Each one is a stretch in which one hand touches something. The glove decides where a sub-clip starts and ends, so the cut does not depend on what the camera can see. A sub-clip is named after the hand and its first frame: `L02761` is the left hand, frame 2761.
+- **Touch finds more than vision does.** With the tactile signal the recording has 298 labelled actions. From vision alone it has 103. The screen shows both rows on one timeline, so the difference can be read action by action.
 - **It moves the motion onto the hand.** The **To CyberDex** tab shows one sub-clip retargeted onto CyberDex, with its contact plan: which pads touch, when, and where.
 
 The recording, its tactile signal and its labels are real. Contact events, the sub-clips and the retargeted motion were computed here.
@@ -180,26 +399,25 @@ The recording, its tactile signal and its labels are real. Contact events, the s
 > **Limits**
 > - The glove gives contact-related readings, not calibrated forces.
 > - The thresholds that turn a reading into "touching" are uncalibrated, and slip is never reported.
+> - Moving a motion onto the hand is geometry. Nothing at this stage has checked that the object follows.
 
 **Screens:** CyberScribe `/scribe` ([live](https://cyberorigin2077.github.io/CyberStudio/scribe/))<br>
 **Code:** [`cyberstudio/web/scribe.html`](CyberStudioAgent/cyberstudio/web/scribe.html), [`tools/pipeline/annotate.py`](CyberStudioAgent/tools/pipeline/annotate.py), [`retarget.py`](CyberStudioAgent/tools/pipeline/retarget.py), [`export_web.py`](CyberStudioAgent/tools/pipeline/export_web.py)
 
-One command runs the whole chain for the pinch, in about 50 s on a CPU:
+One command runs the whole chain for the pinch, in about 50 s on a CPU. It needs numpy, scipy and mujoco. The app itself needs none of these: it only reads what the run writes.
 
 ```bash
 cd CyberStudioAgent/tools/pipeline
 PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, fit, twin, deposit
 ```
 
-### 03 · CyberPhysics
+### CyberPhysics: learn the physical parameters
 
-*Learn the physical parameters.*
-
-A policy trained in simulation is only as good as the simulation's physics. CyberPhysics asks one question of every value the simulation uses: where does it come from? It has three views: Pinch, Objects and Diag.
+A policy trained in simulation is only as good as the simulation's physics. CyberPhysics asks one question of every value the simulation uses: where does it come from? It answers it in four views. **Pinch** measures the simulation against one recorded grasp. **Objects** lets you handle ten scenes and lists every value behind them. **Attributes** tries named grasps on every object. **Diag** probes materials against numbers known before the run. Three more pages open from them: **Friction fit** and **Play** from Pinch, and **Plate slide** from Objects.
 
 #### Pinch: the measure of the module
 
-One episode, a three-finger pinch of 1.46 s, in three panes on one clock: the head-camera video with the readout of the glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation.
+One episode, a three-finger pinch of 1.46 s, in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation.
 
 <p align="center">
   <img src="docs/readme/pinch.gif" width="80%" alt="The recorded hand as a 3D twin and CyberDex replaying the same pinch in simulation">
@@ -207,7 +425,13 @@ One episode, a three-finger pinch of 1.46 s, in three panes on one clock: the he
 
 <p align="center"><sub>The recorded hand as a 3D twin (left) and CyberDex replaying the same motion in simulation (right), first with the hand model's friction and then with the fitted one.</sub></p>
 
-Below the panes, the screen compares glove contact with simulated contact for each site, splits the gap into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and lists the gates the run passed.
+Below the panes, the screen compares glove contact with simulated contact for each site, splits the gap into its three hops, and lists the gates the run passed.
+
+| Hop | What can go wrong there |
+|---|---|
+| Recording → hand twin | The tracked hand is placed in the scene with a residual distance |
+| Hand twin → CyberDex | The retargeted pads do not land where the person's pads did |
+| CyberDex → the object | The simulated contact does not agree with what the glove felt |
 
 <p align="center">
   <img src="docs/readme/pinch-model.jpg" width="49%" alt="Pinch with the hand model's friction of 0.3: contact agreement 0.79, the piece is not lifted">
@@ -218,14 +442,90 @@ Below the panes, the screen compares glove contact with simulated contact for ea
 
 What the run found:
 
-- The pads touch the piece when the glove says they do, within 10 ms, and the grasp holds while the hand is still.
-- With the hand model's friction of 0.3, the piece is left behind once the hand moves. Contact agreement is 0.79. **The pipeline files this run as a failure**, with the gates it passed and the ones it did not.
-- **Friction fit.** The reference is replayed over a grid of fingertip friction and object mass, from 9 starts each: 900 rollouts, about 40 s on a CPU. At the assumed mass of 50 g, friction 0.3 carries the piece from 0 of 9 starts and 0.7 carries it from 6 of 9.
+- The pads touch the piece when the glove says they do, within 10 ms, and the grasp holds while the hand is still: over three seconds the piece drifts 1.4 mm.
+- With the hand model's friction of 0.3, the piece is left behind once the hand moves. It is not lifted, carried or placed. Contact agreement is 0.79. **The pipeline files this run as a failure**, with the gates it passed and the ones it did not.
+- A switch on the screen replays the same motion with the fitted friction of 0.7. From the start of its path the piece is then carried and set down, and contact agreement is 0.98.
 
 > **Limits**
 > - No policy was trained for the pinch. What plays is the retargeted reference followed by joint servos in CPU MuJoCo.
-> - The fit is a fit in simulation to this one recording. The value 0.7 is a lower bound at the assumed mass, not a measured friction of the CyberDex pads. Friction and mass trade off against each other, and this recording cannot tell them apart.
-> - The hand twin is the recorded hand pose played back. It is not simulated and shows no force.
+> - The hand twin is the recorded hand pose played back. It is not simulated and shows no force. The glove signal on it is raw: each site is scaled to its own peak, so it says when a site touches, not how hard.
+> - The object's mass is assumed, and the gift box the piece comes out of is not simulated.
+
+#### Friction fit: one parameter from one recording
+
+The reference is replayed over a grid of twelve fingertip frictions and eight object masses, from 9 starts each: 900 rollouts, about 40 s on a CPU. The score is what the recording can check: the piece is carried, and the pads touch when the glove says.
+
+![The friction fit: a grid of fingertip friction and object mass, each cell with how many of 9 starts carry the piece](docs/readme/fit.jpg)
+
+| | Hand model | Fitted |
+|---|---|---|
+| Fingertip friction | 0.3 | at least 0.7 |
+| Starts that carry the piece, at the assumed mass of 50 g | 0 of 9 | 6 of 9 |
+| Contact agreement, mean over the starts | 0.80 | 0.90 |
+| Object error while held, mean over the starts | 101 mm | 41 mm |
+
+The fitted value is what CyberPhysics hands to CyberMimic. The other 3 starts are left for a policy.
+
+> **Limits**
+> - The fit is a fit in simulation to this one recording. The value 0.7 is a lower bound at the assumed mass, not a measured friction of the CyberDex pads.
+> - Friction and mass trade off against each other, and this recording cannot tell them apart. A lighter piece mostly needs less friction.
+> - The run is still filed as a failure, because the replay at the hand model's own friction is the gate.
+
+#### Play: the physics level
+
+*A policy of your own, in contact physics.*
+
+`cyberstudio play` takes the pinch above, the same recording on the same simulated CyberDex hand, and lets a policy of your own correct it. At each of 333 control steps the policy sees 18 numbers and adds a value between -1 and 1 to each of the 27 joint targets. The simulation is MuJoCo on the processor of your machine. No GPU, no training.
+
+![The level: the score grid on the left, one rollout in 3D with its contact forces over time, and the policy on the right](docs/readme/play.jpg)
+
+| | |
+|---|---|
+| A rollout | 333 control steps of 20 ms: the recording at half speed, then a hold. The piece is pinned in its box until the step at which the recording shows it leaving |
+| A policy sees | 18 numbers: a constant, where the person's glove reads a touch on each finger at this step, which of those touches the simulation is missing, where the recording has the piece minus where it is, and four bumps that mark the time. It does not see where the piece started |
+| A policy returns | 27 numbers between -1 and 1, one per joint, added to the joint target and scaled per joint |
+| The score | 63 cells: fingertip friction 0.8, 0.6, 0.4, 0.3, 0.2, 0.15 and 0.1 by nine starts of the piece, 2 mm apart. A cell counts when the piece is lifted to 80% of the recorded height, stays within 30 mm of the recorded path and within 30° of how the recording holds it, and ends at rest within 40 mm of where the recording sets it down |
+| The reference alone | 6 of 63, and 0 of 9 at the hand model's friction of 0.3 |
+| A random search of 1,500 rollouts, shipped with the level | 17 of 63 |
+
+```bash
+cyberstudio play                             # the level: what a policy sees, what it moves, how it is scored
+cyberstudio play info --json                 # the same as data: every entry of the observation and every joint
+cyberstudio play search [--rollouts 600]     # a first policy by random search, written to policy.json
+cyberstudio play run policy.json             # score it: 63 rollouts, a certificate, and where each one failed
+cyberstudio play clip policy.json            # one rollout as a short video you can send
+cyberstudio play submit policy.json --author <name>   # enter it on this machine's board
+cyberstudio play board                       # the board; every entry is played again
+```
+
+`cyberstudio play` opens with the score of the recording alone, nothing added:
+
+```text
+The reference alone, nothing added
+  friction   start 1 2 3 4 5 6 7 8 9
+      0.80         · ■ · · · · ■ ■ ·   3/9
+      0.60         · ■ · · · · ■ ■ ·   3/9
+      0.40         · · · · · · · · ·   0/9
+      0.30         · · · · · · · · ·   0/9
+      0.20         · · · · · · · · ·   0/9
+      0.15         · · · · · · · · ·   0/9
+      0.10         · · · · · · · · ·   0/9
+
+  6 of 63 points
+```
+
+- **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document: a `schedule` (open loop: joint offsets at chosen steps, interpolated), a `linear` map or a small `mlp` (feedback on the observation), or a `sum` of these. It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
+- **A score can be checked.** Each run writes a certificate with the policy, a hash of the level's code and files, the grid, every cell and the versions it was made with. `cyberstudio verify <certificate>` plays it again and compares.
+- **The page replays any cell.** `/play` lists the runs of this machine and plays one rollout in 3D: the hand and the piece, the contact force on each pad, the height of the piece, and its distance from the recording. It can also score the policy in its text box and search for one.
+- **The board cannot be typed into.** An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be written in and the public starts cannot be learned by heart.
+- **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberStudioAgent/README.md#the-public-board).
+
+> **Limits**
+> - One recording of one person and one object, in simulation. A policy that scores well has learned this grasp, not grasping.
+> - The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders.
+> - The starts are public, so a policy can be tuned to them. The board you score on is local, and the public one is not open yet.
+> - The same policy gives the same result every time on one machine. Whether two machines agree to the last cell has not been checked, so a certificate records what it was made with.
+> - The numbers above were measured on the machine that built the level. In our own short searches nothing passed at friction 0.15 or below. Whether a policy exists there is an open question.
 
 #### Plate slide: the same method on an object
 
@@ -233,15 +533,16 @@ A pilot of the Pinch method on an object. A person slides a plate on a table for
 
 ![Plate slide: the head camera, the tracked plate, the glove signal of each hand, and the fit replayed in MuJoCo](docs/readme/slide.jpg)
 
-The fit is then replayed in MuJoCo with the plate alone. The simulated plate is nearest the 21 samples used for the fit at 0.30 and nearest the 20 held out at 0.28.
+The fit is then replayed in MuJoCo with the plate alone, let go at the tracked speed of each sample, for 41 frictions from 0.10 to 0.50. The simulated plate is nearest the 21 samples used for the fit at 0.30 and nearest the 20 held out at 0.28. At 0.30 it slows by 2.96 m/s², where the rule μ·g gives 2.94.
 
 > **Limits**
-> - **The simulated plate does not stay on its table.** While it slides it is off the table in 93 of 100 steps.
+> - **The simulated plate does not stay on its table.** While it slides it is off the table in 93 of 100 steps and hops up to 2.5 mm. The scene file replays the recorded motion; it is not yet a plate that slides by itself, and the screen says so.
 > - A plate slows the same at any mass, so this recording cannot find the mass, which stays a prior.
+> - The friction is that of this plate on this table in one recording, with low confidence: a hand force that the tracking does not see can be in the samples.
 
 #### Objects: ten interactive scenes and a ledger of every value
 
-**Bench** holds ten interactive CyberDex scenes: pour, scoop, flask, water bottle, bread, eggplant, lunch box, spatula, plate and keys. Drag an object to lift and carry it. Release it to let it fall. Each scene offers its objects and its full simulation as downloads.
+**Bench** holds ten interactive CyberDex scenes: pour, scoop, flask, water bottle, bread, eggplant, lunch box, spatula, plate and keys. Drag an object to lift and carry it. Release it to let it fall. Each scene has a guided interaction, a ten-second reference against the original camera and tactile recording, and its objects and its full simulation as downloads.
 
 <p align="center">
   <img src="docs/readme/objects.gif" width="100%" alt="Four bench scenes: water poured into a tray, a slice of bread folded, a lunch box lid lifted, a bottle cap turned">
@@ -249,11 +550,17 @@ The fit is then replayed in MuJoCo with the plate alone. The simulated plate is 
 
 <p align="center"><sub>Four of the ten bench scenes: fluid, a deformable slice, a lid, a cap. Rigid bodies are stepped in the browser by MuJoCo WebAssembly.</sub></p>
 
-The **Parameters** tab is the ledger. It lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence.
+| Kind | Scenes | How it is stepped |
+|---|---|---|
+| Rigid and fluid | Dispenser, ladle, flask, water bottle | Rigid bodies in MuJoCo WebAssembly at 2 ms. The liquid model integrates volume, moving free surfaces and outflow, and updates the load on each vessel |
+| Deformable | Bread, eggplant | Bread is a tetrahedral XPBD mesh. The eggplant has compliant sections and can be sliced along ten registered interfaces |
+| Rigid | Lunch box, spatula, plate, keys | MuJoCo WebAssembly, with the fitted and assigned properties of the scene |
+
+The **Parameters** tab is the ledger. It lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence. Its first row is about the hand and not about the scene: the fingertip friction fitted in Pinch, under the same labels.
 
 ![The parameter ledger of the bread scene: each value with its origin, confidence and evidence](docs/readme/parameters.jpg)
 
-Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. **22 of the 23 mass values and 28 of the 29 sliding-friction values are priors.** The ledger says so on purpose: it shows exactly which numbers a recording has to pin down next.
+Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. **22 of the 23 mass values and 28 of the 29 sliding-friction values are priors.** The ledger says so on purpose: it shows exactly which numbers a recording has to pin down next. A mass that is still a prior is marked as open to the Pinch method, because a recorded lift would constrain it together with the fingertip friction.
 
 **Salon** holds six things of the Christmas room close up: a lighter, a Santa jar, a gift box, a snowman, a sofa and a tree. Take, pinch or stroke them.
 
@@ -261,34 +568,156 @@ Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most o
   <img src="docs/readme/salon.gif" width="60%" alt="A CyberDex hand strokes and then pinches a plush snowman">
 </p>
 
+The scenes and the ledger are also data. `GET /api/physics/objects?scene=pour` returns a full scene with its objects, dynamics, run settings and replay instructions, and `&body=dispenser` narrows it to one portable object. `GET /api/physics/parameters?scene=pour` returns the ledger of that run as JSON, and without `scene` all ten.
+
 > **Limits**
 > - On the bench the grip is assisted. It does not measure force closure and does not show an autonomous policy.
-> - In the Salon a small rigid-body solver in the page moves the object, not MuJoCo, and no force is measured.
+> - The liquid model does not solve all fluid forces on the vessel walls.
+> - In the Salon a small rigid-body solver in the page moves the object, not MuJoCo, and no force is measured. The sofa and the tree were made light enough for one hand, so their masses are not real ones.
+
+#### Attributes: which ways of taking an object work
+
+*The newest view.* Attributes asks a plainer question than the level: which ways of taking an object work for one CyberDex hand at all. An attribute is one named way for a hand to act on an object. The first layer is `pick`: take the object from a table, lift it and hold it. A pick attribute is named `shape.approach.axis.region`.
+
+| Part | Values |
+|---|---|
+| shape | `pinch2` (thumb and index), `tripod` (thumb, index, middle) or `pinch5` (thumb and four fingers) |
+| approach | `top`, down onto the object, or `side`, in along the table |
+| axis | the fingers close across the `narrow` or the `wide` width of the object |
+| region | at the `centre` of mass, or near one `end` |
+
+That is 3 × 2 × 2 × 2 = 24 attributes. Each is tried on the 16 distinct rigid objects of the scenes in Objects, and nothing is tuned per object.
+
+![Attributes: the matrix of 16 objects by 24 attributes, one cell open with a picture of its rollout, and the sums below](docs/readme/attributes.jpg)
+
+<p align="center">
+  <img src="docs/readme/attributes.gif" width="100%" alt="Four rollouts of the matrix: a tripod on a bottle cap, a tripod on a flask, five fingers on a ladle, five fingers on a spatula">
+</p>
+
+<p align="center"><sub>Four cells that hold: a tripod on a bottle cap and on a flask, five fingers on a ladle and on a spatula. One floating hand, CPU MuJoCo.</sub></p>
+
+How a cell is scored:
+
+- **One cell** is one attribute on one object. The hand comes in, closes, lifts 120 mm and holds for one second.
+- **A trial counts as held** when the object rose with the hand, is off the table, and neither slipped in the hand nor was still moving at the end of the hold.
+- **A cell is 20 trials:** four pad frictions (0.3, 0.5, 0.7 and 1.0), each from five starts a few millimetres off.
+- **Every cell is scored twice:** with the default settings, and with the best of nine settings of depth and squeeze, which a search picks on five other starts.
+- **A cell that cannot be tried says why**, and is not counted as a failure.
+
+<details>
+<summary><b>The matrix that ships, as <code>cyberstudio attributes</code> prints it</b></summary>
+
+The command needs nothing installed.
+
+```text
+Held, of 20 trials per cell
+                Pinch 2                  Tripod                   Pinch 5
+                top         side         top         side         top         side
+                NC NE WC WE NC NE WC WE  NC NE WC WE NC NE WC WE  NC NE WC WE NC NE WC WE
+  Bottle         6 14  w  w  t  0  w  w  15 14  w  w  t  0  w  w   8  9  w  w  t  t  w  w   41.2%
+  Bottle cap     7  0  6  0  t  t  t  t  18  0 18  0  t  t  t  t  16  t 17  t  t  t  t  t   41.0%
+  Box            b  b  w  w  t  0  w  w   b  b  w  w  t  1  w  w   b  b  w  w  t  t  w  w    2.5%
+  Box lid        0  0  w  w  f  f  f  f   0  0  w  w  f  f  f  f   t  t  w  w  f  f  f  f    0.0%
+  Key blade      f  f  f  f  f  f  f  f   f  f  f  f  f  f  f  f   f  f  f  f  f  f  f  f    none
+  Key ring       f  f  f  f  f  f  f  f   f  f  f  f  f  f  f  f   f  f  f  f  f  f  f  f    none
+  Basin          w  w  w  w  w  w  w  w   w  w  w  w  w  w  w  w   w  w  w  w  w  w  w  w    none
+  Flask          b  1  b  0  0 10  0 10  10  3 12  2  8  8 10 10  11  7 11  6  2  4  6  6   31.1%
+  Closure       18  0 18  0  t  t  t  t  19  0 15  0  t  t  t  t  16  4 14 10  t  t  t  t   47.5%
+  Protector     17  0 16  0  t  t  t  t  16  2 15  1  t  t  t  t  13  5 15 12  t  t  t  t   46.7%
+  Tube           5  5  6  4  7  6  5  7   7  6  9  9  3  4  3  5   9 11  8  3  3  6  4  8   29.8%
+  Plate          b  b  b  b  t  t  t  t   b  b  b  b  t  t  t  t   t  b  t  b  t  t  t  t    none
+  Tray           b  b  w  w  t  b  w  w   b  b  w  w  t  1  w  w   b  b  w  w  t  0  w  w    2.5%
+  Dispenser      9  0  4  0  2  0  4  5  10  b 11  1  4  8  2  0  12  0 14  5  5  3  5  1   22.8%
+  Ladle         13  0  w  b  t  0  w  -  14  0  w  b  t  t  w  -  20  t  w  b  t  t  w  -   39.2%
+  Spatula        8  b  w  -  t  t  w  w   5  b  w  -  t  t  w  w  13  b  w  -  t  t  w  w   43.3%
+  Columns: N narrow or W wide axis, C centre or E end. Not applicable: w wider than the hand
+  opens, t the hand would be in the table, f too flat for the fingers to close on, b the open hand
+  would start inside the object, - nothing to close on at that place.
+```
+
+</details>
+
+What the matrix that ships says (made on one machine, MuJoCo 4.2.0):
+
+| | Default settings | After the search |
+|---|---|---|
+| Trials held, of 2,560 | 604 (23.6%) | 834 (32.6%) |
+| At pad friction 0.3 · 0.5 · 0.7 · 1.0, of 640 each | 22 · 109 · 197 · 276 | 46 · 172 · 272 · 344 |
+| Cells that hold in at least half of their trials | 23 | 38 |
+| Cells that never hold | 36 | 29 |
+
+- **128 of the 384 cells could be tried.** The other 256 say why not: the object is wider than the hand opens (81), the hand would be in the table (77), the object is too flat for the fingers to close on (60), the open hand would start inside the object (32), or there is nothing to close on at that place (6). Four objects have no cell at all: the key blade, the key ring, the basin and the plate.
+- **From the top and at the centre works best.** After the search, 58% of the trials from the top at the centre of mass hold, against 17% from the top near an end and 20% from the side. The single best attribute is `tripod.top.narrow.centre`: 114 of its 200 trials hold.
+- **More fingers hold more.** Two fingers hold 24% of their trials, three hold 33%, five hold 41%.
+- **Friction decides.** At pad friction 0.3 only 7% of the trials hold, at 1.0 it is 54%. This is the same quantity the Pinch view fits.
+- **Where the trials end**, after the search: 834 held, 905 lost while lifting, 691 with no grip after closing, 84 knocked on the way in, and 46 that move in the hand.
+- **The search is a first pass.** It made 50 cells better and 9 worse on the starts it did not see. It is a pass over nine settings, not an optimiser.
+
+The screen draws the matrix: one row per object, one column per attribute, the number of trials held in each cell. A cell opens with a picture of the end of one rollout, or a short clip for eight of them, with its counts by pad friction, where its trials ended and the setting the search kept. **Run it again here** plays the cell on your machine and says whether the counts are those of the matrix that ships.
+
+```bash
+cyberstudio attributes --json                                     # the matrix as data: every cell with its counts
+cyberstudio attributes cell bottle-cap tripod.top.narrow.centre   # run one cell again here, a few seconds
+cyberstudio attributes cell <object> <attribute> --search         # search its settings again as well, about 20 s
+cyberstudio attributes matrix --out pick.json                     # the whole matrix again, a few minutes with one process per core
+```
+
+The same over HTTP: `GET /api/attributes/pick`, and `POST /api/attributes/cell` with `{"object": ..., "attribute": ..., "search": false}`.
+
+> **Limits**
+> - **Simulation only.** No real hand has run any of this, and the numbers are not a claim about one.
+> - **The servo gains are placeholders.** The fingers close to a position, not to a force. Grip forces of tens of newtons on objects of a few grams are a sign of that.
+> - **The pad friction is swept, not measured.** It stands in for the whole hand.
+> - **A floating left hand with no arm**, rigid objects, an ideal table. Reach and arm collisions are not checked.
+> - **Held is judged for one second.** Longer holds and carrying are not tested.
+> - **One layer, one hand, sixteen objects.** Placing, object on object and two hands are not in yet, and no skill is deposited from a cell.
+> - The same cell gives the same counts every time on one machine. Whether another processor or MuJoCo version does has not been checked. The matrix carries a hash of the code and files that made it, and the command and the screen say when a copy differs from it.
 
 #### Diag: material probes
 
-Ten recorded probes in which one CyberDex hand touches rigid and soft matter: a friction strip across three materials, soft blocks pressed and released, a carton flap, a pinch that is loosened until the object slides, and a foam slice that is bent and pinched.
+Ten recorded probes in which one CyberDex hand touches rigid and soft matter. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
 
 ![Diag: the index fingertip dragged over three materials, with contact forces and friction cones](docs/readme/diag.jpg)
 
-Every probe ends with checks that compare the simulation with a number known before the run: the friction coefficient read back from the contact forces, the weight of an object against the forces that carry it, the stiffness of a soft block against Young's modulus × area / height. The tests fail if any check in the committed recordings did not pass.
+<details>
+<summary><b>The six kinds of probe, in two settings</b></summary>
+
+| Probe | Chemistry lab | Christmas living room | What it shows |
+|---|---|---|---|
+| Friction strip | PTFE, brushed stainless steel, nitrile rubber mat | Coated wrapping paper, varnished oak, wool felt | The fingertip is pressed down with 2 N and dragged across three materials. The friction force steps at each boundary, the normal force does not |
+| Soft press | Silicone stopper, damp sponge | Plush toy | The fingertip presses a soft block with a force ramp, holds and lets go. The block dents, bulges and springs back |
+| Carton flap | | Corrugated carton | The fingertip pushes a flap open about its crease and lets go. The flap stays where it is left |
+| Pinch, lift, let slide | Borosilicate glass block | Gift box | Thumb against two fingers. The hand lifts the object, then the thumb force is ramped down until friction can no longer carry the weight |
+| Bend a foam slice | both scenes | both scenes | A slice clamped at one end sags under its own weight, is pushed down about 9 mm by a fingertip and springs back |
+| Pinch and bend a foam slice | both scenes | both scenes | Thumb against two fingers pinch an upright slice with 0.5 N and carry the pinch 8 mm to each side |
+
+</details>
+
+Every probe ends with checks that compare the simulation with a number known before the run:
+
+- the friction coefficient read back from the contact forces, against the material table;
+- the weight of an object, against the contact forces that carry it;
+- the stiffness of each soft block, against Young's modulus × area / height;
+- the thumb force at which a pinched object starts to slide, against weight / (2 × friction coefficient);
+- the sag of the clamped foam slice and its bending stiffness, against beam theory.
+
+The tests fail if any check in the committed recordings did not pass.
 
 > **Limits**
 > - A passing check shows that the simulation is consistent with the numbers it was given. It does not show that it matches a real object.
-> - The material values are typical handbook values, not measurements on our objects.
+> - The material values are typical handbook values, not measurements on our objects. The foam slice is marked assumed.
+> - The probes are a fixed script, not a learned policy. The wrist is an ideal scripted rig, and the finger servo gains are placeholders.
 
-**Screens:** Pinch `/pinch` ([live](https://cyberorigin2077.github.io/CyberStudio/pinch/)) · Friction fit `/fit` ([live](https://cyberorigin2077.github.io/CyberStudio/fit/)) · Plate slide `/slide` ([live](https://cyberorigin2077.github.io/CyberStudio/slide/)) · Objects `/physics/recordings` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/)) · Diag `/physics` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/))<br>
-**Code:** [`tools/pipeline/simenv.py`](CyberStudioAgent/tools/pipeline/simenv.py), [`twin.py`](CyberStudioAgent/tools/pipeline/twin.py) and [`identify.py`](CyberStudioAgent/tools/pipeline/identify.py) for the pinch and its fit; [`tools/physics/`](CyberStudioAgent/tools/physics/) for the probes, the materials, the hand model and the plate study; [`cyberstudio/web/assets/physics/live/`](CyberStudioAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
+**Screens:** Pinch `/pinch` ([live](https://cyberorigin2077.github.io/CyberStudio/pinch/)) · Friction fit `/fit` ([live](https://cyberorigin2077.github.io/CyberStudio/fit/)) · Play `/play` ([live](https://cyberorigin2077.github.io/CyberStudio/play/)) · Plate slide `/slide` ([live](https://cyberorigin2077.github.io/CyberStudio/slide/)) · Objects `/physics/recordings` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/)) · Attributes `/attributes` ([live](https://cyberorigin2077.github.io/CyberStudio/attributes/)) · Diag `/physics` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/))<br>
+**Code:** [`tools/pipeline/simenv.py`](CyberStudioAgent/tools/pipeline/simenv.py), [`twin.py`](CyberStudioAgent/tools/pipeline/twin.py) and [`identify.py`](CyberStudioAgent/tools/pipeline/identify.py) for the pinch and its fit; [`cyberstudio/play/`](CyberStudioAgent/cyberstudio/play/) for the level; [`cyberstudio/attributes/`](CyberStudioAgent/cyberstudio/attributes/) and [`tools/attributes/build.py`](CyberStudioAgent/tools/attributes/build.py) for the matrix; [`tools/physics/`](CyberStudioAgent/tools/physics/) for the probes, the materials, the hand model and the plate study; [`cyberstudio/web/assets/physics/live/`](CyberStudioAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
 
-### 03 · CyberMimic
+### CyberMimic: learn a policy for each step
 
-*Learn a policy for each step.*
-
-CyberMimic takes the 22 steps of the recording as references for two CyberDex hands and learns one policy per step. It has three views: Hands, Chain and Whole body.
+CyberMimic takes the 22 steps of the recording as references for two CyberDex hands and learns one policy per step. It works with the parameters CyberPhysics fitted, and gives back how each policy passed and where the chain breaks.
 
 #### Hands: 22 steps, one policy each
 
-Each step plays in a 3D room that can be turned, with the policy that was trained for it, how long the training took, and its training curve.
+Each step plays in a 3D room that can be turned, with the policy that was trained for it, how long the training took, and its training curve. The list ends with the pinch that was only replayed.
 
 <p align="center">
   <img src="docs/readme/hands.gif" width="49%" alt="Two CyberDex hands take a small tree out of a gift box, seen from above">
@@ -350,7 +779,8 @@ Four whole-body tasks in the same 3D room: light three candles, pull out the cha
 > **Limits, for all three views**
 > - The policies were trained outside this repository, one per step. **The weights are not here**, so nothing can be trained or run again from this repository yet.
 > - What plays is one recorded run per policy in physics simulation: two CyberDex hands without arms, with assumed masses and friction. The simulation runs at half the person's speed and is shown at the person's speed.
-> - The four whole-body tasks are a control found by search and played back in physics. No policy drives them.
+> - The automatic check was tightened while the project ran, so early steps passed an earlier version of it.
+> - The four whole-body tasks are a control found by search and played back in physics. No policy drives them, and the tries that work for the chair and the glasses are not a success rate for any place.
 > - The room is scenery. Only the hands, or the robot, and what they handle come from a simulation.
 
 **Screens:** Hands `/mimic` ([live](https://cyberorigin2077.github.io/CyberStudio/mimic/)) · Whole body `/mimic#body` ([live](https://cyberorigin2077.github.io/CyberStudio/mimic/#body)) · Chain `/measure` ([live](https://cyberorigin2077.github.io/CyberStudio/measure/))
@@ -366,22 +796,42 @@ Four whole-body tasks in the same 3D room: light three candles, pull out the cha
 | `Dex-Lunchbox-*`, `Dex-Unbox-*` | Lift, carry, place and unbox tasks |
 | `hand1-reorient`, `hand2-reorient`, `hand2-pen-spin` | In-hand cube reorientation and pen spinning, from the upstream project |
 
-The laptop package does not launch training. `cyberstudio plan <skill>` prints the exact commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and files it next to the skill with its evidence level. Details are in [`CyberMimic/README.md`](CyberMimic/README.md).
+The laptop package does not launch training. `cyberstudio plan <skill>` prints the exact commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and files it next to the skill with its evidence level. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`. Details are in [`CyberMimic/README.md`](CyberMimic/README.md).
 
-### 04 · CyberMemory
-
-*Keep what was learned.*
+### CyberMemory: keep what was learned
 
 CyberMemory keeps two kinds of things from the runs.
 
-- **Experience.** Procedures, each written as: when it applies, what the agent checks, what it changes, when it accepts, with an example before and after. There are three: make a trainable motion, fix a step that will not train, and go from hands to the whole body.
+- **Experience.** Procedures, each written as: when it applies, what the agent checks, what it changes, when it accepts, with an example before and after.
 - **Chain of thought.** The decisions that led from the recording to the 22 trained steps, and the rules that came out of them.
 
 ![CyberMemory: a procedure with its findings, each with what the agent checks, changes and accepts](docs/readme/memory.jpg)
 
-An example of what is kept: *cut where the object rests.* A long recording is cut into steps for training. If a cut begins with the object in the air, the object falls at once and the step cannot be learned. Cutting from rest to rest took that step from 0% to 100% success.
+| Procedure | Rules | An example it keeps |
+|---|---|---|
+| Make a trainable motion | 10 | Cut where the object rests. A cut that began with the object in the air went from 0% to 100% success once it was cut from rest to rest |
+| Fix a step that will not train | 5 | Change the grip, not the force: four fingers around a light part took a step from 0% to 98% of test runs that still hold |
+| From hands to the whole body | 3 | Plan the feet while the hands keep their contact, so that the feet lift and do not slide |
 
-A deposit is a file with a schema (`cyberstudio.memory.skill/v1`, `cyberstudio.memory.chain/v1`). One that does not validate is listed as a problem and is not returned as memory.
+<details>
+<summary><b>The ten rules of "Make a trainable motion"</b></summary>
+
+| When | Then |
+|---|---|
+| A long recording is cut into steps | Cut where the object rests on something |
+| A step seems to need two moving objects at once | Check whether they move together or in turn, and cut where the first one stops |
+| The object is a tool with a working part | Name the finger and the part it works |
+| Two hands carry a box | Check that the contacts can push it up: fingers under an edge, thumbs from the side |
+| Something is taken out of a container | Check where it starts inside, lift it past the rim, and only then move sideways |
+| A hand twists while it follows an object | Find the release in the video and let the hand leave there |
+| An object waits between two steps | Keep it still until the next contact |
+| Something in the video changes and no hand explains it | Look for the finger that caused it |
+| A tool works on a second object | Check the working end of the tool against that object too |
+| Steps are trained on a motion that has not been tested | Check every frame for overlap first |
+
+</details>
+
+A deposit is a file with a schema (`cyberstudio.memory.skill/v1`, `cyberstudio.memory.chain/v1`). One that does not validate is listed as a problem and is not returned as memory. A skill whose gates did not all pass cannot be deposited as a success: the validator refuses it.
 
 > **Limits**
 > - The procedures are written the way CyberMemory is meant to work. **The corrections behind them came from people** while the project ran.
@@ -390,61 +840,58 @@ A deposit is a file with a schema (`cyberstudio.memory.skill/v1`, `cyberstudio.m
 **Screens:** CyberMemory `/memory` ([live](https://cyberorigin2077.github.io/CyberStudio/memory/))<br>
 **Code:** [`cyberstudio/cybermemory.py`](CyberStudioAgent/cyberstudio/cybermemory.py), [`cyberstudio/memory/`](CyberStudioAgent/cyberstudio/memory/)
 
-### 05 · Deploy
-
-*Not built.*
+### Deploy: the step that is not built
 
 Deployment on the real CyberDex hand is the last step of the flow. It is not built, and the screens draw it as a placeholder. Nothing in this repository ran on a real hand.
 
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
+
 ## For agents
 
-`cyberstudio` gives an AI agent two Virtual CyberDex hands, a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run, a stage-level arena, and one physics level where a policy of its own moves a hand in a contact simulation. It is one Python package with no third-party dependencies. Only the physics level needs `numpy` and `mujoco`.
+`cyberstudio` gives an AI agent two Virtual CyberDex hands, a skill hub, a practice loop, a report it can hand back to you, certificates anyone can re-run, a stage-level arena, a physics level where a policy of its own moves a hand in a contact simulation, and a matrix of grasps it can read and run again. It is one Python package with no third-party dependencies. Only the physics level and the hand attributes need `numpy` and `mujoco`.
 
 <p align="center">
   <img src="docs/readme/bench.gif" width="49%" alt="Two CyberDex hands open a carton and assemble a small tree on a cutting mat">
   <img src="docs/readme/workspace.jpg" width="49%" alt="The workspace page: chat on the left, the 3D hands in the middle, the practice panel on the right">
 </p>
 
+The workspace page (`/workspace`) opens with a three-step guide: watch the task, let the hands practice, read the result. Every result is also said in one plain sentence, above the numbers. Tool calls and the page share one state file, so an agent's `play_stage` or `move_hand` call shows up in the browser.
+
 ### Connect an agent
 
-| Route | How |
-|---|---|
-| Claude desktop app | `cyberstudio connect claude`, or double-click the `.mcpb` bundle |
-| ChatGPT desktop app and Codex | `cyberstudio connect chatgpt` |
-| Claude Code | `cyberstudio connect claude-code`, or install the plugin |
-| Gemini CLI | `gemini extensions link <path>/CyberStudioAgent` |
-| Any MCP client | `cyberstudio mcp` over stdio, or `http://127.0.0.1:8791/mcp` while `cyberstudio run` is up |
+| Route | How | Checked on macOS |
+|---|---|---|
+| Claude desktop app | `cyberstudio connect claude`, or double-click the `.mcpb` bundle | The entry starts a server that completes a handshake, lists its tools and practices. Not loaded in the app itself |
+| ChatGPT desktop app and Codex | `cyberstudio connect chatgpt` | Codex reads the entry, and one model session through it adopted a body, practiced and answered with the rate and its evidence level. The desktop app reads the same file and was not clicked through |
+| Claude Code | `cyberstudio connect claude-code`, or install the plugin | Listed as Connected. No model session was run |
+| Gemini CLI | `gemini extensions link <path>/CyberStudioAgent` | Linked, server Connected, skill listed. No model session was run |
+| Any MCP client | `cyberstudio mcp` over stdio, or `http://127.0.0.1:8791/mcp` while `cyberstudio run` is up | The official MCP inspector lists and calls the tools over HTTP |
 
-The `/mcp` address has no password. On `127.0.0.1` only programs on your machine reach it. Do not expose it on a public address.
+Windows and Linux were not tested. The MCP server is early access: treat the table above as the extent of what is known to work.
 
-### The physics level
+The handshake carries the rules for quoting a number, so a client that never loads the skill file still gets them. Each tool says whether it only reads, and none deletes anything, so an app that asks before a change can tell the two apart.
 
-*A policy of your own, in contact physics.*
+> [!WARNING]
+> **The `/mcp` address has no password.** On `127.0.0.1` only programs on your machine reach it, and a web page from another site is turned away. With `--host 0.0.0.0` or a tunnel, anyone who can reach the address can drive the hands and read the files of these bodies. Do not expose it on a public address.
 
-`cyberstudio play` takes the pinch of the [Pinch view](#pinch-the-measure-of-the-module), the same recording on the same simulated CyberDex hand, and lets a policy of your own correct it. At each of 333 control steps the policy sees 18 numbers and adds a value between -1 and 1 to each of the 27 joint targets. The simulation is MuJoCo on the processor of your machine. No GPU, no training.
+### A body is a folder
 
-![The level: the score grid on the left, one rollout in 3D with its contact forces over time, and the policy on the right](docs/readme/play.jpg)
+An agent adopts a body by name. A body is a folder that people can read and edit.
 
-```bash
-pip install numpy mujoco                     # the only two packages the level needs
-cyberstudio play                             # the level: what a policy sees, what it moves, how it is scored
-cyberstudio play search                      # a first policy by random search, written to policy.json
-cyberstudio play run policy.json             # score it: 63 rollouts, a certificate, and where each one failed
-cyberstudio run --open                       # then open /play to watch any rollout
+```text
+workspaces/adam/
+├── BODY.yaml                  embodiment, joint limits, tactile semantics
+├── MEMORY.md                  practice log and failure diagnoses, human-editable
+├── state.json                 live state shared by the MCP server and the web page
+├── clips/                     recorded clips, watermark burned in
+└── skills/assembling-christmas/
+    ├── SKILL.md
+    ├── policy.json
+    ├── chain_report.json      per-round results and hand-off diagnosis
+    └── eval_cert.json         practice certificate
 ```
 
-- **The score is a grid.** Seven fingertip frictions, from 0.8 down to 0.1, by nine starts of the piece 2 mm apart: 63 cells. A cell counts when the piece is lifted, stays within 30 mm of the recorded path and does not turn more than 30° in the fingers while it is carried, and is set down within 40 mm. The reference with nothing added holds 6 cells and none at the hand model's friction of 0.3.
-- **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document (a schedule, a linear map, a small network, or a sum of these). It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
-- **A score can be checked.** Each run writes a certificate with the policy, the level's hash and every cell. `cyberstudio verify <certificate>` plays it again and compares.
-- **An agent has the same level** as six MCP tools, and gets back one line per failed cell, so it can read what went wrong and write the next policy.
-- **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberStudioAgent/README.md#the-public-board).
-
-> **Limits**
-> - One recording of one person and one object, in simulation. A policy that scores well has learned this grasp, not grasping.
-> - The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders.
-> - The starts are public, so a policy can be tuned to them. The board you score on is local, and the public one is not open yet.
-> - The same policy gives the same result every time on one machine. Whether two machines agree to the last cell has not been checked, so a certificate records what it was made with.
-> - The numbers above were measured on the machine that built the level. In our own short searches nothing passed at friction 0.15 or below. Whether a policy exists there is an open question.
+State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 
 ### Practice: Assembling Christmas
 
@@ -456,23 +903,50 @@ Two hands turn a sealed carton into a standing Christmas tree in 12 stages witho
 | Glue | 07 Grab glue gun · 08 Glue base · 09 Stow glue gun | `glue-base` |
 | Assemble | 10 Mount tree · 11 Press & hold · 12 Release & check | `assemble-tree` |
 
-Each policy passes on its own. The chain breaks because a policy starts from whatever the previous one left behind. Practice shows the failure and the fix, round by round: train from the original starts, then from the actual hand-offs, then with the reference motion realigned to them, then with more training.
+Each policy passes on its own. The chain breaks because a policy starts from whatever the previous one left behind. Practice shows the failure and the fix, round by round:
+
+| Round | What changes |
+|---|---|
+| R1 · Original starts | Train each policy from its demonstration start, then run all 12 stages back to back |
+| R2 · Actual hand-offs | Train from the states the previous policy really leaves behind |
+| R3 · Hand-offs and realigned motion | Also realign the reference motion to those states, on the same budget |
+| R4 · More training | Followed by a re-test from a randomized start |
+
+After a practice the agent gets the round table, the stage where the chain broke, what stays open, and a request for the help a person could give. It writes the diagnosis into `MEMORY.md`, so the next practice starts from it.
 
 > **Limits**
 > - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so that the agent loop, the diagnosis, the memory and the reports can be exercised in seconds.
-> - Its success rates are synthetic.
+> - Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
+> - The 3D hands in the workspace are a keyframe motion preview. The hand model is the real CyberDex geometry. The props are stand-ins, and the room is a backdrop.
+> - The practice cost shown in the workspace is an illustrative compute budget, not a price.
 
 ### Certificates anyone can re-run
 
 Every practice writes `eval_cert.json` with the backend, the evidence level, the seed, the settings, a hash of the practice model and skill definitions, and a hash of the result. `cyberstudio verify` re-runs the practice and fails if the result differs or if a number printed on the certificate was edited.
 
-A certificate also names the skill author and version, which `verify` checks against the skill package, and the agent that directed the run, which is declared and not checked.
+```bash
+cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
+cyberstudio verify workspaces/adam/skills/assembling-christmas/eval_cert.json
+```
+
+Attribution on a certificate has two parts with different standing:
+
+- The **skill author and version** come from the skill package. `verify` compares them with the package.
+- The **agent that directed the run** is the client name from the MCP handshake and the model the agent says it is. It is marked as declared, is not checked, and is left out of the result hash, so the same seed gives the same result whoever runs it.
 
 ### Arena
 
-Each of the seven policies and the full chain has its own board. The environment recomputes every score from the entry's settings, with a seed nobody picks, and refuses identical settings a second time. Practice-model scores and physics evaluations are never ranked together.
+Each of the seven policies and the full chain has its own board. A model or a person does not have to solve the whole task to take part: they can enter one stage group and be compared on it.
 
 ![The arena: the board of the full chain, the form to enter, and the rules](docs/readme/arena.jpg)
+
+1. **The environment scores, not the submitter.** Every score on a board is recomputed from the entry's own settings each time the board is built.
+2. **Nobody picks the evaluation seed.** It is derived from the season and the entry's settings.
+3. **Real hand-offs.** A policy starts from what the previous policy actually leaves behind.
+4. **Listed once.** A second entry with identical settings is refused, whoever submits it.
+5. **One evidence level per board.** Practice-model scores and physics evaluations are never ranked together.
+6. **Noise is a tie.** Each row shows its 95% noise band, and a gap smaller than the noise is marked as tied with the leader.
+7. **Attribution is declared.** The arena shows author and model as the submitter declared them, and does not check them.
 
 Season 0 runs on the practice model and carries no ranking weight. It exists to test the mechanics. The physics board is empty. Rules, the entry format and the known limits are in [`docs/ARENA.md`](docs/ARENA.md).
 
@@ -488,7 +962,32 @@ Season 0 runs on the practice model and carries no ranking weight. It exists to 
 
 ### Skill packages
 
-A skill is a folder with a manifest. CyberHub is a folder of such folders. The bundled hub holds nine: the task, its seven policies, and `spray-bottle`. A package says which evidence levels it can back, and the validator enforces it. The format is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md).
+A skill is a folder with a manifest. CyberHub is a folder of such folders. A package says which evidence levels it can back, and the validator enforces it.
+
+![The skill hub in the workspace: each skill with its stages, its evidence badges and its physics task](docs/readme/hub.jpg)
+
+| Skill | Kind | Evidence it can back | Physics task |
+|---|---|---|---|
+| `assembling-christmas` | task, all 12 stages | `keyframe_preview`, `surrogate`, `teacher_replay` | `Dex-Track-Conn` |
+| `cut-tape` | policy | `keyframe_preview`, `surrogate`, `teacher_replay` | `Dex-Track-ConnCut` |
+| `open-box` | policy | `keyframe_preview`, `surrogate`, `teacher_replay` | `Dex-Track-ConnFlap` |
+| `lift-box`, `pour-parts`, `tidy-up`, `glue-base`, `assemble-tree` | policy | `keyframe_preview`, `surrogate` | none yet |
+| `spray-bottle` | policy | `kinematic_reference` | `Dex-Ego-Spray` |
+
+`spray-bottle` is not part of the chain: its reference is a person's recorded right hand moved onto CyberDex, so it has a reference replay and a training plan, and no practice. The format, and how to add a skill, is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md).
+
+### The physics level, for an agent
+
+An agent has the [physics level](#play-the-physics-level) as six MCP tools. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
+
+For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](CyberStudioAgent/skills/cyberstudio-hand/SKILL.md) is the level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of the package. It was tried once, in one agent, on macOS.
+
+### Sharing a result
+
+- **A clip of a rollout.** `cyberstudio play clip` records one rollout as a short video: the recording alone on the left, the same rollout with the policy on the right, the word SIMULATION on every picture and the verdict of the level on the last one. `--grams`, or a `--friction` the level does not score, makes the clip a what-if, and the picture and the caption say that it is not part of any score.
+- **A clip of a practice.** **Record clip** in the workspace plays the full run and saves a 1280 × 720 video, with the result panel and a SIMULATION watermark burned into every frame.
+- **The report.** `cyberstudio report` and the `get_morning_report` tool return the report text, its evidence level and the files that go with it. Send them through any channel.
+- **Real-evaluation tickets are local files.** Nothing is sent anywhere.
 
 ### Tools and commands
 
@@ -519,33 +1018,73 @@ A skill is a folder with a manifest. CyberHub is a folder of such folders. The b
 | `submit_physics_policy` | Enter a policy on that board. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it |
 
-</details>
+The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
-The handshake carries the rules for quoting a number, so a client that never loads the skill file still gets them. Each tool says whether it only reads, and none deletes anything.
+</details>
 
 <details>
 <summary><b>The command line</b></summary>
 
 ```bash
 cyberstudio                                  # on a terminal: the interactive session
+cyberstudio init                             # create a body and print the MCP config
+cyberstudio run --open                       # the screens, the workspace and /mcp on http://127.0.0.1:8791
 cyberstudio practice                         # the 12-stage chain; writes a certificate
 cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
-cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
+cyberstudio verify <certificate.json>        # re-run a practice or a physics level from its certificate and compare
 cyberstudio play [run|search|clip|board|submit]   # the physics level: a policy of your own, in CPU simulation
 cyberstudio attributes [cell|matrix]         # hand attributes: named ways to take an object, tried in CPU simulation
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
+cyberstudio backends                         # which practice backends work on this machine
 cyberstudio plan cut-tape                    # commands for physics training with CyberMimic
 cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
 cyberstudio arena rules | board | submit | verify | add
+cyberstudio mcp                              # MCP server over stdio
 cyberstudio connect [app]                    # add this copy to Claude, ChatGPT or Claude Code
 cyberstudio doctor                           # check this machine; read-only
+cyberstudio completion zsh | bash            # shell completion
 ```
+
+Written to a terminal, these commands print aligned tables with a little colour. Written to a pipe or a file they print plain text, and `--json` output never changes.
 
 </details>
 
-Everything else about this part (the interactive session, the files of a body, sharing a clip, the static copy, the packages) is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md). How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+<details>
+<summary><b>The interactive session</b></summary>
+
+`cyberstudio` on a terminal opens a prompt on one body.
+
+```text
+Adam assembling-christmas › /practice --seed 7
+Adam assembling-christmas › /arena board chain
+Adam assembling-christmas › where does it break?
+```
+
+Slash commands run the same things as the command line (`/status`, `/skills`, `/practice`, `/report`, `/verify`, `/plan`, `/arena`, `/web`, `/doctor`). Plain text goes to the body chat that the workspace page uses. Tab completes commands and skill ids.
+
+</details>
+
+<details>
+<summary><b>The HTTP addresses of the local app</b></summary>
+
+| Address | What it answers |
+|---|---|
+| `/mcp` | The 21 tools over HTTP, one JSON reply per request |
+| `GET /api/flow` | How the run stands at each module, and what CyberPhysics and CyberMimic exchange |
+| `GET /api/memory` | The deposits of CyberMemory that validate, and the problems of those that do not |
+| `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |
+| `GET /api/play/level`, `/api/play/replay`, `/api/play/board` | The level, one rollout for the page, the board |
+| `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
+| `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
+| `GET /api/arena`, `POST /api/arena/submit` | The boards, and an entry |
+
+</details>
+
+Everything else about this part (what was checked in each client, the public board, the static copy, the packages) is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md).
+
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
 ## Evidence levels
 
@@ -561,38 +1100,18 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | `policy_evaluation` | A trained policy run on its own in a physics simulation | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository |
 | `real_hardware` | Measured on a physical robot | None |
 
-## Where it stands, and what comes next
+### Before you quote a number
 
-These are the numbers the project measures itself by. They are the baseline. Each of them points at the work that moves it.
+- Say the level with the number. "89% on the practice model" and "89%" are different statements.
+- A practice-model number is not a physics number. A simulation number is not a robot number.
+- A fit is a fit to one recording. Say which recording, and what was assumed.
+- When a screen says what it is not, that is part of the result. Quote it with the result.
 
-| What | Measure | Today |
-|---|---|---|
-| Data | Recordings followed through the whole flow | 1, of 6 scene types |
-| CyberScribe | Sub-clips cut by touch · actions found with touch against vision alone | 39 · 298 against 103 |
-| CyberPhysics | Mass and sliding-friction values that come from a recording and not from a prior | 1 of 23 · 1 of 29 |
-| CyberMimic, single steps | Steps with a trained policy · passed by the automatic check | 20 of 22 · 15 |
-| CyberMimic, chain | Joins that hold without a reset · longest run without a reset | 7 of 21 · 5 steps |
-| Reproducibility | Policies that anyone can run again from this repository | 0 of 20 |
-| CyberMemory | Rules kept · corrections that still came from a person | 18 · all of them |
-| Real hand | Steps run on a physical CyberDex hand | 0 |
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
-### What comes next
+## What works today, and what does not
 
-| When | What | Why |
-|---|---|---|
-| Next | **Make the trained steps re-runnable** | Publish the weights and the evaluation for the 20 policies, so that anyone can run them and file the result as `policy_evaluation`. This also puts the first entries on the arena's physics board |
-| Next | **Close the two open steps** | Lighting the candles and aiming the glue gun have no policy yet |
-| Next | **Lengthen the chain** | Move the joins that hold from 7 of 21 toward the whole recording in one go |
-| Then | **More parameters from recordings** | A recorded lift constrains an object's mass together with the fingertip friction. The ledger shows which values are still priors |
-| Then | **A second recording** | It tests whether what CyberMemory keeps from the first one reduces the corrections a person has to make |
-| Then | **Training launched by the agent** | With the fitted parameters fed back into it, the loop between CyberPhysics and CyberMimic closes without a person in between |
-| Later | Calibrated glove readings | Contact becomes force |
-| Later | The first step on a real CyberDex hand | Deploy |
-| Later | A hosted arena with held-back seeds | The first season that counts, on physics evidence only |
-
-The longer plan is in [`MILESTONES.md`](MILESTONES.md).
-
-### What works today and what is not built
+The left column runs today. The right column is what a reader could expect next to it and will not find.
 
 | Works today | Not built yet |
 |---|---|
@@ -601,12 +1120,65 @@ The longer plan is in [`MILESTONES.md`](MILESTONES.md).
 | Agent plugin for Claude Code, Codex and Gemini CLI (install and server start checked) | A full model session in each client; Windows and Linux |
 | Skill packages loaded from a file registry, with validation | Running a trained policy in the browser or on the laptop |
 | Practice certificates that anyone can re-run and check | Cloud training backend |
-| One physics level that runs a policy of your own on a laptop processor, with a replay page and certificates | More levels; the public board opened, with entries from outside the team; a check that two machines agree |
+| One physics level that runs a policy of your own on a laptop processor, with a replay page, clips and certificates | More levels; the public board opened, with entries from outside the team; a check that two machines agree |
+| A matrix of 24 ways for one hand to take 16 objects, with every cell re-runnable on a laptop | Placing, object on object and two hands; a skill deposited from a cell; a measured pad friction |
 | Arena skeleton: a board per policy and for the chain, scored by the environment | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | Interactive physics scenes with a ledger of every parameter and its origin | Material values measured on real objects; probes driven by a policy |
 
-## Repository layout
+### Not yet verified
+
+- The path from `cyberstudio plan` to `cyberstudio ingest-eval` has not been run end to end on a GPU. Only the command generation and the log parsing are checked.
+- The install was checked in a fresh virtual environment on one machine, not on a clean machine.
+- The plugins were checked on macOS for install and server start. One full model session was run, through Codex. Windows and Linux are not checked.
+- A physics rollout gives the same result every time on one machine. Whether two machines agree has not been checked.
+- Every rule in CyberMemory rests on one recording.
+
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
+
+## Under the hood
+
+### How the parts fit
+
+```mermaid
+flowchart TB
+    A["AI agent<br/>desktop app, plugin, any MCP client"] -- "MCP over stdio or HTTP /mcp" --> C
+    H["Person<br/>browser, terminal"] -- "HTTP, command line" --> C
+    subgraph C["cyberstudio: one package, Python standard library only"]
+        direction LR
+        B["Bodies<br/>BODY.yaml, MEMORY.md,<br/>certificates, clips"]
+        K["CyberHub<br/>9 skill packages"]
+        Q["Practice, report,<br/>certificates, arena"]
+        L["Physics level and<br/>hand attributes<br/>(numpy + mujoco)"]
+        W["Screens of the flow<br/>and CyberMemory"]
+    end
+    C -. "prints the commands, reads the log back in" .-> G["CyberMimic<br/>training and evaluation<br/>Linux, NVIDIA GPU"]
+```
+
+- **One package, no dependencies.** `cyberstudio` runs on the Python standard library alone: the server, the MCP protocol, the practice model, the validators, even the `.npz` reader. Only stepping a contact simulation asks for `numpy` and `mujoco`.
+- **The app serves what the tools wrote.** `tools/pipeline/` turns a recording into the files the screens read. The app needs none of the tools' dependencies.
+- **Everything is a file with a schema.** Skills, certificates, policies, levels, entries and memory deposits are JSON documents with a named schema, and each has a validator.
+- **The static copy is the same screens.** `packaging/pages.py` writes the screens of the flow as plain files, and a workflow publishes them to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
+- **English only.** A test fails if a file in `CyberStudioAgent/` holds text in another script.
+
+The full description is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### Data contracts
+
+| Schema | What it is |
+|---|---|
+| `cyberstudio.skill/v1`, `cyberstudio.hub/v1` | A skill package, and the hub that lists them |
+| `cyberstudio.ref/v1` | Recorded teacher states of a skill |
+| `cyberstudio.cert/v1` | What is needed to repeat a practice run |
+| `cyberstudio.eval/v1` | A physics evaluation parsed from a log |
+| `cyberstudio.memory.skill/v1`, `cyberstudio.memory.chain/v1` | The deposits of CyberMemory |
+| `cyberstudio.level/v1` | One physics level: the model, the recorded joint targets, the score grid and its checks |
+| `cyberstudio.policy/v1` | A policy written as data. Read, never executed |
+| `cyberstudio.play-cert/v1`, `cyberstudio.play-entry/v1` | One scored run of the level, and one board entry |
+| `cyberstudio.hand-attributes/v1` | The matrix of hand attributes, with every cell and a hash of the code that made it |
+| `cyberstudio.arena-season/v1`, `cyberstudio.arena-entry/v1` | An arena season, and one entry |
+
+### Repository layout
 
 ```text
 CyberStudio/
@@ -617,9 +1189,12 @@ CyberStudio/
 │   │   ├── memory/              CyberMemory deposits: procedures and chains
 │   │   ├── backends/            practice backends: surrogate, and the plan for CyberMimic
 │   │   ├── play/                the physics level: its model, the rollout, policies, certificates, the boards
+│   │   ├── attributes/          hand attributes: what is tried, the scene of one object, the grasp, the matrix
 │   │   └── seasons/             arena seasons and their baseline entries
 │   ├── tools/pipeline/          from a recording to the files the screens read (needs numpy, scipy, mujoco)
 │   ├── tools/physics/           the material probes, the hand model, the plate study
+│   ├── tools/attributes/        writes the matrix, a picture of every cell and the clips
+│   ├── skills/                  the skill files an agent reads
 │   ├── packaging/               the installer, the desktop bundle, the static copy
 │   └── tests/                   unit, browser, package and static-copy suites
 ├── CyberMimic/                  physics training and evaluation (Linux, NVIDIA GPU)
@@ -630,24 +1205,51 @@ CyberStudio/
 └── NOTICE                       what each licence covers, what is not licensed, and third-party material
 ```
 
+<p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
+
 ## Tests
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests        # about 260 tests, about 15 seconds; about two minutes where numpy and mujoco are installed and the physics level is played too
+python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 174 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 70 browser checks on the static copy
+node tests/e2e_pages.js                      # 76 browser checks on the static copy
 ```
 
-The unit suite covers the hub, practice, certificates, the arena, the plugin, MCP over stdio and HTTP, `connect`, packaging, the static copy, the command-line session, the physics recordings, the physics level and its public board, the memory deposits and an English-only guard. The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home as above.
+| Suite | What it covers |
+|---|---|
+| Unit | The hub, practice, certificates, the arena, the plugin, MCP over stdio and HTTP, `connect`, packaging, the static copy, the command-line session, the physics recordings, the physics level and its public board, the hand attributes, the memory deposits, and an English-only guard. Where `numpy` and `mujoco` are installed, the level and one cell of the matrix are played too |
+| Browser | Every screen of the flow and of the agent side, in a headless Chrome: it practices, records a clip, submits an arena entry, scores a policy and runs a cell again, so point it at a throwaway home as above |
+| Package | Unpacks the installer archive into an empty home, installs, compares the installed files with the source tree, practices, serves every page and `/mcp`, connects the desktop apps into that empty home, uninstalls, and starts the `.mcpb` bundle the way its manifest says |
+| Static copy | The published screens, served the way a static host does |
+
+The numbers the package README states about the hand attributes are tied to the matrix by a test, so the text cannot drift from the data.
 
 ## Hardware notes
 
 - **CyberDex** has 23 degrees of freedom per hand: 21 finger joints and a 2-DoF wrist, `J0` to `J22`. The physics model replaces the wrist with a 6-DoF floating base, so references carry 27 values per hand.
 - **CyberGlove** has 11 channels per hand at 200 Hz. Its readings are signed 24-bit raw contact-related observations, never calibrated forces. Tactile values shown in the workspace are simulated.
+
+## Questions people ask
+
+**Do I need a GPU?** No, not for anything in the laptop package: the screens, the agent side, the physics level and the hand attributes run on a processor. Only training with CyberMimic needs Linux and an NVIDIA GPU.
+
+**Is there a real robot behind any of this?** No. Everything a robot does here is simulation, and the [evidence table](#evidence-levels) says so in its last row. The person in the video is real.
+
+**Can I run the 20 trained policies?** Not yet. They were trained outside this repository and the weights are not here. Making them re-runnable is the first item of [what comes next](#next-then-later). What you can run today is the practice model, the physics level, the hand attributes and the interactive scenes.
+
+**What do I need to install?** Python 3.9 or newer. The package itself has no third-party dependencies. `numpy` and `mujoco` are needed only where a contact simulation is stepped. The browser checks need Chrome and Node 22 or newer.
+
+**Which systems does it run on?** It was built and checked on macOS. Windows and Linux were not tested for the laptop package. CyberMimic targets Linux.
+
+**Why does a result I get differ from a number on this page?** The practice model gives the same result for the same seed on any machine. A physics rollout gives the same result every time on one machine, and whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
+
+**Does anything leave my machine?** Bodies, practice records, certificates and tickets are files in the home folder. A report is sent only when you ask for it. An entry on the public board is posted by a person, never by an agent.
+
+**How do I give credit?** Write "CyberStudio, by CyberOrigin", link to this repository, and say whether you changed the material. See [License](#license) for what is covered.
 
 ## License
 
@@ -658,7 +1260,7 @@ CyberStudio is open source, so that others can build on it.
 | Code, and the CyberDex hand model | [Apache License 2.0](LICENSE) |
 | Data, media and documentation | [Creative Commons Attribution 4.0](LICENSE-DATA) |
 
-Three things in the repository are **not** covered yet, and no licence is granted for them: the video and pictures that show the recorded person, the recorded body surface, and the Christmas room models. They are here so that the screens work. The names and logos of CyberOrigin, CyberStudio and CyberDex are not licensed either. Third-party code and models keep their own licences. The full list, with paths, is in [`NOTICE`](NOTICE).
+Three things in the repository are **not** covered yet, and no licence is granted for them: the video and pictures that show the recorded person, the recorded body surface, and the Christmas room models. They are here so that the screens work. The names and logos of CyberOrigin, CyberStudio and CyberDex are not licensed either. Third-party code and models keep their own licences. The full list, with paths, is in [`NOTICE`](NOTICE). Where this page and `NOTICE` disagree, `NOTICE` is the one that counts.
 
 ## Acknowledgments
 

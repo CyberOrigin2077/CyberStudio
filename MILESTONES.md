@@ -8,7 +8,7 @@ Everything a robot does in CyberStudio today is simulation. Nothing was measured
 
 ## The numbers the project measures itself by
 
-This is the baseline. It is the same table as in the [README](README.md#where-it-stands-and-what-comes-next).
+This is the baseline. The [README](README.md#the-run-so-far) shows the same run with the evidence behind each number, and its [milestones](README.md#milestones) are a short form of this page.
 
 | What | Measure | Today |
 |---|---|---|
@@ -43,23 +43,24 @@ The flow, on one real recording:
 
 - [x] CyberData: the library of scene types, and the recording replayed in a 3D twin of its room
 - [x] CyberScribe: the annotation panel, the cut by touch into 39 sub-clips, and one sub-clip moved onto CyberDex with its contact plan
-- [x] CyberPhysics: the pinch followed touch by touch, the friction fit over 900 rollouts, the plate-slide pilot, ten interactive scenes with a ledger of 939 values, six close-up objects, and ten material probes with their checks
+- [x] CyberPhysics: the pinch followed touch by touch, the friction fit over 900 rollouts, the plate-slide pilot, ten interactive scenes with a ledger of 939 values, six close-up objects, ten material probes with their checks, and a matrix of 24 hand attributes tried on 16 objects
 - [x] CyberMimic: 22 steps as references for two CyberDex hands, 20 of them with a trained policy shown as a recorded run, the chain view against the person, and four whole-body tasks as planned controls
 - [x] CyberMemory: three procedures and one chain of decisions, as files with a schema that is validated
 - [x] A static copy of all screens, published from this repository
 
 The agent side:
 
-- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 20 tools
+- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 21 tools
 - [x] Skill package format and file registry (CyberHub), 9 packages, all validated
 - [x] Practice backends: `surrogate` runs, `mimic` prints the exact training commands and reads evaluation logs back in
 - [x] Certificates with seed, settings, code hash and result hash, and `cyberstudio verify` to re-run them
 - [x] Certificates name the skill author and version (checked) and the directing agent (declared)
 - [x] Arena season 0: a board per policy and for the chain, scored by the environment, on the practice model
 - [x] Teacher replay drawn only from recorded simulation states
-- [x] One physics level, `cyberstudio play`: a policy of your own on the recorded pinch, in MuJoCo on a laptop processor, with a certificate that can be re-run, a replay page and a local board. Needs `numpy` and `mujoco`
+- [x] One physics level, `cyberstudio play`: a policy of your own on the recorded pinch, in MuJoCo on a laptop processor, with a certificate that can be re-run, a replay page, clips and a local board. The mechanics of one public board are in the package; that board is not open yet. Needs `numpy` and `mujoco`
+- [x] Hand attributes, `cyberstudio attributes`: 24 named ways for one CyberDex hand to take an object, each tried on 16 objects in MuJoCo on a laptop processor, 20 trials per cell, as a matrix with a screen of its own. A cell that cannot be tried says why, and any cell runs again on your machine. Reading the matrix needs nothing; running a cell needs `numpy` and `mujoco`
 - [x] Plugins for Claude Code, Codex and Gemini CLI, a desktop bundle, an offline installer, and `cyberstudio connect`
-- [x] Tests: 242 unit tests, 172 browser checks, 69 browser checks on the static copy, 65 package checks
+- [x] Tests: 275 unit tests, 185 browser checks, 76 browser checks on the static copy, 65 package checks
 - [x] Licences: Apache-2.0 for code and the CyberDex hand model, CC BY 4.0 for data, media and documentation, with the exceptions listed in [`NOTICE`](NOTICE)
 
 ## Next
