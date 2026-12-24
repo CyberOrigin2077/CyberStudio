@@ -161,8 +161,9 @@ def local_runs(level: Level, limit: int = 40) -> List[Dict[str, Any]]:
 
 def overview(level: Level) -> Dict[str, Any]:
     """The level, the examples that ship with it and the runs kept here: what the page opens with."""
+    from . import public
     return {**level.summary(), "examples": level.doc.get("examples") or [], "runs": local_runs(level),
-            "search": {"default_rollouts": SEARCH_DEFAULT, "max_rollouts": SEARCH_MAX, "rollout_ms": 40}}
+            "search": {"default_rollouts": SEARCH_DEFAULT, "max_rollouts": SEARCH_MAX, "rollout_ms": 40}, "public_board": public.where(level.id)}
 
 
 def made_with() -> Dict[str, str]:

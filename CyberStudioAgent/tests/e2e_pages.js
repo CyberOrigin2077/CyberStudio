@@ -12,6 +12,7 @@ const path = require('path');
 const BASE = (process.env.BASE || 'http://127.0.0.1:8800/CyberStudio').replace(/\/$/, '');
 const ROOT = new URL(BASE + '/').pathname.replace(/\/$/, '');   // the path the copy is served under, '' at the root of a host
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'cyberstudio-e2e-pages');
+const HOST = new URL(BASE + '/').origin;                        // the public board is read from another host and is not part of the copy
 const PORT = Number(process.env.CDP_PORT || 9467);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 fs.mkdirSync(OUT, { recursive: true });
@@ -62,8 +63,8 @@ const SCREENS = [
     if (msg.method === 'Runtime.exceptionThrown') errors.push('EXC ' + JSON.stringify(msg.params.exceptionDetails).slice(0, 400));
     if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push('console.error ' + msg.params.args.map(a => a.value || a.description).join(' ').slice(0, 300));
     if (msg.method === 'Network.requestWillBeSent') asked.set(msg.params.requestId, msg.params.request.url);
-    if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400) missing.push(msg.params.response.status + ' ' + msg.params.response.url);
-    if (msg.method === 'Network.loadingFailed' && !msg.params.canceled) missing.push(msg.params.errorText + ' ' + (asked.get(msg.params.requestId) || ''));
+    if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400 && msg.params.response.url.startsWith(HOST)) missing.push(msg.params.response.status + ' ' + msg.params.response.url);
+    if (msg.method === 'Network.loadingFailed' && !msg.params.canceled && (asked.get(msg.params.requestId) || HOST).startsWith(HOST)) missing.push(msg.params.errorText + ' ' + (asked.get(msg.params.requestId) || ''));
   };
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result ? r.result.value : JSON.stringify(r); };
@@ -124,6 +125,8 @@ const SCREENS = [
   check('Play replays a rollout made with the level and says how to play at home', await waitFor(`document.body.dataset.ready === 'play' && document.body.dataset.live === '0' && document.body.dataset.twin === '3d' && !document.getElementById('verdict-chip').hidden`, 60000)
         && await ev(`document.querySelectorAll('#grid .c.kept').length > 0 && !document.getElementById('btn-score') && /pip install numpy mujoco/.test(document.getElementById('yours').textContent)`), await ev(`document.getElementById('notice').textContent`));
   check('the rollout on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
+  check('Play says whether the public board is open, and offers no entry from a copy that cannot prepare one', await waitFor(`['0', '1'].includes(document.getElementById('public').dataset.open)`, 20000)
+        && await ev(`!document.getElementById('btn-public') && (document.getElementById('public').dataset.open === '1' ? !!document.querySelector('#public table') : /not open yet/.test(document.getElementById('public').textContent))`), await ev(`document.getElementById('public').textContent.slice(0, 80)`));
   await open('/memory/');
   await waitFor(`document.body.dataset.ready === 'memory'`, 30000);
   const kept = JSON.parse(await ev(`fetch('${ROOT}/api/memory').then(r => r.json()).then(m => JSON.stringify({ chains: m.chains.length, rows: document.querySelectorAll('button.row').length }))`));

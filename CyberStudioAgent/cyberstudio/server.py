@@ -513,6 +513,12 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     return self._send_json({**play_run.overview(level), "cli": cli_name()})
                 if path == "/api/play/board":
                     return self._send_json(play_board.board(level.id))
+                if path == "/api/play/public":
+                    from cyberstudio.play import public
+                    try:
+                        return self._send_json({"open": True, **public.fetch(level.id), "level_here": level.fingerprint()})
+                    except PlayError as exc:
+                        return self._send_json({"open": False, "note": str(exc), **public.where(level.id)})
                 if path == "/api/play/policy":
                     from cyberstudio.play import policy as policies
                     doc = play_run.policy_of(level, one("run"))
@@ -539,6 +545,11 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             if path == "/api/play/submit":
                 if policy is None:
                     raise PlayError("The reference alone is already on the board. Enter a policy of your own.")
+                if payload.get("public"):
+                    # The page never posts: the person sends the entry from their own account, in their browser.
+                    from cyberstudio.play import public
+                    out = public.enter(level, policy, author=str(payload.get("author") or ""), agent=agent, post=False)
+                    return self._send_json({"ok": True, "entry": {k: out[k] for k in ("entry_id", "repository", "title", "link", "file", "say", "note")}})
                 return self._send_json({"ok": True, "placement": play_board.submit(level.id, policy, author=str(payload.get("author") or ""), agent=agent)})
             return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
         except PhysicsUnavailable as exc:

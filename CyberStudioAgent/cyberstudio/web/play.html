@@ -62,12 +62,14 @@
   .cmd code { display: block; font: 11.5px/1.7 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
   .cmd span { display: block; margin: -1px 0 5px; font-size: 11px; color: var(--ink-4); }
   .cmd span:last-child { margin-bottom: 0; }
-  #board table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  #board th { text-align: left; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); padding: 0 6px 7px 0; }
-  #board td { padding: 7px 6px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; }
-  #board .num { text-align: right; font-family: var(--mono); white-space: nowrap; padding: 7px 0 7px 10px; }
-  #board th.num { padding-top: 0; }
-  #board .sub { display: block; color: var(--ink-4); font-size: 11px; margin-top: 2px; }
+  :is(#board, #public) table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  :is(#board, #public) th { text-align: left; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); padding: 0 6px 7px 0; }
+  :is(#board, #public) td { padding: 7px 6px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; }
+  :is(#board, #public) .num { text-align: right; font-family: var(--mono); white-space: nowrap; padding: 7px 0 7px 10px; }
+  :is(#board, #public) th.num { padding-top: 0; }
+  :is(#board, #public) .sub { display: block; color: var(--ink-4); font-size: 11px; margin-top: 2px; }
+  #public a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: 2px; }
+  #public-msg a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   @media (max-width: 1560px) { .legend .opt { display: none; } }
 @media (max-width: 1320px) { .desk { grid-template-columns: 300px minmax(0, 1fr) 336px; } }
   @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 380px; } #scope { min-height: 300px; } }
@@ -354,6 +356,41 @@ async function loadBoard() {
     $('board-cap').textContent = b.scoring + ' ' + b.limits[1].text;
   } catch (e) { $('board').textContent = String(e.message || e); }
 }
+// The public board is judged somewhere else. The local app reads it for the page; the static copy reads it itself.
+async function loadPublic() {
+  const where = L.public_board, box = $('public');
+  if (!where || !box) return;
+  let b = null;
+  try {
+    if (STATIC) { const res = await fetch(where.url, { cache: 'no-store' }); b = res.ok ? { open: true, ...(await res.json()) } : null; }
+    else b = await ask('/api/play/public');
+  } catch (e) { b = null; }
+  const open = !!b && b.open && b.schema === 'cyberstudio.public-board/v1' && Array.isArray(b.rows);
+  box.dataset.open = open ? '1' : '0';
+  if ($('btn-public')) $('btn-public').hidden = !open;
+  if (!open) {
+    box.textContent = b && b.note && !STATIC ? b.note : 'The public board of this level is not open yet, or it cannot be reached from here.';
+    $('public-cap').textContent = 'Until it is, the board below is the one of this machine.';
+    return;
+  }
+  const repo = /^[\w.-]+\/[\w.-]+$/.test(b.repository || '') ? b.repository : '';
+  const who = r => repo && Number.isInteger(r.issue) ? el('a', { href: `https://github.com/${repo}/issues/${r.issue}`, target: '_blank', rel: 'noopener', text: r.account }) : r.account;
+  box.replaceChildren(b.rows.length ? el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Carried' }), el('th', { class: 'num', text: 'Held back' })]),
+    ...b.rows.map(r => el('tr', { 'data-entry': r.entry_id }, [el('td', { class: 'mono', text: String(r.rank) }),
+      el('td', {}, [who(r), r.baseline ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'baseline' }) : null, r.rank > 1 && r.tied_with_leader ? el('span', { class: 'badge ok', style: 'margin-left:6px', text: 'tied with the leader' }) : null,
+        el('span', { class: 'sub', text: r.label || [r.author && r.author !== r.account ? 'for ' + r.author : '', r.agent && r.agent.model ? 'directed by ' + r.agent.model : ''].filter(Boolean).join(', ') + (r.author !== r.account || (r.agent && r.agent.model) ? ' (declared)' : r.entry_id) })]),
+      el('td', { class: 'num' }, [Number(r.success_rate_pct).toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials + ' · ±' + Number(r.noise_pp).toFixed(1) + ' pp' })]),
+      el('td', { class: 'num', text: r.held_back.successes + '/' + r.held_back.trials })]))]) : 'No entries yet.');
+  const stale = b.level_here && b.level_sha256 !== b.level_here ? ' The board judges another version of this level than the copy on this machine.' : '';
+  $('public-cap').textContent = `${b.scoring} One account enters at most ${b.daily_limit} times in 24 hours. Entries are public, policy included. Simulation only.${stale} From a terminal: ${where.enter}`;
+}
+function enterPublic() {
+  let entry = null;
+  busy($('public-msg'), 'Preparing the entry …', async () => {
+    entry = (await ask('/api/play/submit', { run: cur.id, public: true })).entry;
+    return `Entry ${entry.entry_id} is ready and nothing was posted. ` + (entry.link ? 'Send it from your own GitHub account:' : entry.say + ' The text is in ' + entry.file) + (entry.note ? ' ' + entry.note : '');
+  }).then(() => { if (entry && entry.link) $('public-msg').append(' ', el('a', { id: 'public-link', href: entry.link, target: '_blank', rel: 'noopener', text: 'open the entry on GitHub' })); });
+}
 function drawSide() {
   // A copy that is not on the PATH is reached by a long command: the lines stay short and the command is named once.
   const reach = STATIC ? 'python3 run.py' : L.cli || 'cyberstudio', cli = reach.length > 24 ? 'cyberstudio' : reach, cmd = lines => el('div', { class: 'cmd' }, lines.flatMap(([c, note]) => [el('code', { text: c }), note ? el('span', { text: note }) : null]));
@@ -375,6 +412,10 @@ function drawSide() {
     el('div', { class: 'sec' }, [el('h4', { text: 'From a terminal or an agent' }), cmd([[cli + ' play', 'the level and what a policy sees'], [cli + ' play search', 'a first policy, written to policy.json'], [cli + ' play run policy.json', 'score a policy; policy.py for one written as code'], [cli + ' verify <certificate>', 'play a score again, on any machine']]),
       cli === reach ? null : el('div', { class: 'cap', id: 'reach' }, ['On this machine ', el('span', { class: 'mono', text: cli }), ' is ', el('span', { class: 'mono', style: 'overflow-wrap:anywhere', text: reach })]),
       el('div', { class: 'cap', text: 'An agent connected over MCP has the same level as tools: get_physics_level, run_physics_policy, search_physics_policy, submit_physics_policy.' })]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Board · public' }),
+      el('div', { id: 'public', class: 'fine', text: 'Reading the public board …' }),
+      live() ? el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'btn-public', hidden: '', text: 'Enter the run on show', title: 'Prepares the entry and gives you a link. You send it from your own GitHub account; nothing is posted from here.', onclick: enterPublic })]) : null,
+      el('div', { class: 'msg', id: 'public-msg' }), el('div', { class: 'cap', id: 'public-cap' })]),
     el('div', { class: 'sec' }, [el('h4', { text: 'Board · this machine' }),
       el('div', { id: 'board', class: 'fine', text: live() ? 'Scoring the entries on this machine …' : 'A board is scored by the machine it runs on: every entry is played again, on starts drawn from the policy itself.' }),
       live() ? el('div', { class: 'btns' }, [el('input', { id: 'author', placeholder: 'Author (declared)', 'aria-label': 'Author' }), el('button', { type: 'button', id: 'btn-submit', text: 'Enter the run on show', onclick: submitIt })]) : null,
@@ -413,7 +454,7 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
     if (q.get('t') != null && isFinite(t)) { setPlaying(false); seek(t); }
     status.set(`${L.score.of} cells · ${L.steps + L.settle_steps} control steps of ${L.step_s * 1000} ms · ` + (live() ? 'simulated on this machine' : 'rollouts made with the level') + ` · level ${L.level_sha256.slice(0, 12)}`);
     requestAnimationFrame(tick);
-    loadBoard();
+    loadBoard(); loadPublic();
   } catch (e) { $('side').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
   document.body.dataset.ready = 'play';
 })();

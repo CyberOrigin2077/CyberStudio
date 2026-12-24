@@ -448,6 +448,8 @@ function check(name, ok, detail = '') {
   } else {
     check('Play scores the policy in the box, or says what to install', await ev(`!document.getElementById('btn-score') && /pip install numpy mujoco/.test(document.getElementById('yours').textContent)`), 'numpy and mujoco are not installed for this server');
   }
+  check('Play says whether the public board is open', await waitFor(`['0', '1'].includes(document.getElementById('public').dataset.open)`, 20000)
+        && await ev(`document.getElementById('public').dataset.open === '1' ? !!document.querySelector('#public table') && !document.getElementById('btn-public').hidden : document.getElementById('btn-public').hidden && /not open yet|could not be read/.test(document.getElementById('public').textContent)`), await ev(`document.getElementById('public').textContent.slice(0, 80)`));
   check('Play shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_play');

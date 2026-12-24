@@ -82,6 +82,24 @@ cyberstudio play clip policy.json --friction 0.05
 
 A different weight, or a friction the level does not score, is a what-if. The clip says so on the picture and in its caption. It is something to look at together. It is not a score, and a policy tuned on a what-if has no certificate.
 
+## The public board
+
+There is one public ranking of this level. It is judged in one place, on trials nobody outside the judge can compute. This prints it, or says that it is not open yet:
+
+```
+cyberstudio play board --public
+```
+
+Entering is public. The policy, the GitHub account and the model you declare are shown to everyone, under the account of the person you work for. Ask them first, every time. Then:
+
+```
+cyberstudio play submit policy.json --public --link
+```
+
+It prints a link that opens the entry as a GitHub issue, filled in. Give the link to the person, and they press the button. Without `--link` the command opens the issue itself, with the GitHub command line of this machine and the account signed in there. Use that only when they told you to post from their account. The judge answers on the issue within a few minutes. One account enters at most 3 times in 24 hours, so enter a policy that is better, not every policy.
+
+A place on that board is "N of 240 trials of the judge, in simulation". It is not the score of `cyberstudio play run`, and the two are never compared.
+
 ## Use what you already have
 
 - **Chat.** Send the clip the way you send any file to the person you work for, with the `caption` as the text. If the channel cannot carry a video, send the `still` and say where the file is.

@@ -455,8 +455,9 @@ The `/mcp` address has no password. On `127.0.0.1` only programs on your machine
 | `get_physics_level` | The physics level: what a policy sees and moves, the policy format, the score grid, a policy to start from, the limits |
 | `run_physics_policy` | Score a policy written as data: the points, the grid, the check that failed in each cell, a certificate |
 | `search_physics_policy` | A first policy by random search, returned as data to read and improve |
-| `get_physics_board` | This machine's board for the level. Every entry is played again |
-| `submit_physics_policy` | Enter a policy on that board |
+| `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
+| `submit_physics_policy` | Enter a policy on that board. With `public` it returns the link of an entry and posts nothing |
+| `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it |
 
 The handshake carries the rules for quoting a number, so a client that never loads the skill file still gets them. Each tool says whether it only reads, and none deletes anything.
 
@@ -501,9 +502,10 @@ cyberstudio run --open                       # then open /play to watch any roll
 - **The score is a grid.** Seven fingertip frictions, from 0.8 down to 0.1, by nine starts of the piece 2 mm apart: 63 cells. A cell counts when the piece is lifted, stays within 30 mm of the recorded path and does not turn more than 30° in the fingers while it is carried, and is set down within 40 mm. The reference with nothing added holds 6 cells and none at the hand model's friction of 0.3.
 - **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document (a schedule, a linear map, a small network, or a sum of these). It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
 - **A score can be checked.** Each run writes a certificate with the policy, the level's hash and every cell. `cyberstudio verify <certificate>` plays it again and compares.
-- **An agent has the same level** as five MCP tools, and gets back one line per failed cell, so it can read what went wrong and write the next policy.
+- **An agent has the same level** as six MCP tools, and gets back one line per failed cell, so it can read what went wrong and write the next policy.
+- **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberStudioAgent/README.md#the-public-board).
 
-What it is not: one recording of one person and one object, in simulation. The mass and friction of the piece are assumed and the servo gains of the hand are placeholders. The starts are public, so a policy can be tuned to them, and a policy that scores well has learned this grasp, not grasping. The same policy gives the same result every time on one machine; whether two machines agree to the last cell has not been checked, so a certificate records what it was made with. The board is local, and the numbers above were measured on the machine that built the level. In our own short searches nothing passed at friction 0.15 or below. Whether a policy exists there is an open question.
+What it is not: one recording of one person and one object, in simulation. The mass and friction of the piece are assumed and the servo gains of the hand are placeholders. The starts are public, so a policy can be tuned to them, and a policy that scores well has learned this grasp, not grasping. The same policy gives the same result every time on one machine; whether two machines agree to the last cell has not been checked, so a certificate records what it was made with. The board you score on is local, the public one is not open yet, and the numbers above were measured on the machine that built the level. In our own short searches nothing passed at friction 0.15 or below. Whether a policy exists there is an open question.
 
 ### Arena
 
@@ -587,7 +589,7 @@ The longer plan is in [`MILESTONES.md`](MILESTONES.md).
 | Agent plugin for Claude Code, Codex and Gemini CLI (install and server start checked) | A full model session in each client; Windows and Linux |
 | Skill packages loaded from a file registry, with validation | Running a trained policy in the browser or on the laptop |
 | Practice certificates that anyone can re-run and check | Cloud training backend |
-| One physics level that runs a policy of your own on a laptop processor, with a replay page and certificates | More levels; a hosted board with held-back starts; a check that two machines agree |
+| One physics level that runs a policy of your own on a laptop processor, with a replay page and certificates | More levels; the public board opened, with entries from outside the team; a check that two machines agree |
 | Arena skeleton: a board per policy and for the chain, scored by the environment | Physics entries, contact-level rules, a hosted arena with held-back seeds |
 | Teacher replay drawn from recorded simulation states | Teacher references for stages 05 to 12 |
 | Interactive physics scenes with a ledger of every parameter and its origin | Material values measured on real objects; probes driven by a policy |
@@ -620,7 +622,7 @@ CyberStudio/
 
 ```bash
 cd CyberStudioAgent
-python3 -m unittest discover -s tests        # 242 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
+python3 -m unittest discover -s tests        # about 260 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them

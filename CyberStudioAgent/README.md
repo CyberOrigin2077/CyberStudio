@@ -380,6 +380,7 @@ cyberstudio play clip [policy.json | policy.py | <run id>]          # one rollou
 cyberstudio play clip policy.json --grams 120 --friction 0.3 --start 2   # a what-if: another weight, a chosen rollout
 cyberstudio play submit policy.json --author <name>                 # enter it on this machine's board
 cyberstudio play board
+cyberstudio play board --public                                      # the one board for everyone, when it is open
 ```
 
 | | |
@@ -400,12 +401,30 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 
 The board is scored by the machine it runs on. An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be typed in and the public starts cannot be learned by heart.
 
+### The public board
+
+A level also has one board for everyone, judged in one place: a workflow of the repository that holds the board.
+
+```bash
+cyberstudio play board --public                       # the ranking, as the judge last wrote it
+cyberstudio play submit policy.json --public          # enter: opens an issue from your GitHub account, with the GitHub command line
+cyberstudio play submit policy.json --public --link   # or print a link that opens the same issue filled in, and post nothing
+```
+
+An entry is a policy written as data, in an issue whose title starts with `[entry]`. The workflow [`.github/workflows/board.yml`](../.github/workflows/board.yml) plays it on 240 trials drawn from a secret that only the repository holds: the seven public frictions on 24 starts that are not the public ones, and 72 held-back trials whose fingertip friction (0.2 to 0.8) and weight of the piece (30 to 80 g) are drawn as well. It answers on the issue with how many trials held, per public friction and for the held-back trials together, and never says which. One account enters at most 3 times in 24 hours. The same policy is listed once. The entries that ship with the level are on the board from the first day and are judged like any other. A score written in an entry is never used, and nothing in an entry is executed.
+
+The rows and the ranking are files on the branch `board-data`. `/play` shows the ranking above the board of this machine, and the static copy reads it from that branch. Over MCP an agent can read the public board and get the link of an entry. It cannot post one: a person sends it.
+
+To open a board in a repository: put the workflow on the default branch, set the repository secret `CYBERSTUDIO_BOARD_SECRET` to a long random value, and run the workflow once by hand. Run it by hand again after the level or the secret changes: every row is judged again. `CYBERSTUDIO_BOARD_REPO=owner/name` points the commands and the page at another repository.
+
+The public board of this repository is not open yet. The mechanics were run end to end in a private repository only.
+
 **What this is not.**
 
 - Simulation only. One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.
 - The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. The friction of the real fingertips was not measured. The gift box is not simulated.
 - The same policy gives the same result every time on one machine. Whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
-- Everything runs on your machine and the starts are public, so a policy can be tuned to them and the board's noise can be mined. Places that count need a hosted board with held-back starts.
+- The board of your machine is scored on starts you can compute, so a policy can be tuned to them and the board's noise can be mined. The public board holds its trials back and has limits of its own: entries are public, so anyone can copy one and change a digit; the daily limit is per account, and nothing stops one person from using several; every answer gives a few numbers about the trials away, so the secret has to be changed from time to time; and the machine of the judge decides. It is not open on this repository yet.
 - A clip was drawn on macOS only. On Linux without a screen it needs EGL or OSMesa, and that was not tried. Inside a sandbox that hides the display, as the command sandbox of Codex does on macOS, it cannot be drawn at all; the MCP tool can, because the server runs outside. The score needs none of this.
 - Which way up the piece lies is checked while it is held, not at the end. The scene has no box to set it into, and every rollout that passes ends with the piece at rest on its edge. A clip shows that with the verdict that it was set down.
 - The numbers in this section were measured on the machine that built the level. In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
@@ -462,8 +481,8 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `get_physics_level` | The physics level: what a policy sees and moves, the policy format, the score grid, a policy to start from, the limits. Read-only |
 | `run_physics_policy` | Score a policy written as data, or an earlier run by its id: the points, the grid, the check that failed in each cell, the certificate, the address that replays it |
 | `search_physics_policy` | A first policy by random search (`rollouts`, `seed`, `start_policy`), returned as data |
-| `get_physics_board` | This machine's board for the level. Every entry is played again |
-| `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared |
+| `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
+| `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
 
 The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
@@ -488,7 +507,7 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 249 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
+python3 -m unittest discover -s tests        # about 260 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop

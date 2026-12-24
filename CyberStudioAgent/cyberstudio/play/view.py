@@ -50,7 +50,7 @@ def level_view(st: Style, s: Dict[str, Any]) -> List[str]:
         [("cyberstudio play run policy.json", "cyan"), "score a policy written as data"],
         [("cyberstudio play run policy.py", "cyan"), "score a policy written as code: def policy(observation)"],
         [("cyberstudio play clip policy.json", "cyan"), "record one rollout as a short video you can send"],
-        [("cyberstudio play submit policy.json", "cyan"), "enter a policy on this machine's board"],
+        [("cyberstudio play submit policy.json", "cyan"), "enter a policy on this machine's board; --public enters the public one"],
     ])
     lines += ["", *[st.dim(line) for line in wrap(s["evidence_meaning"], st.width)]]
     if s.get("open_question"):
@@ -132,6 +132,56 @@ def placement_view(st: Style, out: Dict[str, Any]) -> List[str]:
         ["Note", (out["note"], "yellow")],
     ]
     return [st.bold(f"Entered level `{out['level']}` as entry {out['entry_id']}")] + table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+
+def _clean(value: Any, limit: int = 60) -> str:
+    """Text that came from somewhere else, safe to print on a terminal."""
+    return "".join(ch if ch.isprintable() else " " for ch in str(value if value is not None else "")).strip()[:limit]
+
+
+def public_board_view(st: Style, b: Dict[str, Any], same_level: bool = True) -> List[str]:
+    lines = [st.bold(_clean(b["level"]["title"], 80)) + st.dim(f"  public board {st.dot()} evidence {_clean(b['evidence'])} {st.dot()} level {_clean(b['level_sha256'], 16)} "
+                                                              f"{st.dot()} trials {_clean(b.get('trials_id')) or 'none yet'}"), ""]
+    if not b["rows"]:
+        lines.append("  no entries")
+    cells = []
+    for r in b["rows"]:
+        notes = ", ".join(x for x in ("baseline" if r.get("baseline") else "", "tied with the leader" if r["rank"] > 1 and r.get("tied_with_leader") else "") if x)
+        who = _clean(r["account"]) + (f" ({_clean(r['author'], 30)})" if r.get("author") and r["author"] != r["account"] else "")
+        cells.append([str(r["rank"]), f"{r['success_rate_pct']:.1f}%", f"±{r['noise_pp']}", f"{r['successes']}/{r['trials']}", " ".join(str(n) for n in r["by_friction"]),
+                      f"{r['held_back']['successes']}/{r['held_back']['trials']}", _clean(r["entry_id"]), who,
+                      _clean((r.get("agent") or {}).get("model")) or ("not declared", "dim"), (notes, "dim")])
+    lines += table(st, ["#", "Carried", "Noise", "Trials", "Per friction", "Held back", "Entry", "Account", "Model", ""], cells, right=(0, 1, 2, 3))
+    lines.append("")
+    lines += [st.dim(line) for line in wrap(f"{_clean(b['scoring'], 600)} Per friction: {', '.join(str(f) for f in b['pad_friction'])}, on {b['starts']} starts each. "
+                                            "The account is the GitHub account that entered; the name in brackets and the model are declared, not checked.", st.width)]
+    lines += [st.dim(line) for line in wrap(f"Judged in {_clean(b.get('repository'), 100)}, at most {b.get('daily_limit', '?')} entries per account in 24 hours. "
+                                            f"Read from {_clean(b.get('source'), 300)}, written {_clean(b.get('updated_utc'))}. "
+                                            + (f"{b['earlier_entries']} earlier entries were judged on another version of the level or on earlier trials and are not ranked. " if b.get("earlier_entries") else "")
+                                            + "Enter with: cyberstudio play submit policy.json --public", st.width)]
+    if not same_level:
+        lines += [st.warn(line) for line in wrap("The board judges another version of this level than the copy on this machine. Update CyberStudio to practise on the same one.", st.width)]
+    lines += [st.warn(line) for line in wrap(_clean(b["limits"][0]["text"], 400), st.width)]
+    return lines
+
+
+def public_entry_view(st: Style, out: Dict[str, Any]) -> List[str]:
+    rows = [["Board", f"{out['repository']} (public: the policy can be read by anyone)"]]
+    if out["posted"]:
+        rows.append(["Issue", (out["issue"], "green")])
+    elif out["link"]:
+        rows.append(["Link", out["link"]])
+    rows.append(["Text", out["file"]])
+    if not out["posted"] and not out["link"]:
+        rows.append(["Title", out["title"]])
+    if out["problem"]:
+        rows.append(["Problem", (out["problem"], "red")])
+    lines = [st.bold(("Entered" if out["posted"] else "An entry for") + f" the public board of level `{out['level']}`: entry {out['entry_id']}")]
+    lines += table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+    lines += ["", *wrap(out["say"], st.width)]
+    if out.get("note"):
+        lines += [st.warn(line) for line in wrap(out["note"], st.width)]
+    lines += [st.dim(line) for line in wrap("The judge plays the policy on its own trials. A score from this machine is not sent and would not be used.", st.width)]
+    return lines
 
 def clip_view(st: Style, out: Dict[str, Any]) -> List[str]:
     size = f"{out['bytes'] / 1e6:.1f} MB" if out["bytes"] >= 1e6 else f"{out['bytes'] / 1e3:.0f} kB"

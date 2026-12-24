@@ -250,11 +250,43 @@ def _cmd_play(args) -> int:
         _print(level.summary()) if args.json else _show(view.level_view(st, level.summary()))
         return 0
     if args.action == "board":
+        if args.public:
+            from .play import public
+            b = public.fetch(level.id)
+            _print(b) if args.json else _show(view.public_board_view(st, b, same_level=b.get("level_sha256") == level.fingerprint()))
+            return 0
         b = play_board.board(level.id)
         _print(b) if args.json else _show(view.board_view(st, b))
         return 0
     require_physics()
     from .play import run
+    if args.action == "judge":
+        # The command of the judge: the workflow of the board's repository runs it. It answers in JSON only.
+        from .play import public
+        from .play.level import list_levels
+        secret = os.environ.get(public.SECRET_ENV, "")
+        if not secret:
+            raise PlayError(f"The judge needs its secret, in {public.SECRET_ENV}. Without it the trials could be computed by anyone.")
+        if not args.data or not (args.rejudge or (args.entry and args.account and args.issue is not None)):
+            print("usage: cyberstudio play judge --data DIR (--entry ISSUE.md --account LOGIN --issue N | --rejudge) [--reply FILE]", file=sys.stderr)
+            return 2
+        data = Path(args.data)
+        if args.rejudge:
+            out = {}
+            for level_id in list_levels():
+                one = load_level(level_id)
+                baselines = public.judge_baselines(one, data, secret)
+                out[level_id] = {"baselines_judged": baselines, **public.rejudge(one, data, secret)}
+            reply = "\n".join(f"`{level_id}`: {r['entries']} entries on trials `{r['trials_id']}`; {r['rejudged'] + r['baselines_judged']} judged now." for level_id, r in out.items())
+        else:
+            got = public.intake(Path(args.entry).read_text(encoding="utf-8"), args.account, args.issue, data, secret)
+            reply = got["reply"]
+            out = {k: got.get(k) for k in ("accepted", "reason", "rank", "of")}
+            out["entry_id"] = got["row"]["entry_id"] if got["row"] else ""
+        if args.reply:
+            Path(args.reply).write_text(reply + "\n", encoding="utf-8")
+        _print(out)
+        return 0
 
     def data_policy(path: str):
         if path.endswith(".py"):
@@ -263,8 +295,13 @@ def _cmd_play(args) -> int:
 
     if args.action == "submit":
         if not args.file:
-            print("usage: cyberstudio play submit <policy.json> [--author NAME] [--agent-model MODEL]", file=sys.stderr)
+            print("usage: cyberstudio play submit <policy.json> [--public [--link]] [--author NAME] [--agent-model MODEL]", file=sys.stderr)
             return 2
+        if args.public:
+            from .play import public
+            out = public.enter(level, data_policy(args.file), author=args.author, agent=agent, post=not args.link)
+            _print(out) if args.json else _show(view.public_entry_view(st, out))
+            return 0
         out = play_board.submit(level.id, data_policy(args.file), author=args.author, agent=agent)
         _print(out) if args.json else _show(view.placement_view(st, out))
         return 0
@@ -523,9 +560,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=_cmd_verify)
 
     p = sub.add_parser("play", help="Physics level: run a policy of your own on a recorded grasp, in CPU MuJoCo")
-    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "clip", "board", "submit"],
+    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "clip", "board", "submit", "judge"],
                    help="info: the level and how to play (default). run: score a policy. search: random search for a starting point. "
-                        "clip: record one rollout as a short video file. board, submit: this machine's board")
+                        "clip: record one rollout as a short video file. board, submit: this machine's board, or the public one with --public. "
+                        "judge: what the repository of the public board runs for each entry")
     p.add_argument("file", nargs="?", help="policy.json (data) or policy.py (code) for run and clip; policy.json for submit, or to continue a search from. "
                                            "clip also takes the id of a run kept here, or nothing for the reference alone")
     p.add_argument("--level", default="pinch")
@@ -537,6 +575,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--grams", type=float, default=None, help="clip: weigh the piece differently. A what-if, never part of a score")
     p.add_argument("--format", default=None, choices=["mp4", "gif", "apng"], help="clip: mp4 and gif need ffmpeg, apng needs nothing (default mp4 when ffmpeg is installed)")
     p.add_argument("--no-compare", action="store_true", help="clip: the policy alone, without the recording next to it")
+    p.add_argument("--public", action="store_true", help="board: read the public board. submit: enter the policy there, as an issue in the repository of the board. Entries are public")
+    p.add_argument("--link", action="store_true", help="submit --public: post nothing; print a link that opens the entry filled in")
+    p.add_argument("--entry", default=None, help="judge: a file with the text of the issue that carries the entry")
+    p.add_argument("--account", default=None, help="judge: the account that opened the issue")
+    p.add_argument("--issue", type=int, default=None, help="judge: the number of the issue")
+    p.add_argument("--data", default=None, help="judge: the folder that holds the rows and the ranking (a checkout of the board's branch)")
+    p.add_argument("--reply", default=None, help="judge: write the answer for the issue to this file")
+    p.add_argument("--rejudge", action="store_true", help="judge: judge every row again and rebuild the ranking, after the level or the secret changed")
     p.add_argument("--author", default="", help="Who enters (submit). Declared, not checked")
     p.add_argument("--agent-model", default="", help="The model that directed the run. Recorded as declared, not checked")
     p.add_argument("--json", action="store_true")

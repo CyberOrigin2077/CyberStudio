@@ -264,20 +264,22 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_physics_board",
-        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement.",
+        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement. With 'public' true you get the public board instead: one ranking for everyone, judged in one place on trials nobody outside the judge can compute, read from the repository of the board. Simulation only, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
+                "public": {"type": "boolean", "default": False, "description": "True reads the public board. It needs the network and nothing else."},
                 "level": {"type": "string", "default": "pinch"},
             },
         },
     },
     {
         "name": "submit_physics_policy",
-        "description": "Enter a policy on this machine's board for the physics level. It is scored again on starts nobody chose (about 4 seconds). The same policy is listed once. 'author' and 'agent_model' are recorded as declared, not checked.",
+        "description": "Enter a policy on this machine's board for the physics level. It is scored again on starts nobody chose (about 4 seconds). The same policy is listed once. 'author' and 'agent_model' are recorded as declared, not checked. With 'public' true nothing is scored and nothing is posted: you get back a link that opens the entry as a GitHub issue, filled in, and the person you work for sends it from their own account. An entry on the public board is public, policy included, so ask them first.",
         "inputSchema": {
             "type": "object",
             "properties": {
+                "public": {"type": "boolean", "default": False, "description": "True prepares an entry for the public board and returns the link. Nothing is posted from here."},
                 "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document."},
                 "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine."},
                 "author": {"type": "string", "description": "Who enters: a person, a team or a handle"},
@@ -352,6 +354,12 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
                       "that you can send; submit_physics_policy enters a policy on this machine's board. "
                       "A policy written as Python runs from a shell only: cyberstudio play run policy.py")
         return out
+    if name == "get_physics_board" and args.get("public"):
+        from cyberstudio.play import public
+        out = public.fetch(level.id)
+        out["same_level_here"] = out.get("level_sha256") == level.fingerprint()
+        out["note"] = public.LIMITS[0]["text"]
+        return out
     ready, missing = physics_ready()
     if not ready:
         raise RuntimeError(missing + " Then call this tool again.")
@@ -364,6 +372,12 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     if name == "submit_physics_policy":
         if policy is None:
             raise PlayError("Pass 'policy' or the 'run' id of an earlier run. The reference alone is already on the board.")
+        if args.get("public"):
+            from cyberstudio.play import public
+            out = public.enter(level, policy, author=str(args.get("author") or ""), agent=agent, post=False)
+            out.pop("body", None)                      # the text is in the file and in the link; a policy twice is a long answer
+            out["say"] += " Entries are public, policy included. The judge plays the policy on its own trials; no score is sent from here."
+            return out
         return play_board.submit(level.id, policy, author=str(args.get("author") or ""), agent=agent)
     if name == "record_physics_clip":
         from cyberstudio.play import clip as play_clip
