@@ -41,6 +41,12 @@ jobs:
           set -u
           export CYBERSTUDIO_HOME="$RUNNER_TEMP/home"
           if [ -z "$CYBERSTUDIO_BOARD_SECRET" ]; then
+            # A board that was never opened has no secret. An entry sent to it gets an answer, not a failed run.
+            if [ -n "$ISSUE" ]; then
+              gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "**The public board is not open yet.** Nothing was judged and nothing was added. \`cyberstudio play board --public\` says when it is open."
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+              exit 0
+            fi
             echo "::error::The secret CYBERSTUDIO_BOARD_SECRET is not set. Without it the trials could be computed by anyone."
             exit 1
           fi
