@@ -7,7 +7,7 @@
   cyberstudio-<version>-installer.zip      install.sh, the wheel, the bundle and a short guide, for a machine with
                                            nothing but Python 3.9+
 
-    python3 packaging/build.py             # from CyberStudioAgent/
+    python3 packaging/build.py             # from CyberAgent/
 
 The wheel is built with `uv build`, or with `python -m build` when uv is not there. The other two are plain zip
 files written here, so nothing else is needed. `npx @anthropic-ai/mcpb validate dist/mcpb/manifest.json` checks the
