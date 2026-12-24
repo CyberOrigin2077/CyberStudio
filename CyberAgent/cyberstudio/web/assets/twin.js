@@ -1,6 +1,7 @@
 /* The person's hand as recorded and CyberDex as simulated, drawn from `scribe-twin.json` and its arrays.
 
-   HandTwin(doc, buf, hosts, page) builds one scene per host and returns { frame(), invalidate(), views }.
+   HandTwin(doc, buf, hosts, page) builds one scene per host and returns { frame(), invalidate(), views, ghost }.
+     ghost  the outline of the piece where the recording has it, in the CyberDex scene.
      hosts  { robot, human, glove }: elements. `human` and `glove` may be left out; then only CyberDex is drawn.
      page   what the page shows now, read on every frame: `s` seconds into the window, `run` the replay on show,
             `rows` the contact rows of that replay (or null), `peak` the force that lights a pad fully,
@@ -208,7 +209,7 @@
       seen = lookAt(k);
     }
     return {
-      views,
+      views, ghost,
       invalidate() { dirty = true; },
       frame() {
         for (const v of views) v.controls.update();

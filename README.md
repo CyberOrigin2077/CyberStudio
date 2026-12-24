@@ -236,6 +236,7 @@ The copy has the same screens, 3D scenes, recordings and downloads as the local 
 
 | Start here | What you see |
 |---|---|
+| [One task](https://cyberorigin2077.github.io/CyberStudio/try/) | One hand, one piece, one circle: watch two recorded grips under the same conditions, then change the circle and see the same motion judged again |
 | [Pipeline](https://cyberorigin2077.github.io/CyberStudio/) | The five modules and the state of the run |
 | [Scene](https://cyberorigin2077.github.io/CyberStudio/scene/) | The recorded person walking through a 3D twin of the room |
 | [Pinch](https://cyberorigin2077.github.io/CyberStudio/pinch/) | One grasp in three panes on one clock: video, hand twin, CyberDex in simulation |
@@ -517,6 +518,10 @@ The reference alone, nothing added
 - **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document: a `schedule` (open loop: joint offsets at chosen steps, interpolated), a `linear` map or a small `mlp` (feedback on the observation), or a `sum` of these. It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
 - **A score can be checked.** Each run writes a certificate with the policy, a hash of the level's code and files, the grid, every cell and the versions it was made with. `cyberstudio verify <certificate>` plays it again and compares.
 - **The page replays any cell.** `/play` lists the runs of this machine and plays one rollout in 3D: the hand and the piece, the contact force on each pad, the height of the piece, and its distance from the recording. It can also score the policy in its text box and search for one.
+- **One cell opens as one task.** `/try` shows a single cell of the level with the hand, the piece and the circle it has to end in. Two recorded grips play under the same friction, start and rules: one fails, one passes. The circle can then be made stricter, and the same motion is judged again without moving the hand. What is replayed, what is judged again and what is simulated now are named on the page, and listed in [`docs/SURFACES.md`](docs/SURFACES.md).
+
+  ![The first screen: the hand, the piece and the target circle on the left; on the right the same run failing a 10 mm circle of your own while the level still passes it](docs/readme/try.jpg)
+
 - **The board cannot be typed into.** An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be written in and the public starts cannot be learned by heart.
 - **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberAgent/README.md#the-public-board).
 
@@ -1076,6 +1081,7 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 | `GET /api/memory` | The deposits of CyberMemory that validate, and the problems of those that do not |
 | `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |
 | `GET /api/play/level`, `/api/play/replay`, `/api/play/board` | The level, one rollout for the page, the board |
+| `GET /api/play/challenge` | The cells of the level that can be opened as one task, or one of them by reference. A reference this copy cannot open is answered with the reason |
 | `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
 | `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
 | `GET /api/arena`, `POST /api/arena/submit` | The boards, and an entry |
@@ -1198,7 +1204,7 @@ CyberStudio/
 │   ├── packaging/               the installer, the desktop bundle, the static copy
 │   └── tests/                   unit, browser, package and static-copy suites
 ├── CyberMimic/                  physics training and evaluation (Linux, NVIDIA GPU)
-├── docs/                        architecture, skill package format, arena, and the pictures of this page
+├── docs/                        architecture, skill package format, arena, what each surface can do, and the pictures of this page
 ├── MILESTONES.md                the plan
 ├── LICENSE                      Apache-2.0, for code and the CyberDex hand model
 ├── LICENSE-DATA                 CC BY 4.0, for data, media and documentation
@@ -1211,12 +1217,12 @@ CyberStudio/
 
 ```bash
 cd CyberAgent
-python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
+python3 -m unittest discover -s tests        # about 290 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 207 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 76 browser checks on the static copy
+node tests/e2e_pages.js                      # 88 browser checks on the static copy
 ```
 
 | Suite | What it covers |

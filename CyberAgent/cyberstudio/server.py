@@ -319,7 +319,7 @@ PAGES = {
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
     "/physics/recordings": "recordings.html", "/slide": "slide.html",
-    "/play": "play.html", "/attributes": "attributes.html",
+    "/play": "play.html", "/attributes": "attributes.html", "/try": "try.html",
 }
 MEDIA_ROOT = HOME / "media"
 
@@ -511,6 +511,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             if payload is None:
                 if path == "/api/play/level":
                     return self._send_json({**play_run.overview(level), "cli": cli_name()})
+                if path == "/api/play/challenge":
+                    from cyberstudio.play import challenge
+                    if one("c") is None:
+                        return self._send_json(challenge.builtin(level.id))
+                    try:
+                        return self._send_json(challenge.resolve(one("c")))
+                    except challenge.Unresolved as exc:   # said as it is, never answered with another task
+                        return self._send_json({"error": str(exc), "reason": exc.reason, "ref": exc.ref}, status=404)
                 if path == "/api/play/board":
                     return self._send_json(play_board.board(level.id))
                 if path == "/api/play/public":

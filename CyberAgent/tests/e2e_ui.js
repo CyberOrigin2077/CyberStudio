@@ -193,6 +193,7 @@ function check(name, ok, detail = '') {
   check('CyberPhysics and CyberMimic share one step, parameters before trajectories, and deployment is shown as not built', await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',') + ' ' + document.getElementById('rail-deploy').tagName + ' ' + !!document.getElementById('node-deploy')`) === 'rail-physics,rail-mimic SPAN true',
         await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',')`));
   check('pipeline carries the logo', await ev(LOGO));
+  check('pipeline offers the screen with one task', await ev(`document.getElementById('to-try').getAttribute('href')`) === '/try');
   check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
   check('pipeline leads into the first stage and not to the bench, the teacher or the arena', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + ![...document.querySelectorAll('a[href], [data-href]')].some(a => /^\\/(workspace|replay|arena)/.test(a.getAttribute('href') || a.dataset.href))`) === '/data true');
   check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn warn warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
@@ -453,6 +454,87 @@ function check(name, ok, detail = '') {
   check('Play shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_play');
+
+  // ---- the first screen: one hand, one piece, one circle. Watching, judging again and running again are three things ----
+  await send('Page.navigate', { url: BASE + '/try' });
+  check('Try loads the challenge of this copy', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000), await ev(`document.body.dataset.reason || ''`));
+  check('Try starts with the grip that fails and holds the verdict back until the run was watched',
+        await ev(`[document.body.dataset.run, document.body.dataset.verdict, document.getElementById('word').textContent, document.getElementById('circle-mm').disabled, document.getElementById('stricter').disabled, document.getElementById('checks').hidden].join(' ')`) === 'reference pending ? true true true',
+        await ev(`[document.body.dataset.run, document.body.dataset.verdict, document.getElementById('word').textContent].join(' ')`));
+  const ch = JSON.parse(await ev(`fetch('/api/play/challenge').then(r => r.json()).then(d => JSON.stringify({ id: d.default, ref: d.challenges.find(c => c.id === d.default).ref, cell: (c => c.condition.rung + '-' + c.condition.start)(d.challenges.find(c => c.id === d.default)),
+    alone: (d.challenges.find(c => !c.pair) || {}).id || '', level: d.level }))`));
+  check('Try asks one question and says that the hand on show is a recorded simulation', await ev(`[document.getElementById('question').textContent, document.querySelector('#lead .eyebrow').textContent, document.getElementById('kind-chip').textContent].join(' | ')`) === 'Can you get this piece inside the circle? | Give your AI a body. | RECORDED SIMULATION',
+        await ev(`document.getElementById('kind-chip').textContent`));
+  check('Try shows the hand in 3D, in one window, with nothing to fill in', await waitFor(`document.body.dataset.twin === '3d'`, 30000)
+        && await ev(`!document.querySelector('form, textarea, input:not([type=range])') && document.documentElement.scrollHeight <= innerHeight + 1 && !document.getElementById('cond-chip').hidden`), await ev(`document.documentElement.scrollHeight + ' / ' + innerHeight`));
+  check('Try carries the logo and keeps the pipeline one link away', await ev(LOGO) && await ev(`document.getElementById('nav-how').getAttribute('href')`) === '/');
+  await ev(`document.getElementById('skip').click()`);
+  check('Try says why the first grip fails, with the three checks and where the piece was lost', await waitFor(`document.body.dataset.verdict === 'fail'`, 5000)
+        && await ev(`[document.getElementById('word').textContent, document.querySelectorAll('#checks li').length, /not lifted/.test(document.getElementById('why').textContent), !document.getElementById('lost').hidden, document.getElementById('another').classList.contains('nudge')].join(' ')`) === 'FAIL 3 true true true',
+        await ev(`document.getElementById('why').textContent.slice(0, 90)`));
+  await ev(`document.getElementById('another').click()`);
+  check('Try another grip plays the other recorded rollout of the same cell', await waitFor(`document.body.dataset.run === 'random-search' && document.body.dataset.playing === '1'`, 15000)
+        && await ev(`[location.search, document.body.dataset.verdict, document.body.dataset.source].join(' ')`) === `?c=${ch.ref}&run=random-search pending recorded`, await ev(`location.search`));
+  await ev(`document.getElementById('skip').click()`);
+  check('the other grip passes, and the page lists that the hand moved twice', await waitFor(`document.body.dataset.verdict === 'pass'`, 5000)
+        && await ev(`[...document.querySelectorAll('#log li')].map(li => li.dataset.kind + ':' + li.querySelector('b').textContent + ':' + li.querySelector('em').textContent).join(' | ')`) === 'run:The hand moved:FAIL | run:The hand moved:PASS',
+        await ev(`[...document.querySelectorAll('#log li')].map(li => li.dataset.kind + ':' + li.querySelector('em').textContent).join(' | ')`));
+  const held = await ev(`JSON.stringify([s, document.body.dataset.playing, document.body.dataset.run, document.body.dataset.source, document.getElementById('clock').textContent, performance.getEntriesByType('resource').length])`);
+  await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
+  check('a stricter circle judges the same run again: the verdict changes, the hand does not move and nothing is asked for',
+        await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('word').textContent, document.getElementById('official-word').textContent, document.getElementById('kind-chip').textContent].join(' ')`) === '10 fail pass FAIL PASS RECORDED SIMULATION'
+        && await ev(`JSON.stringify([s, document.body.dataset.playing, document.body.dataset.run, document.body.dataset.source, document.getElementById('clock').textContent, performance.getEntriesByType('resource').length])`) === held, held);
+  check('the page says that only the standard changed', await ev(`document.getElementById('circle-note').textContent`) === 'Only the standard changed. The hand did not move.'
+        && await ev(`(li => li.dataset.kind + ':' + li.querySelector('b').textContent + ':' + li.querySelector('em').textContent + ':' + /Circle 40 → 10 mm, same run judged again/.test(li.textContent))(document.querySelector('#log li:last-child'))`) === 'standard:The hand did not move:FAIL:true'
+        && await ev(`!document.getElementById('official').hidden && /Your circle changes no score/.test(document.getElementById('official').textContent) && /your circle · 10 mm/.test(document.getElementById('ring-label').textContent)`),
+        await ev(`document.querySelector('#log li:last-child').textContent`));
+  await ev(`document.getElementById('reset').click()`);
+  check('one click puts the circle of the level back', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.getElementById('official').hidden, document.getElementById('reset').disabled, document.body.dataset.changes, document.getElementById('circle-val').textContent].join(' ')`) === '40 pass true true 2 40 mm · official',
+        await ev(`document.body.dataset.circle + ' ' + document.body.dataset.changes`));
+  check('the slider judges at any radius, on either side of where the piece came to rest', await ev(`(() => { const i = document.getElementById('circle-mm'), at = Math.ceil(rep.cell.final_xy_mm), out = [];
+    for (const mm of [at - 1, at]) { i.value = mm; i.dispatchEvent(new Event('input')); out.push(document.body.dataset.circle === String(mm) && document.body.dataset.verdict); }
+    document.getElementById('reset').click(); return out.join(' ') + ' ' + document.body.dataset.circle; })()`) === 'fail pass 40');
+  check('Try shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
+  await sleep(400);
+  await shot('flow_try');
+  if (lvl.live) {
+    await ev(`document.getElementById('again').click()`);
+    check('Try runs the grip again on this machine, or says that it cannot', await waitFor(`document.body.dataset.source === 'computed' && ['0', '1'].includes(document.getElementById('again-note').dataset.same)`, 120000)
+          && await ev(`[document.getElementById('kind-chip').textContent, document.body.dataset.run, document.querySelector('#log li:last-child').dataset.kind, /Simulated here just now/.test(document.getElementById('again-note').textContent)].join(' | ')`) === 'SIMULATED JUST NOW · THIS MACHINE | random-search | computed | true',
+          await ev(`document.getElementById('again-note').textContent.slice(0, 120)`));
+  } else {
+    check('Try runs the grip again on this machine, or says that it cannot', await ev(`!document.getElementById('again') && /cannot run a new one/.test(document.getElementById('here-say').textContent)`), 'numpy and mujoco are not installed for this server');
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=random-search` });
+  check('Try holds on a phone: nothing wider than the window, the hand in the first screen, the next step in reach', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.run === 'random-search'`, 60000)
+        && await ev(`(() => { const hand = document.getElementById('s-dex').getBoundingClientRect(), next = document.getElementById('another').getBoundingClientRect();
+          return document.documentElement.scrollWidth <= innerWidth && hand.top >= 0 && hand.bottom <= innerHeight && hand.height > 200 && next.width > 200 && next.height >= 44; })()`),
+        await ev(`document.documentElement.scrollWidth + ' / ' + innerWidth`));
+  await shot('flow_try_phone');
+  await send('Emulation.clearDeviceMetricsOverride');
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.id}@00000000` });
+  check('a link made with another version of the level is refused and not replaced by another task', await waitFor(`document.body.dataset.ready === 'try'`, 30000)
+        && await ev(`[document.body.dataset.state, document.body.dataset.reason, document.getElementById('try').hidden, document.getElementById('refused').hidden, /This copy has version/.test(document.getElementById('refused-why').textContent), document.getElementById('refused-open').getAttribute('href'), !document.querySelector('#s-dex canvas')].join(' ')`) === 'refused version true false true /try true',
+        await ev(`document.getElementById('refused-why').textContent.slice(0, 120)`));
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.level}-0-0` });
+  check('a cell this copy holds no rollout of is refused too', await waitFor(`document.body.dataset.ready === 'try'`, 30000) && await ev(`document.body.dataset.state + ' ' + document.body.dataset.reason`) === 'refused cell');
+  if (ch.alone) {
+    await send('Page.navigate', { url: `${BASE}/try?c=${ch.alone}` });
+    check('a cell with one rollout says that there is no comparison and offers no second grip', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+          && await ev(`document.getElementById('another').hidden && /no comparison to show/.test(document.getElementById('run-now').textContent)`), await ev(`document.getElementById('run-now').textContent.slice(0, 100)`));
+  }
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=no-such-run` });
+  check('a run the link names and this copy lacks is said, and the task stays the same', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`document.body.dataset.run + ' ' + !document.getElementById('notice').hidden + ' ' + /holds no rollout of it/.test(document.getElementById('notice').textContent)`) === 'reference true true');
+  await ev(`document.getElementById('skip').click(); document.getElementById('another').click()`);
+  await waitFor(`document.body.dataset.run === 'random-search'`, 15000);
+  await ev(`location.href = document.getElementById('to-play').href`);
+  check('the full level opens on the cell and the run of the challenge', await waitFor(`document.body.dataset.ready === 'play' && !!document.querySelector('#grid .c.on')`, 60000)
+        && await ev(`document.querySelector('#grid .c.on').dataset.cell + ' ' + (new URLSearchParams(location.search).get('run'))`) === `${ch.cell} random-search`, await ev(`location.search`));
+  await send('Page.navigate', { url: `${BASE}/play?c=${ch.id}@00000000` });
+  check('Play refuses a link made with another version of the level', await waitFor(`document.body.dataset.ready === 'play'`, 30000)
+        && await ev(`document.body.dataset.refused + ' ' + document.getElementById('refused-open').getAttribute('href') + ' ' + !document.getElementById('notice').hidden + ' ' + !document.querySelector('#grid')`) === 'version /play true true', await ev(`document.getElementById('notice').textContent.slice(0, 100)`));
   await send('Page.navigate', { url: BASE + '/attributes#bottle-cap/tripod.top.narrow.centre' });
   check('Attributes loads', await waitFor(`document.body.dataset.ready === 'attributes' && !!document.body.dataset.cells`, 30000), await ev(`document.getElementById('cell').textContent.slice(0, 120)`));
   const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r => r.json()).then(d => JSON.stringify({ o: d.objects.length, a: d.attributes.length, ran: d.totals.ran, held: d.totals.held, trials: d.totals.trials, live: !!d.physics_available,

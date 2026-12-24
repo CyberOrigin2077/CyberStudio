@@ -20,6 +20,7 @@
   .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 3px; }
   .viewer .name small b { font: 500 11px var(--mono); color: var(--ink); }
   .chip[hidden] { display: none; }
+  .notice a { text-decoration: underline; text-underline-offset: 3px; }
   .notice { position: absolute; left: 50%; top: 46%; z-index: 3; transform: translate(-50%, -50%); width: min(430px, 82%); padding: 16px 18px; border-radius: 12px; text-align: center;
     background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
   #scope .pane-b { padding: 0 18px 12px; overflow: hidden; }
@@ -105,6 +106,7 @@
 <script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
 <script src="/assets/twin.js"></script>
+<script src="/assets/challenge.js"></script>
 <script>
 const { el } = Flow;
 const $ = id => document.getElementById(id);
@@ -446,6 +448,19 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
     const q = Flow.query, ladder = L.score.pad_friction, int = (v, d, n) => { const i = parseInt(v, 10); return i >= 0 && i < n ? i : d; };
     cur = runs.find(r => r.id === q.get('run')) || runs[0];
     rung = int(q.get('rung'), Math.max(0, ladder.indexOf(L.model_pad_friction)), ladder.length); start = int(q.get('start'), 0, L.score.starts_mm.length);
+    // A link from the first screen names one cell, with the version of the level it was made with. A link this copy
+    // cannot open is said as it is: another cell would not be the task the link was made for.
+    if (q.get('c')) {
+      const found = Challenge.resolve(await Challenge.list(), q.get('c')), named = q.get('run');
+      const lost = found.error ? found : named && !runs.some(r => r.id === named) ? { error: `The link names a run called ${named.slice(0, 40)}, and this copy holds no such run of the level.`, reason: 'run' } : null;
+      if (lost) {
+        $('notice').hidden = false;
+        $('notice').replaceChildren(lost.error + ' ', el('a', { id: 'refused-open', href: '/play', text: 'Open the level of this copy' }));
+        Object.assign(document.body.dataset, { refused: lost.reason, ready: 'play' });
+        return;
+      }
+      rung = found.condition.rung; start = found.condition.start;
+    }
     document.body.dataset.live = live() ? '1' : '0';
     settle(); drawSide();
     await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });

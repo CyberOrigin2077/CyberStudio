@@ -46,6 +46,7 @@ const SCREENS = [
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
   ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
   ['Play', '/play/', `document.body.dataset.ready === 'play'`],
+  ['Try', '/try/', `document.body.dataset.ready === 'try'`],
   ['CyberMemory', '/memory/', `document.body.dataset.ready === 'memory'`],
 ];
 
@@ -128,6 +129,33 @@ const SCREENS = [
   check('the rollout on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   check('Play says whether the public board is open, and offers no entry from a copy that cannot prepare one', await waitFor(`['0', '1'].includes(document.getElementById('public').dataset.open)`, 20000)
         && await ev(`!document.getElementById('btn-public') && (document.getElementById('public').dataset.open === '1' ? !!document.querySelector('#public table') : /not open yet/.test(document.getElementById('public').textContent))`), await ev(`document.getElementById('public').textContent.slice(0, 80)`));
+  await open('/try/');
+  check('Try replays the rollouts made with the level and offers no simulation', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.twin === '3d'`, 60000)
+        && await ev(`document.body.dataset.live === '0' && !document.getElementById('again') && /cannot simulate a new grip/.test(document.getElementById('here-say').textContent) && document.getElementById('kind-chip').textContent === 'RECORDED SIMULATION'`), await ev(`document.body.dataset.reason || document.getElementById('here').textContent.slice(0, 80)`));
+  const links = await ev(`[document.querySelector('header.bar .brand-home'), document.getElementById('nav-how'), document.getElementById('to-play'), document.getElementById('refused-open')].map(a => a.pathname).join(' ')`);
+  check('every link of the first screen stays in the copy', links === `${ROOT}/try/ ${ROOT}/ ${ROOT}/play/ ${ROOT}/try/`, links);
+  await ev(`document.getElementById('skip').click()`);
+  const failed = await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  await ev(`document.getElementById('another').click()`);
+  const moved = await waitFor(`document.body.dataset.run === 'random-search' && document.body.dataset.playing === '1'`, 15000);
+  await ev(`document.getElementById('skip').click()`);
+  check('Try switches the grip from the copy: the first fails, the other passes', failed && moved && await waitFor(`document.body.dataset.verdict === 'pass'`, 5000), await ev(`document.body.dataset.run + ' ' + document.body.dataset.verdict`));
+  const still = await ev(`s + ' ' + performance.getEntriesByType('resource').length`);
+  await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
+  check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
+        && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
+  await sleep(800);
+  check('the first screen asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
+  const cell = await ev(`C.condition.rung + '-' + C.condition.start`), ref = await ev(`C.id`);
+  await ev(`location.href = document.getElementById('to-play').href`);
+  check('the full level opens from Try on the cell of the challenge', await waitFor(`document.body.dataset.ready === 'play' && location.pathname === '${ROOT}/play/' && !!document.querySelector('#grid .c.on')`, 60000)
+        && await ev(`document.querySelector('#grid .c.on').dataset.cell`) === cell, await ev(`location.href`));
+  await open(`/try/?c=${ref}@00000000`);
+  check('the copy refuses a link made with another version of the level', await waitFor(`document.body.dataset.ready === 'try'`, 30000)
+        && await ev(`document.body.dataset.state + ' ' + document.body.dataset.reason + ' ' + document.getElementById('try').hidden`) === 'refused version true', await ev(`document.getElementById('refused-why').textContent.slice(0, 100)`));
+  await open(`/play/?c=${ref}@00000000`);
+  check('Play of the copy refuses it too and points at its own level', await waitFor(`document.body.dataset.ready === 'play'`, 30000)
+        && await ev(`document.body.dataset.refused + ' ' + document.getElementById('refused-open').pathname`) === `version ${ROOT}/play/`, await ev(`document.getElementById('notice').textContent.slice(0, 100)`));
   await open('/attributes/#onset-flask/tripod.top.wide.centre');
   check('Attributes shows the matrix as it was made and says how to run a cell at home', await waitFor(`document.body.dataset.ready === 'attributes' && document.body.dataset.live === '0' && Number(document.body.dataset.cells) > 0 && document.body.dataset.sel === 'onset-flask/tripod.top.wide.centre'`, 60000)
         && await ev(`!document.getElementById('again') && /attributes cell onset-flask tripod\\.top\\.wide\\.centre/.test(document.querySelector('#cell .cmd').textContent)`)

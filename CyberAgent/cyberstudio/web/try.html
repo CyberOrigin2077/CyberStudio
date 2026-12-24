@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="One simulated hand, one small piece, one circle. Watch two grips of the same task, then change the standard yourself. Recorded simulation, no install." />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · Can you get this piece inside the circle?</title>
+<style>
+  [hidden] { display: none !important; }
+  html { height: 100%; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; font-size: 14px;
+    background: radial-gradient(1100px 560px at 18% -12%, rgb(var(--ac-rgb) / .075), transparent 62%), var(--bg); }
+  header.bar { flex: none; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 22px; }
+  header.bar .mark { display: none; height: 20px; width: auto; }
+  header.bar nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  header.bar nav a { padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+  header.bar nav a:hover { color: var(--ink); background: var(--fill); text-decoration: none; }
+
+  main.try { flex: 1; min-height: 0; display: grid; gap: 0 26px; padding: 0 22px 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(372px, 440px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage lead" "stage panel"; }
+  #stage { grid-area: stage; position: relative; min-height: 400px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair-2); background: var(--well);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8); }
+  #stage .screen { position: absolute; inset: 0; }
+  #stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  #stage .screen::after { content: ""; position: absolute; inset: auto 0 0 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(5 9 7 / .78)); z-index: 1; }
+  .ring-label { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; padding: 3px 8px; border-radius: 6px;
+    font: 500 10.5px var(--mono); letter-spacing: .04em; color: var(--ink); background: rgb(7 12 10 / .74); border: 1px solid var(--hair-3); will-change: transform; }
+  .ring-label[data-tone="pass"] { color: var(--ac-hi); border-color: rgb(var(--ac-rgb) / .5); }
+  .ring-label[data-tone="fail"] { color: var(--red); border-color: rgb(var(--red-rgb) / .5); }
+  .notice { position: absolute; left: 50%; top: 44%; z-index: 3; transform: translate(-50%, -50%); width: min(420px, 84%); padding: 16px 18px; border-radius: 12px; text-align: center;
+    background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+
+  /* The run over time: five phases, a playhead, and the step where the piece leaves the recorded path. */
+  .deck { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 9px 16px 9px 9px; border-radius: 14px; }
+  .deck .play { flex: none; min-width: 78px; height: 36px; border-radius: 99px; font-size: 13px; }
+  .track { position: relative; flex: 1; min-width: 0; height: 36px; cursor: ew-resize; touch-action: none; border-radius: 6px; }
+  .phases { position: absolute; inset: 0; display: flex; gap: 2px; }
+  .ph { position: relative; min-width: 0; }
+  .ph span { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font: 500 10px var(--mono); letter-spacing: .04em; color: var(--ink-4); white-space: nowrap; overflow: hidden; transition: color .2s ease; }
+  .ph i { position: absolute; left: 0; right: 0; bottom: 6px; height: 6px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
+  .ph i b { display: block; height: 100%; width: 0; background: rgb(var(--cr) / .78); }
+  .ph.now span { color: var(--ink); }
+  .track .lost { position: absolute; bottom: 1px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .8); pointer-events: none; }
+  .track .knob { position: absolute; bottom: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px rgb(7 12 10 / .7), 0 2px 8px rgb(0 0 0 / .6); pointer-events: none; }
+  .clock { flex: none; min-width: 92px; text-align: right; font: 500 11.5px var(--mono); color: var(--ink-3); white-space: nowrap; }
+
+  #lead { grid-area: lead; padding: 10px 0 18px; }
+  .eyebrow { margin: 0 0 12px; font: 600 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ac-hi); }
+  #lead h1 { margin: 0; font-size: 35px; line-height: 1.08; font-weight: 640; letter-spacing: -0.032em; text-wrap: balance; }
+  #lead .say { margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+
+  #panel { grid-area: panel; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .card { position: relative; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--hair-2); background: rgb(var(--cr) / .028); }
+  #verdict { transition: border-color .3s ease, background-color .3s ease; }
+  #verdict[data-state="fail"] { border-color: rgb(var(--red-rgb) / .42); background: rgb(var(--red-rgb) / .055); }
+  #verdict[data-state="pass"] { border-color: rgb(var(--ac-rgb) / .5); background: rgb(var(--ac-rgb) / .07); }
+  .vrow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  #word { font-size: 40px; line-height: 1; font-weight: 660; letter-spacing: -0.035em; color: var(--ink-4); }
+  #verdict[data-state="fail"] #word { color: var(--red); }
+  #verdict[data-state="pass"] #word { color: var(--ac-hi); }
+  #under { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
+  #under.yours { color: var(--amber); }
+  #why { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  /* The three checks of the level side by side: what was measured, then what it is held against. */
+  #checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 12px 0 0; padding: 11px 0 0; border-top: 1px solid var(--hair-2); }
+  #checks li { position: relative; padding-left: 15px; font-size: 12.5px; font-weight: 550; color: var(--ink); }
+  #checks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .8); }
+  #checks li.bad::before { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); }
+  #checks li em, #checks li small { display: block; font: 500 11px/1.45 var(--mono); font-style: normal; white-space: nowrap; }
+  #checks li em { margin-top: 3px; color: var(--ink-2); } #checks li.bad em { color: var(--red); }
+  #checks li small { color: var(--ink-4); }
+  #official { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+  #official b { font-weight: 600; color: var(--ink); }
+  .link { padding: 0; border: 0; background: none; font: inherit; color: var(--ac-hi); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { background: none; color: var(--ink); }
+
+  #another { width: 100%; height: 50px; border-radius: 13px; font-size: 16px; font-weight: 640; letter-spacing: -0.01em; }
+  #another.nudge { animation: nudge 1.5s ease-in-out 2; }
+  @keyframes nudge { 50% { box-shadow: 0 0 0 7px rgb(var(--ac-rgb) / .22), 0 6px 22px rgb(var(--ac-rgb) / .28); } }
+  .fine { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-4); }
+  #run-now { margin-top: -6px; }
+  .fine b { font-weight: 600; color: var(--ink-2); }
+  .fine a { text-decoration: underline; text-underline-offset: 3px; }
+
+  .crow { display: flex; align-items: baseline; gap: 10px; }
+  .crow label { font-size: 13.5px; font-weight: 600; }
+  .crow small { font-size: 12px; color: var(--ink-4); }
+  .crow output { margin-left: auto; font: 500 12.5px var(--mono); color: var(--ink); white-space: nowrap; }
+  .crow output.yours { color: var(--amber); }
+  #circle-mm { display: block; width: 100%; margin: 12px 0 10px; height: 22px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btns button, .btns a.btn { height: 34px; padding: 0 14px; border-radius: 9px; font-size: 13px; line-height: 32px; }
+  #circle-note[data-on="1"] { color: var(--amber); }
+
+  #changes h4, #here h4 { margin: 0 0 8px; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+  #log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: n; }
+  #log li { counter-increment: n; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  #log li:first-child { border-top: 0; }
+  #log li::before { content: counter(n); font: 500 10.5px var(--mono); color: var(--ink-4); }
+  #log li b { font-weight: 600; color: var(--ink); margin-right: 6px; }
+  #log li[data-kind="standard"] b { color: var(--amber); }
+  #log li em { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: .06em; color: var(--ink-4); }
+  #log li em.pass { color: var(--ac-hi); } #log li em.fail { color: var(--red); }
+  .foot { margin-top: auto; padding-top: 4px; font-size: 11.5px; }
+
+  #refused { flex: 1; display: grid; place-items: center; padding: 24px; }
+  #refused .card { max-width: 520px; padding: 26px 28px; }
+  #refused h1 { margin: 0 0 10px; font-size: 24px; font-weight: 640; letter-spacing: -0.02em; }
+  #refused p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+  #refused code { overflow-wrap: anywhere; }
+
+  @media (min-width: 981px) {
+    body { height: 100dvh; overflow: hidden; }
+    #panel { overflow: auto; padding-right: 4px; margin-right: -4px; }
+  }
+  @media (min-width: 981px) and (max-height: 860px) {
+    #lead h1 { font-size: 30px; } #lead { padding-bottom: 14px; } #panel { gap: 11px; } .card { padding: 13px 16px; } #word { font-size: 34px; } #another { height: 46px; }
+  }
+  @media (max-width: 980px) {
+    header.bar { height: 50px; padding: 0 14px; gap: 9px; }
+    header.bar .co-logo, header.bar .brand-sep { display: none; }
+    header.bar .mark { display: block; }
+    header.bar nav a { padding: 7px 8px; font-size: 12.5px; }
+    main.try { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "lead" "stage" "panel"; padding: 0 14px 28px; }
+    #lead { padding: 4px 2px 14px; }
+    .eyebrow { margin-bottom: 8px; font-size: 10px; }
+    #lead h1 { font-size: 27px; }
+    #lead .say { margin-top: 8px; font-size: 13.5px; }
+    #stage { height: min(50dvh, 440px); min-height: 300px; border-radius: 16px; }
+    #panel { margin-top: 14px; }
+    .deck { left: 8px; right: 8px; bottom: 8px; gap: 10px; padding: 8px 12px 8px 8px; }
+    .deck .play { min-width: 66px; }
+    .clock { min-width: 0; font-size: 10.5px; }
+    .clock .ph-name { display: none; }
+    .foot { margin-top: 6px; }
+    /* The main action stays in reach while the verdict above it is read. */
+    .stick { position: sticky; bottom: 12px; z-index: 5; border-radius: 13px; box-shadow: 0 0 0 6px var(--bg), 0 -18px 26px 4px var(--bg); }
+  }
+  @media (prefers-reduced-motion: reduce) { #another.nudge { animation: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand-home" href="/try" title="CyberStudio">
+    <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin">
+    <img class="mark" src="/assets/cyberorigin-mark.svg" alt="CyberOrigin">
+    <span class="brand-sep"></span><span class="brand-title" aria-label="CyberStudio"><span>Cyber</span><b>Studio</b></span>
+  </a>
+  <nav aria-label="More">
+    <a href="/" id="nav-how">How it works</a>
+    <a href="https://github.com/CyberOrigin2077/CyberStudio" id="nav-github" rel="noopener">GitHub</a>
+    <a href="https://github.com/CyberOrigin2077/CyberStudio#quick-start" id="nav-install" rel="noopener">Install</a>
+  </nav>
+</header>
+<main class="try" id="try">
+  <section id="stage" aria-label="The hand, the piece and the target circle">
+    <div class="screen" id="s-dex">
+      <div class="tagline"><span class="chip sim" id="kind-chip">RECORDED SIMULATION</span><span class="chip" id="cond-chip" hidden></span></div>
+      <div class="ring-label" id="ring-label" hidden></div>
+      <div class="notice" id="notice" hidden></div>
+    </div>
+    <div class="deck glass" id="deck">
+      <button type="button" class="primary play" id="play">Play</button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Time in the run" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <div class="phases" id="phases"></div>
+        <i class="lost" id="lost" hidden></i>
+        <i class="knob" id="knob"></i>
+      </div>
+      <span class="clock" id="clock"></span>
+    </div>
+  </section>
+  <section id="lead">
+    <p class="eyebrow">Give your AI a body.</p>
+    <h1 id="question">Can you get this piece inside the circle?</h1>
+    <p class="say" id="task"></p>
+  </section>
+  <section id="panel" aria-live="polite">
+    <div class="card" id="verdict" data-state="pending">
+      <div class="vrow"><b id="word">?</b><span id="under"></span></div>
+      <p id="why"></p>
+      <ul id="checks" hidden></ul>
+      <p id="official" hidden></p>
+    </div>
+    <div class="stick"><button type="button" class="primary" id="another">Try another grip</button></div>
+    <p class="fine" id="run-now"></p>
+    <div class="card" id="circle">
+      <div class="crow"><label for="circle-mm">Target circle</label><small>radius</small><output id="circle-val" for="circle-mm"></output></div>
+      <input type="range" id="circle-mm" step="1" aria-describedby="circle-note">
+      <div class="btns"><button type="button" id="stricter">Make it stricter</button><button type="button" id="reset">Reset</button></div>
+      <p class="fine" id="circle-note"></p>
+    </div>
+    <div id="changes" hidden><h4>What changed, in order</h4><ol id="log"></ol></div>
+    <div class="card" id="here"></div>
+    <p class="fine foot" id="foot"></p>
+  </section>
+</main>
+<section id="refused" hidden>
+  <div class="card">
+    <p class="eyebrow">Give your AI a body.</p>
+    <h1>This link cannot be opened here</h1>
+    <p id="refused-why"></p>
+    <p class="fine" style="margin:0 0 18px">Nothing else is shown in its place: another task would not be the one you were sent.</p>
+    <div class="btns"><a class="btn btn-primary" id="refused-open" href="/try">Open the challenge of this copy</a><a class="btn" href="/">How it works</a></div>
+  </div>
+</section>
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script src="/assets/flow.js"></script>
+<script src="/assets/twin.js"></script>
+<script src="/assets/challenge.js"></script>
+<script>
+const { el } = Flow;
+const $ = id => document.getElementById(id);
+// The static copy has no simulation behind it: it replays the rollouts that were made with the level.
+const STATIC = !!document.documentElement.dataset.static;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLOR = { idle: 0xf3f2ec, pass: 0x3fe58c, fail: 0xff6b5e };
+let L = null, C = null, run = null, rep = null, source = 'recorded', twin = null, slots = null, scene = null, view = null, ring = null;
+let s = 0, W = 1, playing = false, last = 0, shown = 0, circle = 0, official = 0, touched = false, drag = false, act = 'run';
+const docs = new Map(), seen = new Set(), log = [];
+const live = () => !STATIC && !!L.physics_available;
+const key = () => run.id + ':' + source;
+const revealed = () => seen.has(key());
+// A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
+const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
+const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
+
+async function ask(url) {
+  const res = await fetch(url), out = await res.json().catch(() => null);
+  if (!res.ok || !out || out.error) throw new Error(out && out.error || url + ' · HTTP ' + res.status);
+  return out;
+}
+const recorded = r => docs.get(r.id) || docs.set(r.id, ask(r.replay)).get(r.id);
+
+/* ---------- the scene of the Play screen, with a circle on the table ---------- */
+async function prepare() {
+  const head = await Flow.json('/assets/scribe/scribe-twin.json'), src = await (await fetch('/assets/scribe/' + head.bin)).arrayBuffer();
+  const n = L.steps + L.settle_steps, nb = head.robot.bodies.length, ns = head.robot.sites.length, size = shape => shape.reduce((a, b) => a * b, 1);
+  const at = {}; let offset = Math.ceil(src.byteLength / 4) * 4;
+  for (const [k, shape] of Object.entries({ focus: [n, 3], reference: [n, 7], pose: [n, nb, 7], object: [n, 7], contact_point: [n, ns, 3], contact_force: [n, ns, 3] })) { at[k] = { offset, type: '<f4', shape }; offset += 4 * size(shape); }
+  const buf = new ArrayBuffer(offset); new Uint8Array(buf).set(new Uint8Array(src));
+  Object.assign(head, { steps: n, step_s: L.step_s, focus: at.focus });
+  head.object.reference = at.reference;
+  head.robot.runs = { model: { pose: at.pose, object: at.object, contact_point: at.contact_point, contact_force: at.contact_force } };
+  slots = Object.fromEntries(Object.entries(at).map(([k, d]) => [k, new Float32Array(buf, d.offset, size(d.shape))]));
+  scene = { head, buf };
+}
+const page = { get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {} };
+
+// The circle lies where the recording sets the piece down. It is drawn on the table; the check measures the centre of the piece.
+function dress() {
+  view = twin.views[0];
+  const o = (rep.steps - 1) * 7, flat = opacity => new THREE.MeshBasicMaterial({ color: CyberStage.lin(COLOR.idle), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+  const g = new THREE.Group(); g.position.set(rep.reference[o], rep.reference[o + 1], .0009);
+  const part = opacity => new THREE.Mesh(new THREE.BufferGeometry(), flat(opacity));
+  const edge = part(1), fill = part(.13), was = part(.4), dot = new THREE.Mesh(new THREE.CircleGeometry(.0015, 24), flat(.95));
+  const drop = new THREE.Mesh(new THREE.CircleGeometry(.0024, 24), flat(.95));
+  const tie = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: CyberStage.lin(COLOR.idle), transparent: true, opacity: .8 }));
+  g.add(fill, was, edge, dot);
+  view.world.add(CyberStage.decor(g), CyberStage.decor(drop), CyberStage.decor(tie));
+  ring = { g, edge, fill, was, dot, drop, tie, x: g.position.x, y: g.position.y, r: 0, goal: 0 };
+  // A narrow window keeps the width of the picture: the hand and the circle stay in it.
+  const host = $('s-dex'), wide = 1.15, half = Math.tan(13.5 * Math.PI / 180);
+  new ResizeObserver(() => {
+    const aspect = (host.clientWidth || 320) / (host.clientHeight || 240);
+    view.cam.fov = aspect < wide ? Math.min(58, 2 * Math.atan(half * wide / aspect) * 180 / Math.PI) : 27;
+    view.cam.updateProjectionMatrix(); twin.invalidate();
+  }).observe(host);
+  if (matchMedia('(pointer: coarse)').matches) { view.controls.enabled = false; view.renderer.domElement.style.touchAction = 'pan-y'; }   // a finger on the picture scrolls the page
+  view.controls.enableZoom = false;
+  // A step back and a little down from where the Play screen looks, so the start of the piece and the circle are both in the picture.
+  const t = view.controls.target, back = view.cam.position.clone().sub(t).multiplyScalar(1.2);
+  t.y -= .022; view.cam.position.copy(t).add(back); view.controls.update();
+  // The outline of where the recording has the piece ends in the middle of the circle and would read as a second one.
+  twin.ghost.material.visible = false;
+}
+function shape(r) {
+  const R = official / 1000;
+  for (const m of [ring.edge, ring.fill, ring.was]) m.geometry.dispose();
+  ring.edge.geometry = new THREE.RingGeometry(Math.max(0, r - .0016), r + .0016, 128);
+  ring.fill.geometry = new THREE.CircleGeometry(r, 96);
+  ring.was.geometry = new THREE.RingGeometry(R - .0007, R + .0007, 128);
+  ring.was.visible = Math.abs(r - R) > .0004;
+  ring.r = r;
+}
+// Where the centre of the piece is over the table now, and at the end the line from there to the centre of the circle.
+function mark() {
+  if (!ring || !rep) return;
+  const k = Math.min(rep.steps - 1, Math.max(0, Math.round(s / rep.step_s))), x = rep.object[k * 7], y = rep.object[k * 7 + 1];
+  ring.drop.position.set(x, y, .0012);
+  const p = ring.tie.geometry.attributes.position;
+  p.setXYZ(0, ring.x, ring.y, .0011); p.setXYZ(1, x, y, .0011); p.needsUpdate = true;
+  ring.tie.visible = revealed() && s >= W - .03;
+}
+function paint() {
+  if (!ring || !rep) return;
+  const v = revealed() ? Challenge.judge(rep.cell, C.success, circle) : null, color = CyberStage.lin(!v ? COLOR.idle : v.placed ? COLOR.pass : COLOR.fail);
+  for (const m of [ring.edge, ring.fill, ring.dot, ring.drop, ring.tie]) m.material.color.copy(color);
+  ring.edge.material.color.multiplyScalar(v ? 2 : 1.3);
+  ring.goal = circle / 1000;
+  if (CALM || !ring.r) shape(ring.goal);
+  const tag = $('ring-label');
+  tag.textContent = (circle === official ? 'target circle · ' : 'your circle · ') + circle + ' mm';
+  tag.dataset.tone = !v ? '' : v.placed ? 'pass' : 'fail';
+  mark(); twin.invalidate();
+}
+const at3 = new THREE.Vector3(), to3 = new THREE.Vector3();
+function label() {
+  const tag = $('ring-label'), host = $('s-dex');
+  if (!ring) { tag.hidden = true; return; }
+  view.world.updateMatrixWorld();
+  view.world.localToWorld(at3.set(ring.x, ring.y, 0));
+  to3.copy(view.cam.position).sub(at3); to3.y = 0; to3.normalize();
+  at3.addScaledVector(to3, ring.r + .003).project(view.cam);
+  const x = (at3.x * .5 + .5) * host.clientWidth, y = (-at3.y * .5 + .5) * host.clientHeight;
+  tag.hidden = at3.z > 1 || x < 0 || x > host.clientWidth || y < 40 || y > host.clientHeight - 90;
+  // Near an edge of the picture the label stays whole and is no longer centred under the circle.
+  const half = tag.offsetWidth / 2 + 8, mid = Math.min(host.clientWidth - half, Math.max(half, x));
+  tag.style.transform = `translate(${mid.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 7px)`;
+}
+
+/* ---------- one rollout on show ---------- */
+function put(doc) {
+  rep = doc; W = doc.steps * doc.step_s;
+  let note = '';
+  if (slots && Object.keys(slots).every(k => doc[k].length === slots[k].length)) {
+    for (const k in slots) slots[k].set(doc[k]);
+    if (!twin) try { twin = HandTwin(scene.head, scene.buf, { robot: $('s-dex') }, page); dress(); } catch (e) { console.warn('3D is not available:', e); twin = null; slots = null; }
+  } else slots = null;
+  if (!twin) note = '3D is not available in this browser. The verdict and the numbers beside this picture are of the same run.';
+  $('notice').hidden = !note; $('notice').textContent = note;
+  document.body.dataset.twin = twin ? '3d' : 'none';
+  phases();
+}
+function entry(e) { log.push(e); }
+function reveal() {
+  if (!rep || revealed()) return;
+  seen.add(key());
+  const open = [...log].reverse().find(e => e.kind !== 'standard' && e.ok == null);
+  if (open) open.ok = Challenge.judge(rep.cell, C.success, circle).ok;
+  if (!Challenge.judge(rep.cell, C.success, circle).ok && C.pair && !touched) $('another').classList.add('nudge');
+  paint(); render();
+}
+function finish() { setPlaying(false); seek(W); reveal(); }
+async function choose(next, first) {
+  const mine = ++shown;
+  $('another').disabled = true; $('another').classList.remove('nudge');
+  let doc = null;
+  try { doc = await recorded(next); } catch (e) { $('run-now').textContent = String(e.message || e); }
+  $('another').disabled = false;
+  if (mine !== shown || !doc) return;
+  run = next; source = 'recorded'; act = 'run';
+  put(doc);
+  if (!first || !log.length) entry({ kind: 'run', title: 'The hand moved', text: `Grip ${C.runs.indexOf(next) + 1} of ${C.runs.length}, recorded: ${next.label.toLowerCase()}`, ok: seen.has(key()) ? Challenge.judge(doc.cell, C.success, circle).ok : null });
+  history.replaceState(null, '', `${location.pathname}?c=${C.ref}&run=${encodeURIComponent(run.id)}`);
+  seek(0); paint(); render();
+  if (CALM) finish(); else setPlaying(true);
+}
+// The same policy, the same cell, simulated now by the machine that runs this Studio.
+async function again() {
+  const mine = ++shown, note = $('again-note'), was = await recorded(run);
+  $('again').disabled = true; note.dataset.state = ''; note.textContent = 'Simulating on this machine …';
+  try {
+    const t0 = performance.now(), doc = await ask(`/api/play/replay?run=${encodeURIComponent(run.id)}&rung=${C.condition.rung}&start=${C.condition.start}`), ms = performance.now() - t0;
+    if (mine !== shown) return;
+    const names = { lift_mm: 'lift', error_max_mm: 'off the path', turn_max_deg: 'turn', final_xy_mm: 'from the centre', final_speed_mm_s: 'speed at the end' };
+    const diff = Object.keys(names).filter(k => was.cell[k] !== doc.cell[k]).map(k => `${names[k]} ${was.cell[k]} → ${doc.cell[k]}`);
+    source = 'computed'; act = 'run'; seen.delete(key());
+    put(doc);
+    entry({ kind: 'computed', title: 'The hand moved', text: `Grip ${C.runs.indexOf(run) + 1}, simulated on this machine just now`, ok: null });
+    note.textContent = `Simulated here just now, answered in ${ms.toFixed(0)} ms. ` + (diff.length ? 'It differs from the recorded run: ' + diff.join(', ') + '.' : 'Every measured number is the same as in the recorded run.');
+    note.dataset.same = diff.length ? '0' : '1';
+    seek(0); paint(); render();
+    if (CALM) finish(); else setPlaying(true);
+  } catch (e) { note.textContent = String(e.message || e); note.dataset.state = 'error'; }
+  $('again').disabled = false;
+}
+function setCircle(mm) {
+  const a = C.adjustable[0], next = Math.min(a.max, Math.max(a.min, Math.round(mm)));
+  if (!revealed() || next === circle) { render(); return; }
+  const from = circle, tail = log[log.length - 1];
+  circle = next; touched = true; act = 'standard';
+  $('another').classList.remove('nudge');
+  const ok = Challenge.judge(rep.cell, C.success, circle).ok;
+  if (tail && tail.kind === 'standard') { tail.to = next; tail.ok = ok; if (tail.from === next) log.pop(); }
+  else entry({ kind: 'standard', title: 'The hand did not move', from, to: next, ok });
+  paint(); render();
+}
+
+/* ---------- what the page says ---------- */
+function render() {
+  const c = rep.cell, ck = C.success, a = C.adjustable[0], known = revealed(), v = Challenge.judge(c, ck, circle), off = Challenge.judge(c, ck), custom = circle !== official;
+  const need = Math.max(...rep.object_z_mm.reference) * ck.lifted.lift_min_fraction, lim = ck.carried.error_max_m * 1000, still = ck.placed.final_speed_max_m_s * 1000;
+  // A piece can stay with the hand and still fail the second check, and end in place and still fail the third.
+  const turned = c.error_max_mm <= lim && c.turn_max_deg > ck.carried.turn_max_deg, moving = c.final_speed_mm_s > still && c.final_xy_mm <= circle;
+  const box = $('verdict');
+  box.dataset.state = !known ? 'pending' : v.ok ? 'pass' : 'fail';
+  $('word').textContent = !known ? '?' : v.ok ? 'PASS' : 'FAIL';
+  $('under').textContent = !known ? 'watching' : custom ? `your standard · ${circle} mm circle` : `official standard · ${official} mm circle`;
+  $('under').className = known && custom ? 'yours' : '';
+  $('why').replaceChildren(...(!known ? ['Does the piece end inside the circle? The verdict shows when the hand is done. ', el('button', { type: 'button', class: 'link', id: 'skip', text: 'Skip to the end', onclick: finish })]
+    : [!v.lifted ? `The piece rose ${c.lift_mm} mm and had to rise ${need.toFixed(0)} mm, so it was not lifted. It came to rest ${far(c.final_xy_mm, 1)} from the centre of the circle.`
+      : !v.carried ? (turned ? `Lifted, then it turned ${c.turn_max_deg.toFixed(0)}° in the fingers. The limit is ${ck.carried.turn_max_deg}°.` : `Lifted, then lost on the way: it got ${far(c.error_max_mm, 1)} off the recorded path. The limit is ${lim} mm.`)
+      : !v.placed ? (moving ? `Carried, and still moving at ${c.final_speed_mm_s.toFixed(0)} mm/s at the end. The limit is ${still} mm/s.` : `Carried, then set down ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`)
+      : `Lifted, carried, and at rest ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`]));
+  const li = (name, ok, got, held, what) => el('li', { class: ok ? '' : 'bad', title: what }, [name, el('em', { text: got }), el('small', { text: held })]);
+  $('checks').hidden = !known;
+  $('checks').replaceChildren(
+    li('Lifted', v.lifted, `rose ${c.lift_mm} mm`, `needs ${need.toFixed(0)} mm`, ck.lifted.what),
+    li('Carried', v.carried, turned ? `turned ${c.turn_max_deg.toFixed(0)}°` : `${far(c.error_max_mm, 1)} off`, turned ? `limit ${ck.carried.turn_max_deg}°` : `limit ${lim} mm`, ck.carried.what),
+    li('In the circle', v.placed, moving ? `${c.final_speed_mm_s.toFixed(0)} mm/s` : `${far(c.final_xy_mm, 1)} off`, moving ? `limit ${still} mm/s` : `circle ${circle} mm`, ck.placed.what));
+  $('official').hidden = !(known && custom);
+  $('official').replaceChildren('The level still judges this run with its own ', el('b', { text: official + ' mm' }), ' circle: ', el('b', { id: 'official-word', text: off.ok ? 'PASS' : 'FAIL' }), '. Your circle changes no score.');
+
+  const i = C.runs.indexOf(run);
+  $('another').hidden = !C.pair;
+  $('run-now').replaceChildren(...(C.pair
+    ? [el('b', { text: `Grip ${i + 1} of ${C.runs.length}: ${run.label}.` }), ' Same start, same fingertips, same rules. ' + (source === 'computed' ? 'Simulated on this machine just now.' : 'Recorded: switching computes nothing.')]
+    : [el('b', { text: run.label + '.' }), ' ' + C.gap]));
+
+  const input = $('circle-mm');
+  Object.assign(input, { min: a.min, max: a.max, value: circle, disabled: !known });
+  $('circle-val').textContent = circle + ' mm' + (custom ? ' · yours' : ' · official');
+  $('circle-val').className = custom ? 'yours' : '';
+  $('stricter').disabled = !known || !a.steps.some(x => x < circle);
+  $('reset').disabled = !known || !custom;
+  $('reset').textContent = `Reset to ${official} mm`;
+  // The line says what the last change was: after another grip it is no longer true that only the standard changed.
+  $('circle-note').dataset.on = known && act === 'standard' ? '1' : '0';
+  $('circle-note').textContent = !known ? 'Watch the run to the end first. Then shrink the circle, and the same motion is judged again.'
+    : act === 'standard' ? 'Only the standard changed. The hand did not move.' : 'Shrink the circle and the same motion is judged again. Nothing is simulated, and the hand does not move.';
+
+  $('kind-chip').textContent = source === 'computed' ? 'SIMULATED JUST NOW · THIS MACHINE' : 'RECORDED SIMULATION';
+  $('kind-chip').className = 'chip ' + (source === 'computed' ? 'calc' : 'sim');
+  const full = $('to-play'); if (full) full.href = `${C.links.play}&run=${encodeURIComponent(run.id)}`;
+
+  $('changes').hidden = log.length < 2;
+  $('log').replaceChildren(...log.map(e => el('li', { 'data-kind': e.kind }, [
+    el('span', {}, [el('b', { text: e.title }), e.kind === 'standard' ? `Circle ${e.from} → ${e.to} mm, same run judged again` : e.text]),
+    el('em', { class: e.ok == null ? '' : e.ok ? 'pass' : 'fail', text: e.ok == null ? 'WATCHING' : e.ok ? 'PASS' : 'FAIL' })])));
+
+  Object.assign(document.body.dataset, { run: run.id, source, verdict: !known ? 'pending' : v.ok ? 'pass' : 'fail', official: off.ok ? 'pass' : 'fail', circle: String(circle), changes: String(log.length) });
+}
+function drawHere() {
+  const full = el('a', { class: 'btn', id: 'to-play', href: C.links.play, text: 'Open the full level' });
+  if (live()) return $('here').replaceChildren(el('h4', { text: 'On this machine' }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'again', text: 'Run it again on this machine', onclick: again }), full]),
+    el('p', { class: 'fine', id: 'again-note', text: 'This Studio can simulate. Running it again computes the same grip now, on this machine, and says whether the numbers match the recording.' }));
+  $('here').replaceChildren(el('h4', { text: STATIC ? 'What this page can do' : 'On this machine' }),
+    el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip: that needs the app on your own machine, on a CPU.'
+      : 'numpy and mujoco are not installed for the Python that runs this Studio, so this page replays recorded simulations and cannot run a new one.' }),
+    el('div', { class: 'btns' }, [full, el('a', { class: 'btn', id: 'to-install', href: 'https://github.com/CyberOrigin2077/CyberStudio#quick-start', rel: 'noopener', text: 'Install it' })]));
+}
+
+/* ---------- one clock, in seconds of simulation ---------- */
+function phases() {
+  const T = L.timeline, n = rep.steps, list = [['reach', 0, T.first_touch_step], ['grasp', T.first_touch_step, T.unpin_step], ['carry', T.unpin_step, T.release_step], ['let go', T.release_step, T.reference_steps], ['hold', T.reference_steps, n]];
+  $('phases').replaceChildren(...list.map(([name, a, b]) => el('div', { class: 'ph', style: `flex:${b - a}`, 'data-a': a, 'data-b': b, 'data-name': name }, [el('span', { text: name }), el('i', {}, [el('b')])])));
+  // Where the piece first gets further from the recorded path than the carry check allows.
+  const lim = C.success.carried.error_max_m * 1000, er = rep.object_error_mm;
+  let lost = -1;
+  for (let k = T.first_touch_step; k < T.release_step && lost < 0; k++) if (er[k] > lim) lost = k;
+  const tick = $('lost');
+  tick.hidden = lost < 0; tick.dataset.step = lost;
+  if (lost >= 0) { tick.style.left = (100 * lost / n) + '%'; tick.title = `The piece is more than ${lim} mm off the recorded path from ${(lost * rep.step_s).toFixed(2)} s on`; }
+  $('track').setAttribute('aria-valuemax', W.toFixed(2));
+  fit(); head();
+}
+function fit() { for (const ph of $('phases').children) { const name = ph.firstChild; name.style.visibility = ''; name.style.visibility = name.scrollWidth > name.clientWidth + 1 ? 'hidden' : ''; } }
+function head() {
+  if (!rep) return;
+  const n = rep.steps, k = s / rep.step_s;
+  let name = '';
+  for (const ph of $('phases').children) {
+    const a = Number(ph.dataset.a), b = Number(ph.dataset.b), on = k >= a && (k < b || b === n);
+    ph.querySelector('b').style.width = (100 * Math.min(1, Math.max(0, (k - a) / (b - a)))).toFixed(1) + '%';
+    ph.classList.toggle('now', on); if (on) name = ph.dataset.name;
+  }
+  $('knob').style.left = (100 * s / W).toFixed(2) + '%';
+  $('clock').replaceChildren(el('span', { class: 'ph-name', text: name + ' · ' }), s.toFixed(1) + ' / ' + W.toFixed(1) + ' s');
+  $('track').setAttribute('aria-valuenow', s.toFixed(2));
+}
+function seek(next) { s = Math.min(W, Math.max(0, next)); if (twin) twin.invalidate(); mark(); head(); }
+function setPlaying(on) {
+  if (on && rep && s >= W - .01) seek(0);
+  playing = on && !!rep;
+  $('play').textContent = playing ? 'Pause' : s >= W - .01 ? 'Replay' : 'Play';
+  document.body.dataset.playing = playing ? '1' : '0';
+}
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing) {
+    s += dt;
+    if (s >= W) { s = W; setPlaying(false); reveal(); }
+    if (twin) twin.invalidate(); mark(); head();
+  }
+  if (ring && Math.abs(ring.goal - ring.r) > 2e-5) { shape(Math.abs(ring.goal - ring.r) < 2e-4 ? ring.goal : ring.r + (ring.goal - ring.r) * Math.min(1, dt * 11)); twin.invalidate(); }
+  if (twin) { twin.frame(); label(); }
+  requestAnimationFrame(tick);
+}
+
+$('play').onclick = () => setPlaying(!playing);
+$('another').onclick = () => choose(C.runs[(C.runs.indexOf(run) + 1) % C.runs.length]);
+$('circle-mm').oninput = e => setCircle(Number(e.target.value));
+$('stricter').onclick = () => setCircle(C.adjustable[0].steps.find(x => x < circle));
+$('reset').onclick = () => setCircle(official);
+const track = $('track'), at = e => { const box = track.getBoundingClientRect(); return (e.clientX - box.left) / box.width * W; };
+const scrub = e => { const t = at(e); seek(t); if (t >= W) reveal(); };
+track.addEventListener('pointerdown', e => { if (!rep) return; track.setPointerCapture(e.pointerId); drag = true; setPlaying(false); scrub(e); });
+track.addEventListener('pointermove', e => { if (drag) scrub(e); });
+track.addEventListener('pointerup', () => { drag = false; setPlaying(false); });
+addEventListener('keydown', e => {
+  if (!rep || /^(TEXTAREA|INPUT|BUTTON|A)$/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'End') { e.preventDefault(); finish(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * rep.step_s * (e.shiftKey ? 10 : 1)); if (s >= W) reveal(); }
+});
+new ResizeObserver(fit).observe(track);
+
+function refuse(why) {
+  $('try').hidden = true; $('refused').hidden = false;
+  $('refused-why').textContent = why.error;
+  Object.assign(document.body.dataset, { state: 'refused', reason: why.reason || '' });
+}
+(async () => {
+  try {
+    const [list, level] = await Promise.all([Challenge.list(), ask('/api/play/level')]);
+    L = level;
+    const q = Flow.query, found = Challenge.resolve(list, q.get('c'));
+    if (found.error) refuse(found);
+    else {
+      C = found; official = C.adjustable[0].official; circle = official;
+      document.body.dataset.live = live() ? '1' : '0';
+      const cond = C.condition;
+      $('question').textContent = C.question;
+      $('task').textContent = 'A simulated CyberDex hand copies one recorded human grasp: take the piece, carry it, set it down in the circle.';
+      $('cond-chip').hidden = false;
+      $('cond-chip').textContent = `FRICTION ${cond.pad_friction.toFixed(2)} · START ${cond.start + 1} (${signed(cond.start_mm[0])}, ${signed(cond.start_mm[1])} mm)`;
+      $('foot').textContent = `Simulation only: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. No real hand was moved. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
+      drawHere();
+      const asked = q.get('run'), first = C.runs.find(r => r.id === asked) || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
+      await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
+      await choose(first, true);
+      // A run the link names and this copy does not hold is said, and the task stays the same.
+      if (asked && first.id !== asked) { $('notice').hidden = false; $('notice').textContent = `The link names a run called ${asked.slice(0, 40)}, and this copy holds no rollout of it for this challenge. The run on show is ${first.label.toLowerCase()}.`; setTimeout(() => { $('notice').hidden = true; }, 6000); }
+      for (const r of C.runs) recorded(r).catch(() => {});
+      document.body.dataset.state = 'ok';
+      requestAnimationFrame(tick);
+    }
+  } catch (e) { refuse({ error: String(e.message || e), reason: 'load' }); }
+  document.body.dataset.ready = 'try';
+})();
+</script>
+</body>
+</html>

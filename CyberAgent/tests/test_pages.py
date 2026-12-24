@@ -65,7 +65,7 @@ class CopyTests(unittest.TestCase):
     def test_every_screen_of_the_flow_is_a_folder_and_the_practice_screens_are_left_out(self):
         routes = pages.routes()
         self.assertEqual(self.count["screens"], len(routes))
-        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/measure", "/memory"):
+        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/measure", "/memory", "/play", "/try"):
             self.assertIn(route, routes)
             html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count("const BASE = '/CyberStudio';"), 1, route)
@@ -110,6 +110,19 @@ class CopyTests(unittest.TestCase):
         self.assertIn("ego_full.mp4", media["files"])
         for name in media["files"]:
             self.assertTrue((self.out / "media" / name).is_file(), name)
+
+    def test_the_first_screen_reads_its_challenges_from_a_file_of_the_copy(self):
+        listed = json.loads((self.out / "api" / "play" / "challenge.json").read_text(encoding="utf-8"))
+        self.assertTrue(listed["default"])
+        self.assertTrue(any(c["pair"] for c in listed["challenges"]))
+        for c in listed["challenges"]:
+            self.assertEqual(c["links"], {"try": f"{BASE}/try/?c={c['ref']}", "play": f"{BASE}/play/?c={c['ref']}"})
+            for address in (c["links"]["try"], c["links"]["play"], *(r["replay"] for r in c["runs"])):
+                self.assertTrue(self.file_of(address).is_file(), address)
+        page = (self.out / "try" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Can you get this piece inside the circle?", page)
+        self.assertIn(f'<a href="{BASE}/" id="nav-how">', page)
+        self.assertTrue((self.out / "assets" / "challenge.js").is_file())
 
     def test_every_physics_download_has_its_file(self):
         self.assertTrue(self.file_of(BASE + "/api/physics/parameters").is_file())

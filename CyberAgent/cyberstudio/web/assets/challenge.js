@@ -1,0 +1,32 @@
+/* A challenge is one cell of a physics level: its conditions, what counts as success, the rollouts that can be
+   watched, and the one standard a visitor may change. The first screen and the play screen both read it here, so
+   a link opens the same task on both. The description is made by `cyberstudio/play/challenge.py`.
+
+   Challenge.list()            every challenge this copy can show
+   Challenge.resolve(doc, ref) the challenge a reference names, or { error, reason } when this copy cannot open it.
+                               A reference that cannot be opened is never replaced by another task.
+   Challenge.judge(cell, checks, circleMm)
+                               the verdict of one rollout from what was measured, with the circle of the level or
+                               one of your own. Lifting and carrying are read as the rollout decided them. */
+(() => {
+  'use strict';
+  const REF = /^([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d{1,3})-(\d{1,3})(?:@([0-9a-f]{8,64}))?$/;
+  let asked = null;
+  function list() { return asked || (asked = Flow.json('/api/play/challenge')); }
+  function resolve(doc, ref) {
+    const text = String(ref || '').trim(), m = REF.exec(text);
+    if (!text) return doc.challenges.find(c => c.id === doc.default) || { error: 'This copy holds no rollout to show a challenge with.', reason: 'cell' };
+    if (!m) return { error: `"${text.slice(0, 80)}" is not a challenge reference. One looks like ${doc.level}-2-1.`, reason: 'format', ref: text.slice(0, 80) };
+    if (m[1] !== doc.level) return { error: `This copy has no level named ${m[1]}. It has: ${doc.level}.`, reason: 'level', ref: text };
+    if (m[4] && !doc.level_sha256.startsWith(m[4]))
+      return { error: `The link was made with version ${m[4].slice(0, 12)} of the level ${m[1]}. This copy has version ${doc.version}, so the conditions and the scores may differ.`, reason: 'version', ref: text };
+    const found = doc.challenges.find(c => c.id === `${m[1]}-${Number(m[2])}-${Number(m[3])}`);
+    return found || { error: `This copy holds no rollout of the cell ${m[1]}-${Number(m[2])}-${Number(m[3])}. On your own machine every cell can be played.`, reason: 'cell', ref: text };
+  }
+  function judge(cell, checks, circleMm) {
+    const limit = circleMm == null ? checks.placed.final_xy_max_m * 1000 : Number(circleMm);
+    const placed = cell.final_xy_mm <= limit && cell.final_speed_mm_s <= checks.placed.final_speed_max_m_s * 1000;
+    return { lifted: !!cell.lifted, carried: !!cell.carried, placed, ok: !!cell.lifted && !!cell.carried && placed };
+  }
+  window.Challenge = { list, resolve, judge };
+})();
