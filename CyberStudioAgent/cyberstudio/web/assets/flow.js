@@ -23,6 +23,7 @@
     { id: 'physics', n: '03', rgb: '64 208 232', pair: 'mimic', name: 'CyberPhysics', href: '/pinch', role: 'Physical parameter learning', views: [
       { id: 'pinch', name: 'Pinch', href: '/pinch', hint: 'The measure of the stage: one grasp, the glove against simulated contact, touch by touch' },
       { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets' },
+      { id: 'attributes', name: 'Attributes', href: '/attributes', hint: 'Hand attributes: named ways for a hand to take an object, each tried on every object of the package' },
       { id: 'diag', name: 'Diag', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
     ], pages: [
       { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Fingertip friction, fitted at an assumed mass so that the replay carries the piece' },

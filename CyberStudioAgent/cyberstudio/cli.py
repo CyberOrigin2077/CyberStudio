@@ -9,6 +9,7 @@ cyberstudio — command line.
   cyberstudio connect [app]             Add this copy to Claude, ChatGPT or Claude Code, and say what was written
   cyberstudio practice [--seed N]       Practice the Assembling Christmas chain or one of its policies
   cyberstudio play [run|search|clip|board|submit]   Physics level: your own policy on a recorded grasp, in CPU MuJoCo
+  cyberstudio attributes [cell|matrix]  Hand attributes: named ways to take an object, each tried on every object, in CPU MuJoCo
   cyberstudio verify <certificate.json> Re-run a practice or a physics level from its certificate and compare
   cyberstudio skill list|info|validate  Inspect and check skill packages
   cyberstudio plan <skill>              Commands that train and evaluate a skill in physics (CUDA machine)
@@ -352,6 +353,45 @@ def _cmd_play(args) -> int:
     _print(result) if args.json else _show(view.score_view(st, result, title))
     return 0
 
+def _cmd_attributes(args) -> int:
+    from .attributes import catalog, view
+    from .play.level import require_physics
+    st = _style(args)
+    if args.action == "info":
+        out = catalog.overview()
+        _print(out) if args.json else _show(view.matrix_view(st, out))
+        return 0
+    shipped = catalog.load()
+    if args.action == "cell":
+        if not args.object or not args.attribute:
+            print("usage: cyberstudio attributes cell <object> <attribute> [--search] [--json]", file=sys.stderr)
+            return 2
+        object_id, attribute_id = catalog.known_object(args.object), catalog.attribute(args.attribute)["id"]
+        require_physics()
+        from .attributes import matrix
+        if args.search and sys.stderr.isatty() and not args.json:
+            print("Searching the settings of the cell again, about 20 s on a laptop ...", file=sys.stderr)
+        out = matrix.cell(object_id, attribute_id, shipped=catalog.shipped_cell(shipped, object_id, attribute_id), search=args.search)
+        _print(out) if args.json else _show(view.cell_view(st, out, shipped["pad_friction"], catalog.name_of(object_id)))
+        return 0
+    require_physics()
+    from .attributes import matrix
+    if sys.stderr.isatty() and not args.json:
+        print("Every attribute on every object, a few minutes with one process per core ...", file=sys.stderr)
+    doc = matrix.run(args.jobs)
+    doc["code_sha256"] = catalog.fingerprint()
+    differ = [f"{row['id']} {aid}" for row in doc["objects"] for aid, cell in row["cells"].items()
+              if not matrix.same(cell, catalog.shipped_cell(shipped, row["id"], aid) or {})]
+    if args.out:
+        Path(args.out).write_text(json.dumps(doc) + "\n", encoding="utf-8")
+    if args.json:
+        _print({**doc, "differs_from_shipped": differ})
+        return 0
+    shown = {**doc, "objects": [{**o, "name": catalog.name_of(o["id"])} for o in doc["objects"]], "totals": catalog.totals(doc),
+             "physics_available": True, "physics_missing": "", "same_code": True}
+    _show(view.matrix_view(st, shown) + view.compare_view(st, doc, shipped, differ) + ([f"  Written to {args.out}"] if args.out else []))
+    return 0
+
 def _cmd_arena(args) -> int:
     from . import __version__, arena
     from .workspace import PhysicalWorkspace
@@ -588,6 +628,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=_cmd_play)
 
+    p = sub.add_parser("attributes", help="Hand attributes: named ways for a hand to take an object, each tried on every object in CPU MuJoCo")
+    p.add_argument("action", nargs="?", default="info", choices=["info", "cell", "matrix"],
+                   help="info: the matrix that ships with the package (default). cell: run one cell again on this machine. "
+                        "matrix: run every cell again and compare with the shipped matrix")
+    p.add_argument("object", nargs="?", help="cell: the object, as `cyberstudio attributes --json` names it")
+    p.add_argument("attribute", nargs="?", help="cell: the attribute, named shape.approach.axis.region")
+    p.add_argument("--search", action="store_true", help="cell: search the settings of the grasp again instead of scoring the shipped one")
+    p.add_argument("--jobs", type=int, default=0, help="matrix: how many processes (default: one per core, less one)")
+    p.add_argument("--out", default=None, help="matrix: also write the matrix to this file")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=_cmd_attributes)
     p = sub.add_parser("arena", help="Stage-level arena: rules, boards, submit, verify or add an entry")
     p.add_argument("action", choices=["rules", "board", "submit", "verify", "add"])
     p.add_argument("file", nargs="?", help="Entry file (verify, add)")

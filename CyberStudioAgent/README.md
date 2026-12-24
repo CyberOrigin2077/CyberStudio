@@ -22,6 +22,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberPhysics · Friction fit | `/fit` | Opened from Pinch. Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
 | CyberPhysics · Plate slide | `/slide` | Opened from Objects (the sliding friction of the plate) and from Pinch. Study 01, a pilot of the Pinch method on an object: the head camera, the tracked plate and the glove signal of each hand on one clock of 26 s, the 41 frames in which the plate coasts with no glove near, and the friction fitted to them (0.30). The fit is replayed in MuJoCo with the plate alone: which friction the simulated plate needs to slow like the samples, and whether it stays on the table |
 | CyberPhysics · Objects | `/physics/recordings` | **Bench**: ten interactive CyberDex scenes with object and simulation downloads and a ten-second reference for each scene. The **Parameters** tab lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence; the selected object shows which of its values were taken from the recording, and its mass and friction carry the same mark. The first row is about the hand and not about the scene: the fingertip friction fitted in Pinch, under the same labels. A mass that is still a prior is marked as open to the Pinch method: a recorded lift would constrain it together with that friction. Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. 22 of the 23 mass values and 28 of the 29 sliding-friction values are priors. **Salon**: six things of the Christmas room close up, to take, pinch and stroke |
+| CyberPhysics · Attributes | `/attributes` | Which ways of taking an object work for one CyberDex hand. 24 named ways (hand shape, approach, closing axis, place on the object) are each tried on 16 objects of the scenes of Objects in CPU MuJoCo: close, lift 120 mm, hold one second, 20 trials per cell. The matrix shows how many trials held, a cell opens with a picture of its rollout, and a cell that cannot be tried says why. With `numpy` and `mujoco` installed a cell runs again on your machine from the screen |
 | CyberPhysics · Diag | `/physics` | Material probes: one hand touching rigid and soft objects, and bending and pinching a foam slice, with forces, friction and deformation checked against the simulation's own inputs |
 | CyberMimic · Hands | `/mimic` | The 22 steps of the recording as references for two CyberDex hands, in a 3D room that can be turned: each with the policy that was trained for it, how long that took and its training curve. The list ends with the pinch that was only replayed |
 | CyberMimic · Whole body | `/mimic#body` | Four whole-body tasks with CyberDex or Wuji2 hands in the same 3D room, a planned control played back in physics |
@@ -224,6 +225,7 @@ cyberstudio practice --seed 42               # a fixed seed repeats the run exac
 cyberstudio practice --agent-model <model>   # record who directed the run (declared)
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
 cyberstudio play [run|search|clip|board|submit]   # the physics level: a policy of your own, in CPU simulation (needs numpy and mujoco)
+cyberstudio attributes [cell|matrix]         # hand attributes: 24 ways to take an object, each tried on 16 objects in CPU simulation
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio backends                         # which practice backends work on this machine
@@ -431,6 +433,48 @@ The public board of this repository is not open yet. The mechanics were run end 
 
 The level's files are in `cyberstudio/play/levels/pinch/`. `tools/pipeline/level.py` writes them from the pinch scene, checks that the level's model is that scene, and writes the rollouts the static copy shows.
 
+## Hand attributes
+
+`cyberstudio attributes` asks a plainer question than the level: which ways of taking an object work for one CyberDex hand at all. An attribute is one named way for a hand to act on an object. The first layer is `pick`: take the object from a table, lift it and hold it. A pick attribute is named `shape.approach.axis.region`:
+
+| Part | Values |
+| --- | --- |
+| shape | `pinch2` (thumb and index), `tripod` (thumb, index, middle) or `pinch5` (thumb and four fingers) |
+| approach | `top`, down onto the object, or `side`, in along the table |
+| axis | the fingers close across the `narrow` or the `wide` width of the object |
+| region | at the `centre` of mass, or near one `end` |
+
+That is 24 attributes. Each is tried on the 16 distinct rigid objects of the scenes in Objects, and nothing is tuned per object. A cell of the matrix is one attribute on one object: the hand comes in, closes, lifts 120 mm and holds for one second. A trial counts as held when the object rose with the hand, is off the table, and neither slipped in the hand nor was still moving at the end of the hold. A cell is 20 trials: four pad frictions (0.3, 0.5, 0.7 and 1.0), each from five starts a few millimetres off. Every cell is scored twice: with the default settings, and with the best of nine settings of depth and squeeze, which a search picks on five other starts.
+
+```bash
+cyberstudio attributes                                            # the matrix that ships, as a table; needs nothing installed
+cyberstudio attributes --json                                     # the same as data: every cell with its counts
+cyberstudio attributes cell bottle-cap tripod.top.narrow.centre   # run one cell again here, a few seconds (needs numpy and mujoco)
+cyberstudio attributes cell <object> <attribute> --search         # search its settings again as well, about 20 s
+cyberstudio attributes matrix --out pick.json                     # the whole matrix again, a few minutes with one process per core
+cyberstudio run --open                                            # then open /attributes
+```
+
+The screen at `/attributes` (**CyberPhysics → Attributes**) draws the matrix: one row per object, one column per attribute, the number of trials held in each cell. A cell opens with a picture of the end of one rollout, or a short clip for eight of them, with its counts by pad friction, where its trials ended and the setting the search kept. A cell that could not be tried says why. **Run it again here** plays the cell on your machine and says whether the counts are those of the matrix that ships. The same over HTTP: `GET /api/attributes/pick`, and `POST /api/attributes/cell` with `{"object": ..., "attribute": ..., "search": false}`.
+
+What the matrix that ships says (made on one machine, MuJoCo 4.2.0):
+
+- 128 of the 384 cells could be tried. The other 256 say why not: the object is wider than the hand opens (81), the hand would be in the table (77), the object is too flat for the fingers to close on (60), the open hand would start inside the object (32), or there is nothing to close on at that place (6). Four objects have no cell at all: the key blade, the key ring, the basin and the plate.
+- 834 of 2,560 trials held after the search, 604 with the default settings. 38 cells hold in at least half of their trials, 29 never hold.
+- The search made 9 cells worse on the starts it did not see. It is a first pass over nine settings, not an optimiser.
+
+What it does not say:
+
+- **Simulation only.** No real hand has run any of this, and the numbers are not a claim about one.
+- **The servo gains are placeholders.** The fingers close to a position, not to a force. Grip forces of tens of newtons on objects of a few grams are a sign of that.
+- **The pad friction is swept, not measured.** It stands in for the whole hand.
+- **A floating left hand with no arm**, rigid objects, an ideal table. Reach and arm collisions are not checked, and a round piece that stands upright does so only because of that table.
+- **Held is judged for one second.** Longer holds and carrying are not tested.
+- **One layer, one hand, sixteen objects.** Placing, object on object and two hands are not in yet, and no skill is deposited from a cell.
+- The same cell gives the same counts every time on one machine. Whether another processor or MuJoCo version does has not been checked. `cyberstudio attributes cell` says so when the counts differ.
+- The matrix carries a hash of the code and files that made it. The command and the screen say when the code of a copy differs from it.
+
+The code is in `cyberstudio/attributes/`: `spec.py` holds what is tried and how it is scored, `catalog.py` reads the matrix with the standard library alone. `python tools/attributes/build.py` writes the matrix, a picture of every cell and the clips into `cyberstudio/web/assets/attributes/` (the file `pick.json` is a `cyberstudio.hand-attributes/v1` document). It needs numpy and mujoco, and for the pictures ffmpeg and an OpenGL context that opens without a window. The pictures were drawn on macOS only.
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.
@@ -452,9 +496,10 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 ```
 
 - The screens, the 3D scenes, the recordings and the downloads are the same as in the local app. Every address a screen names gets `--base` in front, and a screen becomes a folder (`/pinch/`).
-- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
+- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`, `/api/attributes/pick`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
 - The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
 - The physics level (`/play/`) is in the copy without its simulation: it replays the rollouts that `tools/pipeline/level.py` wrote into `web/assets/play/`, and says how to run the level on your own machine.
+- Attributes (`/attributes/`) is in the copy without its simulation too: it shows the matrix and the pictures that ship, and says how to run a cell on your own machine.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
 `.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
@@ -507,14 +552,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # about 260 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
+python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed and the physics level and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 69 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 76 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

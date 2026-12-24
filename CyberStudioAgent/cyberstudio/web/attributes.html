@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · Attributes</title>
+<style>
+  :root { --held: var(--ac-rgb); --moves: 243 242 236; --lost: var(--amber-rgb); --nogrip: var(--red-rgb); --knocked: 159 198 232; }
+  .desk { grid-template-columns: minmax(0, 1fr) 388px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "mx insp" "find insp"; }
+  #mx { grid-area: mx; } #find { grid-area: find; } #insp { grid-area: insp; }
+
+  /* The matrix: one row per object, one column per attribute. The rows share the height of the pane. */
+  #mx .pane-b { padding: 0 14px 12px; overflow: auto; display: flex; flex-direction: column; }
+  table.m { flex: 1 1 auto; width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+  table.m col.o { width: 156px; } table.m col.r { width: 46px; }
+  table.m th { padding: 0; font: 500 10px/1.2 var(--mono); color: var(--ink-4); text-align: center; white-space: nowrap; overflow: hidden; }
+  table.m thead tr { height: 18px; }
+  table.m thead tr.g1 { height: 22px; } table.m thead tr.g1 th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--hair-2); }
+  table.m thead tr.g1 th small { font: 450 10.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-4); margin-left: 8px; }
+  table.m thead tr.g2 th { letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  table.m .s8 { border-left: 10px solid transparent; } table.m .s4 { border-left: 4px solid transparent; }
+  table.m td { padding: 0; height: 19px; }
+  /* The label takes no part in the height of its row: the rows are as tall as the pane lets them be. */
+  td.o { position: relative; overflow: hidden; }
+  .orow { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; cursor: default; }
+  .orow img { height: 100%; max-height: 30px; aspect-ratio: 4 / 3; flex: none; object-fit: cover; border-radius: 4px; border: 1px solid var(--hair-2); background: var(--well); }
+  .orow b { font: 540 12px var(--sans); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+  tr.on .orow b { color: var(--ink); }
+  td.c { position: relative; border-radius: 4px; text-align: center; font: 500 11px/1 var(--mono); cursor: pointer; background-clip: padding-box; transition: transform .1s ease; font-feature-settings: "tnum" 1; }
+  td.c:hover { transform: scale(1.12); z-index: 2; box-shadow: 0 0 0 1px var(--ink-3); }
+  td.c.na { color: rgb(var(--cr) / .26); font-size: 9.5px; background-image: repeating-linear-gradient(135deg, rgb(var(--cr) / .022) 0 4px, rgb(var(--cr) / .05) 4px 8px); }
+  td.c.zero { background-color: rgb(var(--red-rgb) / .09); color: rgb(var(--red-rgb) / .75); }
+  td.c.sel { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 3; }
+  td.c i { position: absolute; top: 2px; right: 3px; font: 500 6.5px/1 var(--mono); font-style: normal; opacity: .9; }
+  td.c i.dn { color: var(--amber); }
+  td.c u { position: absolute; left: 22%; right: 22%; bottom: 1px; height: 2px; border-radius: 1px; background: currentColor; opacity: .7; }
+  td.r { font: 500 10.5px var(--mono); color: var(--ink-3); text-align: right; white-space: nowrap; }
+  tr.foot td { height: 20px; font: 500 10px var(--mono); color: var(--ink-4); text-align: center; white-space: nowrap; overflow: hidden; }
+  tr.foot td.o { text-align: left; letter-spacing: 0.08em; text-transform: uppercase; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--ink-4); white-space: nowrap; overflow: hidden; }
+  .legend .ramp { display: inline-flex; gap: 2px; margin: 0 5px; vertical-align: -2px; }
+  .legend .ramp b { width: 13px; height: 11px; border-radius: 2px; }
+  .legend code { font: 500 10.5px var(--mono); color: var(--ink-2); }
+  .legend .dot { display: inline-block; width: 11px; height: 2px; border-radius: 1px; background: var(--ink-2); margin-right: 6px; vertical-align: 3px; }
+
+  /* What the numbers say: four columns under the matrix. */
+  #find .pane-b { display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); gap: 0 26px; padding: 2px 18px 14px; overflow: hidden; }
+  #find h4 { margin: 0 0 8px; font: 500 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #find .more h4 { margin-top: 10px; }
+  .head .big { font-size: 38px; color: var(--ac-hi); }
+  .head .cap { margin-top: 6px; font-size: 12px; }
+  .head .cap b { color: var(--ink-2); font-weight: 540; }
+  .facts { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin-top: 9px; font-size: 11.5px; color: var(--ink-4); }
+  .facts b { font: 500 11px var(--mono); color: var(--ink); text-align: right; white-space: nowrap; }
+  .facts b em { font-style: normal; color: var(--ink-4); }
+  .bar { display: grid; grid-template-columns: 82px minmax(0, 1fr) 58px; gap: 10px; align-items: center; height: 18px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .bar .tr { position: relative; height: 9px; border-radius: 5px; background: rgb(var(--cr) / .06); }
+  .bar .tr b { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, rgb(var(--ac-rgb) / .5), var(--ac)); }
+  .bar .tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--ink); }
+  .bar .pc { font: 500 11px var(--mono); color: var(--ink); text-align: right; }
+  .bar .pc small { color: var(--ink-4); font-size: 10px; margin-left: 4px; }
+  .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgb(var(--cr) / .06); }
+  .stack b { height: 100%; }
+  .stack-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-4); margin: 6px 0 3px; }
+  .ends { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+  .ends i, .keyrow i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 7px; }
+  .ends b { font: 500 11px var(--mono); color: var(--ink); text-align: right; }
+  .ends b em { font-style: normal; color: var(--ink-4); }
+  .why { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 11.5px; color: var(--ink-4); }
+  .why b { font: 500 11px var(--mono); color: var(--ink); margin-right: 5px; }
+
+  /* The cell that is open. */
+  #insp .pane-b { padding: 0 0 18px; }
+  .shot { position: relative; aspect-ratio: 4 / 3; background: var(--well); overflow: hidden; }
+  .shot img, .shot video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shot .verdict { position: absolute; left: 14px; bottom: 12px; z-index: 2; }
+  .shot .verdict .chip { background-color: rgb(7 12 10 / .78); backdrop-filter: blur(8px); }
+  .body { padding: 14px 18px 0; }
+  .who { display: flex; align-items: baseline; gap: 10px; }
+  .who b { font-size: 17px; font-weight: 620; letter-spacing: -0.01em; }
+  .who code { font: 500 11.5px var(--mono); color: var(--ac-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score { display: flex; align-items: flex-end; gap: 14px; margin-top: 12px; }
+  .score .big { font-size: 44px; }
+  .score .was { padding-bottom: 5px; font: 500 11.5px/1.5 var(--mono); color: var(--ink-4); }
+  .score .was b { display: block; font-weight: 500; color: var(--ink-2); }
+  .how { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-4); }
+  .fr { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 5px 12px; align-items: center; font: 500 11px var(--mono); color: var(--ink-3); }
+  .fr .hd { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+  .pips { display: flex; gap: 3px; align-items: center; }
+  .pips b { width: 17px; height: 9px; border-radius: 2px; background: rgb(var(--cr) / .07); }
+  .pips b.on { background: var(--ac); } .pips.base b.on { background: rgb(var(--cr) / .5); }
+  .pips span { margin-left: 5px; color: var(--ink); }
+  .keyrow { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 11.5px; color: var(--ink-4); }
+  .again { display: flex; gap: 8px; margin-top: 14px; }
+  .again button { flex: 1; }
+  #local { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+  #local b { color: var(--ink); font-weight: 560; }
+  #local.same b { color: var(--ac-hi); } #local.differs b { color: var(--amber); }
+  .cmd { margin-top: 8px; padding: 9px 12px; border-radius: 8px; background: var(--well); border: 1px solid var(--hair-2); }
+  .cmd code { display: block; font: 11.5px/1.7 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .reason { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  @media (max-width: 1320px) { .desk { grid-template-columns: minmax(0, 1fr) 348px; } #find .pane-b { grid-template-columns: 180px repeat(2, minmax(0, 1fr)); } #find .col4 { display: none; } .legend .opt { display: none; } table.m col.o { width: 128px; }
+    table.m .s8 { border-left-width: 6px; } table.m .s4 { border-left-width: 3px; } table.m thead tr.g3 th { font-size: 9px; letter-spacing: -0.03em; } }
+  /* A low window keeps every row of the matrix in view: the rows get lower and the second half of the sums goes. */
+  @media (max-height: 820px) { table.m td { height: 15px; } td.c { font-size: 10px; } table.m thead tr { height: 15px; } table.m thead tr.g1 { height: 19px; } tr.foot td { height: 16px; }
+    #find .more, .head .facts { display: none; } .head .big { font-size: 30px; } #find .pane-b { padding-bottom: 10px; } }
+  @media (max-width: 1080px), (max-height: 600px) { #find .pane-b { overflow: visible; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit" id="mx" aria-label="Objects by attributes">
+    <div class="pane-h">
+      <h3>Held, of <span id="per"></span> trials per cell</h3>
+      <div class="seg" id="plan"><button type="button" data-plan="improved" class="on">After the search</button><button type="button" data-plan="baseline">Default settings</button></div>
+      <span class="sp"></span>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="pane-b"><table class="m" id="matrix"></table></div>
+  </section>
+  <section class="pane glass lit" id="find" aria-label="What the numbers say">
+    <div class="pane-h"><h3>What the numbers say</h3><span class="sp"></span><span class="count">bar: after the search · tick: default settings</span></div>
+    <div class="pane-b" id="findings"></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Cell">
+    <div class="pane-h"><h3>Cell</h3><span class="sp"></span><span class="count" id="where"></span></div>
+    <div class="pane-b" id="cell"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const { el } = Flow;
+// The static copy of the screens has no simulation behind it: it shows the matrix as it was made.
+const STATIC = !!document.documentElement.dataset.static;
+const ASSET = '/assets/attributes/';
+const KIND = { wide: 'W', table: 'T', flat: 'F', inside: 'B', other: '·' };
+const HINT = {
+  wide: 'A pinch is the wrong tool here. Likely two hands, or a grasp with the palm.',
+  table: 'Likely a slide to the edge of the table first, or a tilt.',
+  flat: 'Likely a lateral pinch, or a slide to the edge of the table.',
+  inside: 'Likely a pinch on the rim, or a wider opening.',
+  other: '',
+};
+const STAGE = { 'held': '--held', 'moves in the hand': '--moves', 'lost while lifting': '--lost', 'no grip after closing': '--nogrip', 'knocked on the way in': '--knocked' };
+const LABEL = { top: 'From the top', side: 'From the side', narrow: 'Narrow axis', wide: 'Wide axis', centre: 'Centre', end: 'End', 'top.centre': 'Top · centre', 'top.end': 'Top · end', 'side.centre': 'Side · centre', 'side.end': 'Side · end' };
+let D = null, T = null, A = [], O = [], sel = null, plan = 'improved';
+const local = {};   // cells run again on this machine, by "object/attribute"
+const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d) + '%' : '–';
+const heat = r => `rgb(var(--ac-rgb) / ${(0.10 + 0.80 * r).toFixed(3)})`;
+const stageColor = k => `rgb(var(${STAGE[k] || '--moves'}) / ${k === 'moves in the hand' ? .62 : 1})`;
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const sep = j => j === 0 ? '' : j % 8 === 0 ? 's8' : j % 4 === 0 ? 's4' : '';
+const clipOf = (o, a) => D.clips.find(c => c.object === o.id && c.attribute === a.id);
+
+/* ---------- the matrix ---------- */
+function matrix() {
+  const shapes = Object.keys(D.shapes), per = A.length / shapes.length, half = per / 2;
+  const th = (text, props) => el('th', props, text);
+  const head = el('thead', {}, [
+    el('tr', { class: 'g1' }, [th(''), ...shapes.map((s, k) => el('th', { colspan: per, class: k ? 's8' : '', title: D.shapes[s].what }, [D.shapes[s].title, el('small', { text: D.shapes[s].what })])), th('')]),
+    el('tr', { class: 'g2' }, [th(''), ...A.filter((a, j) => j % half === 0).map((a, k) => el('th', { colspan: half, class: k === 0 ? '' : k % 2 === 0 ? 's8' : 's4', text: a.approach })), th('')]),
+    el('tr', { class: 'g3' }, [th(''), ...A.map((a, j) => el('th', { class: sep(j), title: a.id, text: a.axis[0].toUpperCase() + '·' + a.region[0].toUpperCase() })), th('held')]),
+  ]);
+  const body = el('tbody', {}, O.map((o, i) => {
+    const mine = T.by_object[o.id];
+    return el('tr', { 'data-o': i }, [
+      el('td', { class: 'o' }, el('div', { class: 'orow', title: `${o.name} · ${o.mass_g} g · ${o.height_mm} mm high, ${o.narrow_mm} × ${o.wide_mm} mm across` }, [
+        el('img', { src: ASSET + 'obj-' + o.id + '.jpg', alt: '', loading: 'lazy' }), el('b', { text: o.name })])),
+      ...A.map((a, j) => el('td', { class: 'c ' + sep(j), 'data-o': i, 'data-a': j, tabindex: -1 })),
+      el('td', { class: 'r', 'data-row': o.id, text: mine.run ? pct(mine.held, mine.trials, 0) : '' }),
+    ]);
+  }));
+  body.appendChild(el('tr', { class: 'foot' }, [el('td', { class: 'o', text: 'All objects' }), ...A.map((a, j) => el('td', { class: sep(j), 'data-col': a.id })), el('td', { class: 'r', id: 'all' })]));
+  document.getElementById('matrix').replaceChildren(
+    el('colgroup', {}, [el('col', { class: 'o' }), ...A.map(() => el('col')), el('col', { class: 'r' })]), head, body);
+  paint();
+}
+// The numbers of the plan that is chosen: the default settings, or the setting the search kept.
+function paint() {
+  const cols = A.map(() => [0, 0]);
+  let all = 0;
+  document.querySelectorAll('#matrix td.c').forEach(td => {
+    const o = O[+td.dataset.o], a = A[+td.dataset.a], c = o.cells[a.id];
+    td.className = 'c ' + sep(+td.dataset.a) + (sel && sel[0] === +td.dataset.o && sel[1] === +td.dataset.a ? ' sel' : '');
+    td.removeAttribute('style');
+    if (c.status !== 'run') {
+      td.classList.add('na'); td.textContent = KIND[c.kind] || '·'; td.title = `${o.name} · ${a.id}: not applicable, ${c.reason}`;
+      return;
+    }
+    const d = c[plan], r = d.held / d.trials, gain = c.improved.held - c.baseline.held;
+    cols[+td.dataset.a][0] += d.held; cols[+td.dataset.a][1] += d.trials; all += d.held;
+    td.title = `${o.name} · ${a.id}: held ${c.improved.held} of ${c.improved.trials} after the search, ${c.baseline.held} with the default settings`;
+    td.replaceChildren(...[String(d.held), plan === 'improved' && gain ? el('i', { class: gain > 0 ? 'up' : 'dn', text: gain > 0 ? '▲' : '▼' }) : null, clipOf(o, a) ? el('u') : null].filter(Boolean));
+    if (d.held) { td.style.backgroundColor = heat(r); td.style.color = r > .5 ? 'var(--ac-ink)' : 'var(--ink)'; } else td.classList.add('zero');
+  });
+  O.forEach(o => {
+    let h = 0, n = 0;
+    for (const c of Object.values(o.cells)) if (c.status === 'run') { h += c[plan].held; n += c[plan].trials; }
+    document.querySelector(`td.r[data-row="${o.id}"]`).textContent = n ? pct(h, n, 0) : '';
+  });
+  A.forEach((a, j) => { document.querySelector(`td[data-col="${a.id}"]`).textContent = cols[j][1] ? pct(cols[j][0], cols[j][1], 0) : '–'; });
+  document.getElementById('all').textContent = pct(all, T.trials, 0);
+}
+function legend() {
+  const ramp = el('span', { class: 'ramp' }, [1, 5, 10, 15, 20].map(v => el('b', { style: `background:${heat(v / 20)}` })));
+  document.getElementById('legend').replaceChildren(
+    el('span', {}, ['1', ramp, String(T.trials / T.ran)]),
+    el('span', {}, [el('code', { text: '▲' }), ' better than the default · ', el('code', { style: 'color:var(--amber)', text: '▼' }), ' worse']),
+    el('span', { class: 'opt' }, [el('i', { class: 'dot' }), 'clip']),
+    el('span', { class: 'opt', title: 'Not applicable. ' + ['wide', 'table', 'flat', 'inside'].map(k => KIND[k] + ': ' + D.reasons[k].toLowerCase()).join(' · ') }, [el('code', { text: ['wide', 'table', 'flat', 'inside'].map(k => KIND[k]).join(' ') }), ' not applicable']));
+}
+
+/* ---------- what the numbers say ---------- */
+function bars(rows) {
+  return rows.map(([name, base, got, of]) => el('div', { class: 'bar' }, [el('span', { text: name }),
+    el('span', { class: 'tr' }, [el('b', { style: `width:${100 * got / of}%` }), el('u', { style: `left:calc(${100 * base / of}% - 1px)`, title: 'default settings: ' + pct(base, of) })]),
+    el('span', { class: 'pc' }, [pct(got, of), el('small', { text: Math.round(100 * base / of) })])]));
+}
+function stack(stages, total) {
+  return el('div', { class: 'stack' }, D.stages.filter(k => stages[k]).map(k => el('b', { style: `width:${100 * stages[k] / total}%;background:${stageColor(k)}`, title: `${k}: ${stages[k]}` })));
+}
+function findings() {
+  const dim = k => T.dims[k].map(r => [LABEL[r[0]] || (D.shapes[r[0]] || {}).title || cap1(r[0]), r[2], r[3], r[4]]);
+  const n = D.pad_friction.length, kinds = Object.keys(T.reasons).sort((a, b) => T.reasons[b] - T.reasons[a]);
+  const names = T.no_cell.map(id => (O.find(o => o.id === id) || {}).name);
+  document.getElementById('findings').replaceChildren(
+    el('div', { class: 'head' }, [
+      el('div', { class: 'big', id: 'held', text: pct(T.held.improved, T.trials) }),
+      el('div', { class: 'cap' }, ['of ', el('b', { text: T.trials.toLocaleString('en-US') }), ' trials held. ', el('b', { text: pct(T.held.baseline, T.trials) }), ' with the default settings.']),
+      el('div', { class: 'facts' }, [
+        'Cells tried', el('b', {}, [String(T.ran), el('em', { text: ' of ' + T.cells })]),
+        'Hold in at least half', el('b', {}, [el('em', { text: T.half.baseline + ' → ' }), String(T.half.improved)]),
+        'Never hold', el('b', {}, [el('em', { text: T.never.baseline + ' → ' }), String(T.never.improved)]),
+        'Worse after the search', el('b', {}, [String(T.worse), el('em', { text: ' of ' + T.ran })]),
+      ])]),
+    el('div', {}, [el('h4', { text: 'By approach and region' }), ...bars(dim('approach_region')), el('div', { class: 'more' }, [el('h4', { text: 'By hand shape' }), ...bars(dim('shape'))])]),
+    el('div', {}, [el('h4', { title: 'The pad friction is swept, not measured.', text: 'By pad friction · swept' }), ...bars(D.pad_friction.map((mu, k) => ['μ ' + mu.toFixed(1), T.by_friction.baseline[k], T.by_friction.improved[k], T.trials / n])),
+      el('div', { class: 'more' }, [el('h4', { text: 'By closing axis' }), ...bars(dim('axis'))])]),
+    el('div', { class: 'col4' }, [el('h4', { text: 'Where the trials end' }),
+      stack(T.stages.improved, T.trials),
+      el('div', { class: 'ends' }, D.stages.flatMap(k => [el('span', {}, [el('i', { style: `background:${stageColor(k)}` }), cap1(k)]), el('b', {}, [el('em', { text: (T.stages.baseline[k] || 0) + ' → ' }), String(T.stages.improved[k] || 0)])])),
+      el('div', { class: 'more' }, [el('h4', { text: `Why ${T.na} cells are not applicable` }),
+        el('div', { class: 'why', title: names.length ? `No attribute fits: ${names.join(', ')}.` : '' }, kinds.map(k => el('span', { title: D.reasons[k] + '. ' + HINT[k] }, [el('b', { text: T.reasons[k] }), k === 'other' ? 'other' : k === 'inside' ? 'starts inside' : k === 'table' ? 'in the table' : 'too ' + k])))])]));
+}
+
+/* ---------- the cell that is open ---------- */
+function pips(arr, cls, of) {
+  return arr.map(v => el('div', { class: 'pips ' + cls }, [...Array.from({ length: of }, (_, k) => el('b', { class: k < v ? 'on' : '' })), el('span', { text: v })]));
+}
+function howTo(o, a) {
+  const cli = D.cli || 'cyberstudio', one = `${cli} attributes cell ${o.id} ${a.id}`;
+  if (STATIC) return [el('p', { class: 'cap', id: 'local', text: 'This copy of the screen cannot simulate. On your own machine the cell runs again in a few seconds:' }),
+    el('div', { class: 'cmd' }, el('code', { text: ['git clone https://github.com/CyberOrigin2077/CyberStudio', 'cd CyberStudio/CyberStudioAgent', 'pip install numpy mujoco', 'python run.py attributes cell ' + o.id + ' ' + a.id].join('\n') }))];
+  if (!D.physics_available) return [el('p', { class: 'cap', id: 'local', text: D.physics_missing.split(' Install with: ')[0].replace('Physics levels need', 'Running a cell needs') + ' Install with:' }),
+    el('div', { class: 'cmd' }, el('code', { text: D.physics_install }))];
+  return [
+    el('div', { class: 'again' }, [
+      el('button', { type: 'button', class: 'primary', id: 'again', onclick: () => rerun(false), text: 'Run it again here' }),
+      el('button', { type: 'button', id: 'search', onclick: () => rerun(true), title: `Tries ${D.settings.length} settings from ${D.search_starts_mm.length} starts, then scores the best one. About 20 s.`, text: 'Search again' })]),
+    el('div', { id: 'local' }),
+    el('div', { class: 'cmd' }, el('code', { text: one })),
+  ];
+}
+function showLocal() {
+  const box = document.getElementById('local');
+  if (!box || !sel) return;
+  const got = local[O[sel[0]].id + '/' + A[sel[1]].id];
+  box.className = got && !got.busy && !got.error ? (got.same ? 'same' : 'differs') : '';
+  if (!got) return box.replaceChildren();
+  if (got.busy) return box.replaceChildren(got.busy);
+  if (got.error) return box.replaceChildren(el('span', { class: 'err', text: got.error }));
+  const c = got.cell, mine = c.status === 'run' ? `${c.improved.held} of ${c.improved.trials} held, ${c.baseline.held} with the default settings` : 'not applicable';
+  box.replaceChildren('This machine: ', el('b', { text: mine }), `. ${got.same ? 'The same counts as the matrix that ships.' : 'That differs from the matrix that ships.'} `
+    + (got.searched && c.status === 'run' ? `The search kept depth ${c.setting.depth_mm} mm and squeeze ${c.setting.squeeze_mm} mm. ` : '') + `${got.seconds} s, MuJoCo ${got.engine.mujoco}.`);
+}
+async function rerun(search) {
+  const o = O[sel[0]], a = A[sel[1]], key = o.id + '/' + a.id;
+  local[key] = { busy: search ? 'Searching the settings again, about 20 s …' : 'Running it again, a few seconds …' };
+  document.querySelectorAll('.again button').forEach(b => { b.disabled = true; });
+  showLocal();
+  try {
+    const res = await fetch('/api/attributes/cell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ object: o.id, attribute: a.id, search }) });
+    const doc = await res.json();
+    local[key] = res.ok ? doc : { error: doc.error || 'HTTP ' + res.status };
+  } catch (e) { local[key] = { error: String(e.message || e) }; }
+  document.body.dataset.ran = key;
+  if (sel && O[sel[0]].id + '/' + A[sel[1]].id === key) { document.querySelectorAll('.again button').forEach(b => { b.disabled = false; }); showLocal(); }
+}
+function select(i, j, keep) {
+  const o = O[i], a = A[j], c = o.cells[a.id], sh = D.shapes[a.shape];
+  sel = [i, j];
+  document.querySelectorAll('#matrix td.c.sel').forEach(td => td.classList.remove('sel'));
+  document.querySelectorAll('#matrix tr.on').forEach(tr => tr.classList.remove('on'));
+  const td = document.querySelector(`#matrix td.c[data-o="${i}"][data-a="${j}"]`);
+  td.classList.add('sel'); td.parentNode.classList.add('on');
+  if (keep) history.replaceState(null, '', '#' + o.id + '/' + a.id);
+  document.body.dataset.sel = o.id + '/' + a.id;
+  document.getElementById('where').textContent = `row ${i + 1} · column ${j + 1}`;
+  const what = `${sh.title} (${sh.what}), ${a.approach === 'top' ? 'down from the top' : 'in from the side'}, closing across the ${a.axis} width, at the ${a.region === 'centre' ? 'centre of mass' : 'far end'}.`;
+  const who = el('div', { class: 'who' }, [el('b', { text: o.name }), el('code', { text: a.id })]);
+  const thing = el('div', { class: 'sec' }, [el('h4', { text: 'The object' }), el('dl', { class: 'kvs' }, [
+    el('dt', { text: 'Mass' }), el('dd', { text: o.mass_g + ' g' }), el('dt', { text: 'Height at rest' }), el('dd', { text: o.height_mm + ' mm' }),
+    el('dt', { text: 'Narrow · wide width' }), el('dd', { text: `${o.narrow_mm} · ${o.wide_mm} mm` }), el('dt', { text: 'Surface friction' }), el('dd', { text: String(o.friction) }),
+    el('dt', { text: 'Attributes that fit' }), el('dd', { text: `${T.by_object[o.id].run} of ${A.length}` })])]);
+  const limits = el('details', { class: 'fold', style: 'margin-top:14px' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, D.limits.map(l => el('li', {}, [el('b', { style: 'color:var(--ink-2);font-weight:560', text: l[0] + ' ' }), l[1]])))]);
+  const box = document.getElementById('cell');
+  if (c.status !== 'run') {
+    box.replaceChildren(
+      el('div', { class: 'shot' }, [el('div', { class: 'tagline' }, Flow.chip('none', 'NOT APPLICABLE · NO ROLLOUT')), el('img', { src: ASSET + 'obj-' + o.id + '.jpg', alt: o.name + ' at rest' })]),
+      el('div', { class: 'body' }, [who, el('div', { class: 'score' }, el('div', { class: 'big', style: 'color:var(--ink-4)', text: 'n/a' })), el('p', { class: 'how', text: what }),
+        el('p', { class: 'reason', id: 'reason', text: cap1(c.reason) + '.' }), el('p', { class: 'cap', text: HINT[c.kind] || '' }), thing, limits]));
+    return;
+  }
+  const clip = clipOf(o, a), b = c.baseline, d = c.improved, seen = clip || c.shown, per = D.score_starts_mm.length;
+  const media = clip
+    ? el('video', { src: ASSET + clip.file, poster: ASSET + `cell-${o.id}-${a.id}.jpg`, autoplay: '', muted: '', loop: '', playsinline: '', preload: 'auto' })
+    : el('img', { src: ASSET + `cell-${o.id}-${a.id}.jpg`, alt: 'The end of the hold' });
+  if (clip) media.muted = true;
+  const keys = D.stages.filter(k => b.stages[k] || d.stages[k]);
+  const n = v => v == null ? '–' : v;
+  box.replaceChildren(
+    el('div', { class: 'shot' }, [
+      el('div', { class: 'tagline' }, Flow.chip('sim', clip ? 'SIMULATION · ONE ROLLOUT' : 'SIMULATION · END OF ONE ROLLOUT')), media,
+      seen ? el('div', { class: 'verdict', title: `Pad friction ${clip ? clip.pad_friction : D.shown.pad_friction}, start (${(clip ? clip.start_mm : D.shown.start_mm).join(', ')}) mm` }, Flow.chip(seen.stage === 'held' ? 'real' : 'fail', seen.stage.toUpperCase())) : null]),
+    el('div', { class: 'body' }, [who,
+      el('div', { class: 'score' }, [el('div', { class: 'big' + (d.held * 2 >= d.trials ? ' good' : ''), id: 'n-held' }, [String(d.held), el('small', { text: '/ ' + d.trials + ' held' })]),
+        el('div', { class: 'was' }, [el('b', { text: `${b.held} / ${b.trials}` }), 'default settings'])]),
+      el('p', { class: 'how', text: what }),
+      ...howTo(o, a),
+      el('div', { class: 'sec' }, [el('h4', { text: `Held of ${per} starts, by pad friction` }), el('div', { class: 'fr' }, [
+        el('span', { class: 'hd', text: 'pad μ' }), el('span', { class: 'hd', text: 'default' }), el('span', { class: 'hd', text: 'after the search' }),
+        ...D.pad_friction.flatMap((mu, k) => [el('span', { text: mu.toFixed(1) }), pips(b.by_friction, 'base', per)[k], pips(d.by_friction, '', per)[k]])])]),
+      el('div', { class: 'sec' }, [el('h4', { text: `Where the ${d.trials} trials end` }),
+        el('div', { class: 'stack-l' }, ['default settings']), stack(b.stages, b.trials), el('div', { class: 'stack-l' }, ['after the search']), stack(d.stages, d.trials),
+        el('div', { class: 'keyrow' }, keys.map(k => el('span', {}, [el('i', { style: `background:${stageColor(k)}` }), k])))]),
+      el('div', { class: 'sec' }, [el('h4', { text: 'The grasp' }), el('dl', { class: 'kvs' }, [
+        el('dt', { text: 'Width the fingers close on' }), el('dd', { text: c.width_mm + ' mm' }),
+        el('dt', { text: 'Setting kept' }), el('dd', { text: `depth ${c.setting.depth_mm} · squeeze ${c.setting.squeeze_mm} mm` + (c.setting.is_default ? ' · default' : '') }),
+        el('dt', { text: 'Thumb force, median' }), el('dd', { text: n(d.grip_n) + (d.grip_n == null ? '' : ' N') }),
+        el('dt', { text: 'Turn in the hand, median' }), el('dd', { text: n(d.turn_deg) + (d.turn_deg == null ? '' : '°') }),
+        el('dt', { text: 'Held and turned under 30°' }), el('dd', { text: `${d.clean} / ${d.trials}` })])]),
+      thing, limits]));
+  box.scrollTop = 0;
+  showLocal();
+}
+
+document.getElementById('matrix').addEventListener('click', e => { const td = e.target.closest('td.c'); if (td) select(+td.dataset.o, +td.dataset.a, true); });
+document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { plan = b.dataset.plan; document.querySelectorAll('[data-plan]').forEach(o => o.classList.toggle('on', o === b)); document.body.dataset.plan = plan; paint(); });
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+  if (!d || !sel || (e.target.closest && e.target.closest('input, textarea, select, video'))) return;
+  e.preventDefault();
+  select((sel[0] + d[0] + O.length) % O.length, (sel[1] + d[1] + A.length) % A.length, true);
+});
+
+Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · ONE HAND · PLACEHOLDER GAINS' }, { view: 'attributes' });
+const status = Flow.status('CyberPhysics · Attributes', [['real', 'HELD'], ['sim', 'SIMULATION'], ['fail', 'NEVER HELD'], ['none', 'NOT APPLICABLE']]);
+(async () => {
+  try {
+    D = await Flow.json('/api/attributes/pick');
+    T = D.totals; A = D.attributes; O = D.objects;
+    document.getElementById('per').textContent = T.trials / T.ran;
+    matrix(); legend(); findings();
+    const at = decodeURIComponent(location.hash.slice(1)).split('/'), first = D.clips[0];
+    let i = O.findIndex(o => o.id === at[0]), j = A.findIndex(a => a.id === at[1]);
+    if (i < 0 || j < 0) { i = Math.max(0, O.findIndex(o => first && o.id === first.object)); j = Math.max(0, A.findIndex(a => first && a.id === first.attribute)); }
+    select(i, j, false);
+    document.body.dataset.cells = T.ran; document.body.dataset.live = !STATIC && D.physics_available ? '1' : '0'; document.body.dataset.plan = plan;
+    status.set(`Layer 1 · pick · ${O.length} objects × ${A.length} attributes · close, lift ${D.lift_mm} mm, hold ${D.hold_s} s · ${D.pad_friction.length} pad frictions × ${D.score_starts_mm.length} starts the search never saw · MuJoCo ${D.engine.mujoco}`
+      + (D.same_code === false ? ' · the code of this copy differs from the code that made the matrix' : ''));
+  } catch (e) { document.getElementById('cell').replaceChildren(el('div', { class: 'err', style: 'padding:18px', text: String(e.message || e) })); }
+  document.body.dataset.ready = 'attributes';
+})();
+</script>
+</body>
+</html>

@@ -533,6 +533,7 @@ cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
 cyberstudio play [run|search|clip|board|submit]   # the physics level: a policy of your own, in CPU simulation
+cyberstudio attributes [cell|matrix]         # hand attributes: named ways to take an object, tried in CPU simulation
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio plan cut-tape                    # commands for physics training with CyberMimic
@@ -556,7 +557,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | `surrogate` | A parametric practice model. No physics. Its numbers are synthetic | The 8 skills of the Assembling Christmas chain |
 | `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows | `spray-bottle` |
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy | `cut-tape`, `open-box`, stages 02 to 04 of the chain, the pinch, and the material probes |
-| `physics_rollout` | A policy anyone supplies, run in a CPU physics simulation of one recorded grasp and re-run by whoever checks it | The level `pinch` of `cyberstudio play` |
+| `physics_rollout` | A policy anyone supplies, or a scripted grasp, run in a CPU physics simulation and re-run by whoever checks it | The level `pinch` of `cyberstudio play`, and the matrix of `cyberstudio attributes` |
 | `policy_evaluation` | A trained policy run on its own in a physics simulation | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository |
 | `real_hardware` | Measured on a physical robot | None |
 

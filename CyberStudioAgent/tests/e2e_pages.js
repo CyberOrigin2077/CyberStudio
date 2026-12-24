@@ -42,6 +42,7 @@ const SCREENS = [
   ['Plate slide', '/slide/?t=3.42', `document.body.dataset.ready === 'slide'`],
   ['Objects', '/physics/recordings/?scene=plate', `document.body.dataset.ready === 'plate'`],
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
+  ['Attributes', '/attributes/', `document.body.dataset.ready === 'attributes'`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
   ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
   ['Play', '/play/', `document.body.dataset.ready === 'play'`],
@@ -127,6 +128,12 @@ const SCREENS = [
   check('the rollout on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   check('Play says whether the public board is open, and offers no entry from a copy that cannot prepare one', await waitFor(`['0', '1'].includes(document.getElementById('public').dataset.open)`, 20000)
         && await ev(`!document.getElementById('btn-public') && (document.getElementById('public').dataset.open === '1' ? !!document.querySelector('#public table') : /not open yet/.test(document.getElementById('public').textContent))`), await ev(`document.getElementById('public').textContent.slice(0, 80)`));
+  await open('/attributes/#onset-flask/tripod.top.wide.centre');
+  check('Attributes shows the matrix as it was made and says how to run a cell at home', await waitFor(`document.body.dataset.ready === 'attributes' && document.body.dataset.live === '0' && Number(document.body.dataset.cells) > 0 && document.body.dataset.sel === 'onset-flask/tripod.top.wide.centre'`, 60000)
+        && await ev(`!document.getElementById('again') && /attributes cell onset-flask tripod\\.top\\.wide\\.centre/.test(document.querySelector('#cell .cmd').textContent)`)
+        && await waitFor(`(() => { const m = document.querySelector('#cell .shot video, #cell .shot img'); return !!m && (m.tagName === 'VIDEO' ? m.readyState >= 2 : m.naturalWidth > 0); })()`, 20000), await ev(`document.getElementById('cell').textContent.slice(0, 80)`));
+  await sleep(1200);
+  check('the cell on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   await open('/memory/');
   await waitFor(`document.body.dataset.ready === 'memory'`, 30000);
   const kept = JSON.parse(await ev(`fetch('${ROOT}/api/memory').then(r => r.json()).then(m => JSON.stringify({ chains: m.chains.length, rows: document.querySelectorAll('button.row').length }))`));
