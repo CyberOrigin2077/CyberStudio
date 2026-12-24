@@ -10,6 +10,10 @@ readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
 
+[project.optional-dependencies]
+# The physics level (`cyberstudio play`) steps a contact simulation. Everything else needs nothing.
+physics = ["numpy", "mujoco"]
+
 [project.scripts]
 cyberstudio = "cyberstudio.cli:main"
 
@@ -19,4 +23,5 @@ include = ["cyberstudio*"]
 [tool.setuptools.package-data]
 cyberstudio = ["web/*.html", "web/assets/*", "web/assets/fonts/*", "web/assets/physics/*",
                "web/assets/physics/live/*", "web/assets/physics/live/**/*",
-               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "memory/skills/*/*", "memory/chains/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]
+               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "web/assets/play/*",
+               "play/levels/*/*", "play/levels/*/entries/*", "memory/skills/*/*", "memory/chains/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]

@@ -1,0 +1,634 @@
+{
+ "schema": "cyberstudio.level/v1",
+ "id": "pinch",
+ "title": "Pinch: carry it with slippery fingers",
+ "task": "A CyberDex hand takes a small piece out of its box with three fingers, carries it and sets it down, following one recorded grasp of a person. A policy adds a small correction to every joint target. The fingertips get more slippery row by row.",
+ "evidence": "physics_rollout",
+ "evidence_meaning": "A policy anyone supplies, run in a CPU physics simulation of one recorded grasp and re-run by whoever checks it. Simulation only.",
+ "recording": {
+  "id": "F501",
+  "episode": "L02761",
+  "window_s": [
+   90.813,
+   93.736
+  ],
+  "slow": 2.0,
+  "note": "The reference plays at half the person's speed."
+ },
+ "hand": "left",
+ "object": {
+  "name": "base",
+  "mass_kg": 0.05,
+  "friction": 0.8,
+  "note": "Assumed: the piece was not weighed and its friction was not measured."
+ },
+ "model": {
+  "file": "model.xml",
+  "sha256": "aef6c93506afa1ac3fcb4712159d205518723e7c341832a20b13d0471c3d5dc8",
+  "made_with_mujoco": "4.2.0",
+  "pad_friction": 0.3
+ },
+ "reference": {
+  "file": "reference.json",
+  "sha256": "a04a66e40043e91777595cb197bcc2dfa735b15a9b495caf5882734652da79e6",
+  "evidence": "kinematic_reference"
+ },
+ "scene": {
+  "origin": [
+   3.2456860666462473,
+   1.1320144047583165,
+   0.69694
+  ],
+  "note": "The replay page draws positions relative to this point: the table under the piece at its start."
+ },
+ "control": {
+  "timestep_s": 0.005,
+  "decimation": 4,
+  "step_s": 0.02,
+  "steps": 293,
+  "settle_steps": 40,
+  "contact_min_n": 0.02,
+  "action_scale": {
+   "wrist_t": 0.005,
+   "wrist_r": 0.03,
+   "finger": 0.3
+  },
+  "joints": [
+   "wrist_tx",
+   "wrist_ty",
+   "wrist_tz",
+   "wrist_rx",
+   "wrist_ry",
+   "wrist_rz",
+   "left_finger1_joint1",
+   "left_finger1_joint2",
+   "left_finger1_joint3",
+   "left_finger1_joint4",
+   "left_finger1_joint5",
+   "left_finger2_joint1",
+   "left_finger2_joint2",
+   "left_finger2_joint3",
+   "left_finger2_joint4",
+   "left_finger3_joint1",
+   "left_finger3_joint2",
+   "left_finger3_joint3",
+   "left_finger3_joint4",
+   "left_finger4_joint1",
+   "left_finger4_joint2",
+   "left_finger4_joint3",
+   "left_finger4_joint4",
+   "left_finger5_joint1",
+   "left_finger5_joint2",
+   "left_finger5_joint3",
+   "left_finger5_joint4"
+  ]
+ },
+ "timeline": {
+  "first_touch_step": 89,
+  "unpin_step": 110,
+  "peak_step": 153,
+  "release_step": 234,
+  "reference_steps": 293,
+  "steps": 333,
+  "what": "Control steps of 20 ms. The person's fingers first touch, the piece leaves its support, is highest, and is let go. After the reference ends the hand holds its last target for the remaining steps."
+ },
+ "observation": {
+  "size": 18,
+  "what": "What the hand senses at one control step. It does not see where the piece started.",
+  "entries": [
+   {
+    "index": [
+     0
+    ],
+    "name": "one",
+    "what": "Always 1."
+   },
+   {
+    "index": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "name": "planned_contact",
+    "what": "1 where the person's glove reads a touch at this step: thumb, index, middle, ring, little. 0 once the reference has ended."
+   },
+   {
+    "index": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "name": "missing_contact",
+    "what": "Planned contact minus simulated contact on the step before, per finger: 1 should touch and does not, -1 touches and should not."
+   },
+   {
+    "index": [
+     11,
+     12,
+     13
+    ],
+    "name": "object_error",
+    "what": "Where the reference has the piece minus where it is, x y z, in units of 20 mm, cut to [-3, 3]. The reference moves with the start, so this is 0 at the start of every rollout."
+   },
+   {
+    "index": [
+     14,
+     15,
+     16,
+     17
+    ],
+    "name": "clock",
+    "what": "Four smooth bumps centred at 1/8, 3/8, 5/8 and 7/8 of the episode."
+   }
+  ]
+ },
+ "action": {
+  "size": 27,
+  "range": [
+   -1.0,
+   1.0
+  ],
+  "what": "One number per joint. The joint target is the reference plus scale times the number, cut to the joint range.",
+  "joints": [
+   {
+    "name": "wrist_tx",
+    "scale": 0.005,
+    "unit": "m"
+   },
+   {
+    "name": "wrist_ty",
+    "scale": 0.005,
+    "unit": "m"
+   },
+   {
+    "name": "wrist_tz",
+    "scale": 0.005,
+    "unit": "m"
+   },
+   {
+    "name": "wrist_rx",
+    "scale": 0.03,
+    "unit": "rad"
+   },
+   {
+    "name": "wrist_ry",
+    "scale": 0.03,
+    "unit": "rad"
+   },
+   {
+    "name": "wrist_rz",
+    "scale": 0.03,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger1_joint1",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger1_joint2",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger1_joint3",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger1_joint4",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger1_joint5",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger2_joint1",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger2_joint2",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger2_joint3",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger2_joint4",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger3_joint1",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger3_joint2",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger3_joint3",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger3_joint4",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger4_joint1",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger4_joint2",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger4_joint3",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger4_joint4",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger5_joint1",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger5_joint2",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger5_joint3",
+    "scale": 0.3,
+    "unit": "rad"
+   },
+   {
+    "name": "left_finger5_joint4",
+    "scale": 0.3,
+    "unit": "rad"
+   }
+  ],
+  "fingers": "finger1 is the thumb, finger2 the index, finger3 the middle, finger4 the ring, finger5 the little finger."
+ },
+ "policy_kinds": {
+  "schedule": "Open loop. `knots` is a list of {\"step\": control step, \"action\": values}; the action is interpolated linearly between knots and held before the first and after the last. `action` is a list with one number per joint, or an object {joint name: number} in which joints left out are 0.",
+  "linear": "Feedback. action = weights x observation + bias. `weights` has one row per joint and one column per observation entry; `bias` has one number per joint. Either may be left out and is then zero.",
+  "mlp": "Feedback. `layers` is a list of {\"weights\", \"bias\"}; tanh between layers, none after the last. The first layer takes the observation and the last returns one number per joint.",
+  "sum": "`parts` is a list of policies of the kinds above. Their actions are added."
+ },
+ "score": {
+  "starts_mm": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    2.0
+   ],
+   [
+    0.0,
+    -2.0
+   ],
+   [
+    2.0,
+    0.0
+   ],
+   [
+    2.0,
+    2.0
+   ],
+   [
+    2.0,
+    -2.0
+   ],
+   [
+    -2.0,
+    0.0
+   ],
+   [
+    -2.0,
+    2.0
+   ],
+   [
+    -2.0,
+    -2.0
+   ]
+  ],
+  "pad_friction": [
+   0.8,
+   0.6,
+   0.4,
+   0.3,
+   0.2,
+   0.15,
+   0.1
+  ],
+  "checks": {
+   "lifted": {
+    "lift_min_fraction": 0.8,
+    "what": "The piece rises to at least 80% of the height the recording lifts it to."
+   },
+   "carried": {
+    "error_max_m": 0.03,
+    "turn_max_deg": 30.0,
+    "what": "From the first touch to the release the piece is never more than 30 mm from where the recording has it, and never turned more than 30 degrees from how the recording holds it."
+   },
+   "placed": {
+    "final_xy_max_m": 0.04,
+    "final_speed_max_m_s": 0.02,
+    "what": "At the end the piece lies within 40 mm of where the recording sets it down, at rest."
+   }
+  },
+  "points": "One point for every start and friction on which all three checks hold.",
+  "of": 63,
+  "board": {
+   "starts": 12,
+   "start_box_mm": 2.0,
+   "what": "A board entry is scored again on 12 starts inside the same 2 mm box, drawn from a seed derived from the policy."
+  },
+  "public": {
+   "starts": 24,
+   "start_box_mm": 2.0,
+   "held_back": {
+    "trials": 72,
+    "pad_friction": [
+     0.2,
+     0.8
+    ],
+    "mass_kg": [
+     0.03,
+     0.08
+    ]
+   },
+   "what": "On the public board every entry is played on the same 240 trials, drawn from a secret of the judge: the 7 frictions above on 24 starts inside the same 2 mm box, and 72 held-back trials with a fingertip friction between 0.2 and 0.8 and a piece of 30 to 80 g."
+  }
+ },
+ "baseline": {
+  "what": "zero residual: the hand follows the reference as it is",
+  "points": 6,
+  "of": 63,
+  "grid": [
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "by_friction": [
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "starter": {
+  "what": "A small policy to start from. From just before the first touch until the release it moves the wrist 4 mm along x and bends one joint of the middle finger. Joints left out are 0. Change the numbers and score again.",
+  "policy": {
+   "schema": "cyberstudio.policy/v1",
+   "kind": "schedule",
+   "knots": [
+    {
+     "step": 69,
+     "action": {}
+    },
+    {
+     "step": 95,
+     "action": {
+      "wrist_tx": 0.8,
+      "left_finger3_joint2": -0.8
+     }
+    },
+    {
+     "step": 234,
+     "action": {
+      "wrist_tx": 0.8,
+      "left_finger3_joint2": -0.8
+     }
+    },
+    {
+     "step": 260,
+     "action": {}
+    }
+   ]
+  },
+  "points": 9,
+  "of": 63,
+  "by_friction": [
+   2,
+   3,
+   3,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "examples": [
+  {
+   "id": "random-search",
+   "title": "Random search, 1500 rollouts",
+   "entry": "entries/random-search.json",
+   "what": "What the built-in search finds in about a minute: one joint offset, held from the first touch to the release, tuned to the public starts.",
+   "command": "cyberstudio play search --rollouts 1500 --seed 0",
+   "points": 17,
+   "of": 63,
+   "grid": [
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "by_friction": [
+    8,
+    8,
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "open_question": "In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.",
+ "limits": [
+  "Simulation only. Nothing here was run on a real hand.",
+  "One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.",
+  "The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. Friction of the real fingertips was not measured.",
+  "The gift box is not simulated. The piece is pinned where it rests until the step at which the recording shows it leaving the box.",
+  "In the recording the piece ends lying flat. In the simulation it stays standing where the fingers leave it, and the last check does not ask for more than that it is in place and at rest.",
+  "Each link of the hand collides as the convex hull of its mesh.",
+  "MuJoCo gives the same result every time on one machine. Another processor or MuJoCo version can resolve a contact differently, so a certificate records what it was made with.",
+  "On your machine everything is public, the starts included, so a policy can be tuned to them. The public board judges on trials that are not published."
+ ]
+}

@@ -50,15 +50,16 @@ The flow, on one real recording:
 
 The agent side:
 
-- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 15 tools
+- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 20 tools
 - [x] Skill package format and file registry (CyberHub), 9 packages, all validated
 - [x] Practice backends: `surrogate` runs, `mimic` prints the exact training commands and reads evaluation logs back in
 - [x] Certificates with seed, settings, code hash and result hash, and `cyberstudio verify` to re-run them
 - [x] Certificates name the skill author and version (checked) and the directing agent (declared)
 - [x] Arena season 0: a board per policy and for the chain, scored by the environment, on the practice model
 - [x] Teacher replay drawn only from recorded simulation states
+- [x] One physics level, `cyberstudio play`: a policy of your own on the recorded pinch, in MuJoCo on a laptop processor, with a certificate that can be re-run, a replay page and a local board. Needs `numpy` and `mujoco`
 - [x] Plugins for Claude Code, Codex and Gemini CLI, a desktop bundle, an offline installer, and `cyberstudio connect`
-- [x] Tests: 226 unit tests, 165 browser checks, 63 browser checks on the static copy, 64 package checks
+- [x] Tests: 242 unit tests, 172 browser checks, 69 browser checks on the static copy, 65 package checks
 - [x] Licences: Apache-2.0 for code and the CyberDex hand model, CC BY 4.0 for data, media and documentation, with the exceptions listed in [`NOTICE`](NOTICE)
 
 ## Next

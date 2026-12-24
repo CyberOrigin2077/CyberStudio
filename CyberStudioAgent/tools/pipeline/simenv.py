@@ -85,6 +85,7 @@ class HandObjectEnv:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             self.model = spec.compile()
+        self.spec = spec                                             # level.py writes the scene out from it
         m = self.model; self.data = mj.MjData(m)
 
         self.hand_qadr = np.array([m.jnt_qposadr[j] for j in range(m.njnt) if m.joint(j).name != "object_free"])

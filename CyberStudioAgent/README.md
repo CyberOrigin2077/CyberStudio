@@ -145,7 +145,7 @@ The entry starts this copy by absolute path, because a desktop app does not star
 
 | Route | What it is | Checked on macOS |
 |---|---|---|
-| Claude desktop app | `cyberstudio connect claude` merges one entry into `claude_desktop_config.json` | The entry it writes starts a server that completes a handshake, lists 15 tools and practices. Not loaded in the app itself |
+| Claude desktop app | `cyberstudio connect claude` merges one entry into `claude_desktop_config.json` | The entry it writes starts a server that completes a handshake, lists its tools and practices. Not loaded in the app itself |
 | Claude desktop app, no installer | `cyberstudio-<version>.mcpb`: open Claude and double-click the file. It needs `python3` on the machine | The manifest passes `mcpb validate`; the bundle, started as its manifest says on the system Python 3.9, completes the same session. The install dialog was not clicked through; the bundle is not signed |
 | ChatGPT desktop app and Codex | `cyberstudio connect chatgpt` adds one table to `~/.codex/config.toml` | Codex 0.146.0 reads the entry, and one model session through it adopted a body, practiced and answered with the rate and `surrogate`. The desktop app reads the same file; it was not restarted and clicked through |
 | Claude Code | `cyberstudio connect claude-code` | Claude Code 2.1.351 lists the server as Connected. No model session was run |
@@ -155,7 +155,7 @@ Windows and Linux were not tested.
 
 **The `/mcp` address has no password.** It is the same trust as the page next to it: on `127.0.0.1` only programs on your machine reach it, and a web page from another site is turned away (403). With `--host 0.0.0.0` or a tunnel, anyone who can reach the address can drive the hands and read the files of these bodies.
 
-**As a plugin.** The folder is an agent plugin: one MCP server, one skill file, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
+**As a plugin.** The folder is an agent plugin: one MCP server, two skill files, nothing to `pip install`. It needs `python3` (3.9+) on the `PATH`.
 
 ```bash
 # Claude Code
@@ -177,7 +177,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Client | Manifest | Checked on macOS |
 |---|---|---|
 | Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
-| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists 15 tools |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 21 now) |
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
@@ -223,6 +223,7 @@ cyberstudio practice --skill glue-base       # one policy
 cyberstudio practice --seed 42               # a fixed seed repeats the run exactly
 cyberstudio practice --agent-model <model>   # record who directed the run (declared)
 cyberstudio verify <eval_cert.json>          # re-run a certificate and compare
+cyberstudio play [run|search|clip|board|submit]   # the physics level: a policy of your own, in CPU simulation (needs numpy and mujoco)
 cyberstudio report                           # the latest report as text
 cyberstudio skill list | info <id> | validate
 cyberstudio backends                         # which practice backends work on this machine
@@ -361,6 +362,75 @@ python tools/physics/build.py lab --coarse   # one scene with coarse soft bodies
 The material table is `tools/physics/materials.py`, the probes are `tools/physics/probes.py`. `tools/physics/grips.py` writes the grasp poses of the hand in Objects.
 
 The plate study (`/slide`) is written by `tools/physics/slide.py` (MuJoCo and numpy, about 20 s). Without arguments it replays the fit from the files of the package. `--source <checkout of the CyberPhysics assets>` re-reads the coasting samples and the glove signals, and `--film <cases/plate/Full.mp4>` cuts the film into the two pictures of the screen (needs ffmpeg).
+
+## Physics level
+
+`cyberstudio play` is the one place in this package where a policy of your own meets contact physics. It takes the pinch of the CyberPhysics screen (one three-finger grasp recorded from a person, moved onto one CyberDex hand) and runs it in MuJoCo on the processor of your machine. Your policy adds a correction to the joint targets of the recorded motion.
+
+The level needs numpy and mujoco in the Python that runs CyberStudio. From a clone that is the first line below. An installed copy has an environment of its own: `cyberstudio doctor` prints the command for it.
+
+```bash
+pip install numpy mujoco                     # or: pip install ".[physics]"
+cyberstudio play                             # the level, the score of the reference alone, what to do next
+cyberstudio play info --json                 # the same as data: every entry of the observation and every joint
+cyberstudio play search [--rollouts 600] [--seed 0] [policy.json]   # random search, written to policy.json
+cyberstudio play run [policy.json | policy.py]                      # 63 rollouts, the grid, a certificate
+cyberstudio verify <certificate.json>        # play a certificate again and compare
+cyberstudio play clip [policy.json | policy.py | <run id>]          # one rollout as a short video you can send
+cyberstudio play clip policy.json --grams 120 --friction 0.3 --start 2   # a what-if: another weight, a chosen rollout
+cyberstudio play submit policy.json --author <name>                 # enter it on this machine's board
+cyberstudio play board
+cyberstudio play board --public                                      # the one board for everyone, when it is open
+```
+
+| | |
+|---|---|
+| A rollout | 333 control steps of 20 ms: the recording at half speed, then a hold. The piece is pinned in its box until the step at which the recording shows it leaving |
+| A policy sees | 18 numbers: a constant, where the person's glove reads a touch on each finger at this step, which of those touches the simulation is missing, where the recording has the piece minus where it is, and four bumps that mark the time. It does not see where the piece started |
+| A policy returns | 27 numbers between -1 and 1, one per joint, added to the joint target and scaled per joint |
+| The score | 63 cells: fingertip friction 0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1 by nine starts of the piece, 2 mm apart. A cell counts when the piece is lifted to 80% of the recorded height, stays within 30 mm of the recorded path and within 30° of how the recording holds it from first touch to release, and ends at rest within 40 mm of where the recording sets it down |
+| The reference alone | 6 of 63, and 0 of 9 at the hand model's friction of 0.3 |
+
+A policy written as data is a `cyberstudio.policy/v1` document of kind `schedule` (open loop: joint offsets at chosen steps, interpolated), `linear` or `mlp` (feedback on the observation), or `sum`. It is read and never executed, so the page, the MCP tools and the board accept it. A policy written as code is a Python file with `def policy(observation)`. Only the command line runs it, and `cyberstudio verify` asks for `--trust-code` before it runs one from a certificate.
+
+Every run writes a certificate (`cyberstudio.play-cert/v1`) into `play/<level>/runs/` in the home folder: the policy, a hash of the level's code and files, the grid, the numbers of every cell, and the versions it was made with. The page at `/play` lists the runs of this machine and replays any cell of a data policy: the hand and the piece in 3D, the contact force on each pad, the height of the piece and its distance from the recording. It can also score the policy in its text box and search for one.
+
+`cyberstudio play clip` records one rollout as a short video: the recording alone on the left, the same rollout with the policy on the right, the word SIMULATION on every picture and the verdict of the level on the last one. It draws the states of the same rollout the score judges, with MuJoCo's own renderer, into `play/<level>/clips/` in the home folder, and prints a caption to send with the file and a still of the last picture. Left to itself it shows the most slippery rollout the policy holds and the recording does not. `--grams`, or a `--friction` the level does not score, makes the clip a what-if: the picture and the caption say that it is not part of any score. mp4 and gif need ffmpeg; without it the clip is an animated PNG at half the size.
+
+For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](skills/cyberstudio-hand/SKILL.md) is this level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of this package. It was tried once, with Codex 0.146.0 on macOS and one sentence from its owner. Codex found the skill in `.agents/skills` by itself, practised with `cyberstudio play search`, and its certificate re-runs. Its command sandbox hides the display, so `cyberstudio play clip` could not draw there; Codex drew a flat picture of its own and said so. The same clip came out of `record_physics_clip` over MCP, which runs outside that sandbox. It was not tried inside any other agent.
+
+The board is scored by the machine it runs on. An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be typed in and the public starts cannot be learned by heart.
+
+### The public board
+
+A level also has one board for everyone, judged in one place: a workflow of the repository that holds the board.
+
+```bash
+cyberstudio play board --public                       # the ranking, as the judge last wrote it
+cyberstudio play submit policy.json --public          # enter: opens an issue from your GitHub account, with the GitHub command line
+cyberstudio play submit policy.json --public --link   # or print a link that opens the same issue filled in, and post nothing
+```
+
+An entry is a policy written as data, in an issue whose title starts with `[entry]`. The workflow [`.github/workflows/board.yml`](../.github/workflows/board.yml) plays it on 240 trials drawn from a secret that only the repository holds: the seven public frictions on 24 starts that are not the public ones, and 72 held-back trials whose fingertip friction (0.2 to 0.8) and weight of the piece (30 to 80 g) are drawn as well. It answers on the issue with how many trials held, per public friction and for the held-back trials together, and never says which. One account enters at most 3 times in 24 hours. The same policy is listed once. The entries that ship with the level are on the board from the first day and are judged like any other. A score written in an entry is never used, and nothing in an entry is executed.
+
+The rows and the ranking are files on the branch `board-data`. `/play` shows the ranking above the board of this machine, and the static copy reads it from that branch. Over MCP an agent can read the public board and get the link of an entry. It cannot post one: a person sends it.
+
+To open a board in a repository: put the workflow on the default branch, set the repository secret `CYBERSTUDIO_BOARD_SECRET` to a long random value, and run the workflow once by hand. Run it by hand again after the level or the secret changes: every row is judged again. `CYBERSTUDIO_BOARD_REPO=owner/name` points the commands and the page at another repository.
+
+The public board of this repository is not open yet. The mechanics were run end to end in a private repository only.
+
+**What this is not.**
+
+- Simulation only. One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.
+- The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. The friction of the real fingertips was not measured. The gift box is not simulated.
+- The same policy gives the same result every time on one machine. Whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
+- The board of your machine is scored on starts you can compute, so a policy can be tuned to them and the board's noise can be mined. The public board holds its trials back and has limits of its own: entries are public, so anyone can copy one and change a digit; the daily limit is per account, and nothing stops one person from using several; every answer gives a few numbers about the trials away, so the secret has to be changed from time to time; and the machine of the judge decides. It is not open on this repository yet.
+- A clip was drawn on macOS only. On Linux without a screen it needs EGL or OSMesa, and that was not tried. Inside a sandbox that hides the display, as the command sandbox of Codex does on macOS, it cannot be drawn at all; the MCP tool can, because the server runs outside. The score needs none of this.
+- Which way up the piece lies is checked while it is held, not at the end. The scene has no box to set it into, and every rollout that passes ends with the piece at rest on its edge. A clip shows that with the verdict that it was set down.
+- The numbers in this section were measured on the machine that built the level. In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
+
+The level's files are in `cyberstudio/play/levels/pinch/`. `tools/pipeline/level.py` writes them from the pinch scene, checks that the level's model is that scene, and writes the rollouts the static copy shows.
+
 ## Physics training
 
 Training needs Linux and an NVIDIA GPU, so this package does not launch it. `cyberstudio plan <skill>` prints the exact CyberMimic commands, and `cyberstudio ingest-eval` reads the evaluator's output back in and records it next to the skill. A run with a named checkpoint is recorded as `policy_evaluation`. A run without one is the zero-residual reference and is recorded as `teacher_replay`.
@@ -382,8 +452,9 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 ```
 
 - The screens, the 3D scenes, the recordings and the downloads are the same as in the local app. Every address a screen names gets `--base` in front, and a screen becomes a folder (`/pinch/`).
-- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
+- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
 - The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
+- The physics level (`/play/`) is in the copy without its simulation: it replays the rollouts that `tools/pipeline/level.py` wrote into `web/assets/play/`, and says how to run the level on your own machine.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
 `.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberStudioAgent/`.
@@ -407,6 +478,14 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `open_workspace` | Start the local 3D page if it is not running and return its URL, with the address of the Pipeline screen and of the arena. It stops with the agent session |
 | `get_arena` | The arena's rules, known limits, units and boards |
 | `submit_to_arena` | Enter a unit with the settings the body last practiced. The environment scores them |
+| `get_physics_level` | The physics level: what a policy sees and moves, the policy format, the score grid, a policy to start from, the limits. Read-only |
+| `run_physics_policy` | Score a policy written as data, or an earlier run by its id: the points, the grid, the check that failed in each cell, the certificate, the address that replays it |
+| `search_physics_policy` | A first policy by random search (`rollouts`, `seed`, `start_policy`), returned as data |
+| `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
+| `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared. With `public` it returns the link of an entry and posts nothing |
+| `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
+
+The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 ## Files of a body
 
@@ -428,14 +507,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 226 tests, about 15 seconds
+python3 -m unittest discover -s tests        # about 260 tests, about 15 seconds; about a minute where numpy and mujoco are installed and the physics level is played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 165 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 172 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
-python3 tests/e2e_package.py                 # 64 checks on those packages, in an empty home
+python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 63 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 69 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.
