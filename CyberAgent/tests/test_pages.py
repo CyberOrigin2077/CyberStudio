@@ -68,7 +68,7 @@ class CopyTests(unittest.TestCase):
         for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/measure", "/memory", "/play", "/try"):
             self.assertIn(route, routes)
             html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(html.count("const BASE = '/CyberStudio';"), 1, route)
+            self.assertEqual(html.count("const BASE = '/CyberStudio', EVENTS = '';"), 1, route)
             self.assertLess(html.index("const BASE ="), html.index("<link"), route)   # the lines run before anything is asked for
         for route in ("/workspace", "/replay", "/arena"):
             self.assertNotIn(route, routes)
@@ -78,10 +78,10 @@ class CopyTests(unittest.TestCase):
     def test_no_address_is_left_at_the_root_of_the_host(self):
         names = "|".join(sorted((re.escape(r.strip("/")) for r in pages.routes() if r != "/"), key=len, reverse=True))
         left = re.compile(r"""["'`(]/(?:assets|api|media)/|["'`]/(?:%s)["'`#?]|href\s*[:=]\s*["']/["']""" % names)
-        lines = (_env.ROOT / "packaging" / "pages_static.js").read_text(encoding="utf-8")
+        lines = pages.static_lines(BASE)
         for path in self.out.rglob("*"):
             if path.suffix in pages.TEXT and "vendor" not in path.parts and path.stat().st_size <= pages.MAX_TEXT:
-                text = path.read_text(encoding="utf-8").replace(lines.replace("__BASE__", BASE), "")
+                text = path.read_text(encoding="utf-8").replace(lines, "")
                 self.assertIsNone(left.search(text), f"{path.relative_to(self.out)}: {left.search(text)}")
 
     def test_third_party_code_is_copied_untouched(self):
@@ -116,13 +116,37 @@ class CopyTests(unittest.TestCase):
         self.assertTrue(listed["default"])
         self.assertTrue(any(c["pair"] for c in listed["challenges"]))
         for c in listed["challenges"]:
-            self.assertEqual(c["links"], {"try": f"{BASE}/try/?c={c['ref']}", "play": f"{BASE}/play/?c={c['ref']}"})
+            public = "https://cyberorigin2077.github.io/CyberStudio"
+            self.assertEqual(c["links"], {"try": f"{BASE}/try/?c={c['ref']}", "play": f"{BASE}/play/?c={c['ref']}",   # no workspace: the copy has none
+                                          "public": f"{public}/try/?c={c['ref']}", "public_list": f"{public}/api/play/challenge.json"})
             for address in (c["links"]["try"], c["links"]["play"], *(r["replay"] for r in c["runs"])):
                 self.assertTrue(self.file_of(address).is_file(), address)
         page = (self.out / "try" / "index.html").read_text(encoding="utf-8")
         self.assertIn("Can you get this piece inside the circle?", page)
         self.assertIn(f'<a href="{BASE}/" id="nav-how">', page)
         self.assertTrue((self.out / "assets" / "challenge.js").is_file())
+        self.assertTrue((self.out / "assets" / "events.js").is_file())
+        self.assertNotIn("to-workspace", (self.out / "api" / "play" / "challenge.json").read_text(encoding="utf-8"))
+
+    def test_the_pictures_for_a_browser_without_3d_are_in_the_copy(self):
+        listed = json.loads((self.out / "api" / "play" / "challenge.json").read_text(encoding="utf-8"))
+        first = next(c for c in listed["challenges"] if c["id"] == listed["default"])
+        self.assertTrue(first["frames"].startswith(BASE + "/assets/play/frames/"))
+        doc = json.loads(self.file_of(first["frames"]).read_text(encoding="utf-8"))
+        self.assertEqual(doc["level_sha256"], listed["level_sha256"])
+        for run in doc["runs"].values():
+            for name in run["files"]:
+                self.assertTrue(self.file_of(name).is_file(), name)
+
+    def test_a_copy_sends_events_only_when_it_is_built_with_a_receiver(self):
+        page = (self.out / "try" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("EVENTS = '';", page)   # this copy was built without one
+        with_one = pages.static_lines(BASE, " https://events.example/in ")
+        self.assertIn("EVENTS = 'https://events.example/in';", with_one)
+        self.assertIn("if (EVENTS) document.documentElement.dataset.events = EVENTS;", with_one)
+        for bad in ("javascript:alert(1)", "https://a.example/'; alert(1); '", "//a.example", "events.example", "https://a.example/?q=<script>"):
+            with self.assertRaises(SystemExit, msg=bad):
+                pages.static_lines(BASE, bad)
 
     def test_every_physics_download_has_its_file(self):
         self.assertTrue(self.file_of(BASE + "/api/physics/parameters").is_file())

@@ -519,6 +519,8 @@ The reference alone, nothing added
 - **A score can be checked.** Each run writes a certificate with the policy, a hash of the level's code and files, the grid, every cell and the versions it was made with. `cyberstudio verify <certificate>` plays it again and compares.
 - **The page replays any cell.** `/play` lists the runs of this machine and plays one rollout in 3D: the hand and the piece, the contact force on each pad, the height of the piece, and its distance from the recording. It can also score the policy in its text box and search for one.
 - **One cell opens as one task.** `/try` shows a single cell of the level with the hand, the piece and the circle it has to end in. Two recorded grips play under the same friction, start and rules: one fails, one passes. The circle can then be made stricter, and the same motion is judged again without moving the hand. What is replayed, what is judged again and what is simulated now are named on the page, and listed in [`docs/SURFACES.md`](docs/SURFACES.md).
+- **Every result has one next step.** Where a run fails, the moment is marked on the track and one click stands on it. After both grips were watched they can be put side by side, with what each one measured next to what it is held against. The main button is always the one step the page offers next. A recording that is missing is not shown as a failure, and one cell that passes is not called a skill.
+- **A challenge can be handed on.** A copied link holds the cell, the grip and the circle. Whoever opens it sees the same run, and what they change is their own: the link that was sent stays as it is. The same challenge opens on the level screen and is carried to the workspace, which says plainly that it runs another task. The last visit is kept in the browser, with no account and no promise across devices. A browser without 3D gets pictures of the same recorded run.
 
   ![The first screen: the hand, the piece and the target circle on the left; on the right the same run failing a 10 mm circle of your own while the level still passes it](docs/readme/try.jpg)
 
@@ -1082,6 +1084,7 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 | `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |
 | `GET /api/play/level`, `/api/play/replay`, `/api/play/board` | The level, one rollout for the page, the board |
 | `GET /api/play/challenge` | The cells of the level that can be opened as one task, or one of them by reference. A reference this copy cannot open is answered with the reason |
+| `GET /api/events`, `POST /api/events` | What visitors did on the first screen, as counts and three rates, and one event to add. An event is a name and values from fixed lists. It is written to a file in the home folder and sent nowhere |
 | `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
 | `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
 | `GET /api/arena`, `POST /api/arena/submit` | The boards, and an entry |
@@ -1217,12 +1220,12 @@ CyberStudio/
 
 ```bash
 cd CyberAgent
-python3 -m unittest discover -s tests        # about 290 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
+python3 -m unittest discover -s tests        # about 310 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 207 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 249 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 88 browser checks on the static copy
+node tests/e2e_pages.js                      # 95 browser checks on the static copy
 ```
 
 | Suite | What it covers |

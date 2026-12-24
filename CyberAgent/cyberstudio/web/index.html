@@ -64,6 +64,13 @@
   }
   .msg.user { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hair); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px; }
   .msg-head { font: 500 10px var(--mono); color: var(--ink-4); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+  /* A challenge of the physics level that a link carried here. It is another task than the one this bench drives. */
+  .carried { flex: none; margin: 10px 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgb(var(--amber-rgb) / .36); background: rgb(var(--amber-rgb) / .07); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .carried[hidden] { display: none; }
+  .carried h5 { margin: 0 0 4px; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+  .carried b { font: 500 11px var(--mono); color: var(--ink); }
+  .carried p { margin: 4px 0 0; }
+  .carried a { color: var(--ac-hi); text-decoration: underline; text-underline-offset: 3px; margin-right: 12px; white-space: nowrap; }
   .chat-hint { padding: 8px 12px 0; font-size: 11px; color: var(--ink-4); border-top: 1px solid var(--hair); }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px 9px; }
   .chip { font-size: 11.5px; font-weight: 450; padding: 4px 9px; border-radius: 7px; border-color: var(--hair); color: var(--ink-2); }
@@ -340,6 +347,7 @@
   </div>
 </div>
 <script src="/assets/flow.js"></script>
+<script src="/assets/challenge.js"></script>
 <script>
 // The bench belongs to CyberMimic: the shell draws the flow and takes these tools.
 (function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
@@ -355,6 +363,7 @@
       </div>
 
       <div class="pane active" id="pane-chat">
+        <div class="carried" id="carried" hidden></div>
         <div class="chat-list" id="chat-list"></div>
         <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion.</div>
         <div class="quick-chips" id="quick-chips"></div>
@@ -1790,7 +1799,7 @@ async function sendChat(text) {
   $('chat-input').value = '';
   $('chat-send').disabled = true;
   try {
-    const res = await api('/api/chat', { body: currentBody, message: msg });
+    const res = await api('/api/chat', { body: currentBody, message: msg, challenge: carriedRef });
     renderState(res.state);
     await loadSelectedFile();
   } catch (e) {
@@ -1928,9 +1937,37 @@ $('confirm-adopt').onclick = async () => {
   toast(tr('toast.adopted', currentBody));
 };
 
+/* ==================== A CHALLENGE CARRIED HERE ==================== */
+// A link from the first screen or the level screen names one cell of the physics level. This bench drives another
+// task, so the challenge is shown as what it is, with the way back, and nothing is started in its place.
+const carriedRef = new URLSearchParams(location.search).get('c') || '';
+async function showCarried() {
+  if (!carriedRef) return;
+  const box = $('carried'), q = new URLSearchParams(location.search), { el } = Flow;
+  let found;
+  try { found = Challenge.resolve(await Challenge.list(), carriedRef); } catch (e) { found = { error: String(e.message || e), reason: 'load' }; }
+  box.hidden = false;
+  if (found.error) {
+    box.dataset.state = 'refused';
+    box.replaceChildren(el('h5', { text: 'A link that cannot be opened here' }), el('p', { id: 'carried-why', text: found.error }),
+      el('p', {}, ['Nothing was carried here, and no other task was started in its place. ', el('a', { id: 'carried-play', href: '/play', text: 'Open the level of this copy' })]));
+    return;
+  }
+  const cond = found.condition, a = found.adjustable[0], run = found.runs.find(r => r.id === q.get('run')), ring = Number(q.get('circle'));
+  const circle = q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max ? Math.round(ring) : a.official;
+  const tail = `?c=${found.ref}` + (run ? `&run=${encodeURIComponent(run.id)}` : '') + (circle !== a.official ? `&circle=${circle}` : '');
+  box.dataset.state = 'carried'; box.dataset.c = found.id;
+  box.replaceChildren(el('h5', { text: 'Carried here from the physics level' }),
+    el('div', { id: 'carried-what' }, [el('b', { text: found.id }), ` · fingertip friction ${cond.pad_friction.toFixed(2)}, start ${cond.start + 1}` + (run ? ` · ${run.label.toLowerCase()}` : '')
+      + ` · ${circle === a.official ? `the ${a.official} mm circle of the level` : `your ${circle} mm circle`}`]),
+    el('p', { id: 'carried-say', text: 'This bench drives another task, Assembling Christmas. It cannot play the physics level, and it did not start Assembling Christmas in its place. Ask about the challenge and the chat says so.' }),
+    el('p', {}, [el('a', { id: 'carried-play', href: '/play' + tail, text: 'Back to the level' }), el('a', { id: 'carried-try', href: '/try' + tail, text: 'Back to the first screen' })]));
+}
+
 /* ==================== BOOTSTRAP ==================== */
 (async function init() {
   applyText();
+  showCarried();
   meta = await api('/api/meta');
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
   for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;

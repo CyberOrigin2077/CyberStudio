@@ -9,6 +9,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import sys
 import time
@@ -17,6 +18,7 @@ import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Optional
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -177,8 +179,46 @@ def _diagnosis(rep: dict) -> str:
     )
 
 
-def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
-    """Keyword router so users can talk to the body in plain English."""
+_CHALLENGE_REF = re.compile(r"\b[a-z0-9]+(?:-[a-z0-9]+)*-\d{1,3}-\d{1,3}(?:@[0-9a-f]{8,64})?")
+# Words that name the physics level. The second list only counts when the page carried a challenge here.
+_LEVEL_WORDS, _CARRIED_WORDS = ("physics level", "the circle", "target circle"), ("challenge", "this piece", "the piece", "grip")
+
+
+def _asks_for_physics_level(low: str, carried: str) -> Optional[dict]:
+    """A message that asks for the physics level, which this chat cannot play. Returns the reply and the action, or
+    None when the message is about something else. Nothing is run either way."""
+    named = _CHALLENGE_REF.search(low)
+    worded = any(w in low for w in _LEVEL_WORDS) or bool(carried and any(w in low for w in _CARRIED_WORDS))
+    if not (named or worded):
+        return None
+    from cyberstudio.play import challenge
+    ref = named.group(0) if named else carried
+    found, why = None, ""
+    try:
+        found = challenge.resolve(ref) if ref else None
+    except challenge.Unresolved as exc:
+        if exc.reason in ("format", "level") and not worded:
+            return None   # a word with two numbers in it that names no level, for example a date
+        why = str(exc)
+    where = found["links"]["play"] if found else "/play"
+    lines = ["That is the physics level, which is another task than the one this chat drives. Nothing was run."]
+    if found:
+        cond = found["condition"]
+        lines.append(f"• Challenge: `{found['ref']}` (fingertip friction {cond['pad_friction']}, start {cond['start'] + 1})")
+    elif why:
+        lines.append(f"• The challenge cannot be opened here: {why}")
+    lines += [
+        "• This chat runs the practice model of Assembling Christmas. It cannot play the physics level, and it did not start "
+        "Assembling Christmas in its place.",
+        f"• Play it on the level screen: {where}",
+        "• An agent connected over MCP can play it with `get_physics_level`, `run_physics_policy` and `search_physics_policy`.",
+    ]
+    return {"reply": "\n".join(lines), "action": {"type": "unsupported", "task": "physics_level", "challenge": found["ref"] if found else None, "play": where}}
+
+
+def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "") -> dict:
+    """Keyword router so users can talk to the body in plain English. `challenge` is the reference of a physics
+    challenge the page carried here, or empty."""
     msg = message.strip()
     low = msg.lower()
     state = ws.load_state()
@@ -187,8 +227,11 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
     action = None
     matched_skill = next((sid for sid, kws in SKILL_KEYWORDS if any(k in low for k in kws)), None)
     last = state.get("last_report") or {}
+    other = _asks_for_physics_level(low, str(challenge or "").strip())
 
-    if any(k in low for k in ["real eval", "real-eval", "real robot", "real hardware", "real-hardware", "submit"]):
+    if other:   # before the keywords: "pinch" and "play" are also words of this chat
+        reply, action = other["reply"], other["action"]
+    elif any(k in low for k in ["real eval", "real-eval", "real robot", "real hardware", "real-hardware", "submit"]):
         sid = matched_skill or state.get("active_skill") or TASK_ID
         ticket = ws.submit_real_eval(sid, requester="Workspace User")
         action = {"type": "real_eval", "ticket": ticket}
@@ -291,6 +334,7 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str) -> dict:
         )
     else:
         reply = (
+            "I found nothing in that message that I can run, so nothing was run.\n"
             f"I am {ws.display_name}: two Virtual CyberDex v1 hands, 23-DoF each. My task is to turn a sealed carton into a standing "
             "Christmas tree in 12 stages with no reset. You can ask me to:\n"
             "1. **Practice the whole chain overnight**: \"practice Assembling Christmas overnight\"\n"
@@ -612,6 +656,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/media":   # lets a page ask before it loads, so a missing recording is a notice and not a failed request
             names = sorted(p.name for p in MEDIA_ROOT.iterdir() if p.is_file() and not p.name.startswith(".")) if MEDIA_ROOT.is_dir() else []
             return self._send_json({"files": names})
+        if parsed.path == "/api/events":   # what was clicked on the first screen, as counts, from the file of this machine
+            from cyberstudio import events
+            return self._send_json(events.summary())
         if parsed.path == "/api/flow":
             return self._send_json(flow_state())
         if parsed.path == "/api/memory":
@@ -734,6 +781,12 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
         except Exception as exc:
             return self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
+        if parsed.path == "/api/events":   # before a body is made: an event belongs to no body
+            from cyberstudio import events
+            try:
+                return self._send_json({"ok": True, "event": events.record(payload)})
+            except ValueError as exc:
+                return self._send_json({"error": str(exc)}, status=400)
         if parsed.path.startswith("/api/play/"):   # before a body is made: a physics level has none
             return self._play(parsed.path, parse_qs(parsed.query), payload if isinstance(payload, dict) else {})
         if parsed.path.startswith("/api/attributes/"):
@@ -789,7 +842,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                 return self._send_json({"ok": True, "eval": doc, "state": ws.load_state()})
 
             if parsed.path == "/api/chat":
-                out = route_natural_chat(ws, str(payload.get("message") or ""))
+                out = route_natural_chat(ws, str(payload.get("message") or ""), challenge=str(payload.get("challenge") or ""))
                 return self._send_json({"ok": True, **out})
 
             if parsed.path == "/api/file":

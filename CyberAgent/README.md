@@ -15,7 +15,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | Screen | Address | What it is |
 |---|---|---|
 | Pipeline | `/` | The modules as one graph, CyberMimic and CyberPhysics side by side with what passes between them, and the state of this run |
-| One task | `/try` | One cell of the physics level as a question: can you get this piece inside the circle? The hand, the piece and the circle in 3D, two recorded grips under the same friction, start and rules, and a circle that can be made stricter. The page says which change replays a recording, which only judges the same motion again, and which simulates now on this machine. A link to it carries the version of the level, and a link this copy cannot open is refused with the reason |
+| One task | `/try` | One cell of the physics level as a question: can you get this piece inside the circle? The hand, the piece and the circle in 3D, two recorded grips under the same friction, start and rules, and a circle that can be made stricter. The page says which change replays a recording, which only judges the same motion again, and which simulates now on this machine. It marks the moment a run fails, puts both grips side by side, and offers one next step after every result. A copied link holds the cell, the grip and the circle (`/try?c=<reference>&run=<run>&circle=<mm>&from=link`), and a link this copy cannot open is refused with the reason. The last visit is kept in the browser. A browser without 3D gets pictures of the recorded run. What a visitor does is counted in `events.jsonl` in the home folder and sent nowhere (`GET /api/events`) |
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds the recording that is followed through the flow (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock), and the other five are marked as coming soon |
 | CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the eight objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded. The room was modelled to match the recording and not scanned. How each object pose was obtained is not recorded, so the poses count as part of the twin and not as measured |
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
@@ -501,6 +501,8 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 - What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`, `/api/play/challenge`, `/api/attributes/pick`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
 - The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
 - The physics level (`/play/`) is in the copy without its simulation: it replays the rollouts that `tools/pipeline/level.py` wrote into `web/assets/play/`, and says how to run the level on your own machine.
+- The first screen (`/try/`) is in the copy with the same rollouts. A link copied there is the address of the copy. For a browser without 3D it shows the pictures in `web/assets/play/frames/`, which `node tools/play/frames.js --base http://127.0.0.1:8791` takes from the 3D scene of a running app. Take them again when the level changes: the pictures name the version they were taken with, and the page shows none for another version.
+- The copy sends nothing by default. `--events <address>` (or `CYBERSTUDIO_EVENTS_URL`) builds a copy whose first screen sends its events to a receiver of your own: see [`packaging/events-worker`](packaging/events-worker/README.md). That receiver is written and tested on one laptop and is not deployed.
 - Attributes (`/attributes/`) is in the copy without its simulation too: it shows the matrix and the pictures that ship, and says how to run a cell on your own machine.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
@@ -554,14 +556,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # about 290 tests, about 20 seconds; a minute or two where numpy and mujoco are installed and the physics level and a cell of the attributes matrix are played too
+python3 -m unittest discover -s tests        # about 310 tests, about 20 seconds; a minute or two where numpy and mujoco are installed and the physics level and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 207 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 249 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 88 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 95 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

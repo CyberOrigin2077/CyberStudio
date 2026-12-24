@@ -20,6 +20,8 @@
   .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 3px; }
   .viewer .name small b { font: 500 11px var(--mono); color: var(--ink); }
   .chip[hidden] { display: none; }
+  #cell-links b { font: 500 11px var(--mono); color: var(--ink-2); }
+  #cell-links a { color: var(--ac-hi); text-decoration: underline; text-underline-offset: 3px; }
   .notice a { text-decoration: underline; text-underline-offset: 3px; }
   .notice { position: absolute; left: 50%; top: 46%; z-index: 3; transform: translate(-50%, -50%); width: min(430px, 82%); padding: 16px 18px; border-radius: 12px; text-align: center;
     background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
@@ -116,6 +118,12 @@ const plot = $('plot'), ctx = plot.getContext('2d');
 const SIMC = '64 208 232', GL = 122, GR = 138;
 let L = null, kept = { replays: [] }, runs = [], cur = null, rung = 0, start = 0, rep = null, twin = null, slots = null, scene = null, shown = 0;
 let s = 0, W = 1, playing = false, rate = 1, last = 0, drag = false;
+// The challenges this copy can show, and what a link from the first screen brought: its challenge and a circle of the visitor's own.
+let dares = null, came = { c: null, circle: null };
+// The cell on show, when it is a challenge of its own: then it can be opened on the first screen and carried on.
+const dare = () => dares && dares.challenges.find(c => c.condition.rung === rung && c.condition.start === start) || null;
+const yours = d => d && came.circle != null && d.id === came.c ? came.circle : null;
+const carry = (to, d) => `${to}?c=${d.ref}` + (d.runs.some(r => r.id === cur.id) ? `&run=${encodeURIComponent(cur.id)}` : '') + (yours(d) != null ? `&circle=${yours(d)}` : '');
 const live = () => !STATIC && !!L.physics_available;
 const keptFor = (run, r, c) => kept.replays.find(k => k.run === run && k.rung === r && k.start === c);
 const watchable = (run, r, c) => live() ? run.form !== 'python' : !!keptFor(run.id, r, c);
@@ -162,7 +170,17 @@ function drawScore() {
     el('div', { class: 'cap', text: `Rows: fingertip friction, from grippy to slippery; ${L.model_pad_friction} is the hand model. Columns: ${starts.length} starts of the piece, 2 mm apart. A cell holds when the piece is lifted, carried and set down.`
       + (live() ? ' Click a cell to watch it.' : ' The cells with a dot can be watched here.') }),
     L.open_question ? el('div', { class: 'cap', id: 'open', style: 'color:var(--amber)', text: 'Open: ' + L.open_question }) : null,
+    links(),
     el('div', { class: 'rows', id: 'runs', style: 'margin:14px -12px 0' }, [...group('Shipped with the level', runs.filter(r => r.src !== 'local')), ...group('Scored on this machine', runs.filter(r => r.src === 'local'))]));
+}
+// A cell that is a challenge keeps its way back to the first screen, and in the local app its way on to the workspace.
+function links() {
+  const d = dare(), ring = yours(d);
+  if (!d) return '';
+  return el('div', { class: 'cap', id: 'cell-links', 'data-c': d.id }, ['This cell is a challenge of its own: ', el('b', { text: d.id }), '. ',
+    el('a', { id: 'to-try', href: carry('/try', d), text: 'Open it on the first screen' }),
+    ...(STATIC ? [] : [' · ', el('a', { id: 'to-workspace', href: carry('/workspace', d), text: 'Carry it to the workspace' })]),
+    ring != null ? ` Your ${ring} mm circle goes along. This screen judges with the ${d.adjustable[0].official} mm circle of the level.` : '']);
 }
 // Without a simulation only the rollouts made with the level can be shown: open one the run has.
 function settle() { const k = !live() && !keptFor(cur.id, rung, start) && kept.replays.find(k => k.run === cur.id); if (k) { rung = k.rung; start = k.start; } }
@@ -173,7 +191,10 @@ function pick(r, c) { rung = r; start = c; show(); }
 async function show() {
   const mine = ++shown;
   drawScore();
-  history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ run: cur.id, rung, start }));
+  // The address holds what is on show, so a refresh or a way back opens the same cell. A challenge is named with its version.
+  const d = dare();
+  history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ run: cur.id, rung, start }) + (d ? `&c=${d.ref}` + (yours(d) != null ? `&circle=${yours(d)}` : '') : ''));
+  document.body.dataset.challenge = d ? d.id : '';
   let doc = null, note = '';
   try {
     const k = keptFor(cur.id, rung, start);
@@ -450,8 +471,10 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
     rung = int(q.get('rung'), Math.max(0, ladder.indexOf(L.model_pad_friction)), ladder.length); start = int(q.get('start'), 0, L.score.starts_mm.length);
     // A link from the first screen names one cell, with the version of the level it was made with. A link this copy
     // cannot open is said as it is: another cell would not be the task the link was made for.
+    dares = await Challenge.list().catch(() => null);
     if (q.get('c')) {
-      const found = Challenge.resolve(await Challenge.list(), q.get('c')), named = q.get('run');
+      if (!dares) throw new Error('This copy could not list its challenges, so the link cannot be opened.');
+      const found = Challenge.resolve(dares, q.get('c')), named = q.get('run');
       const lost = found.error ? found : named && !runs.some(r => r.id === named) ? { error: `The link names a run called ${named.slice(0, 40)}, and this copy holds no such run of the level.`, reason: 'run' } : null;
       if (lost) {
         $('notice').hidden = false;
@@ -460,6 +483,8 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
         return;
       }
       rung = found.condition.rung; start = found.condition.start;
+      const a = found.adjustable[0], ring = Number(q.get('circle'));
+      came = { c: found.id, circle: q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max && Math.round(ring) !== a.official ? Math.round(ring) : null };
     }
     document.body.dataset.live = live() ? '1' : '0';
     settle(); drawSide();

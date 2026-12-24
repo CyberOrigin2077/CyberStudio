@@ -1,0 +1,13 @@
+# The receiver of the first-screen events of the public copy. See README.md in this folder.
+name = "cyberstudio-events"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+# The pages that may send. A comma separates more than one.
+ALLOWED_ORIGINS = "https://cyberorigin2077.github.io"
+
+[[analytics_engine_datasets]]
+binding = "EVENTS"
+dataset = "cyberstudio_events"

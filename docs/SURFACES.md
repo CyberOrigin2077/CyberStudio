@@ -9,8 +9,8 @@ Everything on these screens is simulation. No real hand is moved by anything in 
 | Place | Built from | What a visitor can see | What can be changed | What is computed | What can be handed on | Real hardware |
 |---|---|---|---|---|---|---|
 | The CyberOrigin website | Another repository. Nothing here writes to it | Not part of this audit | Not part of this audit | Not part of this audit | Not part of this audit | None |
-| The static copy, `https://cyberorigin2077.github.io/CyberStudio/` | [`CyberAgent/packaging/pages.py`](../CyberAgent/packaging/pages.py), published by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on a push to `main` that touches `CyberAgent/**` | Every screen of the flow, the first screen `/try/`, the level `/play/`, with the rollouts and the matrix that were made on the machine that built them | On `/try/`: which of the two recorded grips plays, and the size of the target circle. Nothing is stored | The object scenes step in the browser. The level and the hand attributes are not simulated: the copy has no program behind it | A link to a challenge, `/try/?c=<reference>&run=<run>`. The circle you chose is not in the link | None |
-| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link, which opens on the same machine only. A certificate of a scored policy, which `cyberstudio verify` plays again. A clip of one rollout | `submit_real_eval` writes a ticket to a folder of this machine. No lab is connected and nothing is sent |
+| The static copy, `https://cyberorigin2077.github.io/CyberStudio/` | [`CyberAgent/packaging/pages.py`](../CyberAgent/packaging/pages.py), published by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on a push to `main` that touches `CyberAgent/**` | Every screen of the flow, the first screen `/try/`, the level `/play/`, with the rollouts and the matrix that were made on the machine that built them | On `/try/`: which of the two recorded grips plays, and the size of the target circle. The last state is kept in the browser and nowhere else | The object scenes step in the browser. The level and the hand attributes are not simulated: the copy has no program behind it | A link to a challenge with the grip and the circle on show, `/try/?c=<reference>&run=<run>&circle=<mm>&from=link`. It opens in any browser | None |
+| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link to the same challenge on the public copy when that copy holds the same version, and otherwise a link that opens on the same machine only, which the page says. A certificate of a scored policy, which `cyberstudio verify` plays again. A clip of one rollout | `submit_real_eval` writes a ticket to a folder of this machine. No lab is connected and nothing is sent |
 | The command line and MCP | [`CyberAgent/cyberstudio/cli.py`](../CyberAgent/cyberstudio/cli.py), [`mcp_server.py`](../CyberAgent/cyberstudio/mcp_server.py) | The same data as text or JSON | The same as the local app | The same as the local app | The same files | The same ticket, nothing more |
 
 The first screen was added without moving anything: the Pipeline stays at `/`, and `/try` is one link away from it in both directions.
@@ -37,6 +37,77 @@ On a phone the hand comes first, the verdict follows it, and the next step stays
 
 ![The first screen on a phone: watching the first grip, the other grip passing, and the same run failing a 10 mm circle of your own](readme/try-phone.jpg)
 
+## Where a run fails, and two grips side by side
+
+When a run fails, the page marks the moment on the track with a red tick and says what happened there in one sentence, for example at which second the recording has the piece 14 mm up while this run does not. "Show that moment" stops the clock on that step. A check that keeps one largest value and no value per step has no moment to mark, and the page says so.
+
+After both grips were watched to the end, "Compare both grips" puts them side by side: for each of the three checks, what each grip measured and what it is held against, and the verdict of each under the circle in force. While the comparison is on, the picture draws the piece under the other grip as an outline at the same moment of the same clock. Without a comparison no outline is drawn.
+
+![The first screen on a desktop: both grips side by side with what each one measured, the outline of the piece under the other grip in the picture, and the link to hand on](readme/try-compare.jpg)
+
+## One next step
+
+After every result the page offers one next step, and the main button is that step. [`assets/challenge.js`](../CyberAgent/cyberstudio/web/assets/challenge.js) chooses it from what just happened.
+
+| What just happened | What the page says | The one step on offer |
+|---|---|---|
+| The grip fails, and there is another one | Next: the same task, from the same start, with another grip | Try another grip |
+| The grip passes where the last one failed | Better. One cell of the level passes. That is not the skill | Make the circle stricter |
+| The grip fails where the last one passed | Worse | Go back to the grip that passed |
+| Both grips fail under a circle of your own | No improvement | Reset to the circle of the level |
+| The run fails only under your circle, and the level still passes it | It is not a failure of the level | Try the other grip under this circle, or copy a link when no recorded grip passes |
+| The circle cannot get smaller | The same, and: hand it on | Copy a link to this challenge |
+| A recording did not arrive | That is not a failure of the hand: there is nothing to judge | Ask for it again |
+
+A recording that is missing is never shown as a failure, and one cell that passes is never called a skill.
+
+## Handing it on
+
+"Copy challenge link" makes an address that holds the cell, the grip and the circle: `/try?c=<reference>&run=<run>&circle=<mm>&from=link`. Whoever opens it sees the same run under the same circle, with a line that says it was sent.
+
+What that person changes is their own. The page then says "Yours now", and its address keeps both states: the one on show, and the one that was sent (`&sent=<run>~<mm>`). A refresh keeps both, and one click goes back to what was sent. The link that was sent is never changed by anyone who opens it.
+
+![A copied link opened in another browser: the page says that it was sent, the visitor resets the circle and the page says that it is theirs now, and one click goes back to what was sent](readme/try-relay.gif)
+
+- The static copy hands out its own address.
+- The local app asks the public copy whether it holds this version of the challenge. When it does, the link opens there, for anyone. When it does not, or cannot be asked, the page says that the link opens on this machine only and that there is no link to hand to another person yet.
+- Where the browser does not allow copying, the link is selected so that it can be copied by hand.
+
+## Coming back
+
+The page keeps the last state in this browser: which challenge, which grip, which circle, and whether its verdict was seen. `/try` with no reference opens that state again and offers "Continue" and "Start over". It is kept in this browser only. There is no account, and nothing follows a person to another device: to go on somewhere else, copy the link and open it there. A state kept from another version of the level is not carried over, and the page says why.
+
+## To the level, to the workspace, and back
+
+| From | To | What goes along | What comes back |
+|---|---|---|---|
+| `/try` | `/play?c=<reference>&run=<run>&circle=<mm>` | The cell and the grip. The circle rides in the address, and Play says that it judges with the circle of the level | "Open it on the first screen" under the grid, with the same cell, grip and circle |
+| `/play` | another cell of the grid | Nothing: the address drops the reference when the cell is no challenge of its own | Picking the cell again restores it |
+| `/try` or `/play` | `/workspace?c=<reference>&run=<run>&circle=<mm>`, local app only | The challenge is shown above the chat as what it is, with both ways back | The same address fields |
+
+The workspace drives another task, Assembling Christmas. It cannot play the physics level, and it does not start its own task in its place. Asked in the chat for the challenge, it answers that nothing was run and names the level screen. A reference it cannot open is refused there with the same reasons as on the first screen.
+
+## Without 3D, on a slow device, from the keyboard
+
+- **No 3D.** A browser that cannot draw in 3D gets pictures of the same recorded run, taken at fixed moments of the clock by [`tools/play/frames.js`](../CyberAgent/tools/play/frames.js). The page says how many pictures there are and that they show the circle of the level. The verdict, the three checks and the comparison are the same, because they are read from the numbers of the run and not from the picture. A copy without pictures of a run says so.
+- **Low power.** The picture can be drawn at one pixel per pixel and half as many times a second. The page turns that on by itself when the device draws slowly, says so, and keeps the choice of the visitor.
+- **Reduced motion.** A browser that asks for less motion gets the end of the run and its verdict at once.
+- **Keyboard.** Space plays and pauses, Home goes to the start, End to the verdict, the arrows step, and with Shift they step ten at a time. The track is a slider with its time said in words.
+- **Phone.** The design is made for a desktop window first. On a narrow window the same page stacks: the hand, then the verdict, with the main button at the bottom. When the verdict comes the page moves just far enough for it to stand whole above that button.
+
+![The first screen in a browser without 3D: pictures of the recorded run, with the same verdict and checks](readme/try-pictures.jpg)
+
+## What is counted
+
+The first screen notes eight kinds of events: a first choice, a result that was seen, another try, a link copied, a link opened, a link taken up, going on with a kept visit, and starting over. An event is a name and a few values from fixed lists: the challenge, the version, the run, the circle. It holds nothing a person typed, no address and no path. A field the code does not know is dropped ([`cyberstudio/events.py`](../CyberAgent/cyberstudio/events.py)).
+
+| Where | What happens to an event |
+|---|---|
+| The local app | Written to `events.jsonl` in the home folder of the app and sent nowhere. `GET /api/events` reads it back as counts and three rates |
+| The static copy, built without a receiver | Stays in the page. The page says that it counts nothing and sends nothing |
+| The static copy, built with `--events <address>` | Sent to that address, unless the visitor turned it off or the browser asks not to be tracked |
+
+The receiver is a small program of our own, in [`packaging/events-worker`](../CyberAgent/packaging/events-worker). **It is written and tested on one laptop and is not deployed.** Until it is, the public copy sends nothing.
 ## A challenge and its reference
 
 A challenge is one cell of the physics level: one fingertip friction and one start of the piece. It is described by [`cyberstudio/play/challenge.py`](../CyberAgent/cyberstudio/play/challenge.py) and answered at `GET /api/play/challenge`. The static copy carries the same answer as a file.
@@ -59,6 +130,12 @@ A run the link names and this copy lacks is said on the page, and the task stays
 - **One pair.** Rollouts ship for two cells of the 63. One cell has two rollouts that end differently under the same friction, start and rules: the recorded grasp copied as it is, which fails, and the same grasp with one correction found by random search, which passes. The other cell has one rollout, so the page shows it and says that there is no comparison. Every other cell can be played on your own machine and is refused on the first screen.
 - **No action of your own on the first screen.** A visitor chooses between two recorded grips. A policy of your own, or of your agent, runs on the Play screen of the local app, not here.
 - **One thing to change.** Only the target circle. The friction, the start and the other two checks are fixed on this screen.
-- **The link does not carry the circle.** A link opens the challenge and the run with the circle of the level.
+- **The workspace cannot run a challenge.** It shows the challenge that was carried there and says that it runs another task. Typing a task of your own is not understood beyond that.
+- **No account, no other device.** The last visit is kept in one browser. A link is the only way to carry a state somewhere else.
+- **A link from the local app is public only when the public copy holds the same version.** Until the public copy is published with this version of the first screen, the local app says that its link opens on this machine only.
+- **The receiver is not deployed.** The public copy counts nothing until a receiver runs and the copy is built with its address.
+- **Pictures for one cell.** The pictures for a browser without 3D exist for the cell with two grips, and they show the circle of the level, not a circle of your own.
+- **No preview picture for a link.** A link pasted into a chat shows its address and no picture of the run.
+- **One language.** The screens are in English.
 - **No real hand.** The mass and the friction of the piece are assumed. The rollouts were made on one machine with one version of MuJoCo. Whether two machines agree to the last digit has not been checked, which is why the page compares a run made now with the recording and says what it finds.
 - **The website.** The first screen is not on the CyberOrigin website. Putting it there is a change in another repository.

@@ -22,6 +22,8 @@ from .level import DEFAULT_LEVEL, EVIDENCE, Level, PlayError, list_levels, load_
 SCHEMA = "cyberstudio.challenge/v1"
 LIST_SCHEMA = "cyberstudio.challenges/v1"
 VERSION_DIGITS = 12
+# The copy of the screens that anyone can open. A link handed to another person points there, never at this machine.
+PUBLIC_COPY = "https://cyberorigin2077.github.io/CyberStudio"
 _REF = re.compile(r"^([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d{1,3})-(\d{1,3})(?:@([0-9a-f]{8,64}))?$")
 
 # The one thing a visitor may change without a new rollout: how large the circle is that the piece has to come to
@@ -55,6 +57,17 @@ def _runs(level: Level) -> Dict[str, Dict[str, str]]:
     for example in level.doc.get("examples") or []:
         runs[example["id"]] = {"label": "The same grasp with one correction", "what": example["what"]}
     return runs
+
+
+def _frames(level: Level, ref: str) -> Optional[str]:
+    """Pictures of the rollouts of a challenge, for a browser that cannot draw in 3D. They are offered only when
+    they were made from this version of the level."""
+    target = WEB_ROOT / "assets" / "play" / "frames" / f"{ref}.json"
+    try:
+        doc = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return f"/assets/play/frames/{ref}.json" if doc.get("level_sha256") == level.fingerprint() else None
 
 
 def judge(cell: Dict[str, Any], checks: Dict[str, Any], circle_mm: Optional[float] = None) -> Dict[str, bool]:
@@ -105,7 +118,11 @@ def describe(level: Level, rung: int, start: int) -> Dict[str, Any]:
         "gap": None if failing and passing else "This cell has no two rollouts that end differently under the same conditions, so there is no comparison to show.",
         "evidence": EVIDENCE, "evidence_meaning": level.doc["evidence_meaning"],
         "source": "Rollouts made when the level was made, on one machine. They are replayed here, not computed.",
-        "links": {"try": f"/try?c={full}", "play": f"/play?c={full}"},
+        "frames": _frames(level, ref),
+        # `public` is where the copy that anyone can open has this challenge. `public_list` is what that copy holds:
+        # a page asks it before it hands out a public link, because the copy may be of another version.
+        "links": {"try": f"/try?c={full}", "play": f"/play?c={full}", "workspace": f"/workspace?c={full}",
+                  "public": f"{PUBLIC_COPY}/try/?c={full}", "public_list": f"{PUBLIC_COPY}/api/play/challenge.json"},
     }
 
 
