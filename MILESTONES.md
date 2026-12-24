@@ -50,7 +50,7 @@ The flow, on one real recording:
 
 The agent side:
 
-- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 21 tools
+- [x] One package, `cyberstudio`, on the Python standard library only: command line, local 3D workspace, MCP server over stdio and HTTP with 24 tools
 - [x] Skill package format and file registry (CyberHub), 9 packages, all validated
 - [x] Practice backends: `surrogate` runs, `mimic` prints the exact training commands and reads evaluation logs back in
 - [x] Certificates with seed, settings, code hash and result hash, and `cyberstudio verify` to re-run them
@@ -60,7 +60,7 @@ The agent side:
 - [x] One physics level, `cyberstudio play`: a policy of your own on the recorded pinch, in MuJoCo on a laptop processor, with a certificate that can be re-run, a replay page, clips and a local board. The mechanics of one public board are in the package; that board is not open yet. Needs `numpy` and `mujoco`
 - [x] Hand attributes, `cyberstudio attributes`: 24 named ways for one CyberDex hand to take an object, each tried on 16 objects in MuJoCo on a laptop processor, 20 trials per cell, as a matrix with a screen of its own. A cell that cannot be tried says why, and any cell runs again on your machine. Reading the matrix needs nothing; running a cell needs `numpy` and `mujoco`
 - [x] Plugins for Claude Code, Codex and Gemini CLI, a desktop bundle, an offline installer, and `cyberstudio connect`
-- [x] Tests: 275 unit tests, 185 browser checks, 76 browser checks on the static copy, 65 package checks
+- [x] Tests: 347 unit tests, 270 browser checks, 95 browser checks on the static copy, 65 package checks
 - [x] Licences: Apache-2.0 for code and the CyberDex hand model, CC BY 4.0 for data, media and documentation, with the exceptions listed in [`NOTICE`](NOTICE)
 
 ## Next

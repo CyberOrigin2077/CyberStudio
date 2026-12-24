@@ -1,0 +1,591 @@
+"""
+A task with a budget: let a search try to do better on one challenge, and say exactly how it ended.
+
+A person gives three things once: the goal (this piece inside this circle, in this cell of the level), what may
+change (the policy, nothing else), and a budget in simulations. Inside that grant the task measures the version it
+starts from, tries candidates, checks the best one again under the same conditions, and stops for one of these
+reasons:
+
+  goal_reached       a candidate meets the goal
+  already_met        the version it started from already meets the goal; nothing was searched
+  candidates_tried   every candidate that was allowed was tried
+  budget_reached     the simulations of the grant are used up
+  stopped            a person stopped it, or the program that ran it stopped (then `interrupted` is true)
+  error              the program failed; this is not a result of the hand
+
+Every simulation counts against the budget: the first measurement, the candidates, the checks of the goal and the
+final check of the best candidate. A task that is stopped keeps what it had finished and can go on later inside
+the same grant, from the same place: stopping and going on gives the result an unbroken run would have given.
+
+A task runs in a thread of the program that started it. It goes on when the page is closed and stops when that
+program stops. Its state is a file, so a page that is opened again finds it, and another program can stop it.
+
+Needs numpy and mujoco, like every score of a level.
+"""
+
+import json
+import os
+import random
+import re
+import secrets
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from ..certs import agent_block
+from ..paths import HOME
+from . import attempts
+from . import challenge as challenges
+from . import policy as policies
+from . import run as play_run
+from .level import Level, PlayError
+
+SCHEMA = "cyberstudio.task/v1"
+DEFAULT_ROLLOUTS, MAX_ROLLOUTS = 600, play_run.SEARCH_MAX
+OFFERED = (300, 600, 1500)
+EXITS = ("goal_reached", "already_met", "candidates_tried", "budget_reached", "stopped", "error")
+STATES = ("running", "completed", "no_improvement", "stopped", "error")
+MAY_CHANGE = "the policy only: one offset on the joint targets, held from the first touch to the release"
+RUNS_IN = ("It runs inside the CyberStudio program on this machine. Closing the page does not stop it; "
+           "stopping that program does, and then it can go on from what was finished.")
+_ID = re.compile(r"^t-[0-9a-f]{10}$")
+_KEY = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
+# Told apart from another program with the same process id after a restart.
+BOOT = secrets.token_hex(4)
+STALE_S = 30.0
+_THREADS: Dict[str, threading.Thread] = {}
+_GATE = threading.RLock()
+
+
+class Busy(PlayError):
+    """Another task is running on this machine. `task` is its id."""
+
+    def __init__(self, message: str, task: str) -> None:
+        super().__init__(message)
+        self.task = task
+
+
+class _Stop(Exception):
+    pass
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def folder(level_id: str) -> Path:
+    return HOME / "play" / level_id / "tasks"
+
+
+def _file(level_id: str, task_id: str, kind: str = "json") -> Path:
+    if not _ID.match(str(task_id or "")):
+        raise PlayError("A task id looks like t-0123456789.")
+    return folder(level_id) / f"{task_id}.{kind}"
+
+
+def _write(target: Path, doc: Dict[str, Any]) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(target.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(doc), encoding="utf-8")
+    os.replace(tmp, target)   # a reader never sees half a file
+
+
+def _read(target: Path) -> Optional[Dict[str, Any]]:
+    try:
+        doc = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
+def grid_size(level: Level) -> int:
+    spec = level.doc["score"]
+    return len(spec["pad_friction"]) * len(spec["starts_mm"])
+
+
+def minimum(level: Level) -> int:
+    """The smallest budget a task can use: the first measurement, the final check, and room for a few candidates."""
+    return 3 * grid_size(level) + 11
+
+
+def _circle(level: Level, circle_mm: Any) -> Tuple[float, float]:
+    official = level.doc["score"]["checks"]["placed"]["final_xy_max_m"] * 1000.0
+    if circle_mm is None or circle_mm == "":
+        return official, official
+    try:
+        circle = float(circle_mm)
+    except (TypeError, ValueError):
+        raise PlayError("circle_mm must be a number.") from None
+    if not challenges.CIRCLE_MM["min"] <= circle <= official:
+        raise PlayError(f"The circle of a goal is between {challenges.CIRCLE_MM['min']:g} and {official:g} mm.")
+    return circle, official
+
+
+def _mm(value: float) -> str:
+    return f"{value:g}"
+
+
+def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = None, candidates: Any = None,
+         start_run: Any = None, body: Any = None) -> Dict[str, Any]:
+    """What a task would do, said before it is allowed: the goal, what may change, the budget, where it runs.
+    Nothing is simulated. Raises PlayError when the request cannot be met, with the reason."""
+    at = attempts.where(level, challenge)
+    circle, official = _circle(level, circle_mm)
+    who = attempts.body_name(body)
+    least, grid = minimum(level), grid_size(level)
+    if rollouts is None or rollouts == "":
+        budget = None
+    else:
+        try:
+            budget = int(rollouts)
+        except (TypeError, ValueError):
+            raise PlayError("rollouts must be a whole number.") from None
+        if not least <= budget <= MAX_ROLLOUTS:
+            raise PlayError(f"A budget is between {least} and {MAX_ROLLOUTS} simulations: the first measurement and the final check take {grid} each.")
+    cap = None
+    if candidates not in (None, ""):
+        try:
+            cap = int(candidates)
+        except (TypeError, ValueError):
+            raise PlayError("candidates must be a whole number.") from None
+        if not 1 <= cap <= 1000:
+            raise PlayError("The number of candidates is between 1 and 1000.")
+    start = str(start_run or attempts.kept(level, at["id"], who)["run"])
+    doc = play_run.policy_of(level, start)   # raises when this machine holds no such run
+    if doc is not None and play_run.normalize(level, doc)["kind"] != "schedule":
+        raise PlayError("The search continues from a schedule policy, or from the reference alone.")
+    ms = 48
+    goal = {"kind": "cell", "challenge": at["id"], "ref": at["ref"], "rung": at["rung"], "start": at["start"], "pad_friction": at["pad_friction"],
+            "start_mm": at["start_mm"], "circle_mm": circle, "official_mm": official,
+            "say": f"the piece ends inside the {_mm(circle)} mm circle in cell {at['id']} (fingertip friction {at['pad_friction']:g}, start {at['start'] + 1}), lifted and carried"}
+    from_what = ("the person's grasp, copied as it is" if start == attempts.ORIGINAL
+                 else f"run {start}, the one you named" if start_run else f"the version kept for this challenge (run {start})")
+    say = (f"Goal: {goal['say']}. May change: {MAY_CHANGE}. "
+           + (f"Budget: at most {budget} simulations on this machine" if budget else "Budget: not given yet")
+           + (f" and at most {cap} candidate{'s' if cap != 1 else ''}" if cap else "")
+           + f", the first measurement and the final check included. Starts from: {from_what}. Nothing is sent anywhere.")
+    return {
+        "challenge": at["id"], "ref": at["ref"], "goal": goal, "may_change": MAY_CHANGE, "start": {"run": start, "what": from_what}, "body": who,
+        "grant": {"rollouts": budget, "candidates": cap, "where": "this machine"},
+        "offered": [{"rollouts": n, "about_s": round(n * ms / 1000.0)} for n in OFFERED if least <= n <= MAX_ROLLOUTS],
+        "minimum": least, "maximum": MAX_ROLLOUTS, "grid": grid, "rollout_ms": ms, "say": say, "runs_in": RUNS_IN,
+        "who": "CyberStudio's own random search. A starting point, not a solver: it knows nothing about the hand.",
+    }
+
+
+# -- reading tasks ---------------------------------------------------------------------------------------------------
+def _alive(doc: Dict[str, Any]) -> bool:
+    owner = doc.get("owner") or {}
+    if owner.get("pid") == os.getpid():
+        thread = _THREADS.get(doc["id"])
+        return owner.get("boot") == BOOT and thread is not None and thread.is_alive()
+    try:
+        os.kill(int(owner.get("pid") or -1), 0)
+    except (OSError, ValueError, TypeError):
+        return False
+    return time.time() - float(doc.get("heartbeat") or 0) < STALE_S
+
+
+def _row(level: Level) -> int:
+    """The fewest simulations one candidate can take: one row of the grid."""
+    return len(level.doc["score"]["starts_mm"])
+
+
+def _reserve(level: Level) -> int:
+    """What a task never spends on candidates: the final check of the best one, and one check of the goal."""
+    return grid_size(level) + 1
+
+
+def _left(doc: Dict[str, Any]) -> int:
+    return int(doc["grant"]["rollouts"]) - int(doc["spent"]["rollouts"])
+
+
+def _settle(level: Level, doc: Dict[str, Any]) -> Dict[str, Any]:
+    """A task that is written as running, while nothing runs it any more, was interrupted: the program stopped.
+    It is written down as stopped, with what it had finished."""
+    if doc.get("state") != "running" or _alive(doc):
+        return doc
+    with _GATE:
+        fresh = _read(_file(level.id, doc["id"])) or doc
+        if fresh.get("state") != "running" or _alive(fresh):
+            return fresh
+        _finish(level, fresh, "stopped", interrupted=True)
+        return fresh
+
+
+def _view(level: Level, doc: Dict[str, Any]) -> Dict[str, Any]:
+    doc = _settle(level, doc)
+    left = _left(doc)
+    out = {k: v for k, v in doc.items() if k not in ("owner", "heartbeat", "key")}
+    out["left"] = left
+    out["can_resume"] = doc["state"] == "stopped" and left >= _reserve(level) + _row(level)
+    return out
+
+
+def get(level: Level, task_id: str) -> Dict[str, Any]:
+    doc = _read(_file(level.id, task_id))
+    if not doc:
+        raise PlayError(f"No task {task_id} on this machine.")
+    return _view(level, doc)
+
+
+def _all(level: Level) -> List[Dict[str, Any]]:
+    where = folder(level.id)
+    files = sorted((p for p in where.glob("t-*.json") if _ID.match(p.stem)), key=lambda p: p.stat().st_mtime, reverse=True) if where.is_dir() else []
+    return [doc for doc in (_read(p) for p in files[:60]) if doc and doc.get("schema") == SCHEMA]
+
+
+def tasks(level: Level, challenge: Any = None, body: Any = None, limit: int = 12) -> List[Dict[str, Any]]:
+    """The tasks kept on this machine, newest first."""
+    cid = attempts.where(level, challenge)["id"] if challenge else None
+    who = attempts.body_name(body)
+    out = [d for d in _all(level) if (cid is None or d.get("challenge") == cid) and (body is None or d.get("body") == who)]
+    return [_view(level, d) for d in sorted(out, key=lambda d: d.get("created", 0), reverse=True)[:max(1, int(limit))]]
+
+
+def latest(level: Level, challenge: Any = None, body: Any = None) -> Optional[Dict[str, Any]]:
+    found = tasks(level, challenge, body, limit=1)
+    return found[0] if found else None
+
+
+def running(level: Level) -> Optional[Dict[str, Any]]:
+    """The task that runs on this machine now, in this program or another one."""
+    return next((d for d in (_settle(level, d) for d in _all(level) if d.get("state") == "running") if d.get("state") == "running"), None)
+
+
+# -- one task from start to end --------------------------------------------------------------------------------------
+def _event(doc: Dict[str, Any], what: str, say: str, **more: Any) -> None:
+    doc["events"].append({"t": _now(), "what": what, "say": say, "rollouts": doc["spent"]["rollouts"], **more})
+    doc["events"] = doc["events"][-60:]
+
+
+def _save(level: Level, doc: Dict[str, Any]) -> None:
+    doc["heartbeat"] = time.time()
+    doc["updated_utc"] = _now()
+    _write(_file(level.id, doc["id"]), doc)
+
+
+def _verdict(level: Level, cell: Dict[str, Any], circle: float) -> Dict[str, bool]:
+    return challenges.judge(cell, level.doc["score"]["checks"], circle)
+
+
+def _version(level: Level, got: Dict[str, Any], at: Dict[str, Any], circle: float) -> Dict[str, Any]:
+    """One scored version as a task keeps it: its run, its attempt in the index, the grid and the cell of the goal."""
+    cell = attempts.cell_of(got["score"], at)
+    return {"run": got["run"], "attempt": got["attempt"]["id"], "points": got["score"]["points"], "of": got["score"]["of"], "grid": got["score"]["grid"],
+            "cell": cell, "verdict": _verdict(level, cell, circle), "official": _verdict(level, cell, level.doc["score"]["checks"]["placed"]["final_xy_max_m"] * 1000.0),
+            "replay": got["attempt"]["replay"]["data"]}
+
+
+def fitness(level: Level, doc: Dict[str, Any], budget: int, tick: Callable[[], None]) -> Tuple[float, bool]:
+    """What `run._fitness` computes, with `tick` called after every simulation, so that the budget is counted as
+    it is spent and a stop is heard at once. The second value is False when the budget ran out first."""
+    import math
+    from . import sim
+    spec, factory = level.doc["score"], play_run._factory(level, doc)
+    total, used = 0.0, 0
+    for pad in spec["pad_friction"]:
+        passed, near = 0, 0.0
+        for x, y in spec["starts_mm"]:
+            if used >= budget:
+                return total, False
+            raw = play_run._rollout(level, factory(), sim.Scenario(dxy=(x / 1000.0, y / 1000.0), pad_friction=float(pad)))
+            used += 1
+            tick()
+            passed += int(play_run.judge(raw, spec["checks"])["ok"])
+            near += (0.3 * min(raw["lift_m"] / raw["lift_ref_m"], 1.0) + 0.2 * math.exp(-raw["error_max_while_held_m"] / 0.03)
+                     + 0.2 * math.exp(-raw["turn_max_while_held_rad"] / math.radians(spec["checks"]["carried"]["turn_max_deg"])))
+        total += passed + near / len(spec["starts_mm"])
+        if passed == 0:
+            break
+    return total, True
+
+
+def _one_cell(level: Level, doc: Dict[str, Any], at: Dict[str, Any]) -> Dict[str, Any]:
+    """One simulation of one cell, measured the way a score measures it."""
+    from . import sim
+    spec = level.doc["score"]
+    x, y = at["start_mm"]
+    raw = play_run._rollout(level, play_run._factory(level, doc)(), sim.Scenario(dxy=(x / 1000.0, y / 1000.0), pad_friction=float(at["pad_friction"])))
+    return play_run._cell(raw, play_run.judge(raw, spec["checks"]), at["pad_friction"], at["start"])
+
+
+def _compare(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """The version the task started from and the best one it found, under the same conditions."""
+    base, best = doc["baseline"], doc["best"]
+    out = {"improved": False, "goal_met": bool(base and base["verdict"]["ok"]), "keep": "original", "run": base["run"] if base else doc["start"]["run"],
+           "points_before": base["points"] if base else None, "points_after": None, "gained": [], "lost": [], "same": ["level version", "every start", "every fingertip friction", "the checks", "the circle of the goal"]}
+    if not base or not best:
+        return out
+    rank = lambda v: (int(v["verdict"]["ok"]), v["points"])
+    for r, (row_a, row_b) in enumerate(zip(base["grid"], best["grid"])):
+        for s, (a, b) in enumerate(zip(row_a, row_b)):
+            if a != b:
+                out["gained" if b else "lost"].append([r, s])
+    out["points_after"] = best["points"]
+    if rank(best) > rank(base):
+        out.update(improved=True, goal_met=bool(best["verdict"]["ok"]), keep="new", run=best["run"])
+    return out
+
+
+def _say(level: Level, doc: Dict[str, Any]) -> str:
+    spent, grant, r = doc["spent"], doc["grant"], doc["result"]
+    goal, tried = doc["goal"], doc["progress"]["candidates"]
+    used = f"{spent['rollouts']} of {grant['rollouts']} simulations, the first measurement and the checks included"
+    cands = f"{tried} candidate{'s' if tried != 1 else ''}"
+    if r["improved"]:
+        best = doc["best"]
+        found = (f"The best version found scores {best['points']} of {best['of']} on the grid (it was {r['points_before']})"
+                 + (f" and loses {len(r['lost'])} cell{'s' if len(r['lost']) != 1 else ''} it held before" if r["lost"] else "") + ". ")
+    elif doc["progress"]["kept"] and not doc["best"]:
+        found = "A candidate looked better while searching and was not checked on the whole grid yet. The version you had is unchanged. "
+    elif doc["progress"]["kept"]:
+        found = "A candidate looked better while searching, and the check on the whole grid says it is not. The version you had is unchanged. "
+    else:
+        found = "No better version was found. The version you had is unchanged. "
+    exit_ = doc["exit"]
+    if exit_ == "goal_reached":
+        return f"The goal is met: {goal['say']}. It took {cands} and {used}. " + found
+    if exit_ == "already_met":
+        return f"The version this task started from already meets the goal, so nothing was searched. It took {used}."
+    if exit_ == "candidates_tried":
+        return f"Every candidate that was allowed was tried: {cands}, {used}. " + found + ("" if r["goal_met"] else "The goal is not met.")
+    if exit_ == "budget_reached":
+        return f"The budget is used up: {used}, {cands} tried. " + found + ("" if r["goal_met"] else "The goal is not met.")
+    if exit_ == "stopped":
+        lead = "The program that ran this task stopped" if doc.get("interrupted") else "Stopped by hand"
+        left = _left(doc)
+        return (f"{lead} after {used}, {cands} tried. What was finished is kept. " + found
+                + (f"{left} simulations of this grant are left: the task can go on from here." if left >= _reserve(level) + _row(level) else "The grant has too little left to go on."))
+    return f"The task failed: {doc.get('error') or 'no message'}. This is a failure of the program, not a result of the hand. What was finished before is kept."
+
+
+def _finish(level: Level, doc: Dict[str, Any], exit_: str, interrupted: bool = False, error: str = "") -> None:
+    doc["exit"], doc["interrupted"], doc["error"] = exit_, interrupted, error or None
+    doc["result"] = _compare(doc)
+    doc["state"] = ("stopped" if exit_ == "stopped" else "error" if exit_ == "error"
+                    else "completed" if doc["result"]["improved"] or doc["result"]["goal_met"] else "no_improvement")
+    doc["progress"]["phase"] = "done"
+    doc["exit_say"] = _say(level, doc)
+    doc["finished_utc"] = _now()
+    _event(doc, exit_, doc["exit_say"])
+    _save(level, doc)
+    try:
+        _file(level.id, doc["id"], "stop").unlink()
+    except OSError:
+        pass
+
+
+def _run(level: Level, doc: Dict[str, Any]) -> None:
+    tid, grid, grant = doc["id"], grid_size(level), doc["grant"]
+    at = attempts.where(level, doc["goal"]["challenge"])
+    circle, spent, progress = doc["goal"]["circle_mm"], doc["spent"], doc["progress"]
+    source = {**doc["source"], "via": "task"}
+    stop_file, ckpt_file = _file(level.id, tid, "stop"), _file(level.id, tid, "ckpt")
+    asked = lambda: stop_file.exists()
+    last = [0.0]
+
+    def tick(kind: str = "search") -> None:
+        spent[kind] += 1
+        spent["rollouts"] += 1
+        progress["rollouts"] = spent["rollouts"]
+        if time.time() - last[0] > 0.35:
+            last[0] = time.time()
+            _save(level, doc)
+            if asked():
+                raise _Stop()
+
+    def whole(policy: Any, role: str, parent: Optional[str] = None) -> Dict[str, Any]:
+        got = attempts.scored(level, policy, source=source, challenge=at["id"], body=doc["body"], task=tid, role=role, parent=parent)
+        spent["baseline" if role == "baseline" else "recheck"] += grid
+        spent["rollouts"] += grid
+        progress["rollouts"] = spent["rollouts"]
+        return _version(level, got, at, circle)
+
+    def recheck(ck: Dict[str, Any]) -> None:
+        """The best candidate on the whole grid, under the conditions the first measurement was made in."""
+        if not ck.get("kept") or ck.get("checked") == policies.sha256(ck["best"]):
+            return
+        progress["phase"] = "recheck"
+        _save(level, doc)
+        doc["best"] = whole(ck["best"], "recheck", parent=doc["baseline"]["attempt"])
+        ck["checked"] = policies.sha256(ck["best"])
+        _write(ckpt_file, ck)
+        best = doc["best"]
+        _event(doc, "recheck", f"Checked again on the whole grid: {best['points']} of {best['of']} (the version it started from: {doc['baseline']['points']}). "
+                               f"In the cell of the goal the piece ends {best['cell']['final_xy_mm']} mm from the centre.", run=best["run"])
+
+    start_doc = play_run.policy_of(level, doc["start"]["run"])
+    if doc["baseline"] is None:
+        progress["phase"] = "baseline"
+        _save(level, doc)
+        doc["baseline"] = whole(start_doc, "baseline")
+        base = doc["baseline"]
+        _event(doc, "baseline", f"Measured the version it starts from: {base['points']} of {base['of']} on the grid. In the cell of the goal the piece rose "
+                                f"{base['cell']['lift_mm']} mm and ends {base['cell']['final_xy_mm']} mm from the centre: {'inside' if base['verdict']['ok'] else 'the goal is not met'}.", run=base["run"])
+        _save(level, doc)
+        if base["verdict"]["ok"]:
+            return _finish(level, doc, "already_met")
+    if asked():
+        return _finish(level, doc, "stopped")
+
+    ck = _read(ckpt_file) or {}
+    rng = random.Random()
+    n = len(level.doc["control"]["joints"])
+    exit_ = None
+    try:
+        progress["phase"] = "search"
+        if "best_fit" not in ck:
+            best = play_run.normalize(level, start_doc) if start_doc is not None else play_run._template(level)
+            fit, complete = fitness(level, best, _left(doc) - _reserve(level), tick)
+            if not complete:
+                exit_ = "budget_reached"
+            else:
+                rng.seed(int(doc["seed"]))
+                ck = {"best": best, "best_fit": fit, "sigma": 0.25, "tried": 0, "kept": 0, "rng": rng.getstate(), "checked": None}
+                _write(ckpt_file, ck)
+        while exit_ is None:
+            if grant["candidates"] is not None and ck["tried"] >= grant["candidates"]:
+                exit_ = "candidates_tried"
+                break
+            allow = _left(doc) - _reserve(level)
+            if allow < _row(level):
+                exit_ = "budget_reached"
+                break
+            state = ck["rng"]
+            rng.setstate((state[0], tuple(state[1]), state[2]))
+            change = [rng.gauss(0.0, ck["sigma"]) for _ in range(n)]
+            cand = json.loads(json.dumps(ck["best"]))
+            for i in play_run._moved(cand):
+                cand["knots"][i]["action"] = [round(max(-1.0, min(1.0, a + d)), policies.DIGITS) for a, d in zip(cand["knots"][i]["action"], change)]
+            fit, complete = fitness(level, cand, allow, tick)
+            if not complete:
+                exit_ = "budget_reached"
+                break
+            ck["tried"] += 1
+            ck["rng"] = rng.getstate()
+            met = False
+            if fit > ck["best_fit"]:
+                cand["note"] = f"task {tid}, random search, seed {int(doc['seed'])}, candidate {ck['tried']}"
+                ck.update(best=cand, best_fit=fit, kept=ck["kept"] + 1, sigma=min(0.5, ck["sigma"] * 1.2))
+                cell = _one_cell(level, cand, at)
+                tick("goal_checks")
+                met = _verdict(level, cell, circle)["ok"]
+                _event(doc, "better", f"Candidate {ck['tried']} carries the piece on more of the grid. In the cell of the goal it rose {cell['lift_mm']} mm and ends "
+                                      f"{cell['final_xy_mm']} mm from the centre: {'inside the ' + _mm(circle) + ' mm circle' if met else 'the goal is not met'}.", candidate=ck["tried"])
+            else:
+                ck["sigma"] = max(0.03, ck["sigma"] * 0.93)
+            _write(ckpt_file, ck)
+            progress.update(candidates=ck["tried"], kept=ck["kept"], best_fitness=round(ck["best_fit"], 3))
+            if met:
+                exit_ = "goal_reached"
+    except _Stop:
+        exit_ = "stopped"
+    ck = _read(ckpt_file) or ck   # an unfinished candidate is dropped: going on draws it again
+    if ck:
+        progress.update(candidates=ck.get("tried", 0), kept=ck.get("kept", 0))
+        recheck(ck)
+    _finish(level, doc, exit_ or "stopped")
+
+
+def _work(level: Level, task_id: str) -> None:
+    doc = _read(_file(level.id, task_id))
+    try:
+        _run(level, doc)
+    except Exception as exc:   # whatever goes wrong is an error of the task, said as one, and never a result
+        _finish(level, doc, "error", error=f"{type(exc).__name__}: {exc}")
+    finally:
+        _THREADS.pop(task_id, None)
+
+
+def _launch(level: Level, doc: Dict[str, Any], wait: bool) -> None:
+    doc["owner"] = {"pid": os.getpid(), "boot": BOOT}
+    thread = threading.Thread(target=_work, args=(level, doc["id"]), name=f"cyberstudio-task-{doc['id']}", daemon=True)
+    _THREADS[doc["id"]] = thread
+    _save(level, doc)
+    thread.start()
+    if wait:
+        thread.join()
+
+
+def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, candidates: Any = None, seed: Any = 0, start_run: Any = None,
+          body: Any = None, source: Optional[Dict[str, Any]] = None, key: Any = None, wait: bool = False) -> Dict[str, Any]:
+    """Start a task inside the grant it is given. A second request for a challenge that already has a running task
+    gets that task back, marked `deduped`: asking twice starts one."""
+    if rollouts is None or rollouts == "":
+        raise PlayError("A task needs a budget: say how many simulations it may spend.")
+    p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body)
+    key = str(key) if key and _KEY.match(str(key)) else None
+    with _GATE:
+        if key:
+            same = next((d for d in _all(level) if d.get("key") == key), None)
+            if same:
+                return {**_view(level, same), "deduped": True}
+        busy = next((d for d in _all(level) if d.get("state") == "running" and _alive(d)), None)
+        if busy:
+            if busy["challenge"] == p["challenge"] and busy.get("body") == p["body"]:
+                return {**_view(level, busy), "deduped": True}
+            raise Busy(f"One task at a time on this machine: task {busy['id']} on challenge {busy['challenge']} is running. Stop it first, or wait for it.", busy["id"])
+        try:
+            seed = int(seed or 0)
+        except (TypeError, ValueError):
+            raise PlayError("seed must be a whole number.") from None
+        doc = {
+            "schema": SCHEMA, "id": "t-" + secrets.token_hex(5), "key": key, "level": level.id, "level_sha256": level.fingerprint(),
+            "challenge": p["challenge"], "ref": p["ref"], "body": p["body"], "goal": p["goal"], "may_change": MAY_CHANGE, "start": p["start"], "seed": seed,
+            "grant": {**p["grant"], "given_utc": _now()}, "source": agent_block(source), "say": p["say"], "runs_in": RUNS_IN, "who": p["who"],
+            "state": "running", "exit": None, "exit_say": None, "interrupted": False, "error": None, "resumes": 0,
+            "spent": {"rollouts": 0, "baseline": 0, "search": 0, "goal_checks": 0, "recheck": 0},
+            "progress": {"phase": "baseline", "rollouts": 0, "of": p["grant"]["rollouts"], "candidates": 0, "kept": 0, "best_fitness": None},
+            "baseline": None, "best": None, "result": None, "events": [], "created": time.time(), "created_utc": _now(), "updated_utc": _now(), "finished_utc": None,
+        }
+        _event(doc, "allowed", p["say"])
+        _launch(level, doc, wait=False)
+    if wait:
+        join(doc["id"])
+    return {**get(level, doc["id"]), "deduped": False}
+
+
+def stop(level: Level, task_id: str) -> Dict[str, Any]:
+    """Ask a task to stop. It finishes the simulation it is in, checks the best candidate it has, and stops.
+    A task that already ended is returned as it is."""
+    doc = get(level, task_id)
+    if doc["state"] != "running":
+        return {**doc, "asked": False}
+    _file(level.id, task_id, "stop").write_text(_now(), encoding="utf-8")
+    return {**get(level, task_id), "asked": True}
+
+
+def resume(level: Level, task_id: str, wait: bool = False) -> Dict[str, Any]:
+    """Go on with a stopped task inside the grant it was given: no new budget, the same seed, from the last
+    candidate it had finished."""
+    with _GATE:
+        doc = _read(_file(level.id, task_id))
+        if not doc:
+            raise PlayError(f"No task {task_id} on this machine.")
+        doc = _settle(level, doc)
+        if doc["state"] == "running":
+            return {**_view(level, doc), "deduped": True}
+        if doc["state"] != "stopped":
+            raise PlayError(f"Task {task_id} ended ({doc['exit']}) and cannot go on. A new task needs a new grant.")
+        if _left(doc) < _reserve(level) + _row(level):
+            raise PlayError(f"The grant of task {task_id} is used up: {doc['spent']['rollouts']} of {doc['grant']['rollouts']} simulations. A new task needs a new grant.")
+        if doc["level_sha256"] != level.fingerprint():
+            raise PlayError("The level changed since this task was started, so its results would not compare. A new task is needed.")
+        busy = next((d for d in _all(level) if d.get("state") == "running" and _alive(d)), None)
+        if busy:
+            raise Busy(f"One task at a time on this machine: task {busy['id']} is running.", busy["id"])
+        doc.update(state="running", exit=None, exit_say=None, interrupted=False, error=None, finished_utc=None, resumes=doc["resumes"] + 1)
+        _event(doc, "resumed", f"Going on inside the same grant: {_left(doc)} of {doc['grant']['rollouts']} simulations are left.")
+        _launch(level, doc, wait=False)
+    if wait:
+        join(task_id)
+    return {**get(level, task_id), "deduped": False}
+
+
+def join(task_id: str, timeout: Optional[float] = None) -> None:
+    """Wait for a task of this program to end. For the command line and the tests."""
+    thread = _THREADS.get(task_id)
+    if thread is not None:
+        thread.join(timeout)

@@ -10,7 +10,7 @@
    Events.off / setOff(on)   a visitor of a copy that sends can turn it off; the browser's "do not track" does too */
 (() => {
   'use strict';
-  const NAMES = ['first_choice', 'result_viewed', 'retry', 'share', 'relay_open', 'relay_change', 'resume', 'restart'];
+  const NAMES = ['first_choice', 'result_viewed', 'retry', 'share', 'relay_open', 'relay_change', 'resume', 'restart', 'task_start', 'task_stop', 'task_result', 'task_keep'];
   const root = document.documentElement, STATIC = !!root.dataset.static, remote = STATIC ? root.dataset.events || '' : '';
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   // A browser may refuse storage. Then the number lives as long as the page.

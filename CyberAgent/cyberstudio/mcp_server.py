@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 # Ensure package root is importable when invoked as a script
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__, arena
+from cyberstudio import __version__, arena, connect
 from cyberstudio.backends import get_backend, list_backends
 from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
 from cyberstudio.feishu import send_feishu_report
@@ -47,7 +47,9 @@ INSTRUCTIONS = (
     "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
     "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts. "
     "record_physics_clip writes a short video of one rollout that you can send to the person you work for: send its "
-    "caption with it."
+    "caption with it. start_physics_task runs a search inside a budget on one challenge: the budget is the person's "
+    "to give, so ask for it and never choose it. Being connected is not a result: report what a task says about "
+    "how it ended, and a task that stopped or failed as exactly that."
 )
 
 TOOLS_SCHEMA = [
@@ -243,6 +245,8 @@ TOOLS_SCHEMA = [
             "properties": {
                 "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document. Omit to score the reference alone."},
                 "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine, to score it again."},
+                "challenge": {"type": "string", "description": "Optional. The challenge this score is for, for example pinch-2-1. The answer then names that cell, and the attempt is filed under the challenge."},
+                "body": {"type": "string", "description": "Optional. The body this attempt belongs to. An attempt needs none."},
                 "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user. Recorded on the certificate as declared; it does not change the run."},
                 "level": {"type": "string", "default": "pinch"},
             },
@@ -258,6 +262,50 @@ TOOLS_SCHEMA = [
                 "seed": {"type": "integer", "default": 0},
                 "start_policy": {"type": "object", "description": "Optional. A schedule policy to continue the search from."},
                 "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "start_physics_task",
+        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1 or pinch-2-1@0123456789ab."},
+                "rollouts": {"type": "integer", "minimum": 200, "maximum": 3000, "description": "The budget in simulations that the person allowed."},
+                "candidates": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Optional. Stop after this many candidates."},
+                "circle_mm": {"type": "number", "description": "Optional. A smaller target circle than the level's own, 5 to 40 mm."},
+                "seed": {"type": "integer", "default": 0},
+                "run": {"type": "string", "description": "Optional. The run to start from. Default: the version kept for the challenge, at first the reference."},
+                "body": {"type": "string", "description": "Optional. The body this task belongs to. A task needs none."},
+                "key": {"type": "string", "description": "Optional. 8 to 64 letters or digits. A second call with the same key returns the first task and starts nothing."},
+                "resume": {"type": "boolean", "default": False, "description": "True goes on with the stopped task named by 'task', inside the grant it was given."},
+                "task": {"type": "string", "description": "With 'resume': the id of the stopped task."},
+                "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "get_physics_task",
+        "description": "Read a task with a budget: its state (running, completed, no_improvement, stopped, error), why it ended (goal_reached, already_met, candidates_tried, budget_reached, stopped, error), how many simulations of the grant are spent and on what, the version it started from and the best one found under the same conditions, and whether it can go on. Pass 'task', or 'challenge' for the last task of that challenge, or nothing for the one that is running. A stopped or failed task is not a result of the hand: report the exit as it is written.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task": {"type": "string", "description": "A task id, t- and ten hex digits."},
+                "challenge": {"type": "string"},
+                "level": {"type": "string", "default": "pinch"},
+            },
+        },
+    },
+    {
+        "name": "stop_physics_task",
+        "description": "Stop a running task. It finishes the simulation it is in, checks the best candidate it has on the whole grid, and stops. What it finished is kept, and the task can go on later inside the same grant. Without 'task' the one that is running is stopped.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task": {"type": "string"},
                 "level": {"type": "string", "default": "pinch"},
             },
         },
@@ -333,7 +381,8 @@ def _stop_workspace() -> None:
     _WORKSPACE_PROC = None
 
 
-PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip")
+TASK_TOOLS = ("start_physics_task", "get_physics_task", "stop_physics_task")
+PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip") + TASK_TOOLS
 
 
 def _cell_line(c: Dict[str, Any]) -> str:
@@ -360,6 +409,46 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         out["same_level_here"] = out.get("level_sha256") == level.fingerprint()
         out["note"] = public.LIMITS[0]["text"]
         return out
+    if name in TASK_TOOLS:
+        from cyberstudio.play import task
+
+        def told(doc: Dict[str, Any], **more: Any) -> Dict[str, Any]:
+            keep = ("id", "state", "exit", "exit_say", "interrupted", "error", "challenge", "ref", "goal", "may_change", "grant", "spent", "left", "progress", "result",
+                    "can_resume", "resumes", "say", "runs_in", "who")
+            out = {k: doc.get(k) for k in keep}
+            for which in ("baseline", "best"):
+                v = doc.get(which)
+                out[which] = {"run": v["run"], "attempt": v["attempt"], "points": v["points"], "of": v["of"], "goal_met": v["verdict"]["ok"], "cell": _cell_line(v["cell"])} if v else None
+            out["events"] = [e["say"] for e in (doc.get("events") or [])[-6:]]
+            out["evidence"] = level.doc["evidence_meaning"]
+            out["watch"] = (workspace_url or "open_workspace, then on that address: ") + f"/try?c={doc['ref']}"
+            out["note"] = "A task never keeps a version. The person decides on the page, where both versions can be watched."
+            return {**out, **more}
+
+        if name == "get_physics_task":
+            if args.get("task"):
+                return told(task.get(level, str(args["task"])))
+            now = task.running(level)
+            found = task.latest(level, args["challenge"]) if args.get("challenge") else (task.get(level, now["id"]) if now else task.latest(level))
+            if not found:
+                return {"task": None, "note": "No task on this machine yet" + (f" for {args['challenge']}." if args.get("challenge") else ".")}
+            return told(found)
+        if name == "stop_physics_task":
+            now = task.running(level)
+            tid = str(args.get("task") or (now or {}).get("id") or "")
+            if not tid:
+                return {"task": None, "asked": False, "note": "No task is running on this machine, so nothing was stopped."}
+            got = task.stop(level, tid)
+            return told(got, asked=got["asked"])
+        ready, missing = physics_ready()
+        if not ready:
+            raise RuntimeError(missing + " Then call this tool again.")
+        if args.get("resume"):
+            got = task.resume(level, str(args.get("task") or ""))
+        else:
+            got = task.start(level, args.get("challenge"), args.get("rollouts"), circle_mm=args.get("circle_mm"), candidates=args.get("candidates"), seed=args.get("seed"),
+                             start_run=args.get("run"), body=args.get("body"), source=_agent(args, client), key=args.get("key"))
+        return told(got, deduped=got["deduped"], next="Call get_physics_task with this id until the state is no longer running.")
     ready, missing = physics_ready()
     if not ready:
         raise RuntimeError(missing + " Then call this tool again.")
@@ -391,7 +480,8 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         search = play_run.search(level, rollouts=max(100, min(int(args.get("rollouts") or play_run.SEARCH_DEFAULT), 1500)), seed=int(args.get("seed") or 0),
                                  start=args.get("start_policy"))
         policy = search["policy"]
-    got = play_run.play(level, policy, agent=agent)
+    from cyberstudio.play import attempts
+    got = attempts.scored(level, policy, source=agent, challenge=args.get("challenge") or None, body=args.get("body"))
     score = got["score"]
     out = {
         "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": got["certificate"]["evidence_meaning"],
@@ -404,6 +494,10 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         "watch": (workspace_url + f"/play?run={got['run']}") if workspace_url else f"open_workspace, then open /play?run={got['run']} on that address",
         "seconds": score["seconds"], "limits": level.doc["limits"][:3],
     }
+    out["attempt"] = got["attempt"]["id"]
+    if got["attempt"]["challenge"]:
+        out["challenge"] = got["attempt"]["challenge"]
+        out["challenge_cell"] = _cell_line(got["attempt"]["report"]["cell"])
     if search:
         out["policy"] = search["policy"]
         out["search"] = {k: search[k] for k in ("rollouts", "candidates", "kept", "seconds", "what")}
@@ -561,6 +655,8 @@ def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str
     req_id = req.get("id")
     method = req.get("method")
     params = req.get("params") if isinstance(req.get("params"), dict) else {}
+    if method == "notifications/initialized":   # the app accepted the answer to its hello and goes on
+        connect.note_ready(client)
     if req_id is None or not isinstance(method, str):
         return None
 
@@ -575,6 +671,8 @@ def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str
             "serverInfo": {"name": "cyberstudio", "version": __version__},
             "instructions": INSTRUCTIONS,
         }
+        # Written down so that `cyberstudio connect --check` can tell an app that is configured from one that connected.
+        connect.note_handshake(client, asked, result["protocolVersion"], "http" if workspace_url else "stdio", __version__)
     elif method == "ping":
         result = {}
     elif method == "tools/list":
@@ -585,6 +683,7 @@ def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str
             result = {"content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}], "isError": False}
         except Exception as exc:   # a failed tool is an answer the model can read and act on, not a protocol error
             result = {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}
+        connect.note_call(client, str(params.get("name") or ""), not result["isError"])
     else:
         return _rpc_error(req_id, -32601, f"Method not found: {method}")
     return {"jsonrpc": "2.0", "id": req_id, "result": result}

@@ -7,7 +7,7 @@
 // The lists below are the ones of cyberstudio/events.py and cyberstudio/web/assets/events.js. A test holds the
 // three together (tests/test_events.py).
 export const SCHEMA = 'cyberstudio.events/v1';
-export const NAMES = ['first_choice', 'result_viewed', 'retry', 'share', 'relay_open', 'relay_change', 'resume', 'restart'];
+export const NAMES = ['first_choice', 'result_viewed', 'retry', 'share', 'relay_open', 'relay_change', 'resume', 'restart', 'task_start', 'task_stop', 'task_result', 'task_keep'];
 const ONE_OF = {
   name: NAMES,
   page: ['try', 'play', 'workspace'],
@@ -15,6 +15,7 @@ const ONE_OF = {
   after: ['auto', 'grip', 'standard', 'link', 'resume'],
   source: ['recorded', 'computed', 'pictures'],
   mode: ['static', 'local'],
+  exit: ['goal_reached', 'already_met', 'candidates_tried', 'budget_reached', 'stopped', 'error'],
 };
 const LIKE = {
   challenge: /^[a-z0-9]+(?:-[a-z0-9]+)*-\d{1,3}-\d{1,3}$/,
@@ -42,7 +43,7 @@ export function row(event) {
   return {
     indexes: [event.name],
     blobs: [event.name, event.page || '', event.mode || '', event.challenge || '', event.version || '', event.run || '', event.verdict || '', event.after || '',
-      event.source || '', event.session || '', event.visitor || ''],
+      event.source || '', event.session || '', event.visitor || '', event.exit || ''],
     doubles: [event.circle_mm || 0, event.relay ? 1 : 0],
   };
 }

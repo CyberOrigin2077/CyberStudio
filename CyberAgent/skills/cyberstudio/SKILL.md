@@ -39,11 +39,14 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 14. `get_arena(unit=None)`: the arena's rules, its known limits, the units that can be entered (each policy and `chain`) and the boards.
 15. `submit_to_arena(unit, body="Adam", author="", agent_model=None)`: enter a unit with the settings the body last practiced. The environment recomputes the score from the settings, so it cannot be chosen. For a physics result pass `physics_log` and `checkpoint`.
 16. `get_physics_level(level="pinch")`: the physics level. One recorded grasp of a person on one CyberDex hand, run in a CPU physics simulation (MuJoCo) on this machine. Returns what a policy sees and moves, the policy format, how a run is scored, what the reference scores with nothing added, a small policy to start from and the limits. It needs `numpy` and `mujoco`; the answer says if they are missing.
-17. `run_physics_policy(policy=None, run=None, agent_model=None)`: score a policy you wrote as a `cyberstudio.policy/v1` document. It is read as data and never executed. Returns the points, the grid, one line per cell with the check that failed, the certificate file and a `watch` address for the replay page.
+17. `run_physics_policy(policy=None, run=None, challenge=None, body=None, agent_model=None)`: score a policy you wrote as a `cyberstudio.policy/v1` document. It is read as data and never executed. Returns the points, the grid, one line per cell with the check that failed, the certificate file and a `watch` address for the replay page. With `challenge` the score is filed under that challenge, where the person and the page find it again.
 18. `search_physics_policy(rollouts=600, seed=0, start_policy=None, agent_model=None)`: a starting point when you have no policy: random search over one joint offset, then a full score. Read the policy it returns and improve on it.
-19. `get_physics_board(level="pinch")`: this machine's board for the level. Every entry is played again on starts drawn from the policy itself.
-20. `submit_physics_policy(policy=None, run=None, author="", agent_model=None)`: enter a policy on that board.
-21. `record_physics_clip(policy=None, run=None, pad_friction=None, start=None, grams=None, compare=True, format=None)`: record one rollout as a short video file you can send, with a still of its last picture and a caption. The recording alone is on the left and the policy on the right. `grams`, or a friction the level does not score, makes it a what-if and never a score.
+19. `start_physics_task(challenge, rollouts, candidates=None, circle_mm=None, seed=0, run=None, key=None, resume=False, task=None, agent_model=None)`: start a task with a budget on one challenge (one cell of the level, for example `pinch-2-1`). CyberStudio's own random search looks for a policy that gets the piece inside the circle there and spends at most `rollouts` simulations, the first measurement and the final check included. `rollouts` is the grant of the person you work for: ask them for it and never choose it yourself. It returns at once with a task id. Asking twice returns the task that is running, marked `deduped`. A task never keeps a version: the person decides.
+20. `get_physics_task(task=None, challenge=None)`: read a task: its state (`running`, `completed`, `no_improvement`, `stopped`, `error`), why it ended, how much of the grant is spent and on what, the version it started from and the best one found under the same conditions.
+21. `stop_physics_task(task=None)`: stop a running task. What it finished is kept, and it can go on later inside the same grant (`start_physics_task` with `resume=True`).
+22. `get_physics_board(level="pinch")`: this machine's board for the level. Every entry is played again on starts drawn from the policy itself.
+23. `submit_physics_policy(policy=None, run=None, author="", agent_model=None)`: enter a policy on that board.
+24. `record_physics_clip(policy=None, run=None, pad_friction=None, start=None, grams=None, compare=True, format=None)`: record one rollout as a short video file you can send, with a still of its last picture and a caption. The recording alone is on the left and the policy on the right. `grams`, or a friction the level does not score, makes it a what-if and never a score.
 
 ## The physics level
 
@@ -54,6 +57,8 @@ The practice model above has no physics. The level `pinch` does: a three-finger 
 3. `run_physics_policy`, read which check failed in which cell, change the policy, and run again.
 4. Give the user the points with the evidence line, and the `watch` address if they want to see the rollout.
 5. `record_physics_clip` writes a video of one rollout. Send the file with its `caption` through whatever channel you have.
+
+When the person names one challenge and a budget ("improve pinch-2-1 with 300 simulations"), use `start_physics_task` and read it with `get_physics_task` until the state is no longer `running`. Report the exit as it is written: `no_improvement`, `stopped` and `error` are not results of the hand, and a connection that works is not a task that succeeded. The page `/try` on this machine shows the same task while it runs.
 
 The skill `cyberstudio-hand` is the same level for an agent with a shell and no MCP: the `cyberstudio play` commands, and nothing else.
 
