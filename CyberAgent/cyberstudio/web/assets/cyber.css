@@ -1,6 +1,6 @@
 /* CyberStudio workspace: the CyberOrigin design tokens and the parts every page shares.
    Near-black green surfaces, cream ink and one green accent, as on the CyberOrigin site.
-   Amber marks "simulation / not measured" labels and warnings. Red marks failures. */
+   Amber marks simulation and warnings, green marks what is real or recorded. Red marks failures. */
 
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
@@ -111,6 +111,9 @@ button.active, button.on {
 }
 .badge.ok { background: var(--ac-soft); color: var(--ac-hi); border-color: rgb(var(--ac-rgb) / .32); }
 .badge.warn { background: rgb(var(--amber-rgb) / .12); color: var(--amber); border-color: rgb(var(--amber-rgb) / .32); }
+/* Where the work stands: the stage in the colour of simulation, where it leads in the colour of the real. */
+.badge.stage { background: rgb(var(--amber-rgb) / .09); color: var(--amber); border-color: rgb(var(--amber-rgb) / .26); }
+.badge.stage .to { color: var(--ac-hi); }
 /* Sits on the 3D view and says what kind of picture it is */
 .wm {
   position: absolute; left: 24px; top: 70px; pointer-events: none;

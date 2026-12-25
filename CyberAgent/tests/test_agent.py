@@ -1,4 +1,4 @@
-"""What an agent may do on a challenge: six intents, one grant, one connection that is checked step by step."""
+"""What an agent may do on a challenge: seven intents, one grant, one connection that is checked step by step."""
 
 import json
 import os
@@ -49,11 +49,11 @@ def done(level, tid, seconds=90.0):
 class IntentTests(unittest.TestCase):
     """Reading a message. Nothing here runs anything."""
 
-    def test_six_intents_and_nothing_else(self):
-        self.assertEqual(intent.INTENTS, ("reproduce", "explain", "improve", "compare", "undo", "stop"))
+    def test_seven_intents_and_nothing_else(self):
+        self.assertEqual(intent.INTENTS, ("reproduce", "explain", "improve", "compare", "keep", "undo", "stop"))
         said = {"reproduce it": "reproduce", "run it again please": "reproduce", "why did it fall?": "explain", "what went wrong": "explain",
                 "improve it": "improve", "can you do better": "improve", "compare the two": "compare", "the new one vs the old": "compare",
-                "undo that": "undo", "go back": "undo", "stop": "stop", "cancel the task": "stop",
+                "keep the new version": "keep", "undo that": "undo", "go back": "undo", "stop": "stop", "cancel the task": "stop",
                 "stop trying to improve it": "stop",          # a message that says both stops
                 "play this challenge": None, "try the other grip": None, "nonstop": None, "practice overnight": None, "make me a coffee": None}
         for message, want in said.items():
@@ -147,8 +147,8 @@ class ChatGuardTests(unittest.TestCase):
 
 
 @unittest.skipUnless(PHYSICS, "needs numpy and mujoco")
-class ChatSixTests(unittest.TestCase):
-    """The six things the chat does on a challenge that the page carried here."""
+class ChatSevenTests(unittest.TestCase):
+    """The things the chat does on a challenge that the page carried here. Keeping a version is in test_explain."""
 
     @classmethod
     def setUpClass(cls):
@@ -238,7 +238,7 @@ class ChatSixTests(unittest.TestCase):
     def test_anything_else_on_a_challenge_is_named_and_not_run(self):
         out = self.ask("try the other grip on this piece")
         self.assertEqual(out["action"]["type"], "unsupported")
-        self.assertIn("six things and no others", out["reply"])
+        self.assertIn("seven things and no others", out["reply"])
         out = route_natural_chat(self.ws, "improve the physics level")   # no challenge was carried or named
         self.assertEqual((out["action"]["type"], out["action"]["challenge"]), ("unsupported", None))
         self.assertIn("Which challenge?", out["reply"])

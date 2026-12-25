@@ -92,7 +92,7 @@ class RecordingTests(unittest.TestCase):
     def test_limits_are_stated_in_the_recording(self):
         for scene in SCENES:
             text = " ".join(load(scene)["limits"])
-            for phrase in ("Not a learned policy and not a real hand", "not CyberGlove readings and not measurements",
+            for phrase in ("No learned policy takes part", "not CyberGlove readings and not measurements",
                            "None was measured", "not that it matches a real object", "placeholders", "linear-elastic"):
                 self.assertIn(phrase, text)
 
@@ -264,7 +264,7 @@ class PhysicsPageTests(unittest.TestCase):
     def test_page_is_served_with_its_labels(self):
         with urllib.request.urlopen(self.base + "/physics", timeout=20) as res:
             page = res.read().decode("utf-8")
-        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "NOT A POLICY", "NOT REAL HARDWARE", "What this is not", "They were not simulated",
+        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "Good to know", "They were not simulated",
                        "/assets/physics/soft.json.gz"):
             self.assertIn(phrase, page)
 

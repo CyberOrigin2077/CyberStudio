@@ -3,6 +3,7 @@ called us decides where it goes."""
 
 from typing import Any, Dict
 
+from . import vocab
 from .skillpack import EVIDENCE_LEVELS
 
 
@@ -19,7 +20,7 @@ def format_morning_report(state: Dict[str, Any]) -> str:
     evidence = rep.get("evidence", "surrogate")
     lines = [
         f"[{name} · CyberStudio Morning Report]",
-        f"Body: Virtual {body}, simulation only",
+        f"Body: Virtual {body}, in simulation",
         f"Skill: {rep['skill_name']} (`{rep['skill_id']}`)",
         f"Evidence: {evidence} · {EVIDENCE_LEVELS.get(evidence, '')}",
     ]
@@ -64,7 +65,7 @@ def build_report(ws) -> Dict[str, Any]:
     clip = state.get("last_clip")
     attachments = []
     if clip and (ws.dir / clip["path"]).exists():
-        attachments.append({"kind": "video", "path": str(ws.dir / clip["path"]), "label": clip.get("label", ""), "watermark": "SIMULATION"})
+        attachments.append({"kind": "video", "path": str(ws.dir / clip["path"]), "label": clip.get("label", ""), "watermark": clip.get("watermark") or vocab.EVIDENCE["practice"]["label"]})
     if rep.get("skill_id"):
         cert = ws.skills_dir / rep["skill_id"] / "eval_cert.json"
         if cert.exists():

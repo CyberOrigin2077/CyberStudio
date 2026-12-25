@@ -24,6 +24,7 @@ from .engine import (
     BudgetExceeded, PracticeReport, build_stage_trajectory, clamp_joints, simulate_tactile_raw_adc,
 )
 from .paths import HOME, REAL_QUEUE_ROOT, WORKSPACES_ROOT
+from . import vocab
 from .skillpack import EVIDENCE_LEVELS
 
 PROJECT_ROOT = HOME
@@ -130,7 +131,7 @@ def skill_markdown(skill: dict, installed_at: str) -> str:
 ## Verification Protocol (CyberPhysics-Eval)
 1. Surrogate gate: at least {SURROGATE_GATE_PCT:.0f}% over at least 200 practice runs from a fixed start. This shows the loop works, nothing more.
 2. Physics evaluation: train and evaluate the policy in simulation, then record it with `cyberstudio ingest-eval`.
-3. Real hardware: only a run on a physical CyberDex counts. A real-evaluation ticket is a request, not a result.
+3. Real hardware: only a run on a physical CyberDex counts. A real-robot test package is a request, not a result.
 """
 
 
@@ -515,7 +516,7 @@ class PhysicalWorkspace:
         return doc
 
     def save_clip(self, data: bytes, label: str = "practice", ext: str = "webm") -> Dict[str, Any]:
-        """Store a clip recorded by the workspace page. The page burns a SIMULATION watermark into every frame."""
+        """Store a clip recorded by the workspace page. The page burns the kind of evidence into every frame."""
         if not data:
             raise ValueError("Empty clip")
         if len(data) > MAX_CLIP_BYTES:
@@ -527,13 +528,14 @@ class PhysicalWorkspace:
         name = f"{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}-{safe}.{ext}"
         (clips / name).write_bytes(data)
         clip = {"path": f"clips/{name}", "bytes": len(data), "label": label,
-                "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "watermark": "SIMULATION"}
+                "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "watermark": vocab.EVIDENCE["practice"]["label"]}
         state = self.load_state()
         state["last_clip"] = clip
         self.save_state(state)
         return clip
 
-    def submit_real_eval(self, skill_id: str, requester: str = "Developer") -> Dict[str, Any]:
+    def export_real_eval(self, skill_id: str, requester: str = "Developer") -> Dict[str, Any]:
+        """Write a real-robot test package: a local file. Nothing is sent: the run on a real hand is the step after it."""
         if skill_id not in CYBERHUB_SKILLS:
             raise ValueError(f"Unknown CyberHub skill: {skill_id}")
         state = self.load_state()
@@ -544,13 +546,13 @@ class PhysicalWorkspace:
         bundle = {
             "ticket_id": ticket_id,
             "status": "LOCAL_TICKET_ONLY",
-            "note": "Written to real_eval_queue/ on this machine. No remote lab is connected in this build, so nothing has been sent or scheduled.",
+            "note": "Written to real_eval_queue/ on this machine. A remote lab is not connected yet, so nothing has been sent or scheduled.",
             "agent_name": self.display_name,
             "embodiment": EMBODIMENT,
             "skill_id": skill_id,
             "requester": requester,
             "sim_cert": cert,
-            "submitted_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "exported_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         raw = json.dumps(bundle, indent=2, ensure_ascii=False)
         bundle["bundle_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -560,7 +562,7 @@ class PhysicalWorkspace:
         state.setdefault("real_eval_tickets", []).insert(0, bundle)
         state["real_eval_tickets"] = state["real_eval_tickets"][:20]
         self.append_memory(
-            f"Filed real-evaluation ticket `{ticket_id}` (local only, nothing sent)",
+            f"Exported real-robot test package `{ticket_id}` (a local file, nothing sent)",
             [
                 f"Skill: `{skill_id}` | Requester: {requester}",
                 f"Bundle SHA-256: `{bundle['bundle_sha256'][:16]}...`",

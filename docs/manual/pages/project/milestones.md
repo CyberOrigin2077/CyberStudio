@@ -89,7 +89,7 @@ In the order it was built. Each one says what it put in the repository, what it 
 
 **Why it matters.** A policy learns whatever physics the simulation was given. This milestone asks of every value where it comes from, and says which they are: 62 fits and 27 measurements among 939. It also files a failure: at the hand model's friction the recorded pinch does not lift its piece.
 
-**What it does not show.** The fits are fits in simulation to one recorded grasp. Nothing was measured on a real hand.
+**What it does not show.** The fits are fits in simulation to one recorded grasp. Measuring on a real hand is the step that follows.
 
 **Try it.** Guide: [CyberPhysics](../modules/cyberphysics.md).
 

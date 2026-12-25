@@ -28,7 +28,7 @@ class BundleTests(unittest.TestCase):
         m = build.mcpb_manifest()
         self.assertEqual((m["manifest_version"], m["name"], m["version"], m["author"]), ("0.3", "cyberstudio", __version__, {"name": "CyberOrigin"}))
         self.assertIn("23-DoF", m["description"])
-        self.assertIn("Simulation only", m["description"])
+        self.assertIn("Runs in simulation, on the way to a real robot.", m["description"])
         self.assertIn("surrogate", m["long_description"])
         self.assertNotIn("21-DoF", str(m))
         self.assertEqual([t["name"] for t in m["tools"]], [t["name"] for t in TOOLS_SCHEMA])
@@ -66,7 +66,7 @@ class BundleTests(unittest.TestCase):
     def test_the_install_guide_covers_every_app(self):
         guide = (PACKAGING / "INSTALL.md").read_text(encoding="utf-8")
         for needle in ("sh install.sh", "--uninstall", "connect claude", "connect chatgpt", "connect claude-code", "connect all",
-                       "connect chatgpt-web", ".mcpb", "surrogate", "Python 3.9", "Everything it shows is simulation", "not real-robot results", "has not been tested"):
+                       "connect chatgpt-web", ".mcpb", "surrogate", "Python 3.9", "It runs in simulation today", "the real robot are the steps after it", "has not been tested"):
             self.assertIn(needle, guide)
         for wrong in ("21-DoF", "CyberHand"):
             self.assertNotIn(wrong, guide)

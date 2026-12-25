@@ -3,7 +3,7 @@ screen: /mimic
 summary: Learns one policy per step in physics simulation, puts the person and the policy on one clock, and reports where one step does not run on into the next.
 nav: CyberMimic
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberMimic: one step, one policy
 
@@ -19,7 +19,7 @@ A reference is only a motion until something has shown that the object follows. 
 > [!IMPORTANT]
 > The policies shown on the screens were trained outside this repository, and their weights are not here. What the screens play are recorded runs. Making the trained steps re-runnable is the first item of the [next milestone](../project/milestones.md#next).
 
-<!-- include: README.md#cybermimic-learn-a-policy-for-each-step noheading -->
+<!-- include: docs/IN_DEPTH.md#cybermimic-learn-a-policy-for-each-step noheading -->
 
 ## In the package
 

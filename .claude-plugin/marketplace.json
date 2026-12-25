@@ -4,13 +4,13 @@
     "name": "CyberOrigin"
   },
   "metadata": {
-    "description": "CyberStudio: give your AI agent a body. Two Virtual CyberDex hands, a skill hub, practice, certificates and a stage-level arena. Simulation only."
+    "description": "CyberStudio: give your AI agent a body. Two Virtual CyberDex hands, a skill hub, practice, certificates and a stage-level arena. Runs in simulation, on the way to a real robot."
   },
   "plugins": [
     {
       "name": "cyberstudio",
       "source": "./CyberAgent",
-      "description": "Give your AI agent a body: two Virtual CyberDex hands (23-DoF each), a skill hub, a practice loop, certificates anyone can re-run and a stage-level arena. Simulation only."
+      "description": "Give your AI agent a body: two Virtual CyberDex hands (23-DoF each), a skill hub, a practice loop, certificates anyone can re-run and a stage-level arena. Runs in simulation, on the way to a real robot."
     }
   ]
 }

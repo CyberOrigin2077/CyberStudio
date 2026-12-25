@@ -3,7 +3,7 @@ screen: /memory
 summary: Keeps what the runs taught as procedures an agent can follow, and the chain of decisions that led from the recording to the trained steps.
 nav: CyberMemory
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberMemory: what is kept comes back
 
@@ -18,9 +18,9 @@ Every run teaches something the next run should not have to learn again: where t
 
 So far the corrections behind the rules came from people, and every rule rests on one recording. The test of this module is how many of those corrections a second recording no longer needs.
 
-<!-- include: README.md#cybermemory-keep-what-was-learned noheading -->
+<!-- include: docs/IN_DEPTH.md#cybermemory-keep-what-was-learned noheading -->
 
-<!-- include: README.md#deploy-the-step-that-is-not-built -->
+<!-- include: docs/IN_DEPTH.md#deploy-the-step-everything-is-built-for -->
 
 ## In the package
 

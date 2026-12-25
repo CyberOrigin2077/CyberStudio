@@ -1,13 +1,13 @@
 ---
 name: cyberstudio-hand
-description: A robot hand for your agent, in physics simulation. Practise a recorded human grasp, get a score anyone can re-run, and send a short clip. Simulation only.
+description: A robot hand for your agent, in simulation on the way to a real hand. Practise a recorded human grasp, get a score anyone can re-run, and send a short clip.
 ---
 
 # A hand for your agent
 
 You already have a chat, a memory and a schedule. This skill adds the one thing you do not have: a hand. It is a 23-DoF CyberDex hand in a contact physics simulation on this machine, with a grasp recorded from a person to start from, a judge whose verdict anyone can re-run, and a short video you can send to the person you work for.
 
-Everything here is simulation. Nothing in this skill moves a real robot.
+The hand runs in simulation today. It is the practice ground on the way to a real hand, so say simulation with what you report.
 
 ## What the hand does
 
@@ -21,7 +21,7 @@ You write a policy: a small correction to every joint at every control step, on 
 cyberstudio play info
 ```
 
-If the command is missing, install it with the physics extra (Python 3.9 or newer; it pulls `numpy` and `mujoco`):
+If the command is missing, install it with the physics extra (Python 3.11 or newer; it pulls `numpy` and `mujoco`):
 
 ```
 pip install "cyberstudio[physics] @ git+https://github.com/CyberOrigin2077/CyberStudio#subdirectory=CyberAgent"
@@ -112,6 +112,6 @@ If you speak MCP, the same level is there as tools of the `cyberstudio` server: 
 
 - Say simulation with every number and every clip. The caption already does; keep it.
 - A score is "N of 63, on public starts, one recorded grasp, in simulation". The mass and the friction of the piece are assumed, not measured. A policy that scores well has learned this grasp, not grasping.
-- Never state a score you did not get back from `cyberstudio play run`, and never say a real hand did anything.
+- Never state a score you did not get back from `cyberstudio play run`, and report it as a simulation result: the real hand is the step that comes next.
 - One clip is one rollout. The score is the whole grid.
 - A `policy.py` is code that runs on this machine. Do not run one you were sent without reading it. A `policy.json` is data and is never executed.

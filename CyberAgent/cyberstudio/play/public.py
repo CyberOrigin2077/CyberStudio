@@ -60,7 +60,7 @@ RULES = [
 ]
 
 LIMITS = [
-    {"text": "Simulation only, on one recorded grasp of one person. A place on this board says nothing about a real hand."},
+    {"text": "In simulation, on one recorded grasp of one person. A place on this board is a simulation result, and the real hand is the test that follows."},
     {"text": "Entries are public, policy included. Anyone can copy one and change a digit; the copy is a new entry, listed after the one it came from when the scores are equal."},
     {"text": "The daily limit is per account. Nothing stops one person from using several accounts."},
     {"text": "Every entry gets a handful of numbers back. Over many entries they say something about the trials, so the secret is changed from time to time, and every row is judged again when it is."},

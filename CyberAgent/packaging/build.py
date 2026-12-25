@@ -32,13 +32,13 @@ from cyberstudio import __version__   # noqa: E402
 from cyberstudio.mcp_server import TOOLS_SCHEMA   # noqa: E402
 
 DESCRIPTION = ("Give Claude a body: two Virtual CyberDex hands (23-DoF each), a skill hub, a practice loop, "
-               "certificates anyone can re-run and a stage-level arena. Simulation only.")
+               "certificates anyone can re-run and a stage-level arena. Runs in simulation, on the way to a real robot.")
 LONG_DESCRIPTION = (
     "CyberStudio lets an AI assistant direct two Virtual CyberDex hands through a 12-stage task, practice it, read "
     "where the chain breaks and hand back a report.\n\n"
-    "**Everything is simulation.** Practice runs on a parametric practice model with no physics, so its success rates "
-    "are evidence level `surrogate`: not physics, not real hardware. The 3D page shows a keyframe motion preview. "
-    "A real-evaluation ticket is a local file; nothing is sent anywhere.\n\n"
+    "**It runs in simulation today, on the way to a real robot.** Practice runs on a parametric practice model with no "
+    "physics, so its success rates are evidence level `surrogate`. The 3D page shows a keyframe motion preview. "
+    "A real-robot test package is a local file; exporting one sends nothing anywhere.\n\n"
     "The bundle is the Python package and nothing else. It needs Python 3.9 or newer on the machine, has no "
     "third-party dependencies and keeps its bodies in `~/.cyberstudio`."
 )

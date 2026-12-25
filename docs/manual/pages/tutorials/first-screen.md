@@ -62,7 +62,7 @@ This is the distinction the whole project is built on. A result can change becau
 
 ## What this showed, and what it did not
 
-It showed two recorded rollouts of one cell of one level, judged honestly. It did not run a simulation: on the public copy nothing is computed, and the page says so. One cell that passes is not a skill, and nothing here was measured on a real hand.
+It showed two recorded rollouts of one cell of one level, judged honestly. It did not run a simulation: on the public copy nothing is computed, and the page says so. One cell that passes is not a skill yet, and measuring on a real hand is the step that follows.
 
 On the local app with `numpy` and `mujoco`, the same screen can run the grip again on your machine and say whether every number matches the recording. The next tutorial does that from the command line: [Score a policy of your own](first-policy.md).
 

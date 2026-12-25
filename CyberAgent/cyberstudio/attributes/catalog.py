@@ -24,7 +24,7 @@ NAMES = {
 }
 # What a number of the matrix does not show. Each entry: the short claim, then what it means.
 LIMITS = [
-    ["Simulation only.", "No real hand has run any of this."],
+    ["In simulation.", "The same picks on a real hand are the step that follows."],
     ["Servo gains are placeholders.", "The fingers close to a position, not to a force. Grip forces of tens of newtons on objects of a few grams are a sign of that."],
     ["Pad friction stands in for the whole hand.", "It is swept over four values, not measured."],
     ["A floating left hand, no arm.", "Reach and arm collisions are not checked."],

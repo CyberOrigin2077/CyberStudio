@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 # Ensure package root is importable when invoked as a script
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__, arena, connect
+from cyberstudio import __version__, arena, connect, vocab
 from cyberstudio.backends import get_backend, list_backends
 from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
 from cyberstudio.feishu import send_feishu_report
@@ -36,20 +36,25 @@ PROTOCOL_VERSION = PROTOCOL_VERSIONS[-1]
 
 # Sent in the handshake, so a client that never loads the skill file still gets the rules for quoting a number.
 INSTRUCTIONS = (
-    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. Everything is simulation; nothing here "
-    "comes from a physical robot. Practice numbers come from a parametric practice model with no physics: report them "
-    "as evidence 'surrogate', never as physics or real-hardware results. play_stage and move_hand show a keyframe "
-    "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-evaluation ticket is a "
-    "local file and a request, never a result. Arena season 0 tests the pipeline and has no ranking weight. "
+    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. The flow is built to end on a real "
+    "robot, and today the body runs in simulation: report every number as a simulation result with its evidence "
+    "level, because the real-hardware level has no record yet. Practice numbers come from a parametric practice "
+    "model with no physics: report them as evidence 'surrogate'. play_stage and move_hand show a keyframe "
+    "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-robot test package "
+    "(export_real_eval) is a local file and a request, never a result, and it is sent nowhere. Arena season 0 tests the pipeline and has no ranking weight. "
     "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
     "then get_morning_report. open_workspace gives the user a 3D page to watch. "
     "The physics level is the one place with contact physics: get_physics_level, then run_physics_policy with a "
     "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
-    "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts. "
+    "'physics_rollout', a simulation result, and say that the score is on public starts. "
     "record_physics_clip writes a short video of one rollout that you can send to the person you work for: send its "
     "caption with it. start_physics_task runs a search inside a budget on one challenge: the budget is the person's "
     "to give, so ask for it and never choose it. Being connected is not a result: report what a task says about "
-    "how it ended, and a task that stopped or failed as exactly that."
+    "how it ended, and a task that stopped or failed as exactly that. When a task ends, give the person the "
+    "comparison and its 'open' link; they decide whether to keep the new version, go back or try again, and "
+    "keep_physics_version acts only on their say. explain_physics_run says which check fails first and where: its "
+    "causes are guesses, so say them as guesses, and say 'not available' for what it lists as unavailable. "
+    "pack_physics_challenge and export_real_eval write a file on this machine: say exported, never sent."
 )
 
 TOOLS_SCHEMA = [
@@ -147,8 +152,8 @@ TOOLS_SCHEMA = [
         },
     },
     {
-        "name": "submit_real_eval",
-        "description": "File a real-hardware evaluation ticket: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine. No remote lab is connected in this build, so nothing is sent or scheduled. A ticket is a request, never a result.",
+        "name": "export_real_eval",
+        "description": "Export a real-robot test package: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine as a ticket. It is a local file. A remote lab is not connected yet, so nothing is sent or scheduled: say 'exported' or 'written', never 'sent' or 'submitted'. A ticket is a request, never a result.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -172,7 +177,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_morning_report",
-        "description": "The latest practice report as text, with its evidence level and the files that go with it (the newest recorded clip, watermarked SIMULATION, and the certificate). Send it through your own channel and keep the evidence line next to the numbers.",
+        "description": "The latest practice report as text, with its evidence level and the files that go with it (the newest recorded clip, watermarked PRACTICE MODEL, and the certificate). Send it through your own channel and keep the evidence line next to the numbers.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -229,7 +234,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_physics_level",
-        "description": "The physics level: one recorded grasp of a person, moved onto a CyberDex hand and run in a CPU physics simulation (MuJoCo) on this machine. Returns the task, what a policy sees (18 numbers) and moves (one residual per joint), the policy formats, the timeline of the grasp, how a run is scored (a grid of fingertip frictions and starts), what the reference scores with nothing added, a small policy to start from and the known limits. Unlike practice_skill this is real contact physics: report its numbers as evidence 'physics_rollout', simulation only. Needs numpy and mujoco here; the answer says if they are missing.",
+        "description": "The physics level: one recorded grasp of a person, moved onto a CyberDex hand and run in a CPU physics simulation (MuJoCo) on this machine. Returns the task, what a policy sees (18 numbers) and moves (one residual per joint), the policy formats, the timeline of the grasp, how a run is scored (a grid of fingertip frictions and starts), what the reference scores with nothing added, a small policy to start from and the known limits. Unlike practice_skill this is real contact physics: report its numbers as evidence 'physics_rollout', a simulation result. Needs numpy and mujoco here; the answer says if they are missing.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -239,7 +244,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "run_physics_policy",
-        "description": "Score a policy of your own on the physics level: 63 rollouts (7 fingertip frictions x 9 starts), a few seconds on a recent laptop. 'policy' is a cyberstudio.policy/v1 document (kind schedule, linear, mlp or sum; see get_physics_level). It is read as data and never executed. Without 'policy' the reference is played with nothing added. Returns the points, the grid, one line per cell saying which check failed and by how much, and the certificate file that `cyberstudio verify` re-runs. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "description": "Score a policy of your own on the physics level: 63 rollouts (7 fingertip frictions x 9 starts), a few seconds on a recent laptop. 'policy' is a cyberstudio.policy/v1 document (kind schedule, linear, mlp or sum; see get_physics_level). It is read as data and never executed. Without 'policy' the reference is played with nothing added. Returns the points, the grid, one line per cell saying which check failed and by how much, and the certificate file that `cyberstudio verify` re-runs. Evidence 'physics_rollout': in simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -268,12 +273,13 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "start_physics_task",
-        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. It follows a fixed rule and is not an agent: 'controller' is 'search' and 'model_requests' is 0. 'mode' says what it climbs: 'cell' works in the cell of the goal, under the circle you pass, and is the one to use when the person wants this one challenge solved. It may only shift the two wrist translations around the release, tries one candidate for each simulation in at most 4 rounds of at most 40, judges on the measured numbers at full precision, measures the version that passes a second time, and never spends more than 288. When the grip it starts from fails before the release it stops after the first measurement with 'detail_code' 'scope_limit': start from another grip. 'grid' tries every candidate down the whole grid and looks for a policy that holds in more cells. Both measure the whole grid before and after and report the cells that were gained and lost. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. The same 'key' with another goal or budget is refused and starts nothing. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': in simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1 or pinch-2-1@0123456789ab."},
-                "rollouts": {"type": "integer", "minimum": 200, "maximum": 3000, "description": "The budget in simulations that the person allowed."},
+                "rollouts": {"type": "integer", "minimum": 168, "maximum": 3000, "description": "The budget in simulations that the person allowed. At least 168 in the cell of the goal, 200 on the grid."},
+                "mode": {"type": "string", "enum": ["cell", "grid"], "description": "Optional. What the search climbs: 'cell' (the cell of the goal, one simulation for each candidate, the wrist at the release only) or 'grid' (the whole grid). Default: 'cell' when 'circle_mm' is smaller than the level's own circle, else 'grid'."},
                 "candidates": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Optional. Stop after this many candidates."},
                 "circle_mm": {"type": "number", "description": "Optional. A smaller target circle than the level's own, 5 to 40 mm."},
                 "seed": {"type": "integer", "default": 0},
@@ -289,7 +295,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_physics_task",
-        "description": "Read a task with a budget: its state (running, completed, no_improvement, stopped, error), why it ended (goal_reached, already_met, candidates_tried, budget_reached, stopped, error), how many simulations of the grant are spent and on what, the version it started from and the best one found under the same conditions, and whether it can go on. Pass 'task', or 'challenge' for the last task of that challenge, or nothing for the one that is running. A stopped or failed task is not a result of the hand: report the exit as it is written.",
+        "description": "Read a task with a budget: its state (running, completed, no_improvement, stopped, error), why it ended (goal_reached, already_met, candidates_tried, budget_reached, stopped, error), how many simulations of the grant are spent and on what, the version it started from and the best one found under the same conditions, and whether it can go on. For a task in the cell of the goal, 'evidence_status' says whether the result was measured twice and the two measurements agree ('verified_simulation'), disagree ('inconclusive', which cannot be kept) or it was measured once ('unverified'), and 'detail_code' names a pause such as 'scope_limit'. Pass 'task', or 'challenge' for the last task of that challenge, or nothing for the one that is running. A stopped or failed task is not a result of the hand: report the exit as it is written.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -311,8 +317,67 @@ TOOLS_SCHEMA = [
         },
     },
     {
+        "name": "explain_physics_run",
+        "description": "Explain one version on one challenge of the physics level: the three checks with what was measured next to what each is held against, the first check that fails, the step of the rollout at which it breaks, a link that opens the first screen on that step, and the possible causes. Every cause is a guess and says so: nothing in a rollout measures why a check fails, so report a cause as a guess and name what it rests on. 'unavailable' lists what a rollout does not sample: say those are not available and never fill them in. Without 'run' the version that is kept. A rollout that ships with the level is read and nothing is run; any other version is played once (one simulation), and 'simulations' says so. Writes nothing. Evidence 'physics_rollout': in simulation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "run": {"type": "string", "description": "Optional. 'reference', the id of a run on this machine, or the name of an example that ships with the level. Default: the version that is kept."},
+                "circle_mm": {"type": "number", "description": "Optional. Judge under a smaller target circle than the level's own, 5 to 40 mm. Nothing is simulated for it."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+            "required": ["challenge"],
+        },
+    },
+    {
+        "name": "keep_physics_version",
+        "description": "Keep a version on a challenge, or go back one. Call it only when the person you work for said so: a task never keeps a version, and neither do you on your own. 'action' keep takes the 'run' you name, or without one the version the last finished task found. A version its task found to be no better is refused, so the version the person had is never overwritten by one that is no better. 'action' undo goes back to the version kept before. Either way nothing is deleted and nothing is simulated. The answer says which version is kept now and gives the link that opens the same trial on the first screen.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "action": {"type": "string", "enum": ["keep", "undo"], "default": "keep"},
+                "run": {"type": "string", "description": "With keep: the run to keep. Default: the best version of the last finished task on this challenge."},
+                "body": {"type": "string", "description": "Optional. The body the kept version belongs to. A challenge needs none."},
+                "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+            "required": ["challenge"],
+        },
+    },
+    {
+        "name": "pack_physics_challenge",
+        "description": "Export one result on one challenge as a challenge package: one file (.challenge.zip) with five JSON documents: the conditions, the policy as data, the score on the whole grid, the explanation, and a manifest with the software it was made with and the hash of every file. Another machine checks it with `cyberstudio verify <file>` or check_physics_challenge, which plays the policy again. The file is written in the CyberStudio home folder on this machine and sent nowhere: say 'exported' or 'written', never 'sent'. The person hands the file on. A version with no score on this machine yet is scored first (63 simulations). A result that fails is packed like one that passes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "run": {"type": "string", "description": "Optional. 'reference', the id of a run on this machine, or the name of an example that ships with the level. Default: the version that is kept."},
+                "circle_mm": {"type": "number", "description": "Optional. A smaller target circle than the level's own, 5 to 40 mm."},
+                "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+            "required": ["challenge"],
+        },
+    },
+    {
+        "name": "check_physics_challenge",
+        "description": "Check a challenge package someone handed over: a file on this machine whose name ends in .challenge.zip. The file is read in memory, the list of files and every hash are compared, and with 'rerun' true (the default) the policy is played again here on the whole grid (63 simulations). 'state' is reproduced, differs, not_checked or refused, and 'reason' names why in one word: not_a_package, missing_file, unexpected_file, edited, format, version, code, policy, conditions, physics_missing, not_played, software or not_reproduced. 'software' means the MuJoCo release here is not the one the package was made with, and 'say' then gives the command that installs it. 'say' is the sentence to pass on. Nothing in a package is ever executed. A package that fails here the way it says it fails is reproduced, not broken.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "file": {"type": "string", "description": "The path of the package on this machine."},
+                "rerun": {"type": "boolean", "default": True, "description": "False reads the package and compares the hashes only; nothing is played."},
+                "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
+                "level": {"type": "string", "default": "pinch"},
+            },
+            "required": ["file"],
+        },
+    },
+    {
         "name": "get_physics_board",
-        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement. With 'public' true you get the public board instead: one ranking for everyone, judged in one place on trials nobody outside the judge can compute, read from the repository of the board. Simulation only, one recorded grasp.",
+        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement. With 'public' true you get the public board instead: one ranking for everyone, judged in one place on trials nobody outside the judge can compute, read from the repository of the board. In simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -338,7 +403,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "record_physics_clip",
-        "description": "Record one rollout of the physics level as a short video file (about 9 seconds) that you can send to the person you work for. On the left the recorded grasp with nothing added, on the right the same rollout with the policy, and the verdict of the level on the last picture. Pass 'policy' or the 'run' id of an earlier run; with neither the reference is recorded alone. What 'pad_friction' and 'start' leave open is chosen for you: the most slippery rollout the policy holds and the reference does not. 'grams', or a 'pad_friction' the level does not score, makes the clip a what-if: something to look at, never part of a score, and the picture says so. Returns the file, a still of the last picture and a caption to send with it. Draws with OpenGL on this machine; mp4 and gif need ffmpeg, apng needs nothing. Simulation only.",
+        "description": "Record one rollout of the physics level as a short video file (about 9 seconds) that you can send to the person you work for. On the left the recorded grasp with nothing added, on the right the same rollout with the policy, and the verdict of the level on the last picture. Pass 'policy' or the 'run' id of an earlier run; with neither the reference is recorded alone. What 'pad_friction' and 'start' leave open is chosen for you: the most slippery rollout the policy holds and the reference does not. 'grams', or a 'pad_friction' the level does not score, makes the clip a what-if: something to look at, never part of a score, and the picture says so. Returns the file, a still of the last picture and a caption to send with it. Draws with OpenGL on this machine; mp4 and gif need ffmpeg, apng needs nothing. In simulation.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -358,7 +423,7 @@ TOOLS_SCHEMA = [
 # What each tool does to the machine, for apps that ask their user before a tool that changes something.
 # Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
 # so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
-READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level")
+READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level", "explain_physics_run")
 OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
 for _tool in TOOLS_SCHEMA:
     _tool["annotations"] = {"readOnlyHint": _tool["name"] in READ_ONLY_TOOLS, "destructiveHint": False,
@@ -382,7 +447,9 @@ def _stop_workspace() -> None:
 
 
 TASK_TOOLS = ("start_physics_task", "get_physics_task", "stop_physics_task")
-PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip") + TASK_TOOLS
+# What a result is made into after it was measured: an explanation, a kept version, a file for another machine.
+RESULT_TOOLS = ("explain_physics_run", "keep_physics_version", "pack_physics_challenge", "check_physics_challenge")
+PHYSICS_TOOLS = ("get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip") + TASK_TOOLS + RESULT_TOOLS
 
 
 def _cell_line(c: Dict[str, Any]) -> str:
@@ -398,6 +465,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     level = load_level(args.get("level"))
     if name == "get_physics_level":
         out = level.summary()
+        out["evidence_meaning"], out["limits"] = vocab.said(out["evidence_meaning"]), [vocab.said(text) for text in out["limits"]]
         out["examples"] = [{k: ex[k] for k in ("id", "title", "what", "points", "of", "by_friction") if k in ex} for ex in level.doc.get("examples") or []]
         out["how"] = ("run_physics_policy scores a policy; search_physics_policy gives a starting point; record_physics_clip writes a short video of one rollout "
                       "that you can send; submit_physics_policy enters a policy on this machine's board. "
@@ -413,16 +481,24 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         from cyberstudio.play import task
 
         def told(doc: Dict[str, Any], **more: Any) -> Dict[str, Any]:
-            keep = ("id", "state", "exit", "exit_say", "interrupted", "error", "challenge", "ref", "goal", "may_change", "grant", "spent", "left", "progress", "result",
-                    "can_resume", "resumes", "say", "runs_in", "who")
+            keep = ("id", "state", "exit", "exit_say", "detail_code", "interrupted", "error", "challenge", "ref", "goal", "may_change", "mode", "objective", "controller", "model_requests", "searches",
+                    "grant", "spent", "left", "progress", "result", "evidence_status", "can_resume", "resumes", "say", "runs_in", "who")
             out = {k: doc.get(k) for k in keep}
             for which in ("baseline", "best"):
                 v = doc.get(which)
-                out[which] = {"run": v["run"], "attempt": v["attempt"], "points": v["points"], "of": v["of"], "goal_met": v["verdict"]["ok"], "cell": _cell_line(v["cell"])} if v else None
+                first = (v or {}).get("first_violation")
+                out[which] = {"run": v["run"], "attempt": v["attempt"], "points": v["points"], "of": v["of"], "goal_met": v["verdict"]["ok"], "cell": _cell_line(v["cell"]),
+                              "first_check_that_fails": f"{first['name']}: {first['measured']}" if first else None} if v else None
             out["events"] = [e["say"] for e in (doc.get("events") or [])[-6:]]
-            out["evidence"] = level.doc["evidence_meaning"]
-            out["watch"] = (workspace_url or "open_workspace, then on that address: ") + f"/try?c={doc['ref']}"
-            out["note"] = "A task never keeps a version. The person decides on the page, where both versions can be watched."
+            out["evidence"] = vocab.said(level.doc["evidence_meaning"])
+            base = workspace_url or "open_workspace, then on that address: "
+            out["watch"] = base + f"/try?c={doc['ref']}"
+            # The same trial, not a file: the first screen on this task, with both versions and what to do with them.
+            out["open"] = base + doc["open"]
+            if doc.get("state") != "running":
+                out["then"] = ("Give the person the comparison above and the 'open' link. They decide: keep the new version, go back one version, or try again. "
+                               "On their say, keep_physics_version keeps or goes back; explain_physics_run says which check a version fails first and where.")
+            out["note"] = "A task never keeps a version. The person decides, on the page or by telling you. A version that is no better is never kept in place of theirs."
             return {**out, **more}
 
         if name == "get_physics_task":
@@ -447,8 +523,53 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
             got = task.resume(level, str(args.get("task") or ""))
         else:
             got = task.start(level, args.get("challenge"), args.get("rollouts"), circle_mm=args.get("circle_mm"), candidates=args.get("candidates"), seed=args.get("seed"),
-                             start_run=args.get("run"), body=args.get("body"), source=_agent(args, client), key=args.get("key"))
+                             start_run=args.get("run"), body=args.get("body"), source=_agent(args, client), key=args.get("key"), mode=args.get("mode"))
         return told(got, deduped=got["deduped"], next="Call get_physics_task with this id until the state is no longer running.")
+    if name == "explain_physics_run":
+        from cyberstudio.play import explain
+        out = explain.for_run(level, args.get("challenge"), args.get("run"), args.get("circle_mm"))
+        if workspace_url:
+            for part, key in ((out["frame"], "open"), (out["data"], "watch"), (out["data"], "replay")):
+                if part:
+                    part[key] = workspace_url + part[key]
+        out["how_to_report"] = ("'checks' and 'facts' were measured. Every entry of 'causes' is a guess: say it as one, with what it rests on. "
+                                "'unavailable' was not sampled: say it is not available.")
+        return out
+    if name == "keep_physics_version":
+        from cyberstudio.play import attempts, task
+        at, body, agent = attempts.where(level, args.get("challenge")), args.get("body"), _agent(args, client)
+        last = next((t for t in task.tasks(level, challenge=at["id"], body=body) if t["state"] != "running" and t.get("best")), None)
+        if args.get("action") == "undo":
+            got = attempts.undo(level, at["id"], body=body, source=agent)
+            say = (f"Went back: the version kept on {at['id']} is {got['run']} again. Run {got['left']} was not deleted and can be kept again." if got["changed"]
+                   else f"Nothing to go back to on {at['id']}: the version kept is {got['run']}, and no other was kept before it.")
+        else:
+            run = str(args.get("run") or (last["best"]["run"] if last else ""))
+            if not run:
+                raise PlayError(f"No finished task on {at['id']} found a version to keep. Pass 'run', or start a task with start_physics_task first.")
+            mine = last if last and last["best"]["run"] == run else None
+            if mine:
+                task.keepable(level, mine["id"], run)   # raises when the task says it is no better
+            got = attempts.keep(level, at["id"], run, body=body, source=agent, task=mine["id"] if mine else None)
+            say = (f"Kept run {got['run']} on {at['id']}. A new task starts from it. The version before was not deleted: 'action' undo goes back to it." if got["changed"]
+                   else f"Run {got['run']} is already the version kept on {at['id']}. Nothing was changed.")
+        base = workspace_url or "open_workspace, then on that address: "
+        return {**got, "say": say, "simulations": 0, "open": base + (last["open"] if last else f"/try?c={at['ref']}"),
+                "note": "Nothing was simulated and nothing was deleted. Keep or go back only on the say of the person you work for."}
+    if name in ("pack_physics_challenge", "check_physics_challenge"):
+        from cyberstudio.play import pack
+        if name == "check_physics_challenge":
+            if not str(args.get("file") or "").endswith(pack.SUFFIX):
+                raise PlayError(f"A challenge package is a file whose name ends in {pack.SUFFIX}. Pass its path as 'file'.")
+            out = pack.check_file(args["file"], rerun=args.get("rerun") is not False, source=_agent(args, client))
+            if workspace_url and out.get("watch"):
+                out["watch"] = workspace_url + out["watch"]
+            return out
+        out = pack.write(level, args.get("challenge"), args.get("run"), args.get("circle_mm"), source=_agent(args, client))
+        m = out.pop("manifest")
+        return {**out, "challenge": m["challenge"], "run": m["run"], "claims": {k: m["claims"][k] for k in ("circle_mm", "verdict", "first_violation", "points", "of")},
+                "made_with": m["made_with"], "holds": [f["name"] for f in m["files"]] + ["manifest.json"], "verify": f"cyberstudio verify {out['file']}",
+                "note": "Exported to a file on this machine. Nothing was sent: the person hands the file on."}
     ready, missing = physics_ready()
     if not ready:
         raise RuntimeError(missing + " Then call this tool again.")
@@ -484,7 +605,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     got = attempts.scored(level, policy, source=agent, challenge=args.get("challenge") or None, body=args.get("body"))
     score = got["score"]
     out = {
-        "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": got["certificate"]["evidence_meaning"],
+        "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": vocab.said(got["certificate"]["evidence_meaning"]),
         "points": score["points"], "of": score["of"], "reference_alone_points": got["baseline"]["points"],
         "pad_friction": score["pad_friction"], "points_by_friction": score["by_friction"],
         "grid": ["".join("#" if ok else "." for ok in row) for row in score["grid"]],
@@ -492,7 +613,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         "failed_checks": score["failed_checks"], "cells": [_cell_line(c) for c in score["cells"]],
         "certificate_file": got["file"], "verify": f"cyberstudio verify {got['file']}",
         "watch": (workspace_url + f"/play?run={got['run']}") if workspace_url else f"open_workspace, then open /play?run={got['run']} on that address",
-        "seconds": score["seconds"], "limits": level.doc["limits"][:3],
+        "seconds": score["seconds"], "limits": [vocab.said(text) for text in level.doc["limits"][:3]],
     }
     out["attempt"] = got["attempt"]["id"]
     if got["attempt"]["challenge"]:
@@ -593,8 +714,8 @@ def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, 
             "memory_md": ws.read_file("MEMORY.md"),
         }
 
-    if name == "submit_real_eval":
-        return ws.submit_real_eval(args["skill_id"], requester=str(args.get("requester") or client.get("name") or "MCP agent"))
+    if name in ("export_real_eval", "submit_real_eval"):   # the second is the name this tool had before; it is no longer listed
+        return ws.export_real_eval(args["skill_id"], requester=str(args.get("requester") or client.get("name") or "MCP agent"))
 
     if name == "send_morning_report":
         return send_feishu_report(ws.load_state(), user_id=args.get("user_id"))

@@ -2,16 +2,16 @@
 summary: The seven levels a number can carry, from a drawing to a real hand, and what to say before quoting one.
 nav: Evidence levels
 kind: reference
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # Evidence levels
 
 Every number in CyberStudio carries the kind of evidence behind it. The levels are one table, used by every screen, command, tool and file. A number without its level is not a result.
 
 > [!IMPORTANT]
-> A practice-model number is never reported as physics. A simulation is never reported as a robot. A demonstration's success is never reported as a policy's success. The highest level, a real hand, has no record yet.
+> A practice-model number is never reported as physics. A simulation is never reported as a robot. A demonstration's success is never reported as a policy's success. The highest level, a real hand, is what the flow is built to reach. It has no record yet.
 
-<!-- include: README.md#evidence-levels noheading -->
+<!-- include: docs/IN_DEPTH.md#evidence-levels noheading -->
 
 ## Where the level shows up
 

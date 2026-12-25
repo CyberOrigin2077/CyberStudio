@@ -51,9 +51,9 @@ The manual keeps four kinds of pages apart, because a reader comes to each with 
 |---|---|---|
 | [Get started](start/install.md) | Get it running and learn the words | By hand, with commands that were run |
 | [Tutorials](tutorials/index.md) | Learn by doing one small thing from start to end | By hand. Every command was run on one laptop and its output is quoted |
-| [Modules](modules/index.md) | Understand one part: what it takes in, what it hands on, what it found | From the same text as the README, so the two cannot drift apart |
+| [Modules](modules/index.md) | Understand one part: what it takes in, what it hands on, what it found | From the same text as `docs/IN_DEPTH.md` of the repository, so the two cannot drift apart |
 | [Reference](reference/index.md) | Look up a tool, a command, an address or a function | From the code, each time the manual is built |
-| [Project](project/milestones.md) | Know what is done, what is next and what is not verified | From the roadmap and the README |
+| [Project](project/milestones.md) | Know what is done, what is next and what is not verified | From the roadmap and `docs/IN_DEPTH.md` |
 
 Press <kbd>/</kbd> anywhere to search all of it.
 

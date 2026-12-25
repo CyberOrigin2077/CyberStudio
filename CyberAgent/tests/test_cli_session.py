@@ -164,7 +164,7 @@ class SessionTests(unittest.TestCase):
         self.assertIn("TuiStatus · Virtual", out)
         self.assertIn("$0.00 of $30.00 practice budget used, $30.00 left", out)
         self.assertIn("No practice yet. Practice numbers are surrogate (practice model, not physics).", out)
-        self.assertIn("No real-hardware results exist.", out)
+        self.assertIn("Real-hardware results are the last step, and none exist yet.", out)
         self.assertIn(f"TuiStatus {TASK_ID} › /status", out)
         self.assertIn(f"Session skill  {TASK_ID}", out)
 

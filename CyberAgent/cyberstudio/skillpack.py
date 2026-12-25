@@ -24,7 +24,7 @@ EVIDENCE_LEVELS = {
     "surrogate": "Parametric stand-in for practice. No physics. Numbers are synthetic.",
     "kinematic_reference": "A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows.",
     "teacher_replay": "States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy.",
-    "physics_rollout": "A policy anyone supplies, run in a CPU physics simulation of one recorded grasp and re-run by whoever checks it. Simulation only.",
+    "physics_rollout": "A policy anyone supplies, run in a CPU physics simulation of one recorded grasp and re-run by whoever checks it. In simulation.",
     "policy_evaluation": "A trained policy run on its own in a physics simulation.",
     "real_hardware": "Measured on a physical robot.",
 }

@@ -9,10 +9,10 @@ Build the CyberStudio manual: a static site of tutorials, guides and reference.
 
 The pages are Markdown files in `pages/`, listed in `manual.json`. Two comments in a page pull text in:
 
-    <!-- include: README.md#the-pipeline -->     a section of another file of this repository, by its heading
+    <!-- include: docs/IN_DEPTH.md#the-pipeline -->     a section of another file of this repository, by its heading
     <!-- generate: mcp -->                       a reference written from the code (mcp, cli, events, python, routes)
 
-A section that is included stays in one place, so the manual and the README cannot drift apart. The reference
+A section that is included stays in one place, so the manual and the repository cannot drift apart. The reference
 is read from the code each time, so it cannot drift either. Standard library only.
 """
 

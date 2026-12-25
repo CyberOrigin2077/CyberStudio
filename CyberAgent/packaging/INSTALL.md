@@ -3,8 +3,8 @@
 CyberStudio gives an AI assistant two Virtual CyberDex hands to direct: a 3D workspace page, a command line and a
 tool server that Claude and ChatGPT can call. It runs on your computer. Nothing is uploaded.
 
-**Everything it shows is simulation.** Practice numbers come from a practice model with no physics (evidence level
-`surrogate`). They are not physics results and not real-robot results.
+**It runs in simulation today, on the way to a real robot.** Practice numbers come from a practice model with no
+physics (evidence level `surrogate`). Physics simulation and the real robot are the steps after it.
 
 ## What is in this folder
 

@@ -40,7 +40,7 @@ RULES = [
 ]
 
 LIMITS = [
-    {"text": "Simulation only, on one recorded grasp of one person. A place on this board says nothing about a real hand."},
+    {"text": "In simulation, on one recorded grasp of one person. A place on this board is a simulation result, and the real hand is the test that follows."},
     {"text": "This board runs on your machine and everything on it is public, so resubmitting slightly different policies can mine the noise. The public board holds its trials back: cyberstudio play board --public."},
     {"text": "Another processor or MuJoCo version can resolve a contact differently, so the same entry can score a little differently on another machine."},
 ]

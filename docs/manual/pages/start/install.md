@@ -10,7 +10,7 @@ needs: Python 3.9 or newer
 | For | You need |
 |---|---|
 | The screens, the workspace, the command line, the MCP server, practice, the arena | Python 3.9 or newer. No third-party package, no GPU |
-| The physics level and the hand attributes run on your machine | `numpy` and `mujoco` as well, on a laptop processor |
+| The physics level and the hand attributes run on your machine | `numpy` and `mujoco` as well, on a laptop processor. MuJoCo 4.2.0 is built for Python 3.11 and newer |
 | Recording a rollout as a video | OpenGL without a window, and `ffmpeg` |
 | Training a policy with CyberMimic | Linux and an NVIDIA GPU. Not covered by this manual yet |
 
@@ -52,7 +52,7 @@ cyberstudio doctor · version 0.4.0
   ok    Bodies          1 in ~/.cyberstudio/workspaces: adam
   ok    Skill hub       9 bundled skill packages validate
   ok    Practice model  loads: 12 stages, 7 policies. Its numbers are surrogate, not physics
-  ok    Physics level   numpy and mujoco found: `cyberstudio play` runs here. Its numbers are simulation only
+  ok    Physics level   numpy and mujoco found: `cyberstudio play` runs here. Its numbers are simulation results
   ok    Clips           OpenGL opens without a window, ffmpeg writes mp4 and gif: `cyberstudio play clip` records a rollout here
   ok    Line editing    readline: tab completion and history in `cyberstudio shell`
 

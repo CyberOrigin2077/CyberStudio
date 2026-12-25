@@ -13,7 +13,7 @@ CyberStudio is a flow. A recording of a person comes in at one end, and what was
 <a href="cyberphysics.md"><i>03</i><b>CyberPhysics</b><span>Physics before policy</span></a>
 <a href="cybermimic.md"><i>03</i><b>CyberMimic</b><span>One step, one policy</span></a>
 <a href="cybermemory.md"><i>04</i><b>CyberMemory</b><span>What is kept comes back</span></a>
-<a href="cybermemory.md#deploy-the-step-that-is-not-built" class="open"><i>05</i><b>Deploy</b><span>Not built, and drawn that way</span></a>
+<a href="cybermemory.md#deploy-the-step-everything-is-built-for" class="open"><i>05</i><b>Deploy</b><span>The last step, not built yet</span></a>
 </div>
 
 ## The flow
@@ -45,4 +45,4 @@ CyberPhysics and CyberMimic are one step, done side by side, with physics first.
 
 ## How a module guide is written
 
-Each guide starts with what the module takes in and hands on, then goes through its screens in depth, with the numbers of the run so far and the evidence behind each. The in-depth text is the same text as the project README, pulled in when the manual is built, so the two cannot drift apart. At the end, each guide names the files of the package that belong to the module.
+Each guide starts with what the module takes in and hands on, then goes through its screens in depth, with the numbers of the run so far and the evidence behind each. The in-depth text is the same text as `docs/IN_DEPTH.md` of the repository, pulled in when the manual is built, so the two cannot drift apart. At the end, each guide names the files of the package that belong to the module.
