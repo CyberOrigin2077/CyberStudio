@@ -1128,10 +1128,11 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 | `GET /api/play/level`, `/api/play/replay`, `/api/play/board` | The level, one rollout for the page, the board |
 | `GET /api/play/challenge` | The cells of the level that can be opened as one task, or one of them by reference. A reference this copy cannot open is answered with the reason |
 | `GET /api/events`, `POST /api/events` | What visitors did on the first screen, as counts and three rates, and one event to add. An event is a name and values from fixed lists. It is written to a file in the home folder and sent nowhere |
+| `GET /api/play/exact` | The end of one version in one cell at full precision, for a recorded number that reads on the line of a circle. One simulation |
 | `GET /api/play/explain` | Why one version fails one challenge: the checks, the first one that fails, the step, and the possible causes, each marked as a guess |
 | `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
 | `POST /api/play/pack`, `/api/play/pack/check` | One result as a challenge package to save, and a package someone handed over: read, and played again only when asked |
-| `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume` | A task with a budget on one challenge: what it would do, its state, start it, stop it, go on. One task runs at a time, and a repeated start with the same key returns the same task |
+| `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume` | A task with a budget on one challenge: what it would do, its state, start it, stop it, go on. It searches the cell of the goal or the whole grid (`mode`). In the cell it may only shift the wrist at the release, reads the verdict from the measured numbers and measures the version that passes a second time. One task runs at a time (`409`, `code: busy`), the same key with another goal or budget is refused (`409`, `code: key_conflict`), and a repeated start with the same key returns the same task |
 | `GET /api/play/attempts`, `POST /api/play/keep`, `/api/play/undo` | The runs of one challenge on this machine, keep one as the version to start from, go back. A version its task found to be no better is refused |
 | `GET /api/connect/check` | How far one client got, in five steps: installed, configured, starts, connected, can execute |
 | `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
@@ -1282,10 +1283,10 @@ CyberStudio/
 cd CyberAgent
 python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 286 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 297 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 104 browser checks on the static copy
+node tests/e2e_pages.js                      # 106 browser checks on the static copy
 ```
 
 | Suite | What it covers |

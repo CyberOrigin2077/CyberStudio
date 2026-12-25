@@ -1822,7 +1822,7 @@ async function sendChat(text, more) {
   $('chat-input').value = '';
   $('chat-send').disabled = true;
   try {
-    const res = await api('/api/chat', { body: currentBody, message: msg, challenge: carriedRef, ...(more || {}) });
+    const res = await api('/api/chat', { body: currentBody, message: msg, challenge: carriedRef, carried: carriedGoal, ...(more || {}) });
     renderState(res.state);
     physicsAction(res.action);
     await loadSelectedFile();
@@ -2042,6 +2042,7 @@ $('mcp-check-run').onclick = async () => {
 // task, so the challenge is shown as what it is, with the way back, and nothing is started in its place. The chat
 // does seven things on it; a task that is running is found again after a refresh.
 const carriedRef = new URLSearchParams(location.search).get('c') || '';
+let carriedGoal = null;   // the grip and the circle that came with the challenge: what a task asked for here aims at
 async function showCarried() {
   if (!carriedRef) return;
   const box = $('carried'), q = new URLSearchParams(location.search), { el } = Flow;
@@ -2057,6 +2058,7 @@ async function showCarried() {
   const cond = found.condition, a = found.adjustable[0], run = found.runs.find(r => r.id === q.get('run')), ring = Number(q.get('circle'));
   const circle = q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max ? Math.round(ring) : a.official;
   const tail = `?c=${found.ref}` + (run ? `&run=${encodeURIComponent(run.id)}` : '') + (circle !== a.official ? `&circle=${circle}` : '');
+  carriedGoal = { ...(run ? { run: run.id } : {}), ...(circle !== a.official ? { circle_mm: circle } : {}) };
   box.dataset.state = 'carried'; box.dataset.c = found.id;
   box.replaceChildren(el('h5', { text: 'Carried here from the physics level' }),
     el('div', { id: 'carried-what' }, [el('b', { text: found.id }), ` · fingertip friction ${cond.pad_friction.toFixed(2)}, start ${cond.start + 1}` + (run ? ` · ${run.label.toLowerCase()}` : '')

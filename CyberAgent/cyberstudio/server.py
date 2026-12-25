@@ -191,7 +191,21 @@ _CHRISTMAS_WORDS = ("stage", "chain", "practice", "practise", "train", "report",
 _CHAT_SOURCE = {"via": "http", "client": "web-workspace-chat"}
 
 
-def _physics_chat(low: str, carried: str, parsed: dict, key: str = "") -> Optional[dict]:
+def _carried_goal(doc: object) -> dict:
+    """The grip and the circle a page had on show when it sent a message. Only a run name and a number pass;
+    whether they can be used is decided where a task is planned."""
+    if not isinstance(doc, dict):
+        return {}
+    out: dict = {}
+    run, circle = doc.get("run"), doc.get("circle_mm")
+    if isinstance(run, str) and run.strip():
+        out["run"] = run.strip()[:80]
+    if isinstance(circle, (int, float)) and not isinstance(circle, bool):
+        out["circle_mm"] = float(circle)
+    return out
+
+
+def _physics_chat(low: str, carried: str, parsed: dict, key: str = "", goal: Optional[dict] = None) -> Optional[dict]:
     """A message about the physics level. On a challenge the chat does seven things (see cyberstudio/intent.py); asked
     for anything else there it says so and runs nothing. Returns the reply and the action, or None when the message
     is about something else."""
@@ -217,7 +231,7 @@ def _physics_chat(low: str, carried: str, parsed: dict, key: str = "") -> Option
             return None   # a word with two numbers in it that names no level, for example a date
         why = str(exc)
     if found and asked:
-        return chat.act(found, parsed, _CHAT_SOURCE, key)
+        return chat.act(found, parsed, _CHAT_SOURCE, key, goal if ref == carried else None)   # a challenge named in the message is not the one on show
     if asked == "stop":
         return chat.stop(load_level())
     where = found["links"]["play"] if found else "/play"
@@ -239,10 +253,12 @@ def _physics_chat(low: str, carried: str, parsed: dict, key: str = "") -> Option
     return {"reply": "\n".join(lines), "action": {"type": "unsupported", "task": "physics_level", "challenge": found["ref"] if found else None, "play": where}}
 
 
-def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "", intent: Optional[str] = None, grant: Optional[dict] = None, key: str = "") -> dict:
+def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "", intent: Optional[str] = None, grant: Optional[dict] = None, key: str = "",
+                       carried: Optional[dict] = None) -> dict:
     """Keyword router so users can talk to the body in plain English. `challenge` is the reference of a physics
     challenge the page carried here, or empty. `intent` and `grant` are what a button of the page names: one of
-    the seven things the chat does on a challenge, and the limits the person allowed for it."""
+    the seven things the chat does on a challenge, and the limits the person allowed for it. `carried` is the grip
+    and the circle that came with the challenge, so a task asked for here aims at what the person was looking at."""
     from cyberstudio import intent as intents
     msg = message.strip()
     parsed = intents.parse(msg, preset=intent, grant=grant)
@@ -254,7 +270,7 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "",
     matched_skill = next((sid for sid, kws in SKILL_KEYWORDS if any(k in low for k in kws)), None)
     last = state.get("last_report") or {}
     known = tuple(k for _, kws in SKILL_KEYWORDS for k in kws) + tuple(CYBERHUB_SKILLS)
-    other = _physics_chat(low, str(challenge or "").strip(), parsed, key) if parsed["english"] else None
+    other = _physics_chat(low, str(challenge or "").strip(), parsed, key, _carried_goal(carried)) if parsed["english"] else None
     unknown = intents.unknown_task(low, known) if parsed["english"] and not other else None
 
     if not parsed["english"]:   # a word that cannot be read must not start a task
@@ -626,12 +642,17 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                 if path == "/api/play/explain":   # one version in one cell: the first check that fails, where, and what is only a guess
                     from cyberstudio.play import explain as explaining
                     return self._send_json(explaining.for_run(level, one("c"), one("run"), one("circle")))
+                if path == "/api/play/exact":   # the end of one version in one cell at full precision, for a recorded number that reads on the line of a circle
+                    from cyberstudio.play import task
+                    from cyberstudio.play.level import EVIDENCE
+                    require_physics()
+                    return self._send_json({**task.exact(level, one("c"), one("run")), "evidence": EVIDENCE})
                 if path == "/api/play/attempts":   # every score made here for a challenge, and the version that is kept
                     from cyberstudio.play import attempts
                     return self._send_json(attempts.index(level, one("c"), one("body")))
                 if path == "/api/play/task/plan":   # what a task would do, said before it is allowed; nothing runs
                     from cyberstudio.play import task
-                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body")))
+                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body"), one("mode")))
                 if path == "/api/play/task":   # one task by id, or the last one of a challenge: how a page that was closed finds it again
                     from cyberstudio.play import attempts, task
                     from cyberstudio.play.level import physics_ready
@@ -677,9 +698,11 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                         got = task.resume(level, str(payload.get("id") or ""))
                     else:
                         got = task.start(level, payload.get("c"), payload.get("rollouts"), circle_mm=payload.get("circle_mm"), candidates=payload.get("candidates"),
-                                         seed=payload.get("seed"), start_run=payload.get("start_run"), body=payload.get("body"), source=agent, key=payload.get("key"))
+                                         seed=payload.get("seed"), start_run=payload.get("start_run"), body=payload.get("body"), source=agent, key=payload.get("key"), mode=payload.get("mode"), context_id=payload.get("context_id"))
                 except task.Busy as exc:   # another challenge has a task running: said as it is, and nothing is started
-                    return self._send_json({"error": str(exc), "busy": exc.task}, status=409)
+                    return self._send_json({"error": str(exc), "code": "busy", "busy": exc.task}, status=409)
+                except task.Conflict as exc:   # the key of this request already names another request
+                    return self._send_json({"error": str(exc), "code": exc.code, "task": exc.task}, status=409)
                 return self._send_json({"ok": True, "task": got})
             policy = payload.get("policy") if payload.get("policy") is not None else play_run.policy_of(level, payload.get("run"))
             about = {"challenge": payload.get("c") or None, "body": payload.get("body")}
@@ -976,7 +999,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
             if parsed.path == "/api/chat":
                 out = route_natural_chat(ws, str(payload.get("message") or ""), challenge=str(payload.get("challenge") or ""), intent=payload.get("intent"),
-                                         grant=payload.get("grant") if isinstance(payload.get("grant"), dict) else None, key=str(payload.get("key") or ""))
+                                         grant=payload.get("grant") if isinstance(payload.get("grant"), dict) else None, key=str(payload.get("key") or ""),
+                                         carried=payload.get("carried") if isinstance(payload.get("carried"), dict) else None)
                 return self._send_json({"ok": True, **out})
 
             if parsed.path == "/api/file":

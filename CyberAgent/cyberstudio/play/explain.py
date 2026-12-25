@@ -252,6 +252,8 @@ def build(level: Level, at: Dict[str, Any], run: str, cell: Dict[str, Any], sour
         "data": {"watch": f"/try{tail}", "replay": f"/api/play/replay?run={run}&rung={at['rung']}&start={at['start']}",
                  "fields": "lift_mm, error_max_mm, turn_max_deg, final_xy_mm, final_speed_mm_s, peak_force_n and contact_agreement are the cell of this run in its certificate."},
     }
+    # A cell is kept to one decimal. A distance that reads exactly on the circle is said as that, not as settled.
+    doc["on_the_line"] = bool(verdict["lifted"] and verdict["carried"] and float(cell["final_xy_mm"]) == lim["circle_mm"])
     doc["say"] = lines(doc)
     return doc
 
@@ -265,6 +267,9 @@ def lines(doc: Dict[str, Any]) -> List[str]:
            + ("every check passes." if doc["verdict"]["ok"] else "the goal is not met.")]
     for row in doc["checks"]:
         out.append(f"{row['name']}: {'yes' if row['ok'] else 'no'}, {row['got']} ({row['held']}).")
+    if doc.get("on_the_line"):
+        out.append(f"On the line: this number is kept to one decimal, and {doc['cell']['final_xy_mm']:g} mm reads exactly on the {doc['circle_mm']:g} mm circle. "
+                   "The verdict above is of the rounded number. A task measures the end at full precision before it decides, and so does `GET /api/play/exact`.")
     if first:
         out.append(f"First check that fails: {first['name']}: {first['measured']}.")
         out.append((f"Where: step {first['step']}, {first['t_s']:g} s. " if first["step"] is not None else "Where: not available. ") + first["moment"])

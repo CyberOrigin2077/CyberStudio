@@ -14,9 +14,10 @@ from unittest import mock
 import _env
 from cyberstudio.paths import WEB_ROOT
 from cyberstudio.play import challenge
-from cyberstudio.play.level import EVIDENCE, load_level
+from cyberstudio.play.level import EVIDENCE, load_level, physics_ready
 
 PLAY = WEB_ROOT / "assets" / "play"
+PHYSICS = physics_ready()[0]
 
 
 def rollout(run: dict) -> dict:
@@ -246,7 +247,20 @@ const cases = {
   failed: { ...base, ok: false, act: 'run', before: null }, failed_alone: { ...base, ok: false, act: 'run', before: null, pair: false },
   no_recording: { loaded: false },
 };
-console.log(JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, x]) => [k, Challenge.next(x)]))));
+// What the page offers when something can take over: a search on this machine, or the way to a machine that can.
+const start = { kind: 'start', rollouts: 300, about_s: 14 }, none = { ...base, ok: false, act: 'standard', circle: 10, officialOk: true, otherFails: true };
+const hands = {
+  start: { ...none, hand: start }, more: { ...none, hand: { kind: 'more', rollouts: 300, about_s: 14 } },
+  running: { ...none, hand: { kind: 'running' } }, found: { ...none, hand: { kind: 'found', met: true } }, found_closer: { ...none, hand: { kind: 'found', met: false } },
+  closer: { ...none, hand: { kind: 'closer', name: 'Grip 2' } }, install: { ...none, hand: { kind: 'install' } },
+  carried: { ...none, carried: true, hand: start }, carried_static: { ...none, carried: true, hand: { kind: 'install' } },
+  no_improvement: { ...base, ok: false, act: 'run', before: false, circle: 10, hand: start },
+  other_untried: { ...none, otherFails: false, hand: start }, regressed: { ...base, ok: false, act: 'run', before: true, hand: start },
+  failed: { ...base, ok: false, act: 'run', before: null, hand: start }, failed_alone: { ...base, ok: false, act: 'run', before: null, pair: false, hand: start },
+  improved: { ...base, ok: true, act: 'run', before: false, officialOk: true, hand: start },
+};
+const all = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, Challenge.next(x)]));
+console.log(JSON.stringify({ plain: all(cases), hands: all(hands) }));
 """
 
 
@@ -259,7 +273,8 @@ class NextStepTests(unittest.TestCase):
         ran = subprocess.run([shutil.which("node"), "--input-type=module", "-e", NEXT_STEP, str(WEB_ROOT / "assets" / "challenge.js")], capture_output=True, text=True, timeout=60)
         if ran.returncode:
             raise AssertionError(ran.stderr[-600:])
-        cls.out = json.loads(ran.stdout)
+        both = json.loads(ran.stdout)
+        cls.out, cls.hands = both["plain"], both["hands"]
 
     def test_every_outcome_has_one_step_and_one_sentence(self):
         got = {k: (v["id"], v["action"]) for k, v in self.out.items()}
@@ -287,6 +302,37 @@ class NextStepTests(unittest.TestCase):
         self.assertTrue(out["no_improvement"]["say"].startswith("No improvement:"))
         self.assertTrue(out["improved"]["say"].startswith("Better:"))
         self.assertIn("The level itself still passes this run", out["yours_none_passes"]["say"])
+
+    def test_when_no_recorded_grip_passes_one_press_lets_a_search_try(self):
+        got = {k: (v["id"], v["action"], v["label"]) for k, v in self.hands.items()}
+        self.assertEqual(got, {
+            "start": ("your-standard", "agent", "Let a search try: allow 300 simulations"),
+            "more": ("your-standard", "agent", "Let the search go further: allow 300 simulations"),
+            "running": ("searching", "task", "View progress"), "found": ("found", "watch", "Watch the grip the search found"),
+            "found_closer": ("found", "watch", "Watch the grip the search found"),
+            # A search here may only shift the wrist at the release, so a grip that fails before it is not searched.
+            "closer": ("your-standard", "closer", "Go back to Grip 2: it only misses the circle"),
+            "install": ("your-standard", "install", "Continue on my computer"),
+            "carried": ("carried", "agent", "Let a search try: allow 300 simulations"), "carried_static": ("your-standard", "install", "Continue on my computer"),
+            "no_improvement": ("no-improvement", "agent", "Let a search try: allow 300 simulations"),
+            # A grip that was not watched yet, a grip that passed before, and a pass come first.
+            "other_untried": ("your-standard", "grip", "Try the other grip under this circle"), "regressed": ("regressed", "grip", "Go back to the grip that passed"),
+            "failed": ("failed", "grip", "Try another grip"), "failed_alone": ("failed", "agent", "Let a search try: allow 300 simulations"),
+            "improved": ("improved", "stricter", "Make it stricter: 20 mm"),
+        })
+        for key, step in self.hands.items():
+            self.assertEqual(set(step), {"id", "action", "label", "say"}, key)
+            self.assertTrue(step["say"].endswith("."), key)
+            # The search is CyberStudio's own. A button never calls it an agent, and never names an AI app.
+            self.assertNotRegex(step["label"].lower(), r"agent|codex|claude|\bai\b", key)
+        self.assertIn("your 10 mm circle, on this machine, inside 300 simulations (about 14 s)", self.hands["start"]["say"])
+        self.assertIn("goes on from the grip it found", self.hands["more"]["say"])
+        self.assertIn("ends inside your 10 mm circle", self.hands["found"]["say"])
+        self.assertIn("closer to the centre, still outside your 10 mm circle", self.hands["found_closer"]["say"])
+        self.assertIn("may only shift the wrist at the release", self.hands["closer"]["say"])
+        self.assertIn("Nothing is switched before you choose it", self.hands["closer"]["say"])
+        self.assertIn("cannot try a new grip", self.hands["install"]["say"])
+        self.assertIn("was carried here to be tried", self.hands["carried"]["say"])
 
 
 class ChatTests(unittest.TestCase):
@@ -338,6 +384,34 @@ class ChatTests(unittest.TestCase):
         # With a carried challenge the words of this chat still mean this chat.
         out = self.ask(self.ws, "where does it break?", challenge=self.ref)
         self.assertNotEqual((out["action"] or {}).get("type"), "unsupported")
+
+    @unittest.skipUnless(PHYSICS, "needs numpy and mujoco")
+    def test_the_grip_and_the_circle_that_came_with_the_challenge_go_into_the_plan(self):
+        before = self.ws.load_state()
+        ask = lambda message, carried: self.ask(self.ws, message, challenge=self.ref, intent="improve", carried=carried)["action"]
+        out = self.ask(self.ws, "improve it", challenge=self.ref, intent="improve", carried={"run": "random-search", "circle_mm": 10})
+        plan = out["action"]["plan"]
+        self.assertEqual((out["action"]["needs"], out["action"]["simulations"], out["action"]["task"]), ("grant", 0, None))
+        self.assertEqual((plan["goal"]["circle_mm"], plan["start"]["run"], plan["mode"], [o["rollouts"] for o in plan["offered"]]), (10.0, "random-search", "cell", [300]))
+        for part in ("inside the 10 mm circle", "run random-search", '"improve with at most 300 simulations"', "Nothing was run."):
+            self.assertIn(part, out["reply"])
+        # A circle the message says wins over the one on show; the grip stays.
+        said = ask("improve it inside a 12 mm circle", {"run": "random-search", "circle_mm": 10})["plan"]
+        self.assertEqual((said["goal"]["circle_mm"], said["start"]["run"]), (12.0, "random-search"))
+        # Nothing on show, or something that is no grip and no number: the version kept and the circle of the level, as before.
+        for carried in (None, {}, {"run": 5, "circle_mm": "abc"}, {"run": " ", "circle_mm": True}):
+            plain = ask("improve it", carried)["plan"]
+            self.assertEqual((plain["goal"]["circle_mm"], plain["start"]["run"], plain["mode"]), (plain["goal"]["official_mm"], "reference", "grid"), carried)
+        # What cannot be planned is refused with the reason, and nothing takes its place.
+        for carried, why in (({"circle_mm": float("nan")}, "The circle of a goal is between"), ({"circle_mm": 1e9}, "The circle of a goal is between"), ({"run": "no-such-run"}, "")):
+            got = self.ask(self.ws, "improve it", challenge=self.ref, intent="improve", carried=carried)
+            self.assertEqual((got["action"].get("error"), got["action"]["task"], got["action"].get("plan")), ("refused", None, None), carried)
+            self.assertTrue(got["reply"].startswith("Nothing was started: "), got["reply"])
+            self.assertIn(why, got["reply"])
+        # A challenge named in the message is not the one on show, so what was on show does not go with it.
+        named = self.ask(self.ws, f"improve {self.ref}", carried={"run": "random-search", "circle_mm": 10})["action"]["plan"]
+        self.assertEqual((named["start"]["run"], named["mode"]), ("reference", "grid"))
+        self.untouched(before)
 
     def test_a_message_the_chat_cannot_run_says_that_nothing_was_run(self):
         out = self.ask(self.ws, "fold my laundry")

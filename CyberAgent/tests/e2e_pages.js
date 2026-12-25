@@ -151,6 +151,14 @@ const SCREENS = [
   await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
   check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
         && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
+  check('where nothing can simulate the main button is the way to a machine that can', await ev(`[document.body.dataset.outcome, document.body.dataset.action, document.getElementById('another').textContent, document.getElementById('carry').hidden].join(' | ')`) === 'your-standard | install | Continue on my computer | true'
+        && /^No recorded grip passes your 10 mm circle\. The level itself still passes this run\. This page replays recordings and cannot try a new grip\./.test(await ev(`document.getElementById('next').textContent`)), await ev(`document.getElementById('another').textContent + ' · ' + document.getElementById('next').textContent`));
+  await ev(`document.getElementById('another').click()`);
+  check('it shows how to install the app and the address that opens this cell, this grip and this circle there, and asks for nothing', await ev(`[document.body.dataset.carry, document.getElementById('carry').hidden, document.querySelector('#carry h4').textContent,
+        /^git clone https:\\/\\/github\\.com\\/CyberOrigin2077\\/CyberStudio\\.git\\ncd CyberStudio\\npip install "\\.\\/CyberAgent\\[physics\\]"\\ncyberstudio run$/.test(document.getElementById('carry-install').textContent),
+        document.getElementById('carry-link').textContent, document.querySelector('#carry-fine a').pathname, document.getElementById('agent').hidden].join(' | ')`)
+          === `1 | false | Continue on my computer | true | http://127.0.0.1:8791/try?c=${await ev(`C.ref`)}&run=random-search&circle=10&hand=1 | ${ROOT}/manual/tutorials/connect-agent/ | true`
+        && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, await ev(`document.getElementById('carry').textContent.slice(0, 200)`));
   check('the copy offers no workspace to carry the challenge to and no search, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), document.getElementById('agent').hidden, Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | true | page |  | This copy counts nothing and sends nothing.',
         await ev(`Events.where + ' | ' + document.getElementById('count').textContent`));
   await ev(`window.__copied = []; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); document.getElementById('copy').click()`);
@@ -167,6 +175,10 @@ const SCREENS = [
   await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
   await ev(`document.getElementById('reset').click()`);
   check('what is changed there is the visitor\'s own, and the address still holds what was sent', await ev(`[document.body.dataset.circle, document.getElementById('relay').dataset.same, new URLSearchParams(location.search).get('sent'), Events.log.map(e => e.name).join(',')].join(' ')`) === '40 0 random-search~10 relay_open,result_viewed', await ev(`location.search`));
+  await ev(`setCircle(12)`);
+  check('a recorded number that reads on the line of the circle is said as that, where nothing can measure it again', await ev(`[document.body.dataset.verdict, document.getElementById('verdict').dataset.exact,
+        / The recording keeps one decimal, so this number is on the line: the app on your own machine measures it exactly\\.$/.test(document.getElementById('why').textContent)].join(' ')`) === 'pass rounded true', await ev(`document.getElementById('why').textContent`));
+  await ev(`document.getElementById('reset').click()`);
   await sleep(800);
   check('the first screen asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   const cell = await ev(`C.condition.rung + '-' + C.condition.start`), ref = await ev(`C.id`);

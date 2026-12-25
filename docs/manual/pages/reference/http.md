@@ -15,7 +15,7 @@ source: CyberAgent/cyberstudio/server.py
 
 ## How it answers
 
-- An answer is JSON. An error is JSON with an `error` in plain words, and the status says what kind: `400` for a request that cannot be done as asked, `404` for something that is not there, `409` when a task is already running, `503` with `physics_missing` when `numpy` and `mujoco` are not installed.
+- An answer is JSON. An error is JSON with an `error` in plain words, and the status says what kind: `400` for a request that cannot be done as asked, `404` for something that is not there, `409` with a `code` when a task is already running (`busy`) or a key already names another request (`key_conflict`), `503` with `physics_missing` when `numpy` and `mujoco` are not installed.
 - A `GET` reads. A `POST` takes a JSON body and may write under the home folder of this copy.
 - Addresses that act for a person on this machine (starting, stopping and resuming a task, keeping a version, going back) check where the request comes from. A page of another site is answered with `403`.
 - Most addresses that work on a body take `body`, the name of the body. Left out, it is `Adam`.
@@ -49,6 +49,7 @@ These need no body. The ones that simulate need `numpy` and `mujoco`. All of the
 | `GET /api/play/challenge` | `c` | Without `c`, the cells that can be opened as one challenge. With `c`, that challenge. A reference this copy cannot open is answered with `404` and the reason, never with another challenge |
 | `GET /api/play/policy` | `run` | The policy of a run kept here, as data. Without `run`, the reference: a policy that changes nothing |
 | `GET /api/play/replay` | `run`, `start`, `rung` | One rollout to watch: the frames, the checks and the verdict, at one start and one rung of the friction ladder |
+| `GET /api/play/exact` | `c`, `run` | The end of one version in one cell at full precision: `final_xy_mm` and `final_speed_mm_s` to three decimals, and the checks that hold. A rollout that is kept holds one decimal, so a number that reads on the line of a circle is placed by this. One simulation, answered from memory when asked again (`simulations` is then 0). Without `run`, the version that is kept |
 | `GET /api/play/explain` | `c`, `run`, `circle` | Why one version fails one challenge: the three checks, the first one that fails, the step where it breaks, the possible causes marked as guesses, and what a rollout does not sample. Without `run`, the version that is kept |
 | `GET /api/play/board` | | The board of this machine. Every entry is played again |
 | `GET /api/play/public` | | The public board, or where it would be and why it cannot be read |
@@ -65,9 +66,9 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 
 | Address | Arguments | What it answers |
 |---|---|---|
-| `GET /api/play/task/plan` | `c`, `rollouts`, `candidates`, `circle_mm`, `start_run`, `body` | What a task would do, said before it is allowed: the goal, what may change, where it starts, the budgets on offer. Nothing runs |
+| `GET /api/play/task/plan` | `c`, `rollouts`, `candidates`, `circle_mm`, `start_run`, `body`, `mode` | What a task would do, said before it is allowed: the goal, what may change, where it starts, what it searches (`mode` is `cell` or `grid`, `objective` is `cell_v1` or `grid_v1`), who decides (`controller` is `search`: a fixed rule of this program, not an agent), the budgets on offer, for `cell` the most it can spend (`spend`), and `context_id`, a short name for this goal. Nothing runs |
 | `GET /api/play/task` | `id`, or `c` and `body` | One task by its id, or the last task of a challenge with the task that is running now and the version that is kept. With both `id` and `c`, that task of that challenge, and for a finished one the steps on offer: keep the new version, go back one version, try again |
-| `POST /api/play/task` | `c`, `rollouts`, `key`, `candidates`, `circle_mm`, `seed`, `start_run`, `body` | Start a task. The same `key` returns the same task and starts nothing. `409` with `busy` when another challenge has a task running |
+| `POST /api/play/task` | `c`, `rollouts`, `key`, `candidates`, `circle_mm`, `seed`, `start_run`, `body`, `mode`, `context_id` | Start a task. The same `key` returns the same task and starts nothing. `409` with `code: key_conflict` and `task` when that key already started a task with another goal or budget. With `context_id`, refused when the goal is no longer the one the plan named. `409` with `code: busy` and `busy` when a task for another goal is running: another challenge, or this one with another circle, start or `mode`. A task in the cell of the goal also says `evidence_status` (`verified_simulation`, `inconclusive` or `unverified`), `detail_code` when it paused (`scope_limit`: the grip it started from fails before the release) and `evidence`, the measurements of every round |
 | `POST /api/play/task/stop` | `id` | Stop a running task. What it finished is kept |
 | `POST /api/play/task/resume` | `id` | Go on inside the same grant, with what is left of it |
 | `POST /api/play/keep` | `c`, `run`, `task`, `body` | Make one run the version this challenge starts from. With `task`, a version that task found to be no better is refused |
@@ -107,7 +108,7 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 | `POST /api/skills/install` | `body`, `skill_id` | Install a skill package into a body |
 | `POST /api/practice` | `body`, `skill_id`, `seed`, `rounds`, `trials_per_round`, `backend` | Practice. Writes the report, the memory and the certificate |
 | `POST /api/ingest_eval` | `body`, `skill_id`, `log`, `checkpoint` | Read an evaluation log of a physics training back in |
-| `POST /api/chat` | `body`, `message`, `challenge`, `intent`, `grant`, `key` | The chat of the workspace. With a challenge it does seven things: reproduce, explain, improve, compare, keep, undo, stop |
+| `POST /api/chat` | `body`, `message`, `challenge`, `intent`, `grant`, `key`, `carried` | The chat of the workspace. With a challenge it does seven things: reproduce, explain, improve, compare, keep, undo, stop. `carried` holds the grip and the circle that came with the challenge (`{"run": ..., "circle_mm": ...}`): explaining and improving read them |
 | `POST /api/real_eval` | `body`, `skill_id`, `requester` | Export a real-robot test package: a local file. Nothing is sent anywhere |
 | `POST /api/feishu_report` | `body`, `user_id` | Send the report through the optional chat channel, when one is set up on this machine |
 | `GET /api/clip` | `body` | The last clip recorded for a body, as a download |
