@@ -44,6 +44,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from ..agent_bridge import controller as bridge
+from ..agent_bridge import grants
 from ..certs import agent_block
 from ..paths import HOME
 from . import attempts
@@ -210,23 +212,32 @@ def exact(level: Level, challenge: Any, run: Any = None) -> Dict[str, Any]:
     return {"challenge": at["id"], "ref": at["ref"], "run": name, **_EXACT[key], "simulations": 1 if fresh else 0}
 
 
-def _context(level: Level, at: Dict[str, Any], mode: str, circle: float, start: str, policy: Any, body: Any) -> str:
+def _context(level: Level, at: Dict[str, Any], mode: str, circle: float, start: str, policy: Any, body: Any, controller: str = "search") -> str:
     """One short name for what a task is asked to do: this version of the level, this cell, this circle, this way
-    to search, this starting version with its content, this body. A plan says it, and a request that carries it
-    is refused when what it asks for is no longer what the plan said. The budget and the key are not part of it."""
+    to search, this starting version with its content, this body, and who decides its rounds when that is not the
+    rule of this program. A plan says it, and a request that carries it is refused when what it asks for is no
+    longer what the plan said. The budget and the key are not part of it."""
     ident = {"level": level.fingerprint(), "challenge": at["id"], "mode": mode, "circle_mm": float(circle), "start": start,
              "policy": policies.sha256(policy) if policy is not None else None, "body": body}
+    if controller != "search":
+        ident["controller"] = controller
     return "c-" + hashlib.sha256(json.dumps(ident, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = None, candidates: Any = None,
-         start_run: Any = None, body: Any = None, mode: Any = None) -> Dict[str, Any]:
+         start_run: Any = None, body: Any = None, mode: Any = None, controller: Any = None) -> Dict[str, Any]:
     """What a task would do, said before it is allowed: the goal, what may change, what it climbs, the budget,
-    where it runs. Nothing is simulated. Raises PlayError when the request cannot be met, with the reason."""
+    where it runs, and who decides its rounds. Nothing is simulated. Raises PlayError when the request cannot be
+    met, with the reason."""
     at = attempts.where(level, challenge)
     circle, official = _circle(level, circle_mm)
     who = attempts.body_name(body)
     mode = mode_of(mode, circle, official)
+    by = str(controller or "search")
+    if by != "search" and by not in bridge.ADAPTERS:
+        raise PlayError('controller is "search" (the rule of this program) or "codex".')
+    if by != "search" and mode != "cell":
+        raise PlayError('An AI app decides the rounds of a search in the cell of the goal only (mode "cell").')
     least, grid = minimum(level, mode), grid_size(level)
     if rollouts is None or rollouts == "":
         budget = None
@@ -237,6 +248,8 @@ def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = No
             raise PlayError("rollouts must be a whole number.") from None
         if not least <= budget <= MAX_ROLLOUTS:
             raise PlayError(f"A budget is between {least} and {MAX_ROLLOUTS} simulations: the first measurement and the final check take {grid} each.")
+        if by != "search" and budget != grants.SCOPE["rollouts"]:
+            raise PlayError(f"A task that {bridge.alias(by)} decides has a budget of {grants.SCOPE['rollouts']} simulations.")
     cap = None
     if candidates not in (None, ""):
         try:
@@ -265,17 +278,21 @@ def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = No
     say = (f"Goal: {goal['say']}. May change: {may_change}. Searches: {searches}. "
            + (f"Budget: at most {budget} simulations on this machine" if budget else "Budget: not given yet")
            + (f" and at most {cap} candidate{'s' if cap != 1 else ''}" if cap else "")
-           + f", the first measurement and the final check included. Starts from: {from_what}. Nothing is sent anywhere.")
+           + f", the first measurement and the final check included. Starts from: {from_what}. "
+           + ("Nothing is sent anywhere." if by == "search" else
+              f"Decided by: {bridge.alias(by)}, in a session started for this task, at most {grants.SCOPE['model_requests']} model requests in "
+              f"{grants.SCOPE['seconds']} seconds. Each request sends the measurements of the round before to its provider."))
     return {
         "challenge": at["id"], "ref": at["ref"], "goal": goal, "may_change": may_change, "start": {"run": start, "what": from_what}, "body": who,
-        "mode": mode, "objective": f"{mode}_v1", "controller": "search", "searches": searches, "context_id": _context(level, at, mode, circle, start, doc, who),
+        "mode": mode, "objective": f"{mode}_v1", "controller": by, "searches": searches, "context_id": _context(level, at, mode, circle, start, doc, who, by),
         # What a task that solves one cell can spend at most, part by part. A budget is a ceiling, not a target.
         "spend": {"baseline": grid, "goal_checks": 2, "search": solver.SEARCH_MAX, "recheck": grid, "most": most} if mode == "cell" else None,
         "modes": [{"id": name, **MODES[name], "minimum": minimum(level, name)} for name in MODES],
         "grant": {"rollouts": budget, "candidates": cap, "where": "this machine"},
         "offered": [{"rollouts": n, "about_s": round(n * ms / 1000.0)} for n in (OFFERED_CELL if mode == "cell" else OFFERED) if least <= n <= MAX_ROLLOUTS],
         "minimum": least, "maximum": MAX_ROLLOUTS, "grid": grid, "rollout_ms": ms, "say": say, "runs_in": RUNS_IN,
-        "who": solver.WHO if mode == "cell" else "CyberStudio's own random search. A starting point, not a solver: it knows nothing about the hand.",
+        "who": (f"{bridge.alias(by)} decides each round from what the round before measured. This program runs the simulations and makes every verdict."
+                if by != "search" else solver.WHO if mode == "cell" else "CyberStudio's own random search. A starting point, not a solver: it knows nothing about the hand."),
     }
 
 
@@ -312,6 +329,8 @@ def _room(level: Level, doc: Dict[str, Any]) -> bool:
     the goal, for the checks of a candidate it already has."""
     if doc.get("detail_code") == "scope_limit":
         return False   # what stopped it is the version it starts from, and going on would measure that again
+    if doc.get("agent"):
+        return False   # its session ended with it, and what it was allowed was settled: a new task needs a new start
     return _left(doc) >= _reserve(level, _mode(doc)) + (0 if _mode(doc) == "cell" else _row(level))
 
 
@@ -340,6 +359,11 @@ def _view(level: Level, doc: Dict[str, Any]) -> Dict[str, Any]:
     out["mode"] = _mode(doc)
     out["objective"], out["controller"] = f"{_mode(doc)}_v1", doc.get("controller") or "search"
     out["evidence_status"] = (doc.get("evidence") or {}).get("status")
+    out["seq"] = int(doc.get("seq") or 0)
+    if doc.get("agent"):   # who decided, and what it cost. The grant, the reservation and the account stay in the file
+        a = doc["agent"]
+        out["agent"] = {"target": a["target"], "alias": a["alias"], "model": a.get("model"), "ready": bool(a.get("ready")),
+                        "requests": int(doc.get("model_requests") or 0), "requests_max": a["requests_max"], "seconds_max": a["seconds_max"], "turns": list(a.get("turns") or [])}
     out["can_resume"] = doc["state"] == "stopped" and _room(level, doc)
     # A stop is heard between simulations. A measurement of the whole grid that has started is one call and ends first.
     out["stopping"] = doc["state"] == "running" and _file(level.id, doc["id"], "stop").exists()
@@ -426,7 +450,9 @@ def running(level: Level) -> Optional[Dict[str, Any]]:
 
 # -- one task from start to end --------------------------------------------------------------------------------------
 def _event(doc: Dict[str, Any], what: str, say: str, **more: Any) -> None:
-    doc["events"].append({"t": _now(), "what": what, "say": say, "rollouts": doc["spent"]["rollouts"], **more})
+    # Every event of a task has a number, one more than the one before, so a reader can ask for what is new.
+    doc["seq"] = int(doc.get("seq") or len(doc["events"])) + 1
+    doc["events"].append({"seq": doc["seq"], "t": _now(), "what": what, "say": say, "rollouts": doc["spent"]["rollouts"], **more})
     doc["events"] = doc["events"][-60:]
 
 
@@ -546,16 +572,45 @@ def _say(level: Level, doc: Dict[str, Any]) -> str:
         why = ("Two rounds in a row brought the piece no closer, so the search ended" if detail == "plateau"
                else f"All {solver.ROUNDS} rounds were run")
         return f"{why}: {cands} in {rounds} round{'s' if rounds != 1 else ''}, {used}. " + found + ("" if r["goal_met"] else "The goal is not met.")
+    if exit_ == "candidates_tried" and detail == "request_limit":
+        return (f"All {doc['agent']['requests_max']} model requests of this task were used, so no further round was asked for: {cands} in {rounds} "
+                f"round{'s' if rounds != 1 else ''}, {used}. " + found + ("" if r["goal_met"] else "The goal is not met."))
+    if exit_ == "candidates_tried" and detail == "model_finish":
+        return (f"{doc['agent']['alias']} ended the search after {rounds} round{'s' if rounds != 1 else ''}: it judged that another round would bring the piece "
+                f"no closer. {cands}, {used}. " + found + ("" if r["goal_met"] else "The goal is not met."))
     if exit_ == "candidates_tried":
         return f"Every candidate that was allowed was tried: {cands}, {used}. " + found + ("" if r["goal_met"] else "The goal is not met.")
     if exit_ == "budget_reached":
         return f"The budget is used up: {used}, {cands} tried. " + found + ("" if r["goal_met"] else "The goal is not met.")
+    if exit_ == "stopped" and doc.get("pause_reason") and not doc.get("interrupted"):
+        return (f"Paused: {doc['pause_reason']} It took {used}, {cands} tried. What was finished is kept. " + found
+                + "This task does not go on by itself: a new one needs a new start.")
     if exit_ == "stopped":
         lead = "The program that ran this task stopped" if doc.get("interrupted") else "Stopped by hand"
         left = _left(doc)
         return (f"{lead} after {used}, {cands} tried. What was finished is kept. " + found
-                + (f"{left} simulations of this grant are left: the task can go on from here." if _room(level, doc) else "The grant has too little left to go on."))
+                + (f"{left} simulations of this grant are left: the task can go on from here." if _room(level, doc)
+                   else "A task that an AI app decides does not go on after a stop: a new one needs a new start." if doc.get("agent") else "The grant has too little left to go on."))
     return f"The task failed: {doc.get('error') or 'no message'}. This is a failure of the program, not a result of the hand. What was finished before is kept."
+
+
+def _by(doc: Dict[str, Any]) -> str:
+    """Who decided the rounds of a task, when it was not the rule of this program, and how often it was asked."""
+    agent = doc.get("agent")
+    if not agent:
+        return ""
+    n = int(doc.get("model_requests") or 0)
+    return (f" The rounds were decided by {agent['alias']}: {n} model request{'s' if n != 1 else ''} of at most {agent['requests_max']}." if n
+            else f" {agent['alias']} was not asked anything.")
+
+
+def _close(doc: Dict[str, Any]) -> None:
+    """End the session of a task that an AI app decided, and give back what it did not use of what it was allowed."""
+    try:
+        bridge.release(doc["id"])
+        grants.settle(doc["id"], int(doc["spent"]["rollouts"]), int(doc.get("model_requests") or 0))
+    except Exception:   # the task has ended either way; what is still held is settled when the grants are read next
+        pass
 
 
 def _finish(level: Level, doc: Dict[str, Any], exit_: str, interrupted: bool = False, error: str = "") -> None:
@@ -564,7 +619,7 @@ def _finish(level: Level, doc: Dict[str, Any], exit_: str, interrupted: bool = F
     doc["state"] = ("stopped" if exit_ == "stopped" else "error" if exit_ == "error"
                     else "completed" if doc["result"]["improved"] or doc["result"]["goal_met"] else "no_improvement")
     doc["progress"]["phase"] = "done"
-    doc["exit_say"] = _say(level, doc).strip()
+    doc["exit_say"] = (_say(level, doc).strip() + _by(doc)).strip()
     doc["finished_utc"] = _now()
     _event(doc, exit_, doc["exit_say"])
     _save(level, doc)
@@ -593,16 +648,32 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
     source = {**doc["source"], "via": "task"}
     stop_file, ckpt_file = _file(level.id, tid, "stop"), _file(level.id, tid, "ckpt")
     mm = lambda t: f"{t['final_xy_m'] * 1000.0:.2f} mm"
+    # The session of an AI app that decides the rounds, when this task has one. Without it the rule of this program decides.
+    agent = doc.get("agent")
 
     def count(kind: str, n: int = 1) -> None:
         spent[kind] += n
         spent["rollouts"] += n
         progress["rollouts"] = spent["rollouts"]
 
+    def late() -> None:
+        # The time a session was allowed ends the task where it is: nothing more is measured, not even a second time.
+        if agent and bridge.overtime(doc):
+            raise bridge.Pause("time_limit", f"The {agent['seconds_max']} seconds this task was allowed have passed.")
+
+    def decide(seen_by: Dict[str, Any]) -> Dict[str, Any]:
+        if not agent:
+            return solver.check(solver.decide(seen_by, ev["rounds"]), seen_by)
+        try:
+            return bridge.decide(doc, seen_by, solver.check, stop_file.exists, _event, lambda: _save(level, doc))
+        except bridge.Stopped:
+            raise _Stop() from None
+
     def one(policy: Dict[str, Any], kind: str, **more: Any) -> Dict[str, Any]:
         # A stop is heard before every simulation, not on a timer.
         if stop_file.exists():
             raise _Stop()
+        late()
         raw = solver.measure(level, policy, at)
         count(kind)
         return solver.trial(level, raw, circle, evidence.trial_id(spent["rollouts"]), **more)
@@ -611,6 +682,7 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
         # One call that cannot be stopped cell by cell. It is said to be under way, and a stop waits for it.
         if stop_file.exists():
             raise _Stop()
+        late()
         progress["in_flight"] = grid
         _save(level, doc)
         got = attempts.scored(level, policy, source=source, challenge=at["id"], body=doc["body"], task=tid, role=role, parent=parent)
@@ -620,7 +692,7 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
 
     start_doc = play_run.policy_of(level, doc["start"]["run"])
     base_policy = solver.parent(level, start_doc)
-    reason = None
+    reason, paused = None, None
     try:
         if doc["baseline"] is None:
             progress["phase"] = "baseline"
@@ -667,7 +739,21 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
                     reason = "budget_limit"
                     break
                 seen_by = evidence.observation(doc, ev, room)
-                decision = solver.check(solver.decide(seen_by, ev["rounds"]), seen_by)
+                try:
+                    decision = decide(seen_by)
+                except bridge.Pause as exc:
+                    if exc.code == "time_limit":
+                        raise
+                    # No further round is asked for. The best candidate so far is still measured again below.
+                    reason, paused = exc.code, None if exc.code == "request_limit" else exc
+                    break
+                if decision["action"] != "run_round" and agent:
+                    asks = decision["action"] == "ask_user"
+                    _event(doc, "decision_accepted", f"{agent['alias']} chose to " + ("ask you: what is wanted needs a change outside what this task may do."
+                                                                                     if asks else "end the search: it expects no gain from another round."), round=seen_by["round"])
+                    reason = "needs_user" if asks else "model_finish"
+                    paused = bridge.Pause(reason, f"{agent['alias']} says the goal needs a change outside what this task may do, which is the wrist at the release.") if asks else None
+                    break
                 if decision["action"] != "run_round":
                     reason = decision["reason"]
                     break
@@ -678,7 +764,8 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
                        "best_before": ev["best"]["trial_id"], "progress": False}
                 ck["round"] = cur
                 doc["revision"] = int(doc.get("revision") or 1) + 1
-                _event(doc, "round", f"Round {cur['round']}: up to {decision['candidates']} candidates from {solver.PARENTS['best' if from_best else 'baseline']} "
+                _event(doc, "decision_accepted" if agent else "round",
+                       (f"{agent['alias']} chose round {cur['round']}" if agent else f"Round {cur['round']}") + f": up to {decision['candidates']} candidates from {solver.PARENTS['best' if from_best else 'baseline']} "
                                      f"({cur['parent_trial']}), {solver.DIRECTIONS[decision['direction']]}, {decision['step_scale']} steps. "
                                      f"Decided from {cur['observed']}: the piece ended {mm(seen_by['last_trial'])} from the centre.", round=cur["round"])
                 _write(ckpt_file, ck)
@@ -724,7 +811,7 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
             ev["rounds"].append({"round": cur["round"], "parent": decision["parent"], "parent_trial": cur["parent_trial"], "observed": cur["observed"],
                                  "direction": decision["direction"], "step_scale": decision["step_scale"], "asked": decision["candidates"], "done": cur["done"],
                                  "refused": cur["refused"], "best_before": cur["best_before"], "best_after": ev["best"]["trial_id"], "progress": cur["progress"],
-                                 "ended": "target_reached" if ev["best"]["ok"] else reason or "round_done"})
+                                 "ended": "target_reached" if ev["best"]["ok"] else reason or "round_done", **({"by": agent["target"]} if agent else {})})
             ck["round"] = None
             doc["revision"] = int(doc.get("revision") or 1) + 1
             _write(ckpt_file, ck)
@@ -753,8 +840,16 @@ def _run_cell(level: Level, doc: Dict[str, Any]) -> None:
                 _event(doc, "recheck", f"Measured it on the whole grid: {best['points']} of {best['of']} (the version it started from: {doc['baseline']['points']}).", run=best["run"])
     except _Stop:
         doc["detail_code"] = None
+        if agent:   # whatever the session still sends belongs to an epoch that is over
+            doc["epoch"] = int(doc.get("epoch") or 1) + 1
+        return _finish(level, doc, "stopped")
+    except bridge.Pause as exc:   # the time is up: what was finished is kept as it is, not measured again
+        doc["detail_code"], doc["pause_reason"] = exc.code, exc.say
         return _finish(level, doc, "stopped")
     doc["detail_code"] = reason
+    if paused is not None:
+        doc["pause_reason"] = paused.say
+        return _finish(level, doc, "stopped")
     _finish(level, doc, {"target_reached": "goal_reached", "budget_limit": "budget_reached"}.get(reason, "candidates_tried"))
 
 
@@ -881,6 +976,8 @@ def _work(level: Level, task_id: str) -> None:
         _finish(level, doc, "error", error=f"{type(exc).__name__}: {exc}")
     finally:
         _THREADS.pop(task_id, None)
+        if doc and doc.get("agent"):
+            _close(doc)
 
 
 def _launch(level: Level, doc: Dict[str, Any], wait: bool) -> None:
@@ -895,13 +992,19 @@ def _launch(level: Level, doc: Dict[str, Any], wait: bool) -> None:
 
 def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, candidates: Any = None, seed: Any = 0, start_run: Any = None,
           body: Any = None, source: Optional[Dict[str, Any]] = None, key: Any = None, wait: bool = False, mode: Any = None,
-          context_id: Any = None) -> Dict[str, Any]:
+          context_id: Any = None, controller: Any = None, agent: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Start a task inside the grant it is given. A second request for the same goal while a task for it runs gets
     that task back, marked `deduped`: asking twice starts one. A request for another goal never gets the task of
-    this one: it is refused while that task runs."""
+    this one: it is refused while that task runs.
+
+    `controller` and `agent` are for the one caller that checked what the person at this machine allowed an AI app
+    to do: `agent` is the record `agent_bridge.controller.block` makes from a reservation. A label a request
+    carries never names a controller."""
     if rollouts is None or rollouts == "":
         raise PlayError("A task needs a budget: say how many simulations it may spend.")
-    p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body, mode)
+    p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body, mode, controller)
+    if (p["controller"] != "search") != bool(agent) or (agent and agent.get("target") != p["controller"]):
+        raise PlayError("A task that an AI app decides is started from the page of this machine, after it was allowed there. Nothing was started.")
     if context_id not in (None, "") and str(context_id) != p["context_id"]:
         raise PlayError("This request was made from a plan that no longer holds: the circle, the grip, the way to search or the level changed since. "
                         "Nothing was started. Ask for the plan again.")
@@ -930,7 +1033,7 @@ def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, ca
             "schema": SCHEMA, "id": "t-" + secrets.token_hex(5), "key": key, "level": level.id, "level_sha256": level.fingerprint(),
             "challenge": p["challenge"], "ref": p["ref"], "body": p["body"], "goal": p["goal"], "may_change": p["may_change"], "mode": p["mode"], "searches": p["searches"],
             "context_id": p["context_id"], "objective": p["objective"], "controller": p["controller"], "epoch": 1, "revision": 1, "model_requests": 0,
-            "detail_code": None, "pause_reason": None, "evidence": evidence.new() if p["mode"] == "cell" else None,
+            "detail_code": None, "pause_reason": None, "evidence": evidence.new() if p["mode"] == "cell" else None, "agent": agent, "seq": 0,
             "start": p["start"], "seed": seed,
             "grant": {**p["grant"], "given_utc": _now()}, "source": agent_block(source), "say": p["say"], "runs_in": RUNS_IN, "who": p["who"],
             "state": "running", "exit": None, "exit_say": None, "interrupted": False, "error": None, "resumes": 0,
@@ -939,10 +1042,31 @@ def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, ca
             "baseline": None, "best": None, "result": None, "events": [], "created": time.time(), "created_utc": _now(), "updated_utc": _now(), "finished_utc": None,
         }
         _event(doc, "allowed", p["say"])
+        if agent:   # the reservation names its task before the task can end
+            grants.bind(agent["hold"], doc["id"])
         _launch(level, doc, wait=False)
     if wait:
         join(doc["id"])
     return {**get(level, doc["id"]), "deduped": False}
+
+
+def find(level: Level, key: Any) -> Optional[Dict[str, Any]]:
+    """The task a key started, if this machine holds one."""
+    key = str(key) if key and _KEY.fullmatch(str(key)) else None
+    same = next((d for d in _all(level) if d.get("key") == key), None) if key else None
+    return _view(level, same) if same else None
+
+
+def since(view: Dict[str, Any], after: Any) -> Dict[str, Any]:
+    """The events of a task after number `after`, for a reader that keeps what it has. `gap` says that events
+    between are no longer kept: then the reader takes the task as it is, not the events."""
+    try:
+        n = max(0, int(after))
+    except (TypeError, ValueError, OverflowError):
+        raise PlayError("after_seq must be a whole number.") from None
+    numbered = [e for e in view["events"] if e.get("seq")]
+    return {"events": [e for e in numbered if e["seq"] > n], "next_seq": int(view.get("seq") or 0), "has_more": False,
+            "gap": bool(numbered) and numbered[0]["seq"] > n + 1}
 
 
 def stop(level: Level, task_id: str) -> Dict[str, Any]:
@@ -967,6 +1091,8 @@ def resume(level: Level, task_id: str, wait: bool = False) -> Dict[str, Any]:
             return {**_view(level, doc), "deduped": True}
         if doc["state"] != "stopped":
             raise PlayError(f"Task {task_id} ended ({doc['exit']}) and cannot go on. A new task needs a new grant.")
+        if doc.get("agent"):
+            raise PlayError(f"Task {task_id} was decided by {doc['agent']['alias']} and does not go on after a stop. A new task needs a new start.")
         if not _room(level, doc):
             raise PlayError(f"The grant of task {task_id} is used up: {doc['spent']['rollouts']} of {doc['grant']['rollouts']} simulations. A new task needs a new grant.")
         if doc["level_sha256"] != level.fingerprint():

@@ -1139,6 +1139,66 @@ function check(name, ok, detail = '') {
     check('while the end is measured once more the slider and its buttons stay in the visitor\'s hand', await ev(`finish(); setCircle(12); [document.getElementById('verdict').dataset.exact, document.getElementById('word').textContent, document.getElementById('circle-mm').disabled, document.getElementById('reset').disabled].join(' ')`) === 'asking … false false'
         && await waitFor(`document.body.dataset.verdict === 'fail' && document.getElementById('verdict').dataset.exact === 'asked'`, 15000), await ev(`document.getElementById('verdict').dataset.exact + ' ' + document.getElementById('circle-mm').disabled`));
 
+    // ---- a session of the visitor's own AI app decides the rounds: allowed in the card, started with one press, taken back there ----
+    // Checked only where the stand-in of the tests answers for the command line (tests/fake_codex): no model is asked here.
+    const agentsNow = () => J(`fetch('/api/agent/targets').then(r => r.json())`), codex = ((await agentsNow()).targets || [])[0];
+    if (codex && codex.available && codex.model === 'fake-model') {
+      await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=random-search&circle=8` });
+      await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000);
+      await ev(`finish()`);
+      if (await waitFor(`!!document.getElementById('agent-again')`, 3000)) await ev(`document.getElementById('agent-again').click()`);
+      const before = (await latest()).task;
+      check('where a session of Codex can be started the card offers it beside the search of CyberStudio, and nothing is allowed yet',
+        await waitFor(`${card}.state === 'idle' && (b => !!b && !b.disabled)(document.getElementById('codex-start'))`, 20000)
+        && await ev(`[${text('codex-start')}, ${text('agent-start')}, !!document.getElementById('codex-consent'), AG.grant.state].join(' | ')`) === 'Let my Codex decide the rounds … | Allow 300 simulations and start | false | none',
+        await ev(`document.getElementById('agent-body').textContent.slice(-200)`));
+      await ev(`document.getElementById('codex-start').click()`);
+      const consent = await ev(`[...document.querySelectorAll('#codex-consent li')].map(li => li.textContent).join('\\n')`);
+      check('the first press asks first: who decides, from where, what it may do, how much, what is sent and what it cannot do',
+        consent.includes('Who decides: Codex 0.146.0 on this computer, model fake-model, logged in with a ChatGPT account, plan pro.') && consent.includes(`Asked from: this browser, on the page at ${BASE}.`)
+        && consent.includes('for your 8 mm circle: where the wrist is at the release, and nothing else.')
+        && consent.includes('At most: 300 simulations, 6 model requests and 600 seconds for the task, one task at a time. A day: 900 simulations and 18 model requests.')
+        && consent.includes('What is sent: before each round, the numbers this task measured go to the provider of Codex. Each request is used from your plan.') && consent.includes('no tools, no files and no network')
+        && await ev(`[...document.querySelectorAll('#codex-kinds button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(',')`) === 'Only this time*,This scope for 7 days', consent.slice(0, 240));
+      await shot('try_codex_consent');
+      await ev(`document.getElementById('codex-cancel').click()`);
+      check('Cancel sends nothing: no grant and no task', await ev(`!document.getElementById('codex-consent')`) && (await agentsNow()).targets[0].grant.state === 'none' && ((await latest()).task || {}).id === (before || {}).id);
+      await ev(`document.getElementById('codex-start').click(); document.querySelector('#codex-kinds [data-kind="days"]').click()`);
+      await ev(`(b => { b.click(); b.click(); })(document.getElementById('codex-allow'))`);
+      const ranC = await waitFor(`${card}.state === 'running' && !!document.getElementById('agent-who')`, 20000), cid = await ev(`${card}.task`);
+      check('Allow and start this one starts one task that Codex decides, and the card says so while it runs', ranC && cid !== (before || {}).id
+        && await ev(`/ · rounds decided by Codex$/.test(${text('agent-who')}) && / of 6 model requests · /.test(${text('agent-progress')})`), await ev(`${card}.state + ' ' + document.getElementById('agent-body').textContent.slice(0, 200)`));
+      const doneC = await waitFor(`${card}.state === 'completed' && ${card}.task === '${cid}'`, 120000), tC = (await J(`fetch('/api/play/task?id=${cid}').then(r => r.json())`)).task;
+      check('it meets the goal in two rounds, the second decided from what the first measured, and the card says who decided and what it cost', doneC && tC.controller === 'codex' && tC.exit === 'goal_reached'
+        && tC.model_requests === 2 && tC.evidence.rounds.length === 2 && tC.evidence.rounds[1].observed !== tC.evidence.rounds[0].observed && tC.evidence.rounds[1].parent_trial === tC.evidence.rounds[0].best_after && tC.source.client === 'web-try'
+        && await ev(`/The rounds were decided by Codex: 2 model requests of at most 6\\.$/.test(${text('agent-exit')}) && /Rounds decided by Codex \\(fake-model\\): 2 of 6 model requests\\.$/.test(${text('agent-cost')})
+          && [...document.querySelectorAll('#agent-rounds li')].every(li => /decided by Codex from trial_\\d{4}/.test(li.textContent)) && !document.getElementById('agent-resume')`),
+        `${tC.exit} ${tC.model_requests} ` + await ev(text('agent-cost')));
+      await shot('try_codex_done');
+      await ev(`document.getElementById('agent-again').click()`);
+      check('with the scope allowed for seven days the next start is one press, and the card says what is left of the day',
+        await waitFor(`!!document.getElementById('codex-grant') && ${text('codex-start')} === 'Let my Codex decide the rounds' && new RegExp('^Allowed from this browser: this scope until \\\\d{4}-\\\\d{2}-\\\\d{2}\\\\. .* Left today: ${900 - tC.spent.rollouts} and 16\\\\.').test(${text('codex-grant')})`, 15000),
+        await ev(`(document.getElementById('codex-grant') || {}).textContent`));
+      await ev(`document.getElementById('codex-start').click()`);
+      const ranC2 = await waitFor(`${card}.state === 'running' && ${card}.task !== '${cid}' && !!document.getElementById('agent-stop')`, 20000), cid2 = await ev(`${card}.task`);
+      await ev(`document.getElementById('agent-stop').click()`);
+      check('one press started the next one; stopped, it does not go on, and no other search took over', ranC2 && await waitFor(`${card}.state === 'stopped' && ${card}.task === '${cid2}'`, 60000)
+        && await ev(`!document.getElementById('agent-resume') && /^Codex is not asked again for this task, and no other search took over\\./.test(${text('agent-paused')})`) && (await latest()).running === null
+        && (await J(`fetch('/api/play/task?id=${cid2}').then(r => r.json())`)).task.controller === 'codex', await ev(`${card}.state + ' ' + document.getElementById('agent-body').textContent.slice(0, 200)`));
+      await ev(`document.getElementById('agent-own-search').click()`);
+      await waitFor(`!!document.getElementById('codex-revoke')`, 15000);
+      await ev(`document.getElementById('codex-revoke').click()`);
+      check('Take it back closes the grant: the next press asks again and says why', await waitFor(`!document.getElementById('codex-grant') && !!document.getElementById('codex-start') && ${text('codex-start')}.endsWith('…')`, 15000)
+        && (await agentsNow()).targets[0].grant.state === 'revoked'
+        && await ev(`document.getElementById('codex-start').click(); [...document.querySelectorAll('#codex-consent li')].pop().textContent`) === 'Why it asks again: The last grant was taken back.', await ev(`document.getElementById('agent-body').textContent.slice(-240)`));
+      const quietC = errors.length;
+      const bare = await J(post('/api/play/task', { c: ch.ref, controller: 'codex', circle_mm: 8, start_run: 'random-search', key: 'e2e-no-token-0001' }));
+      check('a request without the token of the page starts nothing, whatever it says it is', bare.code === 'no_token' && (await latest()).task.id === cid2 && (await latest()).running === null, JSON.stringify(bare).slice(0, 160));
+      await sleep(150);
+      for (let i = errors.length - 1; i >= quietC; i--) if (/status of 403/.test(errors[i])) errors.splice(i, 1);   // the refusal above is the case under test
+      last3 = cid2;
+    }
+
     // ---- the same seven things from the chat of the workspace: a button and a sentence are one request ----
     await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });
     await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'carried' && /Ready/.test(document.getElementById('stage-status').textContent)`, 30000);

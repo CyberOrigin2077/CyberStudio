@@ -47,7 +47,8 @@ def observation(doc: Dict[str, Any], ev: Dict[str, Any], room: int) -> Dict[str,
     return {"task_id": doc["id"], "epoch": int(doc.get("epoch") or 1), "revision": int(doc.get("revision") or 1), "round": len(ev["rounds"]) + 1,
             "circle_mm": doc["goal"]["circle_mm"], "official_mm": doc["goal"]["official_mm"],
             "baseline": show(ev["baseline"]), "best": show(ev["best"]), "last_trial": show(ev["last_trial"] or ev["baseline"]),
-            "remaining_search": max(0, int(room)), "used": int(doc["spent"]["rollouts"]), "last_step": last, "allowed": solver.ALLOWED}
+            "remaining_search": max(0, int(room)), "rounds_left": max(0, solver.ROUNDS - len(ev["rounds"])), "used": int(doc["spent"]["rollouts"]), "last_step": last,
+            "allowed": solver.ALLOWED}
 
 
 def report(doc: Dict[str, Any]) -> Dict[str, Any]:

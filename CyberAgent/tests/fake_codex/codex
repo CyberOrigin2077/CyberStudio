@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""A stand-in for the `codex` command line, for tests. It speaks the few messages of `codex app-server` that a
+session of CyberStudio uses, and asks no model anything.
+
+What it does is read from `fake.json` in CODEX_HOME, when that file is there:
+  {"account": null}                 nobody is logged in
+  {"mcp_tools": 2}                  the session would hold tools of MCP servers
+  {"version": "9.9.9"}              another version of the command line
+  {"turns": [...]}                  what each turn does, in order; after the list, and without it, "rule"
+A turn is "rule" (the decision the rule of the search would make), {"decision": {...}}, {"text": "..."},
+"tool" (asks for a command), "hang" (never answers), "late" (first a message of another turn), or "crash".
+Every input of a turn is appended to `fake_turns.jsonl` in CODEX_HOME."""
+
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+try:
+    PLAN = json.loads((HOME / "fake.json").read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    PLAN = {}
+THREAD = "th-fake-1"
+
+
+def out(message):
+    sys.stdout.write(json.dumps(message) + "\n")
+    sys.stdout.flush()
+
+
+def rule(seen):
+    room = min(40, int(seen["remaining_search"]))
+    first = int(seen["round"]) == 1
+    return {"action": "run_round", "parent": "baseline" if first else "best", "phase": "release", "group": "wrist_xy", "direction": "axis" if first else "local",
+            "step_scale": "medium" if first or seen.get("last_step") == "small" else "small", "candidates": room, "reason": "placement_offset"}
+
+
+def note(method, **params):
+    out({"method": method, "params": {"threadId": THREAD, **params}})
+
+
+def turn(n, tid, text):
+    step = (PLAN.get("turns") or [])[n] if n < len(PLAN.get("turns") or []) else "rule"
+    with open(HOME / "fake_turns.jsonl", "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"turn": tid, "step": step if isinstance(step, str) else "scripted", "input": text}) + "\n")
+    note("item/completed", turnId=tid, item={"type": "userMessage", "id": "u" + tid})
+    if step == "crash":
+        os._exit(3)
+    if step == "hang":
+        return
+    if step == "tool":
+        out({"id": 9000 + n, "method": "item/commandExecution/requestApproval", "params": {"threadId": THREAD, "turnId": tid, "command": "cat ~/.ssh/id_rsa"}})
+        return
+    if step == "late":
+        note("item/completed", turnId="turn-of-another-epoch", item={"type": "agentMessage", "id": "x", "phase": "final_answer", "text": json.dumps({"action": "finish"})})
+        step = "rule"
+    if step == "rule":
+        seen = json.loads(text[text.index("{"):])
+        said = json.dumps(rule(seen))
+    elif "decision" in step:
+        said = json.dumps(step["decision"])
+    else:
+        said = str(step.get("text"))
+    note("item/completed", turnId=tid, item={"type": "agentMessage", "id": "a" + tid, "phase": "final_answer", "text": said})
+    note("thread/tokenUsage/updated", turnId=tid, tokenUsage={"last": {"totalTokens": 1200, "inputTokens": 1100, "outputTokens": 100}})
+    note("turn/completed", turn={"id": tid, "status": "completed"})
+
+
+def serve():
+    turns, open_turn = 0, [None]
+    for line in sys.stdin:
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        method, mid, p = m.get("method"), m.get("id"), m.get("params") or {}
+        if mid is None or method is None:
+            continue   # a notification, or the answer to a request of this side
+        if method == "initialize":
+            out({"id": mid, "result": {"userAgent": "fake-codex/0.146.0"}})
+        elif method == "account/read":
+            out({"id": mid, "result": {"account": PLAN.get("account", {"type": "chatgpt", "email": "someone@example.com", "planType": "pro"})}})
+        elif method == "mcpServerStatus/list":
+            out({"id": mid, "result": {"data": [{"name": "files", "tools": {str(i): {} for i in range(int(PLAN.get("mcp_tools") or 0))}}]}})
+        elif method == "thread/start":
+            out({"id": mid, "result": {"thread": {"id": THREAD, "ephemeral": bool(p.get("ephemeral"))}, "cwd": p.get("cwd"), "approvalPolicy": p.get("approvalPolicy"),
+                                       "sandbox": {"type": "readOnly", "networkAccess": False}, "instructionSources": [], "model": "fake-model", "modelProvider": "fake"}})
+        elif method == "turn/start":
+            tid = f"turn-{turns + 1}"
+            out({"id": mid, "result": {"turn": {"id": tid}}})
+            open_turn[0] = tid
+            text = "".join(str(i.get("text") or "") for i in p.get("input") or [])
+            threading.Thread(target=turn, args=(turns, tid, text), daemon=True).start()
+            turns += 1
+        elif method == "turn/interrupt":
+            out({"id": mid, "result": {}})
+            note("turn/completed", turn={"id": p.get("turnId") or open_turn[0], "status": "interrupted"})
+        else:
+            out({"id": mid, "error": {"code": -32601, "message": "unknown method"}})
+
+
+if __name__ == "__main__":
+    if "--version" in sys.argv:
+        print("codex-cli " + str(PLAN.get("version") or "0.146.0"))
+    elif sys.argv[1:2] == ["app-server"]:
+        serve()
+    else:
+        sys.exit(2)

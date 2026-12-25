@@ -571,6 +571,8 @@ python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds
 cyberstudio run --port 8791 &
 node tests/e2e_ui.js                         # 330 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
+# 9 more checks press the Codex button of /try when the server was started with the stand-in of the tests, which asks no model:
+#   PATH=$PWD/tests/fake_codex:$PATH CODEX_HOME=$(mktemp -d) cyberstudio run --port 8791 &
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
