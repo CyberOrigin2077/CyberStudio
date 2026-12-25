@@ -1,0 +1,52 @@
+{
+  "objects": [
+    {
+      "id": "container",
+      "materials": [
+        {
+          "name": "Wheat fiber  |  satin ivory",
+          "color": [
+            0.76,
+            0.583,
+            0.448
+          ],
+          "metallic": 0.0,
+          "roughness": 0.59
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "lid",
+      "materials": [
+        {
+          "name": "Wheat fiber  |  pearl ridge",
+          "color": [
+            0.88,
+            0.712,
+            0.564
+          ],
+          "metallic": 0.0,
+          "roughness": 0.49
+        }
+      ],
+      "hand_collision": true
+    }
+  ],
+  "support": {
+    "point": [
+      800.0,
+      777.9079744484112,
+      240.0
+    ],
+    "normal": [
+      -0.003018277729352567,
+      0.999912977635581,
+      -0.01284239679712527
+    ],
+    "size": [
+      1300.0,
+      1000.0
+    ]
+  }
+}

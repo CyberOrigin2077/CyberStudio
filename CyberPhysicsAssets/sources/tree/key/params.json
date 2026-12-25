@@ -1,0 +1,178 @@
+[
+  {
+    "asset": "table",
+    "name": "height_at_anchor",
+    "value": 0.7764734498169619,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "key/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "table",
+    "name": "slope_x",
+    "value": -0.0020505918055525787,
+    "unit": "1",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "key/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "table",
+    "name": "slope_z",
+    "value": 0.0020849463262400613,
+    "unit": "1",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+    "source": "key/rig/plane.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "time_step",
+    "value": 0.033216,
+    "unit": "s",
+    "kind": "measured",
+    "used_in_run": true,
+    "evidence": "Aligned camera timestamps.",
+    "source": "key/camera.npz",
+    "confidence": "high"
+  },
+  {
+    "asset": "key",
+    "name": "eye_to_tip",
+    "value": 0.058691927325727235,
+    "unit": "m",
+    "kind": "fit",
+    "used_in_run": true,
+    "evidence": "Median of three stereo-plane back-projected endpoint separations on frame 642, range 57.2 to 59.1 mm.",
+    "source": "key/rig/observations.npz",
+    "confidence": "medium"
+  },
+  {
+    "asset": "key",
+    "name": "stock_thickness",
+    "value": 0.002,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Metal stock estimate from the thin edges, unresolved in stereo.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "key",
+    "name": "eyelet_radius",
+    "value": 0.00325,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Approximate hole radius from unoccluded head. Fine profiles and teeth are representative.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "ring",
+    "name": "centerline_radius",
+    "value": 0.0096,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Approximate loop scale from the unobscured head. Split wire is represented by a closed torus.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "ring",
+    "name": "wire_radius",
+    "value": 0.00084,
+    "unit": "m",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Thin wire approximation.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "joint",
+    "name": "layer_spacing",
+    "value": 0.00256,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Provides a finite clearance between stacked key heads.",
+    "source": "key/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "joint",
+    "name": "rest_droop",
+    "value": 0.116,
+    "unit": "rad",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Small outward droop sets the outer blade on the support.",
+    "source": "key/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "joint",
+    "name": "damping_rate",
+    "value": 12.0,
+    "unit": "1/s",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Velocity decay during opening. No calibrated external torque channel.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "joint",
+    "name": "pendulum_arm",
+    "value": 0.03169364075589271,
+    "unit": "m",
+    "kind": "derived",
+    "used_in_run": true,
+    "evidence": "Effective lever arm, set to 54% of the fitted eye-to-tip span.",
+    "source": "key/solve.py",
+    "confidence": "low"
+  },
+  {
+    "asset": "solver",
+    "name": "gravity",
+    "value": 9.81,
+    "unit": "m/s^2",
+    "kind": "prior",
+    "used_in_run": true,
+    "evidence": "Gravitational restoring term during selected free-swing phases.",
+    "source": "key/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "hinge_substeps",
+    "value": 5.0,
+    "unit": "1",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Five joint projections per captured frame.",
+    "source": "key/solve.py",
+    "confidence": "medium"
+  },
+  {
+    "asset": "solver",
+    "name": "support_margin",
+    "value": 0.0001,
+    "unit": "m",
+    "kind": "numerical",
+    "used_in_run": true,
+    "evidence": "Minimum separation from the fitted tabletop.",
+    "source": "key/solve.py",
+    "confidence": "medium"
+  }
+]

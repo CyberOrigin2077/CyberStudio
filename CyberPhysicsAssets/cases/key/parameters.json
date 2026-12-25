@@ -1,0 +1,1908 @@
+{
+  "version": "1.2.0",
+  "scene": "key",
+  "description": "Run settings and separate, unused transfer assumptions. Numerical values use SI units.",
+  "records": [
+    {
+      "asset": "blade_a",
+      "name": "center_of_mass_x",
+      "value": 0.01863628270921328,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.center_of_mass_x",
+      "bounds": [
+        0.01863628270921328,
+        0.01863628270921328
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "center_of_mass_y",
+      "value": -8.573211453518011e-05,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.center_of_mass_y",
+      "bounds": [
+        -8.573211453518011e-05,
+        -8.573211453518011e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "center_of_mass_z",
+      "value": 0.0,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.center_of_mass_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "droop_damping",
+      "value": 4e-05,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite hinge damping for the passive auxiliary axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.droop_damping",
+      "bounds": [
+        4e-05,
+        4e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "droop_lower",
+      "value": -0.145,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.droop_lower",
+      "bounds": [
+        -0.145,
+        -0.145
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "droop_upper",
+      "value": 0.04,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.droop_upper",
+      "bounds": [
+        0.04,
+        0.04
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "eyelet_offset",
+      "value": 0.0,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Axial ring spacing from the initial relative transform.",
+      "source": "key/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.eyelet_offset",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_xx",
+      "value": 2.1788458650846597e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_xx",
+      "bounds": [
+        2.1788458650846597e-07,
+        2.1788458650846597e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_xy",
+      "value": 1.7068277013292756e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_xy",
+      "bounds": [
+        1.7068277013292756e-08,
+        1.7068277013292756e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_xz",
+      "value": 1.3803838843850805e-24,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_xz",
+      "bounds": [
+        1.3803838843850805e-24,
+        1.3803838843850805e-24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_yy",
+      "value": 2.8605375768889673e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_yy",
+      "bounds": [
+        2.8605375768889673e-06,
+        2.8605375768889673e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_yz",
+      "value": -3.450959710962701e-25,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_yz",
+      "bounds": [
+        -3.450959710962701e-25,
+        -3.450959710962701e-25
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "inertia_zz",
+      "value": 3.0726153952312456e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.inertia_zz",
+      "bounds": [
+        3.0726153952312456e-06,
+        3.0726153952312456e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "mass",
+      "value": 0.009,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.mass",
+      "bounds": [
+        0.009,
+        0.009
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "sliding_friction",
+      "value": 0.32,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.sliding_friction",
+      "bounds": [
+        0.32,
+        0.32
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a",
+      "name": "swing_damping",
+      "value": 7.438177012979887e-05,
+      "unit": "N*m*s/rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Kinematic decay rate from the reconstruction times estimated polar inertia about the eyelet.",
+      "source": "key/params.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a.swing_damping",
+      "bounds": [
+        7.438177012979887e-05,
+        7.438177012979887e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a_pivot",
+      "name": "carrier_mass",
+      "value": 2e-05,
+      "unit": "kg",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Small carrier for the two-axis joint.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a_pivot.carrier_mass",
+      "bounds": [
+        2e-05,
+        2e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_a_pivot",
+      "name": "isotropic_inertia",
+      "value": 1e-09,
+      "unit": "kg*m^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Principal inertia per carrier axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_a_pivot.isotropic_inertia",
+      "bounds": [
+        1e-09,
+        1e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "center_of_mass_x",
+      "value": 0.01861783016648271,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.center_of_mass_x",
+      "bounds": [
+        0.01861783016648271,
+        0.01861783016648271
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "center_of_mass_y",
+      "value": -8.573211453518011e-05,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.center_of_mass_y",
+      "bounds": [
+        -8.573211453518011e-05,
+        -8.573211453518011e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "center_of_mass_z",
+      "value": -1.2270078972311827e-20,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.center_of_mass_z",
+      "bounds": [
+        -1.2270078972311827e-20,
+        -1.2270078972311827e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "droop_damping",
+      "value": 4e-05,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite hinge damping for the passive auxiliary axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.droop_damping",
+      "bounds": [
+        4e-05,
+        4e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "droop_lower",
+      "value": -0.145,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.droop_lower",
+      "bounds": [
+        -0.145,
+        -0.145
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "droop_upper",
+      "value": 0.04,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.droop_upper",
+      "bounds": [
+        0.04,
+        0.04
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "eyelet_offset",
+      "value": -0.00255999999999997,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Axial ring spacing from the initial relative transform.",
+      "source": "key/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.eyelet_offset",
+      "bounds": [
+        -0.00255999999999997,
+        -0.00255999999999997
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_xx",
+      "value": 2.0577988725799567e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_xx",
+      "bounds": [
+        2.0577988725799567e-07,
+        2.0577988725799567e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_xy",
+      "value": 1.652089732787948e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_xy",
+      "bounds": [
+        1.652089732787948e-08,
+        1.652089732787948e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_xz",
+      "value": 6.656326869116883e-25,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_xz",
+      "bounds": [
+        6.656326869116883e-25,
+        6.656326869116883e-25
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_yy",
+      "value": 2.692950996450941e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_yy",
+      "bounds": [
+        2.692950996450941e-06,
+        2.692950996450941e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_yz",
+      "value": -3.1698248426764843e-25,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_yz",
+      "bounds": [
+        -3.1698248426764843e-25,
+        -3.1698248426764843e-25
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "inertia_zz",
+      "value": 2.8932467137742034e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.inertia_zz",
+      "bounds": [
+        2.8932467137742034e-06,
+        2.8932467137742034e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "mass",
+      "value": 0.0085,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.mass",
+      "bounds": [
+        0.0085,
+        0.0085
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "sliding_friction",
+      "value": 0.32,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.sliding_friction",
+      "bounds": [
+        0.32,
+        0.32
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b",
+      "name": "swing_damping",
+      "value": 7.007531747584299e-05,
+      "unit": "N*m*s/rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Kinematic decay rate from the reconstruction times estimated polar inertia about the eyelet.",
+      "source": "key/params.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b.swing_damping",
+      "bounds": [
+        7.007531747584299e-05,
+        7.007531747584299e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b_pivot",
+      "name": "carrier_mass",
+      "value": 2e-05,
+      "unit": "kg",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Small carrier for the two-axis joint.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b_pivot.carrier_mass",
+      "bounds": [
+        2e-05,
+        2e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_b_pivot",
+      "name": "isotropic_inertia",
+      "value": 1e-09,
+      "unit": "kg*m^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Principal inertia per carrier axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_b_pivot.isotropic_inertia",
+      "bounds": [
+        1e-09,
+        1e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "center_of_mass_x",
+      "value": 0.018636282709213272,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.center_of_mass_x",
+      "bounds": [
+        0.018636282709213272,
+        0.018636282709213272
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "center_of_mass_y",
+      "value": -8.57321145351801e-05,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.center_of_mass_y",
+      "bounds": [
+        -8.57321145351801e-05,
+        -8.57321145351801e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "center_of_mass_z",
+      "value": 1.2270078972311824e-20,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.center_of_mass_z",
+      "bounds": [
+        1.2270078972311824e-20,
+        1.2270078972311824e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "droop_damping",
+      "value": 4e-05,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite hinge damping for the passive auxiliary axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.droop_damping",
+      "bounds": [
+        4e-05,
+        4e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "droop_lower",
+      "value": -0.145,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.droop_lower",
+      "bounds": [
+        -0.145,
+        -0.145
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "droop_upper",
+      "value": 0.04,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Passive hinge bound around the recorded droop.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.droop_upper",
+      "bounds": [
+        0.04,
+        0.04
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "eyelet_offset",
+      "value": 0.002559999999999975,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Axial ring spacing from the initial relative transform.",
+      "source": "key/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.eyelet_offset",
+      "bounds": [
+        0.002559999999999975,
+        0.002559999999999975
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_xx",
+      "value": 2.178845865084659e-07,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_xx",
+      "bounds": [
+        2.178845865084659e-07,
+        2.178845865084659e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_xy",
+      "value": 1.7110348810718425e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_xy",
+      "bounds": [
+        1.7110348810718425e-08,
+        1.7110348810718425e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_xz",
+      "value": 2.0580179453313854e-24,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_xz",
+      "bounds": [
+        2.0580179453313854e-24,
+        2.0580179453313854e-24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_yy",
+      "value": 2.8590761355047086e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_yy",
+      "bounds": [
+        2.8590761355047086e-06,
+        2.8590761355047086e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_yz",
+      "value": -3.545634294385595e-25,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_yz",
+      "bounds": [
+        -3.545634294385595e-25,
+        -3.545634294385595e-25
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "inertia_zz",
+      "value": 3.0711539538469864e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.inertia_zz",
+      "bounds": [
+        3.0711539538469864e-06,
+        3.0711539538469864e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "mass",
+      "value": 0.009,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.mass",
+      "bounds": [
+        0.009,
+        0.009
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "sliding_friction",
+      "value": 0.32,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.sliding_friction",
+      "bounds": [
+        0.32,
+        0.32
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c",
+      "name": "swing_damping",
+      "value": 7.436423283318773e-05,
+      "unit": "N*m*s/rad",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Kinematic decay rate from the reconstruction times estimated polar inertia about the eyelet.",
+      "source": "key/params.json",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c.swing_damping",
+      "bounds": [
+        7.436423283318773e-05,
+        7.436423283318773e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c_pivot",
+      "name": "carrier_mass",
+      "value": 2e-05,
+      "unit": "kg",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Small carrier for the two-axis joint.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c_pivot.carrier_mass",
+      "bounds": [
+        2e-05,
+        2e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "blade_c_pivot",
+      "name": "isotropic_inertia",
+      "value": 1e-09,
+      "unit": "kg*m^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Principal inertia per carrier axis.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.blade_c_pivot.isotropic_inertia",
+      "bounds": [
+        1e-09,
+        1e-09
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "joint",
+      "name": "damping_rate",
+      "value": 12.0,
+      "unit": "1/s",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Velocity decay during opening. No calibrated external torque channel.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.joint.damping_rate",
+      "stage": "kinematics",
+      "bounds": [
+        12.0,
+        12.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "joint",
+      "name": "layer_spacing",
+      "value": 0.00256,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Provides a finite clearance between stacked key heads.",
+      "source": "key/solve.py",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.joint.layer_spacing",
+      "stage": "kinematics",
+      "bounds": [
+        0.00256,
+        0.00256
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "joint",
+      "name": "pendulum_arm",
+      "value": 0.03169364075589271,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Effective lever arm, set to 54% of the fitted eye-to-tip span.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.joint.pendulum_arm",
+      "stage": "kinematics",
+      "bounds": [
+        0.03169364075589271,
+        0.03169364075589271
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "joint",
+      "name": "rest_droop",
+      "value": 0.116,
+      "unit": "rad",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Small outward droop sets the outer blade on the support.",
+      "source": "key/solve.py",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.joint.rest_droop",
+      "stage": "kinematics",
+      "bounds": [
+        0.116,
+        0.116
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "key",
+      "name": "eye_to_tip",
+      "value": 0.058691927325727235,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Median of three stereo-plane back-projected endpoint separations on frame 642, range 57.2 to 59.1 mm.",
+      "source": "key/rig/observations.npz",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.key.eye_to_tip",
+      "stage": "geometry",
+      "bounds": [
+        0.058691927325727235,
+        0.058691927325727235
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "key",
+      "name": "eyelet_radius",
+      "value": 0.00325,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Approximate hole radius from unoccluded head. Fine profiles and teeth are representative.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.key.eyelet_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.00325,
+        0.00325
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "key",
+      "name": "stock_thickness",
+      "value": 0.002,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Metal stock estimate from the thin edges, unresolved in stereo.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.key.stock_thickness",
+      "stage": "geometry",
+      "bounds": [
+        0.002,
+        0.002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ring",
+      "name": "centerline_radius",
+      "value": 0.0096,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Approximate loop scale from the unobscured head. Split wire is represented by a closed torus.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.ring.centerline_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.0096,
+        0.0096
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "ring",
+      "name": "wire_radius",
+      "value": 0.00084,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Thin wire approximation.",
+      "source": "key/solve.py",
+      "confidence": "low",
+      "scene": "key",
+      "id": "run.key.ring.wire_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.00084,
+        0.00084
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Gravitational restoring term during selected free-swing phases.",
+      "source": "key/solve.py",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.solver.gravity",
+      "stage": "kinematics",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "hinge_substeps",
+      "value": 5.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Five joint projections per captured frame.",
+      "source": "key/solve.py",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.solver.hinge_substeps",
+      "stage": "kinematics",
+      "bounds": [
+        5.0,
+        5.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "sample_period",
+      "value": 0.033216,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Aligned camera timestamps.",
+      "source": "key/camera.npz",
+      "confidence": "high",
+      "scene": "key",
+      "id": "run.key.solver.sample_period",
+      "stage": "timing",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "support_margin",
+      "value": 0.0001,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Minimum separation from the fitted tabletop.",
+      "source": "key/solve.py",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.solver.support_margin",
+      "stage": "contact",
+      "bounds": [
+        0.0001,
+        0.0001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.8,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.anchor_x",
+      "bounds": [
+        0.8,
+        0.8
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.7764734498169619,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.anchor_y",
+      "bounds": [
+        0.7764734498169619,
+        0.7764734498169619
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.24,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.anchor_z",
+      "bounds": [
+        0.24,
+        0.24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "height_at_anchor",
+      "value": 0.7764734498169619,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "key/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.table.height_at_anchor",
+      "stage": "calibration",
+      "bounds": [
+        0.7764734498169619,
+        0.7764734498169619
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": 0.0020505830373521434,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.normal_x",
+      "bounds": [
+        0.0020505830373521434,
+        0.0020505830373521434
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 0.9999957240634575,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.normal_y",
+      "bounds": [
+        0.9999957240634575,
+        0.9999957240634575
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": -0.0020849374111418756,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.normal_z",
+      "bounds": [
+        -0.0020849374111418756,
+        -0.0020849374111418756
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "slope_x",
+      "value": -0.0020505918055525787,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "key/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.table.slope_x",
+      "stage": "calibration",
+      "bounds": [
+        -0.0020505918055525787,
+        -0.0020505918055525787
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "slope_z",
+      "value": 0.0020849463262400613,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 27590 inliers in 95 frame pairs. Median absolute plane residual 2.45 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "key/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "key",
+      "id": "run.key.table.slope_z",
+      "stage": "calibration",
+      "bounds": [
+        0.0020849463262400613,
+        0.0020849463262400613
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.3,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.span_u",
+      "bounds": [
+        1.3,
+        1.3
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.0,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "key/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.span_v",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "key/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "center_of_mass_x",
+      "value": 0.009600000000000003,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.center_of_mass_x",
+      "bounds": [
+        0.009600000000000003,
+        0.009600000000000003
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "center_of_mass_y",
+      "value": -2.1650600145561433e-20,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.center_of_mass_y",
+      "bounds": [
+        -2.1650600145561433e-20,
+        -2.1650600145561433e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "center_of_mass_z",
+      "value": 0.0,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.center_of_mass_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_xx",
+      "value": 4.874828426536757e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_xx",
+      "bounds": [
+        4.874828426536757e-08,
+        4.874828426536757e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_xy",
+      "value": -4.766281435253531e-25,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_xy",
+      "bounds": [
+        -4.766281435253531e-25,
+        -4.766281435253531e-25
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_xz",
+      "value": 7.097172340398675e-24,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_xz",
+      "bounds": [
+        7.097172340398675e-24,
+        7.097172340398675e-24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_yy",
+      "value": 9.71426717138758e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_yy",
+      "bounds": [
+        9.71426717138758e-08,
+        9.71426717138758e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_yz",
+      "value": 1.2128956636423516e-26,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_yz",
+      "bounds": [
+        1.2128956636423516e-26,
+        1.2128956636423516e-26
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "inertia_zz",
+      "value": 4.874828426536751e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "key/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.inertia_zz",
+      "bounds": [
+        4.874828426536751e-08,
+        4.874828426536751e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "mass",
+      "value": 0.00105,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.mass",
+      "bounds": [
+        0.00105,
+        0.00105
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "wire_ring",
+      "name": "sliding_friction",
+      "value": 0.32,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "key",
+      "id": "run.key.wire_ring.sliding_friction",
+      "bounds": [
+        0.32,
+        0.32
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    }
+  ],
+  "transfer_records": []
+}

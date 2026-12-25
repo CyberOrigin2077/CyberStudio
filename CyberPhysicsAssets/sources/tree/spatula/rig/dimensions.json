@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "frame": 365,
+      "outer_length_mm": 192.0,
+      "outer_width_mm": 121.0,
+      "curve_radius_mm": 53.92900306127654,
+      "median_absolute_residual_mm": 1.4509319861017786
+    },
+    {
+      "frame": 699,
+      "outer_length_mm": 193.25221252441406,
+      "outer_width_mm": 121.75454711914062,
+      "curve_radius_mm": 54.31923715407088,
+      "median_absolute_residual_mm": 1.5289526512139382
+    }
+  ],
+  "nominal_mm": [
+    192.5,
+    121.5,
+    37.5,
+    51.5
+  ],
+  "remarks": "Two segmented bright rim contours backprojected at 57 mm above support. Width, length and rounded corner are regularized to nominal manufacturing dimensions. Rim elevation deducts 5.7 mm from the stereo panel height."
+}

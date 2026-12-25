@@ -1,0 +1,17 @@
+{
+  "task": "onset",
+  "extracted": true,
+  "settings_exact": true,
+  "events_exact": true,
+  "windows": [
+    [
+      351,
+      510
+    ],
+    [
+      857,
+      1068
+    ]
+  ],
+  "search_trials": 10
+}

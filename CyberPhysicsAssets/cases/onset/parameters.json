@@ -1,0 +1,2327 @@
+{
+  "version": "1.2.0",
+  "scene": "onset",
+  "description": "Run settings and separate, unused transfer assumptions. Numerical values use SI units.",
+  "records": [
+    {
+      "asset": "basin",
+      "name": "center_of_mass_x",
+      "value": -2.2704863432134868e-17,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.center_of_mass_x",
+      "bounds": [
+        -2.2704863432134868e-17,
+        -2.2704863432134868e-17
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "center_of_mass_y",
+      "value": 1.2771485680575864e-17,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.center_of_mass_y",
+      "bounds": [
+        1.2771485680575864e-17,
+        1.2771485680575864e-17
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "center_of_mass_z",
+      "value": -0.07225964632575127,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.center_of_mass_z",
+      "bounds": [
+        -0.07225964632575127,
+        -0.07225964632575127
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "corner_radius",
+      "value": 0.04,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.basin.corner_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.04,
+        0.04
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "depth",
+      "value": 0.108,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.basin.depth",
+      "stage": "geometry",
+      "bounds": [
+        0.108,
+        0.108
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "floor_level_local",
+      "value": -0.1034,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Cavity floor relative to the local rim plane in the reduced model.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.basin.floor_level_local",
+      "stage": "fluid_surface",
+      "bounds": [
+        -0.1034,
+        -0.1034
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_xx",
+      "value": 0.003293809110090297,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_xx",
+      "bounds": [
+        0.003293809110090297,
+        0.003293809110090297
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_xy",
+      "value": 9.706329117237654e-19,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_xy",
+      "bounds": [
+        9.706329117237654e-19,
+        9.706329117237654e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_xz",
+      "value": -1.3906163040539715e-19,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_xz",
+      "bounds": [
+        -1.3906163040539715e-19,
+        -1.3906163040539715e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_yy",
+      "value": 0.0033273443473747573,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_yy",
+      "bounds": [
+        0.0033273443473747573,
+        0.0033273443473747573
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_yz",
+      "value": 2.930758064168902e-19,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_yz",
+      "bounds": [
+        2.930758064168902e-19,
+        2.930758064168902e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "inertia_zz",
+      "value": 0.005927697584238452,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.inertia_zz",
+      "bounds": [
+        0.005927697584238452,
+        0.005927697584238452
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "mass",
+      "value": 0.285,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.mass",
+      "bounds": [
+        0.285,
+        0.285
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "outer_length",
+      "value": 0.306,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.basin.outer_length",
+      "stage": "geometry",
+      "bounds": [
+        0.306,
+        0.306
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "outer_width",
+      "value": 0.304,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.basin.outer_width",
+      "stage": "geometry",
+      "bounds": [
+        0.304,
+        0.304
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "sliding_friction",
+      "value": 0.46,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.basin.sliding_friction",
+      "bounds": [
+        0.46,
+        0.46
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "spreading_film_depth",
+      "value": 0.00248,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Radial spreading thickness for the early puddle. The free-surface height is solved to match inventory.",
+      "source": "onset/flow/surface.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.basin.spreading_film_depth",
+      "stage": "fluid_surface",
+      "bounds": [
+        0.00248,
+        0.00248
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "wall",
+      "value": 0.004,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.basin.wall",
+      "stage": "geometry",
+      "bounds": [
+        0.004,
+        0.004
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "basin",
+      "name": "wet_area",
+      "value": 0.066,
+      "unit": "m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Equivalent wetted base area for arrival-time and immersion dynamics, approximated from the inside footprint.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.basin.wet_area",
+      "stage": "fluid_surface",
+      "bounds": [
+        0.066,
+        0.066
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "center_of_mass_x",
+      "value": -0.0006204044743773685,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.center_of_mass_x",
+      "bounds": [
+        -0.0006204044743773685,
+        -0.0006204044743773685
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "center_of_mass_y",
+      "value": 9.760485289086397e-20,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.center_of_mass_y",
+      "bounds": [
+        9.760485289086397e-20,
+        9.760485289086397e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "center_of_mass_z",
+      "value": 0.011982039390925212,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.center_of_mass_z",
+      "bounds": [
+        0.011982039390925212,
+        0.011982039390925212
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_xx",
+      "value": 1.4622499413049042e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_xx",
+      "bounds": [
+        1.4622499413049042e-05,
+        1.4622499413049042e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_xy",
+      "value": 5.899241938643068e-23,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_xy",
+      "bounds": [
+        5.899241938643068e-23,
+        5.899241938643068e-23
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_xz",
+      "value": -1.697169259251257e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_xz",
+      "bounds": [
+        -1.697169259251257e-08,
+        -1.697169259251257e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_yy",
+      "value": 1.5610332882051145e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_yy",
+      "bounds": [
+        1.5610332882051145e-05,
+        1.5610332882051145e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_yz",
+      "value": -1.1806782412332146e-22,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_yz",
+      "bounds": [
+        -1.1806782412332146e-22,
+        -1.1806782412332146e-22
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "inertia_zz",
+      "value": 2.5458836101617532e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.inertia_zz",
+      "bounds": [
+        2.5458836101617532e-05,
+        2.5458836101617532e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "mass",
+      "value": 0.047,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.mass",
+      "bounds": [
+        0.047,
+        0.047
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_cd",
+      "value": 0.6,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Discharge coefficient prior. No independent flow measurement.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_cd",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.6,
+        0.6
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_critical_tilt",
+      "value": 1.7625953537196932,
+      "unit": "rad",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Crossing threshold from manual source RGB brackets. F346 to F350 for nozzle, F856 to F860 for open neck and F301 to F309 for metering outlet. Effective in the fitted body frame.",
+      "source": "onset/flow/event_trace.csv",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_critical_tilt",
+      "stage": "fluid_forward",
+      "bounds": [
+        1.7625953537196932,
+        1.7625953537196932
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_effective_radius",
+      "value": 0.0021000000000000003,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Approximate hydraulic scale of the narrow straw. The observed drizzle does not identify radius and charge separately.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_effective_radius",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0021000000000000003,
+        0.0021000000000000003
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_head_length_m",
+      "value": 0.012,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective head length in the tilt-dependent port model.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_head_length_m",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.012,
+        0.012
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_level_gain_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Change in the effective onset criterion with depletion.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_level_gain_rad",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "nozzle_max_speed_mps",
+      "value": 0.24,
+      "unit": "m/s",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Upper limit for the launch speed component along the port axis.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.nozzle_max_speed_mps",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.24,
+        0.24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "opening_radius",
+      "value": 0.00365,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.opening_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.00365,
+        0.00365
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "seat_angle_tolerance",
+      "value": 0.00015,
+      "unit": "rad",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Relative rotation tolerance for replay latch activation.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.seat_angle_tolerance",
+      "bounds": [
+        0.00015,
+        0.00015
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "seat_offset",
+      "value": 0.0005199999999999649,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Axial seat from the first recorded relative pose.",
+      "source": "onset/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.seat_offset",
+      "bounds": [
+        0.0005199999999999649,
+        0.0005199999999999649
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "seat_tracking_tolerance",
+      "value": 3e-05,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Relative translation tolerance for replay latch activation.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.seat_tracking_tolerance",
+      "bounds": [
+        3e-05,
+        3e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "shell_radius",
+      "value": 0.033,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.shell_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.033,
+        0.033
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "sliding_friction",
+      "value": 0.42,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.sliding_friction",
+      "bounds": [
+        0.42,
+        0.42
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "spout_height",
+      "value": 0.039,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.closure.spout_height",
+      "stage": "geometry",
+      "bounds": [
+        0.039,
+        0.039
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "weld_lever",
+      "value": 0.06,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Angular scale for the detachable seat equality when latched.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.weld_lever",
+      "bounds": [
+        0.06,
+        0.06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "closure",
+      "name": "weld_time_constant",
+      "value": 0.00072,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Regularization time constant of the switchable weld.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.closure.weld_time_constant",
+      "bounds": [
+        0.00072,
+        0.00072
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "body_radius",
+      "value": 0.033,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.flask.body_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.033,
+        0.033
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "center_of_mass_x",
+      "value": -1.810662155364305e-18,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.center_of_mass_x",
+      "bounds": [
+        -1.810662155364305e-18,
+        -1.810662155364305e-18
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "center_of_mass_y",
+      "value": 1.7698201518598468e-18,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.center_of_mass_y",
+      "bounds": [
+        1.7698201518598468e-18,
+        1.7698201518598468e-18
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "center_of_mass_z",
+      "value": -0.10646565107566944,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.center_of_mass_z",
+      "bounds": [
+        -0.10646565107566944,
+        -0.10646565107566944
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "height",
+      "value": 0.189,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Approximate extent from stereo rim or endpoint measurements, held constant across all samples.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.flask.height",
+      "stage": "geometry",
+      "bounds": [
+        0.189,
+        0.189
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_xx",
+      "value": 0.0008801648392572389,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_xx",
+      "bounds": [
+        0.0008801648392572389,
+        0.0008801648392572389
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_xy",
+      "value": -1.5426365073663001e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_xy",
+      "bounds": [
+        -1.5426365073663001e-21,
+        -1.5426365073663001e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_xz",
+      "value": 4.994578687014611e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_xz",
+      "bounds": [
+        4.994578687014611e-21,
+        4.994578687014611e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_yy",
+      "value": 0.0008801648392572389,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_yy",
+      "bounds": [
+        0.0008801648392572389,
+        0.0008801648392572389
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_yz",
+      "value": -1.3651403833878086e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_yz",
+      "bounds": [
+        -1.3651403833878086e-21,
+        -1.3651403833878086e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "inertia_zz",
+      "value": 0.00021430706330760824,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.inertia_zz",
+      "bounds": [
+        0.00021430706330760824,
+        0.00021430706330760824
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "initial_source_volume",
+      "value": 0.000278,
+      "unit": "m^3",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "The ladle starts empty in the scoop scene. For pouring, all modeled water begins in the source.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.initial_source_volume",
+      "stage": "initialization",
+      "bounds": [
+        0.000278,
+        0.000278
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "mass",
+      "value": 0.245,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.mass",
+      "bounds": [
+        0.245,
+        0.245
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_cd",
+      "value": 0.63,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Discharge coefficient prior. No independent flow measurement.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_cd",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.63,
+        0.63
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_critical_tilt",
+      "value": 1.5512207768146227,
+      "unit": "rad",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Crossing threshold from manual source RGB brackets. F346 to F350 for nozzle, F856 to F860 for open neck and F301 to F309 for metering outlet. Effective in the fitted body frame.",
+      "source": "onset/flow/event_trace.csv",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_critical_tilt",
+      "stage": "fluid_forward",
+      "bounds": [
+        1.5512207768146227,
+        1.5512207768146227
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_effective_radius",
+      "value": 0.007060546875,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Conditional discharge radius fitted to the apparent end of flow, with initial charge and discharge coefficient fixed.",
+      "source": "onset/flow/calibration.csv",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_effective_radius",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.007060546875,
+        0.007060546875
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_head_length_m",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective head length in the tilt-dependent port model.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_head_length_m",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_inner_radius",
+      "value": 0.0238,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_inner_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.0238,
+        0.0238
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_level_gain_rad",
+      "value": 0.0,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Change in the effective onset criterion with depletion.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_level_gain_rad",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "neck_max_speed_mps",
+      "value": 0.39,
+      "unit": "m/s",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Upper limit for the launch speed component along the port axis.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.flask.neck_max_speed_mps",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.39,
+        0.39
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "flask",
+      "name": "sliding_friction",
+      "value": 0.42,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.flask.sliding_friction",
+      "bounds": [
+        0.42,
+        0.42
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "center_of_mass_x",
+      "value": -5.153090242416427e-19,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.center_of_mass_x",
+      "bounds": [
+        -5.153090242416427e-19,
+        -5.153090242416427e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "center_of_mass_y",
+      "value": 1.7667737973999176e-18,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.center_of_mass_y",
+      "bounds": [
+        1.7667737973999176e-18,
+        1.7667737973999176e-18
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "center_of_mass_z",
+      "value": 0.013199460572679643,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.center_of_mass_z",
+      "bounds": [
+        0.013199460572679643,
+        0.013199460572679643
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "hinge_damping",
+      "value": 0.0001,
+      "unit": "N*m*s/rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Unmeasured passive flip-cover hinge damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.hinge_damping",
+      "bounds": [
+        0.0001,
+        0.0001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "hinge_lower",
+      "value": -0.03,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "End stops around the reconstructed opening interval.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.hinge_lower",
+      "bounds": [
+        -0.03,
+        -0.03
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "hinge_offset",
+      "value": 0.034,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.protector.hinge_offset",
+      "stage": "geometry",
+      "bounds": [
+        0.034,
+        0.034
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "hinge_upper",
+      "value": 2.1,
+      "unit": "rad",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "End stops around the reconstructed opening interval.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.hinge_upper",
+      "bounds": [
+        2.1,
+        2.1
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_xx",
+      "value": 5.1293224989322515e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_xx",
+      "bounds": [
+        5.1293224989322515e-06,
+        5.1293224989322515e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_xy",
+      "value": -1.425151520168293e-22,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_xy",
+      "bounds": [
+        -1.425151520168293e-22,
+        -1.425151520168293e-22
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_xz",
+      "value": -3.2361234631312108e-24,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_xz",
+      "bounds": [
+        -3.2361234631312108e-24,
+        -3.2361234631312108e-24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_yy",
+      "value": 5.129322498932253e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_yy",
+      "bounds": [
+        5.129322498932253e-06,
+        5.129322498932253e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_yz",
+      "value": 1.9150684308548857e-22,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_yz",
+      "bounds": [
+        1.9150684308548857e-22,
+        1.9150684308548857e-22
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "inertia_zz",
+      "value": 9.054877617971529e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.inertia_zz",
+      "bounds": [
+        9.054877617971529e-06,
+        9.054877617971529e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "mass",
+      "value": 0.012,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.mass",
+      "bounds": [
+        0.012,
+        0.012
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "offset",
+      "value": 0.0246,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Geometry matching the reconstructed pivot and rotating cap.",
+      "source": "onset/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.offset",
+      "bounds": [
+        0.0246,
+        0.0246
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "pin_radius",
+      "value": 0.034,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Geometry matching the reconstructed pivot and rotating cap.",
+      "source": "onset/objects.npz",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.pin_radius",
+      "bounds": [
+        0.034,
+        0.034
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "shield_height",
+      "value": 0.0217,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.protector.shield_height",
+      "stage": "geometry",
+      "bounds": [
+        0.0217,
+        0.0217
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "protector",
+      "name": "sliding_friction",
+      "value": 0.44,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.protector.sliding_friction",
+      "bounds": [
+        0.44,
+        0.44
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "effective_response_time",
+      "value": 0.043,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "First-order relaxation of metering head and discharge rate.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.solver.effective_response_time",
+      "stage": "fluid_forward",
+      "bounds": [
+        0.043,
+        0.043
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "minimum_emission_rate",
+      "value": 2.6e-07,
+      "unit": "m^3/s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Cutoff for an unresolved trailing filament.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.solver.minimum_emission_rate",
+      "stage": "fluid_forward",
+      "bounds": [
+        2.6e-07,
+        2.6e-07
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "sample_period",
+      "value": 0.033216,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Front video timestamp spacing and exported 15625/519 Hz clock.",
+      "source": "onset/data/03_processed/fisheye.json",
+      "confidence": "high",
+      "scene": "onset",
+      "id": "run.onset.solver.sample_period",
+      "stage": "timing",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "support",
+      "name": "height",
+      "value": 0.775,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Table under the basin, using stereo floor and wall cues.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "run.onset.support.height",
+      "stage": "calibration",
+      "bounds": [
+        0.775,
+        0.775
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.8260000000000001,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.anchor_x",
+      "bounds": [
+        0.8260000000000001,
+        0.8260000000000001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.775,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.anchor_y",
+      "bounds": [
+        0.775,
+        0.775
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.214,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.anchor_z",
+      "bounds": [
+        0.214,
+        0.214
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.normal_x",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.normal_y",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": 0.0,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.normal_z",
+      "bounds": [
+        0.0,
+        0.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.45,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.span_u",
+      "bounds": [
+        1.45,
+        1.45
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.2,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "onset/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.span_v",
+      "bounds": [
+        1.2,
+        1.2
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "onset/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "center_of_mass_x",
+      "value": -6.05607463002619e-20,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.center_of_mass_x",
+      "bounds": [
+        -6.05607463002619e-20,
+        -6.05607463002619e-20
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "center_of_mass_y",
+      "value": -1.2261681966966608e-19,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.center_of_mass_y",
+      "bounds": [
+        -1.2261681966966608e-19,
+        -1.2261681966966608e-19
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "center_of_mass_z",
+      "value": -0.07217000000000003,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.center_of_mass_z",
+      "bounds": [
+        -0.07217000000000003,
+        -0.07217000000000003
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_xx",
+      "value": 8.621393386607693e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_xx",
+      "bounds": [
+        8.621393386607693e-06,
+        8.621393386607693e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_xy",
+      "value": -7.009345636604383e-26,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_xy",
+      "bounds": [
+        -7.009345636604383e-26,
+        -7.009345636604383e-26
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_xz",
+      "value": 1.58719229414788e-23,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_xz",
+      "bounds": [
+        1.58719229414788e-23,
+        1.58719229414788e-23
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_yy",
+      "value": 8.621393386607693e-06,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_yy",
+      "bounds": [
+        8.621393386607693e-06,
+        8.621393386607693e-06
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_yz",
+      "value": 3.52743169629454e-23,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_yz",
+      "bounds": [
+        3.52743169629454e-23,
+        3.52743169629454e-23
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "inertia_zz",
+      "value": 4.4290439882063086e-08,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "onset/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.inertia_zz",
+      "bounds": [
+        4.4290439882063086e-08,
+        4.4290439882063086e-08
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "mass",
+      "value": 0.005,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.mass",
+      "bounds": [
+        0.005,
+        0.005
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "sliding_friction",
+      "value": 0.4,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "onset",
+      "id": "run.onset.tube.sliding_friction",
+      "bounds": [
+        0.4,
+        0.4
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "tube_length",
+      "value": 0.14366,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.tube.tube_length",
+      "stage": "geometry",
+      "bounds": [
+        0.14366,
+        0.14366
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "tube",
+      "name": "tube_radius",
+      "value": 0.0035,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+      "source": "onset/flow/rigids.py",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.tube.tube_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.0035,
+        0.0035
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "water",
+      "name": "gravity",
+      "value": 9.80665,
+      "unit": "m/s^2",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Standard gravity in the negative world Y direction.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "high",
+      "scene": "onset",
+      "id": "run.onset.water.gravity",
+      "stage": "fluid_forward",
+      "bounds": [
+        9.80665,
+        9.80665
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "water",
+      "name": "initial_total_volume",
+      "value": 0.000278,
+      "unit": "m^3",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Plausible charge given inner geometry and the observed transfer or immersion. No scale, flow meter or independently calibrated fill mark.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "low",
+      "scene": "onset",
+      "id": "run.onset.water.initial_total_volume",
+      "stage": "initialization",
+      "bounds": [
+        0.000278,
+        0.000278
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    }
+  ],
+  "transfer_records": [
+    {
+      "asset": "water",
+      "name": "density",
+      "value": 998.2,
+      "unit": "kg/m^3",
+      "kind": "assumed",
+      "used_in_run": false,
+      "evidence": "Optional conversion of the reference volumes to mass. The forward volume balance does not evaluate density. No balance or thermometer measurement was supplied.",
+      "source": "onset/flow/fluid.json",
+      "confidence": "medium",
+      "scene": "onset",
+      "id": "transfer.onset.water.density",
+      "stage": "transfer_only",
+      "bounds": [
+        998.2,
+        998.2
+      ],
+      "bounds_source": "Single optional conversion factor, with no uncertainty interval."
+    }
+  ]
+}

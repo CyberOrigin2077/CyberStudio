@@ -1,0 +1,126 @@
+{
+  "fps": 30,
+  "frames": 3150,
+  "format": "1920x1080",
+  "end_frame": "exclusive",
+  "source_last": "inclusive",
+  "score": "Afterimage, original synthesized stereo score, 96 BPM",
+  "chapters": [
+    {
+      "start": 0,
+      "end": 75,
+      "title": "Physics in Motion",
+      "case": "pour",
+      "source_first": 1155,
+      "source_last": 1229
+    },
+    {
+      "start": 75,
+      "end": 375,
+      "title": "Water pouring",
+      "case": "pour",
+      "source_first": 1230,
+      "source_last": 1529,
+      "attribute": "Effective outlet radius",
+      "value": "4.71 mm"
+    },
+    {
+      "start": 375,
+      "end": 675,
+      "title": "Pour onset",
+      "case": "onset",
+      "source_first": 800,
+      "source_last": 1099,
+      "attribute": "Nozzle and neck angles",
+      "value": "101.0°  /  88.9°"
+    },
+    {
+      "start": 675,
+      "end": 975,
+      "title": "Water scooping",
+      "case": "scoop",
+      "source_first": 370,
+      "source_last": 669,
+      "attribute": "Ladle bowl radius",
+      "value": "34.5 mm"
+    },
+    {
+      "start": 975,
+      "end": 1275,
+      "title": "Bottle cap twisting",
+      "case": "bottle",
+      "source_first": 218,
+      "source_last": 517,
+      "attribute": "Estimated initial fill",
+      "value": "364 mL"
+    },
+    {
+      "start": 1275,
+      "end": 1575,
+      "title": "Key selection",
+      "case": "key",
+      "source_first": 641,
+      "source_last": 940,
+      "attribute": "Eyelet to tip",
+      "value": "58.69 mm"
+    },
+    {
+      "start": 1575,
+      "end": 1875,
+      "title": "Lunch box opening",
+      "case": "box",
+      "source_first": 288,
+      "source_last": 587,
+      "attribute": "Container footprint",
+      "value": "192.5 × 121.5 mm"
+    },
+    {
+      "start": 1875,
+      "end": 2175,
+      "title": "Spatula lift",
+      "case": "spatula",
+      "source_first": 201,
+      "source_last": 500,
+      "attribute": "Container rim height",
+      "value": "51.5 mm"
+    },
+    {
+      "start": 2175,
+      "end": 2475,
+      "title": "Plate sliding",
+      "case": "plate",
+      "source_first": 104,
+      "source_last": 403,
+      "attribute": "Effective slide ratio",
+      "value": "0.300"
+    },
+    {
+      "start": 2475,
+      "end": 2775,
+      "title": "Bread compression",
+      "case": "bread",
+      "source_first": 395,
+      "source_last": 694,
+      "attribute": "Minimum model thickness",
+      "value": "10.61 mm"
+    },
+    {
+      "start": 2775,
+      "end": 3075,
+      "title": "Eggplant slicing",
+      "case": "eggplant",
+      "source_first": 1505,
+      "source_last": 1804,
+      "attribute": "Cuts in the full take",
+      "value": "19"
+    },
+    {
+      "start": 3075,
+      "end": 3150,
+      "title": "CyberPhysics",
+      "case": "eggplant",
+      "source_first": 1805,
+      "source_last": 1879
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "frames": 1648,
+  "depth_capped25_mm": 5.693369833351278,
+  "depth_frames": 1645,
+  "outline_capped25_px": 2.977710476679218,
+  "outline_frames": 1524,
+  "min_tet_ratio": 0.09172247773494609,
+  "max_arc_step_mm": 3.5584708980640727,
+  "p95_arc_step_mm": 0.5654640882549039,
+  "reference_volume_mm3": 224466.72111010796
+}

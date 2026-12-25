@@ -1,0 +1,133 @@
+{
+  "source": "study/fracture.py",
+  "records": [
+    {
+      "asset": "flesh",
+      "name": "elastic_screening_length",
+      "value": 0.0062,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Spatial coupling between neighboring displacement nodes, screened elasticity."
+    },
+    {
+      "asset": "flesh",
+      "name": "elastic_relaxation_time",
+      "value": 0.046,
+      "unit": "s",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Implicit first-order relaxation in the moving material frame."
+    },
+    {
+      "asset": "flesh",
+      "name": "finger_compression_limit",
+      "value": 0.00235,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Maximum compressive displacement driven by glove proximity."
+    },
+    {
+      "asset": "flesh",
+      "name": "finger_contact_band",
+      "value": 0.0095,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Sampling kernel on the uncompressed skin."
+    },
+    {
+      "asset": "flesh",
+      "name": "blade_crush_limit",
+      "value": 0.0024,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Local compression under the advancing blade."
+    },
+    {
+      "asset": "flesh",
+      "name": "blade_influence_radius",
+      "value": 0.011,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Width of the line-load response near the steel."
+    },
+    {
+      "asset": "flesh",
+      "name": "cohesive_process_zone",
+      "value": 0.004,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Advance distance over which the local irreversible damage variable grows."
+    },
+    {
+      "asset": "flesh",
+      "name": "residual_half_gap",
+      "value": 0.00049,
+      "unit": "m",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Residual opening on each face in a fully damaged region, before release."
+    },
+    {
+      "asset": "solver",
+      "name": "interface_tolerance",
+      "value": 2.8e-05,
+      "unit": "m",
+      "kind": "numerical",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Clearance at coincident material interfaces to avoid z-fighting."
+    },
+    {
+      "asset": "solver",
+      "name": "board_margin",
+      "value": 9e-05,
+      "unit": "m",
+      "kind": "numerical",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Minimum fruit-support distance."
+    },
+    {
+      "asset": "solver",
+      "name": "blade_contact_margin",
+      "value": 0.000155,
+      "unit": "m",
+      "kind": "numerical",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Extra distance from convex steel profile to fresh kerf surface."
+    },
+    {
+      "asset": "solver",
+      "name": "separation_margin",
+      "value": 8.5e-05,
+      "unit": "m",
+      "kind": "numerical",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Post-release separation of neighbouring components."
+    },
+    {
+      "asset": "solver",
+      "name": "step_duration",
+      "value": 0.033216,
+      "unit": "s",
+      "kind": "measured",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Source camera frame interval."
+    },
+    {
+      "asset": "solver",
+      "name": "peel_prior",
+      "value": 0.158,
+      "unit": "rad",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Weak angular target for ambiguous crosscuts, before inertial fall."
+    },
+    {
+      "asset": "solver",
+      "name": "projection_weight",
+      "value": 0.84,
+      "unit": "1",
+      "kind": "prior",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Weight given to a registered moving knife plane, subject to constraints."
+    },
+    {
+      "asset": "solver",
+      "name": "plane_travel_limit",
+      "value": 0.006,
+      "unit": "m",
+      "kind": "numerical",
+      "evidence": "study/config.py -> fracture.py / assemble.py. Limit on the fitted material cut plane shift."
+    }
+  ]
+}

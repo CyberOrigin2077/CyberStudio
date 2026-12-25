@@ -1,0 +1,596 @@
+{
+  "status": "pass",
+  "scope": "Offline package integrity, simulation launch and Blender cache portability. No rendering.",
+  "summary": {
+    "cases": 10,
+    "archives": 20,
+    "bytes": 1932022181,
+    "zip_entries_crc_verified": 1597,
+    "archives_with_sha256_manifest": 12,
+    "manifest_entries_verified": 1452,
+    "simulation_demos_passed": 10,
+    "dry_releases_passed": 8,
+    "mjcf_models_stepped": 29,
+    "water_previews_rebuilt": 3,
+    "blender_files_opened": 14,
+    "existing_validation_frames": 13175
+  },
+  "environment": {
+    "platform": "Linux x86_64",
+    "blender": "4.5.16 LTS",
+    "python": "3.10.12",
+    "numpy": "1.23.5",
+    "scipy": "1.15.3",
+    "mujoco": "3.3.7",
+    "manifold3d": "4.0.0",
+    "compiler": "GCC 11.4.0, C++17"
+  },
+  "method": [
+    "Each ZIP was fully extracted to a separate temporary directory with CRC verification. Available SHA-256 manifests were checked.",
+    "Each simulation ran demo.py --verify --steps 20. Rigid cases also ran 20 passive steps and every dynamic MJCF was compiled and stepped.",
+    "Blender opened with factory settings, automatic scripts disabled and no GPU. Relative dependencies, MDD dimensions, camera availability, evaluated vertex finiteness and cache animation were checked at the first, middle and last frames. The eggplant playback verifier also ran over all 3,870 frames."
+  ],
+  "notes": [
+    "Full-frame surface checks under existing_checks come from bundled logs. Discrete checks do not certify continuity or free-dynamics contact clearance. The prior release test reached 0.491664 mm overlap in scoop.",
+    "Bread and bottle require a C++17 compiler. Optional water mesh rebuilding in pour, onset and scoop uses C++17 and manifold3d 4.0.0, documented in fluid/README.md. Dependency wheels and compilers are external prerequisites.",
+    "Simulation outputs may precede geometry corrections baked into Blender caches, especially for bread and eggplant."
+  ],
+  "issues": [],
+  "cases": {
+    "pour": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 21040729,
+        "sha256": "cd48150ddcc6abff3b2048ecf9c58435f26e868f698eb4e88083a36bab9b5e9e",
+        "members": 56,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7",
+          "scipy>=1.9"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 3,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 1720,
+        "existing_max_dynamic_overlap_mm": 0.218008,
+        "ok": true,
+        "verified_manifest_entries": 55,
+        "optional_water_rebuild_and_preview_verified": true
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 185657735,
+        "sha256": "647399b189f980ed9b5551eafbf1f47a569f0209cda8d77eba596ca7097c3e3d",
+        "members": 16,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "pour/scene.blend",
+            "sampled_frames": [
+              81,
+              940,
+              1800
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          },
+          {
+            "name": "pour/side.blend",
+            "sampled_frames": [
+              81,
+              940,
+              1800
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "pour/checks/reopened.json",
+          "frames": 1720,
+          "flagged_frames": 0,
+          "water_readback_max_error_mm": 0.0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "key": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 647635,
+        "sha256": "713eaa2986755a0ebe58b17ecec885bae159a575f556bda0f7b4f22c22c80cb2",
+        "members": 32,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 5,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 560,
+        "existing_max_dynamic_overlap_mm": 0.09219,
+        "ok": true,
+        "verified_manifest_entries": 31
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 49399134,
+        "sha256": "d0c815f939c54ef2d1d1c533a81a6f84d7e63cc81871cc340dc1ecebf181bc23",
+        "members": 12,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "key/scene.blend",
+            "sampled_frames": [
+              591,
+              870,
+              1150
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "key/checks/reopened.json",
+          "frames": 560,
+          "flagged_frames": 0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "onset": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 11490151,
+        "sha256": "9db8e302f5267048822d4206b3245bcaf809bbe6103693cfa77a4259dcf71fe5",
+        "members": 69,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7",
+          "scipy>=1.9"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 6,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 1116,
+        "existing_max_dynamic_overlap_mm": 0.392233,
+        "ok": true,
+        "verified_manifest_entries": 68,
+        "optional_water_rebuild_and_preview_verified": true
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 123679632,
+        "sha256": "e7ba53842e8fde9282d1ee4398437343ad9c83800c634e12e182d7aea09a5f25",
+        "members": 16,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "onset/scene.blend",
+            "sampled_frames": [
+              90,
+              647,
+              1205
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          },
+          {
+            "name": "onset/side.blend",
+            "sampled_frames": [
+              90,
+              647,
+              1205
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "onset/checks/reopened.json",
+          "frames": 1116,
+          "flagged_frames": 0,
+          "water_readback_max_error_mm": 0.0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "box": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 723979,
+        "sha256": "2e6ede20ba72e16924a374abfbf55fc22ad4113075fde10560cc700632cf7190",
+        "members": 25,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 3,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 811,
+        "existing_max_dynamic_overlap_mm": 0.269258,
+        "ok": true,
+        "verified_manifest_entries": 24
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 71446707,
+        "sha256": "86474a7fc5b204290ac6a2e018f823ab3897f9b1bb68ec67a34f3962098dba92",
+        "members": 12,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "box/scene.blend",
+            "sampled_frames": [
+              259,
+              664,
+              1069
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "box/checks/reopened.json",
+          "frames": 811,
+          "flagged_frames": 0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "spatula": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 800682,
+        "sha256": "b199420c8a93fcfe650a8a85ff2bc274f7dd6c851c3eeef0c6d932c4b9067a17",
+        "members": 29,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 4,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 574,
+        "existing_max_dynamic_overlap_mm": 0.191443,
+        "ok": true,
+        "verified_manifest_entries": 28
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 50883167,
+        "sha256": "2bae0d501de09948659b3a5252b6d634a7e1497063c7bcc005e9bb1b3fe849cf",
+        "members": 12,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "spatula/scene.blend",
+            "sampled_frames": [
+              157,
+              443,
+              730
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "spatula/checks/reopened.json",
+          "frames": 574,
+          "flagged_frames": 0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "plate": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 371258,
+        "sha256": "26be6f8bc090d9f9cec44a0cabee22a8b75d1e1d011ae8510400ffe988e38fce",
+        "members": 23,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 2,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 790,
+        "existing_max_dynamic_overlap_mm": 0.009156,
+        "ok": true,
+        "verified_manifest_entries": 22
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 69504537,
+        "sha256": "519479d19bb0997966e35eef9579ac54bd33e5c03c047989f8a266f4e9af3350",
+        "members": 12,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "plate/scene.blend",
+            "sampled_frames": [
+              54,
+              448,
+              843
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "plate/checks/reopened.json",
+          "frames": 790,
+          "flagged_frames": 0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "scoop": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 17255325,
+        "sha256": "69782d85c291af41fe73ab987c1491b32a39eacd20b15b208cc61c485ffb6f9a",
+        "members": 51,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7",
+          "scipy>=1.9"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 3,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 1106,
+        "existing_max_dynamic_overlap_mm": 0.491664,
+        "ok": true,
+        "verified_manifest_entries": 50,
+        "optional_water_rebuild_and_preview_verified": true
+      },
+      "blender": {
+        "file": "Blender.zip",
+        "bytes": 119441609,
+        "sha256": "4461fe631e29ff0f81035a8479a8ed79f0707d329ea6cee60b9806656a976f8c",
+        "members": 16,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "scoop/scene.blend",
+            "sampled_frames": [
+              87,
+              639,
+              1192
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          },
+          {
+            "name": "scoop/side.blend",
+            "sampled_frames": [
+              87,
+              639,
+              1192
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          }
+        ],
+        "ok": true,
+        "existing_checks": {
+          "report": "scoop/checks/reopened.json",
+          "frames": 1106,
+          "flagged_frames": 0,
+          "water_readback_max_error_mm": 0.0,
+          "report_hashes_matched": 3
+        }
+      }
+    },
+    "bottle": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 957164,
+        "sha256": "3744eb74c7d0de5a0beaa44b242b47513bed7a098f70765a2b6e2f953c120c3f",
+        "members": 35,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "mujoco==3.3.7",
+          "scipy>=1.9"
+        ],
+        "verified_demo_steps": 20,
+        "passive_release_steps": 20,
+        "mjcf_models_opened": 3,
+        "existing_demo_steps": 20,
+        "existing_replay_frames": 980,
+        "existing_max_dynamic_overlap_mm": 0.395988,
+        "ok": true,
+        "verified_manifest_entries": 34
+      },
+      "blender": {
+        "file": "Bottle_project.zip",
+        "bytes": 312945958,
+        "sha256": "f65e5b8f0ffd793dc889d829f638d06855349f6e2645a4fcfbc35a1448d6853c",
+        "members": 1047,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "Bottle/release/scene.blend",
+            "sampled_frames": [
+              116,
+              605,
+              1095
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          },
+          {
+            "name": "Bottle/release/side.blend",
+            "sampled_frames": [
+              116,
+              605,
+              1095
+            ],
+            "dependencies": [
+              "//hand0.mdd",
+              "//hand1.mdd",
+              "//liquid.abc"
+            ]
+          }
+        ],
+        "ok": true,
+        "verified_manifest_entries": 1046,
+        "existing_checks": {
+          "report": "Bottle/reports/release_bvh.json",
+          "frames": 980,
+          "flagged_frames": 0,
+          "max_water_world_error_mm": 0.00015043218182242413
+        }
+      }
+    },
+    "bread": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 31816099,
+        "sha256": "a9966b26bf6c8428b82eeb1ee3568ce1c9bc9f6a3730c1ab7a7208436676c9a3",
+        "members": 22,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23"
+        ],
+        "verified_demo_steps": 20,
+        "existing_demo_steps": 20,
+        "existing_forward_samples": 1648,
+        "ok": true,
+        "verified_manifest_entries": 21
+      },
+      "blender": {
+        "file": "Bread_project.zip",
+        "bytes": 64068396,
+        "sha256": "8e52356ede4c5b404361febb23ab9224718d8aeacef643d6b59227f06b089fa7",
+        "members": 50,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "Bread_project/project/scene.blend",
+            "sampled_frames": [
+              128,
+              951,
+              1775
+            ],
+            "dependencies": [
+              "//hand_0.mdd",
+              "//hand_1.mdd",
+              "//loaf.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "verified_manifest_entries": 49,
+        "existing_checks": {
+          "report": "Bread_project/reports/audit.json",
+          "frames": 1648,
+          "flagged_frames": 0,
+          "report_hashes_matched": 4
+        }
+      }
+    },
+    "eggplant": {
+      "simulation": {
+        "file": "Simulation.zip",
+        "bytes": 32516402,
+        "sha256": "434c902930fc96a4c8dd8eb3e3c35c3f1a149f48e51315a697cf5f4a5011769b",
+        "members": 25,
+        "crc32_verified": true,
+        "requires": [
+          "numpy>=1.23",
+          "scipy>=1.9",
+          "manifold3d==4.0.0"
+        ],
+        "verified_demo_steps": 20,
+        "existing_demo_steps": 20,
+        "existing_forward_samples": 3870,
+        "ok": true,
+        "verified_manifest_entries": 24
+      },
+      "blender": {
+        "file": "Eggplant_project.zip",
+        "bytes": 767375882,
+        "sha256": "acdc335b2b7bc4f3574a686bc05b6860e93a1c2d6efe7120e22b27613376da68",
+        "members": 37,
+        "crc32_verified": true,
+        "files": [
+          {
+            "name": "project/production.blend",
+            "sampled_frames": [
+              24,
+              1958,
+              3893
+            ],
+            "dependencies": [
+              "//fruit.abc",
+              "//hand0.mdd",
+              "//hand1.mdd"
+            ]
+          }
+        ],
+        "ok": true,
+        "fresh_geometry_hash_frames": 3870,
+        "fresh_hand_max_error_mm": 0.0,
+        "existing_checks": {
+          "report": "checks/Eggplant_contacts.csv",
+          "frames": 3870,
+          "flagged_frames": 0
+        }
+      }
+    }
+  }
+}

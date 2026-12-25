@@ -1,0 +1,787 @@
+{
+  "version": "1.2.0",
+  "scene": "plate",
+  "description": "Run settings and separate, unused transfer assumptions. Numerical values use SI units.",
+  "records": [
+    {
+      "asset": "contact",
+      "name": "effective_slide_ratio",
+      "value": 0.3,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Robust deceleration fit from 21 optically tracked coasting samples beyond the estimated glove envelope. Mean absolute acceleration residual 0.793 m/s^2 on 20 alternating samples. Includes pose errors and possible hidden hand forces.",
+      "source": "plate/rig/slide.npz",
+      "confidence": "low",
+      "scene": "plate",
+      "id": "run.plate.contact.effective_slide_ratio",
+      "stage": "contact",
+      "bounds": [
+        0.3,
+        0.3
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_damping_ratio",
+      "value": 1.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Critical contact damping.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.contact_damping_ratio",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "contact_time_constant",
+      "value": 0.00052,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Object contact regularization with damping ratio 1.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.contact_time_constant",
+      "bounds": [
+        0.00052,
+        0.00052
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Magnitude along negative Y in the rigid release. The liquid solver has its own gravity setting.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.gravity",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "impratio",
+      "value": 3.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Tangential to normal constraint impedance ratio.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.impratio",
+      "bounds": [
+        3.0,
+        3.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "max_iterations",
+      "value": 65.0,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Upper bound for Newton iterations.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.max_iterations",
+      "bounds": [
+        65.0,
+        65.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "time_step",
+      "value": 0.0002,
+      "unit": "s",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "MuJoCo integration step. The archived camera cadence is kept separately.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.time_step",
+      "bounds": [
+        0.0002,
+        0.0002
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "tolerance",
+      "value": 1e-10,
+      "unit": "1",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Newton convergence tolerance.",
+      "source": "common/mj_assets.py",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.tolerance",
+      "bounds": [
+        1e-10,
+        1e-10
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "mujoco_solver",
+      "name": "torsional_friction",
+      "value": 0.0006,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Torsional contact radius for condim 4.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.mujoco_solver.torsional_friction",
+      "bounds": [
+        0.0006,
+        0.0006
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "base_thickness",
+      "value": 0.00139,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Thin molded wall approximation. The two surfaces cannot be resolved reliably from the stereo disparity.",
+      "source": "plate/solve.py",
+      "confidence": "low",
+      "scene": "plate",
+      "id": "run.plate.plate.base_thickness",
+      "stage": "geometry",
+      "bounds": [
+        0.00139,
+        0.00139
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "center_of_mass_x",
+      "value": 1.4918783748237864e-17,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.center_of_mass_x",
+      "bounds": [
+        1.4918783748237864e-17,
+        1.4918783748237864e-17
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "center_of_mass_y",
+      "value": 1.808337424028832e-18,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.center_of_mass_y",
+      "bounds": [
+        1.808337424028832e-18,
+        1.808337424028832e-18
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "center_of_mass_z",
+      "value": -0.010146661464823943,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.center_of_mass_z",
+      "bounds": [
+        -0.010146661464823943,
+        -0.010146661464823943
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_xx",
+      "value": 2.6010318797573687e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_xx",
+      "bounds": [
+        2.6010318797573687e-05,
+        2.6010318797573687e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_xy",
+      "value": 2.034379602032439e-22,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_xy",
+      "bounds": [
+        2.034379602032439e-22,
+        2.034379602032439e-22
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_xz",
+      "value": -1.3926810941666845e-21,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_xz",
+      "bounds": [
+        -1.3926810941666845e-21,
+        -1.3926810941666845e-21
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_yy",
+      "value": 2.601031879757367e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_yy",
+      "bounds": [
+        2.601031879757367e-05,
+        2.601031879757367e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_yz",
+      "value": 5.9356878894346625e-22,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_yz",
+      "bounds": [
+        5.9356878894346625e-22,
+        5.9356878894346625e-22
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "inertia_zz",
+      "value": 5.131397321474631e-05,
+      "unit": "kg*m^2",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+      "source": "plate/objects.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.inertia_zz",
+      "bounds": [
+        5.131397321474631e-05,
+        5.131397321474631e-05
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "mass",
+      "value": 0.012,
+      "unit": "kg",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.mass",
+      "bounds": [
+        0.012,
+        0.012
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "outer_radius",
+      "value": 0.0914840452960535,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Radius from the median of 398 independent two-eye ring fits. Median contour residual 0.449 mm.",
+      "source": "plate/rig/calib.npz",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.plate.outer_radius",
+      "stage": "geometry",
+      "bounds": [
+        0.0914840452960535,
+        0.0914840452960535
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "rim_height",
+      "value": 0.016041171300217677,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Table-relative rim height from the median of 398 independent two-eye ring fits. Median contour residual 0.449 mm.",
+      "source": "plate/rig/calib.npz",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.plate.rim_height",
+      "stage": "geometry",
+      "bounds": [
+        0.016041171300217677,
+        0.016041171300217677
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "plate",
+      "name": "sliding_friction",
+      "value": 0.3,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Robust deceleration fit from 21 optically tracked coasting samples beyond the estimated glove envelope. Mean absolute acceleration residual 0.793 m/s^2 on 20 alternating samples. Includes pose errors and possible hidden hand forces.",
+      "source": "plate/rig/slide.npz",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.plate.sliding_friction",
+      "bounds": [
+        0.3,
+        0.3
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "contact_falloff",
+      "value": 0.008,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Spatial width of the glove proximity weight. Relative tactile signals modulate the response.",
+      "source": "plate/solve.py",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.solver.contact_falloff",
+      "stage": "contact",
+      "bounds": [
+        0.008,
+        0.008
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "gravity",
+      "value": 9.81,
+      "unit": "m/s^2",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Sets the scale of the planar braking term.",
+      "source": "plate/solve.py",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.solver.gravity",
+      "stage": "kinematics",
+      "bounds": [
+        9.81,
+        9.81
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "sample_period",
+      "value": 0.033216,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Aligned camera timestamps.",
+      "source": "plate/camera.npz",
+      "confidence": "high",
+      "scene": "plate",
+      "id": "run.plate.solver.sample_period",
+      "stage": "timing",
+      "bounds": [
+        0.033216,
+        0.033216
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "solver",
+      "name": "support_margin",
+      "value": 0.0001,
+      "unit": "m",
+      "kind": "numerical",
+      "used_in_run": true,
+      "evidence": "Lower bound on the distance to the fitted tabletop.",
+      "source": "plate/solve.py",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.solver.support_margin",
+      "stage": "contact",
+      "bounds": [
+        0.0001,
+        0.0001
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_x",
+      "value": 0.8,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.anchor_x",
+      "bounds": [
+        0.8,
+        0.8
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_y",
+      "value": 0.9336008812462775,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.anchor_y",
+      "bounds": [
+        0.9336008812462775,
+        0.9336008812462775
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "anchor_z",
+      "value": 0.24,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Support point from the reconstructed scene.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.anchor_z",
+      "bounds": [
+        0.24,
+        0.24
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "height_at_anchor",
+      "value": 0.9336008812462775,
+      "unit": "m",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 66034 inliers in 133 frame pairs. Median absolute plane residual 1.99 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "plate/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.table.height_at_anchor",
+      "stage": "calibration",
+      "bounds": [
+        0.9336008812462775,
+        0.9336008812462775
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_x",
+      "value": -0.005023924495911763,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.normal_x",
+      "bounds": [
+        -0.005023924495911763,
+        -0.005023924495911763
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_y",
+      "value": 0.9999618465534614,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.normal_y",
+      "bounds": [
+        0.9999618465534614,
+        0.9999618465534614
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "normal_z",
+      "value": -0.007146021274193016,
+      "unit": "1",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Unit normal from the scene geometry.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.normal_z",
+      "bounds": [
+        -0.007146021274193016,
+        -0.007146021274193016
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "sliding_friction",
+      "value": 0.36,
+      "unit": "1",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Table friction default. Dynamic objects use higher contact priority.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.sliding_friction",
+      "bounds": [
+        0.36,
+        0.36
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "slope_x",
+      "value": 0.005024116183259964,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 66034 inliers in 133 frame pairs. Median absolute plane residual 1.99 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "plate/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.table.slope_x",
+      "stage": "calibration",
+      "bounds": [
+        0.005024116183259964,
+        0.005024116183259964
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "slope_z",
+      "value": 0.00714629392993642,
+      "unit": "1",
+      "kind": "fit",
+      "used_in_run": true,
+      "evidence": "Stereo wood surface, 66034 inliers in 133 frame pairs. Median absolute plane residual 1.99 mm. Anchor x=0.800 m, z=0.240 m.",
+      "source": "plate/rig/plane.npz",
+      "confidence": "medium",
+      "scene": "plate",
+      "id": "run.plate.table.slope_z",
+      "stage": "calibration",
+      "bounds": [
+        0.00714629392993642,
+        0.00714629392993642
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_u",
+      "value": 1.3,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.span_u",
+      "bounds": [
+        1.3,
+        1.3
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "span_v",
+      "value": 1.0,
+      "unit": "m",
+      "kind": "derived",
+      "used_in_run": true,
+      "evidence": "Extent from the reconstructed support.",
+      "source": "plate/scene.json",
+      "confidence": "medium",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.span_v",
+      "bounds": [
+        1.0,
+        1.0
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "table",
+      "name": "thickness",
+      "value": 0.048,
+      "unit": "m",
+      "kind": "prior",
+      "used_in_run": true,
+      "evidence": "Finite support below the supplied contact plane.",
+      "source": "common/mj_assets.py",
+      "confidence": "low",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.table.thickness",
+      "bounds": [
+        0.048,
+        0.048
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    },
+    {
+      "asset": "trajectory",
+      "name": "frame_period",
+      "value": 0.03321599999999947,
+      "unit": "s",
+      "kind": "measured",
+      "used_in_run": true,
+      "evidence": "Measured median sample interval retained with the MuJoCo trajectory. It is distinct from the rigid-body integration step.",
+      "source": "plate/camera.npz",
+      "confidence": "high",
+      "stage": "mujoco",
+      "scene": "plate",
+      "id": "run.plate.trajectory.frame_period",
+      "bounds": [
+        0.03321599999999947,
+        0.03321599999999947
+      ],
+      "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+    }
+  ],
+  "transfer_records": []
+}

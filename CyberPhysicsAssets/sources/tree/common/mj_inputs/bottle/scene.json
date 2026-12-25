@@ -1,0 +1,140 @@
+{
+  "objects": [
+    {
+      "id": "bottle",
+      "materials": [
+        {
+          "name": "PET",
+          "color": [
+            0.82,
+            0.92,
+            0.99
+          ],
+          "roughness": 0.095,
+          "metallic": 0.055,
+          "transmission": 0.78
+        },
+        {
+          "name": "Mould ridges",
+          "color": [
+            0.88,
+            0.95,
+            0.98
+          ],
+          "roughness": 0.14,
+          "metallic": 0.12,
+          "transmission": 0.58
+        },
+        {
+          "name": "Tamper ring",
+          "color": [
+            0.94,
+            0.955,
+            0.94
+          ],
+          "roughness": 0.37,
+          "metallic": 0.0,
+          "transmission": 0.0
+        },
+        {
+          "name": "Green label",
+          "color": [
+            0.008,
+            0.145,
+            0.075
+          ],
+          "roughness": 0.28,
+          "metallic": 0.05,
+          "transmission": 0.0
+        },
+        {
+          "name": "Fine line",
+          "color": [
+            0.07,
+            0.4,
+            0.23
+          ],
+          "roughness": 0.39,
+          "metallic": 0.0,
+          "transmission": 0.0
+        },
+        {
+          "name": "Lettering",
+          "color": [
+            0.93,
+            0.98,
+            0.92
+          ],
+          "roughness": 0.3,
+          "metallic": 0.0,
+          "transmission": 0.0
+        },
+        {
+          "name": "Barcode",
+          "color": [
+            0.025,
+            0.085,
+            0.081
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0,
+          "transmission": 0.0
+        }
+      ]
+    },
+    {
+      "id": "cap",
+      "materials": [
+        {
+          "name": "Ribbed HDPE",
+          "color": [
+            0.94,
+            0.955,
+            0.94
+          ],
+          "roughness": 0.37,
+          "metallic": 0.0,
+          "transmission": 0.0
+        },
+        {
+          "name": "Print",
+          "color": [
+            0.015,
+            0.37,
+            0.15
+          ],
+          "roughness": 0.38,
+          "metallic": 0.0,
+          "transmission": 0.0
+        },
+        {
+          "name": "Ink",
+          "color": [
+            0.025,
+            0.085,
+            0.081
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0,
+          "transmission": 0.0
+        }
+      ]
+    }
+  ],
+  "support": {
+    "point": [
+      100.0,
+      585.0,
+      800.0
+    ],
+    "normal": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "size": [
+      1450.0,
+      1200.0
+    ]
+  }
+}
