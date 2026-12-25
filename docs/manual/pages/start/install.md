@@ -29,7 +29,7 @@ To add contact physics in the same step:
 pip install "./CyberAgent[physics]"      # the same as: pip install numpy mujoco
 ```
 
-The two packages must be in the Python that runs CyberStudio. An installed copy has an environment of its own, and `cyberstudio doctor` prints the exact command for it.
+On Python 3.11 and newer the extra installs MuJoCo 4.2.0, the release that recorded the runs shipped with the level: another release can resolve a contact differently, and CyberStudio says so when it finds one. The two packages must be in the Python that runs CyberStudio. An installed copy has an environment of its own, and `cyberstudio doctor` prints the exact command for it.
 
 ## Run it without installing
 
