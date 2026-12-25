@@ -1,0 +1,473 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "bottle",
+  "body_ids": [
+    "flask"
+  ],
+  "mass_kg": 0.4066789964597817,
+  "shell_mass_kg": 0.1514447515507817,
+  "liquid_mass_kg": 0.25523424490900004,
+  "friction": 1.21217466,
+  "dimensions_mm": [
+    82.8408,
+    244.75,
+    69.0936
+  ],
+  "collision_parts": 16,
+  "volume_ml": 255.69449500000002,
+  "density_kg_m3": 998.2,
+  "viscosity_pa_s": 0.001,
+  "surface_tension_n_m": 0.068,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0016608,
+  "frame_range": [
+    305,
+    401
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/bottle.zip",
+  "id": "bottle",
+  "label": "保温水瓶",
+  "name": "Water bottle",
+  "material": "Warm white powder coat · copolyester",
+  "scenes": [
+    "bottle",
+    "bottle_r"
+  ],
+  "parameters": "parameters/bottle.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": "shared prior",
+  "variants": [
+    {
+      "scene": "bottle",
+      "body_ids": [
+        "flask"
+      ],
+      "mass_kg": 0.4066789964597817,
+      "shell_mass_kg": 0.1514447515507817,
+      "liquid_mass_kg": 0.25523424490900004,
+      "friction": 1.21217466,
+      "dimensions_mm": [
+        82.8408,
+        244.75,
+        69.0936
+      ],
+      "collision_parts": 16,
+      "volume_ml": 255.69449500000002,
+      "density_kg_m3": 998.2,
+      "viscosity_pa_s": 0.001,
+      "surface_tension_n_m": 0.068,
+      "com_m": [
+        0.00036210350400000483,
+        -0.000997692796599995,
+        -0.1654192112
+      ],
+      "inertia_kg_m2": [
+        [
+          0.001482121278509281,
+          -2.553832826974623e-07,
+          -1.1512669549035017e-06
+        ],
+        [
+          -2.5538328269746826e-07,
+          0.0014936361301485616,
+          1.3272576382689425e-05
+        ],
+        [
+          -1.1512669549035017e-06,
+          1.3272576382689425e-05,
+          0.00024407878864215633
+        ]
+      ],
+      "parts": [
+        {
+          "id": "flask",
+          "body_index": 1,
+          "visual": "flask",
+          "visual_materials": [
+            {
+              "name": "Warm white · powder coat",
+              "color": [
+                0.897,
+                0.843,
+                0.765
+              ],
+              "metallic": 0.08,
+              "roughness": 0.24
+            },
+            {
+              "name": "Champagne trim",
+              "color": [
+                0.58,
+                0.43,
+                0.3
+              ],
+              "metallic": 0.82,
+              "roughness": 0.19
+            },
+            {
+              "name": "Smoke honey · copolyester",
+              "color": [
+                0.45,
+                0.29,
+                0.175
+              ],
+              "metallic": 0.01,
+              "roughness": 0.11,
+              "transmission": 0.6
+            },
+            {
+              "name": "Graphite inset",
+              "color": [
+                0.009,
+                0.01,
+                0.016
+              ],
+              "metallic": 0.14,
+              "roughness": 0.22
+            },
+            {
+              "name": "Tobacco loop",
+              "color": [
+                0.088,
+                0.041,
+                0.022
+              ],
+              "metallic": 0.06,
+              "roughness": 0.3
+            },
+            {
+              "name": "Matte information panel",
+              "color": [
+                0.28,
+                0.26,
+                0.25
+              ],
+              "metallic": 0.25,
+              "roughness": 0.41
+            }
+          ],
+          "mass_kg": 0.4066789964597817,
+          "center_of_mass_m": [
+            0.000362103504,
+            -0.0009976927966,
+            -0.1654192112
+          ],
+          "principal_inertia_kg_m2": [
+            0.0002439367603,
+            0.001482116203,
+            0.001493783234
+          ],
+          "inertial_quaternion_wxyz": [
+            0.4917668747117353,
+            0.508555916812136,
+            -0.4966790058118525,
+            0.5028381306119996
+          ],
+          "pose_world_m_wxyz": [
+            0.8952223329,
+            1.083680953,
+            0.2106371582,
+            0.12072447050607897,
+            -0.1327840148066862,
+            0.8946025041450468,
+            0.4092436526206071
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 16,
+              "geom_indices": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "sliding_friction": 1.21217466,
+              "torsional_friction_m": 0.002970517303,
+              "rolling_friction_m": 0.004486788114,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.0
+            }
+          ]
+        }
+      ],
+      "fluid": {
+        "volume_ml": 255.69449500000002,
+        "density_kg_m3": 998.2,
+        "viscosity_pa_s": 0.001,
+        "surface_tension_n_m": 0.068,
+        "sealed": true,
+        "mass_kg": 0.25523424490900004,
+        "solver": "STRING World Warp MPM",
+        "material_source": "material priors",
+        "volume_source": "shared prior",
+        "particle_count": 9189,
+        "cell_size_m": 0.005,
+        "parameters": {
+          "fill": 1.0,
+          "mu": 0.001,
+          "bulk": 155000.0,
+          "dx": 0.005,
+          "ppc": 1.65,
+          "pack": 30000.0,
+          "threshold": 0.92,
+          "flip": 0.8,
+          "alpha": 0.1,
+          "pairs": 160000.0,
+          "support": 0.86,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.068,
+          "friction": 0.0
+        }
+      },
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        305,
+        401
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/bottle.zip"
+    },
+    {
+      "scene": "bottle_r",
+      "body_ids": [
+        "flask"
+      ],
+      "mass_kg": 0.4066789964597817,
+      "shell_mass_kg": 0.1514447515507817,
+      "liquid_mass_kg": 0.25523424490900004,
+      "friction": 1.181798267,
+      "dimensions_mm": [
+        82.8408,
+        244.75,
+        69.0936
+      ],
+      "collision_parts": 16,
+      "volume_ml": 255.69449500000002,
+      "density_kg_m3": 998.2,
+      "viscosity_pa_s": 0.001,
+      "surface_tension_n_m": 0.068,
+      "com_m": [
+        0.0001348516950000042,
+        3.466788019999805e-05,
+        -0.16586357329999998
+      ],
+      "inertia_kg_m2": [
+        [
+          0.001472054495599985,
+          -1.3871444571227321e-07,
+          1.4970818297524004e-06
+        ],
+        [
+          -1.3871444571227152e-07,
+          0.0014831589372621863,
+          1.1244556155316991e-06
+        ],
+        [
+          1.4970818297524004e-06,
+          1.1244556155316991e-06,
+          0.0002446157827378388
+        ]
+      ],
+      "parts": [
+        {
+          "id": "flask",
+          "body_index": 1,
+          "visual": "flask",
+          "visual_materials": [
+            {
+              "name": "Warm white · powder coat",
+              "color": [
+                0.897,
+                0.843,
+                0.765
+              ],
+              "metallic": 0.08,
+              "roughness": 0.24
+            },
+            {
+              "name": "Champagne trim",
+              "color": [
+                0.58,
+                0.43,
+                0.3
+              ],
+              "metallic": 0.82,
+              "roughness": 0.19
+            },
+            {
+              "name": "Smoke honey · copolyester",
+              "color": [
+                0.45,
+                0.29,
+                0.175
+              ],
+              "metallic": 0.01,
+              "roughness": 0.11,
+              "transmission": 0.6
+            },
+            {
+              "name": "Graphite inset",
+              "color": [
+                0.009,
+                0.01,
+                0.016
+              ],
+              "metallic": 0.14,
+              "roughness": 0.22
+            },
+            {
+              "name": "Tobacco loop",
+              "color": [
+                0.088,
+                0.041,
+                0.022
+              ],
+              "metallic": 0.06,
+              "roughness": 0.3
+            },
+            {
+              "name": "Matte information panel",
+              "color": [
+                0.28,
+                0.26,
+                0.25
+              ],
+              "metallic": 0.25,
+              "roughness": 0.41
+            }
+          ],
+          "mass_kg": 0.4066789964597817,
+          "center_of_mass_m": [
+            0.000134851695,
+            3.46678802e-05,
+            -0.1658635733
+          ],
+          "principal_inertia_kg_m2": [
+            0.0002446129356,
+            0.001472054623,
+            0.001483161657
+          ],
+          "inertial_quaternion_wxyz": [
+            -0.5030008494007114,
+            0.496367058300702,
+            0.5031633045007117,
+            0.49742997290070357
+          ],
+          "pose_world_m_wxyz": [
+            0.8030460688,
+            1.0184,
+            0.154790543,
+            0.37965620769609093,
+            -0.37965620769609093,
+            0.5965409993938579,
+            0.5965409993938579
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 16,
+              "geom_indices": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "sliding_friction": 1.181798267,
+              "torsional_friction_m": 0.003180910676,
+              "rolling_friction_m": 0.004847959015,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.0
+            }
+          ]
+        }
+      ],
+      "fluid": {
+        "volume_ml": 255.69449500000002,
+        "density_kg_m3": 998.2,
+        "viscosity_pa_s": 0.001,
+        "surface_tension_n_m": 0.068,
+        "sealed": true,
+        "mass_kg": 0.25523424490900004,
+        "solver": "STRING World Warp MPM",
+        "material_source": "material priors",
+        "volume_source": "shared prior",
+        "particle_count": 9189,
+        "cell_size_m": 0.005,
+        "parameters": {
+          "fill": 1.0,
+          "mu": 0.001,
+          "bulk": 155000.0,
+          "dx": 0.005,
+          "ppc": 1.65,
+          "pack": 30000.0,
+          "threshold": 0.92,
+          "flip": 0.8,
+          "alpha": 0.1,
+          "pairs": 160000.0,
+          "support": 0.86,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.068,
+          "friction": 0.0
+        }
+      },
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        98,
+        226
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/bottle_r.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

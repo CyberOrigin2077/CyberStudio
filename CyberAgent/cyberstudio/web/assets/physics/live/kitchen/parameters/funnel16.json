@@ -1,0 +1,451 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "funnel16",
+  "name": "Inverted funnel",
+  "dimensions_mm": [
+    69,
+    53,
+    69
+  ],
+  "shell_mass_kg": 0.011,
+  "material": "Chalk white polymer",
+  "friction": 0.44,
+  "scenes": [
+    "164907"
+  ],
+  "grip_mm": [
+    0,
+    40,
+    0
+  ],
+  "contact_mm": [
+    0,
+    40,
+    0
+  ],
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior based on material and scale",
+  "friction_source": "Object-side material prior",
+  "dimensions_source": "Visual estimate matched to reference objects",
+  "shape": "funnel",
+  "radius_mm": 34.5,
+  "neck_radius_mm": 6,
+  "mass_kg": 0.011,
+  "model": "models/funnel16.glb",
+  "thumbnail": "thumbs/funnel16.webp",
+  "blend": "blend/funnel16.blend",
+  "parameters": "parameters/funnel16.json",
+  "body_ids": [
+    "funnel16"
+  ],
+  "scene": "164907",
+  "frame_range": [
+    340,
+    639
+  ],
+  "video": "video/164907.mp4",
+  "download": "scenes/164907.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.0265,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      6.939166666666667e-06,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      8.728500000000001e-06,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      6.939166666666667e-06
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 4,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0265
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "funnel16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "funnel16",
+      "name": "Inverted funnel",
+      "dimensions_mm": [
+        69,
+        53,
+        69
+      ],
+      "shell_mass_kg": 0.011,
+      "material": "Chalk white polymer",
+      "friction": 0.44,
+      "scenes": [
+        "164907"
+      ],
+      "grip_mm": [
+        0,
+        40,
+        0
+      ],
+      "contact_mm": [
+        0,
+        40,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "funnel",
+      "radius_mm": 34.5,
+      "neck_radius_mm": 6,
+      "mass_kg": 0.011,
+      "model": "models/funnel16.glb",
+      "thumbnail": "thumbs/funnel16.webp",
+      "blend": "blend/funnel16.blend",
+      "parameters": "parameters/funnel16.json",
+      "body_ids": [
+        "funnel16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0265,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          6.939166666666667e-06,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          8.728500000000001e-06,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          6.939166666666667e-06
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0265
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "funnel16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 -0.022 0",
+          "size": "0.0345 0.0045",
+          "euler": "90 0 0",
+          "friction": "0.44 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "funnel16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0135 0",
+          "size": "0.026 0.004",
+          "euler": "90 0 0",
+          "friction": "0.44 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "funnel16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.006 0",
+          "size": "0.016 0.0035",
+          "euler": "90 0 0",
+          "friction": "0.44 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "funnel16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.012 0",
+          "size": "0.006 0.0145",
+          "euler": "90 0 0",
+          "friction": "0.44 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "funnel16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0325 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.164907.funnel16.mass",
+          "asset": "funnel16",
+          "scene": "164907",
+          "name": "mass",
+          "value": 0.011,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.funnel16.sliding_friction",
+          "asset": "funnel16",
+          "scene": "164907",
+          "name": "sliding_friction",
+          "value": 0.44,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.funnel16.extent_x",
+          "asset": "funnel16",
+          "scene": "164907",
+          "name": "extent_x",
+          "value": 0.069,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.funnel16.extent_y",
+          "asset": "funnel16",
+          "scene": "164907",
+          "name": "extent_y",
+          "value": 0.053,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.funnel16.extent_z",
+          "asset": "funnel16",
+          "scene": "164907",
+          "name": "extent_z",
+          "value": 0.069,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f1f2ed",
+      "roughness": 0.382,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.956601079,
+      "role": "solid"
+    },
+    {
+      "name": "Satin stem",
+      "source_name": "Satin stem",
+      "hex": "#d7d9d5",
+      "roughness": 0.3,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.043398921,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Chalk white polymer",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Satin stem",
+      "role": "solid"
+    }
+  ]
+}

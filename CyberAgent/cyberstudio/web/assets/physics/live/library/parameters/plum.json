@@ -1,0 +1,219 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "plum",
+  "body_ids": [
+    "source"
+  ],
+  "mass_kg": 0.3628118672009225,
+  "shell_mass_kg": 0.20013627691630684,
+  "liquid_mass_kg": 0.16267559028461567,
+  "friction": 0.8924863309,
+  "dimensions_mm": [
+    74.9048,
+    183.0,
+    74.9048
+  ],
+  "collision_parts": 5,
+  "volume_ml": 157.6313859347051,
+  "density_kg_m3": 1032.0,
+  "viscosity_pa_s": 0.0038,
+  "surface_tension_n_m": 0.047,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0016608,
+  "frame_range": [
+    539,
+    845
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/plum.zip",
+  "id": "plum",
+  "label": "梅子酒瓶",
+  "name": "Plum wine",
+  "material": "Flint moulded glass",
+  "scenes": [
+    "plum"
+  ],
+  "parameters": "parameters/plum.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": "effective fit to visible entry timing and retention",
+  "variants": [
+    {
+      "scene": "plum",
+      "body_ids": [
+        "source"
+      ],
+      "mass_kg": 0.3628118672009225,
+      "shell_mass_kg": 0.20013627691630684,
+      "liquid_mass_kg": 0.16267559028461567,
+      "friction": 0.8924863309,
+      "dimensions_mm": [
+        74.9048,
+        183.0,
+        74.9048
+      ],
+      "collision_parts": 5,
+      "volume_ml": 157.6313859347051,
+      "density_kg_m3": 1032.0,
+      "viscosity_pa_s": 0.0038,
+      "surface_tension_n_m": 0.047,
+      "com_m": [
+        -0.006115996432999998,
+        0.0004992831019999917,
+        -0.12868250350000005
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0007743511163599672,
+          -1.0365840082108068e-06,
+          3.023861257942786e-06
+        ],
+        [
+          -1.0365840082108237e-06,
+          0.0007619656881497133,
+          1.1061713583735417e-07
+        ],
+        [
+          3.023861257942786e-06,
+          1.1061713583735417e-07,
+          0.00025060044079032136
+        ]
+      ],
+      "parts": [
+        {
+          "id": "source",
+          "body_index": 1,
+          "visual": "source",
+          "visual_materials": [
+            {
+              "name": "Flint · moulded glass",
+              "color": [
+                0.849,
+                0.767,
+                0.615
+              ],
+              "metallic": 0.006,
+              "roughness": 0.1,
+              "transmission": 0.86
+            },
+            {
+              "name": "Golden heel detail",
+              "color": [
+                0.54,
+                0.29,
+                0.034
+              ],
+              "metallic": 0.78,
+              "roughness": 0.26
+            }
+          ],
+          "mass_kg": 0.3628118672009225,
+          "center_of_mass_m": [
+            -0.006115996433,
+            0.000499283102,
+            -0.1286825035
+          ],
+          "principal_inertia_kg_m2": [
+            0.0002505829566,
+            0.0007618797859,
+            0.0007744545028
+          ],
+          "inertial_quaternion_wxyz": [
+            -0.7044623342754861,
+            0.02908609941898786,
+            0.7085347647753443,
+            0.029416075748976374
+          ],
+          "pose_world_m_wxyz": [
+            0.8806518878,
+            1.065689027,
+            0.1793333361,
+            0.6166826885654985,
+            0.17101301209043232,
+            0.2864833191839721,
+            0.7130107426601091
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 5,
+              "geom_indices": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "sliding_friction": 0.8924863309,
+              "torsional_friction_m": 0.005304714607,
+              "rolling_friction_m": 0.006868999566,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.00023
+            }
+          ]
+        }
+      ],
+      "fluid": {
+        "volume_ml": 157.6313859347051,
+        "density_kg_m3": 1032.0,
+        "viscosity_pa_s": 0.0038,
+        "surface_tension_n_m": 0.047,
+        "sealed": false,
+        "mass_kg": 0.16267559028461567,
+        "solver": "STRING World Warp MPM",
+        "material_source": "material priors",
+        "volume_source": "effective fit to visible entry timing and retention",
+        "particle_count": 10088,
+        "cell_size_m": 0.0045,
+        "parameters": {
+          "fill": 0.765,
+          "mu": 0.0038,
+          "bulk": 155000.0,
+          "dx": 0.0045,
+          "ppc": 1.8,
+          "pack": 30000.0,
+          "threshold": 0.9,
+          "flip": 0.72,
+          "alpha": 0.11,
+          "pairs": 65000.0,
+          "support": 0.8,
+          "tension": 1.0,
+          "ambient": 1.0,
+          "gamma": 0.047,
+          "friction": 0.025,
+          "live_cup": true,
+          "cup_friction": 0.03,
+          "initial_velocity": true,
+          "origin_m": [
+            0.6435,
+            0.7155,
+            -0.09
+          ],
+          "domain_m": 0.414
+        }
+      },
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        539,
+        845
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/plum.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

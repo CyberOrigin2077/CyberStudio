@@ -1,0 +1,196 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "phones",
+  "body_ids": [
+    "earbuds"
+  ],
+  "mass_kg": 0.05276780892046357,
+  "shell_mass_kg": 0.05276780892046357,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.42,
+  "dimensions_mm": [
+    59.3781,
+    28.5299,
+    51.1083
+  ],
+  "collision_parts": 1,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0011862857142857144,
+  "frame_range": [
+    136,
+    176
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/phones.zip",
+  "id": "phones",
+  "label": "耳机盒",
+  "name": "Earbud case",
+  "material": "Glazed porcelain finish",
+  "scenes": [
+    "phones"
+  ],
+  "parameters": "parameters/phones.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "phones",
+      "body_ids": [
+        "earbuds"
+      ],
+      "mass_kg": 0.05276780892046357,
+      "shell_mass_kg": 0.05276780892046357,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.42,
+      "dimensions_mm": [
+        59.3781,
+        28.5299,
+        51.1083
+      ],
+      "collision_parts": 1,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        6.112216500204102e-05,
+        2.609798705516501e-05,
+        -1.017821843385288e-07
+      ],
+      "inertia_kg_m2": [
+        [
+          1.2598113432939293e-05,
+          -1.5526155828628337e-08,
+          -3.282763201340401e-13
+        ],
+        [
+          -1.5526155828628277e-08,
+          1.2987473111709102e-05,
+          1.991899265621904e-11
+        ],
+        [
+          -3.2827632013404e-13,
+          1.9918992656219037e-11,
+          1.961648868605725e-05
+        ]
+      ],
+      "parts": [
+        {
+          "id": "earbuds",
+          "body_index": 2,
+          "visual": "earbuds",
+          "visual_materials": [
+            {
+              "name": "Earbuds | glazed porcelain white",
+              "color": [
+                0.867,
+                0.891,
+                0.925
+              ],
+              "metallic": 0,
+              "roughness": 0.23
+            },
+            {
+              "name": "Lid | graphite shadow",
+              "color": [
+                0.167,
+                0.17,
+                0.184
+              ],
+              "metallic": 0.12,
+              "roughness": 0.42
+            },
+            {
+              "name": "Socket | dark oxide",
+              "color": [
+                0.045,
+                0.048,
+                0.057
+              ],
+              "metallic": 0.56,
+              "roughness": 0.37
+            },
+            {
+              "name": "Indicator | smoked glass",
+              "color": [
+                0.238,
+                0.383,
+                0.324
+              ],
+              "metallic": 0.03,
+              "roughness": 0.15
+            }
+          ],
+          "mass_kg": 0.05276780892046357,
+          "center_of_mass_m": [
+            6.1122165002041e-05,
+            2.6097987055165e-05,
+            -1.0178218433853e-07
+          ],
+          "principal_inertia_kg_m2": [
+            1.2597495291336776e-05,
+            1.2988091253251729e-05,
+            1.9616488686117102e-05
+          ],
+          "inertial_quaternion_wxyz": [
+            0.99980208206737,
+            -1.5027061475955e-06,
+            3.1857193436484e-09,
+            0.019894639768121
+          ],
+          "pose_world_m_wxyz": [
+            0.8465555967360391,
+            0.7946593183843338,
+            0.19365413843932738,
+            0.3281704230709321,
+            -0.37748656045097045,
+            0.5980835834966668,
+            0.6261821598002669
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 1,
+              "geom_indices": [
+                87
+              ],
+              "sliding_friction": 0.42,
+              "torsional_friction_m": 0.0006,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00018
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0011862857142857144,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "frame_range": [
+        136,
+        176
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/phones.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

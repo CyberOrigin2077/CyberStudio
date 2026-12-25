@@ -1,0 +1,246 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "phones",
+  "body_ids": [
+    "container"
+  ],
+  "mass_kg": 0.095,
+  "shell_mass_kg": 0.095,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.39,
+  "dimensions_mm": [
+    192.5,
+    51.5,
+    121.5
+  ],
+  "collision_parts": 81,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0011862857142857144,
+  "frame_range": [
+    136,
+    176
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/phones.zip",
+  "id": "tray",
+  "label": "浅托盘",
+  "name": "Open tray",
+  "material": "Wheat fiber · satin ivory",
+  "scenes": [
+    "phones"
+  ],
+  "parameters": "parameters/tray.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "phones",
+      "body_ids": [
+        "container"
+      ],
+      "mass_kg": 0.095,
+      "shell_mass_kg": 0.095,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.39,
+      "dimensions_mm": [
+        192.5,
+        51.5,
+        121.5
+      ],
+      "collision_parts": 81,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        1.0286490828210572e-17,
+        -2.7777894631813995e-18,
+        -0.0304994126408
+      ],
+      "inertia_kg_m2": [
+        [
+          0.00016775442358799998,
+          -3.189111135077045e-21,
+          -5.352266634198334e-20
+        ],
+        [
+          -3.189111135077045e-21,
+          0.00034778191420999994,
+          2.563176859530665e-20
+        ],
+        [
+          -5.352266634198334e-20,
+          2.563176859530665e-20,
+          0.000452974286738
+        ]
+      ],
+      "parts": [
+        {
+          "id": "container",
+          "body_index": 1,
+          "visual": "container",
+          "visual_materials": [
+            {
+              "name": "Wheat fiber  |  satin ivory",
+              "color": [
+                0.76,
+                0.583,
+                0.448
+              ],
+              "metallic": 0.0,
+              "roughness": 0.59
+            }
+          ],
+          "mass_kg": 0.095,
+          "center_of_mass_m": [
+            8.9520135325e-18,
+            -3.580805413e-18,
+            -0.0304994126408
+          ],
+          "principal_inertia_kg_m2": [
+            0.000167754423588,
+            0.00034778191421,
+            0.000452974286738
+          ],
+          "inertial_quaternion_wxyz": [
+            1.0,
+            -2.22044604925e-16,
+            -4.62155406141e-17,
+            -5.58754987715e-17
+          ],
+          "pose_world_m_wxyz": [
+            0.8531945529311553,
+            0.8258344619606446,
+            0.2048301660838973,
+            0.3342247155128885,
+            -0.3348063977997116,
+            0.6299500696140757,
+            0.615923230058691
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 81,
+              "geom_indices": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82
+              ],
+              "sliding_friction": 0.39,
+              "torsional_friction_m": 0.0006,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00018
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0011862857142857144,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "frame_range": [
+        136,
+        176
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/phones.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

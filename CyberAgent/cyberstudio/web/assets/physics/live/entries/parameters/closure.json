@@ -1,0 +1,1312 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "mass_kg": 0.047,
+  "shell_mass_kg": 0.047,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.42,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "volume_source": null,
+  "collision_parts": 33,
+  "solver": "MuJoCo 3.3.7",
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "time_step_s": 0.0002,
+  "mass_source": "prior shell mass",
+  "friction_source": "prior sliding coefficient",
+  "com_m": [
+    -0.0006204044743773685,
+    9.760485289086397e-20,
+    0.011982039390925212
+  ],
+  "inertia_kg_m2": [
+    [
+      1.4622499413049042e-05,
+      5.899241938643068e-23,
+      -1.697169259251257e-08
+    ],
+    [
+      5.899241938643068e-23,
+      1.5610332882051145e-05,
+      -1.1806782412332146e-22
+    ],
+    [
+      -1.697169259251257e-08,
+      -1.1806782412332146e-22,
+      2.5458836101617532e-05
+    ]
+  ],
+  "inertial_frame": "Dry body local frame, inertia about dry COM",
+  "display_com_m": [
+    0.0015545950905087246,
+    0.011982039390925212,
+    -9.760485289086397e-20
+  ],
+  "display_com_source": "Shell center of mass in the GLB frame",
+  "display_shell_com_m": [
+    0.0015545950905087246,
+    0.011982039390925212,
+    -9.760485289086397e-20
+  ],
+  "display_shell_inertia_kg_m2": [
+    [
+      1.4622499413049042e-05,
+      -1.697169259251257e-08,
+      -5.899241938643068e-23
+    ],
+    [
+      -1.697169259251257e-08,
+      2.5458836101617532e-05,
+      1.1806782412332146e-22
+    ],
+    [
+      -5.899241938643068e-23,
+      1.1806782412332146e-22,
+      1.5610332882051145e-05
+    ]
+  ],
+  "scene": "onset",
+  "body_ids": [
+    "closure"
+  ],
+  "dimensions_mm": [
+    70.35,
+    39.0,
+    66.0
+  ],
+  "frame_range": [
+    90,
+    1205
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "/api/physics/objects?scene=onset",
+  "video": "/assets/physics/onset.mp4",
+  "source_parameters": "/api/physics/parameters?scene=onset",
+  "source_archive": "/api/physics/objects?scene=onset&body=closure",
+  "source_asset_id": "onset-closure",
+  "source_frame": "MuJoCo body local frame",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 20",
+  "simulation_mode": "isolated rigid body",
+  "id": "closure",
+  "name": "Flask lid",
+  "material": "White polymer · charcoal seal",
+  "scenes": [
+    "onset"
+  ],
+  "parameters": "parameters/closure.json",
+  "thumbnail": "thumbs/closure.webp",
+  "model": "models/closure.glb",
+  "source_local_to_glb": [
+    [
+      1,
+      0,
+      0,
+      0.002174999564886093
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "variants": [
+    {
+      "mass_kg": 0.047,
+      "shell_mass_kg": 0.047,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.42,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "fluid": null,
+      "collision_parts": 33,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -0.0006204044743773685,
+        9.760485289086397e-20,
+        0.011982039390925212
+      ],
+      "inertia_kg_m2": [
+        [
+          1.4622499413049042e-05,
+          5.899241938643068e-23,
+          -1.697169259251257e-08
+        ],
+        [
+          5.899241938643068e-23,
+          1.5610332882051145e-05,
+          -1.1806782412332146e-22
+        ],
+        [
+          -1.697169259251257e-08,
+          -1.1806782412332146e-22,
+          2.5458836101617532e-05
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        0.0015545950905087246,
+        0.011982039390925212,
+        -9.760485289086397e-20
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        0.0015545950905087246,
+        0.011982039390925212,
+        -9.760485289086397e-20
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          1.4622499413049042e-05,
+          -1.697169259251257e-08,
+          -5.899241938643068e-23
+        ],
+        [
+          -1.697169259251257e-08,
+          2.5458836101617532e-05,
+          1.1806782412332146e-22
+        ],
+        [
+          -5.899241938643068e-23,
+          1.1806782412332146e-22,
+          1.5610332882051145e-05
+        ]
+      ],
+      "contact_geometry": [
+        {
+          "name": "closure_contact_001",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.0222311330333 0 0.0113833333333",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "closure_contact_002",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.020538888794 0.00850748629456 0.0113833333333",
+          "quat": "0.980785280403 0 0 0.195090322016"
+        },
+        {
+          "name": "closure_contact_003",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.0157197849213 0.0157197849213 0.0113833333333",
+          "quat": "0.923879532511 0 0 0.382683432365"
+        },
+        {
+          "name": "closure_contact_004",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.00850748629456 0.020538888794 0.0113833333333",
+          "quat": "0.831469612303 0 0 0.55557023302"
+        },
+        {
+          "name": "closure_contact_005",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "4.93630315142e-18 0.0222311330333 0.0113833333333",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "closure_contact_006",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.00850748629456 0.020538888794 0.0113833333333",
+          "quat": "0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "closure_contact_007",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.0157197849213 0.0157197849213 0.0113833333333",
+          "quat": "0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "closure_contact_008",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.020538888794 0.00850748629456 0.0113833333333",
+          "quat": "0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "closure_contact_009",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.0222311330333 2.72252859107e-18 0.0113833333333",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "closure_contact_010",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.020538888794 -0.00850748629456 0.0113833333333",
+          "quat": "-0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "closure_contact_011",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.0157197849213 -0.0157197849213 0.0113833333333",
+          "quat": "-0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "closure_contact_012",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-0.00850748629456 -0.020538888794 0.0113833333333",
+          "quat": "-0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "closure_contact_013",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "-4.93630315142e-18 -0.0222311330333 0.0113833333333",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "closure_contact_014",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.00850748629456 -0.020538888794 0.0113833333333",
+          "quat": "0.831469612303 0 0 -0.55557023302"
+        },
+        {
+          "name": "closure_contact_015",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.0157197849213 -0.0157197849213 0.0113833333333",
+          "quat": "0.923879532511 0 0 -0.382683432365"
+        },
+        {
+          "name": "closure_contact_016",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_001",
+          "pos": "0.020538888794 -0.00850748629456 0.0113833333333",
+          "quat": "0.980785280403 0 0 -0.195090322016"
+        },
+        {
+          "name": "closure_contact_017",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00650587568333 0 0.0314166666667",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "closure_contact_018",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00601064538489 0.00248969083704 0.0314166666667",
+          "quat": "0.980785280403 0 0 0.195090322016"
+        },
+        {
+          "name": "closure_contact_019",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00460034881324 0.00460034881324 0.0314166666667",
+          "quat": "0.923879532511 0 0 0.382683432365"
+        },
+        {
+          "name": "closure_contact_020",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00248969083704 0.00601064538489 0.0314166666667",
+          "quat": "0.831469612303 0 0 0.55557023302"
+        },
+        {
+          "name": "closure_contact_021",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "1.4445945958e-18 0.00650587568333 0.0314166666667",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "closure_contact_022",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00248969083704 0.00601064538489 0.0314166666667",
+          "quat": "0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "closure_contact_023",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00460034881324 0.00460034881324 0.0314166666667",
+          "quat": "0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "closure_contact_024",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00601064538489 0.00248969083704 0.0314166666667",
+          "quat": "0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "closure_contact_025",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00650587568333 7.96739983124e-19 0.0314166666667",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "closure_contact_026",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00601064538489 -0.00248969083704 0.0314166666667",
+          "quat": "-0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "closure_contact_027",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00460034881324 -0.00460034881324 0.0314166666667",
+          "quat": "-0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "closure_contact_028",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-0.00248969083704 -0.00601064538489 0.0314166666667",
+          "quat": "-0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "closure_contact_029",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "-1.4445945958e-18 -0.00650587568333 0.0314166666667",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "closure_contact_030",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00248969083704 -0.00601064538489 0.0314166666667",
+          "quat": "0.831469612303 0 0 -0.55557023302"
+        },
+        {
+          "name": "closure_contact_031",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00460034881324 -0.00460034881324 0.0314166666667",
+          "quat": "0.923879532511 0 0 -0.382683432365"
+        },
+        {
+          "name": "closure_contact_032",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_002",
+          "pos": "0.00601064538489 -0.00248969083704 0.0314166666667",
+          "quat": "0.980785280403 0 0 -0.195090322016"
+        },
+        {
+          "name": "closure_contact_033",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.42 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "closure_part_003",
+          "pos": "-0.03535 0 0.0114",
+          "quat": "1 0 0 0"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0.71 0.96492 -0.03",
+        "quat": "-0.192575753468 0.192575753468 0.680378261834 0.680378261834"
+      },
+      "solver_options": {
+        "timestep": "0.0002",
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": "65",
+        "tolerance": "1e-10",
+        "cone": "elliptic",
+        "impratio": "3"
+      },
+      "scene": "onset",
+      "body_ids": [
+        "closure"
+      ],
+      "dimensions_mm": [
+        70.35,
+        39.0,
+        66.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=closure",
+      "source_asset_id": "onset-closure",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0.002174999564886093
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "records": [
+        {
+          "asset": "closure",
+          "name": "center_of_mass_x",
+          "value": -0.0006204044743773685,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.center_of_mass_x",
+          "bounds": [
+            -0.0006204044743773685,
+            -0.0006204044743773685
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "center_of_mass_y",
+          "value": 9.760485289086397e-20,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.center_of_mass_y",
+          "bounds": [
+            9.760485289086397e-20,
+            9.760485289086397e-20
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "center_of_mass_z",
+          "value": 0.011982039390925212,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.center_of_mass_z",
+          "bounds": [
+            0.011982039390925212,
+            0.011982039390925212
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_xx",
+          "value": 1.4622499413049042e-05,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_xx",
+          "bounds": [
+            1.4622499413049042e-05,
+            1.4622499413049042e-05
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_xy",
+          "value": 5.899241938643068e-23,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_xy",
+          "bounds": [
+            5.899241938643068e-23,
+            5.899241938643068e-23
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_xz",
+          "value": -1.697169259251257e-08,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_xz",
+          "bounds": [
+            -1.697169259251257e-08,
+            -1.697169259251257e-08
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_yy",
+          "value": 1.5610332882051145e-05,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_yy",
+          "bounds": [
+            1.5610332882051145e-05,
+            1.5610332882051145e-05
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_yz",
+          "value": -1.1806782412332146e-22,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_yz",
+          "bounds": [
+            -1.1806782412332146e-22,
+            -1.1806782412332146e-22
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "inertia_zz",
+          "value": 2.5458836101617532e-05,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.inertia_zz",
+          "bounds": [
+            2.5458836101617532e-05,
+            2.5458836101617532e-05
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "mass",
+          "value": 0.047,
+          "unit": "kg",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.mass",
+          "bounds": [
+            0.047,
+            0.047
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_cd",
+          "value": 0.6,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Discharge coefficient prior. No independent flow measurement.",
+          "source": "onset/flow/fluid.json",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_cd",
+          "stage": "fluid_forward",
+          "bounds": [
+            0.6,
+            0.6
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_critical_tilt",
+          "value": 1.7625953537196932,
+          "unit": "rad",
+          "kind": "fit",
+          "used_in_run": true,
+          "evidence": "Crossing threshold from manual source RGB brackets. F346 to F350 for nozzle, F856 to F860 for open neck and F301 to F309 for metering outlet. Effective in the fitted body frame.",
+          "source": "onset/flow/event_trace.csv",
+          "confidence": "medium",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_critical_tilt",
+          "stage": "fluid_forward",
+          "bounds": [
+            1.7625953537196932,
+            1.7625953537196932
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_effective_radius",
+          "value": 0.0021000000000000003,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Approximate hydraulic scale of the narrow straw. The observed drizzle does not identify radius and charge separately.",
+          "source": "onset/flow/fluid.json",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_effective_radius",
+          "stage": "fluid_forward",
+          "bounds": [
+            0.0021000000000000003,
+            0.0021000000000000003
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_head_length_m",
+          "value": 0.012,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective head length in the tilt-dependent port model.",
+          "source": "onset/flow/fluid.json",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_head_length_m",
+          "stage": "fluid_forward",
+          "bounds": [
+            0.012,
+            0.012
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_level_gain_rad",
+          "value": 0.0,
+          "unit": "rad",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Change in the effective onset criterion with depletion.",
+          "source": "onset/flow/fluid.json",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_level_gain_rad",
+          "stage": "fluid_forward",
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "nozzle_max_speed_mps",
+          "value": 0.24,
+          "unit": "m/s",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Upper limit for the launch speed component along the port axis.",
+          "source": "onset/flow/fluid.json",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.nozzle_max_speed_mps",
+          "stage": "fluid_forward",
+          "bounds": [
+            0.24,
+            0.24
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "opening_radius",
+          "value": 0.00365,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.opening_radius",
+          "stage": "geometry",
+          "bounds": [
+            0.00365,
+            0.00365
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "seat_angle_tolerance",
+          "value": 0.00015,
+          "unit": "rad",
+          "kind": "numerical",
+          "used_in_run": true,
+          "evidence": "Relative rotation tolerance for replay latch activation.",
+          "source": "common/mj_assets.py",
+          "confidence": "high",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.seat_angle_tolerance",
+          "bounds": [
+            0.00015,
+            0.00015
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "seat_offset",
+          "value": 0.0005199999999999649,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Axial seat from the first recorded relative pose.",
+          "source": "onset/objects.npz",
+          "confidence": "medium",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.seat_offset",
+          "bounds": [
+            0.0005199999999999649,
+            0.0005199999999999649
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "seat_tracking_tolerance",
+          "value": 3e-05,
+          "unit": "m",
+          "kind": "numerical",
+          "used_in_run": true,
+          "evidence": "Relative translation tolerance for replay latch activation.",
+          "source": "common/mj_assets.py",
+          "confidence": "high",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.seat_tracking_tolerance",
+          "bounds": [
+            3e-05,
+            3e-05
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "shell_radius",
+          "value": 0.033,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.shell_radius",
+          "stage": "geometry",
+          "bounds": [
+            0.033,
+            0.033
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "sliding_friction",
+          "value": 0.42,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.sliding_friction",
+          "bounds": [
+            0.42,
+            0.42
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "spout_height",
+          "value": 0.039,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.closure.spout_height",
+          "stage": "geometry",
+          "bounds": [
+            0.039,
+            0.039
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "weld_lever",
+          "value": 0.06,
+          "unit": "m",
+          "kind": "numerical",
+          "used_in_run": true,
+          "evidence": "Angular scale for the detachable seat equality when latched.",
+          "source": "common/mj_assets.py",
+          "confidence": "high",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.weld_lever",
+          "bounds": [
+            0.06,
+            0.06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "closure",
+          "name": "weld_time_constant",
+          "value": 0.00072,
+          "unit": "s",
+          "kind": "numerical",
+          "used_in_run": true,
+          "evidence": "Regularization time constant of the switchable weld.",
+          "source": "common/mj_assets.py",
+          "confidence": "high",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.closure.weld_time_constant",
+          "bounds": [
+            0.00072,
+            0.00072
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        }
+      ],
+      "transfer_records": []
+    }
+  ],
+  "notes": [
+    "Dimensions are X, Y, Z bounding lengths of the full display mesh in mm. The GLB uses metres, +Y up, with its base centered on the origin.",
+    "The source_local_to_glb matrix multiplies column vectors. See each variant for frame details. Inertia values use the dry shell.",
+    "Mass is an effective model setting. A filled mass adds the initial inventory at the specified density. The GLB water surface is a still preview.",
+    "The executable package retains the original simulation and solver configuration. The records identify evidence or priors. Transfer assumptions are kept separate from original run values."
+  ]
+}

@@ -1,0 +1,2748 @@
+{
+  "schema": "CyberStudio.ObjectLibrary/1.0",
+  "objects": [
+    {
+      "mass_kg": 0.4685608,
+      "shell_mass_kg": 0.225,
+      "liquid_mass_kg": 0.2435608,
+      "friction": 0.48,
+      "volume_ml": 244.0,
+      "density_kg_m3": 998.2,
+      "volume_source": "initial volume prior from the archived inventory",
+      "collision_parts": 85,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass + derived water mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.011461075248996436,
+        4.248611367766738e-19,
+        -0.06194811823441939
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0005863530672014937,
+          -8.62737074061365e-22,
+          -3.915601703940855e-06
+        ],
+        [
+          -8.62737074061365e-22,
+          0.000701079642717052,
+          -4.760123614332806e-21
+        ],
+        [
+          -3.915601703940855e-06,
+          -4.760123614332806e-21,
+          0.0002471882747743234
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        0.01174646378503074,
+        0.08051008179446617,
+        -2.3833696060577323e-11
+      ],
+      "display_com_source": "Mass-weighted shell and uniform initial GLB liquid volume",
+      "display_shell_com_m": [
+        0.005788926181515039,
+        0.10505187747404618,
+        4.248611367766738e-19
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.0005863530672014937,
+          3.915601703940855e-06,
+          8.62737074061365e-22
+        ],
+        [
+          3.915601703940855e-06,
+          0.0002471882747743234,
+          -4.760123614332806e-21
+        ],
+        [
+          8.62737074061365e-22,
+          -4.760123614332806e-21,
+          0.000701079642717052
+        ]
+      ],
+      "scene": "pour",
+      "body_ids": [
+        "dispenser"
+      ],
+      "dimensions_mm": [
+        100.5,
+        167.0,
+        66.0
+      ],
+      "frame_range": [
+        81,
+        1800
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=pour",
+      "video": "/assets/physics/pour.mp4",
+      "source_parameters": "/api/physics/parameters?scene=pour",
+      "source_archive": "/api/physics/objects?scene=pour&body=dispenser",
+      "source_asset_id": "pour-dispenser",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "dispenser",
+      "name": "Water dispenser",
+      "material": "White polymer · amber glass",
+      "scenes": [
+        "pour"
+      ],
+      "parameters": "parameters/dispenser.json",
+      "thumbnail": "thumbs/dispenser.webp",
+      "model": "models/dispenser.glb",
+      "source_local_to_glb": [
+        [
+          -1,
+          0,
+          0,
+          0.017250001430511475
+        ],
+        [
+          0,
+          0,
+          1,
+          0.16699999570846558
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "dispenser",
+        "download": "objects/dispenser.zip",
+        "bytes": 888933,
+        "sha256": "04867fd72ab0979b260c7f063aeb903e2368b04d0579d86f04654f518380d9da",
+        "files": 39,
+        "entrypoint": "pour-dispenser/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.205,
+      "shell_mass_kg": 0.205,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.45,
+      "volume_ml": 0.0,
+      "density_kg_m3": 998.2,
+      "volume_source": "initial volume prior from the archived inventory",
+      "collision_parts": 41,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        5.871262626536762e-18,
+        1.1559048295994251e-17,
+        -0.04638767233916534
+      ],
+      "inertia_kg_m2": [
+        [
+          0.00042149529231153926,
+          1.5045110480500467e-20,
+          -1.2940869302656465e-21
+        ],
+        [
+          1.5045110480500467e-20,
+          0.0009085087336326062,
+          -4.597873616384267e-20
+        ],
+        [
+          -1.2940869302656465e-21,
+          -4.597873616384267e-20,
+          0.0011112942880379794
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        5.871262626536762e-18,
+        0.025612324561393146,
+        -1.1559048295994251e-17
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        5.871262626536762e-18,
+        0.025612324561393146,
+        -1.1559048295994251e-17
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.00042149529231153926,
+          -1.2940869302656465e-21,
+          -1.5045110480500467e-20
+        ],
+        [
+          -1.2940869302656465e-21,
+          0.0011112942880379794,
+          4.597873616384267e-20
+        ],
+        [
+          -1.5045110480500467e-20,
+          4.597873616384267e-20,
+          0.0009085087336326062
+        ]
+      ],
+      "scene": "pour",
+      "body_ids": [
+        "tray"
+      ],
+      "dimensions_mm": [
+        195.99999,
+        72.0,
+        112.0
+      ],
+      "frame_range": [
+        81,
+        1800
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=pour",
+      "video": "/assets/physics/pour.mp4",
+      "source_parameters": "/api/physics/parameters?scene=pour",
+      "source_archive": "/api/physics/objects?scene=pour&body=tray",
+      "source_asset_id": "pour-tray",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "tray",
+      "name": "Water tray",
+      "material": "Ivory satin ceramic",
+      "scenes": [
+        "pour",
+        "scoop"
+      ],
+      "parameters": "parameters/tray.json",
+      "thumbnail": "thumbs/tray.webp",
+      "model": "models/tray.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.07199999690055849
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "tray",
+        "download": "objects/tray.zip",
+        "bytes": 1291948,
+        "sha256": "8e28a2b1a11692ca0fbd0c6fe3832459b07023c3b210f253db6ff77242b1ced2",
+        "files": 67,
+        "entrypoint": "pour-tray/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.091,
+      "shell_mass_kg": 0.091,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.33,
+      "volume_ml": 0.0,
+      "density_kg_m3": 998.2,
+      "volume_source": "initial volume prior from the archived inventory",
+      "collision_parts": 106,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.07168830733429835,
+        -5.649588722777135e-19,
+        0.03377057275865727
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0002985975871851909,
+          -5.184981661485407e-20,
+          -0.00040986516333640314
+        ],
+        [
+          -5.184981661485407e-20,
+          0.0009046013309454971,
+          -1.313397662336441e-21
+        ],
+        [
+          -0.00040986516333640314,
+          -1.313397662336441e-21,
+          0.0006418243889925407
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -0.021800194050555943,
+        0.059490792817813686,
+        5.649588722777135e-19
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -0.021800194050555943,
+        0.059490792817813686,
+        5.649588722777135e-19
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.0002985975871851909,
+          -0.00040986516333640314,
+          5.184981661485407e-20
+        ],
+        [
+          -0.00040986516333640314,
+          0.0006418243889925407,
+          1.313397662336441e-21
+        ],
+        [
+          5.184981661485407e-20,
+          1.313397662336441e-21,
+          0.0009046013309454971
+        ]
+      ],
+      "scene": "scoop",
+      "body_ids": [
+        "ladle"
+      ],
+      "dimensions_mm": [
+        255.977,
+        171.48523,
+        69.0
+      ],
+      "frame_range": [
+        87,
+        1192
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=scoop",
+      "video": "/assets/physics/scoop.mp4",
+      "source_parameters": "/api/physics/parameters?scene=scoop",
+      "source_archive": "/api/physics/objects?scene=scoop&body=ladle",
+      "source_asset_id": "scoop-ladle",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "ladle",
+      "name": "Ladle",
+      "material": "Satin stainless steel",
+      "scenes": [
+        "scoop"
+      ],
+      "parameters": "parameters/ladle.json",
+      "thumbnail": "thumbs/ladle.webp",
+      "model": "models/ladle.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.09348850138485429
+        ],
+        [
+          0,
+          0,
+          1,
+          0.025720220059156418
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "ladle",
+        "download": "objects/ladle.zip",
+        "bytes": 680307,
+        "sha256": "43107ec31782a0f05690c6650b25792ebddfa8a8d9ebcb23bdb44c9f9dc084e6",
+        "files": 35,
+        "entrypoint": "scoop-ladle/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.285,
+      "shell_mass_kg": 0.285,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.46,
+      "volume_ml": 0.0,
+      "density_kg_m3": 998.2,
+      "volume_source": "initial volume prior from the archived inventory",
+      "collision_parts": 41,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -2.2704863432134868e-17,
+        1.2771485680575864e-17,
+        -0.07225964632575127
+      ],
+      "inertia_kg_m2": [
+        [
+          0.003293809110090297,
+          9.706329117237654e-19,
+          -1.3906163040539715e-19
+        ],
+        [
+          9.706329117237654e-19,
+          0.0033273443473747573,
+          2.930758064168902e-19
+        ],
+        [
+          -1.3906163040539715e-19,
+          2.930758064168902e-19,
+          0.005927697584238452
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -2.2704863432134868e-17,
+        0.03574035647566706,
+        -1.2771485680575864e-17
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -2.2704863432134868e-17,
+        0.03574035647566706,
+        -1.2771485680575864e-17
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.003293809110090297,
+          -1.3906163040539715e-19,
+          -9.706329117237654e-19
+        ],
+        [
+          -1.3906163040539715e-19,
+          0.005927697584238452,
+          -2.930758064168902e-19
+        ],
+        [
+          -9.706329117237654e-19,
+          -2.930758064168902e-19,
+          0.0033273443473747573
+        ]
+      ],
+      "scene": "onset",
+      "body_ids": [
+        "basin"
+      ],
+      "dimensions_mm": [
+        305.99999,
+        108.0,
+        303.99999
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=basin",
+      "source_asset_id": "onset-basin",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "basin",
+      "name": "Wash basin",
+      "material": "Saffron polymer",
+      "scenes": [
+        "onset"
+      ],
+      "parameters": "parameters/basin.json",
+      "thumbnail": "thumbs/basin.webp",
+      "model": "models/basin.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.10800000280141833
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "basin",
+        "download": "objects/basin.zip",
+        "bytes": 633483,
+        "sha256": "1a94b56f51bf22a770852ae4207b28e10989d491d4e1ea30d5b3c537216caa6e",
+        "files": 42,
+        "entrypoint": "onset-basin/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.5224996,
+      "shell_mass_kg": 0.245,
+      "liquid_mass_kg": 0.2774996,
+      "friction": 0.42,
+      "volume_ml": 278.0,
+      "density_kg_m3": 998.2,
+      "volume_source": "initial volume prior from the archived inventory",
+      "collision_parts": 81,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass + derived water mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -1.810662155364305e-18,
+        1.7698201518598468e-18,
+        -0.10646565107566944
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0008801648392572389,
+          -1.5426365073663001e-21,
+          4.994578687014611e-21
+        ],
+        [
+          -1.5426365073663001e-21,
+          0.0008801648392572389,
+          -1.3651403833878086e-21
+        ],
+        [
+          4.994578687014611e-21,
+          -1.3651403833878086e-21,
+          0.00021430706330760824
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -1.5400031523179825e-18,
+        0.07205237655823325,
+        -1.0458344040778434e-18
+      ],
+      "display_com_source": "Mass-weighted shell and uniform initial GLB liquid volume",
+      "display_shell_com_m": [
+        -1.810662155364305e-18,
+        0.08253434451358685,
+        -1.7698201518598468e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.0008801648392572389,
+          4.994578687014611e-21,
+          1.5426365073663001e-21
+        ],
+        [
+          4.994578687014611e-21,
+          0.00021430706330760824,
+          1.3651403833878086e-21
+        ],
+        [
+          1.5426365073663001e-21,
+          1.3651403833878086e-21,
+          0.0008801648392572389
+        ]
+      ],
+      "scene": "onset",
+      "body_ids": [
+        "flask"
+      ],
+      "dimensions_mm": [
+        66.0,
+        189.0,
+        66.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=flask",
+      "source_asset_id": "onset-flask",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "flask",
+      "name": "Vacuum flask",
+      "material": "White polymer · stainless steel",
+      "scenes": [
+        "onset"
+      ],
+      "parameters": "parameters/flask.json",
+      "thumbnail": "thumbs/flask.webp",
+      "model": "models/flask.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.1889999955892563
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "flask",
+        "download": "objects/flask.zip",
+        "bytes": 775165,
+        "sha256": "9d6920177c7755d2d8c04b8d2a71dfd3e9b76b5841eebfbb7f1abdd9daea43bb",
+        "files": 44,
+        "entrypoint": "onset-flask/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.047,
+      "shell_mass_kg": 0.047,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.42,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 33,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -0.0006204044743773685,
+        9.760485289086397e-20,
+        0.011982039390925212
+      ],
+      "inertia_kg_m2": [
+        [
+          1.4622499413049042e-05,
+          5.899241938643068e-23,
+          -1.697169259251257e-08
+        ],
+        [
+          5.899241938643068e-23,
+          1.5610332882051145e-05,
+          -1.1806782412332146e-22
+        ],
+        [
+          -1.697169259251257e-08,
+          -1.1806782412332146e-22,
+          2.5458836101617532e-05
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        0.0015545950905087246,
+        0.011982039390925212,
+        -9.760485289086397e-20
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        0.0015545950905087246,
+        0.011982039390925212,
+        -9.760485289086397e-20
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          1.4622499413049042e-05,
+          -1.697169259251257e-08,
+          -5.899241938643068e-23
+        ],
+        [
+          -1.697169259251257e-08,
+          2.5458836101617532e-05,
+          1.1806782412332146e-22
+        ],
+        [
+          -5.899241938643068e-23,
+          1.1806782412332146e-22,
+          1.5610332882051145e-05
+        ]
+      ],
+      "scene": "onset",
+      "body_ids": [
+        "closure"
+      ],
+      "dimensions_mm": [
+        70.35,
+        39.0,
+        66.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=closure",
+      "source_asset_id": "onset-closure",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "closure",
+      "name": "Flask lid",
+      "material": "White polymer · charcoal seal",
+      "scenes": [
+        "onset"
+      ],
+      "parameters": "parameters/closure.json",
+      "thumbnail": "thumbs/closure.webp",
+      "model": "models/closure.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0.002174999564886093
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "closure",
+        "download": "objects/closure.zip",
+        "bytes": 738231,
+        "sha256": "efb4608430d9a61576a2591e5f0b7dff1fc471798065a04d5367be943e4f9529",
+        "files": 44,
+        "entrypoint": "onset-closure/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.005,
+      "shell_mass_kg": 0.005,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.4,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 12,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -6.05607463002619e-20,
+        -1.2261681966966608e-19,
+        -0.07217000000000003
+      ],
+      "inertia_kg_m2": [
+        [
+          8.621393386607693e-06,
+          -7.009345636604383e-26,
+          1.58719229414788e-23
+        ],
+        [
+          -7.009345636604383e-26,
+          8.621393386607693e-06,
+          3.52743169629454e-23
+        ],
+        [
+          1.58719229414788e-23,
+          3.52743169629454e-23,
+          4.4290439882063086e-08
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -3.100098108776983e-09,
+        0.0035000001080334187,
+        6.05607463002619e-20
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -3.100098108776983e-09,
+        0.0035000001080334187,
+        6.05607463002619e-20
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          4.4290439882063086e-08,
+          3.52743169629454e-23,
+          -1.58719229414788e-23
+        ],
+        [
+          3.52743169629454e-23,
+          8.621393386607693e-06,
+          7.009345636604383e-26
+        ],
+        [
+          -1.58719229414788e-23,
+          7.009345636604383e-26,
+          8.621393386607693e-06
+        ]
+      ],
+      "scene": "onset",
+      "body_ids": [
+        "tube"
+      ],
+      "dimensions_mm": [
+        143.65999,
+        7.0,
+        7.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=tube",
+      "source_asset_id": "onset-tube",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "tube",
+      "name": "Drinking tube",
+      "material": "Clear polymer",
+      "scenes": [
+        "onset"
+      ],
+      "parameters": "parameters/tube.json",
+      "thumbnail": "thumbs/tube.webp",
+      "model": "models/tube.glb",
+      "source_local_to_glb": [
+        [
+          0,
+          0,
+          1,
+          0.07216999689990192
+        ],
+        [
+          0,
+          1,
+          0,
+          0.0035000001080334187
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "tube",
+        "download": "objects/tube.zip",
+        "bytes": 704697,
+        "sha256": "f6a63211417f7ce8ad142f82cc3b734833dec9f2a98ad1ab02b29231e9df81ae",
+        "files": 42,
+        "entrypoint": "onset-tube/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.012,
+      "shell_mass_kg": 0.012,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.44,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 32,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -5.153090242416427e-19,
+        1.7667737973999176e-18,
+        0.013199460572679643
+      ],
+      "inertia_kg_m2": [
+        [
+          5.1293224989322515e-06,
+          -1.425151520168293e-22,
+          -3.2361234631312108e-24
+        ],
+        [
+          -1.425151520168293e-22,
+          5.129322498932253e-06,
+          1.9150684308548857e-22
+        ],
+        [
+          -3.2361234631312108e-24,
+          1.9150684308548857e-22,
+          9.054877617971529e-06
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -5.153090242416427e-19,
+        0.013199460572679643,
+        -1.7667737973999176e-18
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -5.153090242416427e-19,
+        0.013199460572679643,
+        -1.7667737973999176e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          5.1293224989322515e-06,
+          -3.2361234631312108e-24,
+          1.425151520168293e-22
+        ],
+        [
+          -3.2361234631312108e-24,
+          9.054877617971529e-06,
+          -1.9150684308548857e-22
+        ],
+        [
+          1.425151520168293e-22,
+          -1.9150684308548857e-22,
+          5.129322498932253e-06
+        ]
+      ],
+      "scene": "onset",
+      "body_ids": [
+        "protector"
+      ],
+      "dimensions_mm": [
+        65.0,
+        21.7,
+        65.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=protector",
+      "source_asset_id": "onset-protector",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "protector",
+      "name": "Flip cover",
+      "material": "Smoked polymer",
+      "scenes": [
+        "onset"
+      ],
+      "parameters": "parameters/protector.json",
+      "thumbnail": "thumbs/protector.webp",
+      "model": "models/protector.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "protector",
+        "download": "objects/protector.zip",
+        "bytes": 734546,
+        "sha256": "19a7a6b6466b49604398201f709dca3977229c11ce60004135e8b731c24f44b9",
+        "files": 42,
+        "entrypoint": "onset-protector/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.37895358943695817,
+      "shell_mass_kg": 0.016,
+      "liquid_mass_kg": 0.36295358943695816,
+      "friction": 0.4,
+      "volume_ml": 363.608083988,
+      "density_kg_m3": 998.2000000000002,
+      "volume_source": "computed from fitted fill fraction and cavity volume",
+      "collision_parts": 217,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass + derived water mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        5.9884918280632237e-05,
+        0.00023481571542923902,
+        0.10570094964999545
+      ],
+      "inertia_kg_m2": [
+        [
+          4.1506901861284666e-05,
+          -4.4663035356888656e-09,
+          -1.0705587967224435e-08
+        ],
+        [
+          -4.4663035356888656e-09,
+          4.122908074278677e-05,
+          -8.896733525014318e-08
+        ],
+        [
+          -1.0705587967224435e-08,
+          -8.896733525014318e-08,
+          1.257497932397372e-05
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        2.588037458815235e-06,
+        0.07515996104758267,
+        -2.579076641471915e-05
+      ],
+      "display_com_source": "Mass-weighted shell and uniform initial GLB liquid volume",
+      "display_shell_com_m": [
+        5.994452292540763e-05,
+        0.078299095411116,
+        0.0001991106705636048
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          4.1506901861284666e-05,
+          1.0705587967224435e-08,
+          -4.4663035356888656e-09
+        ],
+        [
+          1.0705587967224435e-08,
+          1.257497932397372e-05,
+          8.896733525014318e-08
+        ],
+        [
+          -4.4663035356888656e-09,
+          8.896733525014318e-08,
+          4.122908074278677e-05
+        ]
+      ],
+      "scene": "bottle",
+      "body_ids": [
+        "bottle"
+      ],
+      "dimensions_mm": [
+        60.98004,
+        189.00004,
+        60.06495
+      ],
+      "frame_range": [
+        116,
+        1095
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=bottle",
+      "video": "/assets/physics/bottle.mp4",
+      "source_parameters": "/api/physics/parameters?scene=bottle",
+      "source_archive": "/api/physics/objects?scene=bottle&body=bottle",
+      "source_asset_id": "bottle-bottle",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "bottle",
+      "name": "PET bottle",
+      "material": "Molded PET",
+      "scenes": [
+        "bottle"
+      ],
+      "parameters": "parameters/bottle.json",
+      "thumbnail": "thumbs/bottle.webp",
+      "model": "models/bottle.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          5.960464477539063e-08
+        ],
+        [
+          0,
+          0,
+          -1,
+          0.18400004506111145
+        ],
+        [
+          0,
+          1,
+          0,
+          -3.5705044865634236e-05
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "bottle",
+        "download": "objects/bottle.zip",
+        "bytes": 1134381,
+        "sha256": "4cf16c3db1215be9d43dbc17b0d81b53673a5d67467137d170d1c949d6026f1e",
+        "files": 45,
+        "entrypoint": "bottle-bottle/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.0022,
+      "shell_mass_kg": 0.0022,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.43,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 25,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -6.224891481687224e-07,
+        0.0002412555445678185,
+        -0.0015200979488534008
+      ],
+      "inertia_kg_m2": [
+        [
+          2.7626433607508335e-07,
+          -4.786441772321854e-12,
+          -1.1144494976809155e-11
+        ],
+        [
+          -4.786441772321854e-12,
+          2.759260378826139e-07,
+          3.650264120761672e-09
+        ],
+        [
+          -1.1144494976809155e-11,
+          3.650264120761672e-09,
+          4.1867352561156425e-07
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -7.379731474210417e-07,
+        0.009170097992066768,
+        0.00024124064340662465
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -7.379731474210417e-07,
+        0.009170097992066768,
+        0.00024124064340662465
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.7626433607508335e-07,
+          1.1144494976809155e-11,
+          -4.786441772321854e-12
+        ],
+        [
+          1.1144494976809155e-11,
+          4.1867352561156425e-07,
+          -3.650264120761672e-09
+        ],
+        [
+          -4.786441772321854e-12,
+          -3.650264120761672e-09,
+          2.759260378826139e-07
+        ]
+      ],
+      "scene": "bottle",
+      "body_ids": [
+        "cap"
+      ],
+      "dimensions_mm": [
+        31.59985,
+        16.07,
+        31.59985
+      ],
+      "frame_range": [
+        116,
+        1095
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=bottle",
+      "video": "/assets/physics/bottle.mp4",
+      "source_parameters": "/api/physics/parameters?scene=bottle",
+      "source_archive": "/api/physics/objects?scene=bottle&body=cap",
+      "source_asset_id": "bottle-cap",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "cap",
+      "name": "Bottle cap",
+      "material": "Ribbed HDPE",
+      "scenes": [
+        "bottle"
+      ],
+      "parameters": "parameters/cap.json",
+      "thumbnail": "thumbs/cap.webp",
+      "model": "models/cap.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -1.1548399925231934e-07
+        ],
+        [
+          0,
+          0,
+          -1,
+          0.0076500000432133675
+        ],
+        [
+          0,
+          1,
+          0,
+          -1.4901161193847656e-08
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "cap",
+        "download": "objects/cap.zip",
+        "bytes": 818832,
+        "sha256": "775cfbb5524a8938cb213517db6e33cd1bc5ece9b01b64fb4a500532305a23f5",
+        "files": 41,
+        "entrypoint": "bottle-cap/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.065,
+      "shell_mass_kg": 0.065,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.45,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": null,
+      "solver": "Deformable bread model",
+      "time_step_s": 0.011072,
+      "gravity_m_s2": null,
+      "mass_source": "prior",
+      "friction_source": "support friction set in soft.js",
+      "com_m": null,
+      "inertia_kg_m2": null,
+      "display_com_m": null,
+      "soft": {
+        "mass_kg": 0.065,
+        "edge_compliance_m_N": 0.24,
+        "velocity_decay_s_inv": 66.0,
+        "observation_coupling": 0.365,
+        "substeps": 3,
+        "passes": 6,
+        "tetrahedra": 2016
+      },
+      "preview_model": "XPBD tetrahedra",
+      "simulation_dimensions_mm": [
+        138.0,
+        15.0,
+        113.3865
+      ],
+      "scene": "bread",
+      "body_ids": [
+        "bread"
+      ],
+      "dimensions_mm": [
+        138.0,
+        14.99999,
+        113.37432
+      ],
+      "frame_range": [
+        128,
+        1775
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=bread",
+      "video": "/assets/physics/bread.mp4",
+      "source_parameters": "/api/physics/parameters?scene=bread",
+      "source_archive": "/api/physics/objects?scene=bread",
+      "source_asset_id": "bread",
+      "source_frame": "Object-local initial display mesh",
+      "simulation_up": "+Z",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "driven material integration",
+      "id": "bread",
+      "name": "Bread slice",
+      "material": "Crust and crumb",
+      "scenes": [
+        "bread"
+      ],
+      "parameters": "parameters/bread.json",
+      "thumbnail": "thumbs/bread.webp",
+      "model": "models/bread.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0.007499997038394213
+        ],
+        [
+          0,
+          0,
+          1,
+          0.000955142080783844
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "bread",
+        "download": "objects/bread.zip",
+        "bytes": 7496606,
+        "sha256": "afd79fe04ef87b876935c5c4fa8f903901a1b74155c49f7ba7e4039122a3d11d",
+        "files": 22,
+        "entrypoint": "bread/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.4496306367724667,
+      "shell_mass_kg": 0.4496306367724667,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.28,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": null,
+      "solver": "Progressive section damage",
+      "time_step_s": 0.033216,
+      "gravity_m_s2": null,
+      "mass_source": "transfer assumption used by preview",
+      "friction_source": "fruit_board kinetic friction transfer assumption used by preview",
+      "com_m": null,
+      "inertia_kg_m2": null,
+      "display_com_m": null,
+      "soft": {
+        "elastic_screening_length": 0.0062,
+        "elastic_relaxation_time": 0.046,
+        "finger_compression_limit": 0.00235,
+        "finger_contact_band": 0.0095,
+        "blade_crush_limit": 0.0024,
+        "blade_influence_radius": 0.011,
+        "cohesive_process_zone": 0.004,
+        "residual_half_gap": 0.00049,
+        "interface_tolerance": 2.8e-05,
+        "board_margin": 9e-05,
+        "blade_contact_margin": 0.000155,
+        "separation_margin": 8.5e-05,
+        "step_duration": 0.033216,
+        "peel_prior": 0.158,
+        "projection_weight": 0.84,
+        "plane_travel_limit": 0.006,
+        "mass_kg": 0.4496306367724667,
+        "friction": 0.28,
+        "length": 0.316315573,
+        "source": "drives.npz, solver.json and parameters.json transfer.eggplant.fruit.mass / fruit_board.kinetic_friction. Interactive input replaces capture timing.",
+        "sections": 11
+      },
+      "preview_model": "Cuttable sections",
+      "simulation_dimensions_mm": [
+        316.3156,
+        57.3185,
+        73.819
+      ],
+      "scene": "eggplant",
+      "body_ids": [
+        "eggplant"
+      ],
+      "dimensions_mm": [
+        327.74506,
+        57.3185,
+        73.81903
+      ],
+      "frame_range": [
+        24,
+        3893
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=eggplant",
+      "video": "/assets/physics/eggplant.mp4",
+      "source_parameters": "/api/physics/parameters?scene=eggplant",
+      "source_archive": "/api/physics/objects?scene=eggplant",
+      "source_asset_id": "eggplant",
+      "source_frame": "Object-local initial display mesh",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "driven material integration",
+      "id": "eggplant",
+      "name": "Eggplant",
+      "material": "Skin and flesh",
+      "scenes": [
+        "eggplant"
+      ],
+      "parameters": "parameters/eggplant.json",
+      "thumbnail": "thumbs/eggplant.webp",
+      "model": "models/eggplant.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0.005714743696993763
+        ],
+        [
+          0,
+          1,
+          0,
+          0.02865925058722496
+        ],
+        [
+          0,
+          0,
+          1,
+          -0.0002091638743877411
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "eggplant",
+        "download": "objects/eggplant.zip",
+        "bytes": 6968199,
+        "sha256": "7986fb9d1628c5a4b235d030d52c923755ef42bd7697936e3e2ecdde07c523a2",
+        "files": 24,
+        "entrypoint": "eggplant/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.095,
+      "shell_mass_kg": 0.095,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.39,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 81,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        8.95201353250052e-18,
+        -3.5808054130002076e-18,
+        -0.03049941264078353
+      ],
+      "inertia_kg_m2": [
+        [
+          0.00016775442358844293,
+          2.0118251662180462e-20,
+          -2.6363180338686876e-20
+        ],
+        [
+          2.0118251662180462e-20,
+          0.0003477819142104819,
+          1.037518387835724e-20
+        ],
+        [
+          -2.6363180338686876e-20,
+          1.037518387835724e-20,
+          0.0004529742867379665
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        8.95201353250052e-18,
+        0.02100058741882112,
+        3.5808054130002076e-18
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        8.95201353250052e-18,
+        0.02100058741882112,
+        3.5808054130002076e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.00016775442358844293,
+          -2.6363180338686876e-20,
+          -2.0118251662180462e-20
+        ],
+        [
+          -2.6363180338686876e-20,
+          0.0004529742867379665,
+          -1.037518387835724e-20
+        ],
+        [
+          -2.0118251662180462e-20,
+          -1.037518387835724e-20,
+          0.0003477819142104819
+        ]
+      ],
+      "scene": "box",
+      "body_ids": [
+        "container"
+      ],
+      "dimensions_mm": [
+        192.5,
+        51.5,
+        121.5
+      ],
+      "frame_range": [
+        259,
+        1069
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=box",
+      "video": "/assets/physics/box.mp4",
+      "source_parameters": "/api/physics/parameters?scene=box",
+      "source_archive": "/api/physics/objects?scene=box&body=container",
+      "source_asset_id": "box-container",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "container",
+      "name": "Lunch box base",
+      "material": "Satin ivory wheat fiber",
+      "scenes": [
+        "box",
+        "spatula"
+      ],
+      "parameters": "parameters/container.json",
+      "thumbnail": "thumbs/container.webp",
+      "model": "models/container.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.05150000005960465
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "container",
+        "download": "objects/container.zip",
+        "bytes": 280902,
+        "sha256": "1f4dc82be69d288f2305a4f52b211b2781a4e1333a0ee40d6f330e5725a9958e",
+        "files": 25,
+        "entrypoint": "box-container/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.056,
+      "shell_mass_kg": 0.056,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.42,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 81,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        4.0887641563314996e-19,
+        2.4532584937988997e-18,
+        0.005033817115310229
+      ],
+      "inertia_kg_m2": [
+        [
+          7.366776561738794e-05,
+          -5.151842836977689e-21,
+          -4.571672723390024e-22
+        ],
+        [
+          -5.151842836977689e-21,
+          0.00017407237492466138,
+          -4.532957064883748e-22
+        ],
+        [
+          -4.571672723390024e-22,
+          -4.532957064883748e-22,
+          0.00024712878345362445
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        4.0887641563314996e-19,
+        0.005033817115310229,
+        -2.4532584937988997e-18
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        4.0887641563314996e-19,
+        0.005033817115310229,
+        -2.4532584937988997e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          7.366776561738794e-05,
+          -4.571672723390024e-22,
+          5.151842836977689e-21
+        ],
+        [
+          -4.571672723390024e-22,
+          0.00024712878345362445,
+          4.532957064883748e-22
+        ],
+        [
+          5.151842836977689e-21,
+          4.532957064883748e-22,
+          0.00017407237492466138
+        ]
+      ],
+      "scene": "box",
+      "body_ids": [
+        "lid"
+      ],
+      "dimensions_mm": [
+        192.5,
+        10.2,
+        121.5
+      ],
+      "frame_range": [
+        259,
+        1069
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=box",
+      "video": "/assets/physics/box.mp4",
+      "source_parameters": "/api/physics/parameters?scene=box",
+      "source_archive": "/api/physics/objects?scene=box&body=lid",
+      "source_asset_id": "box-lid",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "lid",
+      "name": "Lunch box lid",
+      "material": "Pearl ridge wheat fiber",
+      "scenes": [
+        "box",
+        "spatula"
+      ],
+      "parameters": "parameters/lid.json",
+      "thumbnail": "thumbs/lid.webp",
+      "model": "models/lid.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "lid",
+        "download": "objects/lid.zip",
+        "bytes": 255693,
+        "sha256": "ac20711ab2f93ee4e37c362c8ab9e91414990873fb2a05c22fdaace5404a1a85",
+        "files": 25,
+        "entrypoint": "box-lid/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.012,
+      "shell_mass_kg": 0.012,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.3,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 73,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "fit sliding coefficient",
+      "com_m": [
+        1.4918783748237864e-17,
+        1.808337424028832e-18,
+        -0.010146661464823943
+      ],
+      "inertia_kg_m2": [
+        [
+          2.6010318797573687e-05,
+          2.034379602032439e-22,
+          -1.3926810941666845e-21
+        ],
+        [
+          2.034379602032439e-22,
+          2.601031879757367e-05,
+          5.9356878894346625e-22
+        ],
+        [
+          -1.3926810941666845e-21,
+          5.9356878894346625e-22,
+          5.131397321474631e-05
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        1.4918783748237864e-17,
+        0.00589450934086874,
+        -1.808337424028832e-18
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        1.4918783748237864e-17,
+        0.00589450934086874,
+        -1.808337424028832e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.6010318797573687e-05,
+          -1.3926810941666845e-21,
+          -2.034379602032439e-22
+        ],
+        [
+          -1.3926810941666845e-21,
+          5.131397321474631e-05,
+          -5.9356878894346625e-22
+        ],
+        [
+          -2.034379602032439e-22,
+          -5.9356878894346625e-22,
+          2.601031879757367e-05
+        ]
+      ],
+      "scene": "plate",
+      "body_ids": [
+        "plate"
+      ],
+      "dimensions_mm": [
+        182.96809,
+        16.04117,
+        182.96809
+      ],
+      "frame_range": [
+        54,
+        843
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=plate",
+      "video": "/assets/physics/plate.mp4",
+      "source_parameters": "/api/physics/parameters?scene=plate",
+      "source_archive": "/api/physics/objects?scene=plate&body=plate",
+      "source_asset_id": "plate-plate",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "plate",
+      "name": "Plate",
+      "material": "Ivory molded fiber",
+      "scenes": [
+        "plate"
+      ],
+      "parameters": "parameters/plate.json",
+      "thumbnail": "thumbs/plate.webp",
+      "model": "models/plate.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.016041170805692683
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "plate",
+        "download": "objects/plate.zip",
+        "bytes": 179656,
+        "sha256": "4c6e80d683461ac597f1a80cb25ae579c090d89e7601abb7ff542ee8e911f7b8",
+        "files": 15,
+        "entrypoint": "plate-plate/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.009,
+      "shell_mass_kg": 0.009,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.32,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 16,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.01863628270921328,
+        -8.573211453518011e-05,
+        0.0
+      ],
+      "inertia_kg_m2": [
+        [
+          2.1788458650846597e-07,
+          1.7068277013292756e-08,
+          1.3803838843850805e-24
+        ],
+        [
+          1.7068277013292756e-08,
+          2.8605375768889673e-06,
+          -3.450959710962701e-25
+        ],
+        [
+          1.3803838843850805e-24,
+          -3.450959710962701e-25,
+          3.0726153952312456e-06
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -0.007909682403532483,
+        0.0010000000474974537,
+        8.573211453518011e-05
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -0.007909682403532483,
+        0.0010000000474974537,
+        8.573211453518011e-05
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.1788458650846597e-07,
+          1.3803838843850805e-24,
+          -1.7068277013292756e-08
+        ],
+        [
+          1.3803838843850805e-24,
+          3.0726153952312456e-06,
+          3.450959710962701e-25
+        ],
+        [
+          -1.7068277013292756e-08,
+          3.450959710962701e-25,
+          2.8605375768889673e-06
+        ]
+      ],
+      "scene": "key",
+      "body_ids": [
+        "blade_a"
+      ],
+      "dimensions_mm": [
+        64.29193,
+        2.0,
+        21.6
+      ],
+      "frame_range": [
+        591,
+        1150
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "source_parameters": "/api/physics/parameters?scene=key",
+      "source_archive": "/api/physics/objects?scene=key&body=blade_a",
+      "source_asset_id": "key-blade_a",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "blade_a",
+      "name": "Key A",
+      "material": "Brushed nickel",
+      "scenes": [
+        "key"
+      ],
+      "parameters": "parameters/blade_a.json",
+      "thumbnail": "thumbs/blade_a.webp",
+      "model": "models/blade_a.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.026545965112745762
+        ],
+        [
+          0,
+          0,
+          1,
+          0.0010000000474974537
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "blade_a",
+        "download": "objects/blade_a.zip",
+        "bytes": 85869,
+        "sha256": "e61a453205daf414f248ba36812e413ad9f20f6bca0f08d29f3a6c4e686e4cb6",
+        "files": 16,
+        "entrypoint": "key-blade_a/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.0085,
+      "shell_mass_kg": 0.0085,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.32,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 16,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.01861783016648271,
+        -8.573211453518011e-05,
+        -1.2270078972311827e-20
+      ],
+      "inertia_kg_m2": [
+        [
+          2.0577988725799567e-07,
+          1.652089732787948e-08,
+          6.656326869116883e-25
+        ],
+        [
+          1.652089732787948e-08,
+          2.692950996450941e-06,
+          -3.1698248426764843e-25
+        ],
+        [
+          6.656326869116883e-25,
+          -3.1698248426764843e-25,
+          2.8932467137742034e-06
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -0.00792813494626305,
+        0.0010000000474974537,
+        8.573211453518011e-05
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -0.00792813494626305,
+        0.0010000000474974537,
+        8.573211453518011e-05
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.0577988725799567e-07,
+          6.656326869116883e-25,
+          -1.652089732787948e-08
+        ],
+        [
+          6.656326869116883e-25,
+          2.8932467137742034e-06,
+          3.1698248426764843e-25
+        ],
+        [
+          -1.652089732787948e-08,
+          3.1698248426764843e-25,
+          2.692950996450941e-06
+        ]
+      ],
+      "scene": "key",
+      "body_ids": [
+        "blade_b"
+      ],
+      "dimensions_mm": [
+        64.29193,
+        2.0,
+        21.6
+      ],
+      "frame_range": [
+        591,
+        1150
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "source_parameters": "/api/physics/parameters?scene=key",
+      "source_archive": "/api/physics/objects?scene=key&body=blade_b",
+      "source_asset_id": "key-blade_b",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "blade_b",
+      "name": "Key B",
+      "material": "Brushed nickel",
+      "scenes": [
+        "key"
+      ],
+      "parameters": "parameters/blade_b.json",
+      "thumbnail": "thumbs/blade_b.webp",
+      "model": "models/blade_b.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.026545965112745762
+        ],
+        [
+          0,
+          0,
+          1,
+          0.0010000000474974537
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "blade_b",
+        "download": "objects/blade_b.zip",
+        "bytes": 86208,
+        "sha256": "d697cb123ddb8e1d541f258054cff86ad349f37bbaa19af4c2ae61be0d808119",
+        "files": 16,
+        "entrypoint": "key-blade_b/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.009,
+      "shell_mass_kg": 0.009,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.32,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 16,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.018636282709213272,
+        -8.57321145351801e-05,
+        1.2270078972311824e-20
+      ],
+      "inertia_kg_m2": [
+        [
+          2.178845865084659e-07,
+          1.7110348810718425e-08,
+          2.0580179453313854e-24
+        ],
+        [
+          1.7110348810718425e-08,
+          2.8590761355047086e-06,
+          -3.545634294385595e-25
+        ],
+        [
+          2.0580179453313854e-24,
+          -3.545634294385595e-25,
+          3.0711539538469864e-06
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -0.00790968240353249,
+        0.0010000000474974537,
+        8.57321145351801e-05
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -0.00790968240353249,
+        0.0010000000474974537,
+        8.57321145351801e-05
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.178845865084659e-07,
+          2.0580179453313854e-24,
+          -1.7110348810718425e-08
+        ],
+        [
+          2.0580179453313854e-24,
+          3.0711539538469864e-06,
+          3.545634294385595e-25
+        ],
+        [
+          -1.7110348810718425e-08,
+          3.545634294385595e-25,
+          2.8590761355047086e-06
+        ]
+      ],
+      "scene": "key",
+      "body_ids": [
+        "blade_c"
+      ],
+      "dimensions_mm": [
+        64.29193,
+        2.0,
+        21.6
+      ],
+      "frame_range": [
+        591,
+        1150
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "source_parameters": "/api/physics/parameters?scene=key",
+      "source_archive": "/api/physics/objects?scene=key&body=blade_c",
+      "source_asset_id": "key-blade_c",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "blade_c",
+      "name": "Key C",
+      "material": "Brushed nickel",
+      "scenes": [
+        "key"
+      ],
+      "parameters": "parameters/blade_c.json",
+      "thumbnail": "thumbs/blade_c.webp",
+      "model": "models/blade_c.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.026545965112745762
+        ],
+        [
+          0,
+          0,
+          1,
+          0.0010000000474974537
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "blade_c",
+        "download": "objects/blade_c.zip",
+        "bytes": 86110,
+        "sha256": "6051656293e0bbeca3f29407a614b4eddf33e01f560f5d07a3c71ec38216bb91",
+        "files": 16,
+        "entrypoint": "key-blade_c/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.00105,
+      "shell_mass_kg": 0.00105,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.32,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 32,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.009600000000000003,
+        -2.1650600145561433e-20,
+        0.0
+      ],
+      "inertia_kg_m2": [
+        [
+          4.874828426536757e-08,
+          -4.766281435253531e-25,
+          7.097172340398675e-24
+        ],
+        [
+          -4.766281435253531e-25,
+          9.71426717138758e-08,
+          1.2128956636423516e-26
+        ],
+        [
+          7.097172340398675e-24,
+          1.2128956636423516e-26,
+          4.874828426536751e-08
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        6.78934183179214e-11,
+        0.0008399999933317304,
+        0.0
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        6.78934183179214e-11,
+        0.0008399999933317304,
+        0.0
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          4.874828426536757e-08,
+          -4.766281435253531e-25,
+          7.097172340398675e-24
+        ],
+        [
+          -4.766281435253531e-25,
+          9.71426717138758e-08,
+          1.2128956636423516e-26
+        ],
+        [
+          7.097172340398675e-24,
+          1.2128956636423516e-26,
+          4.874828426536751e-08
+        ]
+      ],
+      "scene": "key",
+      "body_ids": [
+        "wire_ring"
+      ],
+      "dimensions_mm": [
+        20.88,
+        1.68,
+        20.88
+      ],
+      "frame_range": [
+        591,
+        1150
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "source_parameters": "/api/physics/parameters?scene=key",
+      "source_archive": "/api/physics/objects?scene=key&body=wire_ring",
+      "source_asset_id": "key-wire_ring",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "wire_ring",
+      "name": "Key ring",
+      "material": "Brushed nickel",
+      "scenes": [
+        "key"
+      ],
+      "parameters": "parameters/wire_ring.json",
+      "thumbnail": "thumbs/wire_ring.webp",
+      "model": "models/wire_ring.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.009599999932106584
+        ],
+        [
+          0,
+          1,
+          0,
+          0.0008399999933317304
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "wire_ring",
+        "download": "objects/wire_ring.zip",
+        "bytes": 110620,
+        "sha256": "8397458af8bf88f559d6095d12dede361b27252142e6d362e9d72d5cba7eefc7",
+        "files": 15,
+        "entrypoint": "key-wire_ring/demo.py"
+      }
+    },
+    {
+      "mass_kg": 0.125,
+      "shell_mass_kg": 0.125,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.33,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "collision_parts": 55,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.1720377819811766,
+        -2.519781169649441e-05,
+        0.08949856484567999
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0003366776639889825,
+          -6.032652715377877e-07,
+          -0.000645612877314825
+        ],
+        [
+          -6.032652715377877e-07,
+          0.0016539483287925111,
+          -2.6677324695048274e-07
+        ],
+        [
+          -0.000645612877314825,
+          -2.6677324695048274e-07,
+          0.0013554765811132849
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        0.047037789431757224,
+        0.09043856484376146,
+        2.519781169649441e-05
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        0.047037789431757224,
+        0.09043856484376146,
+        2.519781169649441e-05
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          0.0003366776639889825,
+          -0.000645612877314825,
+          6.032652715377877e-07
+        ],
+        [
+          -0.000645612877314825,
+          0.0013554765811132849,
+          2.6677324695048274e-07
+        ],
+        [
+          6.032652715377877e-07,
+          2.6677324695048274e-07,
+          0.0016539483287925111
+        ]
+      ],
+      "scene": "spatula",
+      "body_ids": [
+        "spatula"
+      ],
+      "dimensions_mm": [
+        353.99999,
+        164.23999,
+        103.0
+      ],
+      "frame_range": [
+        157,
+        730
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=spatula",
+      "video": "/assets/physics/spatula.mp4",
+      "source_parameters": "/api/physics/parameters?scene=spatula",
+      "source_archive": "/api/physics/objects?scene=spatula&body=spatula",
+      "source_asset_id": "spatula-spatula",
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "id": "spatula",
+      "name": "Spatula",
+      "material": "Polished steel · insulated grip",
+      "scenes": [
+        "spatula"
+      ],
+      "parameters": "parameters/spatula.json",
+      "thumbnail": "thumbs/spatula.webp",
+      "model": "models/spatula.glb",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.12499999254941939
+        ],
+        [
+          0,
+          0,
+          1,
+          0.0009399999980814755
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "package": {
+        "id": "spatula",
+        "download": "objects/spatula.zip",
+        "bytes": 170533,
+        "sha256": "0dbc2044e4da127ee0031ddfb49a29ef07d4c3406faf76e5c2533c2c2be76b29",
+        "files": 17,
+        "entrypoint": "spatula-spatula/demo.py"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "pour",
+      "title": "Water pouring",
+      "download": "/api/physics/objects?scene=pour",
+      "video": "/assets/physics/pour.mp4",
+      "parameters": "/api/physics/parameters?scene=pour"
+    },
+    {
+      "id": "scoop",
+      "title": "Water scooping",
+      "download": "/api/physics/objects?scene=scoop",
+      "video": "/assets/physics/scoop.mp4",
+      "parameters": "/api/physics/parameters?scene=scoop"
+    },
+    {
+      "id": "onset",
+      "title": "Pour onset",
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "parameters": "/api/physics/parameters?scene=onset"
+    },
+    {
+      "id": "bottle",
+      "title": "Bottle opening",
+      "download": "/api/physics/objects?scene=bottle",
+      "video": "/assets/physics/bottle.mp4",
+      "parameters": "/api/physics/parameters?scene=bottle"
+    },
+    {
+      "id": "bread",
+      "title": "Bread compression",
+      "download": "/api/physics/objects?scene=bread",
+      "video": "/assets/physics/bread.mp4",
+      "parameters": "/api/physics/parameters?scene=bread"
+    },
+    {
+      "id": "eggplant",
+      "title": "Eggplant slicing",
+      "download": "/api/physics/objects?scene=eggplant",
+      "video": "/assets/physics/eggplant.mp4",
+      "parameters": "/api/physics/parameters?scene=eggplant"
+    },
+    {
+      "id": "box",
+      "title": "Lid removal",
+      "download": "/api/physics/objects?scene=box",
+      "video": "/assets/physics/box.mp4",
+      "parameters": "/api/physics/parameters?scene=box"
+    },
+    {
+      "id": "spatula",
+      "title": "Spatula lift",
+      "download": "/api/physics/objects?scene=spatula",
+      "video": "/assets/physics/spatula.mp4",
+      "parameters": "/api/physics/parameters?scene=spatula"
+    },
+    {
+      "id": "plate",
+      "title": "Plate sliding",
+      "download": "/api/physics/objects?scene=plate",
+      "video": "/assets/physics/plate.mp4",
+      "parameters": "/api/physics/parameters?scene=plate"
+    },
+    {
+      "id": "key",
+      "title": "Key selection",
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "parameters": "/api/physics/parameters?scene=key"
+    }
+  ],
+  "library": {
+    "download": "collection.zip",
+    "bytes": 256366908,
+    "sha256": "13d50dac676e29df1185f28a20548503e4586c47b575c1d13469724c983494ff",
+    "count": 31,
+    "id": "objects",
+    "files": 678
+  }
+}
