@@ -880,6 +880,24 @@ function check(name, ok, detail = '') {
   await ev(`[...document.querySelectorAll('#rows > *')].find(r => /22 steps/.test(r.textContent)).click()`);
   check('CyberMemory still holds the chain of the 22 steps', await waitFor(`/22 steps/.test(document.getElementById('title').textContent) && document.querySelectorAll('#steps .stepr').length === 10`, 5000));
 
+  // ---- the manual: served by the app, opened from a screen at the page about it, and back to the screen ----
+  await send('Page.navigate', { url: BASE + '/play' });
+  await waitFor(`document.body.dataset.ready === 'play'`, 30000);
+  check('the title bar of the level names the tutorial about it', await ev(`document.getElementById('flow-docs').getAttribute('href')`) === '/manual/tutorials/first-policy/', await ev(`document.getElementById('flow-docs').getAttribute('href')`));
+  await ev(`document.getElementById('flow-docs').click()`);
+  check('the manual opens from the screen, built from this checkout', await waitFor(`location.pathname === '/manual/tutorials/first-policy/' && document.body.dataset.ready === '1'`, 60000)
+        && await ev(`document.querySelector('h1').textContent`) === 'Score a policy of your own', await ev(`location.pathname + ' ' + document.title`));
+  await shot('manual_tutorial');
+  await ev(`document.getElementById('open-screen').click()`);
+  check('the tutorial opens its screen again', await waitFor(`location.pathname === '/play' && document.body.dataset.ready === 'play'`, 30000), await ev(`location.pathname`));
+  await send('Page.navigate', { url: BASE + '/try' });
+  await waitFor(`document.body.dataset.ready === 'try'`, 30000);
+  await ev(`document.getElementById('nav-docs').click()`);
+  check('the first screen opens the first page of the manual, and that page leads back to the pipeline', await waitFor(`location.pathname === '/manual/' && document.body.dataset.ready === '1'`, 30000)
+        && await ev(`new URL(document.getElementById('to-app').href).pathname`) === '/', await ev(`location.pathname`));
+  await ev(`document.getElementById('search-open').click()`);
+  await ev(`(() => { const q = document.getElementById('q'); q.value = 'budget'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('the search of the manual finds pages', await waitFor(`document.querySelectorAll('#hits li').length > 3`, 10000), await ev(`document.querySelectorAll('#hits li').length`));
   // ---- workspace page held at one stage, for the preview image ----
   await send('Page.navigate', { url: `${BASE}/workspace?t=9.7` });
   await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);

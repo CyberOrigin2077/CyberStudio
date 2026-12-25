@@ -27,6 +27,7 @@ class RewriteTests(unittest.TestCase):
         self.assertEqual(rewrite('{"to": "/mimic#pinch", "from": "/physics"}'), '{"to": "/CyberStudio/mimic/#pinch", "from": "/CyberStudio/physics/"}')
         self.assertEqual(rewrite("src: url(/assets/fonts/a.woff2)"), "src: url(/CyberStudio/assets/fonts/a.woff2)")
         self.assertEqual(rewrite("import * as T from '/assets/salon/three.js';"), "import * as T from '/CyberStudio/assets/salon/three.js';")
+        self.assertEqual(rewrite("href: '/manual/' + doc, <a href=\"/manual/start/install/\">"), "href: '/CyberStudio/manual/' + doc, <a href=\"/CyberStudio/manual/start/install/\">")
 
     def test_what_is_not_an_address_of_the_app_stays(self):
         rewrite = pages.rewriter(BASE)
@@ -77,10 +78,11 @@ class CopyTests(unittest.TestCase):
 
     def test_no_address_is_left_at_the_root_of_the_host(self):
         names = "|".join(sorted((re.escape(r.strip("/")) for r in pages.routes() if r != "/"), key=len, reverse=True))
-        left = re.compile(r"""["'`(]/(?:assets|api|media)/|["'`]/(?:%s)["'`#?]|href\s*[:=]\s*["']/["']""" % names)
+        left = re.compile(r"""["'`(]/(?:assets|api|media|manual)/|["'`]/(?:%s)["'`#?]|href\s*[:=]\s*["']/["']""" % names)
         lines = pages.static_lines(BASE)
+        manual = self.out / "manual"   # its pages quote addresses of the app as text, and link with relative addresses only
         for path in self.out.rglob("*"):
-            if path.suffix in pages.TEXT and "vendor" not in path.parts and path.stat().st_size <= pages.MAX_TEXT:
+            if path.suffix in pages.TEXT and "vendor" not in path.parts and manual not in path.parents and path.stat().st_size <= pages.MAX_TEXT:
                 text = path.read_text(encoding="utf-8").replace(lines, "")
                 self.assertIsNone(left.search(text), f"{path.relative_to(self.out)}: {left.search(text)}")
 
@@ -127,6 +129,24 @@ class CopyTests(unittest.TestCase):
         self.assertTrue((self.out / "assets" / "challenge.js").is_file())
         self.assertTrue((self.out / "assets" / "events.js").is_file())
         self.assertNotIn("to-workspace", (self.out / "api" / "play" / "challenge.json").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(pages.MANUAL.is_file(), "the manual is built from a checkout of the repository")
+    def test_the_manual_is_in_the_copy_and_the_two_lead_to_each_other(self):
+        self.assertGreater(self.count["manual"], 60)
+        self.assertIn(f'<a href="{BASE}/manual/" id="nav-docs">Docs</a>', (self.out / "try" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn(f"href: '{BASE}/manual/' + doc", (self.out / "assets" / "flow.js").read_text(encoding="utf-8"))
+        for page in ("modules/cyberdata", "modules/cyberphysics", "tutorials/first-policy", "tutorials/attributes", "start/install"):   # what the screens of the copy name
+            self.assertTrue((self.out / "manual" / page / "index.html").is_file(), page)
+        tutorial = (self.out / "manual" / "tutorials" / "first-screen" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="to-app" href="../../../"', tutorial)
+        self.assertIn('id="open-screen" href="../../../try/"', tutorial)
+        local = (self.out / "manual" / "tutorials" / "practice-and-verify" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('id="open-screen"', local)
+        for html in (self.out / "manual").rglob("index.html"):   # every screen a page of the manual opens is a folder of the copy
+            text = html.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r'(?:href|src)="/(?!/)', text), html.relative_to(self.out))   # nothing points at the root of the host
+            for href in re.findall(r'<a (?:class="screen"|id="open-screen") href="([^"]+)"', text):
+                self.assertTrue((html.parent / href / "index.html").resolve().is_file(), f"{html.relative_to(self.out)} -> {href}")
 
     def test_the_pictures_for_a_browser_without_3d_are_in_the_copy(self):
         listed = json.loads((self.out / "api" / "play" / "challenge.json").read_text(encoding="utf-8"))

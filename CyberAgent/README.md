@@ -124,7 +124,7 @@ cyberstudio init             # creates the body "Adam" and prints the MCP config
 cyberstudio run --open       # http://127.0.0.1:8791
 ```
 
-Or without installing: `python3 run.py run --open`.
+Or without installing: `python3 run.py run --open`. Started this way, from a checkout, the app also serves the manual at `/manual/`, and the **Docs** button of every screen opens the page about that screen. An installed package does not carry the manual: there the button opens a page with a link to the same page of the [manual online](https://cyberorigin2077.github.io/CyberStudio/manual/).
 
 State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 
@@ -504,9 +504,10 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 - The first screen (`/try/`) is in the copy with the same rollouts. A link copied there is the address of the copy. For a browser without 3D it shows the pictures in `web/assets/play/frames/`, which `node tools/play/frames.js --base http://127.0.0.1:8791` takes from the 3D scene of a running app. Take them again when the level changes: the pictures name the version they were taken with, and the page shows none for another version.
 - The copy sends nothing by default. `--events <address>` (or `CYBERSTUDIO_EVENTS_URL`) builds a copy whose first screen sends its events to a receiver of your own: see [`packaging/events-worker`](packaging/events-worker/README.md). That receiver is written and tested on one laptop and is not deployed.
 - Attributes (`/attributes/`) is in the copy without its simulation too: it shows the matrix and the pictures that ship, and says how to run a cell on your own machine.
+- The manual in `docs/manual` is built into the copy as `/manual/`, and the screens and its pages lead to each other. `--no-manual` leaves it out.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
-`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberAgent/`.
+`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberAgent/` or what the manual is built from (`docs/`, `README.md`, `MILESTONES.md`).
 
 ## MCP tools
 
@@ -561,12 +562,12 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ```bash
 python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed and the physics level, a task and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 270 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 275 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 95 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 103 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

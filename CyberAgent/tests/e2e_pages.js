@@ -134,6 +134,8 @@ const SCREENS = [
         && await ev(`document.body.dataset.live === '0' && !document.getElementById('again') && /cannot simulate a new grip/.test(document.getElementById('here-say').textContent) && document.getElementById('kind-chip').textContent === 'RECORDED SIMULATION'`), await ev(`document.body.dataset.reason || document.getElementById('here').textContent.slice(0, 80)`));
   const links = await ev(`[document.querySelector('header.bar .brand-home'), document.getElementById('nav-how'), document.getElementById('to-play'), document.getElementById('refused-open')].map(a => a.pathname).join(' ')`);
   check('every link of the first screen stays in the copy', links === `${ROOT}/try/ ${ROOT}/ ${ROOT}/play/ ${ROOT}/try/`, links);
+  const manual = await ev(`[document.getElementById('nav-docs'), document.getElementById('nav-install')].map(a => a.pathname).join(' ')`);
+  check('the first screen names the manual of the copy for the docs and for the install', manual === `${ROOT}/manual/ ${ROOT}/manual/start/install/`, manual);
   await ev(`document.getElementById('skip').click()`);
   const failed = await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
   await ev(`document.getElementById('another').click()`);
@@ -144,7 +146,7 @@ const SCREENS = [
   await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
   check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
         && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
-  check('the copy offers no workspace to carry the challenge to, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | page |  | This copy counts nothing and sends nothing.',
+  check('the copy offers no workspace to carry the challenge to and no search, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), document.getElementById('agent').hidden, Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | true | page |  | This copy counts nothing and sends nothing.',
         await ev(`Events.where + ' | ' + document.getElementById('count').textContent`));
   await ev(`window.__copied = []; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); document.getElementById('copy').click()`);
   const sent = `/try/?c=${await ev(`C.ref`)}&run=random-search&circle=10&from=link`;
@@ -197,6 +199,30 @@ const SCREENS = [
   const kept = JSON.parse(await ev(`fetch('${ROOT}/api/memory').then(r => r.json()).then(m => JSON.stringify({ chains: m.chains.length, rows: document.querySelectorAll('button.row').length }))`));
   check('CyberMemory lists what the answer written for /api/memory holds', kept.chains > 0 && kept.rows >= kept.chains, JSON.stringify(kept));
 
+  // ---- the manual is a folder of the copy: the screens lead to it, and its pages lead back to the screens the copy has ----
+  await open('/pinch/');
+  await waitFor(`document.body.dataset.ready === 'measure'`, 30000);
+  const docs = await ev(`document.getElementById('flow-docs').pathname`);
+  await ev(`document.getElementById('flow-docs').click()`);
+  check('the title bar of a screen opens the page of the manual about it', docs === `${ROOT}/manual/modules/cyberphysics/`
+        && await waitFor(`location.pathname === '${ROOT}/manual/modules/cyberphysics/' && document.body.dataset.ready === '1'`, 20000) && await ev(`document.querySelector('h1').textContent`) === 'CyberPhysics: physics before policy', docs);
+  check('the manual leads back to the pipeline of the copy', await ev(`document.getElementById('to-app').pathname`) === `${ROOT}/`, await ev(`document.getElementById('to-app').pathname`));
+  await open('/manual/tutorials/first-screen/');
+  await waitFor(`document.body.dataset.ready === '1'`, 20000);
+  await ev(`document.getElementById('open-screen').click()`);
+  check('a tutorial opens its screen in the copy', await waitFor(`location.pathname === '${ROOT}/try/' && document.body.dataset.ready === 'try'`, 30000), await ev(`location.pathname`));
+  await open('/manual/tutorials/practice-and-verify/');
+  check('a tutorial about a screen of the local app says so and offers no dead link', await waitFor(`document.body.dataset.ready === '1'`, 20000)
+        && await ev(`!document.getElementById('open-screen') && /opens in the local app only/.test(document.querySelector('.go').textContent)`));
+  await open('/manual/modules/');
+  await waitFor(`document.body.dataset.ready === '1'`, 20000);
+  // One after another: a burst of connections is more than a small server on a laptop takes.
+  const named = await ev(`(async () => { const a = []; for (const u of new Set([...document.querySelectorAll('a.screen')].map(s => s.href))) a.push(await fetch(u).then(r => r.status + ' ' + new URL(u).pathname)); return a.filter(s => !s.startsWith('200 ')).join(' | ') + '#' + a.length; })()`);
+  check('every screen the manual names is in the copy', /^#\d+$/.test(named) && Number(named.slice(1)) >= 10, named);
+  await ev(`document.getElementById('search-open').click()`);
+  await ev(`(() => { const q = document.getElementById('q'); q.value = 'budget'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('the search of the manual works in the copy', await waitFor(`document.querySelectorAll('#hits li').length > 3`, 10000), await ev(`document.querySelectorAll('#hits li').length`));
+  check('the manual asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   const lost = await ev(`fetch('${ROOT}/workspace').then(async r => r.status + ' ' + /not in the static copy/.test(await r.text()))`);
   check('a screen that needs the local app says so', lost === '404 true', lost);
   check('no errors in the browser', errors.length === 0, errors.slice(0, 3).join(' | '));

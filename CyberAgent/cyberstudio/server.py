@@ -19,7 +19,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -710,6 +710,28 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         except (PlayError, ValueError, TypeError) as exc:
             return self._send_json({"error": str(exc)}, status=400)
 
+    def _manual(self, path: str) -> None:
+        """A page or a file of the manual. Folders end with a slash, so that the links of a page lead where they say."""
+        from cyberstudio import manual
+        rel = unquote(path[len("/manual"):])
+        found = manual.target(rel)
+        if found is None:
+            body = (manual.notice(rel) if manual.folder() is None else "<!doctype html><title>Not in the manual</title><p>This address is not in the manual. <a href=\"/manual/\">Open the manual</a>").encode("utf-8")
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if found.name == "index.html" and not path.endswith(("/", "/index.html")):
+            self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+            self.send_header("Location", path + "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self._serve_file(found)
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
@@ -724,8 +746,11 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/mcp":
             return self._mcp("GET")
-        if parsed.path in PAGES:
-            return self._serve_file(WEB_ROOT / PAGES[parsed.path])
+        screen = parsed.path.rstrip("/") or "/"   # the static copy serves a screen as a folder: the same address works here
+        if screen in PAGES:
+            return self._serve_file(WEB_ROOT / PAGES[screen])
+        if screen == "/manual" or parsed.path.startswith("/manual/"):
+            return self._manual(parsed.path)
         if parsed.path.startswith("/media/"):   # large recordings the user keeps outside the package, for example the head-camera video
             name = parsed.path[len("/media/"):]
             if not name or "/" in name or name.startswith("."):

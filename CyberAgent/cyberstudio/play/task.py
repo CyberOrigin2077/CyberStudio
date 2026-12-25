@@ -367,7 +367,7 @@ def _finish(level: Level, doc: Dict[str, Any], exit_: str, interrupted: bool = F
     doc["state"] = ("stopped" if exit_ == "stopped" else "error" if exit_ == "error"
                     else "completed" if doc["result"]["improved"] or doc["result"]["goal_met"] else "no_improvement")
     doc["progress"]["phase"] = "done"
-    doc["exit_say"] = _say(level, doc)
+    doc["exit_say"] = _say(level, doc).strip()
     doc["finished_utc"] = _now()
     _event(doc, exit_, doc["exit_say"])
     _save(level, doc)
