@@ -1,5 +1,6 @@
 ---
 summary: Turn every screen into plain files that any host can serve, and see exactly what the copy can and cannot do.
+note: Laptop · 5 min · every screen as plain files
 nav: 7 · Build the static copy
 time: 5 minutes
 needs: A checkout of the repository

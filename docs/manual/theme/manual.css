@@ -61,7 +61,7 @@ header.top { position: sticky; top: 0; z-index: 20; height: var(--top); display:
 .side li a:hover { color: var(--ink); background: var(--fill); text-decoration: none; }
 .side li a[aria-current] { color: var(--ac-hi); background: var(--ac-soft); font-weight: 550; }
 .side ul.sub { margin: 2px 0 6px 12px; padding-left: 8px; border-left: 1px solid var(--hair-2); }
-.side ul.sub a { padding: 3px 8px; font: 400 12px/1.5 var(--mono); }
+.side ul.sub a { padding: 3px 8px 3px calc(8px + var(--d, 0) * 12px); font: 400 12px/1.5 var(--mono); }
 
 main { min-width: 0; }
 article { max-width: 860px; margin: 0 auto; padding: 44px 56px 80px; }
@@ -134,29 +134,8 @@ details[open] > summary { margin-bottom: 8px; border-bottom: 1px solid var(--hai
 .tag.ro { color: var(--ac-hi); border-color: rgb(var(--ac-rgb) / .4); }
 .tag.rw { color: var(--amber); border-color: rgb(var(--amber-rgb) / .4); }
 
-/* Cards on the first page and on the index of each part */
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
-.cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cards a { display: block; padding: 16px 18px 14px; border-radius: 14px; border: 1px solid var(--hair-2); background: linear-gradient(180deg, rgb(11 19 15 / .9), rgb(7 12 10 / .9)); color: var(--ink-2); transition: border-color .15s, transform .15s; }
-.cards a:hover { border-color: rgb(var(--ac-rgb) / .55); text-decoration: none; transform: translateY(-1px); }
-.cards a b { display: block; margin-bottom: 4px; font-size: 15px; color: var(--ink); }
-.cards a span { display: block; font-size: 13.5px; line-height: 1.55; color: var(--ink-3); }
-.cards a i { display: block; margin-bottom: 8px; font: 600 10.5px var(--mono); font-style: normal; letter-spacing: .09em; text-transform: uppercase; color: var(--ac-hi); }
-.stat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
-.stat div { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--hair-2); background: var(--fill); }
-.stat b { display: block; font: 600 26px/1.2 var(--mono); letter-spacing: -.02em; color: var(--ink); }
-.stat span { font-size: 12.5px; color: var(--ink-3); }
+/* The path on the first page, the milestones, the architecture drawing */
 .mile { margin: 0 0 14px; padding: 18px 20px 6px; border-radius: 14px; border: 1px solid var(--hair-2); background: var(--fill); }
-.stat a { display: block; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--hair-2); background: var(--fill); transition: border-color .15s; }
-.stat a:hover { border-color: rgb(var(--ac-rgb) / .55); text-decoration: none; }
-.flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 0 28px; }
-.flow a { position: relative; display: block; padding: 14px 14px 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: var(--fill); color: var(--ink-2); transition: border-color .15s, transform .15s; }
-.flow a:hover { border-color: rgb(var(--ac-rgb) / .55); text-decoration: none; transform: translateY(-1px); }
-.flow a.open { border-style: dashed; background: none; }
-.flow i { display: block; margin-bottom: 6px; font: 600 10.5px var(--mono); font-style: normal; letter-spacing: .09em; color: var(--ac-hi); }
-.flow a.open i { color: var(--ink-4); }
-.flow b { display: block; margin-bottom: 3px; font-size: 14px; color: var(--ink); }
-.flow span { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
 .track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 30px; }
 .track.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px; }
 .track a { display: block; padding: 14px 16px 13px; border-radius: 12px; border: 1px solid var(--hair-2); border-top: 3px solid var(--hair-3); background: var(--fill); color: var(--ink-2); }
@@ -168,8 +147,7 @@ details[open] > summary { margin-bottom: 8px; border-bottom: 1px solid var(--hai
 .track span { display: block; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
 .mile h3 { margin-top: 0; }
 .mile .table { margin-bottom: 14px; }
-@media (max-width: 1100px) { .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 860px) { .flow, .track { grid-template-columns: 1fr 1fr; } .track.three { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .track { grid-template-columns: 1fr 1fr; } .track.three { grid-template-columns: 1fr; } }
 .arch { margin: 0 0 24px; padding: 18px; border-radius: 14px; border: 1px solid var(--hair-2); background: var(--fill); }
 .arch b { display: block; font-size: 14px; color: var(--ink); }
 .arch span { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-3); }
@@ -186,6 +164,31 @@ details[open] > summary { margin-bottom: 8px; border-bottom: 1px solid var(--hai
 .arch .ext > div { border-style: dashed; background: none; }
 .mile.done { border-left: 3px solid var(--ac); } .mile.next { border-left: 3px solid var(--amber); } .mile.then { border-left: 3px solid var(--blue); } .mile.later { border-left: 3px dashed var(--hair-3); }
 
+/* A structure with a note at the end of each line: the map of the manual, the flow, the package, a folder */
+.tree { container-type: inline-size; margin: 0 0 22px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: var(--fill); font-size: 14px; line-height: 1.5; }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul ul { margin: 0 0 0 13px; padding-left: 9px; }
+.tree li { position: relative; margin: 0; }
+.tree ul ul > li::before { content: ""; position: absolute; left: -9px; top: 0; width: 8px; height: 15px; border-left: 1px solid var(--hair-3); border-bottom: 1px solid var(--hair-3); border-bottom-left-radius: 4px; }
+.tree ul ul > li:not(:last-child)::after { content: ""; position: absolute; left: -9px; top: 0; bottom: 0; border-left: 1px solid var(--hair-3); }
+.tree > ul > li:has(> ul) + li, .tree > ul > li + li:has(> ul) { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.tree .row { display: flex; align-items: baseline; gap: 12px; padding: 4px 8px; border-radius: 7px; }
+.tree .row:hover { background: var(--fill); }
+.tree .name { flex: 0 0 calc(var(--nc) - var(--d) * 22px); display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--ink); }
+.tree .name > span { min-width: 0; overflow-wrap: anywhere; }
+.tree .name > i { flex: 1; min-width: 10px; height: 1px; align-self: center; border-bottom: 1px dotted var(--hair-3); }
+.tree .solo .name { flex: 1; }
+.tree .branch .name { font-weight: 600; }
+.tree .note { flex: 1; min-width: 0; color: var(--ink-3); }
+.tree .note i { margin-left: 4px; font: 500 10.5px/1.6 var(--mono); font-style: normal; letter-spacing: .03em; color: var(--ink-4); white-space: nowrap; }
+.tree .note i.ro { color: var(--ac-hi); } .tree .note i.rw { color: var(--amber); }
+.tree .f { font: 450 13px/1.5 var(--mono); white-space: pre-wrap; }
+.tree code { background: none; padding: 0; font-size: 13px; }
+@container (max-width: 560px) {
+  .tree .row, .tree .name { display: block; }
+  .tree .name > i { display: none; }
+  .tree .note { display: block; font-size: 13px; }
+}
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 64px 0 0; }
 .pager a { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--hair-2); color: var(--ink); }
 .pager a:hover { border-color: rgb(var(--ac-rgb) / .55); text-decoration: none; }
@@ -255,7 +258,6 @@ a.screen:hover code { background: var(--ac-soft); }
   article { padding: 28px 18px 64px; }
   h1 { font-size: 28px; } .lede { font-size: 16.5px; }
   h2 { margin-top: 40px; font-size: 20.5px; }
-  .cards, .cards.three, .stat { grid-template-columns: 1fr; } .stat { grid-template-columns: 1fr 1fr; }
   .copy { opacity: 1; } .code[data-lang]::before { display: none; }
   .pager { grid-template-columns: 1fr; }
   td, th { padding: 9px 11px; }

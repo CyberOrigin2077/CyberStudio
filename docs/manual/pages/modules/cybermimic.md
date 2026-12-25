@@ -1,6 +1,7 @@
 ---
 screen: /mimic
 summary: Learns one policy per step in physics simulation, puts the person and the policy on one clock, and reports where one step does not run on into the next.
+note: One policy per step, and where the chain breaks
 nav: CyberMimic
 kind: guide
 source: docs/IN_DEPTH.md

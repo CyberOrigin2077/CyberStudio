@@ -1,6 +1,7 @@
 ---
 screen: /try
 summary: One hand, one piece, one circle. Watch a grip fail, try another, then change only the standard and see the same motion judged again.
+note: Browser · 2 min · one grasp, judged twice
 nav: 1 · One task on the first screen
 time: 2 minutes
 needs: A browser. Nothing to install

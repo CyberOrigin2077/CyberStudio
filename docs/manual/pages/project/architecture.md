@@ -1,5 +1,6 @@
 ---
 summary: How the parts fit: the components, the modules of the package, the flow of data, and where things are stored.
+note: How the parts fit, and where things are stored
 nav: Architecture
 kind: project
 source: docs/ARCHITECTURE.md

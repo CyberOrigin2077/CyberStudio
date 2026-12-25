@@ -1,6 +1,7 @@
 ---
 screen: /scribe
 summary: Labels the recording, cuts it into steps where a touch starts and ends, and moves the motion onto CyberDex with a contact plan.
+note: Labels, steps cut by touch, motion onto CyberDex
 nav: CyberScribe
 kind: guide
 source: docs/IN_DEPTH.md

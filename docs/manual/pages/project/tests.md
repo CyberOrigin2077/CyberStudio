@@ -1,5 +1,6 @@
 ---
 summary: The four test suites, what each one checks, and how to run them.
+note: The four test suites, and how to run them
 nav: Tests
 kind: project
 source: docs/IN_DEPTH.md

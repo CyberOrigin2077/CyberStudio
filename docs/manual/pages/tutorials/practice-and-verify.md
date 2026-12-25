@@ -1,6 +1,7 @@
 ---
 screen: /workspace
 summary: Practice the 12-stage chain, re-run its certificate, and put the result on a board that the environment scores.
+note: Laptop · 5 min · a certificate anyone can re-run
 nav: 5 · Practice, verify, enter the arena
 time: 5 minutes
 needs: CyberStudio installed. No physics packages

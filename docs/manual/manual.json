@@ -4,11 +4,11 @@
   "branch": "main",
   "live": "https://cyberorigin2077.github.io/CyberStudio/",
   "sections": [
-    {"title": "Get started", "pages": ["index", "start/install", "start/quickstart", "start/concepts"]},
-    {"title": "Tutorials", "pages": ["tutorials/index", "tutorials/first-screen", "tutorials/first-policy", "tutorials/budgeted-task", "tutorials/connect-agent", "tutorials/practice-and-verify", "tutorials/attributes", "tutorials/static-copy"]},
-    {"title": "Modules", "pages": ["modules/index", "modules/cyberdata", "modules/cyberscribe", "modules/cyberphysics", "modules/cybermimic", "modules/cybermemory", "modules/cyberagent", "modules/first-screen", "modules/arena", "modules/skill-packages"]},
-    {"title": "Reference", "pages": ["reference/index", "reference/mcp", "reference/cli", "reference/http", "reference/python", "reference/formats", "reference/events", "reference/evidence"]},
-    {"title": "Project", "pages": ["project/milestones", "project/status", "project/architecture", "project/tests", "project/faq"]}
+    {"title": "Get started", "say": "Get it running and learn the words", "pages": ["index", "start/install", "start/quickstart", "start/concepts"]},
+    {"title": "Tutorials", "say": "Do one small thing from start to end", "pages": ["tutorials/index", "tutorials/first-screen", "tutorials/first-policy", "tutorials/budgeted-task", "tutorials/connect-agent", "tutorials/practice-and-verify", "tutorials/attributes", "tutorials/static-copy"]},
+    {"title": "Modules", "say": "One part: what it takes in and what it hands on", "pages": ["modules/index", "modules/cyberdata", "modules/cyberscribe", "modules/cyberphysics", "modules/cybermimic", "modules/cybermemory", "modules/cyberagent", "modules/first-screen", "modules/arena", "modules/skill-packages"]},
+    {"title": "Reference", "say": "Look up a tool, a command or an address", "pages": ["reference/index", "reference/mcp", "reference/cli", "reference/http", "reference/python", "reference/formats", "reference/events", "reference/evidence"]},
+    {"title": "Project", "say": "What is done, what is next, what is not verified", "pages": ["project/milestones", "project/status", "project/architecture", "project/tests", "project/faq"]}
   ],
   "aliases": {
     "README.md#quick-start": "start/quickstart",

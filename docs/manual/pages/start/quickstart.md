@@ -1,5 +1,6 @@
 ---
 summary: Make a body, open the screens, practice once, read the report. Five minutes, no GPU.
+note: A body, the screens, one practice · 5 min
 time: 5 minutes
 needs: CyberStudio installed
 evidence: `surrogate` (a practice model, no physics)

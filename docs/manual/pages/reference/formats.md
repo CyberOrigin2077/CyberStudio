@@ -1,5 +1,6 @@
 ---
 summary: The files CyberStudio reads and writes, the schema each one carries, and where a body keeps its own.
+note: The files it reads and writes, and their schemas
 nav: Files and formats
 kind: reference
 source: docs/IN_DEPTH.md

@@ -1,5 +1,6 @@
 ---
 summary: What works today, what does not, and what has not been verified yet. Read this before you rely on anything.
+note: What works today, and what does not
 nav: What works today
 kind: project
 source: docs/IN_DEPTH.md
