@@ -7,7 +7,8 @@
                                A reference that cannot be opened is never replaced by another task.
    Challenge.judge(cell, checks, circleMm)
                                the verdict of one rollout from what was measured, with the circle of the level or
-                               one of your own. Lifting and carrying are read as the rollout decided them. */
+                               one of your own. Lifting and carrying are read as the rollout decided them.
+   Challenge.next(state)       the one next step to offer after a result, with the sentence that goes with it */
 (() => {
   'use strict';
   const REF = /^([a-z0-9]+(?:-[a-z0-9]+)*?)-(\d{1,3})-(\d{1,3})(?:@([0-9a-f]{8,64}))?$/;
@@ -28,5 +29,32 @@
     const placed = cell.final_xy_mm <= limit && cell.final_speed_mm_s <= checks.placed.final_speed_max_m_s * 1000;
     return { lifted: !!cell.lifted, carried: !!cell.carried, placed, ok: !!cell.lifted && !!cell.carried && placed };
   }
-  window.Challenge = { list, resolve, judge };
+  /* What a visitor is offered after a result: one sentence and one action. `x` is what the page knows:
+       loaded    a rollout is on show          known     its verdict is on the page
+       ok        that verdict                  act       'run' when the hand moved last, 'standard' when the circle did
+       before    the verdict of the run on show before this one, under the same circle (null when there was none)
+       pair      the challenge has a second grip            otherFails  that grip was watched and fails here too
+       circle, official, tighter (the next smaller step, or null), officialOk (the verdict of the level itself)
+     A missing rollout is not a failure, and one cell that passes is not a skill: both are said as they are. */
+  function next(x) {
+    const mine = x.circle !== x.official, under = mine ? `your ${x.circle} mm circle` : `the ${x.official} mm circle of the level`;
+    if (!x.loaded) return { id: 'no-recording', action: 'play', label: 'Open the full level', say: 'This copy holds no recording to show here, so there is nothing to judge. That is not a failure of the hand.' };
+    if (!x.known) return { id: 'watching', action: x.pair ? 'grip' : null, label: 'Try another grip', say: '' };
+    if (x.ok) {
+      const id = x.act === 'run' && x.before === false ? 'improved' : 'passed';
+      const lead = (id === 'improved' ? 'Better: this grip passes where the last one failed, from the same start and under the same rules.' : `It passes under ${under}.`) + ' One cell of the level passes. That is not the skill.';
+      return x.tighter != null ? { id, action: 'stricter', label: `Make it stricter: ${x.tighter} mm`, say: lead + ' Next: ask for more.' }
+        : { id, action: 'share', label: 'Copy a link to this challenge', say: lead + ' The circle cannot get smaller. Next: hand it on.' };
+    }
+    if (x.act === 'run' && x.before === true) return { id: 'regressed', action: 'grip', label: 'Go back to the grip that passed', say: `Worse: the last grip passed under ${under}, and this one fails.` };
+    if (x.act === 'run' && x.before === false) return mine
+      ? { id: 'no-improvement', action: 'reset', label: `Reset to ${x.official} mm`, say: `No improvement: this grip fails under ${under}, and so did the last one. Next: the circle of the level.` }
+      : { id: 'no-improvement', action: 'play', label: 'Open the full level', say: 'No improvement: this grip fails as well, and this copy holds no other recording of this cell. Next: every cell of the level, and a policy of your own.' };
+    if (x.act === 'standard' && x.officialOk) return x.otherFails || !x.pair
+      ? { id: 'your-standard', action: 'share', label: 'Copy a link to this challenge', say: `No recorded grip passes ${under}. The level itself still passes this run. Next: send it to someone who can do better.` }
+      : { id: 'your-standard', action: 'grip', label: 'Try the other grip under this circle', say: `It fails only under ${under}. Next: the other grip, under the same circle.` };
+    return x.pair ? { id: 'failed', action: 'grip', label: 'Try another grip', say: 'Next: the same task, from the same start, with another grip.' }
+      : { id: 'failed', action: 'play', label: 'Open the full level', say: 'This copy holds no second recording of this cell, so there is no other grip to switch to. Next: every cell of the level.' };
+  }
+  window.Challenge = { list, resolve, judge, next };
 })();

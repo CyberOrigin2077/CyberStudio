@@ -1,11 +1,12 @@
 /* The person's hand as recorded and CyberDex as simulated, drawn from `scribe-twin.json` and its arrays.
 
-   HandTwin(doc, buf, hosts, page) builds one scene per host and returns { frame(), invalidate(), views, ghost }.
+   HandTwin(doc, buf, hosts, page) builds one scene per host and returns { frame(), invalidate(), quality(), views, ghost }.
      ghost  the outline of the piece where the recording has it, in the CyberDex scene.
      hosts  { robot, human, glove }: elements. `human` and `glove` may be left out; then only CyberDex is drawn.
      page   what the page shows now, read on every frame: `s` seconds into the window, `run` the replay on show,
             `rows` the contact rows of that replay (or null), `peak` the force that lights a pad fully,
-            `hot` the site under the pointer (-1 for none), and `setHot(site)`.
+            `hot` the site under the pointer (-1 for none), and `setHot(site)`. Two optional switches:
+            `still` keeps the camera where it is, `lite` draws at a lower resolution.
    Both scenes share one camera: turning either turns the other, and both follow the same calm path. */
 (() => {
   'use strict';
@@ -69,13 +70,15 @@
       support.computeLineDistances(); support.position.set((box.max.x + box.min.x) / 2, (box.max.y + box.min.y) / 2, box.min.z / 2); world.add(CyberStage.decor(support));
       const controls = new THREE.OrbitControls(cam, renderer.domElement);
       Object.assign(controls, { enableDamping: true, dampingFactor: .14, enablePan: false, minDistance: .16, maxDistance: 1.1, maxPolarAngle: Math.PI * .49 });
-      new ResizeObserver(() => {
+      // A page that sets `lite` draws one pixel per CSS pixel: a quarter of the work on a phone.
+      const fit = () => {
         const w = host.clientWidth || 320, h = host.clientHeight || 240;
         cam.aspect = w / h; cam.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio || 1))); renderer.setSize(w, h, false);
+        renderer.setPixelRatio(page.lite ? 1 : Math.min(2, Math.max(1.5, devicePixelRatio || 1))); renderer.setSize(w, h, false);
         const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); post.resize(sz.x, sz.y); dirty = true;
-      }).observe(host);
-      return { host, renderer, scene, cam, post, world, piece, controls };
+      };
+      new ResizeObserver(fit).observe(host);
+      return { host, renderer, scene, cam, post, world, piece, controls, fit };
     }
     const B = stage(hosts.robot), A = hosts.human ? stage(hosts.human) : null, views = A ? [A, B] : [B];
     // one camera for all: turning either scene turns the other
@@ -203,14 +206,17 @@
           g.userData.a.scale.set(.0011, L - hd, .0011); g.userData.b.scale.set(.0028, hd, .0028); g.userData.b.position.y = L - hd;
         }
       });
-      // the camera follows one calm path, the same for every scene
-      const next = lookAt(k).sub(seen);
-      mirroring = true; for (const v of views) { v.cam.position.add(next); v.controls.target.add(next); } mirroring = false;
-      seen = lookAt(k);
+      // the camera follows one calm path, the same for every scene; a page that sets `still` keeps it where it is
+      if (!page.still) {
+        const next = lookAt(k).sub(seen);
+        mirroring = true; for (const v of views) { v.cam.position.add(next); v.controls.target.add(next); } mirroring = false;
+        seen = lookAt(k);
+      }
     }
     return {
-      views, ghost,
+      views, ghost, lookAt,
       invalidate() { dirty = true; },
+      quality() { for (const v of views) v.fit(); },   // after the page changed `lite`
       frame() {
         for (const v of views) v.controls.update();
         if (!dirty) return;

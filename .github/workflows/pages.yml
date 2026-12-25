@@ -33,6 +33,10 @@ jobs:
         working-directory: CyberAgent
         run: python3 -m unittest discover -s tests -p 'test_pages.py'
       - name: Build the static copy
+        env:
+          # The address of the receiver of the first-screen events (CyberAgent/packaging/events-worker).
+          # While the variable is not set the copy sends nothing.
+          CYBERSTUDIO_EVENTS_URL: ${{ vars.CYBERSTUDIO_EVENTS_URL }}
         run: python3 CyberAgent/packaging/pages.py --base "${{ steps.pages.outputs.base_path }}" --out _site
       - uses: actions/upload-pages-artifact@v3
         with:

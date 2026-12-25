@@ -144,12 +144,42 @@ const SCREENS = [
   await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
   check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
         && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
+  check('the copy offers no workspace to carry the challenge to, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | page |  | This copy counts nothing and sends nothing.',
+        await ev(`Events.where + ' | ' + document.getElementById('count').textContent`));
+  await ev(`window.__copied = []; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); document.getElementById('copy').click()`);
+  const sent = `/try/?c=${await ev(`C.ref`)}&run=random-search&circle=10&from=link`;
+  check('a link copied in the copy is the address of the copy, with the grip and the circle on show', await waitFor(`document.getElementById('copy-note').dataset.copied === '1'`, 8000)
+        && await ev(`[document.getElementById('link').textContent, window.__copied[0], document.getElementById('copy-note').dataset.where, document.getElementById('copy-note').textContent].join(' | ')`)
+          === `${BASE}${sent} | ${BASE}${sent} | copy | Copied. It opens in any browser with nothing to install, on this grip and this circle.`, await ev(`document.getElementById('link').textContent`));
+  await ev(`try { localStorage.removeItem('cyberstudio.try'); sessionStorage.clear(); } catch (e) {}`);
+  await open(sent);
+  check('the link opens in the copy on what was sent, and says so', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`[document.body.dataset.relay, document.body.dataset.run, document.body.dataset.circle, document.getElementById('relay').dataset.kind, document.getElementById('relay').dataset.same, /^Sent to you\\./.test(document.getElementById('relay').textContent)].join(' ')`) === '1 random-search 10 link 1 true',
+        await ev(`location.search`));
+  await ev(`document.getElementById('skip').click()`);
+  await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  await ev(`document.getElementById('reset').click()`);
+  check('what is changed there is the visitor\'s own, and the address still holds what was sent', await ev(`[document.body.dataset.circle, document.getElementById('relay').dataset.same, new URLSearchParams(location.search).get('sent'), Events.log.map(e => e.name).join(',')].join(' ')`) === '40 0 random-search~10 relay_open,result_viewed', await ev(`location.search`));
   await sleep(800);
   check('the first screen asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   const cell = await ev(`C.condition.rung + '-' + C.condition.start`), ref = await ev(`C.id`);
   await ev(`location.href = document.getElementById('to-play').href`);
   check('the full level opens from Try on the cell of the challenge', await waitFor(`document.body.dataset.ready === 'play' && location.pathname === '${ROOT}/play/' && !!document.querySelector('#grid .c.on')`, 60000)
         && await ev(`document.querySelector('#grid .c.on').dataset.cell`) === cell, await ev(`location.href`));
+  check('Play of the copy keeps the way back to the first screen and offers no workspace', await ev(`document.getElementById('to-try').pathname + ' ' + new URLSearchParams(document.getElementById('to-try').search).get('c') + ' ' + !document.getElementById('to-workspace')`) === `${ROOT}/try/ ${await ev(`dares.challenges.find(c => c.id === '${ref}').ref`)} true`,
+        await ev(`document.getElementById('to-try').href`));
+  const quiet = errors.length;
+  const blind = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })()` });
+  await open('/try/');
+  check('a browser that cannot draw in 3D gets the pictures of the copy', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.twin === 'pictures'`, 60000)
+        && await waitFor(`document.getElementById('still').naturalWidth > 0`, 10000) && await ev(`new URL(document.getElementById('still').src).pathname.startsWith('${ROOT}/assets/play/frames/') && /PICTURES/.test(document.getElementById('kind-chip').textContent)`),
+        await ev(`document.body.dataset.twin + ' ' + document.getElementById('still').src`));
+  await ev(`document.getElementById('skip').click()`);
+  await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  await sleep(800);
+  check('the pictures ask for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blind.identifier });
+  for (let i = errors.length - 1; i >= quiet; i--) if (/WebGL/i.test(errors[i])) errors.splice(i, 1);   // the 3D library says that it found no WebGL: that is the case under test
   await open(`/try/?c=${ref}@00000000`);
   check('the copy refuses a link made with another version of the level', await waitFor(`document.body.dataset.ready === 'try'`, 30000)
         && await ev(`document.body.dataset.state + ' ' + document.body.dataset.reason + ' ' + document.getElementById('try').hidden`) === 'refused version true', await ev(`document.getElementById('refused-why').textContent.slice(0, 100)`));

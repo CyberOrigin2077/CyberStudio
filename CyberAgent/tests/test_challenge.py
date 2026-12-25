@@ -2,6 +2,7 @@
 
 import copy
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -40,7 +41,9 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual((c["pair"]["first"], c["pair"]["other"]), ("reference", "random-search"))
         self.assertEqual((by["reference"]["verdict"]["ok"], by["random-search"]["verdict"]["ok"]), (False, True))
         self.assertNotEqual(by["reference"]["label"], by["random-search"]["label"])
-        self.assertEqual(c["links"], {"try": f"/try?c={c['ref']}", "play": f"/play?c={c['ref']}"})
+        self.assertEqual(c["links"], {"try": f"/try?c={c['ref']}", "play": f"/play?c={c['ref']}", "workspace": f"/workspace?c={c['ref']}",
+                                      "public": f"{challenge.PUBLIC_COPY}/try/?c={c['ref']}", "public_list": f"{challenge.PUBLIC_COPY}/api/play/challenge.json"})
+        self.assertTrue(challenge.PUBLIC_COPY.startswith("https://"))   # a link handed to another person never points at this machine
 
     def test_the_two_rollouts_were_made_under_the_same_conditions(self):
         c = self.first
@@ -176,6 +179,170 @@ class ScreenTests(unittest.TestCase):
             status, out = _env.http_json(self.base + "/api/play/challenge?c=" + bad)
             self.assertEqual((status, out["reason"], out["ref"]), (404, reason, bad), out)
             self.assertNotIn("runs", out)
+
+
+class FramesTests(unittest.TestCase):
+    """Pictures of the rollouts, for a browser that cannot draw in 3D."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.level = load_level()
+        cls.all = challenge.builtin()
+        cls.first = next(c for c in cls.all["challenges"] if c["id"] == cls.all["default"])
+
+    def test_the_default_challenge_has_pictures_of_both_rollouts_made_from_this_version(self):
+        c = self.first
+        self.assertEqual(c["frames"], f"/assets/play/frames/{c['id']}.json")
+        doc = json.loads((WEB_ROOT / c["frames"].lstrip("/")).read_text(encoding="utf-8"))
+        self.assertEqual((doc["schema"], doc["challenge"], doc["level_sha256"], doc["circle_mm"]), ("cyberstudio.frames/v1", c["id"], self.level.fingerprint(), c["adjustable"][0]["official"]))
+        self.assertEqual(set(doc["runs"]), {r["id"] for r in c["runs"]})
+        for run in c["runs"]:
+            took, seconds = doc["runs"][run["id"]], rollout(run)["steps"] * rollout(run)["step_s"]
+            self.assertEqual(len(took["times"]), len(took["files"]))
+            self.assertGreaterEqual(len(took["files"]), 8)
+            self.assertEqual(took["times"], sorted(took["times"]))
+            self.assertEqual(took["times"][0], 0)
+            self.assertAlmostEqual(took["times"][-1], seconds, places=2)   # the last picture is the end of the run, where the verdict is read
+            for name in took["files"]:
+                self.assertTrue(name.startswith("/assets/play/frames/"), name)
+                self.assertEqual((WEB_ROOT / name.lstrip("/")).read_bytes()[:2], b"\xff\xd8", name)
+        size = sum(p.stat().st_size for p in (PLAY / "frames").iterdir())
+        self.assertLess(size, 1_500_000)   # they ship with the package
+
+    def test_pictures_of_another_version_of_the_level_are_not_offered(self):
+        c = self.first
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "assets" / "play" / "frames"
+            folder.mkdir(parents=True)
+            with mock.patch.object(challenge, "WEB_ROOT", Path(tmp)):
+                self.assertIsNone(challenge.describe(self.level, c["condition"]["rung"], c["condition"]["start"])["frames"])   # no manifest
+                (folder / f"{c['id']}.json").write_text(json.dumps({"level_sha256": "0" * 64}), encoding="utf-8")
+                self.assertIsNone(challenge.describe(self.level, c["condition"]["rung"], c["condition"]["start"])["frames"])
+                (folder / f"{c['id']}.json").write_text("not json", encoding="utf-8")
+                self.assertIsNone(challenge.describe(self.level, c["condition"]["rung"], c["condition"]["start"])["frames"])
+                (folder / f"{c['id']}.json").write_text(json.dumps({"level_sha256": self.level.fingerprint()}), encoding="utf-8")
+                self.assertEqual(challenge.describe(self.level, c["condition"]["rung"], c["condition"]["start"])["frames"], c["frames"])
+
+    def test_a_challenge_without_pictures_says_so(self):
+        for c in self.all["challenges"]:
+            if c["id"] != self.all["default"]:
+                self.assertIsNone(c["frames"], c["id"])
+
+
+NEXT_STEP = """
+globalThis.window = globalThis;
+await import(process.argv[1]);
+const base = { loaded: true, known: true, pair: true, circle: 40, official: 40, tighter: 20, officialOk: false, otherFails: false };
+const cases = {
+  watching: { ...base, known: false }, alone_watching: { ...base, known: false, pair: false },
+  improved: { ...base, ok: true, act: 'run', before: false, officialOk: true },
+  passed: { ...base, ok: true, act: 'run', before: null, officialOk: true },
+  passed_smallest: { ...base, ok: true, act: 'standard', circle: 5, tighter: null, officialOk: true },
+  regressed: { ...base, ok: false, act: 'run', before: true },
+  no_improvement: { ...base, ok: false, act: 'run', before: false },
+  no_improvement_yours: { ...base, ok: false, act: 'run', before: false, circle: 10 },
+  yours_other_untried: { ...base, ok: false, act: 'standard', circle: 10, officialOk: true },
+  yours_none_passes: { ...base, ok: false, act: 'standard', circle: 10, officialOk: true, otherFails: true },
+  failed: { ...base, ok: false, act: 'run', before: null }, failed_alone: { ...base, ok: false, act: 'run', before: null, pair: false },
+  no_recording: { loaded: false },
+};
+console.log(JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, x]) => [k, Challenge.next(x)]))));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not on this machine")
+class NextStepTests(unittest.TestCase):
+    """After a result the page offers one next step. The rule is in challenge.js and is run here in Node."""
+
+    @classmethod
+    def setUpClass(cls):
+        ran = subprocess.run([shutil.which("node"), "--input-type=module", "-e", NEXT_STEP, str(WEB_ROOT / "assets" / "challenge.js")], capture_output=True, text=True, timeout=60)
+        if ran.returncode:
+            raise AssertionError(ran.stderr[-600:])
+        cls.out = json.loads(ran.stdout)
+
+    def test_every_outcome_has_one_step_and_one_sentence(self):
+        got = {k: (v["id"], v["action"]) for k, v in self.out.items()}
+        self.assertEqual(got, {
+            "watching": ("watching", "grip"), "alone_watching": ("watching", None),
+            "improved": ("improved", "stricter"), "passed": ("passed", "stricter"), "passed_smallest": ("passed", "share"),
+            "regressed": ("regressed", "grip"), "no_improvement": ("no-improvement", "play"), "no_improvement_yours": ("no-improvement", "reset"),
+            "yours_other_untried": ("your-standard", "grip"), "yours_none_passes": ("your-standard", "share"),
+            "failed": ("failed", "grip"), "failed_alone": ("failed", "play"), "no_recording": ("no-recording", "play"),
+        })
+        for key, step in self.out.items():
+            self.assertEqual(set(step), {"id", "action", "label", "say"}, key)
+            self.assertTrue(step["label"], key)
+            if key not in ("watching", "alone_watching"):
+                self.assertTrue(step["say"].endswith("."), key)
+
+    def test_no_recording_is_not_called_a_failure_and_one_cell_is_not_called_a_skill(self):
+        out = self.out
+        self.assertIn("not a failure", out["no_recording"]["say"])
+        self.assertNotIn("fail", out["no_recording"]["say"].replace("not a failure", ""))
+        for key in ("improved", "passed", "passed_smallest"):
+            self.assertIn("One cell of the level passes. That is not the skill.", out[key]["say"], key)
+            self.assertNotRegex(out[key]["say"].lower(), r"master|learned|solved|can now", key)
+        self.assertTrue(out["regressed"]["say"].startswith("Worse:"))
+        self.assertTrue(out["no_improvement"]["say"].startswith("No improvement:"))
+        self.assertTrue(out["improved"]["say"].startswith("Better:"))
+        self.assertIn("The level itself still passes this run", out["yours_none_passes"]["say"])
+
+
+class ChatTests(unittest.TestCase):
+    """The workspace chat drives another task. Asked for the physics level it says so, and runs nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        from cyberstudio.server import route_natural_chat
+        from cyberstudio.workspace import PhysicalWorkspace
+        cls.ask = staticmethod(route_natural_chat)
+        cls.ws = PhysicalWorkspace("carried")
+        cls.ws.ensure_initialized()
+        cls.ref = next(c for c in challenge.builtin()["challenges"] if c["id"] == challenge.builtin()["default"])["ref"]
+
+    def untouched(self, before):
+        after = self.ws.load_state()
+        for key in ("last_report", "active_skill", "budget_spent_usd", "practice_runs", "skills"):
+            self.assertEqual(after.get(key), before.get(key), key)
+
+    def test_a_carried_challenge_is_named_and_nothing_is_run(self):
+        before = self.ws.load_state()
+        for message in ("try the other grip on this piece", "play this challenge", "can you get the piece inside the circle?", f"run {self.ref}", "practice pinch-2-1 overnight"):
+            out = self.ask(self.ws, message, challenge=self.ref)
+            self.assertEqual(out["action"], {"type": "unsupported", "task": "physics_level", "challenge": self.ref, "play": f"/play?c={self.ref}"}, message)
+            self.assertIn("Nothing was run.", out["reply"])
+            self.assertIn("did not start Assembling Christmas in its place", out["reply"])
+            self.assertIn(self.ref, out["reply"])
+            self.untouched(before)
+        self.assertEqual(self.ws.load_state()["chat_log"][-1]["text"], out["reply"])   # the answer is in the chat, where it was asked
+
+    def test_a_challenge_named_in_the_message_needs_no_carried_one(self):
+        out = self.ask(self.ws, "open pinch-2-1 please")
+        self.assertEqual((out["action"]["type"], out["action"]["challenge"]), ("unsupported", self.ref))
+        out = self.ask(self.ws, "play the physics level")
+        self.assertEqual((out["action"]["type"], out["action"]["challenge"], out["action"]["play"]), ("unsupported", None, "/play"))
+
+    def test_a_challenge_this_copy_cannot_open_is_said_as_it_is(self):
+        before = self.ws.load_state()
+        out = self.ask(self.ws, "try another grip", challenge="pinch-2-1@00000000")
+        self.assertEqual((out["action"]["type"], out["action"]["challenge"]), ("unsupported", None))
+        self.assertIn("cannot be opened here", out["reply"])
+        self.assertIn("version", out["reply"])
+        self.untouched(before)
+
+    def test_the_task_of_this_chat_is_not_taken_for_the_physics_level(self):
+        for message in ("practice the whole task overnight", "where does it break?", "replay the 12 stages", "grab the knife", "report 2024-12-24"):
+            out = self.ask(self.ws, message)
+            self.assertNotEqual((out["action"] or {}).get("type"), "unsupported", message)
+        # With a carried challenge the words of this chat still mean this chat.
+        out = self.ask(self.ws, "where does it break?", challenge=self.ref)
+        self.assertNotEqual((out["action"] or {}).get("type"), "unsupported")
+
+    def test_a_message_the_chat_cannot_run_says_that_nothing_was_run(self):
+        out = self.ask(self.ws, "fold my laundry")
+        self.assertIsNone(out["action"])
+        self.assertTrue(out["reply"].startswith("I found nothing in that message that I can run, so nothing was run."))
 
 
 if __name__ == "__main__":

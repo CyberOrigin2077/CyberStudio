@@ -1,7 +1,7 @@
 // Added to every screen of the static copy. The screens are written for the local app; these lines send the
 // addresses the app answers with a program to the files the build wrote in their place.
 (() => {
-  const BASE = '__BASE__';
+  const BASE = '__BASE__', EVENTS = '__EVENTS__';
   function file(address) {
     let url;
     try { url = new URL(address, location.href); } catch (e) { return address; }
@@ -31,4 +31,6 @@
   const point = e => { const a = e.target instanceof Element && e.target.closest('a[href*="/api/"]'); if (a) a.href = file(a.href); };
   for (const type of ['pointerdown', 'focusin', 'click', 'auxclick', 'contextmenu']) document.addEventListener(type, point, true);
   document.documentElement.dataset.static = BASE || '/';
+  // The address of the receiver of the first-screen events. A copy built without one sends nothing.
+  if (EVENTS) document.documentElement.dataset.events = EVENTS;
 })();
