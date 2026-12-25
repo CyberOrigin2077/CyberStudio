@@ -1,6 +1,8 @@
 # The CyberStudio manual
 
-A static site with tutorials, module guides and a reference, built from the files of this repository.
+A static site with tutorials, module guides and a reference, built from the files of this repository. It is published with the static copy of the screens: **https://cyberorigin2077.github.io/CyberStudio/manual/**
+
+![The first page of the manual: where the project stands, three steps from a real recording through simulation to a real hand, and where to start](../readme/manual.jpg)
 
 ```bash
 python3 docs/manual/build.py                 # writes docs/manual/_site
