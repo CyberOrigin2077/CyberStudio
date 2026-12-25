@@ -146,7 +146,7 @@ const SCREENS = [
   await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
   check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
         && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
-  check('the copy offers no workspace to carry the challenge to, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | page |  | This copy counts nothing and sends nothing.',
+  check('the copy offers no workspace to carry the challenge to and no search, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), document.getElementById('agent').hidden, Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | true | page |  | This copy counts nothing and sends nothing.',
         await ev(`Events.where + ' | ' + document.getElementById('count').textContent`));
   await ev(`window.__copied = []; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); document.getElementById('copy').click()`);
   const sent = `/try/?c=${await ev(`C.ref`)}&run=random-search&circle=10&from=link`;
@@ -216,7 +216,8 @@ const SCREENS = [
         && await ev(`!document.getElementById('open-screen') && /opens in the local app only/.test(document.querySelector('.go').textContent)`));
   await open('/manual/modules/');
   await waitFor(`document.body.dataset.ready === '1'`, 20000);
-  const named = await ev(`Promise.all([...new Set([...document.querySelectorAll('a.screen')].map(a => a.href))].map(u => fetch(u).then(r => r.status + ' ' + new URL(u).pathname))).then(a => a.filter(s => !s.startsWith('200 ')).join(' | ') + '#' + a.length)`);
+  // One after another: a burst of connections is more than a small server on a laptop takes.
+  const named = await ev(`(async () => { const a = []; for (const u of new Set([...document.querySelectorAll('a.screen')].map(s => s.href))) a.push(await fetch(u).then(r => r.status + ' ' + new URL(u).pathname)); return a.filter(s => !s.startsWith('200 ')).join(' | ') + '#' + a.length; })()`);
   check('every screen the manual names is in the copy', /^#\d+$/.test(named) && Number(named.slice(1)) >= 10, named);
   await ev(`document.getElementById('search-open').click()`);
   await ev(`(() => { const q = document.getElementById('q'); q.value = 'budget'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
