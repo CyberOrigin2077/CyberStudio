@@ -49,8 +49,9 @@ STATES = ("running", "completed", "no_improvement", "stopped", "error")
 MAY_CHANGE = "the policy only: one offset on the joint targets, held from the first touch to the release"
 RUNS_IN = ("It runs inside the CyberStudio program on this machine. Closing the page does not stop it; "
            "stopping that program does, and then it can go on from what was finished.")
-_ID = re.compile(r"^t-[0-9a-f]{10}$")
-_KEY = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
+# Matched whole, with fullmatch: `$` would also let a line break through at the end.
+_ID = re.compile(r"t-[0-9a-f]{10}")
+_KEY = re.compile(r"[A-Za-z0-9._-]{8,64}")
 # Told apart from another program with the same process id after a restart.
 BOOT = secrets.token_hex(4)
 STALE_S = 30.0
@@ -79,7 +80,7 @@ def folder(level_id: str) -> Path:
 
 
 def _file(level_id: str, task_id: str, kind: str = "json") -> Path:
-    if not _ID.match(str(task_id or "")):
+    if not _ID.fullmatch(str(task_id or "")):
         raise PlayError("A task id looks like t-0123456789.")
     return folder(level_id) / f"{task_id}.{kind}"
 
@@ -232,7 +233,7 @@ def get(level: Level, task_id: str) -> Dict[str, Any]:
 
 def _all(level: Level) -> List[Dict[str, Any]]:
     where = folder(level.id)
-    files = sorted((p for p in where.glob("t-*.json") if _ID.match(p.stem)), key=lambda p: p.stat().st_mtime, reverse=True) if where.is_dir() else []
+    files = sorted((p for p in where.glob("t-*.json") if _ID.fullmatch(p.stem)), key=lambda p: p.stat().st_mtime, reverse=True) if where.is_dir() else []
     return [doc for doc in (_read(p) for p in files[:60]) if doc and doc.get("schema") == SCHEMA]
 
 
@@ -516,7 +517,7 @@ def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, ca
     if rollouts is None or rollouts == "":
         raise PlayError("A task needs a budget: say how many simulations it may spend.")
     p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body)
-    key = str(key) if key and _KEY.match(str(key)) else None
+    key = str(key) if key and _KEY.fullmatch(str(key)) else None
     with _GATE:
         if key:
             same = next((d for d in _all(level) if d.get("key") == key), None)
