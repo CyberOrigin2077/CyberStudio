@@ -1,6 +1,7 @@
 ---
 screen: /attributes
 summary: Read the matrix of 24 ways for one hand to take 16 objects, and run one cell again on your machine.
+note: Laptop · 5 min · 24 ways to take 16 objects
 nav: 6 · Read the hand attributes
 time: 5 minutes
 needs: Nothing to read the matrix. `numpy` and `mujoco` to run a cell

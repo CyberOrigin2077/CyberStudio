@@ -1,6 +1,8 @@
 """The manual next to the app: what docs/manual/build.py writes for it, and how the local app serves it."""
 
+import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -73,6 +75,46 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(listed["alone"], listed["app"])
         self.assertEqual(listed["alone"], listed["static"])
         self.assertGreater(len(listed["alone"]), 60)
+
+    def test_the_first_page_is_a_tree_of_every_page_with_a_note_after_each(self):
+        html = self.page("alone", "")
+        self.assertIn('<div class="tree"', html)
+        for section in json.loads((SCRIPT.parent / "manual.json").read_text(encoding="utf-8"))["sections"]:
+            self.assertIn(f"<strong>{section['title']}</strong>", html)
+            self.assertIn(f'<span class="note">{section["say"]}</span>', html)
+            for name in section["pages"]:
+                if name == "index":
+                    continue
+                href = (name[:-len("index")] if name.endswith("/index") else name + "/")
+                row = re.search(r'<div class="row[^"]*" style="--d:[01]"><span class="name"><span><a href="' + re.escape(href) + r'">.*?</div>', html)
+                self.assertIsNotNone(row, name)
+                self.assertRegex(row.group(0), r'<span class="note">[^<]', name)
+        # The numbers in the notes are counted from the code by the same build.
+        self.assertRegex(html, r'<span class="note">\d+ tools an AI agent can call')
+        self.assertNotIn("{tools}", html)
+
+    def test_every_page_gives_the_note_the_tree_shows(self):
+        for path in sorted((SCRIPT.parent / "pages").rglob("*.md")):
+            head = path.read_text(encoding="utf-8").split("---", 2)[1]
+            note = re.search(r"^note: (.+)$", head, re.M)
+            self.assertIsNotNone(note, path.name)
+            self.assertLessEqual(len(note.group(1)), 80, path.name)
+
+    def test_structure_is_drawn_as_a_tree_and_not_as_typed_lines(self):
+        for path, least in (("tutorials", 7), ("modules", 30), ("reference", 15), ("reference/mcp", 28), ("reference/cli", 15), ("reference/http", 40), ("reference/python", 50)):
+            html = self.page("alone", path)
+            self.assertIn('<div class="tree"', html, path)
+            self.assertGreaterEqual(html.count('<span class="note">'), least, path)
+        # A folder listing drawn with box characters in a file of the repository becomes the same tree.
+        html = self.page("alone", "reference/formats")
+        self.assertIn('<div class="tree"', html)
+        self.assertNotIn("├──", html)
+        self.assertNotIn("└──", html)
+        self.assertIn('<span class="f">', html)
+        # A tool says in its line whether it changes anything.
+        html = self.page("alone", "reference/mcp")
+        self.assertIn('<i class="ro">reads only</i>', html)
+        self.assertIn('<i class="rw">changes state</i>', html)
 
 
 class ServedTests(unittest.TestCase):

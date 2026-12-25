@@ -1,6 +1,7 @@
 ---
 screen: /try
 summary: Add the server to Claude Code, check the connection in five separate steps, and hand the agent one task with a budget.
+note: Agent · 10 min · Claude Code holds the hands
 nav: 4 · Connect an AI agent
 time: 10 minutes
 needs: CyberStudio, and Claude Code on the same machine

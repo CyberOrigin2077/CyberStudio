@@ -1,5 +1,6 @@
 ---
 summary: Every tool of the MCP server, with its arguments, grouped by what it works on.
+note: {tools} tools an AI agent can call · from `mcp_server.py`
 nav: MCP tools
 kind: reference
 source: CyberAgent/cyberstudio/mcp_server.py

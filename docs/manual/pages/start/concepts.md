@@ -1,5 +1,6 @@
 ---
 summary: The dozen words the rest of the manual uses, each with what it is and where it lives.
+note: The dozen words every other page uses
 ---
 # Concepts
 

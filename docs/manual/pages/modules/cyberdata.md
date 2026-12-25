@@ -1,6 +1,7 @@
 ---
 screen: /data
 summary: The recording of a person and a 3D twin of its room. Every later module points back at a frame of it.
+note: One recording, five streams, a 3D twin of its room
 nav: CyberData
 kind: guide
 source: docs/IN_DEPTH.md

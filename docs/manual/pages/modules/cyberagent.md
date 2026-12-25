@@ -1,6 +1,7 @@
 ---
 screen: /workspace
 summary: The part an AI agent holds. A body is a folder, practice writes a certificate, and the same tools are a command line, a local app and an MCP server.
+note: The part an AI agent holds
 nav: CyberAgent
 kind: guide
 source: docs/IN_DEPTH.md

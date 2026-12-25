@@ -1,5 +1,6 @@
 ---
 summary: One package on the Python standard library. Two more packages only if you want contact physics.
+note: One package, Python 3.9 or newer · 3 min
 time: 3 minutes
 needs: Python 3.9 or newer
 ---

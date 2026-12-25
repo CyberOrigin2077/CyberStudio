@@ -1,6 +1,7 @@
 ---
 screen: /arena
 summary: Boards that the environment scores. Season 0 runs on the practice model, tests the mechanics and carries no ranking weight.
+note: Boards that the environment scores
 nav: Arena
 kind: guide
 source: docs/ARENA.md
