@@ -50,6 +50,9 @@
     return steps;
   }, []);
   const short = s => s.name.replace(/^Cyber/, '');
+  // The page of the manual about a stage, or about one view of it. The first page when nothing is named.
+  const DOCS = { data: 'modules/cyberdata/', scribe: 'modules/cyberscribe/', physics: 'modules/cyberphysics/', mimic: 'modules/cybermimic/', memory: 'modules/cybermemory/',
+    play: 'tutorials/first-policy/', attributes: 'tutorials/attributes/', bench: 'modules/cyberagent/', arena: 'modules/arena/' };
   // Finger pads first, as the glove orders them. The simulation tells the five pads and the palm apart.
   const SITES = ['thumb', 'index', 'middle', 'ring', 'little', 'inner_palm', 'center_palm', 'outer_palm', 'palm_edge', 'palm_heel', 'thumb_base'];
   const SITE_NAMES = ['Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Inner palm', 'Center palm', 'Outer palm', 'Palm edge', 'Palm heel', 'Thumb base', 'Palm'];
@@ -105,6 +108,8 @@
     const back = !stage ? null : first ? { href: first.href, name: short(first) } : at === 0 ? { href: '/', name: 'Pipeline' } : { href: STEPS[at - 1].at(-1).href, name: name(STEPS[at - 1]) };
     const next = !stage ? STEPS[0] : second ? [second] : STEPS[at + 1] || null;
     const other = stage && stage.pair ? STAGES.find(s => s.id === stage.pair) : null;
+    // The page of the manual about what is on screen: the view when it has one of its own, else the stage.
+    const doc = DOCS[opts.view] || DOCS[current] || '';
     const head = el('header', { class: 'top glass lit' }, [
       el('div', { class: 'brand' }, [
         el('a', { class: 'brand-home', href: '/', title: 'Pipeline' }, [
@@ -114,6 +119,7 @@
       ]),
       nav,
       el('div', { class: 'right' }, [
+        el('a', { class: 'btn step docs', id: 'flow-docs', href: '/manual/' + doc, title: doc ? 'The manual, at the page about this screen' : 'The manual: tutorials, guides and reference', text: 'Docs' }),
         back ? el('a', { class: 'btn step prev', id: 'flow-back', href: back.href, title: 'Back to ' + back.name, 'aria-label': 'Back to ' + back.name, text: '←' }) : null,
         next ? el('a', { class: 'btn btn-line step', id: 'flow-next', href: next[0].href, title: next.map(s => s.role).join(' · '), text: name(next) + ' →' })
           : el('a', { class: 'btn btn-line step', id: 'flow-next', href: '/scribe', title: 'What is kept comes back to the next annotation', text: 'Scribe ↺' }),

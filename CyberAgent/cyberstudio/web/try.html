@@ -196,8 +196,9 @@
   </a>
   <nav aria-label="More">
     <a href="/" id="nav-how">How it works</a>
+    <a href="/manual/" id="nav-docs">Docs</a>
     <a href="https://github.com/CyberOrigin2077/CyberStudio" id="nav-github" rel="noopener">GitHub</a>
-    <a href="https://github.com/CyberOrigin2077/CyberStudio#quick-start" id="nav-install" rel="noopener">Install</a>
+    <a href="/manual/start/install/" id="nav-install">Install</a>
   </nav>
 </header>
 <main class="try" id="try">
@@ -891,7 +892,7 @@ function drawHere() {
   $('here').replaceChildren(el('h4', { text: STATIC ? 'What this page can do' : 'On this machine' }),
     el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip, so nothing can try on its own here: that needs the app on your own machine, on a CPU. There a search, or your own AI app, tries inside a budget you allow.'
       : 'numpy and mujoco are not installed for the Python that runs this Studio, so this page replays recorded simulations and cannot run a new one.' }),
-    el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: 'https://github.com/CyberOrigin2077/CyberStudio#quick-start', rel: 'noopener', text: 'Install it' })]));
+    el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: '/manual/start/install/', text: 'Install it' })]));
 }
 // How the picture is drawn and what is counted, said where the fine print is.
 function setLite(on, how) {

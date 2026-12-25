@@ -99,7 +99,8 @@
   @media (max-width: 1320px) { #graph { column-gap: 22px; padding-inline: 18px; } }
   @media (max-width: 1200px) { .desk { grid-template-columns: minmax(0, 1fr) 292px; } #graph { column-gap: 18px; padding-inline: 14px; } .node { padding-inline: 13px; } .node b.name { font-size: 14px; } #graph > .node .role { display: none; } }
   @media (max-width: 1080px), (max-height: 600px) { #canvas { min-height: 1280px; } #graph { grid-template-columns: 1fr; row-gap: 16px; position: relative; padding: 96px 22px 30px; } #wire, .back-note { display: none; } }
-  @media (max-width: 560px) { .keys { left: 26px; right: auto; top: 76px; gap: 12px; } }
+  /* On a phone the title takes two lines, so the key goes under it and the first card starts lower. */
+  @media (max-width: 560px) { .title { right: 22px; } .keys { left: 26px; right: 22px; top: 102px; gap: 4px 12px; flex-wrap: wrap; } #graph { padding-top: 156px; } }
   @media (prefers-reduced-motion: reduce) { #wire .flow, #wire .back, .node, .loop { animation: none; } }
 </style>
 </head>

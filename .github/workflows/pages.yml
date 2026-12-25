@@ -7,6 +7,10 @@ on:
     branches: [main]
     paths:
       - 'CyberAgent/**'
+      # The manual in the copy is built from these.
+      - 'docs/**'
+      - 'README.md'
+      - 'MILESTONES.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

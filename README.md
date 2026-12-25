@@ -20,8 +20,8 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 
 <p align="center"><sub>The first screen of CyberStudio, and the whole project on one page: five modules, one loop, and on the right the state of the one run so far. Click the picture to open the live demo.</sub></p>
 
-> [!IMPORTANT]
-> **Everything a robot does here is simulation.** Nothing was measured on a physical robot. The video of the person is the recording the work starts from. It is source material, not a robot result.
+> [!NOTE]
+> **From a real recording, through simulation, to a real hand.** The work starts from a video of a real person, and the flow is built to end on a real CyberDex hand. In between it runs in simulation, with physics fitted to the recording where it can be. That is where the robot side stands today: the step onto a physical hand is not built yet, so no number here is a real-robot result, and each one says what kind of evidence it is.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -129,7 +129,7 @@ Every run teaches something the next run should not have to learn again: where t
 
 The flow ends on a real CyberDex hand. That step is not built. The screen draws it as an empty card, and the number of steps run on a real hand is 0. It stays in the picture because it is what every module before it is for, and because a flow drawn without its missing step would read as finished.
 
-**Without it,** everything here is simulation. That is where the project stands today.
+**Without it,** what was learned stays in simulation. That is where the project stands today, and this step is where it is headed.
 
 ### Two rules that run through every module
 
@@ -259,6 +259,8 @@ cyberstudio doctor           # check this machine; read-only
 ```
 
 Without installing: `cd CyberAgent && python3 run.py run --open`.
+
+The manual has tutorials, a guide to each module and a reference written from the code. An app started from a checkout, as in the line above, serves it at `/manual/`, and every screen has a **Docs** button that opens the page about it. To build the manual on its own: `python3 docs/manual/build.py --serve 8830`.
 
 `cyberstudio practice --seed 42` prints a report like this one. The numbers come from the practice model, and the report says so on its third line.
 
@@ -1214,7 +1216,7 @@ CyberStudio/
 │   ├── packaging/               the installer, the desktop bundle, the static copy
 │   └── tests/                   unit, browser, package and static-copy suites
 ├── CyberMimic/                  physics training and evaluation (Linux, NVIDIA GPU)
-├── docs/                        architecture, skill package format, arena, what each surface can do, and the pictures of this page
+├── docs/                        architecture, skill package format, arena, what each surface can do, the manual, and the pictures of this page
 ├── MILESTONES.md                the plan
 ├── LICENSE                      Apache-2.0, for code and the CyberDex hand model
 ├── LICENSE-DATA                 CC BY 4.0, for data, media and documentation
@@ -1229,10 +1231,10 @@ CyberStudio/
 cd CyberAgent
 python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 270 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 275 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 95 browser checks on the static copy
+node tests/e2e_pages.js                      # 103 browser checks on the static copy
 ```
 
 | Suite | What it covers |
@@ -1253,7 +1255,7 @@ The numbers the package README states about the hand attributes are tied to the 
 
 **Do I need a GPU?** No, not for anything in the laptop package: the screens, the agent side, the physics level and the hand attributes run on a processor. Only training with CyberMimic needs Linux and an NVIDIA GPU.
 
-**Is there a real robot behind any of this?** No. Everything a robot does here is simulation, and the [evidence table](#evidence-levels) says so in its last row. The person in the video is real.
+**Is there a real robot behind any of this?** Not yet. The person in the video is real, and the hand model is the geometry of the real CyberDex hand. What a robot does here today runs in simulation, and the [evidence table](#evidence-levels) says so in its last row. Running on a physical hand is the last step of the flow, and it is on the [roadmap](#next-then-later).
 
 **Can I run the 20 trained policies?** Not yet. They were trained outside this repository and the weights are not here. Making them re-runnable is the first item of [what comes next](#next-then-later). What you can run today is the practice model, the physics level, the hand attributes and the interactive scenes.
 
