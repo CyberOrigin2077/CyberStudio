@@ -569,12 +569,12 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ```bash
 python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed and the physics level, a task and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 297 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 330 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 106 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 107 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

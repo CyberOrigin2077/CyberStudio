@@ -856,7 +856,11 @@ function check(name, ok, detail = '') {
         && await ev(`[${text('agent-state')}, /^Stopped by hand after ${stopped.spent.rollouts} of 1500 simulations/.test(${text('agent-exit')}), ${text('agent-resume')}].join(' | ')`) === `STOPPED | true | Go on with the ${stopped.left} left`, await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
     await ev(`document.getElementById('agent-resume').click()`);
     const again = await waitFor(`${card}.state === 'running' && ${card}.task === '${tid2}'`, 15000);
-    await ev(`document.getElementById('agent-stop').click()`);
+    // The second stop is given from the keyboard: Stop is a button in the order of Tab, and Enter presses it.
+    const key = async (k, vk, text) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, text: type === 'keyDown' ? text : undefined, windowsVirtualKeyCode: vk }); };
+    const onStop = await ev(`(b => { b.focus(); return document.activeElement === b && b.tagName === 'BUTTON' && b.tabIndex === 0 && !b.disabled; })(document.getElementById('agent-stop'))`);
+    await key('Enter', 13, '\r');
+    check('Stop is a button the keyboard reaches, and Enter presses it', onStop && await waitFor(`${card}.state === 'stopped' || (b => !b || b.disabled)(document.getElementById('agent-stop'))`, 5000), String(onStop));
     const rested = await waitFor(`${card}.state !== 'running'`, 60000), after = (await latest()).task;
     check('a stopped task goes on inside the same grant: the same task, and what was spent before still counts', again && rested && after.id === tid2 && after.resumes === 1 && after.grant.rollouts === 1500 && after.spent.rollouts >= stopped.spent.rollouts && after.spent.rollouts <= 1500,
         `${after.state} ${after.exit} ${after.spent.rollouts}`);
@@ -904,13 +908,49 @@ function check(name, ok, detail = '') {
         && await ev(`[document.body.dataset.circle, plan.goal.circle_mm, plan.key === planKey(), plan.context_id, ${text('agent-target')}, document.getElementById('another').textContent].join(' | ')`)
           === `10 | 10 | true | ${await ev(`plan.context_id`)} | Your target 10 mm · Official 40 mm · Grip 2 | Let a search try: allow 300 simulations`
         && /^c-[0-9a-f]{16}$/.test(await ev(`plan.context_id`)) && await ev(`plan.goal.circle_mm`) === 10, await ev(`plan.goal.circle_mm + ' ' + ${text('agent-target')}`));
+    // The grip is changed while the plan for it is on its way. The buttons that would start a task are held, and
+    // back on the grip the page left, the plan of that grip is the one that counts: the late answer changes nothing.
+    await ev(`(() => { const f = window.fetch, w = window.__slow = { ref: 0, refDone: 0, nine: 0, nineDone: 0, id: '' };
+      window.fetch = (u, o) => { const k = /task\\/plan.*start_run=reference/.test(String(u)) ? 'ref' : /task\\/plan.*circle_mm=9(&|$)/.test(String(u)) ? 'nine' : '';
+        if (!k) return f(u, o);
+        w[k]++;
+        return new Promise(r => setTimeout(r, 5000)).then(() => f(u, o)).then(res => res.clone().json().then(d => { if (k === 'ref') w.id = d.context_id || ''; return res; }, () => res)).finally(() => setTimeout(() => { w[k + 'Done']++; }, 0)); }; })()`);
+    await ev(`choose(C.runs[0])`);
+    const heldBack = await waitFor(`document.body.dataset.run === 'reference' && window.__slow.ref >= 1 && (b => !!b && b.disabled)(document.getElementById('agent-start'))`, 10000);
+    const heldSay = await ev(`(b => [b.getAttribute('aria-busy'), b.textContent, planning(), plan.key === planKey(), ${text('agent-target')}].join(' | '))(document.getElementById('agent-start'))`);
+    await ev(`document.getElementById('agent-start').click(); agentStart()`);
+    const nothing = (await latest()).running === null && await ev(`${card}.state + ' ' + starting`) === 'idle false';
+    await ev(`finish(); choose(all().find(r => r.id === 'random-search'))`);
+    const freed = await waitFor(`document.body.dataset.run === 'random-search' && plan.key === planKey() && (b => !!b && !b.disabled && b.textContent === 'Allow 300 simulations and start')(document.getElementById('agent-start'))`, 4000);
+    const early = await ev(`window.__slow.refDone`);
+    await ev(`finish()`);
+    const lateIn = await waitFor(`window.__slow.refDone >= window.__slow.ref`, 15000);
+    await sleep(600);
+    const slowId = await ev(`window.__slow.id`);
+    check('while the plan of a grip that was just chosen is on its way nothing can be started, and back on the grip before, its plan counts and the late answer changes nothing',
+      heldBack && heldSay === 'true | Reading the plan … | true | false | Your target 10 mm · Official 40 mm · Grip 1' && nothing && freed && early === 0 && lateIn && /^c-[0-9a-f]{16}$/.test(slowId)
+        && await ev(`[plan.from, plan.key === planKey(), plan.context_id !== window.__slow.id, ${text('agent-target')}, document.getElementById('another').textContent, document.getElementById('another').disabled].join(' | ')`)
+          === 'random-search | true | true | Your target 10 mm · Official 40 mm · Grip 2 | Let a search try: allow 300 simulations | false',
+      `${heldBack} ${heldSay} ${nothing} ${freed} ${early} ${lateIn} ${slowId} ` + await ev(`plan.from + ' ' + ${text('agent-target')}`));
+    // The main button names a grant too. While the plan for a new circle is on its way a press on it starts nothing.
+    await ev(`setCircle(9)`);
+    const locked = await waitFor(`window.__slow.nine >= 1 && document.body.dataset.action === 'agent' && document.getElementById('another').disabled && document.getElementById('agent-start').disabled`, 10000);
+    await ev(`document.getElementById('another').click()`);
+    const still = (await latest()).running === null && await ev(`${card}.state + ' ' + starting`) === 'idle false';
+    await ev(`setCircle(10)`);
+    const unlocked = await waitFor(`plan.key === planKey() && !document.getElementById('another').disabled && !document.getElementById('agent-start').disabled`, 4000), early9 = await ev(`window.__slow.nineDone`);
+    const late9 = await waitFor(`window.__slow.nineDone >= window.__slow.nine`, 15000);
+    await sleep(600);
+    check('the main button is held with it: under a circle whose plan is still on its way a press starts nothing, and back under the circle before it is free at once',
+      locked && still && unlocked && early9 === 0 && late9 && await ev(`[plan.goal.circle_mm, plan.from, plan.key === planKey(), document.getElementById('another').disabled].join(' ')`) === '10 random-search true false',
+      `${locked} ${still} ${unlocked} ${early9} ${late9}`);
     await ev(`(() => { const f = window.fetch; window.__asked = []; window.fetch = (u, o) => { if (/\\/api\\/play\\/task/.test(String(u))) window.__asked.push({ url: String(u), body: o && o.body ? JSON.parse(o.body) : null }); return f(u, o); }; })()`);
     const planned = await ev(`plan.context_id`);
     await ev(`document.getElementById('another').click()`);
     const went = await waitFor(`${card}.state === 'running' && /^t-[0-9a-f]{10}$/.test(${card}.task) && ${card}.task !== '${tid2}'`, 15000), tid3 = await ev(`${card}.task`);
     const grant = JSON.parse(await ev(`JSON.stringify((window.__asked.find(a => a.body && a.body.rollouts) || {}).body || null)`));
     check('one press is the grant, and the request holds what the page shows: the circle, the grip, the way to search and the name of the plan', went && !!grant && grant.rollouts === 300 && grant.circle_mm === 10
-        && grant.start_run === 'random-search' && grant.mode === 'cell' && grant.context_id === planned && /^c-[0-9a-f]{16}$/.test(planned), JSON.stringify(grant));
+        && grant.start_run === 'random-search' && grant.mode === 'cell' && grant.context_id === planned && /^c-[0-9a-f]{16}$/.test(planned) && planned !== slowId, JSON.stringify(grant));
     // Asked from here and not from the page: a refusal is an answer, and the browser would log it as an error.
     const asks = body => fetch(`${BASE}/api/play/task`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: ch.ref, ...body }) }).then(r => r.json());
     const other = await asks({ rollouts: 300, circle_mm: 5 }), same = await asks({ rollouts: 600, circle_mm: 10, start_run: 'random-search' });
@@ -981,6 +1021,97 @@ function check(name, ok, detail = '') {
         && await ev(`[${text('agent-state')}, /^The version this task started from fails before the release: the check "Lifted"/.test(${text('agent-exit')}), /so nothing was searched\\. Start from another grip\\./.test(${text('agent-exit')}),
           ['agent-keep', 'agent-resume', 'agent-watch'].map(id => !!document.getElementById(id)).join(',')].join(' | ')`) === 'STOPPED | true | true | false,false,false',
         `${limited && limited.state} ${limited && limited.detail_code} ` + await ev(`document.getElementById('agent').textContent.slice(0, 240)`));
+    await ev(`setPlaying(false)`);
+    // ---- one card, one goal: the task on the card is the one of the circle on the page ----
+    const pastList = `[...document.querySelectorAll('#agent-past li')].map(li => li.dataset.task + ':' + li.dataset.circle).join()`;
+    const opened = async url => { await ev(fresh); await send('Page.navigate', { url }); return waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000); };
+    check('a link that names a task and no circle opens under the circle that task had', await ev(`[document.body.dataset.circle, ${card}.circle, ${card}.pinned].join(' ')`) === `10 10 ${limId}`, await ev(`document.body.dataset.circle + ' ' + location.search`));
+    // With reduced motion, so the same visit also shows that the new parts of the card do not wait for an animation.
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await opened(`${BASE}/try?c=${ch.ref}&run=random-search&circle=10`);
+    check('opened again under its circle, the page shows the task this browser started for that circle: not the later one, not one of another goal, and nothing was kept by the way',
+      await waitFor(`${card}.task === '${tid3}' && ${card}.state === 'completed'`, 15000)
+        && await ev(`[${card}.circle, ${card}.pinned, ${card}.kept, ${text('agent-target')}, document.querySelector('#agent-past summary').textContent, ${pastList}].join(' | ')`)
+          === `10 |  | reference | Your target 10 mm · Official 40 mm · Grip 2 | 3 other tasks on this challenge | ${limId}:10,${tid2}:40,${tid}:40`
+        && (await latest()).kept.run === 'reference', await ev(`${card}.task + ' ' + ${card}.circle + ' ' + ${pastList}`));
+    check('each of the other tasks is said with the goal it had and how it ended, and has a link that opens it', await ev(`[...document.querySelectorAll('#agent-past li')].every(li =>
+          /^(The 40 mm circle of the level|A \\d+ mm circle): (running now|ended with an error|found a grip that passes|found a closer grip|the start already passed|stopped before it found a better grip|found no better grip)\\. Open task t-[0-9a-f]{10}$/.test(li.textContent)
+          && li.querySelector('a').getAttribute('href') === '/try?c=' + C.ref + '&task=' + li.dataset.task)`), await ev(`document.getElementById('agent-past').textContent`));
+    check('the keyboard reaches the page from its first link, and every control of the card is a button, a link or a summary', await ev(`[...document.querySelectorAll('#agent *')].filter(n => (n.onclick || n.getAttribute('role') === 'button' || n.tabIndex >= 0)
+          && !['BUTTON', 'A', 'SUMMARY', 'INPUT', 'TEXTAREA', 'SELECT'].includes(n.tagName)).map(n => n.tagName + '#' + n.id).join()`) === ''
+        && (await ev(`document.activeElement.blur()`), await key('Tab', 9), await ev(`document.activeElement.className`)) === 'brand-home', await ev(`document.activeElement.tagName + '.' + document.activeElement.className`));
+    await ev(`document.querySelector('#agent-past summary').focus()`);
+    await key('Enter', 13, '\r');
+    const listOpen = await ev(`document.getElementById('agent-past').open`);
+    await key('Tab', 9);
+    check('the list of the other tasks opens with Enter, Tab goes to its first link, and it stays open when the card is drawn again', listOpen
+        && await ev(`(a => a.tagName + ' ' + a.getAttribute('href'))(document.activeElement)`) === `A /try?c=${ch.ref}&task=${limId}`
+        && await ev(`document.getElementById('agent').dataset.sig = ''; agentDraw(); document.getElementById('agent-past').open`), await ev(`document.activeElement.tagName + ' ' + document.getElementById('agent-past').open`));
+    check('the main button offers the grip that task found', await waitFor(`document.body.dataset.verdict === 'fail' && document.body.dataset.action === 'watch' && !document.getElementById('another').disabled`, 10000), await ev(`document.body.dataset.verdict + ' ' + document.body.dataset.action`));
+    await ev(`document.getElementById('another').click()`);
+    check('with reduced motion the found grip shows its verdict at once, and the bar of a task does not slide', await waitFor(`document.body.dataset.run === '${found.best.run}' && document.body.dataset.verdict === 'pass' && document.body.dataset.playing === '0'`, 20000)
+        && await ev(`(() => { const m = document.createElement('div'), b = document.createElement('b'); m.className = 'meter'; m.append(b); document.body.append(m); const t = getComputedStyle(b).transitionDuration; m.remove(); return t; })()`) === '0s',
+        await ev(`document.body.dataset.run + ' ' + document.body.dataset.verdict + ' ' + document.body.dataset.playing`));
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: '' }] });
+    await opened(`${BASE}/try?c=${ch.ref}&run=random-search`);
+    await ev(`finish()`);
+    check('under the circle of the level the same challenge shows the task of that circle, and the task of the other goal is one link away', await waitFor(`${card}.task === '${tid2}'`, 15000)
+        && await ev(`[${card}.circle, ${pastList}, (a => a && a.getAttribute('href'))(document.querySelector('#agent-past li[data-task="${tid3}"] a'))].join(' | ')`) === `40 | ${limId}:10,${tid3}:10,${tid}:40 | /try?c=${ch.ref}&task=${tid3}`,
+        await ev(`${card}.task + ' ' + ${card}.circle + ' ' + ${pastList}`));
+    await ev(`setCircle(10)`);
+    const to10 = await waitFor(`${card}.task === '${tid3}' && ${card}.circle === '10' && document.body.dataset.action === 'watch' && !document.getElementById('another').disabled`, 10000);
+    await ev(`setCircle(40)`);
+    const to40 = await waitFor(`${card}.task === '${tid2}' && ${card}.circle === '40'`, 10000);
+    await ev(`setCircle(25)`);
+    const to25 = await waitFor(`${card}.task === '' && ${card}.state === 'idle' && ${card}.circle === '25' && !!document.getElementById('agent-start') && document.querySelectorAll('#agent-past li').length === 4`, 10000);
+    // A slider passes through many circles on its way. The card ends on the one it rests on.
+    await ev(`setCircle(40); setCircle(18); setCircle(10)`);
+    const swept = await waitFor(`${card}.task === '${tid3}' && ${card}.circle === '10'`, 10000);
+    check('the card follows the circle: 10 mm shows its task and offers the grip it found, 40 mm shows the other, a circle no task had shows a plan and no result, and a sweep ends on the circle it rests on', to10 && to40 && to25 && swept,
+        `${to10} ${to40} ${to25} ${swept} ` + await ev(`${card}.task + ' ' + ${card}.circle`));
+    await ev(`localStorage.removeItem('cyberstudio.tasks'); agentAsk()`);
+    check('a browser that started none of them is shown the latest task of the circle on the page, and the others stay in the list', await waitFor(`${card}.task === '${limId}' && ${card}.circle === '10'`, 10000)
+        && await ev(pastList) === `${tid3}:10,${tid2}:40,${tid}:40`, await ev(`${card}.task + ' ' + ${pastList}`));
+    await ev(`document.querySelector('#agent-past li[data-task="${tid3}"] a').click()`);
+    check('the link in the list opens that task under its own circle, with the grip it found', await waitFor(`document.body.dataset.ready === 'try' && ${card}.task === '${tid3}' && ${card}.pinned === '${tid3}'`, 60000)
+        && await ev(`[document.body.dataset.circle, document.body.dataset.run, new URLSearchParams(location.search).get('task')].join(' ')`) === `10 ${found.best.run} ${tid3}`, await ev(`document.body.dataset.circle + ' ' + location.search`));
+    await ev(`finish(); setCircle(40)`);
+    check('moved to another circle, a page that was opened on one task lets it go: the card and the address are those of the circle', await waitFor(`${card}.pinned === '' && ${card}.task === '${tid2}'`, 10000)
+        && await ev(`new URLSearchParams(location.search).get('task') + ' ' + new URLSearchParams(location.search).get('circle')`) === 'null null', await ev(`${card}.task + ' ' + location.search`));
+    // The same card in a narrow window and in a wide one: the list open, nothing wider than the window.
+    for (const [w, h, mobile] of [[320, 640, true], [390, 844, true], [1440, 900, false]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
+      await opened(`${BASE}/try?c=${ch.ref}&task=${tid3}`);
+      await waitFor(`${card}.task === '${tid3}' && !!document.getElementById('agent-past')`, 15000);
+      await ev(`finish(); document.getElementById('agent-past').open = true; document.getElementById('agent-past').scrollIntoView({ block: 'center' })`);
+      await sleep(400);
+      check(`at ${w} px the card and its list of other tasks stay inside the window` + (mobile ? ', and the list is in reach of a thumb' : ''), await ev(`(() => { const fits = n => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + .5 && r.width > 0; };
+            const sum = document.querySelector('#agent-past summary').getBoundingClientRect(), links = [...document.querySelectorAll('#agent-past a')];
+            return document.documentElement.scrollWidth <= innerWidth && fits(document.getElementById('agent')) && [...document.querySelectorAll('#agent-past li'), ...document.querySelectorAll('#agent .btns button'), document.getElementById('agent-table')].every(fits)
+              && links.length === 3 && (${!mobile} || (sum.height >= 44 && links.every(a => a.getBoundingClientRect().height >= 44))); })()`),
+          await ev(`document.documentElement.scrollWidth + ' / ' + innerWidth + ' · summary ' + Math.round(document.querySelector('#agent-past summary').getBoundingClientRect().height) + ' · link ' + Math.round(document.querySelector('#agent-past a').getBoundingClientRect().height)`));
+      if (w === 390) await shot('try_task_other_goals_phone');
+      if (w === 1440) await shot('try_task_other_goals');
+    }
+    await send('Emulation.clearDeviceMetricsOverride');
+    // A browser that cannot draw in 3D: a grip a search found has no pictures, and the page says so and still judges it.
+    const quiet3 = errors.length;
+    const blind3 = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })()` });
+    await opened(`${BASE}/try?c=${ch.ref}&task=${tid3}`);
+    await waitFor(`${card}.task === '${tid3}' && document.body.dataset.run === '${found.best.run}'`, 15000);
+    await ev(`finish()`);
+    check('without 3D a grip a search found is still judged: the page says it holds no pictures of it, and the verdict, the number and the card are there', await waitFor(`document.body.dataset.verdict === 'pass'`, 10000)
+        && await ev(`[document.body.dataset.twin, !document.getElementById('notice').hidden, /^3D is not available in this browser, and this copy holds no pictures of this run\\. The verdict and the numbers beside it are of the same run\\.$/.test(${text('notice')}.trim()),
+          /at rest 9\\.\\d\\d mm from the centre\\. The circle allows 10 mm\\./.test(${text('why')}), !!document.getElementById('agent-table'), document.querySelectorAll('#agent-past li').length].join(' | ')`) === 'none | true | true | true | true | 3',
+        await ev(`document.body.dataset.twin + ' ' + ${text('notice')}.trim().slice(0, 120)`));
+    await ev(`choose(all().find(r => r.id === 'random-search'))`);
+    check('back on a recorded grip the pictures of that run are shown again', await waitFor(`document.body.dataset.run === 'random-search' && document.body.dataset.twin === 'pictures' && !document.getElementById('still').hidden && document.getElementById('notice').hidden`, 20000),
+        await ev(`document.body.dataset.run + ' ' + document.body.dataset.twin`));
+    await ev(`setPlaying(false)`);
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blind3.identifier });
+    for (let i = errors.length - 1; i >= quiet3; i--) if (/WebGL/i.test(errors[i])) errors.splice(i, 1);   // the 3D library says that it found no WebGL: that is the case under test
+    await opened(`${BASE}/try?c=${ch.ref}&task=${limId}`);
+    await waitFor(`${card}.task === '${limId}'`, 15000);
     await ev(`setPlaying(false)`);
     }
     await ev(`document.getElementById('agent-own').open = true`);

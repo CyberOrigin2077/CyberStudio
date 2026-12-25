@@ -439,6 +439,9 @@ class HttpTaskTests(unittest.TestCase):
         again = self.get(f"/api/play/task?c={c}")[1]
         self.assertEqual((again["task"]["id"], again["running"], again["task"]["state"]), (tid, {"id": tid, "challenge": c}, "running"))
         self.assertNotIn("owner", again["task"])
+        # A page of another circle is handed the task that runs too, so it can be watched and stopped from there.
+        other = self.get(f"/api/play/task?c={c}&circle_mm=10")[1]
+        self.assertEqual((other["task"]["id"], other["task"]["goal"]["circle_mm"], other["others"]), (tid, 40.0, []))
         self.wait(tid, lambda d: d["progress"]["candidates"] >= 3)
         self.assertEqual(post(self.base + "/api/play/task/stop", {"id": tid})[1]["task"]["asked"], True)
         stopped = self.wait(tid, lambda d: d["state"] != "running")
@@ -462,6 +465,14 @@ class HttpTaskTests(unittest.TestCase):
         status, out = post(self.base + "/api/play/undo", {"c": c})
         self.assertEqual((status, out["kept"]["run"], out["kept"]["left"]), (200, "reference", end["best"]["run"]))
         self.assertEqual(post(self.base + "/api/play/undo", {"c": c}, {"Origin": "https://example.com"})[0], 403)
+        # Once it has ended, a page gets the task of its own circle. The task of another goal is named in a list, not shown.
+        same = self.get(f"/api/play/task?c={c}&circle_mm=40")[1]
+        self.assertEqual((same["task"]["id"], same["others"], same["kept"]["run"]), (tid, [], "reference"))
+        strict = self.get(f"/api/play/task?c={c}&circle_mm=10")[1]
+        self.assertEqual((strict["task"], [(o["id"], o["circle_mm"], o["met"], o["open"]) for o in strict["others"]], strict["kept"]["run"]),
+                         (None, [(tid, 40.0, True, end["open"])], "reference"))
+        self.assertEqual(self.get(f"/api/play/task?c={c}&id={tid}&circle_mm=10")[1]["others"], [])   # a task asked for by its id is the one shown
+        self.assertEqual(self.get(f"/api/play/task?c={c}&circle_mm=wide")[0], 400)
 
     def test_a_score_from_the_page_is_in_the_index(self):
         status, out = post(self.base + "/api/play/run", {"run": "random-search", "c": "pinch-6-6"})

@@ -382,17 +382,41 @@ def _all(level: Level) -> List[Dict[str, Any]]:
     return [doc for doc in (_read(p) for p in files[:60]) if doc and doc.get("schema") == SCHEMA]
 
 
-def tasks(level: Level, challenge: Any = None, body: Any = None, limit: int = 12) -> List[Dict[str, Any]]:
-    """The tasks kept on this machine, newest first."""
+def tasks(level: Level, challenge: Any = None, body: Any = None, limit: int = 12, circle_mm: Any = None) -> List[Dict[str, Any]]:
+    """The tasks kept on this machine, newest first. With a circle, only the ones whose goal is that circle."""
     cid = attempts.where(level, challenge)["id"] if challenge else None
     who = attempts.body_name(body)
-    out = [d for d in _all(level) if (cid is None or d.get("challenge") == cid) and (body is None or d.get("body") == who)]
+    try:
+        goal = None if circle_mm is None or circle_mm == "" else float(circle_mm)
+    except (TypeError, ValueError, OverflowError):
+        raise PlayError("circle_mm must be a number.") from None
+    out = [d for d in _all(level) if (cid is None or d.get("challenge") == cid) and (body is None or d.get("body") == who)
+           and (goal is None or abs(float((d.get("goal") or {}).get("circle_mm") or 0.0) - goal) < 1e-6)]
     return [_view(level, d) for d in sorted(out, key=lambda d: d.get("created", 0), reverse=True)[:max(1, int(limit))]]
 
 
-def latest(level: Level, challenge: Any = None, body: Any = None) -> Optional[Dict[str, Any]]:
-    found = tasks(level, challenge, body, limit=1)
+def latest(level: Level, challenge: Any = None, body: Any = None, circle_mm: Any = None) -> Optional[Dict[str, Any]]:
+    found = tasks(level, challenge, body, limit=1, circle_mm=circle_mm)
     return found[0] if found else None
+
+
+def shown(level: Level, challenge: Any, body: Any = None, circle_mm: Any = None) -> Optional[Dict[str, Any]]:
+    """The task a page that shows one circle is handed: the one that runs on this challenge now, so every page of
+    the challenge can watch it and stop it, else the newest one whose goal is that circle. The result of one goal
+    is never handed to a page of another."""
+    cid, now = attempts.where(level, challenge)["id"], running(level)
+    if now and now.get("challenge") == cid and (body is None or now.get("body") == attempts.body_name(body)):
+        return _view(level, now)
+    return latest(level, challenge, body, circle_mm)
+
+
+def others(level: Level, challenge: Any, body: Any = None, skip: Any = None, limit: int = 6) -> List[Dict[str, Any]]:
+    """The other tasks of a challenge, newest first: the goal each one had, how it ended and the link that opens it.
+    A page that shows the task of one goal still names the rest."""
+    rows = [t for t in tasks(level, challenge, body, limit=limit + 1) if t["id"] != skip][:limit]
+    return [{"id": t["id"], "circle_mm": t["goal"]["circle_mm"], "state": t["state"], "exit": t.get("exit"),
+             "met": bool(t.get("best") and t["best"]["verdict"]["ok"]), "improved": bool((t.get("result") or {}).get("improved")),
+             "open": t["open"]} for t in rows]
 
 
 def running(level: Level) -> Optional[Dict[str, Any]]:
