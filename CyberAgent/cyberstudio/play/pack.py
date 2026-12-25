@@ -33,6 +33,7 @@ from . import attempts
 from . import challenge as challenges
 from . import explain as explaining
 from . import policy as policies
+from . import software
 from .level import EVIDENCE, Level, PlayError, list_levels, load_level, physics_ready
 
 SCHEMA = "cyberstudio.challenge-pack/v1"
@@ -298,7 +299,15 @@ def check(data: Any, rerun: bool = True, source: Optional[Dict[str, Any]] = None
         return {**out, "state": "not_checked", "ok": None, "reason": "not_asked" if not rerun else "physics_missing",
                 "say": f"The package is whole and says the piece {'ends inside' if claimed_ok else 'does not end inside'} the {lim['circle_mm']:g} mm circle. "
                        f"That was not checked here. {why}"}
-    scored = attempts.scored(level, policy, source=source, challenge=at["id"])
+    try:
+        scored = attempts.scored(level, policy, source=source, challenge=at["id"])
+    except (PlayError, ImportError) as exc:
+        # The simulator here did not get through the level. That says nothing about the package, so it is not a verdict.
+        told = software.not_played(exc, (manifest.get("made_with") or {}).get("mujoco"))
+        _step(steps, "rerun", None, told["say"])
+        return {**out, "state": "not_checked", "ok": None, "reason": told["reason"],
+                "say": f"The package is whole and says the piece {'ends inside' if claimed_ok else 'does not end inside'} the {lim['circle_mm']:g} mm circle. "
+                       f"That could not be checked here. {told['say']}"}
     cell = attempts.cell_of(scored["score"], at)
     verdict = challenges.judge(cell, level.doc["score"]["checks"], lim["circle_mm"])
     stated = claims.get("cell") or {}
@@ -323,7 +332,8 @@ def check(data: Any, rerun: bool = True, source: Optional[Dict[str, Any]] = None
     what = (f"the package says the piece {word(claimed_ok)} the circle and here it {word(verdict['ok'])} it" if not same_verdict
             else f"the cell ends the same way, and the grid differs ({claims.get('points')} stated, {scored['score']['points']} here)")
     why = (f"It was made with other software than this machine has ({', '.join(f'{k} {made.get(k)} there, {mine[k]} here' for k in other)}), and contacts can resolve differently. "
-           "That is a difference between machines, not a finding about the hand." if other
+           "That is a difference between machines, not a finding about the hand."
+           + (f" To compare like with like, install the release it was made with: `{software.pin(str(made['mujoco']))}`." if "mujoco" in other and made.get("mujoco") else "") if other
            else "The software is the same on both sides, so the numbers in the package were not made by this policy under these conditions.")
     say = f"Not reproduced: {what}. {why}"
     _step(steps, "rerun", False, say)

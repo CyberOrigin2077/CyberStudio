@@ -54,7 +54,7 @@ The shortest way in is one challenge, `pinch-2-1`: one simulated CyberDex hand, 
 
 **1. On the web, nothing to install.** Open **https://cyberorigin2077.github.io/CyberStudio/try/?c=pinch-2-1**. The page replays the recorded simulation of both grips. For the one that fails it names the first check that fails and stands on that moment. It simulates nothing in your browser.
 
-**2. On your machine.** Python 3.9 or newer, a laptop processor, no GPU.
+**2. On your machine.** Python 3.11 or newer, a laptop processor, no GPU. The package alone runs on Python 3.9. The simulation uses MuJoCo 4.2.0, which is built for Python 3.11 and newer.
 
 ```bash
 git clone https://github.com/CyberOrigin2077/CyberStudio.git
@@ -69,7 +69,7 @@ cyberstudio verify pinch-2-1.9ed3b8933ebc.challenge.zip      # play it again and
 cyberstudio run --open                                       # the app; the challenge is at http://127.0.0.1:8791/try?c=pinch-2-1
 ```
 
-A package is a `.challenge.zip` of five JSON documents: the conditions, the policy as data, the score on the whole grid, the explanation, and a manifest with the software it was made with and the hash of every file. It holds no code and nothing in it is executed. `play pack` writes it into the folder you are in and sends it nowhere. Whoever you hand it to runs the same `cyberstudio verify` line and reads `reproduced`, `differs` or `refused`, with the reason in words.
+A package is a `.challenge.zip` of five JSON documents: the conditions, the policy as data, the score on the whole grid, the explanation, and a manifest with the software it was made with and the hash of every file. It holds no code and nothing in it is executed. `play pack` writes it into the folder you are in and sends it nowhere. Whoever you hand it to runs the same `cyberstudio verify` line and reads `reproduced`, `differs`, `not_checked` or `refused`, with the reason in words. A result is repeatable on one MuJoCo release, so a package names the release it was made with and is checked on the same one.
 
 **3. With an agent.** The MCP server is early access; what was checked in each client is under [Connect an agent](#connect-an-agent).
 
@@ -78,7 +78,7 @@ cyberstudio connect claude-code           # add the server to Claude Code; --rem
 cyberstudio connect claude-code --check   # how far Claude Code is from running a task here
 ```
 
-Then say to the agent: *"Use CyberStudio: improve pinch-2-1 with a budget of 300 simulations, then tell me how it ended."* It plans the task, runs it inside that budget, and comes back with before and after, the first check that still fails, and a link that opens the same trial on the page from step 2. A version that is no better is never kept in place of the one you had.
+Then say to the agent: *"Use CyberStudio: improve pinch-2-1 with a budget of 300 simulations, then tell me how it ended."* The task runs inside that budget and ends by itself. What the agent gets back holds the score before and after, the first check that still fails for each version, and a link that opens the same trial on the page from step 2. A version that is no better is never kept in place of the one you had.
 
 **If a step fails**
 
@@ -86,8 +86,10 @@ Then say to the agent: *"Use CyberStudio: improve pinch-2-1 with a budget of 300
 |---|---|
 | `cyberstudio: command not found` | The install went to a Python whose scripts are not on your `PATH`. `python3 -m cyberstudio doctor` runs the same program |
 | A line that says `numpy` and `mujoco` are missing | The line gives the install command for the Python that runs CyberStudio, and so does `cyberstudio doctor`. `play explain` on the two grips that ship, and reading a package with `cyberstudio verify`, need neither |
+| `pip` stops while building `mujoco` (`MUJOCO_PATH environment variable is not set`) | This Python is older than 3.11. MuJoCo 4.2.0 has no build for it, so `pip` tried to compile one. Make an environment with Python 3.11 or newer and run the same `pip install` line there |
 | `Port 8791 is already in use` | `cyberstudio run --port 8800 --open`. `cyberstudio doctor` says what holds the port |
-| `cyberstudio verify` says `differs` | The numbers played here do not match the package. The reply says whether the software differs on the two sides: another MuJoCo release can resolve a contact differently, and that is a finding, not a broken package |
+| `cyberstudio verify` says `differs` | The numbers played here do not match the package. The reply says whether the software differs on the two sides. Another MuJoCo release can resolve a contact differently: the reply names both releases and the command that installs the one the package was made with. The runs that ship were recorded with MuJoCo 4.2.0, and `cyberstudio doctor` warns when this machine has another release |
+| `cyberstudio verify` says the package could not be checked here | The MuJoCo release on this machine did not play the level. An older release cannot read its model. The reply gives the command that installs the release the package was made with |
 | `cyberstudio verify` says `refused` | The file is not a package, a document is missing or was edited, the policy is code, or it was made for another version of the level. The reply says which |
 
 What each word on these screens means (recorded simulation, simulated just now, practice model, keyframe preview, measured on a real hand) is under [Evidence levels](#evidence-levels).
@@ -1329,7 +1331,7 @@ The numbers the package README states about the hand attributes are tied to the 
 
 **Can I run the 20 trained policies?** Not yet. They were trained outside this repository and the weights are not here. Making them re-runnable is the first item of [what comes next](#next-then-later). What you can run today is the practice model, the physics level, the hand attributes and the interactive scenes.
 
-**What do I need to install?** Python 3.9 or newer. The package itself has no third-party dependencies. `numpy` and `mujoco` are needed only where a contact simulation is stepped. The browser checks need Chrome and Node 22 or newer.
+**What do I need to install?** Python 3.9 or newer. The package itself has no third-party dependencies. `numpy` and `mujoco` are needed only where a contact simulation is stepped, and that part needs Python 3.11 or newer. The browser checks need Chrome and Node 22 or newer.
 
 **Which systems does it run on?** It was built and checked on macOS. Windows and Linux were not tested for the laptop package. CyberMimic targets Linux.
 

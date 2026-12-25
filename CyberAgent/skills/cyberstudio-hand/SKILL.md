@@ -21,7 +21,7 @@ You write a policy: a small correction to every joint at every control step, on 
 cyberstudio play info
 ```
 
-If the command is missing, install it with the physics extra (Python 3.9 or newer; it pulls `numpy` and `mujoco`):
+If the command is missing, install it with the physics extra (Python 3.11 or newer; it pulls `numpy` and `mujoco`):
 
 ```
 pip install "cyberstudio[physics] @ git+https://github.com/CyberOrigin2077/CyberStudio#subdirectory=CyberAgent"

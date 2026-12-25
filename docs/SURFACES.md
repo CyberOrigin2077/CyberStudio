@@ -165,11 +165,13 @@ On `/try` the card that hands a challenge on has two more buttons. "Export a cha
 | The check says | When |
 |---|---|
 | `reproduced` | Played again here, the verdict and the numbers match what the package states. A run that fails is a result too: it fails here the same way |
-| `differs` | The numbers do not match. The answer says whether the software differs on the two sides |
-| `not_checked` | The package is whole and nothing was played: it was not asked, or `numpy` and `mujoco` are missing |
+| `differs` | The numbers do not match. The answer says whether the software differs on the two sides, and with another MuJoCo release it names both and the command that installs the one the package was made with |
+| `not_checked` | The package is whole and nothing was played: it was not asked, `numpy` and `mujoco` are missing, or the MuJoCo release on this machine did not play the level. The answer then gives the command that installs the release the package was made with |
 | `refused` | Not a package, a file missing or added, a document edited, a policy written as code, another version of the level, or conditions that are not those of the challenge |
 
 ![The card that hands a challenge on: a package was read and played again here, it is reproduced, and four steps of the check are listed](readme/try-package.jpg)
+
+**What was checked.** Two packages of `pinch-2-1`, one that fails and one that passes, were made in one Python environment (Python 3.12) and checked in a fresh clone installed into another (Python 3.14), and then the other way round. With the same MuJoCo release on both sides all four are `reproduced`, with the same numbers. With MuJoCo 4.0.0 on the checking side neither reproduces: the grip that passes ends outside the circle there, the answer is `differs`, and it names the two releases and the command that installs the one the package was made with. With MuJoCo 3.3.7 the model of the level is not read, and the answer is `not_checked` with the same command. So a package is checked like with like: on the release it names. All of this ran on one Apple-silicon laptop. A second machine, Linux and Windows were not tried.
 
 Nothing in a package is ever executed. The static copy has no program behind it, so it does not show these buttons. The code is [`cyberstudio/play/pack.py`](../CyberAgent/cyberstudio/play/pack.py). The same package is written by `cyberstudio play pack` and checked by `cyberstudio verify <file>`, over HTTP by `POST /api/play/pack` and `/api/play/pack/check`, and by the MCP tools `pack_physics_challenge` and `check_physics_challenge`.
 

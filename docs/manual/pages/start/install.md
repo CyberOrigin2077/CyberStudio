@@ -10,7 +10,7 @@ needs: Python 3.9 or newer
 | For | You need |
 |---|---|
 | The screens, the workspace, the command line, the MCP server, practice, the arena | Python 3.9 or newer. No third-party package, no GPU |
-| The physics level and the hand attributes run on your machine | `numpy` and `mujoco` as well, on a laptop processor |
+| The physics level and the hand attributes run on your machine | `numpy` and `mujoco` as well, on a laptop processor. MuJoCo 4.2.0 is built for Python 3.11 and newer |
 | Recording a rollout as a video | OpenGL without a window, and `ffmpeg` |
 | Training a policy with CyberMimic | Linux and an NVIDIA GPU. Not covered by this manual yet |
 

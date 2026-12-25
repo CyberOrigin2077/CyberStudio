@@ -12,9 +12,9 @@ from pathlib import Path
 from unittest import mock
 
 import _env
-from cyberstudio import cli, intent, mcp_server, skillpack, vocab
+from cyberstudio import cli, doctor, intent, mcp_server, skillpack, vocab
 from cyberstudio.paths import WEB_ROOT
-from cyberstudio.play import attempts, challenge, chat, explain, pack, task
+from cyberstudio.play import attempts, challenge, chat, explain, pack, software, task
 from cyberstudio.play import run as play_run
 from cyberstudio.play.level import INSTALL_HINT, PlayError, load_level, physics_ready
 
@@ -292,6 +292,36 @@ class PackTests(unittest.TestCase):
             out = pack.check(self.passes["data"])
         self.assertEqual((out["state"], out["ok"], out["reason"], out["simulations"]), ("not_checked", None, "physics_missing", 0))
         self.assertIn(INSTALL_HINT, out["say"])
+
+    def test_another_simulator_release_is_named_with_the_command_that_installs_the_same_one(self):
+        made = json.loads(zipfile.ZipFile(io.BytesIO(self.passes["data"])).read("manifest.json"))["made_with"]["mujoco"]
+        self.assertEqual((software.here(), software.recorded_with(self.level.id), software.other_release()), (made, made, None))
+        self.assertTrue(software.pin("4.0.0").endswith("-m pip install mujoco==4.0.0"))
+        # A package made with another release that states another result: the difference is put on the release.
+        lie = {"lifted": True, "carried": True, "placed": True, "ok": True}
+        other = self.remake(self.fails["data"], lambda f: self.manifest(f, lambda m: (m["claims"].update(verdict=lie), m["made_with"].update(mujoco="4.0.0"))))
+        out = pack.check(other)
+        self.assertEqual((out["state"], out["reason"], out["software_differs"]), ("differs", "software", ["mujoco"]))
+        self.assertIn(f"mujoco 4.0.0 there, {made} here", out["say"])
+        self.assertIn("-m pip install mujoco==4.0.0`", out["say"])
+        # A release that cannot read the model of the level: no verdict, the reason, and what to install.
+        broken = PlayError("The policy failed during a rollout: ValueError: XML Error: Schema violation: unrecognized attribute: 'input'")
+        with mock.patch.object(software, "here", return_value="3.3.7"), mock.patch.object(attempts, "scored", side_effect=broken):
+            out = pack.check(self.passes["data"])
+            warn = doctor._physics_check()
+            hint = software.other_release()["say"]
+        self.assertEqual((out["state"], out["ok"], out["reason"], out["simulations"]), ("not_checked", None, "software", 0))
+        for part in ("could not be checked here", "unrecognized attribute", f"MuJoCo 3.3.7 and the package was made with MuJoCo {made}", f"-m pip install mujoco=={made}`", "Nothing in the package was executed"):
+            self.assertIn(part, out["say"])
+        self.assertEqual(out["steps"][-1]["ok"], None)
+        self.assertEqual(warn["status"], "warn")
+        self.assertIn(f"recorded with MuJoCo {made}", warn["detail"])
+        self.assertIn(f"mujoco=={made}", warn["hint"] + hint)
+        # The same release and it still does not play: said as about this machine, and still not a verdict.
+        with mock.patch.object(attempts, "scored", side_effect=broken):
+            out = pack.check(self.passes["data"])
+        self.assertEqual((out["state"], out["ok"], out["reason"]), ("not_checked", None, "not_played"))
+        self.assertIn("not about the release", out["say"])
 
     def test_the_command_line_writes_a_package_and_verifies_it(self):
         where = Path(tempfile.mkdtemp(prefix="cyberstudio-pack-"))

@@ -745,6 +745,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .term import Style
         message = f"{exc.strerror}: {exc.filename}" if isinstance(exc, OSError) and exc.strerror and exc.filename else str(exc)
         print(f"{Style.detect(sys.stderr, no_color=args.no_color).bad('cyberstudio:')} {message}", file=sys.stderr)
+        if "during a rollout" in message:
+            # A rollout that breaks on another MuJoCo release than the level was recorded with is most often about the release.
+            from .play import software
+            other = software.other_release()
+            if other:
+                print(other["say"], file=sys.stderr)
         return 1
 
 

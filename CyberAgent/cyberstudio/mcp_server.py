@@ -361,7 +361,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "check_physics_challenge",
-        "description": "Check a challenge package someone handed over: a file on this machine whose name ends in .challenge.zip. The file is read in memory, the list of files and every hash are compared, and with 'rerun' true (the default) the policy is played again here on the whole grid (63 simulations). 'state' is reproduced, differs, not_checked or refused, and 'reason' names why in one word: not_a_package, missing_file, unexpected_file, edited, format, version, code, policy, conditions, physics_missing, software or not_reproduced. 'say' is the sentence to pass on. Nothing in a package is ever executed. A package that fails here the way it says it fails is reproduced, not broken.",
+        "description": "Check a challenge package someone handed over: a file on this machine whose name ends in .challenge.zip. The file is read in memory, the list of files and every hash are compared, and with 'rerun' true (the default) the policy is played again here on the whole grid (63 simulations). 'state' is reproduced, differs, not_checked or refused, and 'reason' names why in one word: not_a_package, missing_file, unexpected_file, edited, format, version, code, policy, conditions, physics_missing, not_played, software or not_reproduced. 'software' means the MuJoCo release here is not the one the package was made with, and 'say' then gives the command that installs it. 'say' is the sentence to pass on. Nothing in a package is ever executed. A package that fails here the way it says it fails is reproduced, not broken.",
         "inputSchema": {
             "type": "object",
             "properties": {
