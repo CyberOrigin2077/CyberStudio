@@ -36,7 +36,7 @@
   // Pictures at full size.
   const zoom = $('#zoom');
   $$('article figure img, article p > img, article p[align] img').forEach(img => {
-    if (img.closest('a') || /shields\.io/.test(img.src)) return;
+    if (img.closest('a') || new URL(img.src, location.href).hostname === 'img.shields.io') return;
     img.addEventListener('click', () => { zoom.replaceChildren(Object.assign(new Image(), { src: img.src, alt: img.alt })); zoom.hidden = false; });
   });
   zoom.addEventListener('click', () => { zoom.hidden = true; });

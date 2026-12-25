@@ -109,6 +109,8 @@ class ServedTests(unittest.TestCase):
         status, address, html = fetch(self.base + "/manual/tutorials/first-screen")
         self.assertEqual((status, address), (200, self.base + "/manual/tutorials/first-screen/"))
         self.assertIn('id="open-screen" href="../../../try"', html)
+        # A folder is sent to its own address, however the request spelled it.
+        self.assertEqual(fetch(self.base + "/manual/start/../tutorials/first-screen")[:2], (200, self.base + "/manual/tutorials/first-screen/"))
         for path, kind in (("/manual/assets/manual.css", "text/css"), ("/manual/search.json", "application/json")):
             with urllib.request.urlopen(self.base + path, timeout=30) as res:
                 self.assertEqual((res.status, res.headers.get_content_type()), (200, kind), path)

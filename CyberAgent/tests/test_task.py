@@ -76,6 +76,9 @@ class IndexTests(unittest.TestCase):
                 task.plan(self.level, GOAL, **{"rollouts": 600, **bad})
         with self.assertRaises(PlayError):
             task.start(self.level, GOAL, rollouts=None)   # a task never starts without a grant
+        for bad in ("t-0123456789\n", "t-0123456789/../x", "../t-0123456789", ""):   # an id is matched whole before it names a file
+            with self.assertRaises(PlayError, msg=repr(bad)):
+                task.get(self.level, bad)
         self.assertEqual(len(task.tasks(self.level)), had)   # a plan and a refusal start nothing
 
     def test_a_task_whose_program_stopped_is_written_down_as_interrupted(self):

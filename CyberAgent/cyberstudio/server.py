@@ -19,7 +19,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -725,8 +725,13 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         if found.name == "index.html" and not path.endswith(("/", "/index.html")):
+            # The address is written from the folder that was found, not from the words of the request.
+            try:
+                inside = found.parent.relative_to(manual.folder()).as_posix()
+            except (TypeError, ValueError):
+                inside = "."
             self.send_response(HTTPStatus.MOVED_PERMANENTLY)
-            self.send_header("Location", path + "/")
+            self.send_header("Location", "/manual/" + ("" if inside == "." else quote(inside) + "/"))
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
