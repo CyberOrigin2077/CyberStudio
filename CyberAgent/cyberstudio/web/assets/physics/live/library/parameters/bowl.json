@@ -27,7 +27,7 @@
   "recorded_frame_period_s": 0.033216,
   "download": "scenes/bowl.zip",
   "id": "bowl",
-  "label": "扣碗容器",
+  "label": "Lidded bowl container",
   "name": "Open bowl",
   "material": "Wheat fiber · satin ivory",
   "scenes": [

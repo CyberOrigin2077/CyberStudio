@@ -379,6 +379,12 @@ class HttpTests(unittest.TestCase):
             self.assertIn(f"href: '{href}'", flow)
             with urllib.request.urlopen(self.base + href, timeout=20) as res:
                 page = res.read().decode("utf-8")
+            if view == "recordings":   # Objects draws its own masthead, from the same list of stages and views
+                for part in ('<script src="/assets/flow.js"></script>', '<nav class="stages"', '<nav id="views"', '<script src="/assets/physics/live/gallery.js"></script>'):
+                    self.assertIn(part, page, href)
+                with urllib.request.urlopen(self.base + "/assets/physics/live/gallery.js", timeout=20) as res:
+                    self.assertIn("Flow.STAGES", res.read().decode("utf-8"))
+                continue
             self.assertIn(f"Flow.header('{stage}'", page, href)
             self.assertIn(f"view: '{view}'", page, href)
         for href in ("/workspace", "/replay", "/arena"):   # the practice model: in the shell, but no screen of the flow leads to it

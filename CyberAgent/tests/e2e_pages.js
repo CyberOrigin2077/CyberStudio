@@ -110,15 +110,28 @@ const SCREENS = [
   await waitFor(`document.body.dataset.ready === 'simulation-plate'`, 60000);
   const plate = JSON.parse(await ev(`fetch('${ROOT}/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, own: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length }))`));
   check('Objects reads the parameters of a scene from their file', plate.all > 0 && await waitFor(`document.querySelectorAll('#known div').length === ${plate.own}`, 10000), JSON.stringify(plate));
+  const MEDIA = 'https://media.githubusercontent.com/media/CyberOrigin2077/CyberStudio/main/CyberAgent/cyberstudio/web';
   const downloads = await ev(`Promise.all(['object', 'sceneZip', 'param', 'all'].map(id => { const a = document.getElementById(id);
     a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    if (a.href.startsWith('${MEDIA}/')) return 'apart:' + a.href.slice(${MEDIA.length});
     return fetch(a.href, { method: 'HEAD' }).then(r => (r.ok ? '' : r.status + ' ') + new URL(a.href).pathname.slice(${ROOT.length})); })).then(list => list.join(' '))`);
-  check('every download of Objects points at a file of the copy', downloads === '/assets/physics/live/entries/objects/plate.zip /assets/physics/live/downloads/plate.zip /assets/physics/live/entries/parameters/plate.json /assets/physics/live/kitchen/collection.zip', downloads);
+  // The archives that Git LFS holds are not in the copy: their links leave for the address that hands them out, which this suite does not ask.
+  check('every download of Objects points at a file of the copy, or at the address that hands out what Git LFS holds',
+    downloads === 'apart:/assets/physics/live/entries/objects/plate.zip /assets/physics/live/downloads/plate.zip /assets/physics/live/entries/parameters/plate.json apart:/assets/physics/live/kitchen/collection.zip', downloads);
   await ev(`document.querySelector('#objects a[data-object="bread"]').click()`);
   check('Objects moves to another scene without leaving the copy', await waitFor(`document.body.dataset.ready === 'part-bread' && location.pathname === '${ROOT}/physics/recordings/'`, 60000), await ev(`location.href`));
   await open('/physics/recordings/?object=ivory-chopstick&view=recording&take=164907');
   check('Objects loads the glove and both chopsticks under the site base', await waitFor(`document.querySelector('#motion[data-ready=true][data-take="164907"] #trajectory canvas') && !document.getElementById('gripReplay').hidden`, 90000), await ev(`document.body.dataset.ready`));
   check('the close-up asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
+  // What Git LFS holds is not in the copy. A link to it leaves for the address that hands the file out; a link to a file of the copy stays.
+  const farLinks = await ev(`(() => {
+    const made = ['kitchen/collection.zip', 'kitchen/video/164907.mp4'].map(name => document.body.appendChild(Object.assign(document.createElement('a'), { href: '${ROOT}/assets/physics/live/' + name, hidden: true })));
+    for (const a of made) a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const hrefs = made.map(a => a.href.replace(location.origin, ''));
+    for (const a of made) a.remove();
+    return hrefs.join(' ');
+  })()`);
+  check('a link made later is sent the same way, and a link to a file of the copy stays', farLinks === `${MEDIA}/assets/physics/live/kitchen/collection.zip ${ROOT}/assets/physics/live/kitchen/video/164907.mp4`, farLinks);
 
   await open('/physics/?scene=xmas');
   check('Diag unpacks its recording, which a static host hands out packed', await waitFor(`/^xmas\\//.test(document.body.dataset.ready || '')`, 60000)

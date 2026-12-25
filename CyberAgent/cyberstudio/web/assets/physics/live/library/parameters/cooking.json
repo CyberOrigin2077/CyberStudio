@@ -27,7 +27,7 @@
   "recorded_frame_period_s": 0.033216,
   "download": "scenes/cooking.zip",
   "id": "cooking",
-  "label": "料酒瓶",
+  "label": "Cooking wine bottle",
   "name": "Cooking wine",
   "material": "Umber tinted glass",
   "scenes": [

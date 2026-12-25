@@ -29,7 +29,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/board.zip",
       "id": "board",
-      "label": "竹木板",
+      "label": "Bamboo board",
       "name": "Bamboo board",
       "material": "Satin-oiled bamboo",
       "scenes": [
@@ -81,7 +81,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/bottle.zip",
       "id": "bottle",
-      "label": "保温水瓶",
+      "label": "Insulated bottle",
       "name": "Water bottle",
       "material": "Warm white powder coat · copolyester",
       "scenes": [
@@ -135,7 +135,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/bowl.zip",
       "id": "bowl",
-      "label": "扣碗容器",
+      "label": "Lidded bowl container",
       "name": "Open bowl",
       "material": "Wheat fiber · satin ivory",
       "scenes": [
@@ -188,7 +188,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/box.zip",
       "id": "box",
-      "label": "带盖饭盒",
+      "label": "Lunch box with lid",
       "name": "Lidded box",
       "material": "Wheat fiber · satin ivory",
       "scenes": [
@@ -244,7 +244,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/cooking.zip",
       "id": "cooking",
-      "label": "料酒瓶",
+      "label": "Cooking wine bottle",
       "name": "Cooking wine",
       "material": "Umber tinted glass",
       "scenes": [
@@ -296,7 +296,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/plum.zip",
       "id": "plum",
-      "label": "梅子酒瓶",
+      "label": "Plum wine bottle",
       "name": "Plum wine",
       "material": "Flint moulded glass",
       "scenes": [
@@ -348,7 +348,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/plum.zip",
       "id": "dispenser",
-      "label": "接收壶",
+      "label": "Receiving pot",
       "name": "Receiving carafe",
       "material": "Chalk white polymer · amber reservoir",
       "scenes": [
@@ -404,7 +404,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/phones.zip",
       "id": "phones",
-      "label": "耳机盒",
+      "label": "Earphone case",
       "name": "Earbud case",
       "material": "Glazed porcelain finish",
       "scenes": [
@@ -456,7 +456,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/phones.zip",
       "id": "tray",
-      "label": "浅托盘",
+      "label": "Shallow tray",
       "name": "Open tray",
       "material": "Wheat fiber · satin ivory",
       "scenes": [
@@ -508,7 +508,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/sticks.zip",
       "id": "chopstick",
-      "label": "筷子",
+      "label": "Chopsticks",
       "name": "Chopstick",
       "material": "Ivory glaze",
       "scenes": [
@@ -563,7 +563,7 @@
       "recorded_frame_period_s": 0.033216,
       "download": "scenes/sticks.zip",
       "id": "keys",
-      "label": "钥匙串",
+      "label": "Key ring",
       "name": "Key set",
       "material": "Nickel silver · polished ring",
       "scenes": [

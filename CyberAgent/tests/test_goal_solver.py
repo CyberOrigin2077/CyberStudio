@@ -128,7 +128,7 @@ class DecisionTests(unittest.TestCase):
 
     def test_what_a_decision_is_made_from(self):
         seen = self.see(120, [{"progress": True, "step_scale": "medium"}])
-        self.assertEqual(sorted(seen), sorted(["task_id", "epoch", "revision", "round", "circle_mm", "official_mm", "baseline", "best", "last_trial", "remaining_search", "used", "last_step", "allowed"]))
+        self.assertEqual(sorted(seen), sorted(["task_id", "epoch", "revision", "round", "circle_mm", "official_mm", "baseline", "best", "last_trial", "remaining_search", "rounds_left", "used", "last_step", "allowed"]))
         self.assertEqual((seen["round"], seen["remaining_search"], seen["used"], seen["last_step"], seen["allowed"]), (2, 120, 64, "medium", "release.wrist_xy"))
         self.assertEqual(sorted(seen["best"]), ["carried", "final_xy_m", "lifted", "settled", "trial_id"])
 
