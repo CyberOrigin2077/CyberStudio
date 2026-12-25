@@ -275,6 +275,22 @@ class PhysicsPageTests(unittest.TestCase):
         self.assertEqual(page, (PHYSICS.parents[1] / "recordings.html").read_bytes())
         self.assertIn(b"<html", page.lower())
 
+    def test_replay_and_recording_ranges_match_disk(self):
+        for name in ("motion/kitchen/164907.bin", "kitchen/video/164907.mp4"):
+            with self.subTest(name=name):
+                path = PHYSICS / "live" / name
+                size = path.stat().st_size
+                self.assertGreater(size, 650000)
+                req = urllib.request.Request(self.base + "/assets/physics/live/" + name,
+                                             headers={"Range": "bytes=17-600001"})
+                with urllib.request.urlopen(req, timeout=20) as res, path.open("rb") as f:
+                    self.assertEqual(res.status, 206)
+                    self.assertIsNone(res.headers.get("Content-Encoding"))
+                    self.assertEqual(res.headers["Content-Range"], f"bytes 17-600001/{size}")
+                    self.assertEqual(res.headers["Content-Length"], "599985")
+                    f.seek(17)
+                    self.assertEqual(res.read(), f.read(599985))
+
     def test_pinch_counts_the_masses_of_every_object_scene(self):
         page = (PHYSICS.parents[1] / "measure.html").read_text(encoding="utf-8")
         listed = re.search(r"const SCENES = \[([^\]]*)\]", page).group(1)

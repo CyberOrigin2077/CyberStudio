@@ -555,9 +555,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     self.end_headers()
                     return
                 status = 206
-        with path.open("rb") as fh:
-            fh.seek(start)
-            data = fh.read(end - start + 1)
+        # The object collections are hundreds of MB each. Bound memory per
+        # download, including video range requests and simultaneous visitors.
+        remaining = max(0, end - start + 1)
         self.send_response(status)
         self.send_header("Content-Type", mime or "application/octet-stream")
         if encoding:   # recordings are stored gzipped; the browser unpacks them
@@ -566,14 +566,22 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             self.send_header("Accept-Ranges", "bytes")
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Length", str(remaining))
         self.send_header("ETag", tag)
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.end_headers()
         try:
-            self.wfile.write(data)
+            with path.open("rb") as fh:
+                fh.seek(start)
+                while remaining:
+                    chunk = fh.read(min(remaining, 256 * 1024))
+                    if not chunk:
+                        self.close_connection = True
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError):   # the player dropped a range it no longer needs
             pass
 

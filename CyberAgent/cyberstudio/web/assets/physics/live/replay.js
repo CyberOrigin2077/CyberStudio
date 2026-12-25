@@ -16,6 +16,14 @@ window.MotionReplay=(()=>{
     const size=new DataView(data).getUint32(0,true);
     const info=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,size)));
     if(info.version!==1||!info.n||!(info.fps>0))throw Error('Invalid motion archive');
+    // Stored URLs are relative to the original host. On a static copy,
+    // resolve them under the same base as the player and the archives.
+    for(const p of info.parts)for(const key of ['url','texture']){
+      if(!p[key])continue;
+      const path=p[key].split('/live/')[1];
+      if(!path||path.includes('..')||!/^[-a-zA-Z0-9_./]+$/.test(path))throw Error('Invalid asset path');
+      p[key]=root+path;
+    }
     const types={'<f4':Float32Array,'<u2':Uint16Array,'<u4':Uint32Array,u1:Uint8Array};
     function read([offset,count,type]){return new types[type](data,4+size+offset,count);}
     return {info,read};
