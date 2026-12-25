@@ -1,0 +1,34 @@
+{
+ "schema": "cyberstudio.play-static/v1",
+ "level": "pinch",
+ "made_with": {
+  "mujoco": "4.2.0",
+  "numpy": "2.5.5",
+  "python": "3.12.1",
+  "platform": "Darwin arm64"
+ },
+ "what": "Rollouts made when the level was made, for the copy of this screen that cannot simulate.",
+ "replays": [
+  {
+   "run": "reference",
+   "rung": 2,
+   "start": 1,
+   "file": "pinch-reference-2-1.json",
+   "ok": false
+  },
+  {
+   "run": "random-search",
+   "rung": 2,
+   "start": 1,
+   "file": "pinch-random-search-2-1.json",
+   "ok": true
+  },
+  {
+   "run": "random-search",
+   "rung": 3,
+   "start": 1,
+   "file": "pinch-random-search-3-1.json",
+   "ok": false
+  }
+ ]
+}

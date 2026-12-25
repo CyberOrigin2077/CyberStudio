@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyberstudio"
+version = "0.4.0"
+description = "Give your AI agent a body: two Virtual CyberDex hands, a skill hub and a practice loop, over MCP."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+# The physics level (`cyberstudio play`) steps a contact simulation. Everything else needs nothing.
+physics = ["numpy", "mujoco"]
+
+[project.scripts]
+cyberstudio = "cyberstudio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cyberstudio*"]
+
+[tool.setuptools.package-data]
+cyberstudio = ["web/*.html", "web/assets/*", "web/assets/fonts/*", "web/assets/physics/*",
+               "web/assets/physics/live/*", "web/assets/physics/live/**/*",
+               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "web/assets/play/*", "web/assets/play/frames/*", "web/assets/attributes/*",
+               "play/levels/*/*", "play/levels/*/entries/*", "memory/skills/*/*", "memory/chains/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]

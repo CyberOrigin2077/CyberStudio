@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · Play</title>
+<style>
+  :root { --simc: 64 208 232; }
+  .desk { grid-template-columns: 338px minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "score view insp" "score scope insp"; }
+  #score { grid-area: score; } #view { grid-area: view; } #scope { grid-area: scope; } #insp { grid-area: insp; }
+  .viewer { background: var(--well); }
+  .viewer .screen { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .viewer canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; cursor: grab; }
+  .viewer canvas:active { cursor: grabbing; }
+  .viewer .screen::after { content: ""; position: absolute; inset: auto 0 0 0; height: 96px; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(5 9 7 / .82)); z-index: 1; }
+  .viewer .name { position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 2; font-size: 13.5px; font-weight: 580; color: var(--ink); pointer-events: none; }
+  .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 3px; }
+  .viewer .name small b { font: 500 11px var(--mono); color: var(--ink); }
+  .chip[hidden] { display: none; }
+  #cell-links b { font: 500 11px var(--mono); color: var(--ink-2); }
+  #cell-links a { color: var(--ac-hi); text-decoration: underline; text-underline-offset: 3px; }
+  .notice a { text-decoration: underline; text-underline-offset: 3px; }
+  .notice { position: absolute; left: 50%; top: 46%; z-index: 3; transform: translate(-50%, -50%); width: min(430px, 82%); padding: 16px 18px; border-radius: 12px; text-align: center;
+    background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+  #scope .pane-b { padding: 0 18px 12px; overflow: hidden; }
+  #scope canvas { display: block; width: 100%; height: clamp(190px, 27vh, 256px); cursor: ew-resize; touch-action: none; }
+  .play { min-width: 68px; border-radius: 99px; }
+  #clock { min-width: 122px; white-space: nowrap; }
+  .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .legend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .legend .dash { height: 0; border-top: 2px dashed rgb(var(--cr) / .7); border-radius: 0; }
+  .verdict { display: flex; gap: 18px; align-items: flex-end; }
+  .verdict .big { font-size: 54px; flex: none; white-space: nowrap; }
+  .verdict .v2 { padding-bottom: 5px; min-width: 0; }
+  .verdict .v2 b { display: block; font-size: 15px; font-weight: 620; letter-spacing: -0.01em; }
+  .verdict .v2 span { font-size: 12px; color: var(--ink-4); }
+  /* One row per fingertip friction, one cell per start. A cell is a button: it opens that rollout. */
+  .grid { display: grid; grid-template-columns: 40px repeat(var(--n), minmax(0, 1fr)) 30px; gap: 5px; align-items: center; margin-top: 20px; }
+  .grid .gh { font: 500 9.5px var(--mono); color: var(--ink-4); text-align: center; }
+  .grid .gh:first-child { text-align: left; }
+  .grid .gl { font: 500 11px var(--mono); color: var(--ink-3); }
+  .grid .gl.model { color: var(--amber); }
+  .grid .gr { font: 500 10.5px var(--mono); color: var(--ink-4); text-align: right; }
+  .grid .c { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 6px; border: 1px solid var(--hair-2); background: rgb(var(--cr) / .03); transition: transform .12s ease, border-color .12s ease; }
+  .grid .c.ok { background: linear-gradient(180deg, #2fe07a, var(--ac)); border-color: rgb(105 237 172 / .7); box-shadow: 0 0 10px rgb(var(--ac-rgb) / .3); }
+  .grid .c:hover { border-color: var(--ink); transform: scale(1.1); }
+  .grid .c.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .grid .c.off { cursor: default; opacity: .5; } .grid .c.off:hover { transform: none; border-color: var(--hair-2); }
+  .grid .c.kept::after { content: ""; position: absolute; inset: 0; margin: auto; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+  .grid .c.ok.kept::after { background: var(--ac-ink); }
+  #runs .row .n { font-size: 12px; color: var(--ink-2); }
+  #runs .row.on .n { color: var(--ac-hi); }
+  .lv-title { margin: 4px 0 8px; font-size: 17px; font-weight: 620; letter-spacing: -0.015em; }
+  textarea, #insp input { width: 100%; background: var(--well); color: var(--ink); border: 1px solid var(--hair-2); border-radius: 8px; padding: 9px 10px; outline: none; }
+  textarea { display: block; min-height: 156px; font: 11.5px/1.55 var(--mono); white-space: pre; overflow: auto; resize: vertical; }
+  #insp input { font: inherit; flex: 1 1 120px; min-width: 0; padding: 7px 10px; }
+  textarea:focus, #insp input:focus { border-color: var(--ac-line); box-shadow: 0 0 0 3px rgb(var(--ac-rgb) / .14); }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .msg { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-3); overflow-wrap: anywhere; }
+  .msg[data-state="ok"] { color: var(--ac-hi); } .msg[data-state="error"] { color: var(--red); }
+  .cmd { padding: 9px 12px; border-radius: 8px; background: var(--well); border: 1px solid var(--hair-2); }
+  .cmd code { display: block; font: 11.5px/1.7 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd span { display: block; margin: -1px 0 5px; font-size: 11px; color: var(--ink-4); }
+  .cmd span:last-child { margin-bottom: 0; }
+  :is(#board, #public) table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  :is(#board, #public) th { text-align: left; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); padding: 0 6px 7px 0; }
+  :is(#board, #public) td { padding: 7px 6px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; }
+  :is(#board, #public) .num { text-align: right; font-family: var(--mono); white-space: nowrap; padding: 7px 0 7px 10px; }
+  :is(#board, #public) th.num { padding-top: 0; }
+  :is(#board, #public) .sub { display: block; color: var(--ink-4); font-size: 11px; margin-top: 2px; }
+  #public a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: 2px; }
+  #public-msg a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 1560px) { .legend .opt { display: none; } }
+@media (max-width: 1320px) { .desk { grid-template-columns: 300px minmax(0, 1fr) 336px; } }
+  @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 380px; } #scope { min-height: 300px; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit" id="score" aria-label="Score">
+    <div class="pane-h"><h3>Score</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
+    <div class="pane-b" id="score-b"></div>
+  </section>
+  <section class="pane glass lit viewer" id="view" aria-label="One rollout">
+    <div class="screen" id="s-dex"><div class="tagline"><span class="chip sim" id="kind-chip"></span><span class="chip" id="cell-chip"></span><span class="chip" id="verdict-chip" hidden></span></div>
+      <div class="notice" id="notice" hidden></div>
+      <div class="name"><span id="view-title">CyberDex</span><small id="view-sub"></small></div></div>
+  </section>
+  <section class="pane glass lit" id="scope" aria-label="The rollout over time">
+    <div class="pane-h">
+      <button type="button" class="primary play" id="play">Play</button>
+      <span class="count" id="clock"></span>
+      <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
+      <span class="sp"></span>
+      <div class="legend"><span><i style="background:rgb(var(--simc))"></i><span>simulated</span></span><span><i class="dash"></i><span>the recording, on CyberDex</span></span><span class="opt dim">the simulation runs at half the person's speed</span></div>
+    </div>
+    <div class="pane-b"><canvas id="plot"></canvas></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Level and policy">
+    <div class="pane-h"><h3>Level</h3><span class="sp"></span><span class="count" id="lv-id"></span></div>
+    <div class="pane-b" id="side"></div>
+  </aside>
+</main>
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
+<script src="/assets/twin.js"></script>
+<script src="/assets/challenge.js"></script>
+<script>
+const { el } = Flow;
+const $ = id => document.getElementById(id);
+// The static copy of the screens has no simulation behind it: it shows the rollouts that were made with the level.
+const STATIC = !!document.documentElement.dataset.static;
+const plot = $('plot'), ctx = plot.getContext('2d');
+const SIMC = '64 208 232', GL = 122, GR = 138;
+let L = null, kept = { replays: [] }, runs = [], cur = null, rung = 0, start = 0, rep = null, twin = null, slots = null, scene = null, shown = 0;
+let s = 0, W = 1, playing = false, rate = 1, last = 0, drag = false;
+// The challenges this copy can show, and what a link from the first screen brought: its challenge and a circle of the visitor's own.
+let dares = null, came = { c: null, circle: null };
+// The cell on show, when it is a challenge of its own: then it can be opened on the first screen and carried on.
+const dare = () => dares && dares.challenges.find(c => c.condition.rung === rung && c.condition.start === start) || null;
+const yours = d => d && came.circle != null && d.id === came.c ? came.circle : null;
+const carry = (to, d) => `${to}?c=${d.ref}` + (d.runs.some(r => r.id === cur.id) ? `&run=${encodeURIComponent(cur.id)}` : '') + (yours(d) != null ? `&circle=${yours(d)}` : '');
+const live = () => !STATIC && !!L.physics_available;
+const keptFor = (run, r, c) => kept.replays.find(k => k.run === run && k.rung === r && k.start === c);
+const watchable = (run, r, c) => live() ? run.form !== 'python' : !!keptFor(run.id, r, c);
+
+async function ask(url, body) {
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const out = await res.json().catch(() => null);
+  if (!res.ok || !out || out.error) throw new Error(out && out.error || url + ' · HTTP ' + res.status);
+  return out;
+}
+// A schedule with one knot per line, so that a person can read and change it.
+function pretty(p) {
+  if (!(p && p.kind === 'schedule' && Array.isArray(p.knots))) return JSON.stringify(p, null, 1);
+  const { knots, ...rest } = p;
+  return ['{', ...Object.entries(rest).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`), '  "knots": [', knots.map(k => '    ' + JSON.stringify(k)).join(',\n'), '  ]', '}'].join('\n');
+}
+
+/* ---------- the runs: what ships with the level, then what this machine scored ---------- */
+function listRuns() {
+  const when = t => t ? t.slice(0, 16).replace('T', ' ') + ' UTC' : '';
+  const out = [{ ...L.baseline, id: 'reference', src: 'reference', title: 'The reference alone', sub: 'The recorded grasp on CyberDex, nothing added' }];
+  for (const ex of L.examples) out.push({ ...ex, src: 'example', sub: ex.command });
+  for (const r of L.runs) out.push({ ...r, id: r.run, src: 'local', title: r.note || (r.form === 'python' ? 'A policy written as code' : 'A ' + r.kind + ' policy'),
+    sub: [r.run, when(r.created_utc), r.agent && r.agent.model, r.same_level ? '' : 'made on another version of the level'].filter(Boolean).join(' · ') });
+  return out;
+}
+function drawScore() {
+  const ladder = L.score.pad_friction, starts = L.score.starts_mm, gain = cur.points - L.baseline.points;
+  const mm = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  const title = (r, c) => `Friction ${ladder[r]}, start ${c + 1} (${mm(starts[c][0])}, ${mm(starts[c][1])} mm): ${cur.grid[r][c] ? 'carried' : 'not carried'}` + (watchable(cur, r, c) ? '' : ' · no rollout to watch here');
+  const group = (label, list) => list.length ? [el('div', { class: 'group', text: label }), ...list.map(r => el('button', { type: 'button', class: 'row' + (r === cur ? ' on' : ''), 'data-run': r.id, title: r.what || r.sub, onclick: () => choose(r.id) }, [
+    el('span', { class: 'grow' }, [el('span', { class: 't1', text: r.title }), el('span', { class: 't2', text: r.sub })]), el('span', { class: 'n', text: r.points + '/' + r.of })]))] : [];
+  $('run-id').textContent = cur.src === 'local' ? 'run ' + cur.id : cur.src === 'example' ? 'made with the level' : 'baseline';
+  $('score-b').replaceChildren(
+    el('div', { class: 'verdict' }, [el('div', { class: 'big' + (gain > 0 ? ' good' : ''), id: 'points' }, [String(cur.points), el('small', { text: '/ ' + cur.of })]), el('div', { class: 'v2' }, [
+      el('b', { text: cur.title }), el('span', { text: cur.src === 'reference' ? 'what every policy starts from' : (gain >= 0 ? gain + ' more than' : -gain + ' fewer than') + ' the reference alone' })])]),
+    el('div', { class: 'grid', id: 'grid', style: `--n:${starts.length}` }, [
+      el('span', { class: 'gh', text: 'friction' }), ...starts.map((_, c) => el('span', { class: 'gh', text: String(c + 1) })), el('span'),
+      ...ladder.flatMap((mu, r) => [
+        el('span', { class: 'gl' + (mu === L.model_pad_friction ? ' model' : ''), title: mu === L.model_pad_friction ? 'The fingertip friction of the hand model' : null, text: mu.toFixed(2) }),
+        ...starts.map((_, c) => el('button', { type: 'button', 'data-cell': r + '-' + c, title: title(r, c), 'aria-label': title(r, c), disabled: watchable(cur, r, c) ? null : '', onclick: () => pick(r, c),
+          class: 'c' + (cur.grid[r][c] ? ' ok' : '') + (r === rung && c === start ? ' on' : '') + (watchable(cur, r, c) ? '' : ' off') + (!live() && keptFor(cur.id, r, c) ? ' kept' : '') })),
+        el('span', { class: 'gr', text: cur.by_friction[r] + '/' + starts.length })])]),
+    el('div', { class: 'cap', text: `Rows: fingertip friction, from grippy to slippery; ${L.model_pad_friction} is the hand model. Columns: ${starts.length} starts of the piece, 2 mm apart. A cell holds when the piece is lifted, carried and set down.`
+      + (live() ? ' Click a cell to watch it.' : ' The cells with a dot can be watched here.') }),
+    L.open_question ? el('div', { class: 'cap', id: 'open', style: 'color:var(--amber)', text: 'Open: ' + L.open_question }) : null,
+    links(),
+    el('div', { class: 'rows', id: 'runs', style: 'margin:14px -12px 0' }, [...group('Shipped with the level', runs.filter(r => r.src !== 'local')), ...group('Scored on this machine', runs.filter(r => r.src === 'local'))]));
+}
+// A cell that is a challenge keeps its way back to the first screen, and in the local app its way on to the workspace.
+function links() {
+  const d = dare(), ring = yours(d);
+  if (!d) return '';
+  return el('div', { class: 'cap', id: 'cell-links', 'data-c': d.id }, ['This cell is a challenge of its own: ', el('b', { text: d.id }), '. ',
+    el('a', { id: 'to-try', href: carry('/try', d), text: 'Open it on the first screen' }),
+    ...(STATIC ? [] : [' · ', el('a', { id: 'to-workspace', href: carry('/workspace', d), text: 'Carry it to the workspace' })]),
+    ring != null ? ` Your ${ring} mm circle goes along. This screen judges with the ${d.adjustable[0].official} mm circle of the level.` : '']);
+}
+// With no simulation here, only the rollouts made with the level can be shown: open one the run has.
+function settle() { const k = !live() && !keptFor(cur.id, rung, start) && kept.replays.find(k => k.run === cur.id); if (k) { rung = k.rung; start = k.start; } }
+function choose(id) { cur = runs.find(r => r.id === id) || runs[0]; settle(); show(); }
+function pick(r, c) { rung = r; start = c; show(); }
+
+/* ---------- one rollout: fetched, written into the arrays the scene reads, and drawn ---------- */
+async function show() {
+  const mine = ++shown;
+  drawScore();
+  // The address holds what is on show, so a refresh or a way back opens the same cell. A challenge is named with its version.
+  const d = dare();
+  history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ run: cur.id, rung, start }) + (d ? `&c=${d.ref}` + (yours(d) != null ? `&circle=${yours(d)}` : '') : ''));
+  document.body.dataset.challenge = d ? d.id : '';
+  let doc = null, note = '';
+  try {
+    const k = keptFor(cur.id, rung, start);
+    if (cur.form === 'python') note = 'This run is a policy written as code. It was scored from the command line and is not replayed here: only a policy written as data is.';
+    else if (live()) doc = await ask(`/api/play/replay?run=${encodeURIComponent(cur.id)}&rung=${rung}&start=${start}`);
+    else if (k) doc = await ask('/assets/play/' + k.file);
+    else note = STATIC ? 'This copy of the screen cannot simulate. It holds the rollouts of the cells marked with a dot. On your own machine every cell can be watched.' : L.physics_missing;
+  } catch (e) { note = String(e.message || e); }
+  if (mine !== shown) return;
+  rep = doc;
+  if (doc) {
+    W = doc.steps * doc.step_s;
+    if (slots && Object.keys(slots).every(k => doc[k].length === slots[k].length)) {
+      for (const k in slots) slots[k].set(doc[k]);
+      if (!twin) try { twin = HandTwin(scene.head, scene.buf, { robot: $('s-dex') }, page); } catch (e) { console.warn('3D is not available:', e); slots = null; }
+    } else slots = null;
+    if (!twin) note = '3D is not available in this browser. The traces below show the same rollout.';
+    seek(0); setPlaying(true);
+  } else setPlaying(false);
+  $('notice').hidden = !note; $('notice').textContent = note;
+  document.body.dataset.twin = twin ? '3d' : 'none';
+  drawChecks(); draw();
+}
+// The scene of the Pinch screen, with room at the end of its arrays for the rollout on show.
+async function prepare() {
+  const head = await Flow.json('/assets/scribe/scribe-twin.json'), src = await (await fetch('/assets/scribe/' + head.bin)).arrayBuffer();
+  const n = L.steps + L.settle_steps, nb = head.robot.bodies.length, ns = head.robot.sites.length, size = shape => shape.reduce((a, b) => a * b, 1);
+  const at = {}; let offset = Math.ceil(src.byteLength / 4) * 4;
+  for (const [k, shape] of Object.entries({ focus: [n, 3], reference: [n, 7], pose: [n, nb, 7], object: [n, 7], contact_point: [n, ns, 3], contact_force: [n, ns, 3] })) { at[k] = { offset, type: '<f4', shape }; offset += 4 * size(shape); }
+  const buf = new ArrayBuffer(offset); new Uint8Array(buf).set(new Uint8Array(src));
+  Object.assign(head, { steps: n, step_s: L.step_s, focus: at.focus });
+  head.object.reference = at.reference;
+  head.robot.runs = { model: { pose: at.pose, object: at.object, contact_point: at.contact_point, contact_force: at.contact_force } };
+  slots = Object.fromEntries(Object.entries(at).map(([k, d]) => [k, new Float32Array(buf, d.offset, size(d.shape))]));
+  scene = { head, buf };
+}
+const page = { get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {} };
+
+// A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
+const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
+function drawChecks() {
+  const c = rep && rep.cell, ck = L.score.checks, mu = L.score.pad_friction[rung];
+  $('cell-chip').textContent = `FRICTION ${mu.toFixed(2)} · START ${start + 1}`;
+  const v = $('verdict-chip'); v.hidden = !c;
+  // A piece can end in place and still fail the last check: it has to lie still as well.
+  const moving = c && c.final_speed_mm_s > ck.placed.final_speed_max_m_s * 1000 && c.final_xy_mm <= ck.placed.final_xy_max_m * 1000;
+  // A piece can stay with the hand and still fail the second check: it has to be held the way the recording holds it.
+  const turned = c && c.error_max_mm <= ck.carried.error_max_m * 1000 && c.turn_max_deg > ck.carried.turn_max_deg;
+  if (c) { v.className = 'chip ' + (c.ok ? 'real' : 'fail'); v.textContent = c.ok ? 'CARRIED AND SET DOWN' : !c.lifted ? 'NOT LIFTED' : !c.carried ? (turned ? 'TURNED IN THE FINGERS' : 'NOT CARRIED') : moving ? 'NOT AT REST AT THE END' : 'NOT SET DOWN IN PLACE'; }
+  $('view-title').textContent = cur.title;
+  $('view-sub').replaceChildren(...(c ? ['fingertip friction ', el('b', { text: String(mu) }), ' · peak contact force ', el('b', { text: c.peak_force_n + ' N' }), ' · contact agreement with the glove ', el('b', { text: c.contact_agreement.toFixed(2) })] : ['no rollout on show']));
+  const need = c ? Math.max(...rep.object_z_mm.reference) * ck.lifted.lift_min_fraction : 0;
+  const li = (name, ok, note, what) => el('li', { class: c ? (ok ? '' : 'bad') : 'off', title: what }, [name, el('em', { text: c ? note : '' })]);
+  $('checks').replaceChildren(
+    li('Lifted', c && c.lifted, c && `${c.lift_mm} mm, needs ${need.toFixed(0)} mm`, ck.lifted.what),
+    li('Carried', c && c.carried, c && (turned ? `turned ${c.turn_max_deg.toFixed(0)}° at most, limit ${ck.carried.turn_max_deg}°` : `${far(c.error_max_mm)} off and turned ${c.turn_max_deg.toFixed(0)}° at most, limits ${ck.carried.error_max_m * 1000} mm and ${ck.carried.turn_max_deg}°`), ck.carried.what),
+    li('Set down', c && c.placed, c && (moving ? `moving at ${c.final_speed_mm_s.toFixed(0)} mm/s, limit ${ck.placed.final_speed_max_m_s * 1000} mm/s` : `${far(c.final_xy_mm)} off, limit ${ck.placed.final_xy_max_m * 1000} mm`), ck.placed.what));
+}
+
+/* ---------- one clock, in seconds of simulation, drives the scene and the playhead ---------- */
+function seek(next) { s = Math.min(W, Math.max(0, next)); if (twin) twin.invalidate(); draw(); }
+function setPlaying(on) {
+  playing = on && !!rep;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  if (playing && s >= W - .01) seek(0);
+}
+function tick(now) {
+  if (playing) { s += Math.min(.1, (now - last) / 1000) * rate; if (s >= W) s = 0; if (twin) twin.invalidate(); draw(); }
+  last = now;
+  if (twin) twin.frame();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- the rollout over time: contact force per pad, the height of the piece, how far it is from the recording ---------- */
+function draw() {
+  if (!plot.width) return;
+  const ratio = plot.width / plot.clientWidth, Wd = plot.clientWidth, H = plot.clientHeight;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, Wd, H); ctx.textBaseline = 'middle';
+  if (!rep) { $('clock').textContent = ''; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; ctx.fillText('No rollout on show', Wd / 2, H / 2); return; }
+  const n = rep.steps, k = Math.min(n - 1, Math.round(s / rep.step_s)), x = st => GL + st / n * (Wd - GL - GR), T = L.timeline, ck = L.score.checks, c = rep.cell, top = 22;
+  const mono = '10.5px "JetBrains Mono", monospace', sans = '12.5px Inter, sans-serif';
+  ctx.font = mono;
+  [['reach', 0, T.first_touch_step], ['grasp', T.first_touch_step, T.unpin_step], ['carry', T.unpin_step, T.release_step], ['let go', T.release_step, T.reference_steps], ['hold', T.reference_steps, n]].forEach(([name, a, b], i) => {
+    ctx.fillStyle = `rgb(243 242 236 / ${i % 2 ? .032 : .012})`; ctx.fillRect(x(a), top - 4, x(b) - x(a), H - top);
+    ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; ctx.fillText(name, (x(a) + x(b)) / 2, 9);
+  });
+  ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 9);
+  const name = (text, sub, mid) => { ctx.textAlign = 'left'; ctx.font = sans; ctx.fillStyle = '#f3f2ec'; ctx.fillText(text, 2, sub ? mid - 8 : mid); if (sub) { ctx.font = mono; ctx.fillStyle = '#8f9b94'; ctx.fillText(sub, 2, mid + 9); } };
+  const now = (lines, mid) => { ctx.textAlign = 'left'; ctx.font = '11px "JetBrains Mono", monospace'; lines.forEach(([text, color], i) => { ctx.fillStyle = color; ctx.fillText(text, Wd - GR + 12, mid + (i - (lines.length - 1) / 2) * 16); }); };
+  const trace = (arr, y, color, dash, width) => { ctx.beginPath(); arr.forEach((v, j) => j ? ctx.lineTo(x(j + .5), y(v)) : ctx.moveTo(x(j + .5), y(v))); ctx.setLineDash(dash); ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]); };
+  // contact force, one row per pad that touches
+  const pads = rep.force_n.map((f, i) => ({ i, f, peak: Math.max(...f) })).filter(p => p.peak > .05), peak = Math.max(1, ...pads.map(p => p.peak));
+  const zH = 56, eH = 46, gap = 8, fH = Math.max(13, Math.min(30, (H - top - zH - eH - 2 * gap - 4) / Math.max(1, pads.length)));
+  let y = top;
+  if (!pads.length) { name('Contact', '', y + fH / 2); ctx.textAlign = 'left'; ctx.font = mono; ctx.fillStyle = '#6f7a74'; ctx.fillText('no pad touches the piece', GL + 8, y + fH / 2); y += fH; }
+  pads.forEach(p => {
+    const base = y + fH - 2, h = fH - 5;
+    ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, y + 1, Wd - GL - GR, fH - 2);
+    ctx.beginPath(); ctx.moveTo(x(0), base); p.f.forEach((v, j) => ctx.lineTo(x(j + .5), base - h * Math.min(1, v / peak))); ctx.lineTo(x(n), base); ctx.closePath(); ctx.fillStyle = `rgb(${SIMC} / .26)`; ctx.fill();
+    trace(p.f, v => base - h * Math.min(1, v / peak), `rgb(${SIMC})`, [], 1.3);
+    name(Flow.siteName(p.i < 5 ? p.i : 'palm'), '', y + fH / 2); now([[p.f[k].toFixed(1) + ' N', `rgb(${SIMC})`]], y + fH / 2);
+    y += fH;
+  });
+  // height of the piece: where the recording has it, and where this rollout has it
+  y += gap;
+  // The scale is the recording's, with a margin: a piece that is thrown or falls leaves the row instead of flattening it.
+  const zr = rep.object_z_mm.reference, zs = rep.object_z_mm.simulation, zhi = Math.max(10, ...zr), zlo = Math.min(0, ...zr), room = (zhi - zlo) / 4;
+  const zmax = Math.max(zhi, Math.min(zhi + room, Math.max(...zs))), zmin = Math.min(zlo, Math.max(zlo - room, Math.min(...zs))), zy = v => y + zH - 4 - (zH - 10) * (v - zmin) / (zmax - zmin);
+  const bad = '#ff6b5e', good = `rgb(${SIMC})`;
+  const pinY = y + 9;
+  ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, y, Wd - GL - GR, zH);
+  name('Height', Math.round(zmin) + ' – ' + Math.round(zmax) + ' mm', y + zH / 2);
+  ctx.save(); ctx.beginPath(); ctx.rect(GL, y, Wd - GL - GR, zH); ctx.clip();
+  trace(zr, zy, 'rgb(243 242 236 / .7)', [4, 4], 1.3); trace(zs, zy, c.lifted ? good : bad, [], 2);
+  ctx.restore();
+  now([['rec   ' + Math.round(zr[k]) + ' mm', 'rgb(243 242 236 / .8)'], ['sim   ' + far(Math.round(zs[k])), c.lifted ? good : bad]], y + zH / 2);
+  // distance from the recording, with the limit of the carry check over the steps it applies to
+  y += zH + gap;
+  const er = rep.object_error_mm, lim = ck.carried.error_max_m * 1000, emax = Math.max(lim * 1.4, Math.min(160, Math.max(...er))), ey = v => y + eH - 3 - (eH - 8) * Math.min(1, v / emax);
+  ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, y, Wd - GL - GR, eH);
+  name('Off the recording', '0 – ' + Math.round(emax) + ' mm', y + eH / 2);
+  ctx.strokeStyle = 'rgb(255 107 94 / .75)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x(T.first_touch_step), ey(lim)); ctx.lineTo(x(T.release_step), ey(lim)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = mono; ctx.fillStyle = bad; ctx.textAlign = 'left'; ctx.textAlign = 'right'; ctx.fillText('limit ' + lim + ' mm', x(T.release_step) - 6, ey(lim) - 8);
+  trace(er, ey, c.carried ? good : bad, [], 2);
+  now([[far(er[k], 1), c.carried ? good : bad]], y + eH / 2);
+  const ux = x(T.unpin_step);
+  ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ux, top - 2); ctx.lineTo(ux, H); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f0c35a'; ctx.font = mono; ctx.textAlign = 'right'; ctx.fillText('pin released', ux - 6, pinY);
+  const px = x(s / rep.step_s);
+  ctx.fillStyle = '#f3f2ec'; ctx.fillRect(px - .75, top - 6, 1.5, H - top + 6);
+  ctx.beginPath(); ctx.arc(px, top - 6, 3.5, 0, 7); ctx.fill();
+  $('clock').textContent = `${s.toFixed(2)} s · step ${k}`;
+}
+
+/* ---------- the level, a policy of your own, and the board ---------- */
+async function busy(msg, text, work) {
+  const buttons = [...document.querySelectorAll('#insp button')];
+  buttons.forEach(b => b.disabled = true);
+  msg.dataset.state = ''; msg.textContent = text;
+  try { msg.textContent = await work() || ''; msg.dataset.state = 'ok'; } catch (e) { msg.textContent = String(e.message || e); msg.dataset.state = 'error'; }
+  buttons.forEach(b => b.disabled = false);
+}
+// A new run was scored: read the runs again and put it on show, on the cell that was open.
+async function adopt(id) { Object.assign(L, await ask('/api/play/level')); runs = listRuns(); cur = runs.find(r => r.id === id) || runs[0]; await show(); }
+function scoreIt() {
+  busy($('msg'), `Scoring: ${L.score.of} rollouts …`, async () => {
+    let policy;
+    try { policy = JSON.parse($('policy').value); } catch (e) { throw new Error('The policy is not valid JSON. ' + e.message); }
+    const out = await ask('/api/play/run', { policy });
+    await adopt(out.run);
+    return `${out.score.points} of ${out.score.of} points in ${out.score.seconds} s; the reference alone has ${L.baseline.points}. Certificate: ${out.file}`;
+  });
+}
+function searchIt() {
+  const from = cur.src === 'example' || (cur.src === 'local' && cur.kind === 'schedule') ? cur.id : null, seed = Math.floor(Math.random() * 1e6);
+  busy($('msg'), `Searching ${from ? 'on from ' + cur.title : 'from nothing'}: ${L.search.default_rollouts} rollouts, about half a minute on a recent laptop …`, async () => {
+    const out = await ask('/api/play/search', { rollouts: L.search.default_rollouts, seed, run: from });
+    $('policy').value = pretty(out.policy);
+    await adopt(out.run);
+    return `Seed ${seed}: ${out.score.points} of ${out.score.of} points after ${out.search.rollouts} rollouts in ${out.search.seconds} s. The policy is in the box above.`;
+  });
+}
+function loadIt() {
+  busy($('msg'), '', async () => { $('policy').value = pretty((await ask('/api/play/policy?run=' + encodeURIComponent(cur.id))).policy); return `Loaded: ${cur.title}. Change a number and score it.`; });
+}
+function submitIt() {
+  busy($('board-msg'), 'Scoring the entry on its own starts …', async () => {
+    const p = (await ask('/api/play/submit', { run: cur.id, author: $('author').value })).placement;
+    await loadBoard();
+    return `Entry ${p.entry_id}: ${p.score.successes} of ${p.score.trials} cells carried (±${p.score.noise_pp} pp), place ${p.rank} of ${p.of}.`;
+  });
+}
+async function loadBoard() {
+  if (!live()) return;
+  try {
+    const b = await ask('/api/play/board'), box = $('board');
+    box.replaceChildren(el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Carried' }), el('th', { class: 'num', text: '95% noise' })]),
+      ...b.rows.map(r => el('tr', { 'data-entry': r.entry_id }, [el('td', { class: 'mono', text: String(r.rank) }),
+        el('td', {}, [r.author, r.baseline ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'baseline' }) : null, r.rank > 1 && r.tied_with_leader ? el('span', { class: 'badge ok', style: 'margin-left:6px', text: 'tied with the leader' }) : null,
+          el('span', { class: 'sub', text: r.label || (r.agent.model ? 'directed by ' + r.agent.model + ' (declared)' : r.entry_id) })]),
+        el('td', { class: 'num' }, [r.success_rate_pct.toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials })]), el('td', { class: 'num', text: '±' + r.noise_pp.toFixed(1) + ' pp' })]))]));
+    $('board-cap').textContent = b.scoring + ' ' + b.limits[1].text;
+  } catch (e) { $('board').textContent = String(e.message || e); }
+}
+// The public board is judged somewhere else. The local app reads it for the page; the static copy reads it itself.
+async function loadPublic() {
+  const where = L.public_board, box = $('public');
+  if (!where || !box) return;
+  let b = null;
+  try {
+    if (STATIC) { const res = await fetch(where.url, { cache: 'no-store' }); b = res.ok ? { open: true, ...(await res.json()) } : null; }
+    else b = await ask('/api/play/public');
+  } catch (e) { b = null; }
+  const open = !!b && b.open && b.schema === 'cyberstudio.public-board/v1' && Array.isArray(b.rows);
+  box.dataset.open = open ? '1' : '0';
+  if ($('btn-public')) $('btn-public').hidden = !open;
+  if (!open) {
+    box.textContent = b && b.note && !STATIC ? b.note : 'The public board of this level is not open yet, or it cannot be reached from here.';
+    $('public-cap').textContent = 'Until it is, the board below is the one of this machine.';
+    return;
+  }
+  const repo = /^[\w.-]+\/[\w.-]+$/.test(b.repository || '') ? b.repository : '';
+  const who = r => repo && Number.isInteger(r.issue) ? el('a', { href: `https://github.com/${repo}/issues/${r.issue}`, target: '_blank', rel: 'noopener', text: r.account }) : r.account;
+  box.replaceChildren(b.rows.length ? el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Carried' }), el('th', { class: 'num', text: 'Held back' })]),
+    ...b.rows.map(r => el('tr', { 'data-entry': r.entry_id }, [el('td', { class: 'mono', text: String(r.rank) }),
+      el('td', {}, [who(r), r.baseline ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'baseline' }) : null, r.rank > 1 && r.tied_with_leader ? el('span', { class: 'badge ok', style: 'margin-left:6px', text: 'tied with the leader' }) : null,
+        el('span', { class: 'sub', text: r.label || [r.author && r.author !== r.account ? 'for ' + r.author : '', r.agent && r.agent.model ? 'directed by ' + r.agent.model : ''].filter(Boolean).join(', ') + (r.author !== r.account || (r.agent && r.agent.model) ? ' (declared)' : r.entry_id) })]),
+      el('td', { class: 'num' }, [Number(r.success_rate_pct).toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials + ' · ±' + Number(r.noise_pp).toFixed(1) + ' pp' })]),
+      el('td', { class: 'num', text: r.held_back.successes + '/' + r.held_back.trials })]))]) : 'No entries yet.');
+  const stale = b.level_here && b.level_sha256 !== b.level_here ? ' The board judges another version of this level than the copy on this machine.' : '';
+  $('public-cap').textContent = `${b.scoring} One account enters at most ${b.daily_limit} times in 24 hours. Entries are public, policy included. Scores are simulation results.${stale} From a terminal: ${where.enter}`;
+}
+function enterPublic() {
+  let entry = null;
+  busy($('public-msg'), 'Preparing the entry …', async () => {
+    entry = (await ask('/api/play/submit', { run: cur.id, public: true })).entry;
+    return `Entry ${entry.entry_id} is ready and nothing was posted. ` + (entry.link ? 'Send it from your own GitHub account:' : entry.say + ' The text is in ' + entry.file) + (entry.note ? ' ' + entry.note : '');
+  }).then(() => { if (entry && entry.link) $('public-msg').append(' ', el('a', { id: 'public-link', href: entry.link, target: '_blank', rel: 'noopener', text: 'open the entry on GitHub' })); });
+}
+function drawSide() {
+  // A copy that is not on the PATH is reached by a long command: the lines stay short and the command is named once.
+  const reach = STATIC ? 'python3 run.py' : L.cli || 'cyberstudio', cli = reach.length > 24 ? 'cyberstudio' : reach, cmd = lines => el('div', { class: 'cmd' }, lines.flatMap(([c, note]) => [el('code', { text: c }), note ? el('span', { text: note }) : null]));
+  const mine = live() ? el('div', { class: 'sec', id: 'yours' }, [el('h4', { text: 'Your policy' }),
+    el('div', { class: 'cap', style: 'margin:0 0 8px', text: `One number per joint, from −1 to 1, added to the joint target at each of the ${L.steps + L.settle_steps} control steps. Written as data, it is read and never executed. The box starts with a hand-written example that scores ${L.starter.points}.` }),
+    Object.assign(el('textarea', { id: 'policy', spellcheck: 'false', 'aria-label': 'Policy, as JSON' }), { value: pretty(L.starter.policy) }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'btn-score', text: 'Score it', onclick: scoreIt }),
+      el('button', { type: 'button', id: 'btn-search', text: `Search ${L.search.default_rollouts} rollouts`, title: 'Random search over one joint offset. It goes on from the run on show when that is a schedule, and starts from nothing otherwise.', onclick: searchIt }),
+      el('button', { type: 'button', id: 'btn-load', text: 'Edit the run on show', onclick: loadIt })]),
+    el('div', { class: 'msg', id: 'msg' })])
+    : el('div', { class: 'sec', id: 'yours' }, [el('h4', { text: 'Play it on your machine' }),
+      el('div', { class: 'cap', style: 'margin:0 0 8px', text: STATIC ? 'This copy only shows rollouts that were made with the level. The level itself is a CPU simulation and needs no GPU.' : 'numpy and mujoco are not installed for the Python that runs this Studio. Install them and start the Studio again. Until then this screen shows the rollouts that were made with the level.' }),
+      cmd(STATIC ? [['git clone https://github.com/CyberOrigin2077/CyberStudio'], ['cd CyberStudio/CyberAgent'], ['pip install numpy mujoco'], [cli + ' play search', 'a first policy, by random search'], [cli + ' run', 'the Studio, with this screen at /play']] : [[L.physics_install || 'pip install numpy mujoco']])]);
+  $('lv-id').textContent = L.id + ' · evidence ' + L.evidence;
+  $('side').replaceChildren(
+    el('h2', { class: 'lv-title', text: L.title }), el('p', { class: 'say', text: L.task }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'The rollout on show' }), el('ul', { class: 'checks', id: 'checks' })]),
+    mine,
+    el('div', { class: 'sec' }, [el('h4', { text: 'From a terminal or an agent' }), cmd([[cli + ' play', 'the level and what a policy sees'], [cli + ' play search', 'a first policy, written to policy.json'], [cli + ' play run policy.json', 'score a policy; policy.py for one written as code'], [cli + ' verify <certificate>', 'play a score again, on any machine']]),
+      cli === reach ? null : el('div', { class: 'cap', id: 'reach' }, ['On this machine ', el('span', { class: 'mono', text: cli }), ' is ', el('span', { class: 'mono', style: 'overflow-wrap:anywhere', text: reach })]),
+      el('div', { class: 'cap', text: 'An agent connected over MCP has the same level as tools: get_physics_level, run_physics_policy, search_physics_policy, submit_physics_policy.' })]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Board · public' }),
+      el('div', { id: 'public', class: 'fine', text: 'Reading the public board …' }),
+      live() ? el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'btn-public', hidden: '', text: 'Enter the run on show', title: 'Prepares the entry and gives you a link. You send it from your own GitHub account; nothing is posted from here.', onclick: enterPublic })]) : null,
+      el('div', { class: 'msg', id: 'public-msg' }), el('div', { class: 'cap', id: 'public-cap' })]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Board · this machine' }),
+      el('div', { id: 'board', class: 'fine', text: live() ? 'Scoring the entries on this machine …' : 'A board is scored by the machine it runs on: every entry is played again, on starts drawn from the policy itself.' }),
+      live() ? el('div', { class: 'btns' }, [el('input', { id: 'author', placeholder: 'Author (declared)', 'aria-label': 'Author' }), el('button', { type: 'button', id: 'btn-submit', text: 'Enter the run on show', onclick: submitIt })]) : null,
+      el('div', { class: 'msg', id: 'board-msg' }), el('div', { class: 'cap', id: 'board-cap' })]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, L.limits.map(text => el('li', { text: Vocab.said(text) })))]));
+}
+
+$('play').onclick = () => setPlaying(!playing);
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = Number(b.dataset.rate); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); });
+const at = e => { const box = plot.getBoundingClientRect(); return (e.clientX - box.left - GL) / (box.width - GL - GR) * W; };
+plot.addEventListener('pointerdown', e => { if (!rep) return; plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); seek(at(e)); });
+plot.addEventListener('pointermove', e => { if (drag) seek(at(e)); });
+plot.addEventListener('pointerup', () => { drag = false; });
+addEventListener('keydown', e => {
+  if (/^(TEXTAREA|INPUT|BUTTON)$/.test(e.target.tagName) || !rep) return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * rep.step_s * (e.shiftKey ? 10 : 1)); }
+});
+new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
+
+Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · YOUR POLICY · ONE RECORDED GRASP' }, { view: 'play' });
+const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['real', 'CARRIED'], ['fail', 'NOT CARRIED']]);
+(async () => {
+  try {
+    L = await ask('/api/play/level');
+    kept = await ask('/assets/play/' + L.id + '.json').catch(() => ({ replays: [] }));
+    runs = listRuns();
+    const q = Flow.query, ladder = L.score.pad_friction, int = (v, d, n) => { const i = parseInt(v, 10); return i >= 0 && i < n ? i : d; };
+    cur = runs.find(r => r.id === q.get('run')) || runs[0];
+    rung = int(q.get('rung'), Math.max(0, ladder.indexOf(L.model_pad_friction)), ladder.length); start = int(q.get('start'), 0, L.score.starts_mm.length);
+    // A link from the first screen names one cell, with the version of the level it was made with. A link this copy
+    // cannot open is said as it is: another cell would not be the task the link was made for.
+    dares = await Challenge.list().catch(() => null);
+    if (q.get('c')) {
+      if (!dares) throw new Error('This copy could not list its challenges, so the link cannot be opened.');
+      const found = Challenge.resolve(dares, q.get('c')), named = q.get('run');
+      const lost = found.error ? found : named && !runs.some(r => r.id === named) ? { error: `The link names a run called ${named.slice(0, 40)}, and this copy holds no such run of the level.`, reason: 'run' } : null;
+      if (lost) {
+        $('notice').hidden = false;
+        $('notice').replaceChildren(lost.error + ' ', el('a', { id: 'refused-open', href: '/play', text: 'Open the level of this copy' }));
+        Object.assign(document.body.dataset, { refused: lost.reason, ready: 'play' });
+        return;
+      }
+      rung = found.condition.rung; start = found.condition.start;
+      const a = found.adjustable[0], ring = Number(q.get('circle'));
+      came = { c: found.id, circle: q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max && Math.round(ring) !== a.official ? Math.round(ring) : null };
+    }
+    document.body.dataset.live = live() ? '1' : '0';
+    // The same words as the first screen: a rollout played now by this machine, or one that was made with the level.
+    const kind = live() ? 'computed' : 'recorded';
+    Object.assign($('kind-chip'), { textContent: live() ? Vocab.label(kind, 'THIS MACHINE') : Vocab.label(kind), className: 'chip ' + Vocab.tone(kind), title: Vocab.kind(kind).say });
+    settle(); drawSide();
+    await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
+    await show();
+    const t = Number(q.get('t'));
+    if (q.get('t') != null && isFinite(t)) { setPlaying(false); seek(t); }
+    status.set(`${L.score.of} cells · ${L.steps + L.settle_steps} control steps of ${L.step_s * 1000} ms · ` + (live() ? 'simulated on this machine' : 'rollouts made with the level') + ` · level ${L.level_sha256.slice(0, 12)}`);
+    requestAnimationFrame(tick);
+    loadBoard(); loadPublic();
+  } catch (e) { $('side').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
+  document.body.dataset.ready = 'play';
+})();
+</script>
+</body>
+</html>

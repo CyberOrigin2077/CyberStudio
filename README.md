@@ -1,119 +1,140 @@
 # CyberStudio
 
-[CyberPhysics assets](CyberPhysicsAssets/README.md) on this branch include ten interaction studies, editable Blender projects, simulation packages and a chaptered demonstration film. Use Git LFS for the binary files.
+**Give your AI a body.**
 
-**Give your AI a body.** CyberStudio lets a researcher, or an AI agent working for one, pick a dexterous-manipulation skill, practice it, and get back a report in which every number says what kind of evidence it is.
+CyberStudio is an open workbench for dexterous robot hands. It takes one recording of a person at work and turns it, step by step, into skills for a pair of CyberDex hands. An AI agent works in the loop from annotation to memory, and every number it reports says what kind of evidence it is.
 
-> While you sleep, your robot learns.
+[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-48e08e)](LICENSE)
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-48e08e)](LICENSE-DATA)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](CyberAgent/pyproject.toml)
+[![Agents: MCP, early access](https://img.shields.io/badge/agents-MCP%20%C2%B7%20early%20access-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/manual/tutorials/connect-agent/)
+[![Stage: simulation, next the real robot](https://img.shields.io/badge/stage-simulation%20%E2%86%92%20real%20robot-8fe3b4)](#milestones)
+[![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
 
-![CyberStudioAgent workspace](CyberStudioAgent/docs/workspace_preview.png)
+**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · **[Manual](https://cyberorigin2077.github.io/CyberStudio/manual/)** · [Try one challenge](https://cyberorigin2077.github.io/CyberStudio/try/?c=pinch-2-1) · [Quick start](#quick-start) · [Documentation](#documentation) · [License](#license)
 
-Every robot result in this repository is simulation. None was measured on a physical robot. The showcase also carries recorded human demonstration video, which is source material and not a robot result.
+<p align="center">
+  <a href="https://cyberorigin2077.github.io/CyberStudio/"><img src="docs/readme/pipeline.jpg" width="100%" alt="The Pipeline screen of CyberStudio: CyberData, CyberScribe, a learning loop of CyberPhysics and CyberMimic, CyberMemory and Deploy drawn as one graph, each with one number from the run so far"></a>
+</p>
 
-## What is in this repository
+<p align="center"><sub>The first screen of CyberStudio, and the whole project on one page. Click the picture to open the live demo.</sub></p>
 
-| Folder | What it is | Runs on |
+> [!NOTE]
+> **From a real recording, through simulation, to a real hand.** The work starts from a video of a real person, and the flow is built to end on a real CyberDex hand. In between it runs in simulation, with physics fitted to the recording where it can be. That is where the robot side stands today. The step onto a physical hand is what everything here is built for, and it comes next. Until it is built, each number says what kind of evidence it is.
+
+## What it is
+
+Five modules and one loop. Each module is there because the one after it cannot do its work without it.
+
+| Module | What it does | Today |
 |---|---|---|
-| [`CyberStudioAgent/`](CyberStudioAgent/) | The agent-facing workspace: a local 3D page, the `cyberstudio` command line, an MCP server with 15 tools (stdio and HTTP) that one command adds to the Claude and ChatGPT desktop apps and that installs as a plugin in Claude Code, Codex and Gemini CLI, an offline installer, five screens that follow one real recording from CyberData through CyberScribe, CyberMimic and CyberPhysics into CyberMemory, the bundled skill hub (CyberHub), practice backends, reproducible practice certificates and a stage-level arena. Python standard library only. | Any laptop, Python 3.9+ |
-| [`CyberMimic/`](CyberMimic/) | Physics training and evaluation: reference-tracking policies with PPO on mjlab and MuJoCo Warp. | Linux with an NVIDIA GPU |
+| **CyberData** | Files one recording of a person, five streams on one clock, with a 3D twin of the room | 1 recording followed through the whole flow |
+| **CyberScribe** | Labels it, cuts it into steps by touch, and moves the motion onto CyberDex | 39 sub-clips cut by touch, 22 steps moved onto CyberDex |
+| **CyberPhysics** | Asks where every value of the simulation comes from, and fits what it can to the recording | Fingertip friction fitted from 0.3 to at least 0.7, in simulation |
+| **CyberMimic** | Learns one policy for each step, in physics simulation | 20 of 22 steps have a trained policy |
+| **CyberMemory** | Keeps what was learned, as procedures the next run can read | 18 rules in 3 procedures |
+| **Deploy** | The step onto a real CyberDex hand, which every module before it is built for | Not built yet |
 
-The offline researcher showcase (recorded whole-body skills, first-person and demonstration video) is in its own repository, [`CyberOrigin2077/CyberStudioWeb`](https://github.com/CyberOrigin2077/CyberStudioWeb). Its video and meshes are large, so it is kept apart from the code here.
+**CyberAgent** is the side an AI agent works from, and the only part you install on a laptop: the screens, a command line, a 3D workspace, an MCP server, practice with certificates, and one physics level where a policy of your own is scored.
 
-How the parts fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The skill package format is in [`docs/SKILL_PACKAGE.md`](docs/SKILL_PACKAGE.md). The arena is in [`docs/ARENA.md`](docs/ARENA.md). The plan is in [`MILESTONES.md`](MILESTONES.md).
+Two rules run through all of it:
+
+- **A number carries its evidence.** A practice-model number is never reported as physics, and a simulation is never reported as a robot.
+- **Anyone can run it again.** Practice runs and physics rollouts write certificates. `cyberstudio verify` plays them again and compares.
+
+## The run so far
+
+One recording has gone through the flow: a person sets a Christmas table, four minutes, recorded once.
+
+<p align="center">
+  <img src="docs/readme/hero-chain.gif" width="100%" alt="A person joins a small tree to its base; next to it two CyberDex hands do the same step in simulation">
+</p>
+
+<p align="center"><sub>Left: the person, recorded once. Right: two CyberDex hands driven by the policy trained for this step, in simulation, on the same clock.</sub></p>
+
+| What | Number | Evidence |
+|---|---|---|
+| Steps moved onto two CyberDex hands | 22 | Computed, no physics |
+| Steps with a trained policy | 20 of 22 | Recorded runs of policies trained outside this repository, in simulation |
+| Joins between steps that hold without a reset | 7 of 21 | Simulation |
+| Fingertip friction | 0.3 → at least 0.7 | A fit in simulation to one recorded grasp |
+| Physics level | 63 cells · the recording alone holds 6 | CPU simulation, re-run by `verify` |
+| Steps run on a real CyberDex hand | 0 | None yet. It comes next |
+
+Every number of the run, with the evidence behind it, is in [the long form](docs/IN_DEPTH.md#the-run-so-far).
+
+## Milestones
+
+The plan has no dates. A milestone is done when its number has moved and someone else can check it.
+
+| When | What |
+|---|---|
+| **Shipped** | The flow on one real recording · the agent side · physics you can check · the physics level · hand attributes |
+| **Next** | Policies anyone can run again · the two steps without a policy · a longer chain |
+| **Then** | More parameters from recordings · a second recording · training launched by the agent |
+| **Later** | Calibrated touch · the first step on a real CyberDex hand · a hosted arena |
+
+What makes each one done is in [`MILESTONES.md`](MILESTONES.md).
 
 ## Quick start
 
-### Agent workspace (five minutes, no GPU)
+**Look, with nothing to install.** The [live demo](https://cyberorigin2077.github.io/CyberStudio/) has every screen. The shortest way in is [one challenge](https://cyberorigin2077.github.io/CyberStudio/try/?c=pinch-2-1): one simulated CyberDex hand, one piece, and a circle the piece has to end in.
+
+**Run it on a laptop.** No GPU. The package runs on the Python standard library alone, on Python 3.9 or newer. The simulation adds `numpy` and `mujoco`, and needs Python 3.11 or newer.
 
 ```bash
-pip install ./CyberStudioAgent
-cyberstudio init             # creates a body and prints the MCP config for your agent
-cyberstudio run --open       # http://127.0.0.1:8791: the pipeline screen; the 3D workspace is at /workspace
-cyberstudio practice         # practice the 12-stage chain once and write a certificate
+git clone https://github.com/CyberOrigin2077/CyberStudio.git
+cd CyberStudio
+pip install "./CyberAgent[physics]"   # without the simulation: pip install ./CyberAgent
+cyberstudio doctor                    # checks this machine and says what is missing; read-only
+cyberstudio run --open                # the app, at http://127.0.0.1:8791
 ```
 
-Without installing: `cd CyberStudioAgent && python3 run.py run --open`.
-
-### Let Claude or ChatGPT call it
+**Connect an agent.** The MCP server is early access.
 
 ```bash
-cyberstudio connect          # which AI apps are on this machine; writes nothing
-cyberstudio connect all      # add the server to Claude, ChatGPT and Claude Code, and say what was written
+cyberstudio connect        # which AI apps are on this machine; writes nothing
+cyberstudio connect all    # add the server to them, and say what was written
 ```
 
-Each app keeps a copy of its settings file as it was, and `--remove` undoes the change. For a machine with nothing but Python, `python3 packaging/build.py` in `CyberStudioAgent/` builds an installer archive (`install.sh`, the wheel, a `.mcpb` bundle for the Claude desktop app and a guide). What was checked for each route, and what was not, is in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
+Then say to the agent: *"Use CyberStudio: improve pinch-2-1 with a budget of 300 simulations, then tell me how it ended."*
 
-### As an agent plugin (no install step)
+**Score a policy of your own.**
 
 ```bash
-claude plugin marketplace add /path/to/CyberStudio && claude plugin install cyberstudio@cyberstudio   # Claude Code
-codex plugin marketplace add /path/to/CyberStudio && codex plugin add cyberstudio@cyberstudio         # Codex
-gemini extensions link /path/to/CyberStudio/CyberStudioAgent                                          # Gemini CLI
+cyberstudio play search            # a first policy by random search, written to policy.json
+cyberstudio play run policy.json   # score it: 63 rollouts, a certificate, and where each one failed
+cyberstudio verify <certificate>   # play a certificate again and compare
 ```
 
-The plugin starts the same MCP server and keeps its bodies in `~/.cyberstudio`. What was checked in each client is listed in [`CyberStudioAgent/README.md`](CyberStudioAgent/README.md#connect-an-agent).
+If a step fails, `cyberstudio doctor` says what is missing, and [Install](https://cyberorigin2077.github.io/CyberStudio/manual/start/install/) says what to do about it.
 
-The built-in task is **Assembling Christmas**: two CyberDex hands (23-DoF each) turn a sealed carton into a standing Christmas tree in 12 stages with no reset, using 7 policies.
+## Documentation
 
-### Physics training (Linux, NVIDIA GPU)
+Everything else is in the **[manual](https://cyberorigin2077.github.io/CyberStudio/manual/)**. An app started from a checkout serves the same pages at `/manual/`, and every screen has a **Docs** button that opens the page about it.
 
-```bash
-cyberstudio plan cut-tape    # prints the exact commands below for a skill
-cd CyberMimic && uv sync
-uv run python scripts/lunchbox/train.py Dex-Track-ConnCut --env.scene.num-envs 2048
-TASK=Dex-Track-ConnCut CKPT=<checkpoint.pt> MODES=nominal,train N=1024 \
-  uv run python scripts/cyberdex/eval_track.py | tee eval.log
-cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <checkpoint.pt>
-```
-
-### Researcher showcase
-
-```bash
-git clone https://github.com/CyberOrigin2077/CyberStudioWeb.git
-cd CyberStudioWeb && python3 start.py     # http://127.0.0.1:8765
-```
-
-## Evidence levels
-
-Every number and every motion in CyberStudio carries one of these labels. A weaker level is never reported as a stronger one, and a demonstration's success is never reported as a policy's success.
-
-| Level | Meaning | Available today |
-|---|---|---|
-| `keyframe_preview` | Hand-authored motion for illustration. No physics. | The hands in the agent workspace |
-| `surrogate` | A parametric practice model. No physics. Its numbers are synthetic. | The 8 skills of the Assembling Christmas chain |
-| `kinematic_reference` | A person's recorded motion moved onto the robot hand. No physics: nothing has checked that the object follows. | `spray-bottle` (right hand, from a head-camera and glove recording) |
-| `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy. | `cut-tape`, `open-box`, and stages 02 to 04 of the chain. The physics probes page is at this level too: a fixed script, no skill and no policy |
-| `policy_evaluation` | A trained policy run on its own in a physics simulation. | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository. |
-| `real_hardware` | Measured on a physical robot. | None. Real-evaluation tickets are local files only. |
-
-## Status
-
-| Works today | Not built yet |
+| You want to | Read |
 |---|---|
-| One-command workspace, CLI and MCP server | Launching physics training from the workspace |
-| Agent plugin for Claude Code, Codex and Gemini CLI (install and server start checked) | A full model session in each client; Windows and Linux |
-| Skill packages loaded from a file registry, with validation | Running a trained policy in the browser or on the laptop |
-| Practice certificates that anyone can re-run and check (`cyberstudio verify`), naming the skill author and the directing agent | Cloud training backend |
-| Arena skeleton: a board per policy and for the chain, scored by the environment (season 0, practice model, no ranking weight) | Physics entries, contact-level rules, a hosted arena with held-back seeds |
-| Teacher replay page drawn from recorded simulation states | Teacher references for stages 05 to 12 |
-| The recorded person replayed in a 3D twin of the room, with the 23 subtasks and the objects that move in each | Object poses measured from the recording (the twin's were built by hand); the showcase's CyberDex clips, which do not say how they were made |
-| The flow on one real episode: a recording with touch is annotated, cut into sub-clips, moved onto CyberDex with its contact plan, replayed in CPU simulation, measured against the glove, and deposited in memory as a skill and a chain of decisions (the pads touch on time and the static grasp holds; the piece is not lifted, so the deposit is a failure) | A trained policy for that episode; a replay that lifts and places the piece; more than one recording |
-| The same recording cut into 22 steps, shown next to the person: 20 with a policy trained for CyberDex, 7 of 21 joins without a reset, and four whole-body tasks as a planned control (all simulation) | Policies for the two open steps; the whole recording in one go; the weights in this repository; a real hand |
-| Physics lab page: one hand touching rigid and soft objects in two scenes, with contact forces, friction and deformation checked against the simulation's own inputs (scripted, CPU simulation) | Material values measured on real objects; comparison with CyberGlove recordings; probes driven by a policy |
-| Shareable clip with the result and a SIMULATION watermark burned in | Hosted showcase, public skill registry |
-| Channel-neutral report (Feishu is one optional channel) | Real-hardware evaluation |
+| Install it and take the first steps | [Install](https://cyberorigin2077.github.io/CyberStudio/manual/start/install/) · [Quick start](https://cyberorigin2077.github.io/CyberStudio/manual/start/quickstart/) · [Concepts](https://cyberorigin2077.github.io/CyberStudio/manual/start/concepts/) |
+| Follow one worked example | [Tutorials](https://cyberorigin2077.github.io/CyberStudio/manual/tutorials/): the first screen, a first policy, a task with a budget, connecting an agent, practice and verify, hand attributes |
+| Understand one module | [Modules](https://cyberorigin2077.github.io/CyberStudio/manual/modules/): CyberData, CyberScribe, CyberPhysics, CyberMimic, CyberMemory, CyberAgent |
+| Open the CyberPhysics asset archive | [CyberPhysicsAssets](CyberPhysicsAssets/README.md): ten interaction studies, editable Blender projects, simulation packages and a chaptered film. The binary files are stored with Git LFS |
+| Look something up | [Reference](https://cyberorigin2077.github.io/CyberStudio/manual/reference/): the command line, the MCP tools, the HTTP routes, Python, file formats, [evidence levels](https://cyberorigin2077.github.io/CyberStudio/manual/reference/evidence/) |
+| Know what works today and what does not | [Status](https://cyberorigin2077.github.io/CyberStudio/manual/project/status/) · [Milestones](https://cyberorigin2077.github.io/CyberStudio/manual/project/milestones/) · [Questions people ask](https://cyberorigin2077.github.io/CyberStudio/manual/project/faq/) |
+| Change the code | [Architecture](https://cyberorigin2077.github.io/CyberStudio/manual/project/architecture/) · [Tests](https://cyberorigin2077.github.io/CyberStudio/manual/project/tests/) |
 
-## Tests
+In the repository, the same text is [`docs/IN_DEPTH.md`](docs/IN_DEPTH.md): the manual is built from it. [`CyberAgent/README.md`](CyberAgent/README.md) covers the laptop package, and [`CyberMimic/README.md`](CyberMimic/README.md) the training code, which needs Linux and an NVIDIA GPU.
+## License
 
-```bash
-cd CyberStudioAgent
-python3 -m unittest discover -s tests      # 203 tests: hub, practice, certificates, arena, plugin, MCP over stdio and HTTP, connect, packaging, CLI session, physics recordings, memory deposits, English only
-cyberstudio run --port 8791 &              # then, with Chrome and Node 22+:
-node tests/e2e_ui.js                       # 125 browser checks
-python3 packaging/build.py && python3 tests/e2e_package.py   # 64 checks: install the built packages into an empty home and exercise them
-```
+CyberStudio is open source, so that others can build on it.
 
-## Hardware notes
+| What | Licence |
+|---|---|
+| Code, and the CyberDex hand model | [Apache License 2.0](LICENSE) |
+| Data, media and documentation | [Creative Commons Attribution 4.0](LICENSE-DATA) |
 
-- **CyberDex** is 23-DoF per hand: 21 finger joints and a 2-DoF wrist, `J0` to `J22`. The physics model replaces the wrist with a 6-DoF floating base, so references carry 27 values per hand.
-- **CyberGlove** has 11 channels per hand at 200 Hz. Its readings are signed 24-bit raw ADC contact-related observations, never calibrated forces (`tactile_calibrated_force: false`). Tactile values shown in the workspace are simulated.
+Three things in the repository are **not** covered yet, and no licence is granted for them: the video and pictures that show the recorded person, the recorded body surface, and the Christmas room models. They are here so that the screens work. The names and logos of CyberOrigin, CyberStudio and CyberDex are not licensed either. Third-party code and models keep their own licences. The full list, with paths, is in [`NOTICE`](NOTICE). Where this page and `NOTICE` disagree, `NOTICE` is the one that counts.
+
+## Acknowledgments
+
+CyberStudio builds on the work of others: [MuJoCo](https://github.com/google-deepmind/mujoco), [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp) and [mjlab](https://github.com/mujocolab/mjlab) for simulation, [three.js](https://threejs.org) for the 3D screens, [SuperMimic](https://supermimic.github.io/) and the projects credited in [`CyberMimic/README.md`](CyberMimic/README.md#acknowledgments) for the training code, the Apollo robot model and the Wuji hand models for the whole-body tasks, [Poly Haven](https://polyhaven.com) for the table texture, and the Inter and JetBrains Mono typefaces.

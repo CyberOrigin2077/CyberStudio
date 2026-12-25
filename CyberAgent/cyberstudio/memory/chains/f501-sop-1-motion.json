@@ -1,0 +1,321 @@
+{
+ "schema": "cyberstudio.memory.chain/v1",
+ "id": "f501-sop-1-motion",
+ "kind": "sop",
+ "title": "Make a trainable motion",
+ "episode": "22 steps",
+ "recording": "F501",
+ "outcome": "partial",
+ "skills": [],
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
+ "steps": [
+  {
+   "n": 1,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "Cut where the object rests",
+   "decision": "Cut from rest to rest. Where the resting position was not recorded, add it before the first contact.",
+   "sop": {
+    "when": "A long recording is cut into steps for training.",
+    "check": "Look at the first and the last frame of the piece. Does the object lie on something, or does it hang in the air?",
+    "do": "Cut from rest to rest. Where the resting position was not recorded, add it before the first contact.",
+    "accept": "With no policy at all, the object stays where it is in the first moments."
+   },
+   "case": {
+    "where": "Step 1 · receiver",
+    "saw": "The first cut begins with the receiver in the air, and it falls at once.",
+    "before": "0% success",
+    "after": "100% success",
+    "note": "The receiver had fallen 33 mm after 10 simulation steps. It passed with a resting position and a repaired grip, 6.2 mm off in the training check and 9.95 mm at most in the replay."
+   },
+   "link": "/mimic#step-1"
+  },
+  {
+   "n": 2,
+   "stage": "scribe",
+   "status": "ok",
+   "what": "One moving object per step",
+   "decision": "If in turn, cut at the frame where the first one stops.",
+   "sop": {
+    "when": "A step seems to need two moving objects at once.",
+    "check": "Follow both objects in the video. Do they move together, or one after the other?",
+    "do": "If in turn, cut at the frame where the first one stops.",
+    "accept": "Each half passes on its own, with a single object that is free to move."
+   },
+   "case": {
+    "where": "Steps 6 and 7 · box and lid",
+    "saw": "The box and the lid are both free to move in the same step.",
+    "before": "2 free objects",
+    "after": "1 per step",
+    "note": "The box then passed with 7.1 mm of error in the training check, and the lid with 5.7 mm after its grip was repaired (7.3 and 5.8 mm at most in the replay). The limit is 10 mm."
+   },
+   "link": "/mimic#step-6"
+  },
+  {
+   "n": 3,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Put the finger on the part it works",
+   "decision": "Turn the tool round and lead the finger to the part. Correct every other step that uses the same tool.",
+   "sop": {
+    "when": "The object is a tool with a trigger, a guard or a button.",
+    "check": "Measure the finger against that part. The distance to the whole tool also passes when the tool is held backwards.",
+    "do": "Turn the tool round and lead the finger to the part. Correct every other step that uses the same tool.",
+    "accept": "The finger is on the part in every frame in which the glove felt it."
+   },
+   "case": {
+    "where": "Steps 2 and 21 · lighter",
+    "saw": "The lighter is the wrong way round. The index finger belongs inside the guard.",
+    "before": "0 of 668 frames",
+    "after": "668 of 668 frames",
+    "note": "This put the pose right. A grip that also holds the lighter took much more work, and step 2 still has no policy."
+   },
+   "link": "/mimic#step-21"
+  },
+  {
+   "n": 4,
+   "stage": "mimic",
+   "status": "ok",
+   "what": "Check that the grip can push upwards",
+   "decision": "Hook four fingers of each hand under an edge, and press with the thumbs from the other side. Only then lift.",
+   "sop": {
+    "when": "Two hands lift something large.",
+    "check": "Add up the forces. Can these contacts lift the box, or do the fingers only press on its sides?",
+    "do": "Hook four fingers of each hand under an edge, and press with the thumbs from the other side. Only then lift.",
+    "accept": "The box does not fall in a replay under gravity, and it follows the hands in training."
+   },
+   "case": {
+    "where": "Step 4 · box",
+    "saw": "Neither hand supports the box from below, so it is hard to hold.",
+    "before": "41 mm off",
+    "after": "5.3 mm off",
+    "note": "The first repair looked right in the replay, with both hands underneath. In training the fingers still pushed the box down. The grip that passed hooks under the rim of the lid. Both numbers are from the training check; the replay of the policy peaks at 6.0 mm."
+   },
+   "link": "/mimic#step-4"
+  },
+  {
+   "n": 5,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Lift clear of the rim, then move sideways",
+   "decision": "Start it on the floor of the container, lift it straight up past the rim, and only then move outwards.",
+   "sop": {
+    "when": "Something is taken out of a container with walls.",
+    "check": "Where does it lie before the hand arrives? Does its way out cut through a wall?",
+    "do": "Start it on the floor of the container, lift it straight up past the rim, and only then move outwards.",
+    "accept": "Measured object against object, there is a gap in every frame."
+   },
+   "case": {
+    "where": "Step 10 · topper",
+    "saw": "The last part goes through the wall of the box.",
+    "before": "through the wall",
+    "after": "0.55 mm clear",
+    "note": "Only the replay was changed, and only the shapes were checked, not the hold under physics. The way out was changed once more later, still clear of the wall. The policy shown on CyberMimic was trained before this change."
+   },
+   "link": "/mimic#step-10"
+  },
+  {
+   "n": 6,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Let go when the person let go",
+   "decision": "Let the hand open and leave at that moment. First make sure that the other hand or the table has the object.",
+   "sop": {
+    "when": "A hand twists in an unnatural way while it follows an object.",
+    "check": "Find the moment of release in the video. Is the hand still clamped after it?",
+    "do": "Let the hand open and leave at that moment. First make sure that the other hand or the table has the object.",
+    "accept": "The wrist stays close to the recorded one all the way."
+   },
+   "case": {
+    "where": "Step 15 · tree onto base",
+    "saw": "From 2:47 on, the right hand does not do what happens in the recording.",
+    "before": "72.6° off",
+    "after": "7.0° off",
+    "note": "The person lets go at about 2:49, but the hand in the replay did not. After this change the left hand spun, and was repaired next. Only the replay was changed. The policy shown on CyberMimic was trained before this change."
+   },
+   "link": "/mimic#step-15"
+  },
+  {
+   "n": 7,
+   "stage": "mimic",
+   "status": "ok",
+   "what": "Nothing moves while nobody touches it",
+   "decision": "Keep a released object still until the next contact, instead of blending two poses across the gap.",
+   "sop": {
+    "when": "Steps that were made separately are joined.",
+    "check": "Compare the pose at the end of one step with the pose at the start of the next.",
+    "do": "Keep a released object still until the next contact, instead of blending two poses across the gap.",
+    "accept": "Between two contacts, position and rotation do not change."
+   },
+   "case": {
+    "where": "Steps 13 and 14 · glue gun, tree",
+    "saw": "The glue gun flips and the tree turns, all by themselves.",
+    "before": "91° of turn",
+    "after": "0°",
+    "note": "The angle is that of the tree, in the planned motion. In a run under physics the tree still drifts here, so step 15 starts from a reset. The same fault came back at another join, so every join has to be checked."
+   },
+   "link": "/measure?step=14"
+  },
+  {
+   "n": 8,
+   "stage": "mimic",
+   "status": "ok",
+   "what": "Explain every change in the picture",
+   "decision": "Add the action, and keep the time of the press apart from the time of the light.",
+   "sop": {
+    "when": "Something in the video changes, and no hand in the replay explains it.",
+    "check": "Look for the finger that caused it, in the picture and in the touch signal. The effect may come later than the action.",
+    "do": "Add the action, and keep the time of the press apart from the time of the light.",
+    "accept": "The action comes before its effect, with the finger on the part."
+   },
+   "case": {
+    "where": "Steps 5 and 22 · glue gun",
+    "saw": "The green light comes on, but no finger presses the switch.",
+    "before": "no press",
+    "after": "2 presses",
+    "note": "The thumb is within 0.2 mm of the switch. How far the switch travels is an estimate."
+   },
+   "link": "/mimic#step-5"
+  },
+  {
+   "n": 9,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Check the working end of the tool",
+   "decision": "Make this contact a condition, only in the frames in which the video shows it.",
+   "sop": {
+    "when": "A tool in the hand works on a second object.",
+    "check": "Measure the tip of the tool against that object as well, not only the hand against the tool.",
+    "do": "Make this contact a condition, only in the frames in which the video shows it.",
+    "accept": "No gap above 5 mm while the tool is at work."
+   },
+   "case": {
+    "where": "Steps 12 and 14 · glue",
+    "saw": "The nozzle does not touch the part, so the glue cannot reach it.",
+    "before": "181 frames with a gap",
+    "after": "0 of 983 frames",
+    "note": "Counted are frames with a gap above 5 mm. The flow of glue was not simulated, and step 14 has no policy yet."
+   },
+   "link": "/mimic#step-12"
+  },
+  {
+   "n": 10,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Look for overlap before training",
+   "decision": "Stop the runs that are above the limit and repair the motion where the fault comes from.",
+   "sop": {
+    "when": "New steps are about to be trained on a motion that has not been tested.",
+    "check": "Measure hand against object, hand against hand, and hand against table, in every frame.",
+    "do": "Stop the runs that are above the limit and repair the motion where the fault comes from.",
+    "accept": "No overlap above 1 mm. This check takes minutes."
+   },
+   "case": {
+    "where": "Steps 4, 18, 20 · box, lid, bottle",
+    "saw": "Hands and objects overlap in the motion that the training follows.",
+    "before": "100 mm overlap",
+    "after": "1 mm at most",
+    "note": "None of the three passed at first. The 100 mm came from a script that cut off the travel of the wrists. Box and bottle needed more repairs after this one."
+   },
+   "link": "/measure?step=18"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "from_step": 1,
+   "when": "A long recording is cut into steps",
+   "then": "Cut where the object rests on something, and check that it stays put in the first moments.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R2",
+   "from_step": 2,
+   "when": "A step seems to need two moving objects at once",
+   "then": "Check whether they move together or in turn. If in turn, cut where the first one stops.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R3",
+   "from_step": 3,
+   "when": "The object is a tool with a working part",
+   "then": "Name the finger and the part it works, and measure that pair, not the distance to the whole tool.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R4",
+   "from_step": 4,
+   "when": "Two hands carry a box",
+   "then": "Check that the contacts can push it up: fingers under an edge, thumbs from the other side. Then replay it under gravity.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R5",
+   "from_step": 5,
+   "when": "Something is taken out of a container",
+   "then": "Check where it starts inside, lift it past the rim, and only then move it sideways.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R6",
+   "from_step": 6,
+   "when": "A hand twists while it follows an object",
+   "then": "Find the release in the video, let the hand leave there, and make sure something else holds the object.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R7",
+   "from_step": 7,
+   "when": "An object waits between two steps",
+   "then": "Keep it still until the next contact, and check every join for the same fault.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R8",
+   "from_step": 8,
+   "when": "Something in the video changes and no hand explains it",
+   "then": "Look for the finger that caused it, and allow for a delay between action and effect.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R9",
+   "from_step": 9,
+   "when": "A tool works on a second object",
+   "then": "Check the working end of the tool against that object too, but only where the video shows contact.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R10",
+   "from_step": 10,
+   "when": "Steps are trained on a motion that has not been tested",
+   "then": "Check every frame for overlap first. It takes minutes.",
+   "support": {
+    "episodes": 1
+   }
+  }
+ ],
+ "open": [
+  "Test the topper of step 10 again under physics.",
+  "Find a grip that holds the lighter through the whole of step 2.",
+  "Simulate the glue, or say in the score that it is missing.",
+  "Try this order on a second recording. Every rule rests on one so far."
+ ]
+}

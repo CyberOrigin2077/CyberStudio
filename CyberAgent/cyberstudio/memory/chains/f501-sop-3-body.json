@@ -1,0 +1,110 @@
+{
+ "schema": "cyberstudio.memory.chain/v1",
+ "id": "f501-sop-3-body",
+ "kind": "sop",
+ "title": "From hands to the whole body",
+ "episode": "whole body",
+ "recording": "F501",
+ "outcome": "partial",
+ "skills": [],
+ "source": "Corrections that people gave while the steps were made, summarized by an agent and checked against the working records. The text is written the way CyberMemory is meant to work: the agent finds the fault and revises the step.",
+ "steps": [
+  {
+   "n": 1,
+   "stage": "mimic",
+   "status": "warn",
+   "what": "Lift first, then reach for the trigger",
+   "decision": "Lift with the thumb and three fingers, clear the table, then bring the index finger into the guard.",
+   "sop": {
+    "when": "A finger has to enter an opening, and the table is in the way while the tool lies on it.",
+    "check": "Which fingers carry the weight, and which one works the tool?",
+    "do": "Lift with the thumb and three fingers, clear the table, then bring the index finger into the guard.",
+    "accept": "The hand is clear of the table when the finger goes in."
+   },
+   "case": {
+    "where": "Whole body · candles",
+    "saw": "The index finger goes to the trigger before the other fingers carry the weight.",
+    "before": "31 mm into the table",
+    "after": "42 mm above it",
+    "note": "31 mm is what a check gave for a hand that sets its trigger grip before the pick-up. All nine tests of this version still failed. A later one lit the first candle, but did not keep the trigger pressed. The planned control shown on CyberMimic is another run, and it lights all three."
+   },
+   "link": "/mimic#body-ignite"
+  },
+  {
+   "n": 2,
+   "stage": "physics",
+   "status": "ok",
+   "what": "Take steps instead of sliding",
+   "decision": "Keep the contact of the hands. Plan the standing foot, the swinging foot and the balance again.",
+   "sop": {
+    "when": "The arms are right, but the robot has to walk while it pulls something heavy.",
+    "check": "How far do the feet leave the floor? Does the robot stay up without the object, or does it lean on it?",
+    "do": "Keep the contact of the hands. Plan the standing foot, the swinging foot and the balance again.",
+    "accept": "It walks the whole way without falling, and the feet clear the floor."
+   },
+   "case": {
+    "where": "Whole body · chair",
+    "saw": "The hands are right, but the feet slide.",
+    "before": "3 to 9 mm of lift",
+    "after": "30 to 38 mm",
+    "note": "Before, one robot stayed up only by leaning on the chair, and the other fell. This is a planned control, not a trained policy."
+   },
+   "link": "/mimic#body-chair"
+  },
+  {
+   "n": 3,
+   "stage": "physics",
+   "status": "warn",
+   "what": "Tilt only over the glass",
+   "decision": "Start the tilt later and correct the arm at that moment, with the same glass.",
+   "sop": {
+    "when": "A pour mostly works, but some of it lands outside.",
+    "check": "Sort what is spilled by the moment at which it left the bottle.",
+    "do": "Start the tilt later and correct the arm at that moment, with the same glass.",
+    "accept": "Nothing lands outside, and the glass keeps its size."
+   },
+   "case": {
+    "where": "Whole body · wine",
+    "saw": "Some of the wine misses the glass.",
+    "before": "1.67 mL spilled",
+    "after": "0 mL",
+    "note": "Checked for the first glass only, with a simplified liquid."
+   },
+   "link": "/mimic#body-wine"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "from_step": 1,
+   "when": "The table blocks an opening the finger must enter",
+   "then": "Lift with the fingers that carry the weight, check the clearance, then move the working finger in.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R2",
+   "from_step": 2,
+   "when": "A robot walks while it handles something heavy",
+   "then": "Measure how far the feet lift, and run it once without the object to see whether it leans on it.",
+   "support": {
+    "episodes": 1
+   }
+  },
+  {
+   "id": "R3",
+   "from_step": 3,
+   "when": "Part of a pour lands outside",
+   "then": "Sort the spill by moment and correct the tilt or the position there, with the same target.",
+   "support": {
+    "episodes": 1
+   }
+  }
+ ],
+ "open": [
+  "Check the pour into the second glass for spills in the same way.",
+  "Replace the planned control with a trained policy.",
+  "Try the walk with a load of another weight."
+ ]
+}

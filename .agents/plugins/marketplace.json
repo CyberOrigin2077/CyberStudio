@@ -8,7 +8,7 @@
       "name": "cyberstudio",
       "source": {
         "source": "local",
-        "path": "./CyberStudioAgent"
+        "path": "./CyberAgent"
       },
       "policy": {
         "installation": "AVAILABLE",

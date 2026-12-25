@@ -1,0 +1,47 @@
+{
+ "schema": "cyberstudio.play-entry/v1",
+ "level": "pinch",
+ "label": "The reference alone: the recorded grasp on CyberDex, nothing added",
+ "author": {
+  "name": "CyberStudio",
+  "declared": true
+ },
+ "policy": {
+  "schema": "cyberstudio.policy/v1",
+  "kind": "schedule",
+  "knots": [
+   {
+    "step": 0,
+    "action": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}

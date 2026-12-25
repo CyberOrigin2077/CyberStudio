@@ -1,0 +1,110 @@
+name: Judge an entry of the public board
+
+# The public board of the physics level. An entry arrives as an issue whose title starts with "[entry]".
+# This workflow plays the policy of the entry on the trials of the judge, writes one row and the ranking to the
+# branch `board-data`, answers on the issue and closes it. Run by hand, it judges the entries that ship with the
+# level, judges again whatever was judged on an earlier level or an earlier secret, and rebuilds the ranking:
+# that is how the board is opened, and what to run after the level or the secret changes.
+#
+# The repository needs one secret, CYBERSTUDIO_BOARD_SECRET: the trials are drawn from it.
+# An entry is data. Nothing in an issue is executed, and its text never reaches a shell.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  judge:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, '[entry]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      ACCOUNT: ${{ github.event.issue.user.login }}
+      CYBERSTUDIO_BOARD_SECRET: ${{ secrets.CYBERSTUDIO_BOARD_SECRET }}
+      CYBERSTUDIO_BOARD_REPO: ${{ github.repository }}
+      PYTHONPATH: ${{ github.workspace }}/CyberAgent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The judge decides, so what it runs on is pinned. A change here is a reason to judge every row again.
+      - run: python -m pip install --quiet numpy==2.5.5 mujoco==4.2.0
+      - name: Judge
+        run: |
+          set -u
+          export CYBERSTUDIO_HOME="$RUNNER_TEMP/home"
+          if [ -z "$CYBERSTUDIO_BOARD_SECRET" ]; then
+            # A board that was never opened has no secret. An entry sent to it gets an answer, not a failed run.
+            if [ -n "$ISSUE" ]; then
+              gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "**The public board is not open yet.** Nothing was judged and nothing was added. \`cyberstudio play board --public\` says when it is open."
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+              exit 0
+            fi
+            echo "::error::The secret CYBERSTUDIO_BOARD_SECRET is not set. Without it the trials could be computed by anyone."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$ISSUE" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '.body // ""' > "$RUNNER_TEMP/entry.md"
+            what="Entry of issue #$ISSUE"
+          else
+            what="Judge again and rebuild the ranking"
+          fi
+
+          # Two entries can arrive together. Each run starts from the branch as it is, and starts over when
+          # another run got there first: the limits are then checked against what that run wrote.
+          attempt() {
+            rm -rf _board && git worktree prune
+            if git ls-remote --exit-code --heads origin board-data > /dev/null; then
+              git fetch --quiet --depth 1 origin board-data || return 1
+              git worktree add --quiet --detach _board FETCH_HEAD || return 1
+            elif [ $? -eq 2 ]; then
+              git worktree add --quiet --detach _board || return 1
+              git -C _board checkout --quiet --orphan board-data || return 1
+              git -C _board rm -rq --cached . && git -C _board clean -fdxq || return 1
+              printf '%s\n' "The public board of the CyberStudio physics level." "" \
+                "The rows and the ranking are written by the workflow \`board.yml\` of the default branch. Nothing here is edited by hand." > _board/README.md
+            else
+              return 1
+            fi
+            if [ -n "$ISSUE" ]; then
+              python -m cyberstudio play judge --data _board --entry "$RUNNER_TEMP/entry.md" --account "$ACCOUNT" --issue "$ISSUE" --reply "$RUNNER_TEMP/reply.md" > "$RUNNER_TEMP/out.json" || return 2
+            else
+              python -m cyberstudio play judge --data _board --rejudge --reply "$RUNNER_TEMP/reply.md" > "$RUNNER_TEMP/out.json" || return 2
+            fi
+            git -C _board add -A
+            if git -C _board diff --cached --quiet; then return 0; fi
+            git -C _board commit --quiet -m "$what" || return 1
+            git -C _board push --quiet origin HEAD:refs/heads/board-data || return 1
+          }
+
+          done=1
+          for n in 1 2 3 4 5 6; do
+            if attempt; then done=0; else done=$?; fi
+            if [ "$done" -eq 0 ] || [ "$done" -eq 2 ]; then break; fi
+            sleep $((n * 4))
+          done
+          if [ "$done" -ne 0 ]; then
+            if [ -n "$ISSUE" ]; then
+              gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "**The judge could not finish.** Nothing was added to the board, and this entry does not count towards the daily limit. A maintainer will look at the run."
+            fi
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/out.json"
+          cat "$RUNNER_TEMP/reply.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/reply.md"
+            if python -c "import json, sys; sys.exit(0 if json.load(open(sys.argv[1]))['accepted'] else 1)" "$RUNNER_TEMP/out.json"; then
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+            else
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+            fi
+          fi

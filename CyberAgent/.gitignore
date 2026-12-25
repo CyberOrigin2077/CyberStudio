@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+workspaces/
+real_eval_queue/
+/arena/
+/play/
+config.json
+.shell_history
+.ref/
+.DS_Store
+tools/pipeline/out/
+MUJOCO_LOG.TXT
+media/*
+!media/ego_full.mp4

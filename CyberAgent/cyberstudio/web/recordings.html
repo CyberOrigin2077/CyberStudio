@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberStudio · CyberPhysics · Objects</title>
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<link rel="stylesheet" href="/assets/physics/live/lab.css">
+</head>
+<body class="shell">
+<main class="desk">
+  <nav class="pane glass scenes" aria-label="Interaction scenes">
+    <div class="tabs" id="sets"><button data-set="scenes" aria-pressed="true">Bench <b>10</b></button><button data-set="salon" aria-pressed="false">Salon <b>6</b></button></div>
+    <div id="scenes"></div>
+    <div id="salon" hidden></div>
+  </nav>
+  <article class="pane glass workspace">
+    <div class="title"><div><span id="category"></span><h1 id="heading">Water transfer</h1></div>
+      <div class="tabs bench"><button id="live" aria-pressed="true">Interact</button><button id="ref" aria-pressed="false">Reference</button><button id="par" aria-pressed="false">Parameters</button></div>
+    </div>
+    <div id="stage">
+      <div class="badge3d"><i></i><span id="status">Preparing scene</span></div>
+      <button id="home" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 20 20"><path d="M7 3H3v4m10-4h4v4M7 17H3v-4m10 4h4v-4"/><circle cx="10" cy="10" r="3.2"/></svg></button>
+      <div id="readout" aria-live="polite">Loading CyberDex…</div>
+      <div id="scale" class="bench"><span></span>50 mm</div>
+      <video id="video" hidden playsinline muted loop controls preload="none"></video>
+      <section id="ledger" hidden aria-label="Physical parameters of this scene">
+        <div class="lg-top">
+          <div class="lg-lead"><b id="lgLead"></b><span id="lgSub"></span></div>
+          <div class="lg-bar" id="lgBar" role="img"></div>
+          <div class="lg-ctl"><div class="lg-kinds" id="lgKinds" role="group" aria-label="Where a value comes from"></div>
+            <input id="lgFind" type="search" placeholder="Search a name" aria-label="Search a parameter name"></div>
+        </div>
+        <div id="lgStudy" hidden></div>
+        <div id="lgList"></div>
+      </section>
+    </div>
+    <div id="tools">
+      <div class="row8 bench"><button id="action" class="primary"></button><button id="grab">Grab</button><button id="lift">Lift</button><button id="release">Release</button><button id="reset">Reset</button></div>
+      <div id="hint" class="bench">Drag an object to lift it. Drag empty space to orbit. Scroll to zoom.</div>
+      <div class="row8 salon" id="moves"><div class="tabs"><button data-mode="hold" aria-pressed="true">Take</button><button data-mode="pinch" aria-pressed="false">Pinch</button><button data-mode="touch" aria-pressed="false">Stroke</button></div><button id="press" class="primary">Take it</button><button id="again">Reset</button></div>
+      <div class="hint salon"><span id="tip"></span> <span id="how">Press on the object to close the hand and drag to carry it.</span> Drag empty space to orbit. Scroll to zoom.</div>
+    </div>
+    <div id="caption" hidden>10 s of the recording of this scene · camera views, touch signals and observation-guided simulation</div>
+    <div id="legend" hidden>Every value says where it comes from. <b>Fit</b> and <b>measured</b> values were taken from the recording of this scene, or from another bench recording with the same object; the evidence says which. <b>Derived</b> values follow from them. A <b>prior</b> is an assumption. <b>Numerical</b> values are solver settings. Select a row to read its evidence. The first row is about the hand and not about this scene: its fingertip friction was fitted on one grasp, in <a href="/pinch">Pinch</a>.</div>
+  </article>
+  <aside class="pane glass props bench">
+    <div class="section">Selected object <span id="count"></span></div>
+    <select id="choice" aria-label="Select object"></select>
+    <div class="export">
+      <a id="object" class="primary"><svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download object <small>ZIP</small></a>
+      <div><a id="sceneZip">Full scene</a><a id="param">Parameters</a></div>
+    </div>
+    <div class="section">Live state <i></i></div>
+    <div id="metrics"></div>
+    <div id="adjust">
+      <label id="tiltLabel"><span>Tilt</span><output id="angle">0°</output><input id="tilt" type="range" min="-140" max="140" value="0" step="1"></label>
+      <label><span>Lift</span><output id="height">0 mm</output><input id="raise" type="range" min="0" max="225" step="1" value="0"></label>
+    </div>
+    <div class="section">From the bench recordings <span id="knownCount"></span></div>
+    <div id="known"></div>
+    <button id="openPar" type="button">All parameters of this scene</button>
+    <div class="foot">
+      <strong>CyberDex v1 · Right hand</strong>
+      <p id="method"></p>
+      <a id="all" href="/api/physics/parameters" download>All parameters ↓</a>
+    </div>
+  </aside>
+  <aside class="pane glass props salon">
+    <div class="section">Selected object</div>
+    <div id="thing"></div>
+    <div class="export"><a id="model" class="primary" download><svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download object <small>GLB</small></a></div>
+    <div class="section">Touching <i></i></div>
+    <div class="touch"><svg id="glyph" viewBox="0 0 64 68" role="img" aria-label="Parts of the hand that touch the object"></svg><b id="touching">none</b></div>
+    <div id="facts"></div>
+    <div class="foot">
+      <strong>CyberDex · Left hand</strong>
+      <p>Rigid-body motion solved in the browser, not MuJoCo. The fingers stop on the surface of the model. The big pieces are made light so that one hand can lift them. No forces are measured.</p>
+    </div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>Flow.header('physics', { kind: 'ok', text: 'INTERACTIVE SIMULATION' }, { view: 'recordings' });</script>
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script src="/assets/physics/live/glove.js"></script>
+<script src="/assets/physics/live/hand.js"></script>
+<script src="/assets/physics/live/rigid.js"></script>
+<script src="/assets/physics/live/liquid.js"></script>
+<script src="/assets/physics/live/soft.js"></script>
+<script src="/assets/physics/live/actions.js"></script>
+<script src="/assets/physics/live/closeup.js"></script>
+<script src="/assets/physics/live/lab.js"></script>
+</body>
+</html>

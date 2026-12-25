@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · Plate slide</title>
+<style>
+  :root { --glove: 255 138 60; --simc: 64 208 232; --pick: 105 237 172; }
+  .desk { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr) minmax(0, 1.06fr) 340px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "rec twin fit insp" "scope scope scope insp"; }
+  #rec { grid-area: rec; } #twin { grid-area: twin; } #fit { grid-area: fit; } #scope { grid-area: scope; } #insp { grid-area: insp; }
+  .viewer { background: var(--well); }
+  .viewer .screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; container-type: size; }
+  .viewer .view { display: block; width: 100%; height: auto; flex: none; }
+  #film { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  .viewer .screen::after { content: ""; position: absolute; inset: auto 0 0 0; height: 96px; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(5 9 7 / .82)); z-index: 1; }
+  #fit .screen::after { display: none; }
+  .viewer .name { position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 2; font-size: 13.5px; font-weight: 580; color: var(--ink); pointer-events: none; }
+  .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 3px; }
+  .viewer .name small b { font: 500 11px var(--mono); color: var(--ink); }
+  @container (max-height: 280px) { .viewer .name small { display: none; } }
+  .viewer .hop { position: absolute; left: 0; top: 50%; z-index: 3; transform: translate(-1px, -50%); width: 18px; height: 34px; display: grid; place-items: center;
+    border-radius: 0 9px 9px 0; background: rgb(11 19 16 / .92); border: 1px solid var(--hair-2); border-left: 0; color: var(--ink-3); font: 500 11px var(--mono); pointer-events: none; }
+  /* Under the recording: what the glove of each hand reads now, all of its sites as one number. */
+  #hands { flex: none; padding: 14px 16px 58px; }
+  #hands h5 { margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; white-space: nowrap; font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+  #hands h5 b { margin-left: auto; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgb(var(--glove)); }
+  #hands .h { display: grid; grid-template-columns: 40px minmax(0, 1fr) 38px; gap: 10px; align-items: center; margin-top: 7px; font: 500 11px var(--mono); color: var(--ink-3); }
+  #hands .h u { position: relative; height: 9px; border-radius: 5px; background: rgb(var(--cr) / .06); overflow: hidden; }
+  #hands .h u i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background: linear-gradient(90deg, rgb(var(--glove) / .45), rgb(var(--glove))); }
+  #hands .h b { font-weight: 500; color: rgb(var(--glove)); text-align: right; }
+  @container (max-height: 400px) { #hands { display: none; } }
+  #fit .screen { padding: 44px 0 66px; }
+  #fit canvas { display: block; width: 100%; flex: 1; min-height: 0; }
+  .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .legend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .legend i.dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--pick)); }
+  .legend i.ring { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(var(--pick)); }
+  #scope .pane-b { padding: 0 18px 12px; overflow: hidden; }
+  #scope canvas { display: block; width: 100%; height: clamp(214px, 31vh, 292px); cursor: ew-resize; touch-action: none; }
+  .play { min-width: 68px; border-radius: 99px; }
+  .verdict { display: flex; gap: 20px; align-items: flex-end; }
+  .verdict .big { font-size: 54px; }
+  .verdict .v2 { padding-bottom: 5px; }
+  .verdict .v2 b { display: block; font-size: 17px; font-weight: 620; letter-spacing: -0.01em; }
+  .verdict .v2 span { font-size: 12px; color: var(--ink-4); }
+  .hops { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .hops li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--fill); }
+  .hops li i { grid-row: 1 / 3; align-self: center; font: 500 10.5px var(--mono); font-style: normal; color: var(--ink-4); }
+  .hops li b { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .hops li em { font: 540 15px/1 var(--sans); font-style: normal; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  .hops li em small { font: 500 10.5px var(--mono); color: var(--ink-4); margin-left: 3px; }
+  .hops li span { grid-column: 2 / 4; font-size: 11.5px; line-height: 1.45; color: var(--ink-4); }
+  @media (max-width: 1320px) { .desk { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr) 312px; } .legend .opt { display: none; } .tagline .chip.calc { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 380px; } #scope { min-height: 380px; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit viewer" id="rec" aria-label="Recording">
+    <div class="screen"><div class="tagline"><span class="chip real">RECORDED · HEAD CAMERA</span></div>
+      <video id="film" muted playsinline preload="auto"></video>
+      <canvas class="view" id="v-rec"></canvas>
+      <div id="hands"><h5>CyberGlove · per hand · raw<b id="hands-on"></b></h5>
+        <div class="h"><span>Left</span><u><i id="h-left"></i></u><b id="n-left"></b></div>
+        <div class="h"><span>Right</span><u><i id="h-right"></i></u><b id="n-right"></b></div></div>
+      <div class="name"><span>A person slides a plate</span><small id="rec-sub"></small></div></div>
+  </section>
+  <section class="pane glass lit viewer" id="twin" aria-label="Tracked plate">
+    <div class="screen"><div class="tagline"><span class="chip real">TRACKED POSE</span><span class="chip calc">RENDERED WITH THE ASSETS</span></div>
+      <span class="hop">→</span>
+      <canvas class="view" id="v-twin"></canvas>
+      <div class="name"><span>Tracked plate</span><small id="twin-sub"></small></div></div>
+  </section>
+  <section class="pane glass lit viewer" id="fit" aria-label="The fit, replayed in simulation">
+    <div class="screen"><div class="tagline"><span class="chip sim">SIMULATION · MUJOCO · THE PLATE ALONE</span></div>
+      <span class="hop">→</span>
+      <canvas id="chart"></canvas>
+      <div class="name"><span>The fit, replayed</span><small id="fit-sub"></small></div></div>
+  </section>
+  <section class="pane glass lit" id="scope" aria-label="Gloves and plate on one clock">
+    <div class="pane-h">
+      <button type="button" class="primary play" id="play"></button>
+      <span class="count" id="clock"></span>
+      <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
+      <span class="sp"></span>
+      <div class="legend"><span><i style="background:rgb(var(--glove))"></i><span>glove signal, raw</span></span><span><i style="background:rgb(var(--cr))"></i><span>tracked plate</span></span>
+        <span><i class="dot"></i><span>coasting sample, fitted</span></span><span><i class="ring"></i><span>held out</span></span><span class="opt dim">a coasting sample: on the table, moving, no glove near</span></div>
+    </div>
+    <div class="pane-b"><canvas id="plot"></canvas></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Result">
+    <div class="pane-h"><h3>Result</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-b" id="result"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const { el } = Flow;
+const film = document.getElementById('film'), plot = document.getElementById('plot'), ctx = plot.getContext('2d'), chart = document.getElementById('chart'), cx = chart.getContext('2d');
+const GLOVE = '255 138 60', SIMC = '64 208 232', PICK = '105 237 172', INK = '243 242 236';
+const MONO = '"JetBrains Mono", monospace', SANS = 'Inter, sans-serif';
+let doc = null, s = 0, W = 1, playing = false, rate = 1, last = 0, drag = false, lifted = [];
+const GL = 150, GR = 108;
+
+/* ---------- one clock, in seconds of the recording, drives the film, both charts and the readouts ---------- */
+const row = () => Math.min(doc.clock.frames - 1, Math.max(0, Math.round(s / doc.clock.step_s)));
+function seek(next) {
+  s = Math.min(W, Math.max(0, next));
+  if (film.duration) film.currentTime = Math.min(film.duration - .001, s);
+  draw();
+}
+function setPlaying(on) {
+  playing = on;
+  document.getElementById('play').textContent = on ? 'Pause' : 'Play';
+  if (on && s >= W - .01) seek(0);
+  if (!film.duration) return;
+  film.playbackRate = rate; on ? film.play().catch(() => {}) : film.pause();
+}
+function tick(now) {
+  if (playing) {
+    s += Math.min(.1, (now - last) / 1000) * rate;
+    if (s >= W) { s = 0; seek(0); film.play().catch(() => {}); }
+    if (film.duration && Math.abs(film.currentTime - s) > .12) film.currentTime = s;
+    draw();
+  }
+  last = now;
+  views();
+  requestAnimationFrame(tick);
+}
+// The film holds both pictures side by side; each pane shows its own part of the same frame.
+function views() {
+  if (!doc || film.readyState < 2) return;
+  for (const [id, part] of [['v-rec', 'recorded'], ['v-twin', 'rebuilt']]) {
+    const c = document.getElementById(id), [x, y, w, h] = doc.media.views[part];
+    if (c.width !== w) { c.width = w; c.height = h; }
+    c.getContext('2d').drawImage(film, x, y, w, h, 0, 0, w, h);
+  }
+  document.body.dataset.film = 'shown';
+}
+
+/* ---------- the gloves and the plate over the whole recording ---------- */
+function draw() {
+  if (!doc || !plot.width) return;
+  const ratio = plot.width / plot.clientWidth, Wd = plot.clientWidth, H = plot.clientHeight, n = doc.clock.frames, k = row(), up = doc.upstream, tr = doc.tracks;
+  const x = i => GL + i / (n - 1) * (Wd - GL - GR);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, Wd, H); ctx.textBaseline = 'middle';
+  const top = 20, tracks = [
+    { name: 'Left glove', sub: 'raw · 0 – 1', data: up.touch.left, max: 1, weight: 1, kind: 'glove', now: v => v.toFixed(2) },
+    { name: 'Right glove', sub: 'raw · 0 – 1', data: up.touch.right, max: 1, weight: 1, kind: 'glove', now: v => v.toFixed(2) },
+    { name: 'Glove near the plate', sub: 'tracked · 0 – 1', data: up.glove_near, max: 1, weight: .72, kind: 'near', now: v => v.toFixed(2) },
+    { name: 'Plate speed', sub: '0 – ' + Math.max(...tr.speed_m_s).toFixed(1) + ' m/s', data: tr.speed_m_s, max: Math.max(...tr.speed_m_s), weight: 2.1, kind: 'speed', now: v => v.toFixed(2) + ' m/s' },
+    { name: 'Table gap', sub: '0 – ' + Math.round(Math.max(...tr.gap_mm)) + ' mm', data: tr.gap_mm, max: Math.max(...tr.gap_mm), weight: .8, kind: 'gap', now: v => v.toFixed(1) + ' mm' },
+  ];
+  const unit = (H - top - 6) / tracks.reduce((a, t) => a + t.weight, 0);
+  ctx.font = '10.5px ' + MONO; ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'center';
+  for (let sec = 0; sec <= W; sec += 5) ctx.fillText(sec + ' s', x(sec / doc.clock.step_s), 8);
+  ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 8);
+  let y = top;
+  for (const t of tracks) {
+    const h = unit * t.weight, base = y + h - 4, span = h - 9, py = v => base - span * Math.min(1, Math.max(0, v) / t.max);
+    ctx.fillStyle = `rgb(${INK} / .03)`; ctx.fillRect(GL, y + 2, Wd - GL - GR, h - 4);
+    ctx.textAlign = 'left'; ctx.font = '12.5px ' + SANS; ctx.fillStyle = '#f3f2ec'; ctx.fillText(t.name, 2, y + h / 2 - (h > 34 ? 8 : 0));
+    if (h > 34) { ctx.font = '10.5px ' + MONO; ctx.fillStyle = '#8f9b94'; ctx.fillText(t.sub, 2, y + h / 2 + 9); }
+    if (t.kind === 'speed' || t.kind === 'gap') for (const [a, b] of lifted) {   // the plate is in the air: none of this is used for the fit
+      ctx.fillStyle = 'rgb(240 195 90 / .07)'; ctx.fillRect(x(a), y + 2, x(b) - x(a), h - 4);
+      if (t.kind === 'speed' && x(b) - x(a) > 60) { ctx.font = '10.5px ' + MONO; ctx.fillStyle = '#f0c35a'; ctx.textAlign = 'center'; ctx.fillText('lifted · not used', (x(a) + x(b)) / 2, y + 12); }
+    }
+    const path = () => { ctx.beginPath(); t.data.forEach((v, i) => i ? ctx.lineTo(x(i), py(v)) : ctx.moveTo(x(i), py(v))); };
+    const colour = t.kind === 'glove' ? GLOVE : INK;
+    if (t.kind !== 'gap') { path(); ctx.lineTo(x(n - 1), base); ctx.lineTo(x(0), base); ctx.closePath(); ctx.fillStyle = `rgb(${colour} / ${t.kind === 'glove' ? .26 : t.kind === 'near' ? .16 : .07})`; ctx.fill(); }
+    path(); ctx.strokeStyle = `rgb(${colour} / ${t.kind === 'glove' ? 1 : t.kind === 'speed' ? .92 : .5})`; ctx.lineWidth = t.kind === 'speed' ? 1.5 : 1.2; ctx.stroke();
+    if (t.kind === 'speed') for (const p of doc.samples) {
+      ctx.beginPath(); ctx.arc(x(p.row), py(p.speed_m_s), 3.1, 0, 7);
+      if (p.set === 'fit') { ctx.fillStyle = `rgb(${PICK})`; ctx.fill(); } else { ctx.fillStyle = '#0b1310'; ctx.fill(); ctx.strokeStyle = `rgb(${PICK})`; ctx.lineWidth = 1.4; ctx.stroke(); }
+    }
+    ctx.textAlign = 'left'; ctx.font = '11px ' + MONO; ctx.fillStyle = t.kind === 'glove' ? `rgb(${GLOVE})` : `rgb(${INK} / .85)`; ctx.fillText(t.now(t.data[k]), Wd - GR + 12, y + h / 2);
+    y += h;
+  }
+  const px = x(s / doc.clock.step_s);
+  ctx.fillStyle = '#f3f2ec'; ctx.fillRect(px - .75, top - 4, 1.5, H - top + 4);
+  ctx.beginPath(); ctx.arc(px, top - 4, 3.5, 0, 7); ctx.fill();
+  document.getElementById('clock').textContent = s.toFixed(2) + ' s';
+  for (const side of ['left', 'right']) { const v = up.touch[side][k]; document.getElementById('h-' + side).style.width = Math.round(v * 100) + '%'; document.getElementById('n-' + side).textContent = v.toFixed(2); }
+  document.getElementById('hands-on').textContent = up.glove_near[k] > .5 ? 'a glove is on the plate' : up.glove_near[k] > .05 ? 'a glove is near' : 'no glove near';
+  document.getElementById('twin-sub').replaceChildren('speed ', el('b', { text: tr.speed_m_s[k].toFixed(2) + ' m/s' }), ' · ', tr.gap_mm[k] > .5 ? 'lifted ' : 'on the table · gap ', el('b', { text: tr.gap_mm[k].toFixed(1) + ' mm' }));
+  fitChart();
+}
+
+/* ---------- the fit: what each coasting sample says, and what the simulated plate does at each friction ---------- */
+function fitChart() {
+  if (!doc || !chart.width) return;
+  const ratio = chart.width / chart.clientWidth, Wd = chart.clientWidth, H = chart.clientHeight, f = doc.fit, k = row();
+  cx.setTransform(ratio, 0, 0, ratio, 0, 0); cx.clearRect(0, 0, Wd, H); cx.textBaseline = 'middle';
+  const L = 46, R = 16, split = Math.round(H * .56), cell = mu => f.grid.find(c => c.mu === mu) || f.grid[0];
+  // above: deceleration of each sample against its speed, with the simulated plate as a line
+  const vmax = Math.max(...doc.samples.map(p => p.speed_m_s)) * 1.06, lo = -1, hi = 8.4;
+  const sx = v => L + v / vmax * (Wd - L - R), sy = a => 10 + (hi - a) / (hi - lo) * (split - 34);
+  cx.font = '10px ' + MONO; cx.fillStyle = '#6f7a74'; cx.textAlign = 'right';
+  for (const a of [0, 2, 4, 6, 8]) { cx.fillText(String(a), L - 8, sy(a)); cx.fillStyle = `rgb(${INK} / .06)`; cx.fillRect(L, sy(a), Wd - L - R, 1); cx.fillStyle = '#6f7a74'; }
+  cx.textAlign = 'center'; for (const v of [0, .25, .5, .75, 1]) if (v <= vmax) cx.fillText(v.toFixed(2), sx(v), split - 16);
+  cx.textAlign = 'left'; cx.fillText('slows by, m/s²', L, 2 + 4); cx.textAlign = 'right'; cx.fillText('plate speed, m/s', Wd - R, split - 3);
+  const band = (a, colour, dash, label, side) => { cx.strokeStyle = colour; cx.setLineDash(dash); cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(L, sy(a)); cx.lineTo(Wd - R, sy(a)); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = colour; cx.textAlign = 'right'; cx.font = '10.5px ' + MONO; cx.fillText(label, Wd - R - 2, sy(a) + side * 9); };
+  const prior = doc.filed.find(r => r.asset === 'table');
+  if (prior) band(cell(prior.value).simulated_decel_m_s2, `rgb(${INK} / .42)`, [3, 4], 'table default ' + prior.value, -1);
+  band(f.simulation.decel_at_fit_m_s2, `rgb(${SIMC})`, [], 'simulated · friction ' + f.upstream.mu, 1);
+  let near = null;
+  for (const p of doc.samples) {
+    if (!near || Math.abs(p.row - k) < Math.abs(near.row - k)) near = p;
+    cx.beginPath(); cx.arc(sx(p.speed_m_s), sy(p.decel_m_s2), 3.4, 0, 7);
+    if (p.set === 'fit') { cx.fillStyle = `rgb(${PICK} / .9)`; cx.fill(); } else { cx.strokeStyle = `rgb(${PICK})`; cx.lineWidth = 1.4; cx.stroke(); }
+  }
+  if (near && Math.abs(near.row - k) <= 2) {   // the playhead is on a sample
+    cx.strokeStyle = '#fff'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(sx(near.speed_m_s), sy(near.decel_m_s2), 7, 0, 7); cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = '10.5px ' + MONO; cx.textAlign = sx(near.speed_m_s) > Wd / 2 ? 'right' : 'left';
+    const above = near.decel_m_s2 > f.simulation.decel_at_fit_m_s2 + 1 || near.decel_m_s2 < 1.2;   // keep clear of the two lines
+    cx.fillText(near.decel_m_s2.toFixed(1) + ' m/s² · ' + (near.set === 'fit' ? 'fitted' : 'held out'), sx(near.speed_m_s) + (sx(near.speed_m_s) > Wd / 2 ? -12 : 12), sy(near.decel_m_s2) + (above ? -12 : 14));
+  }
+  document.body.dataset.sample = near && Math.abs(near.row - k) <= 2 ? near.row : '';
+  // below: how far the simulated plate is from the samples, friction by friction
+  const g = f.grid, top = split + 16, bottom = H - 22, gmax = Math.max(...g.map(c => Math.max(c.fit_median_gap_m_s2, c.held_out_median_gap_m_s2)));
+  const mx = mu => L + (mu - g[0].mu) / (g[g.length - 1].mu - g[0].mu) * (Wd - L - R), my = v => bottom - v / gmax * (bottom - top - 4);
+  cx.fillStyle = `rgb(${INK} / .03)`; cx.fillRect(L, top - 4, Wd - L - R, bottom - top + 4);
+  cx.font = '10px ' + MONO; cx.fillStyle = '#6f7a74'; cx.textAlign = 'center';
+  for (const mu of [.1, .2, .3, .4]) cx.fillText(mu.toFixed(1), mx(mu), bottom + 11);
+  cx.textAlign = 'left'; cx.fillText('miss of the simulated plate, m/s²', L, top - 12); cx.textAlign = 'right'; cx.fillText('friction 0.5', Wd - R, bottom + 11);
+  cx.fillText(gmax.toFixed(1), L - 8, my(gmax)); cx.fillText('0', L - 8, my(0) - 4);
+  const curve = (key, colour, dash) => { cx.beginPath(); g.forEach((c, i) => i ? cx.lineTo(mx(c.mu), my(c[key])) : cx.moveTo(mx(c.mu), my(c[key]))); cx.strokeStyle = colour; cx.setLineDash(dash); cx.lineWidth = 1.6; cx.stroke(); cx.setLineDash([]); };
+  curve('held_out_median_gap_m_s2', `rgb(${SIMC} / .45)`, [3, 3]); curve('fit_median_gap_m_s2', `rgb(${SIMC})`, []);
+  if (prior) { cx.fillStyle = `rgb(${INK} / .3)`; cx.fillRect(mx(prior.value) - .5, top - 4, 1, bottom - top + 4); }
+  const best = cell(f.simulation.best_on_fit);
+  cx.fillStyle = `rgb(${SIMC})`; cx.fillRect(mx(best.mu) - .5, top - 4, 1, bottom - top + 4);
+  cx.beginPath(); cx.arc(mx(best.mu), my(best.fit_median_gap_m_s2), 4, 0, 7); cx.fill();
+  cx.font = '10.5px ' + MONO; cx.textAlign = 'left'; cx.fillText('least at ' + best.mu.toFixed(2), mx(best.mu) + 9, my(best.fit_median_gap_m_s2) - 9);
+}
+
+/* ---------- what the study says ---------- */
+function result() {
+  const f = doc.fit, up = f.upstream, sim = f.simulation, n = doc.samples.length;
+  const hop = (i, title, value, unit, note) => el('li', {}, [el('i', { text: i }), el('b', { text: title }), el('em', {}, [value, unit ? el('small', { text: unit }) : null]), el('span', { text: note })]);
+  const li = (cls, text, note) => el('li', { class: cls }, [text, el('em', { text: note })]);
+  const residual = (doc.geometry.evidence.match(/residual ([\d.]+) mm/) || [])[1];
+  const label = r => r.kind === 'fit' ? 'Fit' : 'Prior', name = r => (r.asset === 'table' ? 'Table ' : 'Plate ') + r.name.replace('_', ' ');
+  const filed = doc.filed.flatMap(r => [el('em', { class: 'k-' + r.kind, text: label(r) }), el('span', { text: name(r) }), el('strong', { text: r.unit === 'kg' ? r.value * 1000 + ' g' : String(r.value) })]);
+  const off = Math.round(sim.off_table_share * 100), same = sim.best_on_fit === up.mu;
+  document.getElementById('ep').textContent = 'Study ' + doc.study;
+  document.getElementById('rec-sub').textContent = `left eye · frames ${doc.clock.first_frame} – ${doc.clock.first_frame + doc.clock.frames - 1} · ${W.toFixed(1)} s`;
+  document.getElementById('fit-sub').replaceChildren('let go at the tracked speed · slows by ', el('b', { text: sim.decel_at_fit_m_s2.toFixed(2) + ' m/s²' }), ' · μ·g gives ', el('b', { text: (up.mu * f.gravity_m_s2).toFixed(2) }));
+  document.getElementById('result').replaceChildren(
+    el('div', { class: 'verdict' }, [el('div', { class: 'big', id: 'mu', text: up.mu.toFixed(2) }), el('div', { class: 'v2' }, [
+      el('b', { style: 'color:var(--amber)', text: 'Sliding friction' }), el('span', { text: 'Fit · low confidence · this plate on this table' })])]),
+    el('div', { class: 'cap', text: 'the friction at which a plate left alone slows the way the tracked plate does' }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'How it was found' }), el('ol', { class: 'hops' }, [
+      hop('1', 'Recording → tracked plate', residual || '', residual ? 'mm' : '', 'The rim of the plate is fitted in both eyes of the head camera, frame by frame. Median distance left at the rim.'),
+      hop('2', 'Tracked plate → coasting samples', n + ' of ' + doc.clock.frames, '', `Frames where the plate is on the table, moves, and both gloves are more than ${doc.upstream.rule.min_glove_distance_mm} mm away.`),
+      hop('3', 'Coasting samples → friction', up.mu.toFixed(2), '', `Fitted to ${up.samples} of them. On the ${up.held_out} held out it misses by ${up.held_out_mean_gap_m_s2.toFixed(2)} m/s² on average.`),
+    ])]),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Replayed in MuJoCo' }), el('ul', { class: 'checks', id: 'replay' }, [
+      li(same ? '' : 'warn', 'Finds the same friction', `${sim.best_on_fit.toFixed(2)} · held out ${sim.best_on_held_out.toFixed(2)}`),
+      li('', 'Slows as the rule says', `${sim.decel_at_fit_m_s2.toFixed(2)} for ${(up.mu * f.gravity_m_s2).toFixed(2)} m/s²`),
+      li('bad', 'Stays on the table', `off it ${off} of 100 steps`),
+    ])]),
+    el('p', { class: 'say sec', id: 'say', text: `Set alone on its table and let go at the tracked speed, the plate of the scene file slows as fitted. It does not slide, though: it skips, hopping up to ${sim.peak_hop_mm.toFixed(1)} mm. The file replays the recorded motion well. It is not yet a plate that slides by itself.` }),
+    el('div', { class: 'sec xchg', id: 'ledger' }, [el('h4', { text: 'In the parameter ledger' }),
+      el('a', { class: 'x-row', id: 'filed', href: '/physics/recordings?scene=plate&view=parameters' }, [el('i', { text: '≡' }), el('span', { style: 'flex:1;min-width:0' }, [
+        el('b', { text: 'Filed under the plate, in Objects' }), el('span', { class: 'origins' }, filed),
+        el('small', { text: 'A plate slows the same at any mass, so this recording cannot find the mass. It stays a prior, open to the Pinch method.' })])]),
+      el('a', { class: 'x-row', id: 'to-pinch', href: '/pinch' }, [el('i', { text: '←' }), el('span', {}, [
+        el('b', { text: 'Study 00 · Pinch' }), el('small', { text: 'The same method on the hand: fingertip friction, fitted to one grasp.' })])])]),
+    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/physics/recordings?scene=plate', text: 'Grasp the plate in Objects →' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
+      el('li', { text: 'The glove signal is raw: the 11 sites of a hand as one number, scaled 0 to 1. It says when a hand presses, not how hard.' }),
+      el('li', { text: 'A coasting sample is picked by the distance of the tracked gloves. A hand force that the tracking does not see can still be in it.' }),
+      el('li', { text: 'The friction belongs to this plate on this table, in one recording. Spin of a round plate cannot be seen by the cameras.' }),
+      el('li', { text: 'The middle picture is a render of the tracked hands and plate, made with the assets. It is not a simulation.' }),
+      el('li', { text: `The simulation holds the plate alone, with no hand. A coast is replayed until the plate stops, with steps of ${sim.step_s * 1000} ms.` }),
+      el('li', { text: 'CyberDex is not in this study: it is the plate alone, simulated on a CPU, with no policy.' }),
+    ])]));
+}
+
+document.getElementById('play').onclick = () => setPlaying(!playing);
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = Number(b.dataset.rate); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); if (playing) setPlaying(true); });
+const at = e => { const box = plot.getBoundingClientRect(); return (e.clientX - box.left - GL) / (box.width - GL - GR) * W; };
+plot.addEventListener('pointerdown', e => { plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); seek(at(e)); });
+plot.addEventListener('pointermove', e => { if (drag) seek(at(e)); });
+plot.addEventListener('pointerup', () => { drag = false; });
+addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlaying(!playing); } if (doc && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * doc.clock.step_s * (e.shiftKey ? 10 : 1)); } });
+for (const c of [plot, chart]) new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); c.width = Math.round(c.clientWidth * r); c.height = Math.round(c.clientHeight * r); draw(); }).observe(c);
+film.addEventListener('seeked', views); film.addEventListener('loadeddata', views);
+
+Flow.header('physics', { kind: 'warn', text: 'PILOT · ONE RECORDING · CPU SIMULATION' }, { view: 'slide' });
+const status = Flow.status('CyberPhysics · Plate slide');
+(async () => {
+  try {
+    doc = await Flow.json('/assets/physics/plate-slide.json');
+    W = doc.clock.frames * doc.clock.step_s;
+    let open = -1;   // the spans in which the plate is off the table
+    doc.tracks.gap_mm.forEach((v, i) => { const up = v > .5; if (up && open < 0) open = i; if (!up && open >= 0) { lifted.push([open, i]); open = -1; } });
+    film.poster = '/assets/physics/' + doc.media.poster; film.src = '/assets/physics/' + doc.media.film;
+    result(); setPlaying(false);
+    document.body.dataset.samples = doc.samples.length;
+    status.set(`One clock · ${doc.clock.frames} frames of ${Math.round(doc.clock.step_s * 1000)} ms · ${doc.samples.length} coasting samples · the fit is replayed with the plate alone`);
+    await new Promise(r => { if (film.readyState >= 1) r(); else { film.onloadedmetadata = r; film.onerror = r; } });
+    const t = Number(Flow.query.get('t'));
+    if (Flow.query.get('t') != null && isFinite(t)) seek(t); else { seek(0); setPlaying(true); }
+    requestAnimationFrame(tick);
+  } catch (e) { document.getElementById('result').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
+  document.body.dataset.ready = 'slide';
+})();
+</script>
+</body>
+</html>

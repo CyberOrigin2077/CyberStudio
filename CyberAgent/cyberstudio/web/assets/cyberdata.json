@@ -1,0 +1,169 @@
+{
+  "schema": "cyberstudio.cyberdata/v1",
+  "note": "Scene types CyberData is organised by. `recordings` counts what is in this workspace, not what exists elsewhere.",
+  "episode": {
+    "streams": [
+      {
+        "id": "video",
+        "name": "Head camera",
+        "detail": "first-person video, 960 × 600, 30 frames a second"
+      },
+      {
+        "id": "body",
+        "name": "Body",
+        "detail": "22 joints, and the SMPL-X surface with 10,475 vertices"
+      },
+      {
+        "id": "hands",
+        "name": "Hands",
+        "detail": "21 landmarks on each hand"
+      },
+      {
+        "id": "touch",
+        "name": "Touch",
+        "detail": "CyberGlove: 11 sites on each hand, five finger pads and six palm sites. Raw contact readings, not calibrated forces."
+      },
+      {
+        "id": "labels",
+        "name": "Semantics",
+        "detail": "subtasks, actions, and what each hand is doing"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "craft",
+      "name": "Festive craft table",
+      "recordings": 1,
+      "recording": "F501",
+      "summary": "Unboxing and assembling a small Christmas tree at a round table: boxes, loose parts, glue.",
+      "tasks": [
+        "open a gift box",
+        "take small parts out",
+        "assemble",
+        "glue parts",
+        "tidy up"
+      ],
+      "objects": [
+        "gift boxes",
+        "small rigid parts",
+        "glue gun",
+        "bottle",
+        "lighter"
+      ],
+      "touch": "Short pinches with two or three pads on small parts, and long whole-hand holds on boxes.",
+      "sim": "Living-room scene, and the digital twin of the table for the chained episode",
+      "sim_href": "/physics?scene=xmas"
+    },
+    {
+      "id": "lab",
+      "name": "Laboratory",
+      "recordings": 0,
+      "summary": "Bench work with small containers and liquids, where grip force and tilt matter.",
+      "tasks": [
+        "open and close caps",
+        "pipette",
+        "pour",
+        "move glassware",
+        "place in a rack"
+      ],
+      "objects": [
+        "tubes",
+        "bottles",
+        "beakers",
+        "pipettes",
+        "racks"
+      ],
+      "touch": "Twisting with thumb and index, light precise grips on smooth glass.",
+      "sim": "Chemistry bench scene with material probes",
+      "sim_href": "/physics?scene=lab"
+    },
+    {
+      "id": "retail",
+      "name": "Supermarket",
+      "recordings": 0,
+      "summary": "Shelves and checkout: many object shapes, packed close together.",
+      "tasks": [
+        "pick from a shelf",
+        "restock",
+        "face products",
+        "bag at checkout"
+      ],
+      "objects": [
+        "bottles",
+        "cans",
+        "boxes",
+        "soft packs",
+        "bags"
+      ],
+      "touch": "Reaching into tight gaps, soft packs that deform under the fingers.",
+      "sim": null
+    },
+    {
+      "id": "home",
+      "name": "Home storage",
+      "recordings": 0,
+      "summary": "Putting things away at home: drawers, bins, shelves and cloth.",
+      "tasks": [
+        "open a drawer",
+        "sort into bins",
+        "fold clothes",
+        "stack",
+        "close lids"
+      ],
+      "objects": [
+        "drawers",
+        "storage bins",
+        "clothes",
+        "toys",
+        "lids"
+      ],
+      "touch": "Pulling handles, cloth sliding across the palm, two hands on one object.",
+      "sim": null
+    },
+    {
+      "id": "hotel",
+      "name": "Hotel",
+      "recordings": 0,
+      "summary": "Room service work: large soft items and a fixed routine.",
+      "tasks": [
+        "make a bed",
+        "fold towels",
+        "replace amenities",
+        "wipe surfaces",
+        "reset a room"
+      ],
+      "objects": [
+        "sheets",
+        "pillows",
+        "towels",
+        "bottles",
+        "trays"
+      ],
+      "touch": "Whole-hand contact on cloth, tension held between two hands.",
+      "sim": null
+    },
+    {
+      "id": "logistics",
+      "name": "Factory logistics",
+      "recordings": 0,
+      "summary": "Packing and sorting lines: boxes, tape and repeated transfers.",
+      "tasks": [
+        "open a carton",
+        "sort parts",
+        "pack",
+        "seal with tape",
+        "stack on a pallet"
+      ],
+      "objects": [
+        "cartons",
+        "parts trays",
+        "tape",
+        "labels",
+        "totes"
+      ],
+      "touch": "Firm grips with the palm under load, edges and flaps pressed by the fingertips.",
+      "sim": null
+    }
+  ]
+}
