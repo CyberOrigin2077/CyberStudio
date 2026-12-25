@@ -764,7 +764,7 @@ function check(name, ok, detail = '') {
     const had = await latest(), tasks0 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
     if (had.task) { await ev(`agentAsk()`); await waitFor(`!!document.getElementById('agent-again')`, 10000); await ev(`document.getElementById('agent-again').click()`); }
     check('before anything is allowed the card says the goal, what may change and the budgets, and nothing has started',
-      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start')`, 15000)
+      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start') && !document.getElementById('agent-start').disabled`, 15000)
         && await ev(`[${text('agent-state')}, /^Goal: the piece inside the \\d+ mm circle of the level in this cell, lifted and carried\\. May change: the grip only, and only where the wrist is at the release\\. Starts from: the person's grasp, copied as it is\\.$/.test(${text('agent-plan')}),
           [...document.querySelectorAll('#agent-budgets button')].map(b => b.dataset.rollouts + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(','), ${text('agent-start')}, /Nothing runs before you allow it/.test(${text('agent-fine')}), !document.getElementById('agent').hidden].join(' | ')`)
           === 'WAITING FOR YOUR OK | true | 300* | Allow 300 simulations and start | true | true'
