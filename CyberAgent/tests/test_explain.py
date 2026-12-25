@@ -21,7 +21,8 @@ from cyberstudio.play.level import INSTALL_HINT, PlayError, load_level, physics_
 PHYSICS = physics_ready()[0]
 NEEDS = "needs numpy and mujoco"
 GOAL = "pinch-2-1"
-README = _env.ROOT.parent / "README.md"
+# The long form of the README: the root README is the short one and points here.
+LONG_FORM = _env.ROOT.parent / "docs" / "IN_DEPTH.md"
 NOT = re.compile(r"\b(nothing|never|not|no|nowhere)\b", re.I)
 
 
@@ -31,7 +32,7 @@ def claims_sent(text):
 
 
 def shortest_path():
-    text = README.read_text(encoding="utf-8")
+    text = LONG_FORM.read_text(encoding="utf-8")
     return text.split("\n## One challenge, three ways\n", 1)[1].split("\n## ", 1)[0]
 
 
@@ -354,7 +355,7 @@ class PackTests(unittest.TestCase):
         with self.assertRaisesRegex(PlayError, r"\.challenge\.zip"):
             mcp_server.execute_tool("check_physics_challenge", {"file": "/etc/hosts"})
 
-    @unittest.skipUnless(README.is_file(), "the README of the repository is not in this copy")
+    @unittest.skipUnless(LONG_FORM.is_file(), "the long form of the README is not in this copy")
     def test_the_packages_the_readme_names_are_the_ones_this_copy_writes(self):
         text = shortest_path()
         for got in (self.fails, self.passes):
@@ -394,9 +395,9 @@ class VocabTests(unittest.TestCase):
         self.assertNotRegex(page, r"(?i)submit (to )?real|real[- ]eval(uation)? ticket|send to (the )?(real|lab)")
 
 
-@unittest.skipUnless(README.is_file(), "the README of the repository is not in this copy")
+@unittest.skipUnless(LONG_FORM.is_file(), "the long form of the README is not in this copy")
 class ReadmeTests(unittest.TestCase):
-    """The shortest path in the README: every command is one this version has, on the challenge all three ways share."""
+    """The shortest path in the long form of the README: every command is one this version has, on the challenge all three ways share."""
 
     def test_every_command_of_the_shortest_path_is_one_this_version_reads(self):
         text = shortest_path()
@@ -408,7 +409,7 @@ class ReadmeTests(unittest.TestCase):
             try:
                 parser.parse_args(shlex.split(line)[1:])
             except SystemExit:
-                self.fail(f"the README names a command this version does not read: {line}")
+                self.fail(f"the long form of the README names a command this version does not read: {line}")
         self.assertIn('pip install "./CyberAgent[physics]"', text)
         self.assertRegex((_env.ROOT / "pyproject.toml").read_text(encoding="utf-8"), r"(?m)^physics\s*=\s*\[")
 
@@ -420,7 +421,7 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn(words, text)
         asked = intent.parse(f"improve {GOAL} with a budget of 300 simulations, then tell me how it ended.")
         self.assertEqual(asked["intent"], "improve")
-        whole = README.read_text(encoding="utf-8")
+        whole = LONG_FORM.read_text(encoding="utf-8")
         self.assertIn(f"an MCP server with {len(mcp_server.TOOLS_SCHEMA)} tools", whole)
         self.assertIn(f"The {len(mcp_server.TOOLS_SCHEMA)} MCP tools", whole)
 
