@@ -1,0 +1,48 @@
+1
+00:00:00,000 --> 00:00:05,000
+CyberDex grips the bottle used in the recorded pour.
+
+2
+00:00:05,000 --> 00:00:11,000
+Two eye cameras and two wrist cameras share a timeline with hand motion and touch.
+
+3
+00:00:11,000 --> 00:00:17,000
+With hand motion fixed, the lowest tracking loss occurs at a gain of 48 per second.
+
+4
+00:00:17,000 --> 00:00:23,000
+The wok contains visible liquid by frame 621. Two candidate fills fit that timing.
+
+5
+00:00:23,000 --> 00:00:31,000
+With 175 mL to start, 91.64 mL reaches the wok in the final simulation.
+
+6
+00:00:31,000 --> 00:00:36,000
+This selection features 44 objects and components.
+
+7
+00:00:36,000 --> 00:00:42,000
+Chopsticks move an inverted funnel from a saucer to a tray.
+
+8
+00:00:42,000 --> 00:00:47,000
+The cutaway shows how water moves inside a sealed bottle.
+
+9
+00:00:47,000 --> 00:00:53,000
+Two fingertips lift a cocoa biscuit from the table.
+
+10
+00:00:53,000 --> 00:00:59,000
+The mass of the bowl decreases as water flows over its rim.
+
+11
+00:00:59,000 --> 00:01:03,500
+The object library spans three capture batches.
+
+12
+00:01:03,500 --> 00:01:06,000
+CyberStudio · Physics in motion
+

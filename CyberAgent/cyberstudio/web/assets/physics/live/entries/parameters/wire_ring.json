@@ -1,0 +1,1035 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "mass_kg": 0.00105,
+  "shell_mass_kg": 0.00105,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.32,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "volume_source": null,
+  "collision_parts": 32,
+  "solver": "MuJoCo 3.3.7",
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "time_step_s": 0.0002,
+  "mass_source": "prior shell mass",
+  "friction_source": "prior sliding coefficient",
+  "com_m": [
+    0.009600000000000003,
+    -2.1650600145561433e-20,
+    0.0
+  ],
+  "inertia_kg_m2": [
+    [
+      4.874828426536757e-08,
+      -4.766281435253531e-25,
+      7.097172340398675e-24
+    ],
+    [
+      -4.766281435253531e-25,
+      9.71426717138758e-08,
+      1.2128956636423516e-26
+    ],
+    [
+      7.097172340398675e-24,
+      1.2128956636423516e-26,
+      4.874828426536751e-08
+    ]
+  ],
+  "inertial_frame": "Dry body local frame, inertia about dry COM",
+  "display_com_m": [
+    6.78934183179214e-11,
+    0.0008399999933317304,
+    0.0
+  ],
+  "display_com_source": "Shell center of mass in the GLB frame",
+  "display_shell_com_m": [
+    6.78934183179214e-11,
+    0.0008399999933317304,
+    0.0
+  ],
+  "display_shell_inertia_kg_m2": [
+    [
+      4.874828426536757e-08,
+      -4.766281435253531e-25,
+      7.097172340398675e-24
+    ],
+    [
+      -4.766281435253531e-25,
+      9.71426717138758e-08,
+      1.2128956636423516e-26
+    ],
+    [
+      7.097172340398675e-24,
+      1.2128956636423516e-26,
+      4.874828426536751e-08
+    ]
+  ],
+  "scene": "key",
+  "body_ids": [
+    "wire_ring"
+  ],
+  "dimensions_mm": [
+    20.88,
+    1.68,
+    20.88
+  ],
+  "frame_range": [
+    591,
+    1150
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "/api/physics/objects?scene=key",
+  "video": "/assets/physics/key.mp4",
+  "source_parameters": "/api/physics/parameters?scene=key",
+  "source_archive": "/api/physics/objects?scene=key&body=wire_ring",
+  "source_asset_id": "key-wire_ring",
+  "source_frame": "MuJoCo body local frame",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 20",
+  "simulation_mode": "isolated rigid body",
+  "id": "wire_ring",
+  "name": "Key ring",
+  "material": "Brushed nickel",
+  "scenes": [
+    "key"
+  ],
+  "parameters": "parameters/wire_ring.json",
+  "thumbnail": "thumbs/wire_ring.webp",
+  "model": "models/wire_ring.glb",
+  "source_local_to_glb": [
+    [
+      1,
+      0,
+      0,
+      -0.009599999932106584
+    ],
+    [
+      0,
+      1,
+      0,
+      0.0008399999933317304
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "variants": [
+    {
+      "mass_kg": 0.00105,
+      "shell_mass_kg": 0.00105,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.32,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "fluid": null,
+      "collision_parts": 32,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        0.009600000000000003,
+        -2.1650600145561433e-20,
+        0.0
+      ],
+      "inertia_kg_m2": [
+        [
+          4.874828426536757e-08,
+          -4.766281435253531e-25,
+          7.097172340398675e-24
+        ],
+        [
+          -4.766281435253531e-25,
+          9.71426717138758e-08,
+          1.2128956636423516e-26
+        ],
+        [
+          7.097172340398675e-24,
+          1.2128956636423516e-26,
+          4.874828426536751e-08
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        6.78934183179214e-11,
+        0.0008399999933317304,
+        0.0
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        6.78934183179214e-11,
+        0.0008399999933317304,
+        0.0
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          4.874828426536757e-08,
+          -4.766281435253531e-25,
+          7.097172340398675e-24
+        ],
+        [
+          -4.766281435253531e-25,
+          9.71426717138758e-08,
+          1.2128956636423516e-26
+        ],
+        [
+          7.097172340398675e-24,
+          1.2128956636423516e-26,
+          4.874828426536751e-08
+        ]
+      ],
+      "contact_geometry": [
+        {
+          "name": "wire_ring_contact_001",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0190155386919 9.25185853854e-21 -0.00187286709135 0.0192 9.25185853854e-21 0",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_002",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0192 9.25185853854e-21 0 0.0190155386919 9.25185853854e-21 0.00187286709135",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_003",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0190155386919 9.25185853854e-21 0.00187286709135 0.0184692435121 9.25185853854e-21 0.0036737609507",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_004",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0184692435121 9.25185853854e-21 0.0036737609507 0.0175821082781 9.25185853854e-21 0.00533347423699",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_005",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0175821082781 9.25185853854e-21 0.00533347423699 0.0163882250994 9.25185853854e-21 0.00678822509939",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_006",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0163882250994 9.25185853854e-21 0.00678822509939 0.014933474237 9.25185853854e-21 0.0079821082781",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_007",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.014933474237 9.25185853854e-21 0.0079821082781 0.0132737609507 9.25185853854e-21 0.00886924351211",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_008",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0132737609507 9.25185853854e-21 0.00886924351211 0.0114728670914 9.25185853854e-21 0.00941553869187",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_009",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0114728670914 9.25185853854e-21 0.00941553869187 0.0096 9.25185853854e-21 0.0096",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_010",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0096 9.25185853854e-21 0.0096 0.00772713290865 9.25185853854e-21 0.00941553869187",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_011",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00772713290865 9.25185853854e-21 0.00941553869187 0.0059262390493 9.25185853854e-21 0.00886924351211",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_012",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0059262390493 9.25185853854e-21 0.00886924351211 0.00426652576301 9.25185853854e-21 0.0079821082781",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_013",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00426652576301 9.25185853854e-21 0.0079821082781 0.00281177490061 9.25185853854e-21 0.00678822509939",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_014",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00281177490061 9.25185853854e-21 0.00678822509939 0.0016178917219 9.25185853854e-21 0.00533347423699",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_015",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0016178917219 9.25185853854e-21 0.00533347423699 0.000730756487892 9.25185853854e-21 0.0036737609507",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_016",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.000730756487892 9.25185853854e-21 0.0036737609507 0.000184461308129 9.25185853854e-21 0.00187286709135",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_017",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.000184461308129 9.25185853854e-21 0.00187286709135 1.85037170771e-20 9.25185853854e-21 1.17566092718e-18",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_018",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "1.85037170771e-20 9.25185853854e-21 1.17566092718e-18 0.000184461308129 9.25185853854e-21 -0.00187286709135",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_019",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.000184461308129 9.25185853854e-21 -0.00187286709135 0.000730756487892 9.25185853854e-21 -0.0036737609507",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_020",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.000730756487892 9.25185853854e-21 -0.0036737609507 0.0016178917219 9.25185853854e-21 -0.00533347423699",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_021",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0016178917219 9.25185853854e-21 -0.00533347423699 0.00281177490061 9.25185853854e-21 -0.00678822509939",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_022",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00281177490061 9.25185853854e-21 -0.00678822509939 0.00426652576301 9.25185853854e-21 -0.0079821082781",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_023",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00426652576301 9.25185853854e-21 -0.0079821082781 0.0059262390493 9.25185853854e-21 -0.00886924351211",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_024",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0059262390493 9.25185853854e-21 -0.00886924351211 0.00772713290865 9.25185853854e-21 -0.00941553869187",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_025",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.00772713290865 9.25185853854e-21 -0.00941553869187 0.0096 9.25185853854e-21 -0.0096",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_026",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0096 9.25185853854e-21 -0.0096 0.0114728670914 9.25185853854e-21 -0.00941553869187",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_027",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0114728670914 9.25185853854e-21 -0.00941553869187 0.0132737609507 9.25185853854e-21 -0.00886924351211",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_028",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0132737609507 9.25185853854e-21 -0.00886924351211 0.014933474237 9.25185853854e-21 -0.0079821082781",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_029",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.014933474237 9.25185853854e-21 -0.0079821082781 0.0163882250994 9.25185853854e-21 -0.00678822509939",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_030",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0163882250994 9.25185853854e-21 -0.00678822509939 0.0175821082781 9.25185853854e-21 -0.00533347423699",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_031",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0175821082781 9.25185853854e-21 -0.00533347423699 0.0184692435121 9.25185853854e-21 -0.0036737609507",
+          "size": "0.00084"
+        },
+        {
+          "name": "wire_ring_contact_032",
+          "type": "capsule",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.32 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "fromto": "0.0184692435121 9.25185853854e-21 -0.0036737609507 0.0190155386919 9.25185853854e-21 -0.00187286709135",
+          "size": "0.00084"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0.734028204913 0.787120386707 0.226383629957",
+        "quat": "0.350921166618 -0.35039313476 0.615034242802 0.613034963207"
+      },
+      "solver_options": {
+        "timestep": "0.0002",
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": "65",
+        "tolerance": "1e-10",
+        "cone": "elliptic",
+        "impratio": "3"
+      },
+      "scene": "key",
+      "body_ids": [
+        "wire_ring"
+      ],
+      "dimensions_mm": [
+        20.88,
+        1.68,
+        20.88
+      ],
+      "frame_range": [
+        591,
+        1150
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=key",
+      "video": "/assets/physics/key.mp4",
+      "source_parameters": "/api/physics/parameters?scene=key",
+      "source_archive": "/api/physics/objects?scene=key&body=wire_ring",
+      "source_asset_id": "key-wire_ring",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -0.009599999932106584
+        ],
+        [
+          0,
+          1,
+          0,
+          0.0008399999933317304
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "records": [
+        {
+          "asset": "ring",
+          "name": "centerline_radius",
+          "value": 0.0096,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Approximate loop scale from the unobscured head. Split wire is represented by a closed torus.",
+          "source": "key/solve.py",
+          "confidence": "low",
+          "scene": "key",
+          "id": "run.key.ring.centerline_radius",
+          "stage": "geometry",
+          "bounds": [
+            0.0096,
+            0.0096
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "ring",
+          "name": "wire_radius",
+          "value": 0.00084,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Thin wire approximation.",
+          "source": "key/solve.py",
+          "confidence": "low",
+          "scene": "key",
+          "id": "run.key.ring.wire_radius",
+          "stage": "geometry",
+          "bounds": [
+            0.00084,
+            0.00084
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "center_of_mass_x",
+          "value": 0.009600000000000003,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.center_of_mass_x",
+          "bounds": [
+            0.009600000000000003,
+            0.009600000000000003
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "center_of_mass_y",
+          "value": -2.1650600145561433e-20,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.center_of_mass_y",
+          "bounds": [
+            -2.1650600145561433e-20,
+            -2.1650600145561433e-20
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "center_of_mass_z",
+          "value": 0.0,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.center_of_mass_z",
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_xx",
+          "value": 4.874828426536757e-08,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_xx",
+          "bounds": [
+            4.874828426536757e-08,
+            4.874828426536757e-08
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_xy",
+          "value": -4.766281435253531e-25,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_xy",
+          "bounds": [
+            -4.766281435253531e-25,
+            -4.766281435253531e-25
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_xz",
+          "value": 7.097172340398675e-24,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_xz",
+          "bounds": [
+            7.097172340398675e-24,
+            7.097172340398675e-24
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_yy",
+          "value": 9.71426717138758e-08,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_yy",
+          "bounds": [
+            9.71426717138758e-08,
+            9.71426717138758e-08
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_yz",
+          "value": 1.2128956636423516e-26,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_yz",
+          "bounds": [
+            1.2128956636423516e-26,
+            1.2128956636423516e-26
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "inertia_zz",
+          "value": 4.874828426536751e-08,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "key/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.inertia_zz",
+          "bounds": [
+            4.874828426536751e-08,
+            4.874828426536751e-08
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "mass",
+          "value": 0.00105,
+          "unit": "kg",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.mass",
+          "bounds": [
+            0.00105,
+            0.00105
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "wire_ring",
+          "name": "sliding_friction",
+          "value": 0.32,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "key",
+          "id": "run.key.wire_ring.sliding_friction",
+          "bounds": [
+            0.32,
+            0.32
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        }
+      ],
+      "transfer_records": []
+    }
+  ],
+  "notes": [
+    "Dimensions are X, Y, Z bounding lengths of the full display mesh in mm. The GLB uses metres, +Y up, with its base centered on the origin.",
+    "The source_local_to_glb matrix multiplies column vectors. See each variant for frame details. Inertia values use the dry shell.",
+    "Mass is an effective model setting. A filled mass adds the initial inventory at the specified density. The GLB water surface is a still preview.",
+    "The executable package retains the original simulation and solver configuration. The records identify evidence or priors. Transfer assumptions are kept separate from original run values."
+  ]
+}

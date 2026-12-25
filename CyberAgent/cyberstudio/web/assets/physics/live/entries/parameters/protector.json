@@ -1,0 +1,1162 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "mass_kg": 0.012,
+  "shell_mass_kg": 0.012,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.44,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "volume_source": null,
+  "collision_parts": 32,
+  "solver": "MuJoCo 3.3.7",
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "time_step_s": 0.0002,
+  "mass_source": "prior shell mass",
+  "friction_source": "prior sliding coefficient",
+  "com_m": [
+    -5.153090242416427e-19,
+    1.7667737973999176e-18,
+    0.013199460572679643
+  ],
+  "inertia_kg_m2": [
+    [
+      5.1293224989322515e-06,
+      -1.425151520168293e-22,
+      -3.2361234631312108e-24
+    ],
+    [
+      -1.425151520168293e-22,
+      5.129322498932253e-06,
+      1.9150684308548857e-22
+    ],
+    [
+      -3.2361234631312108e-24,
+      1.9150684308548857e-22,
+      9.054877617971529e-06
+    ]
+  ],
+  "inertial_frame": "Dry body local frame, inertia about dry COM",
+  "display_com_m": [
+    -5.153090242416427e-19,
+    0.013199460572679643,
+    -1.7667737973999176e-18
+  ],
+  "display_com_source": "Shell center of mass in the GLB frame",
+  "display_shell_com_m": [
+    -5.153090242416427e-19,
+    0.013199460572679643,
+    -1.7667737973999176e-18
+  ],
+  "display_shell_inertia_kg_m2": [
+    [
+      5.1293224989322515e-06,
+      -3.2361234631312108e-24,
+      1.425151520168293e-22
+    ],
+    [
+      -3.2361234631312108e-24,
+      9.054877617971529e-06,
+      -1.9150684308548857e-22
+    ],
+    [
+      1.425151520168293e-22,
+      -1.9150684308548857e-22,
+      5.129322498932253e-06
+    ]
+  ],
+  "scene": "onset",
+  "body_ids": [
+    "protector"
+  ],
+  "dimensions_mm": [
+    65.0,
+    21.7,
+    65.0
+  ],
+  "frame_range": [
+    90,
+    1205
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "/api/physics/objects?scene=onset",
+  "video": "/assets/physics/onset.mp4",
+  "source_parameters": "/api/physics/parameters?scene=onset",
+  "source_archive": "/api/physics/objects?scene=onset&body=protector",
+  "source_asset_id": "onset-protector",
+  "source_frame": "MuJoCo body local frame",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 20",
+  "simulation_mode": "isolated rigid body",
+  "id": "protector",
+  "name": "Flip cover",
+  "material": "Smoked polymer",
+  "scenes": [
+    "onset"
+  ],
+  "parameters": "parameters/protector.json",
+  "thumbnail": "thumbs/protector.webp",
+  "model": "models/protector.glb",
+  "source_local_to_glb": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "variants": [
+    {
+      "mass_kg": 0.012,
+      "shell_mass_kg": 0.012,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.44,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "fluid": null,
+      "collision_parts": 32,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -5.153090242416427e-19,
+        1.7667737973999176e-18,
+        0.013199460572679643
+      ],
+      "inertia_kg_m2": [
+        [
+          5.1293224989322515e-06,
+          -1.425151520168293e-22,
+          -3.2361234631312108e-24
+        ],
+        [
+          -1.425151520168293e-22,
+          5.129322498932253e-06,
+          1.9150684308548857e-22
+        ],
+        [
+          -3.2361234631312108e-24,
+          1.9150684308548857e-22,
+          9.054877617971529e-06
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -5.153090242416427e-19,
+        0.013199460572679643,
+        -1.7667737973999176e-18
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -5.153090242416427e-19,
+        0.013199460572679643,
+        -1.7667737973999176e-18
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          5.1293224989322515e-06,
+          -3.2361234631312108e-24,
+          1.425151520168293e-22
+        ],
+        [
+          -3.2361234631312108e-24,
+          9.054877617971529e-06,
+          -1.9150684308548857e-22
+        ],
+        [
+          1.425151520168293e-22,
+          -1.9150684308548857e-22,
+          5.129322498932253e-06
+        ]
+      ],
+      "contact_geometry": [
+        {
+          "name": "protector_contact_001",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0292703107125 0 0.0101875",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "protector_contact_002",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0270422409775 0.0112012629699 0.0101875",
+          "quat": "0.980785280403 0 0 0.195090322016"
+        },
+        {
+          "name": "protector_contact_003",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0206972351922 0.0206972351922 0.0101875",
+          "quat": "0.923879532511 0 0 0.382683432365"
+        },
+        {
+          "name": "protector_contact_004",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0112012629699 0.0270422409775 0.0101875",
+          "quat": "0.831469612303 0 0 0.55557023302"
+        },
+        {
+          "name": "protector_contact_005",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "6.49931457819e-18 0.0292703107125 0.0101875",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "protector_contact_006",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0112012629699 0.0270422409775 0.0101875",
+          "quat": "0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "protector_contact_007",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0206972351922 0.0206972351922 0.0101875",
+          "quat": "0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "protector_contact_008",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0270422409775 0.0112012629699 0.0101875",
+          "quat": "0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "protector_contact_009",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0292703107125 3.58457923241e-18 0.0101875",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "protector_contact_010",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0270422409775 -0.0112012629699 0.0101875",
+          "quat": "-0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "protector_contact_011",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0206972351922 -0.0206972351922 0.0101875",
+          "quat": "-0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "protector_contact_012",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-0.0112012629699 -0.0270422409775 0.0101875",
+          "quat": "-0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "protector_contact_013",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "-6.49931457819e-18 -0.0292703107125 0.0101875",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "protector_contact_014",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0112012629699 -0.0270422409775 0.0101875",
+          "quat": "0.831469612303 0 0 -0.55557023302"
+        },
+        {
+          "name": "protector_contact_015",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0206972351922 -0.0206972351922 0.0101875",
+          "quat": "0.923879532511 0 0 -0.382683432365"
+        },
+        {
+          "name": "protector_contact_016",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_001",
+          "pos": "0.0270422409775 -0.0112012629699 0.0101875",
+          "quat": "0.980785280403 0 0 -0.195090322016"
+        },
+        {
+          "name": "protector_contact_017",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.0156925645 0 0.020575",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "protector_contact_018",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.0144980391542 0.00600528444547 0.020575",
+          "quat": "0.980785280403 0 0 0.195090322016"
+        },
+        {
+          "name": "protector_contact_019",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.0110963187722 0.0110963187722 0.020575",
+          "quat": "0.923879532511 0 0 0.382683432365"
+        },
+        {
+          "name": "protector_contact_020",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.00600528444547 0.0144980391542 0.020575",
+          "quat": "0.831469612303 0 0 0.55557023302"
+        },
+        {
+          "name": "protector_contact_021",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "3.48444928466e-18 0.0156925645 0.020575",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "protector_contact_022",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.00600528444547 0.0144980391542 0.020575",
+          "quat": "0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "protector_contact_023",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.0110963187722 0.0110963187722 0.020575",
+          "quat": "0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "protector_contact_024",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.0144980391542 0.00600528444547 0.020575",
+          "quat": "0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "protector_contact_025",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.0156925645 1.92178488853e-18 0.020575",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "protector_contact_026",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.0144980391542 -0.00600528444547 0.020575",
+          "quat": "-0.195090322016 0 0 0.980785280403"
+        },
+        {
+          "name": "protector_contact_027",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.0110963187722 -0.0110963187722 0.020575",
+          "quat": "-0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "protector_contact_028",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-0.00600528444547 -0.0144980391542 0.020575",
+          "quat": "-0.55557023302 0 0 0.831469612303"
+        },
+        {
+          "name": "protector_contact_029",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "-3.48444928466e-18 -0.0156925645 0.020575",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "protector_contact_030",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.00600528444547 -0.0144980391542 0.020575",
+          "quat": "0.831469612303 0 0 -0.55557023302"
+        },
+        {
+          "name": "protector_contact_031",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.0110963187722 -0.0110963187722 0.020575",
+          "quat": "0.923879532511 0 0 -0.382683432365"
+        },
+        {
+          "name": "protector_contact_032",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.44 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "protector_part_002",
+          "pos": "0.0144980391542 -0.00600528444547 0.020575",
+          "quat": "0.980785280403 0 0 -0.195090322016"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0.71 0.98952 -0.03",
+        "quat": "-0.192575753468 0.192575753468 0.680378261834 0.680378261834"
+      },
+      "solver_options": {
+        "timestep": "0.0002",
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": "65",
+        "tolerance": "1e-10",
+        "cone": "elliptic",
+        "impratio": "3"
+      },
+      "scene": "onset",
+      "body_ids": [
+        "protector"
+      ],
+      "dimensions_mm": [
+        65.0,
+        21.7,
+        65.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=protector",
+      "source_asset_id": "onset-protector",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "records": [
+        {
+          "asset": "protector",
+          "name": "center_of_mass_x",
+          "value": -5.153090242416427e-19,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.center_of_mass_x",
+          "bounds": [
+            -5.153090242416427e-19,
+            -5.153090242416427e-19
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "center_of_mass_y",
+          "value": 1.7667737973999176e-18,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.center_of_mass_y",
+          "bounds": [
+            1.7667737973999176e-18,
+            1.7667737973999176e-18
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "center_of_mass_z",
+          "value": 0.013199460572679643,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.center_of_mass_z",
+          "bounds": [
+            0.013199460572679643,
+            0.013199460572679643
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "hinge_damping",
+          "value": 0.0001,
+          "unit": "N*m*s/rad",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Unmeasured passive flip-cover hinge damping.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.hinge_damping",
+          "bounds": [
+            0.0001,
+            0.0001
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "hinge_lower",
+          "value": -0.03,
+          "unit": "rad",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "End stops around the reconstructed opening interval.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.hinge_lower",
+          "bounds": [
+            -0.03,
+            -0.03
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "hinge_offset",
+          "value": 0.034,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.protector.hinge_offset",
+          "stage": "geometry",
+          "bounds": [
+            0.034,
+            0.034
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "hinge_upper",
+          "value": 2.1,
+          "unit": "rad",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "End stops around the reconstructed opening interval.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.hinge_upper",
+          "bounds": [
+            2.1,
+            2.1
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_xx",
+          "value": 5.1293224989322515e-06,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_xx",
+          "bounds": [
+            5.1293224989322515e-06,
+            5.1293224989322515e-06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_xy",
+          "value": -1.425151520168293e-22,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_xy",
+          "bounds": [
+            -1.425151520168293e-22,
+            -1.425151520168293e-22
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_xz",
+          "value": -3.2361234631312108e-24,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_xz",
+          "bounds": [
+            -3.2361234631312108e-24,
+            -3.2361234631312108e-24
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_yy",
+          "value": 5.129322498932253e-06,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_yy",
+          "bounds": [
+            5.129322498932253e-06,
+            5.129322498932253e-06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_yz",
+          "value": 1.9150684308548857e-22,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_yz",
+          "bounds": [
+            1.9150684308548857e-22,
+            1.9150684308548857e-22
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "inertia_zz",
+          "value": 9.054877617971529e-06,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.inertia_zz",
+          "bounds": [
+            9.054877617971529e-06,
+            9.054877617971529e-06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "mass",
+          "value": 0.012,
+          "unit": "kg",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.mass",
+          "bounds": [
+            0.012,
+            0.012
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "offset",
+          "value": 0.0246,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Geometry matching the reconstructed pivot and rotating cap.",
+          "source": "onset/objects.npz",
+          "confidence": "medium",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.offset",
+          "bounds": [
+            0.0246,
+            0.0246
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "pin_radius",
+          "value": 0.034,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Geometry matching the reconstructed pivot and rotating cap.",
+          "source": "onset/objects.npz",
+          "confidence": "medium",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.pin_radius",
+          "bounds": [
+            0.034,
+            0.034
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "shield_height",
+          "value": 0.0217,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.protector.shield_height",
+          "stage": "geometry",
+          "bounds": [
+            0.0217,
+            0.0217
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "protector",
+          "name": "sliding_friction",
+          "value": 0.44,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.protector.sliding_friction",
+          "bounds": [
+            0.44,
+            0.44
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        }
+      ],
+      "transfer_records": []
+    }
+  ],
+  "notes": [
+    "Dimensions are X, Y, Z bounding lengths of the full display mesh in mm. The GLB uses metres, +Y up, with its base centered on the origin.",
+    "The source_local_to_glb matrix multiplies column vectors. See each variant for frame details. Inertia values use the dry shell.",
+    "Mass is an effective model setting. A filled mass adds the initial inventory at the specified density. The GLB water surface is a still preview.",
+    "The executable package retains the original simulation and solver configuration. The records identify evidence or priors. Transfer assumptions are kept separate from original run values."
+  ]
+}

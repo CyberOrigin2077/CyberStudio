@@ -1,0 +1,989 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "waterbowl16",
+  "name": "Water bowl",
+  "dimensions_mm": [
+    190.9626,
+    48.3694,
+    114.7743
+  ],
+  "shell_mass_kg": 0.0743,
+  "material": "Ivory wheat fiber",
+  "friction": 1.037,
+  "scenes": [
+    "170055"
+  ],
+  "grip_mm": [
+    -88,
+    38,
+    0
+  ],
+  "contact_mm": [
+    0,
+    5,
+    0
+  ],
+  "axis": [
+    0,
+    0,
+    1
+  ],
+  "volume_ml": 12.6,
+  "liquid": "Water",
+  "density_kg_m3": 998.2,
+  "viscosity_pa_s": 0.001002,
+  "surface_tension_n_m": 0.0728,
+  "vessel": {
+    "profile": [
+      [
+        5.6,
+        66,
+        30,
+        3.9
+      ],
+      [
+        8,
+        76,
+        36,
+        3.9
+      ],
+      [
+        14,
+        81,
+        40,
+        3.9
+      ],
+      [
+        24,
+        84,
+        44,
+        4.2
+      ],
+      [
+        36,
+        88,
+        48,
+        4.3
+      ],
+      [
+        48,
+        91.5,
+        52,
+        4.2
+      ]
+    ],
+    "center": [
+      0,
+      0
+    ],
+    "outlet": [
+      -91.5,
+      48,
+      0
+    ],
+    "radius_mm": 16,
+    "sealed": false,
+    "color": "#78cfee",
+    "wide": true
+  },
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "tray",
+  "archive": "library/bowl",
+  "volume_source": "Fitted by matching onset timing across tested inventories",
+  "mass_kg": 0.08687732000000001,
+  "model": "models/waterbowl16.glb",
+  "thumbnail": "thumbs/waterbowl16.webp",
+  "blend": "blend/waterbowl16.blend",
+  "parameters": "parameters/waterbowl16.json",
+  "body_ids": [
+    "waterbowl16"
+  ],
+  "scene": "170055",
+  "frame_range": [
+    1490,
+    1789
+  ],
+  "video": "video/170055.mp4",
+  "download": "scenes/170055.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.0241847,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.0001123087643775294,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.00035938146062998964,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0002809490426717305
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.01257732,
+  "collision_parts": 5,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0241847
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body and static initial payload",
+  "source_asset_id": "waterbowl16",
+  "fluid": {
+    "volume_ml": 12.6,
+    "volume_source": "Fitted by matching onset timing across tested inventories",
+    "density_kg_m3": 998.2,
+    "viscosity_pa_s": 0.001002,
+    "surface_tension_n_m": 0.0728,
+    "mass_kg": 0.01257732,
+    "sealed": false,
+    "material_source": "Material priors, no independent viscometer or density measurement",
+    "vessel": {
+      "profile": [
+        [
+          5.6,
+          66,
+          30,
+          3.9
+        ],
+        [
+          8,
+          76,
+          36,
+          3.9
+        ],
+        [
+          14,
+          81,
+          40,
+          3.9
+        ],
+        [
+          24,
+          84,
+          44,
+          4.2
+        ],
+        [
+          36,
+          88,
+          48,
+          4.3
+        ],
+        [
+          48,
+          91.5,
+          52,
+          4.2
+        ]
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "outlet": [
+        -91.5,
+        48,
+        0
+      ],
+      "radius_mm": 16,
+      "sealed": false,
+      "color": "#78cfee",
+      "wide": true
+    },
+    "archive": "170055",
+    "solver": "STRING World Warp MPM",
+    "source": "solvers/MPM/mpm_solver_warp.py",
+    "particle_count": 513,
+    "substeps": 236,
+    "step_s": 0.0001407457627118644,
+    "cell_size_m": 0.005,
+    "parameters": {
+      "mu": 0.001002,
+      "bulk": 95000.0,
+      "dx": 0.005,
+      "ppc": 1.72,
+      "pack": 30000.0,
+      "threshold": 0.915,
+      "flip": 0.74,
+      "alpha": 0.11,
+      "pairs": 70000.0,
+      "support": 0.81,
+      "tension": 1.0,
+      "ambient": 0.0,
+      "gamma": 0.0728,
+      "friction": 0.015,
+      "initial_velocity": true,
+      "live_cup": false,
+      "domain_m": 0.5150108288405946,
+      "origin_m": [
+        0.06488127559595835,
+        0.7844974799114381,
+        -0.39518193335468216
+      ]
+    },
+    "cfg": {
+      "gravity_mps2": 9.81,
+      "density_kgm3": 998.2,
+      "sealed": false,
+      "inlet_radius_m": 0.066,
+      "reservoir_depth_m": 0.04,
+      "reservoir_area_m2": 0.01368477759903714
+    },
+    "initial_volume_ml": 12.6,
+    "final_ml": {
+      "source": 5.3543859649122805,
+      "air": 0.0,
+      "receiver": 7.147368421052631,
+      "missed": 0.0982456140350877,
+      "invalid": 0.0
+    },
+    "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+    "max_imbalance_ml": 3.552713678800501e-15,
+    "peak_wall_mm": 1.603038899886111e-05,
+    "role": "source",
+    "replay": "fluid/mpm.npz",
+    "metadata": "fluid/mpm.json",
+    "pose_sequence": "fluid/poses.npz"
+  },
+  "variants": [
+    {
+      "id": "waterbowl16",
+      "name": "Water bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "170055"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": 12.6,
+      "liquid": "Water",
+      "density_kg_m3": 998.2,
+      "viscosity_pa_s": 0.001002,
+      "surface_tension_n_m": 0.0728,
+      "vessel": {
+        "profile": [
+          [
+            5.6,
+            66,
+            30,
+            3.9
+          ],
+          [
+            8,
+            76,
+            36,
+            3.9
+          ],
+          [
+            14,
+            81,
+            40,
+            3.9
+          ],
+          [
+            24,
+            84,
+            44,
+            4.2
+          ],
+          [
+            36,
+            88,
+            48,
+            4.3
+          ],
+          [
+            48,
+            91.5,
+            52,
+            4.2
+          ]
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "outlet": [
+          -91.5,
+          48,
+          0
+        ],
+        "radius_mm": 16,
+        "sealed": false,
+        "color": "#78cfee",
+        "wide": true
+      },
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "volume_source": "Fitted by matching onset timing across tested inventories",
+      "mass_kg": 0.08687732000000001,
+      "model": "models/waterbowl16.glb",
+      "thumbnail": "thumbs/waterbowl16.webp",
+      "blend": "blend/waterbowl16.blend",
+      "parameters": "parameters/waterbowl16.json",
+      "body_ids": [
+        "waterbowl16"
+      ],
+      "scene": "170055",
+      "frame_range": [
+        1490,
+        1789
+      ],
+      "video": "video/170055.mp4",
+      "download": "scenes/170055.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0001123087643775294,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00035938146062998964,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002809490426717305
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.01257732,
+      "collision_parts": 5,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "waterbowl16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.0221847 0",
+          "size": "0.0794813 0.002 0.04138715",
+          "euler": "0 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "waterbowl16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "waterbowl16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 -0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "-12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "waterbowl16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 -13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "waterbowl16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "waterbowl16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0301847 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.170055.waterbowl16.mass",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "mass",
+          "value": 0.08687732000000001,
+          "unit": "kg",
+          "kind": "derived",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.sliding_friction",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "sliding_friction",
+          "value": 1.037,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.extent_x",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "extent_x",
+          "value": 0.1909626,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.extent_y",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "extent_y",
+          "value": 0.0483694,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.extent_z",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "extent_z",
+          "value": 0.1147743,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.initial_volume",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "initial_volume",
+          "value": 1.26e-05,
+          "unit": "m³",
+          "kind": "fit",
+          "evidence": "Fitted by matching onset timing across tested inventories",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.density",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "density",
+          "value": 998.2,
+          "unit": "kg/m³",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.dynamic_viscosity",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "dynamic_viscosity",
+          "value": 0.001002,
+          "unit": "Pa·s",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.surface_tension",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "surface_tension",
+          "value": 0.0728,
+          "unit": "N/m",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.wrench_gain",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.waterbowl16.wrench_damping_ratio",
+          "asset": "waterbowl16",
+          "scene": "170055",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": {
+        "volume_ml": 12.6,
+        "volume_source": "Fitted by matching onset timing across tested inventories",
+        "density_kg_m3": 998.2,
+        "viscosity_pa_s": 0.001002,
+        "surface_tension_n_m": 0.0728,
+        "mass_kg": 0.01257732,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              5.6,
+              66,
+              30,
+              3.9
+            ],
+            [
+              8,
+              76,
+              36,
+              3.9
+            ],
+            [
+              14,
+              81,
+              40,
+              3.9
+            ],
+            [
+              24,
+              84,
+              44,
+              4.2
+            ],
+            [
+              36,
+              88,
+              48,
+              4.3
+            ],
+            [
+              48,
+              91.5,
+              52,
+              4.2
+            ]
+          ],
+          "center": [
+            0,
+            0
+          ],
+          "outlet": [
+            -91.5,
+            48,
+            0
+          ],
+          "radius_mm": 16,
+          "sealed": false,
+          "color": "#78cfee",
+          "wide": true
+        },
+        "archive": "170055",
+        "solver": "STRING World Warp MPM",
+        "source": "solvers/MPM/mpm_solver_warp.py",
+        "particle_count": 513,
+        "substeps": 236,
+        "step_s": 0.0001407457627118644,
+        "cell_size_m": 0.005,
+        "parameters": {
+          "mu": 0.001002,
+          "bulk": 95000.0,
+          "dx": 0.005,
+          "ppc": 1.72,
+          "pack": 30000.0,
+          "threshold": 0.915,
+          "flip": 0.74,
+          "alpha": 0.11,
+          "pairs": 70000.0,
+          "support": 0.81,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.0728,
+          "friction": 0.015,
+          "initial_velocity": true,
+          "live_cup": false,
+          "domain_m": 0.5150108288405946,
+          "origin_m": [
+            0.06488127559595835,
+            0.7844974799114381,
+            -0.39518193335468216
+          ]
+        },
+        "cfg": {
+          "gravity_mps2": 9.81,
+          "density_kgm3": 998.2,
+          "sealed": false,
+          "inlet_radius_m": 0.066,
+          "reservoir_depth_m": 0.04,
+          "reservoir_area_m2": 0.01368477759903714
+        },
+        "initial_volume_ml": 12.6,
+        "final_ml": {
+          "source": 5.3543859649122805,
+          "air": 0.0,
+          "receiver": 7.147368421052631,
+          "missed": 0.0982456140350877,
+          "invalid": 0.0
+        },
+        "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+        "max_imbalance_ml": 3.552713678800501e-15,
+        "peak_wall_mm": 1.603038899886111e-05,
+        "role": "source",
+        "replay": "fluid/mpm.npz",
+        "metadata": "fluid/mpm.json",
+        "pose_sequence": "fluid/poses.npz"
+      },
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": -1.9376590918602339,
+          "p95_overlap_mm": 1.9956243210557545,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.21001630534412954,
+          "rotation_rms_deg": 0.010505907757172285,
+          "objective": 0.4869732580780721
+        },
+        "position_fit_median_mm": 0.17913013086125432,
+        "position_fit_p95_mm": 0.3486442709101663,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.09371301531791687,
+          "p95": 0.0,
+          "sep2": 45,
+          "sep5": 1,
+          "sep10": 0,
+          "worst_gap": 5.630439281463623,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 19.85709561145078,
+            "p95": 38.76189812991215,
+            "max": 41.08091262772514
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.09371301531791687,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 1529
+          },
+          "active_median_gap_mm": 0.8047963380813599,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 10.23810626383036,
+            "p95_step_mm": 6.4337457904444655,
+            "frame_pair": [
+              1772,
+              1773
+            ]
+          }
+        }
+      },
+      "flow_evidence": {
+        "capture": "170055",
+        "visual_evidence": "Stereo shows a meniscus reaching a corner and transfer, followed by ripples. Wrist video is occluded. Quasi-static capacity is computed using a rectangular 174 x 98 x 43 mm interior with 3 mm quadrature. The volume estimate depends strongly on pose and wall shape.",
+        "inventory_order": [
+          "source",
+          "air",
+          "receiver",
+          "missed",
+          "invalid"
+        ],
+        "interpretation": "Selected frames with visible liquid only constrain timing. Initial fills are assumed or tuned. The aperture retains incoming particles. The visibility threshold varies by camera. The comparisons include the earlier pose fit and the final mesh-corrected rigid motion.",
+        "trials": [
+          {
+            "trajectory": "before mesh contact correction",
+            "initial_ml": 18.0,
+            "first_airborne_frame": 1510,
+            "first_received_frame": 1513,
+            "received_0_2_ml_frame": 1520,
+            "final_inventory_ml": [
+              5.517241379310345,
+              0.0,
+              9.517241379310345,
+              2.9655172413793105,
+              0.0
+            ],
+            "max_imbalance_ml": 7.105427357601002e-15
+          },
+          {
+            "trajectory": "before mesh contact correction",
+            "initial_ml": 12.6,
+            "first_airborne_frame": 1517,
+            "first_received_frame": 1520,
+            "received_0_2_ml_frame": 1538,
+            "final_inventory_ml": [
+              5.2561403508771924,
+              0.0,
+              5.919298245614035,
+              1.4245614035087717,
+              0.0
+            ],
+            "max_imbalance_ml": 3.552713678800501e-15
+          },
+          {
+            "trajectory": "released",
+            "initial_ml": 12.6,
+            "first_airborne_frame": 1510,
+            "first_received_frame": 1513,
+            "received_0_2_ml_frame": 1539,
+            "final_inventory_ml": [
+              5.3543859649122805,
+              0.0,
+              7.147368421052631,
+              0.0982456140350877,
+              0.0
+            ],
+            "max_imbalance_ml": 3.552713678800501e-15
+          }
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame.",
+    "The free-body model and its visual mesh carry a fixed initial fill. Each action may use a different fill. Fluid material properties are priors.",
+    "The MPM archive contains the previously solved particle positions and volume budget. Rigid poses drive the liquid in one direction. Replay does not recompute these particles or update rigid-body inertia."
+  ],
+  "visual_materials": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.80486831,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Water",
+      "hex": "#78cfee",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.57,
+      "texture": false,
+      "area_fraction": 0.19513169,
+      "role": "liquid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Wheat fiber  |  satin ivory",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/liquid.obj",
+      "material": "Water",
+      "role": "liquid"
+    }
+  ]
+}

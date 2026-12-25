@@ -1,0 +1,781 @@
+{
+  "schema": "CyberStudio.ObjectLibrary/1.0",
+  "objects": [
+    {
+      "scene": "board",
+      "body_ids": [
+        "object"
+      ],
+      "mass_kg": 0.38,
+      "shell_mass_kg": 0.38,
+      "liquid_mass_kg": 0.0,
+      "friction": 1.46569107242,
+      "dimensions_mm": [
+        285.0,
+        11.9,
+        213.0
+      ],
+      "collision_parts": 20,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0018453333333333334,
+      "frame_range": [
+        246,
+        306
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/board.zip",
+      "id": "board",
+      "label": "Bamboo board",
+      "name": "Bamboo board",
+      "material": "Satin-oiled bamboo",
+      "scenes": [
+        "board"
+      ],
+      "parameters": "parameters/board.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "board",
+        "download": "objects/board.zip",
+        "bytes": 7552674,
+        "sha256": "bce80f9a319074f70277bca3ffb7a5c42449e0f6e6cee6e8b208ce092f3f8d6f",
+        "models": [
+          "board"
+        ],
+        "scenes": [
+          "board"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "bottle",
+      "body_ids": [
+        "flask"
+      ],
+      "mass_kg": 0.4066789964597817,
+      "shell_mass_kg": 0.1514447515507817,
+      "liquid_mass_kg": 0.25523424490900004,
+      "friction": 1.21217466,
+      "dimensions_mm": [
+        82.8408,
+        244.75,
+        69.0936
+      ],
+      "collision_parts": 16,
+      "volume_ml": 255.69449500000002,
+      "density_kg_m3": 998.2,
+      "viscosity_pa_s": 0.001,
+      "surface_tension_n_m": 0.068,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "frame_range": [
+        305,
+        401
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/bottle.zip",
+      "id": "bottle",
+      "label": "Insulated bottle",
+      "name": "Water bottle",
+      "material": "Warm white powder coat · copolyester",
+      "scenes": [
+        "bottle",
+        "bottle_r"
+      ],
+      "parameters": "parameters/bottle.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": "shared prior",
+      "package": {
+        "id": "bottle",
+        "download": "objects/bottle.zip",
+        "bytes": 33680544,
+        "sha256": "84d1ad767b6310e096200c010ef590984b291c4ad4554c8a2d389f4951fa62df",
+        "models": [
+          "bottle"
+        ],
+        "scenes": [
+          "bottle",
+          "bottle_r"
+        ],
+        "files": 8
+      }
+    },
+    {
+      "scene": "bowl",
+      "body_ids": [
+        "object"
+      ],
+      "mass_kg": 0.0743320765277878,
+      "shell_mass_kg": 0.0743320765277878,
+      "liquid_mass_kg": 0.0,
+      "friction": 1.03737847896,
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "collision_parts": 81,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0018453333333333334,
+      "frame_range": [
+        150,
+        210
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/bowl.zip",
+      "id": "bowl",
+      "label": "Lidded bowl container",
+      "name": "Open bowl",
+      "material": "Wheat fiber · satin ivory",
+      "scenes": [
+        "bowl"
+      ],
+      "parameters": "parameters/bowl.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "bowl",
+        "download": "objects/bowl.zip",
+        "bytes": 7637580,
+        "sha256": "19df35667cdb22dc6ca94ab0930dfb35d07b4e36a0587d5f847efc00eca20804",
+        "models": [
+          "bowl"
+        ],
+        "scenes": [
+          "bowl"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "box",
+      "body_ids": [
+        "object",
+        "lid"
+      ],
+      "mass_kg": 0.22521461277916416,
+      "shell_mass_kg": 0.22521461277916416,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.952330521463,
+      "dimensions_mm": [
+        193.0005,
+        61.5706,
+        120.5888
+      ],
+      "collision_parts": 162,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0018453333333333334,
+      "frame_range": [
+        299,
+        315
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/box.zip",
+      "id": "box",
+      "label": "Lunch box with lid",
+      "name": "Lidded box",
+      "material": "Wheat fiber · satin ivory",
+      "scenes": [
+        "box",
+        "push"
+      ],
+      "parameters": "parameters/box.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "box",
+        "download": "objects/box.zip",
+        "bytes": 5041813,
+        "sha256": "a4cf07324ff7976f3a1308275caca8adee645f16f2e4b78f08b6db096e18e583",
+        "models": [
+          "box",
+          "lid",
+          "container"
+        ],
+        "scenes": [
+          "box",
+          "push"
+        ],
+        "files": 10
+      }
+    },
+    {
+      "scene": "cooking",
+      "body_ids": [
+        "source"
+      ],
+      "mass_kg": 0.4033538599368173,
+      "shell_mass_kg": 0.05794651765494424,
+      "liquid_mass_kg": 0.3454073422818731,
+      "friction": 1.421291738,
+      "dimensions_mm": [
+        78.6245,
+        246.7591,
+        56.2433
+      ],
+      "collision_parts": 12,
+      "volume_ml": 339.29994330242937,
+      "density_kg_m3": 1018.0,
+      "viscosity_pa_s": 0.0016,
+      "surface_tension_n_m": 0.045,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "frame_range": [
+        311,
+        541
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/cooking.zip",
+      "id": "cooking",
+      "label": "Cooking wine bottle",
+      "name": "Cooking wine",
+      "material": "Umber tinted glass",
+      "scenes": [
+        "cooking"
+      ],
+      "parameters": "parameters/cooking.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": "effective fit to visible entry timing and retention",
+      "package": {
+        "id": "cooking",
+        "download": "objects/cooking.zip",
+        "bytes": 68254792,
+        "sha256": "cf601ecc53b6bccc4a3c60cb7a0025353019782be3924aec2d0f08a0e031e35c",
+        "models": [
+          "cooking"
+        ],
+        "scenes": [
+          "cooking"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "plum",
+      "body_ids": [
+        "source"
+      ],
+      "mass_kg": 0.3628118672009225,
+      "shell_mass_kg": 0.20013627691630684,
+      "liquid_mass_kg": 0.16267559028461567,
+      "friction": 0.8924863309,
+      "dimensions_mm": [
+        74.9048,
+        183.0,
+        74.9048
+      ],
+      "collision_parts": 5,
+      "volume_ml": 157.6313859347051,
+      "density_kg_m3": 1032.0,
+      "viscosity_pa_s": 0.0038,
+      "surface_tension_n_m": 0.047,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "frame_range": [
+        539,
+        845
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/plum.zip",
+      "id": "plum",
+      "label": "Plum wine bottle",
+      "name": "Plum wine",
+      "material": "Flint moulded glass",
+      "scenes": [
+        "plum"
+      ],
+      "parameters": "parameters/plum.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": "effective fit to visible entry timing and retention",
+      "package": {
+        "id": "plum",
+        "download": "objects/plum.zip",
+        "bytes": 52814343,
+        "sha256": "dfa70d79abedc3ed723d5dd62f0d109cc0503dadff7c35a10796ec6b6c19978a",
+        "models": [
+          "plum"
+        ],
+        "scenes": [
+          "plum"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "plum",
+      "body_ids": [
+        "dispenser"
+      ],
+      "mass_kg": 0.1776260139069451,
+      "shell_mass_kg": 0.1776260139069451,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.9592014382,
+      "dimensions_mm": [
+        97.6374,
+        185.0,
+        66.7674
+      ],
+      "collision_parts": 7,
+      "volume_ml": 0.0,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "frame_range": [
+        539,
+        845
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/plum.zip",
+      "id": "dispenser",
+      "label": "Receiving pot",
+      "name": "Receiving carafe",
+      "material": "Chalk white polymer · amber reservoir",
+      "scenes": [
+        "plum",
+        "cooking"
+      ],
+      "parameters": "parameters/dispenser.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "dispenser",
+        "download": "objects/dispenser.zip",
+        "bytes": 121041833,
+        "sha256": "c55d9d7ea39952231a4d478e8a4ea3d49f307fc59f56c5a9258c3754cfd3047f",
+        "models": [
+          "dispenser",
+          "cooking_cup",
+          "plum_cup"
+        ],
+        "scenes": [
+          "plum",
+          "cooking"
+        ],
+        "files": 10
+      }
+    },
+    {
+      "scene": "phones",
+      "body_ids": [
+        "earbuds"
+      ],
+      "mass_kg": 0.05276780892046357,
+      "shell_mass_kg": 0.05276780892046357,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.42,
+      "dimensions_mm": [
+        59.3781,
+        28.5299,
+        51.1083
+      ],
+      "collision_parts": 1,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0011862857142857144,
+      "frame_range": [
+        136,
+        176
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/phones.zip",
+      "id": "phones",
+      "label": "Earphone case",
+      "name": "Earbud case",
+      "material": "Glazed porcelain finish",
+      "scenes": [
+        "phones"
+      ],
+      "parameters": "parameters/phones.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "phones",
+        "download": "objects/phones.zip",
+        "bytes": 23255254,
+        "sha256": "15b2449b898db42a9a782936482f2c9ce6aef6b2496cc2b226b64d6cd415bc3d",
+        "models": [
+          "phones"
+        ],
+        "scenes": [
+          "phones"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "phones",
+      "body_ids": [
+        "container"
+      ],
+      "mass_kg": 0.095,
+      "shell_mass_kg": 0.095,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.39,
+      "dimensions_mm": [
+        192.5,
+        51.5,
+        121.5
+      ],
+      "collision_parts": 81,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0011862857142857144,
+      "frame_range": [
+        136,
+        176
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/phones.zip",
+      "id": "tray",
+      "label": "Shallow tray",
+      "name": "Open tray",
+      "material": "Wheat fiber · satin ivory",
+      "scenes": [
+        "phones"
+      ],
+      "parameters": "parameters/tray.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "tray",
+        "download": "objects/tray.zip",
+        "bytes": 23450947,
+        "sha256": "fcc4d2fe637d122e87a4c96d0f7f5bdee71a6a9ed496454e2e3a465fbef1933a",
+        "models": [
+          "tray"
+        ],
+        "scenes": [
+          "phones"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "sticks",
+      "body_ids": [
+        "chopstick"
+      ],
+      "mass_kg": 0.006454174564535599,
+      "shell_mass_kg": 0.006454174564535599,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.6866911508721327,
+      "dimensions_mm": [
+        187.6616,
+        7.4971,
+        7.4971
+      ],
+      "collision_parts": 1,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0005931428571428572,
+      "frame_range": [
+        238,
+        269
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/sticks.zip",
+      "id": "chopstick",
+      "label": "Chopsticks",
+      "name": "Chopstick",
+      "material": "Ivory glaze",
+      "scenes": [
+        "sticks"
+      ],
+      "parameters": "parameters/chopstick.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "chopstick",
+        "download": "objects/chopstick.zip",
+        "bytes": 34005369,
+        "sha256": "c6c0a6144bc80422cd6da07b1d01698bc7734614e3ce4a4fb138c7d4ed802f7e",
+        "models": [
+          "chopstick"
+        ],
+        "scenes": [
+          "sticks"
+        ],
+        "files": 7
+      }
+    },
+    {
+      "scene": "sticks",
+      "body_ids": [
+        "key1",
+        "key2",
+        "key3",
+        "ring"
+      ],
+      "mass_kg": 0.0360072573156254,
+      "shell_mass_kg": 0.0360072573156254,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.6866911508721327,
+      "dimensions_mm": [
+        78.7197,
+        20.88,
+        37.3691
+      ],
+      "collision_parts": 75,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0005931428571428572,
+      "frame_range": [
+        238,
+        269
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/sticks.zip",
+      "id": "keys",
+      "label": "Key ring",
+      "name": "Key set",
+      "material": "Nickel silver · polished ring",
+      "scenes": [
+        "sticks"
+      ],
+      "parameters": "parameters/keys.json",
+      "mass_source": "effective model mass, not a scale measurement",
+      "friction_source": "object-side MuJoCo sliding coefficient",
+      "volume_source": null,
+      "package": {
+        "id": "keys",
+        "download": "objects/keys.zip",
+        "bytes": 34055184,
+        "sha256": "ef0e72eaaed51b53da17c18c33c795ec5607e08d52994a77450530adb8ea8aca",
+        "models": [
+          "keys",
+          "key1",
+          "key2",
+          "key3",
+          "ring"
+        ],
+        "scenes": [
+          "sticks"
+        ],
+        "files": 11
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "board",
+      "title": "Lift a bamboo board",
+      "object_ids": [
+        "board"
+      ],
+      "frame_range": [
+        246,
+        306
+      ],
+      "download": "scenes/board.zip",
+      "bytes": 7429493,
+      "sha256": "e64f57752fb0aeaf721258a798b8e823aca1adbc10de1561c5c6e8bfd3e48e3f"
+    },
+    {
+      "id": "bottle_r",
+      "title": "Water bottle · right hand",
+      "object_ids": [
+        "bottle"
+      ],
+      "frame_range": [
+        98,
+        226
+      ],
+      "download": "scenes/bottle_r.zip",
+      "bytes": 19159542,
+      "sha256": "0ea950961016602b79f004bdcd04f4e922c95f2cb7e24a85104071f30480978f"
+    },
+    {
+      "id": "bottle",
+      "title": "Water bottle · left hand",
+      "object_ids": [
+        "bottle"
+      ],
+      "frame_range": [
+        305,
+        401
+      ],
+      "download": "scenes/bottle.zip",
+      "bytes": 14398026,
+      "sha256": "739ba6a3fda3d5b54cc47a39113875d3ef41204730bb305148d67e36b7d411e1"
+    },
+    {
+      "id": "cooking",
+      "title": "Pour cooking wine",
+      "object_ids": [
+        "cooking",
+        "dispenser"
+      ],
+      "frame_range": [
+        311,
+        541
+      ],
+      "download": "scenes/cooking.zip",
+      "bytes": 68188339,
+      "sha256": "fb08ecd3bd26f6453a7ed899bb6b18073386053db94dc67960ce5589b531f9b5"
+    },
+    {
+      "id": "plum",
+      "title": "Pour plum wine",
+      "object_ids": [
+        "plum",
+        "dispenser"
+      ],
+      "frame_range": [
+        539,
+        845
+      ],
+      "download": "scenes/plum.zip",
+      "bytes": 52706691,
+      "sha256": "cedd84f223ef1a59862ca3966e63c7c3d81996ce5d9763bf285a712a082a8a38"
+    },
+    {
+      "id": "box",
+      "title": "Push a container · A",
+      "object_ids": [
+        "box"
+      ],
+      "frame_range": [
+        299,
+        315
+      ],
+      "download": "scenes/box.zip",
+      "bytes": 2262812,
+      "sha256": "145b6472f3761713766656fe123808731ce9f10c2fd1128e21f906c410b3fc19"
+    },
+    {
+      "id": "push",
+      "title": "Push a container · B",
+      "object_ids": [
+        "box"
+      ],
+      "frame_range": [
+        668,
+        681
+      ],
+      "download": "scenes/push.zip",
+      "bytes": 1907167,
+      "sha256": "fb7abd56a23dbf55d9c611b45eefffb531af83c6f6b4c21363444f4f42f46bc4"
+    },
+    {
+      "id": "bowl",
+      "title": "Turn a bowl",
+      "object_ids": [
+        "bowl"
+      ],
+      "frame_range": [
+        150,
+        210
+      ],
+      "download": "scenes/bowl.zip",
+      "bytes": 7409976,
+      "sha256": "e3a5937a4222705bed8324ff4067fd7d824bb9d89238adc3cfd1ab28e7df390a"
+    },
+    {
+      "id": "phones",
+      "title": "Pick up the earbud case",
+      "object_ids": [
+        "phones",
+        "tray"
+      ],
+      "frame_range": [
+        136,
+        176
+      ],
+      "download": "scenes/phones.zip",
+      "bytes": 23220703,
+      "sha256": "e04fd9f6ff416a8dd1e880dcd084bb4b7e0f1c1575f4ba1efe2efc46b10f9f8d"
+    },
+    {
+      "id": "sticks",
+      "title": "Lift keys with chopsticks",
+      "object_ids": [
+        "chopstick",
+        "keys"
+      ],
+      "frame_range": [
+        238,
+        269
+      ],
+      "download": "scenes/sticks.zip",
+      "bytes": 33996178,
+      "sha256": "6007f891a08797bb9778d4f7c40067093df250c05bbb0b402e1f1dc5538c7de1"
+    }
+  ],
+  "library": {
+    "id": "library",
+    "download": "library.zip",
+    "bytes": 232648418,
+    "sha256": "434206ae6cbd7a5b1ba677d4bf434d931c8cdf5712473d98af0aafb584b1958c",
+    "models": [
+      "board",
+      "bottle",
+      "bowl",
+      "box",
+      "lid",
+      "container",
+      "cooking",
+      "plum",
+      "dispenser",
+      "cooking_cup",
+      "plum_cup",
+      "phones",
+      "tray",
+      "chopstick",
+      "keys",
+      "key1",
+      "key2",
+      "key3",
+      "ring"
+    ],
+    "scenes": [
+      "board",
+      "bottle_r",
+      "bottle",
+      "cooking",
+      "plum",
+      "box",
+      "push",
+      "bowl",
+      "phones",
+      "sticks"
+    ],
+    "files": 44
+  }
+}

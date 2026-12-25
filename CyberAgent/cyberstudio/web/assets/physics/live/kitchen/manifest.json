@@ -1,0 +1,2967 @@
+{
+  "schema": "CyberStudio.ObjectLibrary/1.0",
+  "objects": [
+    {
+      "id": "soy16",
+      "name": "Soy sauce bottle",
+      "dimensions_mm": [
+        85,
+        256,
+        68
+      ],
+      "shell_mass_kg": 0.115,
+      "material": "Smoke-black PET · paper sleeve",
+      "friction": 0.44,
+      "scenes": [
+        "164442"
+      ],
+      "grip_mm": [
+        -8.5,
+        103,
+        0
+      ],
+      "contact_mm": [
+        -8.5,
+        248,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 250,
+      "liquid": "Soy sauce",
+      "density_kg_m3": 1150,
+      "viscosity_pa_s": 0.0035,
+      "surface_tension_n_m": 0.052,
+      "vessel": {
+        "profile": [
+          [
+            4,
+            29
+          ],
+          [
+            7,
+            31
+          ],
+          [
+            16,
+            31.8
+          ],
+          [
+            110,
+            31.8
+          ],
+          [
+            132,
+            30.8
+          ],
+          [
+            149,
+            27
+          ],
+          [
+            166,
+            19
+          ],
+          [
+            183,
+            14.3
+          ],
+          [
+            200,
+            12
+          ],
+          [
+            222,
+            11.5
+          ],
+          [
+            231,
+            10
+          ],
+          [
+            236,
+            7.5
+          ],
+          [
+            248,
+            7.5
+          ]
+        ],
+        "center": [
+          -8.5,
+          0
+        ],
+        "outlet": [
+          -8.5,
+          248,
+          0
+        ],
+        "radius_mm": 7.5,
+        "sealed": false,
+        "color": "#62230d"
+      },
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "bottle",
+      "radius_mm": 34,
+      "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+      "mass_kg": 0.40249999999999997,
+      "model": "models/soy16.glb",
+      "thumbnail": "thumbs/soy16.webp",
+      "blend": "blend/soy16.blend",
+      "parameters": "parameters/soy16.json",
+      "body_ids": [
+        "soy16"
+      ],
+      "scene": "164442",
+      "frame_range": [
+        552,
+        851
+      ],
+      "video": "video/164442.mp4",
+      "download": "scenes/164442.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.0085,
+        0.128,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0023009692276666667,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.000205565122,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0023009692276666667
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.2875,
+      "collision_parts": 14,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.0085
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.128
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "soy16",
+      "fluid": {
+        "volume_ml": 250,
+        "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+        "density_kg_m3": 1150,
+        "viscosity_pa_s": 0.0035,
+        "surface_tension_n_m": 0.052,
+        "mass_kg": 0.2875,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              4,
+              29
+            ],
+            [
+              7,
+              31
+            ],
+            [
+              16,
+              31.8
+            ],
+            [
+              110,
+              31.8
+            ],
+            [
+              132,
+              30.8
+            ],
+            [
+              149,
+              27
+            ],
+            [
+              166,
+              19
+            ],
+            [
+              183,
+              14.3
+            ],
+            [
+              200,
+              12
+            ],
+            [
+              222,
+              11.5
+            ],
+            [
+              231,
+              10
+            ],
+            [
+              236,
+              7.5
+            ],
+            [
+              248,
+              7.5
+            ]
+          ],
+          "center": [
+            -8.5,
+            0
+          ],
+          "outlet": [
+            -8.5,
+            248,
+            0
+          ],
+          "radius_mm": 7.5,
+          "sealed": false,
+          "color": "#62230d"
+        },
+        "archive": "164442",
+        "solver": "STRING World Warp MPM",
+        "source": "solvers/MPM/mpm_solver_warp.py",
+        "particle_count": 4046,
+        "substeps": 164,
+        "step_s": 0.00020253658536585368,
+        "cell_size_m": 0.0068,
+        "parameters": {
+          "mu": 0.0035,
+          "bulk": 95000.0,
+          "dx": 0.0068,
+          "ppc": 1.72,
+          "pack": 30000.0,
+          "threshold": 0.915,
+          "flip": 0.74,
+          "alpha": 0.11,
+          "pairs": 70000.0,
+          "support": 0.81,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.052,
+          "friction": 0.015,
+          "initial_velocity": true,
+          "live_cup": false,
+          "domain_m": 0.3972609999107276,
+          "origin_m": [
+            0.19448573815684866,
+            0.9350479551913515,
+            -0.3397857233631918
+          ]
+        },
+        "cfg": {
+          "gravity_mps2": 9.81,
+          "density_kgm3": 1150,
+          "sealed": false,
+          "inlet_radius_m": 0.031,
+          "reservoir_depth_m": 0.145,
+          "reservoir_area_m2": 0.003019070540099791
+        },
+        "initial_volume_ml": 250.0,
+        "final_ml": {
+          "source": 222.38012852199705,
+          "air": 0.6178942165101335,
+          "receiver": 27.001977261492836,
+          "missed": 0.0,
+          "invalid": 0.0
+        },
+        "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+        "max_imbalance_ml": 5.684341886080802e-14,
+        "peak_wall_mm": 1.4645987013450767e-05,
+        "role": "source",
+        "replay": "fluid/mpm.npz",
+        "metadata": "fluid/mpm.json",
+        "pose_sequence": "fluid/poses.npz"
+      },
+      "package": {
+        "id": "soy16",
+        "download": "objects/soy16.zip",
+        "bytes": 15524043,
+        "sha256": "c0cfa38525f46ce93641bdf2c06ee2cc07bfa84c4dce23f3bffd10bf1a40a73f",
+        "files": 18,
+        "entrypoint": "CyberStudio-soy16/demo.py"
+      }
+    },
+    {
+      "id": "sprayer16",
+      "name": "Pump dispenser",
+      "dimensions_mm": [
+        103,
+        183,
+        68
+      ],
+      "shell_mass_kg": 0.201,
+      "material": "Amber glass · white polymer",
+      "friction": 0.46,
+      "scenes": [
+        "174226",
+        "164442"
+      ],
+      "grip_mm": [
+        40,
+        111,
+        0
+      ],
+      "contact_mm": [
+        -51.5,
+        151,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 51,
+      "liquid": "Seasoning",
+      "density_kg_m3": 1100,
+      "viscosity_pa_s": 0.0035,
+      "surface_tension_n_m": 0.049,
+      "vessel": {
+        "profile": [
+          [
+            4,
+            27.8
+          ],
+          [
+            8,
+            30
+          ],
+          [
+            14,
+            30.6
+          ],
+          [
+            102,
+            30.6
+          ],
+          [
+            108,
+            29
+          ],
+          [
+            112,
+            24
+          ],
+          [
+            118,
+            20
+          ],
+          [
+            141,
+            17
+          ],
+          [
+            161,
+            8
+          ],
+          [
+            168,
+            8
+          ],
+          [
+            181,
+            29
+          ]
+        ],
+        "center": [
+          -17.5,
+          0
+        ],
+        "outlet": [
+          -51.5,
+          151,
+          0
+        ],
+        "radius_mm": 0.65,
+        "sealed": false,
+        "color": "#a5661d",
+        "nozzle": [
+          -51.5,
+          151,
+          0
+        ],
+        "direction": [
+          -0.9848,
+          -0.17365,
+          0
+        ],
+        "spray": true
+      },
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "sprayer",
+      "radius_mm": 34,
+      "fill_port_mm": [
+        -17.5,
+        183,
+        0
+      ],
+      "handle_segment_mm": [
+        [
+          40,
+          85,
+          0
+        ],
+        [
+          40,
+          147,
+          0
+        ]
+      ],
+      "trigger_mm": [
+        34,
+        163,
+        0
+      ],
+      "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+      "mass_kg": 0.2571,
+      "model": "models/sprayer16.glb",
+      "thumbnail": "thumbs/sprayer16.webp",
+      "blend": "blend/sprayer16.blend",
+      "parameters": "parameters/sprayer16.json",
+      "body_ids": [
+        "sprayer16"
+      ],
+      "scene": "174226",
+      "frame_range": [
+        394,
+        693
+      ],
+      "video": "video/174226.mp4",
+      "download": "scenes/174226.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.0175,
+        0.0915,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0007831549838399999,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00013130631768000002,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0007831549838399999
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0561,
+      "collision_parts": 14,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.0175
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0915
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "sprayer16",
+      "fluid": {
+        "volume_ml": 51,
+        "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+        "density_kg_m3": 1100,
+        "viscosity_pa_s": 0.0035,
+        "surface_tension_n_m": 0.049,
+        "mass_kg": 0.0561,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              4,
+              27.8
+            ],
+            [
+              8,
+              30
+            ],
+            [
+              14,
+              30.6
+            ],
+            [
+              102,
+              30.6
+            ],
+            [
+              108,
+              29
+            ],
+            [
+              112,
+              24
+            ],
+            [
+              118,
+              20
+            ],
+            [
+              141,
+              17
+            ],
+            [
+              161,
+              8
+            ],
+            [
+              168,
+              8
+            ],
+            [
+              181,
+              29
+            ]
+          ],
+          "center": [
+            -17.5,
+            0
+          ],
+          "outlet": [
+            -51.5,
+            151,
+            0
+          ],
+          "radius_mm": 0.65,
+          "sealed": false,
+          "color": "#a5661d",
+          "nozzle": [
+            -51.5,
+            151,
+            0
+          ],
+          "direction": [
+            -0.9848,
+            -0.17365,
+            0
+          ],
+          "spray": true
+        },
+        "solver": "Metered spray model",
+        "role": "source",
+        "coverage": "Plume direction and liquid identity are inferred. Standalone model stores the nominal fill and nozzle parameters.",
+        "model": "Tactile-event spray estimate, ballistic droplets with linear drag",
+        "emitter_speed_m_s": 1.69,
+        "downward_speed_m_s": 0.24,
+        "linear_drag_s_inv": 2.1,
+        "pulse_ml": 0.65,
+        "pulse_frames": [
+          529,
+          574,
+          613,
+          663
+        ],
+        "material": "Unverified amber seasoning",
+        "fit": "Trigger candidates from touch only. Resolution insufficient for flow or dose calibration.",
+        "final_inventory_ml": [
+          48.4,
+          4.440892098500626e-16,
+          2.6000000000000005,
+          0.0,
+          0.0
+        ],
+        "final_ml": {
+          "source": 48.4,
+          "air": 4.440892098500626e-16,
+          "receiver": 2.6000000000000005,
+          "missed": 0.0,
+          "invalid": 0.0
+        }
+      },
+      "package": {
+        "id": "sprayer16",
+        "download": "objects/sprayer16.zip",
+        "bytes": 974441,
+        "sha256": "780f7b7b29fc8e86f107d9e8f6289c9d83705641a091e6326447cd4bc68ada83",
+        "files": 16,
+        "entrypoint": "CyberStudio-sprayer16/demo.py"
+      }
+    },
+    {
+      "id": "cooking16",
+      "name": "Cooking wine bottle",
+      "dimensions_mm": [
+        78.6245,
+        246.7591,
+        56.2433
+      ],
+      "shell_mass_kg": 0.05794651765,
+      "material": "Umber tinted glass",
+      "friction": 1.42129,
+      "scenes": [
+        "173849"
+      ],
+      "grip_mm": [
+        -11.19,
+        105,
+        0
+      ],
+      "contact_mm": [
+        -11.19,
+        246,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 175,
+      "liquid": "Cooking wine",
+      "density_kg_m3": 1018,
+      "viscosity_pa_s": 0.0016,
+      "surface_tension_n_m": 0.045,
+      "vessel": {
+        "profile": [
+          [
+            6.35,
+            21.9,
+            21.9,
+            4.9
+          ],
+          [
+            8,
+            23.6,
+            23.6,
+            5.0
+          ],
+          [
+            143,
+            23.85,
+            23.85,
+            5.0
+          ],
+          [
+            149,
+            24.95,
+            24.95,
+            4.2
+          ],
+          [
+            154,
+            24.55,
+            24.55,
+            2.45
+          ],
+          [
+            160,
+            19.85,
+            19.85,
+            2.04
+          ],
+          [
+            167,
+            17.4
+          ],
+          [
+            175,
+            15.8
+          ],
+          [
+            186,
+            13
+          ],
+          [
+            202,
+            11.3
+          ],
+          [
+            214,
+            10.4
+          ],
+          [
+            225,
+            9.6
+          ],
+          [
+            235,
+            8
+          ],
+          [
+            246,
+            8
+          ]
+        ],
+        "center": [
+          -11.19,
+          0
+        ],
+        "outlet": [
+          -11.19,
+          246,
+          0
+        ],
+        "radius_mm": 8,
+        "sealed": false,
+        "color": "#cc762d"
+      },
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "bottle",
+      "radius_mm": 28.12,
+      "archive": "library/cooking",
+      "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+      "mass_kg": 0.23609651765,
+      "model": "models/cooking16.glb",
+      "thumbnail": "thumbs/cooking16.webp",
+      "blend": "blend/cooking16.blend",
+      "parameters": "parameters/cooking16.json",
+      "body_ids": [
+        "cooking16"
+      ],
+      "scene": "173849",
+      "frame_range": [
+        494,
+        793
+      ],
+      "video": "video/173849.mp4",
+      "download": "scenes/173849.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.01119,
+        0.12338,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0012392387121335352,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          8.248916176559249e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0012392387121335352
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.17815,
+      "collision_parts": 15,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.01119
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.12338
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "cooking16",
+      "fluid": {
+        "volume_ml": 175,
+        "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+        "density_kg_m3": 1018,
+        "viscosity_pa_s": 0.0016,
+        "surface_tension_n_m": 0.045,
+        "mass_kg": 0.17815,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              6.35,
+              21.9,
+              21.9,
+              4.9
+            ],
+            [
+              8,
+              23.6,
+              23.6,
+              5.0
+            ],
+            [
+              143,
+              23.85,
+              23.85,
+              5.0
+            ],
+            [
+              149,
+              24.95,
+              24.95,
+              4.2
+            ],
+            [
+              154,
+              24.55,
+              24.55,
+              2.45
+            ],
+            [
+              160,
+              19.85,
+              19.85,
+              2.04
+            ],
+            [
+              167,
+              17.4
+            ],
+            [
+              175,
+              15.8
+            ],
+            [
+              186,
+              13
+            ],
+            [
+              202,
+              11.3
+            ],
+            [
+              214,
+              10.4
+            ],
+            [
+              225,
+              9.6
+            ],
+            [
+              235,
+              8
+            ],
+            [
+              246,
+              8
+            ]
+          ],
+          "center": [
+            -11.19,
+            0
+          ],
+          "outlet": [
+            -11.19,
+            246,
+            0
+          ],
+          "radius_mm": 8,
+          "sealed": false,
+          "color": "#cc762d"
+        },
+        "archive": "173849",
+        "solver": "STRING World Warp MPM",
+        "source": "solvers/MPM/mpm_solver_warp.py",
+        "particle_count": 2832,
+        "substeps": 172,
+        "step_s": 0.00019311627906976744,
+        "cell_size_m": 0.0068,
+        "parameters": {
+          "mu": 0.0016,
+          "bulk": 95000.0,
+          "dx": 0.0068,
+          "ppc": 1.72,
+          "pack": 30000.0,
+          "threshold": 0.915,
+          "flip": 0.74,
+          "alpha": 0.11,
+          "pairs": 70000.0,
+          "support": 0.81,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.045,
+          "friction": 0.015,
+          "initial_velocity": true,
+          "live_cup": false,
+          "domain_m": 0.5650093649686363,
+          "origin_m": [
+            0.060990635031363816,
+            0.5792820849943129,
+            -0.35250468248431815
+          ]
+        },
+        "cfg": {
+          "gravity_mps2": 9.81,
+          "density_kgm3": 1018,
+          "sealed": false,
+          "inlet_radius_m": 0.116,
+          "reservoir_depth_m": 0.065,
+          "reservoir_area_m2": 0.04227327074670426
+        },
+        "initial_volume_ml": 175.0,
+        "final_ml": {
+          "source": 83.3598163841808,
+          "air": 0.0,
+          "receiver": 91.64018361581921,
+          "missed": 0.0,
+          "invalid": 0.0
+        },
+        "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+        "max_imbalance_ml": 2.842170943040401e-14,
+        "peak_wall_mm": 3.5128820203428335e-05,
+        "role": "source",
+        "replay": "fluid/mpm.npz",
+        "metadata": "fluid/mpm.json",
+        "pose_sequence": "fluid/poses.npz"
+      },
+      "package": {
+        "id": "cooking16",
+        "download": "objects/cooking16.zip",
+        "bytes": 9473878,
+        "sha256": "85f928503772b59e584aceee0b7b5d8e982f888eb0e9f2ae0e1d263fb92a7b85",
+        "files": 19,
+        "entrypoint": "CyberStudio-cooking16/demo.py"
+      }
+    },
+    {
+      "id": "pan16",
+      "name": "Ceramic wok",
+      "dimensions_mm": [
+        440,
+        94,
+        260
+      ],
+      "shell_mass_kg": 0.784,
+      "material": "Ivory ceramic coating · maple grip",
+      "friction": 0.35,
+      "scenes": [
+        "173849",
+        "174226",
+        "175447"
+      ],
+      "grip_mm": [
+        150,
+        72,
+        0
+      ],
+      "contact_mm": [
+        -90,
+        5,
+        0
+      ],
+      "axis": [
+        0.975,
+        0.222,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "pan",
+      "center_mm": [
+        -90,
+        0,
+        0
+      ],
+      "handle_segment_mm": [
+        [
+          35,
+          46,
+          0
+        ],
+        [
+          204,
+          83,
+          0
+        ]
+      ],
+      "handle_radius_mm": 15,
+      "rim_height_mm": 68,
+      "radius_mm": 130,
+      "profile_mm": [
+        [
+          5,
+          77
+        ],
+        [
+          13,
+          99
+        ],
+        [
+          32,
+          116
+        ],
+        [
+          68,
+          127
+        ]
+      ],
+      "mass_kg": 0.784,
+      "model": "models/pan16.glb",
+      "thumbnail": "thumbs/pan16.webp",
+      "blend": "blend/pan16.blend",
+      "parameters": "parameters/pan16.json",
+      "body_ids": [
+        "pan16"
+      ],
+      "scene": "173849",
+      "frame_range": [
+        494,
+        793
+      ],
+      "video": "video/173849.mp4",
+      "download": "scenes/173849.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.09,
+        0.047,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.004993818666666667,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.017065066666666667,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.013225818666666667
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 34,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.09
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.047
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "pan16",
+      "fluid": null,
+      "package": {
+        "id": "pan16",
+        "download": "objects/pan16.zip",
+        "bytes": 1354061,
+        "sha256": "f43a118f198d90c91a19c835d5837b1b0b3128f576ab994412bcbbab6700e004",
+        "files": 14,
+        "entrypoint": "CyberStudio-pan16/demo.py"
+      }
+    },
+    {
+      "id": "panlid16",
+      "name": "Glass lid",
+      "dimensions_mm": [
+        260,
+        65,
+        260
+      ],
+      "shell_mass_kg": 0.422,
+      "material": "Tempered glass · maple knob",
+      "friction": 0.38,
+      "scenes": [
+        "173849"
+      ],
+      "grip_mm": [
+        0,
+        53,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "lid",
+      "knob_radius_mm": 25,
+      "radius_mm": 130,
+      "knob_base_mm": 43,
+      "mass_kg": 0.422,
+      "model": "models/panlid16.glb",
+      "thumbnail": "thumbs/panlid16.webp",
+      "blend": "blend/panlid16.blend",
+      "parameters": "parameters/panlid16.json",
+      "body_ids": [
+        "panlid16"
+      ],
+      "scene": "173849",
+      "frame_range": [
+        494,
+        793
+      ],
+      "video": "video/173849.mp4",
+      "download": "scenes/173849.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0325,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.002525845833333334,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.004754533333333334,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.002525845833333334
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0325
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "panlid16",
+      "fluid": null,
+      "package": {
+        "id": "panlid16",
+        "download": "objects/panlid16.zip",
+        "bytes": 1065297,
+        "sha256": "3ba1e8e9a2804f5dbd4039233d10168083b4dc1ab9cba2242ce050abc1b54752",
+        "files": 13,
+        "entrypoint": "CyberStudio-panlid16/demo.py"
+      }
+    },
+    {
+      "id": "bowl16",
+      "name": "Nesting bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "165837",
+        "170055",
+        "164907",
+        "175802"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "mass_kg": 0.0743,
+      "model": "models/bowl16.glb",
+      "thumbnail": "thumbs/bowl16.webp",
+      "blend": "blend/bowl16.blend",
+      "parameters": "parameters/bowl16.json",
+      "body_ids": [
+        "bowl16"
+      ],
+      "scene": "165837",
+      "frame_range": [
+        492,
+        791
+      ],
+      "video": "video/165837.mp4",
+      "download": "scenes/165837.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          9.604970771716292e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00030735343268885627,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002402757574762847
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 5,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "bowl16",
+      "fluid": null,
+      "package": {
+        "id": "bowl16",
+        "download": "objects/bowl16.zip",
+        "bytes": 1250615,
+        "sha256": "fb5a452f70501e1ea9c86c3433d184f2834e5372d21746886fad8fd27ffa8886",
+        "files": 11,
+        "entrypoint": "CyberStudio-bowl16/demo.py"
+      }
+    },
+    {
+      "id": "waterbowl16",
+      "name": "Water bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "170055"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": 12.6,
+      "liquid": "Water",
+      "density_kg_m3": 998.2,
+      "viscosity_pa_s": 0.001002,
+      "surface_tension_n_m": 0.0728,
+      "vessel": {
+        "profile": [
+          [
+            5.6,
+            66,
+            30,
+            3.9
+          ],
+          [
+            8,
+            76,
+            36,
+            3.9
+          ],
+          [
+            14,
+            81,
+            40,
+            3.9
+          ],
+          [
+            24,
+            84,
+            44,
+            4.2
+          ],
+          [
+            36,
+            88,
+            48,
+            4.3
+          ],
+          [
+            48,
+            91.5,
+            52,
+            4.2
+          ]
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "outlet": [
+          -91.5,
+          48,
+          0
+        ],
+        "radius_mm": 16,
+        "sealed": false,
+        "color": "#78cfee",
+        "wide": true
+      },
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "volume_source": "Fitted by matching onset timing across tested inventories",
+      "mass_kg": 0.08687732000000001,
+      "model": "models/waterbowl16.glb",
+      "thumbnail": "thumbs/waterbowl16.webp",
+      "blend": "blend/waterbowl16.blend",
+      "parameters": "parameters/waterbowl16.json",
+      "body_ids": [
+        "waterbowl16"
+      ],
+      "scene": "170055",
+      "frame_range": [
+        1490,
+        1789
+      ],
+      "video": "video/170055.mp4",
+      "download": "scenes/170055.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0001123087643775294,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00035938146062998964,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002809490426717305
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.01257732,
+      "collision_parts": 5,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "waterbowl16",
+      "fluid": {
+        "volume_ml": 12.6,
+        "volume_source": "Fitted by matching onset timing across tested inventories",
+        "density_kg_m3": 998.2,
+        "viscosity_pa_s": 0.001002,
+        "surface_tension_n_m": 0.0728,
+        "mass_kg": 0.01257732,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              5.6,
+              66,
+              30,
+              3.9
+            ],
+            [
+              8,
+              76,
+              36,
+              3.9
+            ],
+            [
+              14,
+              81,
+              40,
+              3.9
+            ],
+            [
+              24,
+              84,
+              44,
+              4.2
+            ],
+            [
+              36,
+              88,
+              48,
+              4.3
+            ],
+            [
+              48,
+              91.5,
+              52,
+              4.2
+            ]
+          ],
+          "center": [
+            0,
+            0
+          ],
+          "outlet": [
+            -91.5,
+            48,
+            0
+          ],
+          "radius_mm": 16,
+          "sealed": false,
+          "color": "#78cfee",
+          "wide": true
+        },
+        "archive": "170055",
+        "solver": "STRING World Warp MPM",
+        "source": "solvers/MPM/mpm_solver_warp.py",
+        "particle_count": 513,
+        "substeps": 236,
+        "step_s": 0.0001407457627118644,
+        "cell_size_m": 0.005,
+        "parameters": {
+          "mu": 0.001002,
+          "bulk": 95000.0,
+          "dx": 0.005,
+          "ppc": 1.72,
+          "pack": 30000.0,
+          "threshold": 0.915,
+          "flip": 0.74,
+          "alpha": 0.11,
+          "pairs": 70000.0,
+          "support": 0.81,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.0728,
+          "friction": 0.015,
+          "initial_velocity": true,
+          "live_cup": false,
+          "domain_m": 0.5150108288405946,
+          "origin_m": [
+            0.06488127559595835,
+            0.7844974799114381,
+            -0.39518193335468216
+          ]
+        },
+        "cfg": {
+          "gravity_mps2": 9.81,
+          "density_kgm3": 998.2,
+          "sealed": false,
+          "inlet_radius_m": 0.066,
+          "reservoir_depth_m": 0.04,
+          "reservoir_area_m2": 0.01368477759903714
+        },
+        "initial_volume_ml": 12.6,
+        "final_ml": {
+          "source": 5.3543859649122805,
+          "air": 0.0,
+          "receiver": 7.147368421052631,
+          "missed": 0.0982456140350877,
+          "invalid": 0.0
+        },
+        "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+        "max_imbalance_ml": 3.552713678800501e-15,
+        "peak_wall_mm": 1.603038899886111e-05,
+        "role": "source",
+        "replay": "fluid/mpm.npz",
+        "metadata": "fluid/mpm.json",
+        "pose_sequence": "fluid/poses.npz"
+      },
+      "package": {
+        "id": "waterbowl16",
+        "download": "objects/waterbowl16.zip",
+        "bytes": 2415780,
+        "sha256": "f4d0ab5686752fa9e853dd0221fd44b6b5775e1e099c3efe261748463095068a",
+        "files": 15,
+        "entrypoint": "CyberStudio-waterbowl16/demo.py"
+      }
+    },
+    {
+      "id": "dish16",
+      "name": "Sunflower saucer",
+      "dimensions_mm": [
+        155,
+        28,
+        155
+      ],
+      "shell_mass_kg": 0.042,
+      "material": "Sunflower yellow polymer",
+      "friction": 0.39,
+      "scenes": [
+        "164907"
+      ],
+      "grip_mm": [
+        -70,
+        22,
+        0
+      ],
+      "contact_mm": [
+        0,
+        4,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "saucer",
+      "radius_mm": 77.5,
+      "mass_kg": 0.042,
+      "model": "models/dish16.glb",
+      "thumbnail": "thumbs/dish16.webp",
+      "blend": "blend/dish16.blend",
+      "parameters": "parameters/dish16.json",
+      "body_ids": [
+        "dish16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.014,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          8.68315e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.000168175,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          8.68315e-05
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 33,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.014
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "dish16",
+      "fluid": null,
+      "package": {
+        "id": "dish16",
+        "download": "objects/dish16.zip",
+        "bytes": 434677,
+        "sha256": "f12c24cf429028ef788a2d26440423fb289eb91c96995acd93a8a080286ab87e",
+        "files": 11,
+        "entrypoint": "CyberStudio-dish16/demo.py"
+      }
+    },
+    {
+      "id": "funnel16",
+      "name": "Inverted funnel",
+      "dimensions_mm": [
+        69,
+        53,
+        69
+      ],
+      "shell_mass_kg": 0.011,
+      "material": "Chalk white polymer",
+      "friction": 0.44,
+      "scenes": [
+        "164907"
+      ],
+      "grip_mm": [
+        0,
+        40,
+        0
+      ],
+      "contact_mm": [
+        0,
+        40,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "funnel",
+      "radius_mm": 34.5,
+      "neck_radius_mm": 6,
+      "mass_kg": 0.011,
+      "model": "models/funnel16.glb",
+      "thumbnail": "thumbs/funnel16.webp",
+      "blend": "blend/funnel16.blend",
+      "parameters": "parameters/funnel16.json",
+      "body_ids": [
+        "funnel16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0265,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          6.939166666666667e-06,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          8.728500000000001e-06,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          6.939166666666667e-06
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0265
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "funnel16",
+      "fluid": null,
+      "package": {
+        "id": "funnel16",
+        "download": "objects/funnel16.zip",
+        "bytes": 387679,
+        "sha256": "1049093dcd074b97f6471d185364f55ca1da5ff28b00266603f6f5c42d4dd88b",
+        "files": 11,
+        "entrypoint": "CyberStudio-funnel16/demo.py"
+      }
+    },
+    {
+      "id": "board16",
+      "name": "Bamboo board",
+      "dimensions_mm": [
+        285,
+        11.9,
+        213
+      ],
+      "shell_mass_kg": 0.38,
+      "material": "Satin-oiled bamboo",
+      "friction": 1.466,
+      "scenes": [
+        "173300"
+      ],
+      "grip_mm": [
+        123,
+        6,
+        0
+      ],
+      "contact_mm": [
+        0,
+        11.9,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "board",
+      "archive": "library/board",
+      "mass_kg": 0.38,
+      "model": "models/board16.glb",
+      "thumbnail": "thumbs/board16.webp",
+      "blend": "blend/board16.blend",
+      "parameters": "parameters/board16.json",
+      "body_ids": [
+        "board16"
+      ],
+      "scene": "173300",
+      "frame_range": [
+        471,
+        770
+      ],
+      "video": "video/173300.mp4",
+      "download": "scenes/173300.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.00595,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0014411693166666668,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0040088100000000015,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.002576609316666668
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.00595
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "board16",
+      "fluid": null,
+      "package": {
+        "id": "board16",
+        "download": "objects/board16.zip",
+        "bytes": 677480,
+        "sha256": "8724bffabdc9ac521922bc78c417f8e3eb2b35a74952c3dbb51866e5cb0388dc",
+        "files": 11,
+        "entrypoint": "CyberStudio-board16/demo.py"
+      }
+    },
+    {
+      "id": "chopstick16",
+      "name": "Ivory chopstick",
+      "dimensions_mm": [
+        187.6616,
+        7.4971,
+        7.4971
+      ],
+      "shell_mass_kg": 0.0065,
+      "material": "Ivory glaze",
+      "friction": 0.687,
+      "scenes": [
+        "164907"
+      ],
+      "grip_mm": [
+        44,
+        3.75,
+        0
+      ],
+      "contact_mm": [
+        -91,
+        3.75,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "rod",
+      "archive": "library/chopstick",
+      "shaft_mm": [
+        [
+          -93.83,
+          3.75,
+          0
+        ],
+        [
+          93.83,
+          3.75,
+          0
+        ]
+      ],
+      "radius_mm": 3.75,
+      "mass_kg": 0.0065,
+      "model": "models/chopstick16.glb",
+      "thumbnail": "thumbs/chopstick16.webp",
+      "blend": "blend/chopstick16.blend",
+      "parameters": "parameters/chopstick16.json",
+      "body_ids": [
+        "chopstick16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.00374855,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          6.089038411083089e-08,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.910625308744208e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.910625308744208e-05
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.00374855
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "chopstick16",
+      "fluid": null,
+      "package": {
+        "id": "chopstick16",
+        "download": "objects/chopstick16.zip",
+        "bytes": 116831,
+        "sha256": "a1a0af401bd094e33f7e29d37f7961ebb2736610a03fda55141c2ece201330a7",
+        "files": 10,
+        "entrypoint": "CyberStudio-chopstick16/demo.py"
+      }
+    },
+    {
+      "id": "plate16",
+      "name": "Fiber plate",
+      "dimensions_mm": [
+        182.96809,
+        16.04117,
+        182.96809
+      ],
+      "shell_mass_kg": 0.012,
+      "material": "Ivory molded fiber",
+      "friction": 0.3,
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        -84,
+        12,
+        0
+      ],
+      "contact_mm": [
+        0,
+        2,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "plate",
+      "archive": "entries/plate",
+      "radius_mm": 91.484,
+      "mass_kg": 0.012,
+      "model": "models/plate16.glb",
+      "thumbnail": "thumbs/plate16.webp",
+      "blend": "blend/plate16.blend",
+      "parameters": "parameters/plate16.json",
+      "body_ids": [
+        "plate16"
+      ],
+      "scene": "174901",
+      "frame_range": [
+        718,
+        1017
+      ],
+      "video": "video/174901.mp4",
+      "download": "scenes/174901.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0080206,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          3.3734641093217005e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          6.695464391649621e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.3734641093217005e-05
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 33,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0080206
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "plate16",
+      "fluid": null,
+      "package": {
+        "id": "plate16",
+        "download": "objects/plate16.zip",
+        "bytes": 358116,
+        "sha256": "1c1980e9cf561db313a1e6a1b4fb2aa70c9d035706d1a2f7968103e95fd22294",
+        "files": 10,
+        "entrypoint": "CyberStudio-plate16/demo.py"
+      }
+    },
+    {
+      "id": "cookie16",
+      "name": "Cocoa biscuit",
+      "dimensions_mm": [
+        26,
+        11,
+        26
+      ],
+      "shell_mass_kg": 0.0047,
+      "material": "Crumbly cocoa biscuit",
+      "friction": 0.52,
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        0,
+        5.5,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "cylinder",
+      "radius_mm": 13,
+      "mass_kg": 0.0047,
+      "model": "models/cookie16.glb",
+      "thumbnail": "thumbs/cookie16.webp",
+      "blend": "blend/cookie16.blend",
+      "parameters": "parameters/cookie16.json",
+      "body_ids": [
+        "cookie16"
+      ],
+      "scene": "174901",
+      "frame_range": [
+        718,
+        1017
+      ],
+      "video": "video/174901.mp4",
+      "download": "scenes/174901.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0055,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          3.121583333333334e-07,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.295333333333335e-07,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.121583333333334e-07
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0055
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "cookie16",
+      "fluid": null,
+      "package": {
+        "id": "cookie16",
+        "download": "objects/cookie16.zip",
+        "bytes": 1192478,
+        "sha256": "688f67929ae0f31e46cec9f6f3c2098c1e6bf09a2e6c2d8e4b314f3fb01a59ad",
+        "files": 12,
+        "entrypoint": "CyberStudio-cookie16/demo.py"
+      }
+    },
+    {
+      "id": "spatula16",
+      "name": "Wok spatula",
+      "dimensions_mm": [
+        353.99999,
+        164.23999,
+        103
+      ],
+      "shell_mass_kg": 0.125,
+      "material": "Polished steel · insulated grip",
+      "friction": 0.33,
+      "scenes": [
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        125,
+        126,
+        0
+      ],
+      "contact_mm": [
+        -168,
+        3,
+        0
+      ],
+      "axis": [
+        0.86,
+        0.51,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "spatula",
+      "archive": "entries/spatula",
+      "handle_segment_mm": [
+        [
+          55,
+          89,
+          0
+        ],
+        [
+          168,
+          155,
+          0
+        ]
+      ],
+      "handle_radius_mm": 11,
+      "blade_center_mm": [
+        -123,
+        10,
+        0
+      ],
+      "blade_width_mm": 103,
+      "mass_kg": 0.125,
+      "model": "models/spatula16.glb",
+      "thumbnail": "thumbs/spatula16.webp",
+      "blend": "blend/spatula16.blend",
+      "parameters": "parameters/spatula16.json",
+      "body_ids": [
+        "spatula16"
+      ],
+      "scene": "175447",
+      "frame_range": [
+        309,
+        608
+      ],
+      "video": "video/175447.mp4",
+      "download": "scenes/175447.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.08212,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.00039149764911666773,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.001415885342916668,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0015863621587000022
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.08212
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "spatula16",
+      "fluid": null,
+      "package": {
+        "id": "spatula16",
+        "download": "objects/spatula16.zip",
+        "bytes": 263835,
+        "sha256": "ed963b58f5c48b3fecf9b806ff4c503796e557797e8b7d7be474be0f64f20aff",
+        "files": 12,
+        "entrypoint": "CyberStudio-spatula16/demo.py"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "164442",
+      "title": "Pour soy sauce",
+      "download": "scenes/164442.zip",
+      "video": "video/164442.mp4",
+      "frame_range": [
+        552,
+        851
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "164907",
+      "title": "Transfer with chopsticks",
+      "download": "scenes/164907.zip",
+      "video": "video/164907.mp4",
+      "frame_range": [
+        340,
+        639
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "action": "action/164907.blend",
+      "files": {
+        "action": {
+          "download": "action/164907.blend",
+          "bytes": 21369637,
+          "sha256": "5202da68925e29ea71bb68d51648aa87fc4c9fcb8d39ec951a5d20341f4eea97"
+        },
+        "video": {
+          "download": "video/164907.mp4",
+          "bytes": 6986754,
+          "sha256": "8cf3c6333e6453b69af3b4b08b4edf4a97f4a94a332c4450d707906ad586ea64"
+        },
+        "scene": {
+          "download": "scenes/164907.zip",
+          "bytes": 53418915,
+          "sha256": "178361219085dd58f12cf0d6f2c1d6dd652ff4a87c4e9113c9586842282107b0"
+        }
+      },
+      "contact_fit": {
+        "method": "Two chopsticks fitted to opposing finger pads and the funnel neck. Finger pose adjusted relative to optical hand tracking. Motion-conditioned inverse dynamics.",
+        "pinch_source_frames": [
+          434,
+          567
+        ],
+        "pinch_max_clearance_mm": 0.050427335491742116,
+        "audit": "164907/audit.json",
+        "triangle_pairs": 19,
+        "image_times": 300,
+        "midpoints": 299,
+        "intersections_at_sampled_times": 0,
+        "rendered_glove": {
+          "vertex_count": 4631,
+          "faces": 9228,
+          "target_pad_clearance_mm": 0.15,
+          "verification": "164907/evaluated-pairs.json",
+          "tested_surface_pairs": 15,
+          "grip_metrics": "164907/evaluated-finger.json",
+          "sources": [
+            "thumb and index on shaft A",
+            "thumb and middle on shaft B"
+          ],
+          "clearance_max_mm": 0.221,
+          "sample_count": 599
+        }
+      }
+    },
+    {
+      "id": "165837",
+      "title": "Stack serving bowls",
+      "download": "scenes/165837.zip",
+      "video": "video/165837.mp4",
+      "frame_range": [
+        492,
+        791
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "170055",
+      "title": "Scoop and tilt",
+      "download": "scenes/170055.zip",
+      "video": "video/170055.mp4",
+      "frame_range": [
+        1490,
+        1789
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "173300",
+      "title": "Sweep the board",
+      "download": "scenes/173300.zip",
+      "video": "video/173300.mp4",
+      "frame_range": [
+        471,
+        770
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "173849",
+      "title": "Pour cooking wine",
+      "download": "scenes/173849.zip",
+      "video": "video/173849.mp4",
+      "frame_range": [
+        494,
+        793
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "174226",
+      "title": "Press the oil sprayer",
+      "download": "scenes/174226.zip",
+      "video": "video/174226.mp4",
+      "frame_range": [
+        394,
+        693
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "174901",
+      "title": "Arrange biscuits",
+      "download": "scenes/174901.zip",
+      "video": "video/174901.mp4",
+      "frame_range": [
+        718,
+        1017
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "175447",
+      "title": "Slide biscuits into a pan",
+      "download": "scenes/175447.zip",
+      "video": "video/175447.mp4",
+      "frame_range": [
+        309,
+        608
+      ],
+      "recorded_frame_period_s": 0.033216
+    },
+    {
+      "id": "175802",
+      "title": "Lift biscuits onto a plate",
+      "download": "scenes/175802.zip",
+      "video": "video/175802.mp4",
+      "frame_range": [
+        384,
+        683
+      ],
+      "recorded_frame_period_s": 0.033216
+    }
+  ],
+  "library": {
+    "download": "collection.zip",
+    "bytes": 298173917,
+    "sha256": "ff43310095a266b678a5be1031083d42f00dd651441485b6304157b7b56e799b",
+    "object_count": 45
+  },
+  "bundles": {
+    "videos": {
+      "download": "videos.zip",
+      "bytes": 70564192,
+      "sha256": "da4a480afa696a921e81ff3ed768c8a60b083902e1a74ea3c2b460f06c965f9d"
+    },
+    "scenes": {
+      "download": "scenes.zip",
+      "bytes": 275435772,
+      "sha256": "444f5cf138566c992099df29139a9a8f7fd2eebca49a88e848235ec116069143"
+    }
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "sticks",
+  "body_ids": [
+    "key1",
+    "key2",
+    "key3",
+    "ring"
+  ],
+  "mass_kg": 0.0360072573156254,
+  "shell_mass_kg": 0.0360072573156254,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.6866911508721327,
+  "dimensions_mm": [
+    78.7197,
+    20.88,
+    37.3691
+  ],
+  "collision_parts": 75,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0005931428571428572,
+  "frame_range": [
+    238,
+    269
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/sticks.zip",
+  "id": "keys",
+  "label": "Key ring",
+  "name": "Key set",
+  "material": "Nickel silver · polished ring",
+  "scenes": [
+    "sticks"
+  ],
+  "parameters": "parameters/keys.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "sticks",
+      "body_ids": [
+        "key1",
+        "key2",
+        "key3",
+        "ring"
+      ],
+      "mass_kg": 0.0360072573156254,
+      "shell_mass_kg": 0.0360072573156254,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.6866911508721327,
+      "dimensions_mm": [
+        78.7197,
+        20.88,
+        37.3691
+      ],
+      "collision_parts": 75,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        0.01717064326869615,
+        -6.777484313973783e-05,
+        3.4427877812625773e-17
+      ],
+      "inertia_kg_m2": [
+        [
+          2.0811974319726443e-06,
+          6.988559383320003e-08,
+          -1.8645676687101033e-09
+        ],
+        [
+          6.988559383319981e-08,
+          1.1798944056306614e-05,
+          -2.906249632414257e-07
+        ],
+        [
+          -1.8645676687101037e-09,
+          -2.906249632414257e-07,
+          1.3432423622401793e-05
+        ]
+      ],
+      "parts": [
+        {
+          "id": "key1",
+          "body_index": 2,
+          "visual": "key1",
+          "visual_materials": [
+            {
+              "name": "Nickel silver  |  satin alloy",
+              "color": [
+                0.657,
+                0.637,
+                0.571
+              ],
+              "metallic": 0.93,
+              "roughness": 0.26
+            },
+            {
+              "name": "Keyway  |  milled grooves",
+              "color": [
+                0.302,
+                0.328,
+                0.365
+              ],
+              "metallic": 0.87,
+              "roughness": 0.32
+            }
+          ],
+          "mass_kg": 0.01156196335822834,
+          "center_of_mass_m": [
+            0.0186355383653,
+            -8.57339469692e-05,
+            1.22703241521e-20
+          ],
+          "principal_inertia_kg_m2": [
+            2.7977092537765297e-07,
+            3.6747056570555135e-06,
+            3.9470168407839355e-06
+          ],
+          "inertial_quaternion_wxyz": [
+            0.0032293801927306136,
+            -6.649196995471264e-20,
+            2.0589592821703913e-17,
+            0.9999947855381901
+          ],
+          "pose_world_m_wxyz": [
+            0.8031023714805633,
+            0.7980162386759628,
+            0.206340636982071,
+            0.6955463983519344,
+            0.6536701955481993,
+            0.0757032276148951,
+            -0.28844324315247605
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 17,
+              "geom_indices": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21
+              ],
+              "sliding_friction": 0.6866911508721327,
+              "torsional_friction_m": 0.00023,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00027
+            }
+          ]
+        },
+        {
+          "id": "key2",
+          "body_index": 3,
+          "visual": "key2",
+          "visual_materials": [
+            {
+              "name": "Nickel silver  |  satin alloy",
+              "color": [
+                0.657,
+                0.637,
+                0.571
+              ],
+              "metallic": 0.93,
+              "roughness": 0.26
+            },
+            {
+              "name": "Keyway  |  milled grooves",
+              "color": [
+                0.302,
+                0.328,
+                0.365
+              ],
+              "metallic": 0.87,
+              "roughness": 0.32
+            }
+          ],
+          "mass_kg": 0.01156196335822834,
+          "center_of_mass_m": [
+            0.0186170854538,
+            -8.57339469692e-05,
+            0.0
+          ],
+          "principal_inertia_kg_m2": [
+            2.7976327607078637e-07,
+            3.6629233297670145e-06,
+            3.93522686418857e-06
+          ],
+          "inertial_quaternion_wxyz": [
+            0.0033212127523790627,
+            2.6209399695992606e-19,
+            -7.891471308477773e-17,
+            0.9999944847577178
+          ],
+          "pose_world_m_wxyz": [
+            0.8037981366970491,
+            0.800455888133698,
+            0.205997677382554,
+            0.6510163392544508,
+            0.63779966417411,
+            0.1619484226497009,
+            -0.3783675763122417
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 17,
+              "geom_indices": [
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40
+              ],
+              "sliding_friction": 0.6866911508721327,
+              "torsional_friction_m": 0.00023,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00027
+            }
+          ]
+        },
+        {
+          "id": "key3",
+          "body_index": 4,
+          "visual": "key3",
+          "visual_materials": [
+            {
+              "name": "Nickel silver  |  satin alloy",
+              "color": [
+                0.657,
+                0.637,
+                0.571
+              ],
+              "metallic": 0.93,
+              "roughness": 0.26
+            },
+            {
+              "name": "Keyway  |  milled grooves",
+              "color": [
+                0.302,
+                0.328,
+                0.365
+              ],
+              "metallic": 0.87,
+              "roughness": 0.32
+            }
+          ],
+          "mass_kg": 0.01156196335822834,
+          "center_of_mass_m": [
+            0.0186355383653,
+            -8.57339469692e-05,
+            1.22703241521e-20
+          ],
+          "principal_inertia_kg_m2": [
+            2.797701476043779e-07,
+            3.6728289382349398e-06,
+            3.9451393441845805e-06
+          ],
+          "inertial_quaternion_wxyz": [
+            0.003239131021941137,
+            1.948002832030684e-19,
+            -6.013935835322111e-17,
+            0.9999947540013511
+          ],
+          "pose_world_m_wxyz": [
+            0.8024066062640774,
+            0.7955765892182276,
+            0.206683596581588,
+            0.7277239573253381,
+            0.6579319238420792,
+            -0.011886412780740603,
+            -0.19339632549615746
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 17,
+              "geom_indices": [
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59
+              ],
+              "sliding_friction": 0.6866911508721327,
+              "torsional_friction_m": 0.00023,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00027
+            }
+          ]
+        },
+        {
+          "id": "ring",
+          "body_index": 5,
+          "visual": "ring",
+          "visual_materials": [
+            {
+              "name": "Split ring  |  polished nickel",
+              "color": [
+                0.689,
+                0.69,
+                0.673
+              ],
+              "metallic": 0.96,
+              "roughness": 0.2
+            }
+          ],
+          "mass_kg": 0.0013213672409403815,
+          "center_of_mass_m": [
+            0.0096,
+            -2.16506001456e-20,
+            0.0
+          ],
+          "principal_inertia_kg_m2": [
+            6.134703417171378e-08,
+            6.134703417171378e-08,
+            1.2224870866632834e-07
+          ],
+          "inertial_quaternion_wxyz": [
+            -0.47905167520408937,
+            0.47905167520408937,
+            0.5201052705790971,
+            0.5201052705790971
+          ],
+          "pose_world_m_wxyz": [
+            0.8031023714805633,
+            0.7980162386759628,
+            0.206340636982071,
+            0.2995667221271008,
+            0.08618215716269208,
+            -0.6523713198831773,
+            0.6908285429646713
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 24,
+              "geom_indices": [
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84
+              ],
+              "sliding_friction": 0.6866911508721327,
+              "torsional_friction_m": 0.00023,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00014000000000000001
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0005931428571428572,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "frame_range": [
+        238,
+        269
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/sticks.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

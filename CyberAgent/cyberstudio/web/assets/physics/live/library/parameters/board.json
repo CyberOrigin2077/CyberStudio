@@ -1,0 +1,185 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "board",
+  "body_ids": [
+    "object"
+  ],
+  "mass_kg": 0.38,
+  "shell_mass_kg": 0.38,
+  "liquid_mass_kg": 0.0,
+  "friction": 1.46569107242,
+  "dimensions_mm": [
+    285.0,
+    11.9,
+    213.0
+  ],
+  "collision_parts": 20,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0018453333333333334,
+  "frame_range": [
+    246,
+    306
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/board.zip",
+  "id": "board",
+  "label": "Bamboo board",
+  "name": "Bamboo board",
+  "material": "Satin-oiled bamboo",
+  "scenes": [
+    "board"
+  ],
+  "parameters": "parameters/board.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "board",
+      "body_ids": [
+        "object"
+      ],
+      "mass_kg": 0.38,
+      "shell_mass_kg": 0.38,
+      "liquid_mass_kg": 0.0,
+      "friction": 1.46569107242,
+      "dimensions_mm": [
+        285.0,
+        11.9,
+        213.0
+      ],
+      "collision_parts": 20,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        -0.0006018911844240001,
+        -0.000413247228613,
+        1.4084820519175682e-19
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0014314400284453964,
+          2.1167867014490122e-05,
+          6.35470499579567e-19
+        ],
+        [
+          2.116786701449012e-05,
+          0.0025558507837946044,
+          1.462228973116166e-19
+        ],
+        [
+          6.354704995795669e-19,
+          1.462228973116166e-19,
+          0.00397834292013
+        ]
+      ],
+      "parts": [
+        {
+          "id": "object",
+          "body_index": 1,
+          "visual": "board",
+          "visual_materials": [
+            {
+              "name": "Bamboo | satin oil & mineral grain",
+              "color": [
+                0.682,
+                0.435,
+                0.236
+              ],
+              "metallic": 0.0,
+              "roughness": 0.45
+            }
+          ],
+          "mass_kg": 0.38,
+          "center_of_mass_m": [
+            -0.000601891184424,
+            -0.000413247228613,
+            2.2762900245e-19
+          ],
+          "principal_inertia_kg_m2": [
+            0.00143104166877,
+            0.00255624914347,
+            0.00397834292013
+          ],
+          "inertial_quaternion_wxyz": [
+            0.0094082880772417,
+            3.8019693439276e-19,
+            -4.0409063175484e-17,
+            0.9999557410783
+          ],
+          "pose_world_m_wxyz": [
+            0.821294859406,
+            0.801445968213,
+            0.216800007122,
+            0.3092579653950047,
+            -0.29584637381200457,
+            0.6856780628500105,
+            0.588795404252009
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 20,
+              "geom_indices": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              "sliding_friction": 1.46569107242,
+              "torsional_friction_m": 0.0118030591179,
+              "rolling_friction_m": 0.0001,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.0012606055543137866
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0018453333333333334,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "frame_range": [
+        246,
+        306
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/board.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

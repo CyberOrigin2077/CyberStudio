@@ -1,0 +1,1100 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "mass_kg": 0.0022,
+  "shell_mass_kg": 0.0022,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.43,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "volume_source": null,
+  "collision_parts": 25,
+  "solver": "MuJoCo 3.3.7",
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "time_step_s": 0.0002,
+  "mass_source": "prior shell mass",
+  "friction_source": "prior sliding coefficient",
+  "com_m": [
+    -6.224891481687224e-07,
+    0.0002412555445678185,
+    -0.0015200979488534008
+  ],
+  "inertia_kg_m2": [
+    [
+      2.7626433607508335e-07,
+      -4.786441772321854e-12,
+      -1.1144494976809155e-11
+    ],
+    [
+      -4.786441772321854e-12,
+      2.759260378826139e-07,
+      3.650264120761672e-09
+    ],
+    [
+      -1.1144494976809155e-11,
+      3.650264120761672e-09,
+      4.1867352561156425e-07
+    ]
+  ],
+  "inertial_frame": "Dry body local frame, inertia about dry COM",
+  "display_com_m": [
+    -7.379731474210417e-07,
+    0.009170097992066768,
+    0.00024124064340662465
+  ],
+  "display_com_source": "Shell center of mass in the GLB frame",
+  "display_shell_com_m": [
+    -7.379731474210417e-07,
+    0.009170097992066768,
+    0.00024124064340662465
+  ],
+  "display_shell_inertia_kg_m2": [
+    [
+      2.7626433607508335e-07,
+      1.1144494976809155e-11,
+      -4.786441772321854e-12
+    ],
+    [
+      1.1144494976809155e-11,
+      4.1867352561156425e-07,
+      -3.650264120761672e-09
+    ],
+    [
+      -4.786441772321854e-12,
+      -3.650264120761672e-09,
+      2.759260378826139e-07
+    ]
+  ],
+  "scene": "bottle",
+  "body_ids": [
+    "cap"
+  ],
+  "dimensions_mm": [
+    31.59985,
+    16.07,
+    31.59985
+  ],
+  "frame_range": [
+    116,
+    1095
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "/api/physics/objects?scene=bottle",
+  "video": "/assets/physics/bottle.mp4",
+  "source_parameters": "/api/physics/parameters?scene=bottle",
+  "source_archive": "/api/physics/objects?scene=bottle&body=cap",
+  "source_asset_id": "bottle-cap",
+  "source_frame": "MuJoCo body local frame",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 20",
+  "simulation_mode": "isolated rigid body",
+  "id": "cap",
+  "name": "Bottle cap",
+  "material": "Ribbed HDPE",
+  "scenes": [
+    "bottle"
+  ],
+  "parameters": "parameters/cap.json",
+  "thumbnail": "thumbs/cap.webp",
+  "model": "models/cap.glb",
+  "source_local_to_glb": [
+    [
+      1,
+      0,
+      0,
+      -1.1548399925231934e-07
+    ],
+    [
+      0,
+      0,
+      -1,
+      0.0076500000432133675
+    ],
+    [
+      0,
+      1,
+      0,
+      -1.4901161193847656e-08
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "variants": [
+    {
+      "mass_kg": 0.0022,
+      "shell_mass_kg": 0.0022,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.43,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "fluid": null,
+      "collision_parts": 25,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -6.224891481687224e-07,
+        0.0002412555445678185,
+        -0.0015200979488534008
+      ],
+      "inertia_kg_m2": [
+        [
+          2.7626433607508335e-07,
+          -4.786441772321854e-12,
+          -1.1144494976809155e-11
+        ],
+        [
+          -4.786441772321854e-12,
+          2.759260378826139e-07,
+          3.650264120761672e-09
+        ],
+        [
+          -1.1144494976809155e-11,
+          3.650264120761672e-09,
+          4.1867352561156425e-07
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -7.379731474210417e-07,
+        0.009170097992066768,
+        0.00024124064340662465
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -7.379731474210417e-07,
+        0.009170097992066768,
+        0.00024124064340662465
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          2.7626433607508335e-07,
+          1.1144494976809155e-11,
+          -4.786441772321854e-12
+        ],
+        [
+          1.1144494976809155e-11,
+          4.1867352561156425e-07,
+          -3.650264120761672e-09
+        ],
+        [
+          -4.786441772321854e-12,
+          -3.650264120761672e-09,
+          2.759260378826139e-07
+        ]
+      ],
+      "contact_geometry": [
+        {
+          "name": "cap_contact_001",
+          "type": "cylinder",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "pos": "0 0 -0.00715",
+          "size": "0.01365 0.00115"
+        },
+        {
+          "name": "cap_contact_002",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0147042288889 0 -0.00101666666667",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "cap_contact_003",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0142031944394 0.00380573447999 -0.00101666666667",
+          "quat": "0.991444861374 0 0 0.13052619222"
+        },
+        {
+          "name": "cap_contact_004",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0127342357608 0.00735211444444 -0.00101666666667",
+          "quat": "0.965925826289 0 0 0.258819045103"
+        },
+        {
+          "name": "cap_contact_005",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0103974599595 0.0103974599595 -0.00101666666667",
+          "quat": "0.923879532511 0 0 0.382683432365"
+        },
+        {
+          "name": "cap_contact_006",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.00735211444444 0.0127342357608 -0.00101666666667",
+          "quat": "0.866025403784 0 0 0.5"
+        },
+        {
+          "name": "cap_contact_007",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.00380573447999 0.0142031944394 -0.00101666666667",
+          "quat": "0.793353340291 0 0 0.608761429009"
+        },
+        {
+          "name": "cap_contact_008",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "3.26499469436e-18 0.0147042288889 -0.00101666666667",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "cap_contact_009",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.00380573447999 0.0142031944394 -0.00101666666667",
+          "quat": "0.608761429009 0 0 0.793353340291"
+        },
+        {
+          "name": "cap_contact_010",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.00735211444444 0.0127342357608 -0.00101666666667",
+          "quat": "0.5 0 0 0.866025403784"
+        },
+        {
+          "name": "cap_contact_011",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0103974599595 0.0103974599595 -0.00101666666667",
+          "quat": "0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "cap_contact_012",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0127342357608 0.00735211444444 -0.00101666666667",
+          "quat": "0.258819045103 0 0 0.965925826289"
+        },
+        {
+          "name": "cap_contact_013",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0142031944394 0.00380573447999 -0.00101666666667",
+          "quat": "0.13052619222 0 0 0.991444861374"
+        },
+        {
+          "name": "cap_contact_014",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0147042288889 1.80074868427e-18 -0.00101666666667",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "cap_contact_015",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0142031944394 -0.00380573447999 -0.00101666666667",
+          "quat": "-0.13052619222 0 0 0.991444861374"
+        },
+        {
+          "name": "cap_contact_016",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0127342357608 -0.00735211444444 -0.00101666666667",
+          "quat": "-0.258819045103 0 0 0.965925826289"
+        },
+        {
+          "name": "cap_contact_017",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.0103974599595 -0.0103974599595 -0.00101666666667",
+          "quat": "-0.382683432365 0 0 0.923879532511"
+        },
+        {
+          "name": "cap_contact_018",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.00735211444444 -0.0127342357608 -0.00101666666667",
+          "quat": "-0.5 0 0 0.866025403784"
+        },
+        {
+          "name": "cap_contact_019",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-0.00380573447999 -0.0142031944394 -0.00101666666667",
+          "quat": "-0.608761429009 0 0 0.793353340291"
+        },
+        {
+          "name": "cap_contact_020",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "-3.26499469436e-18 -0.0147042288889 -0.00101666666667",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "cap_contact_021",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.00380573447999 -0.0142031944394 -0.00101666666667",
+          "quat": "0.793353340291 0 0 -0.608761429009"
+        },
+        {
+          "name": "cap_contact_022",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.00735211444444 -0.0127342357608 -0.00101666666667",
+          "quat": "0.866025403784 0 0 -0.5"
+        },
+        {
+          "name": "cap_contact_023",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0103974599595 -0.0103974599595 -0.00101666666667",
+          "quat": "0.923879532511 0 0 -0.382683432365"
+        },
+        {
+          "name": "cap_contact_024",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0127342357608 -0.00735211444444 -0.00101666666667",
+          "quat": "0.965925826289 0 0 -0.258819045103"
+        },
+        {
+          "name": "cap_contact_025",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.43 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "cap_part_001",
+          "pos": "0.0142031944394 -0.00380573447999 -0.00101666666667",
+          "quat": "0.991444861374 0 0 -0.13052619222"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0.0652186889486 0.898656459449 0.752633552763",
+        "quat": "0.646614069252 0.585322376219 0.127330057412 0.472308180982"
+      },
+      "solver_options": {
+        "timestep": "0.0002",
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": "65",
+        "tolerance": "1e-10",
+        "cone": "elliptic",
+        "impratio": "3"
+      },
+      "scene": "bottle",
+      "body_ids": [
+        "cap"
+      ],
+      "dimensions_mm": [
+        31.59985,
+        16.07,
+        31.59985
+      ],
+      "frame_range": [
+        116,
+        1095
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=bottle",
+      "video": "/assets/physics/bottle.mp4",
+      "source_parameters": "/api/physics/parameters?scene=bottle",
+      "source_archive": "/api/physics/objects?scene=bottle&body=cap",
+      "source_asset_id": "bottle-cap",
+      "source_local_to_glb": [
+        [
+          1,
+          0,
+          0,
+          -1.1548399925231934e-07
+        ],
+        [
+          0,
+          0,
+          -1,
+          0.0076500000432133675
+        ],
+        [
+          0,
+          1,
+          0,
+          -1.4901161193847656e-08
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "records": [
+        {
+          "asset": "cap",
+          "name": "center_of_mass_x",
+          "value": -6.224891481687224e-07,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.center_of_mass_x",
+          "bounds": [
+            -6.224891481687224e-07,
+            -6.224891481687224e-07
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "center_of_mass_y",
+          "value": 0.0002412555445678185,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.center_of_mass_y",
+          "bounds": [
+            0.0002412555445678185,
+            0.0002412555445678185
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "center_of_mass_z",
+          "value": -0.0015200979488534008,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.center_of_mass_z",
+          "bounds": [
+            -0.0015200979488534008,
+            -0.0015200979488534008
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "id": "run.bottle.cap.contact_radius",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "contact_radius",
+          "unit": "m",
+          "value": 0.01584,
+          "kind": "prior",
+          "used_in_run": true,
+          "stage": "contact",
+          "source": "cap/contacts.py:8",
+          "evidence": "Analytical contact profile around cap grooves.",
+          "confidence": "low",
+          "bounds": [
+            0.01584,
+            0.01584
+          ],
+          "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+        },
+        {
+          "id": "run.bottle.cap.fitting_radius",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "fitting_radius",
+          "unit": "m",
+          "value": 0.0158,
+          "kind": "measured",
+          "used_in_run": true,
+          "stage": "geometry",
+          "source": "cap/solve.py:61",
+          "evidence": "Rounded cap radius used by the tracking surface, distinct from its contact envelope.",
+          "confidence": "medium",
+          "bounds": [
+            0.0158,
+            0.0158
+          ],
+          "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+        },
+        {
+          "id": "run.bottle.cap.height",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "height",
+          "unit": "m",
+          "value": 0.01595,
+          "kind": "prior",
+          "used_in_run": true,
+          "stage": "geometry",
+          "source": "cap/model.py:63",
+          "evidence": "Profile extends from -8.30 to +7.65 mm in cap coordinates.",
+          "confidence": "low",
+          "bounds": [
+            0.01595,
+            0.01595
+          ],
+          "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_xx",
+          "value": 2.7626433607508335e-07,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_xx",
+          "bounds": [
+            2.7626433607508335e-07,
+            2.7626433607508335e-07
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_xy",
+          "value": -4.786441772321854e-12,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_xy",
+          "bounds": [
+            -4.786441772321854e-12,
+            -4.786441772321854e-12
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_xz",
+          "value": -1.1144494976809155e-11,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_xz",
+          "bounds": [
+            -1.1144494976809155e-11,
+            -1.1144494976809155e-11
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_yy",
+          "value": 2.759260378826139e-07,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_yy",
+          "bounds": [
+            2.759260378826139e-07,
+            2.759260378826139e-07
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_yz",
+          "value": 3.650264120761672e-09,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_yz",
+          "bounds": [
+            3.650264120761672e-09,
+            3.650264120761672e-09
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "inertia_zz",
+          "value": 4.1867352561156425e-07,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Uniform triangle shell with exact area weighting and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "common/mj_inputs/bottle/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.inertia_zz",
+          "bounds": [
+            4.1867352561156425e-07,
+            4.1867352561156425e-07
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "id": "run.bottle.cap.inner_radius",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "inner_radius",
+          "unit": "m",
+          "value": 0.0134,
+          "kind": "prior",
+          "used_in_run": true,
+          "stage": "geometry",
+          "source": "cap/model.py:63",
+          "evidence": "Profile interior. The thread stops are handled separately.",
+          "confidence": "low",
+          "bounds": [
+            0.0134,
+            0.0134
+          ],
+          "bounds_source": "Fixed at the recorded setting, no uncertainty interval."
+        },
+        {
+          "asset": "cap",
+          "name": "mass",
+          "value": 0.0022,
+          "unit": "kg",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.mass",
+          "bounds": [
+            0.0022,
+            0.0022
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "cap",
+          "name": "sliding_friction",
+          "value": 0.43,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "bottle",
+          "id": "run.bottle.cap.sliding_friction",
+          "bounds": [
+            0.43,
+            0.43
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        }
+      ],
+      "transfer_records": [
+        {
+          "id": "transfer.bottle.cap.damping_ratio",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "damping_ratio",
+          "unit": "1",
+          "value": 0.055,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Assumed HDPE cap. Polymer grade unverified. Modal fraction of critical damping, independent of the frame rate.",
+          "confidence": "low",
+          "bounds": [
+            0.01,
+            0.15
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        },
+        {
+          "id": "transfer.bottle.cap.density",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "density",
+          "unit": "kg/m^3",
+          "value": 950,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Assumed HDPE cap. Polymer grade unverified. Bulk mass per volume.",
+          "confidence": "low",
+          "bounds": [
+            900,
+            980
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        },
+        {
+          "id": "transfer.bottle.cap.mass",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "mass",
+          "unit": "kg",
+          "value": 0.0023,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Cap only, without a detached ring.",
+          "confidence": "low",
+          "bounds": [
+            0.001,
+            0.005
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        },
+        {
+          "id": "transfer.bottle.cap.poisson_ratio",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "poisson_ratio",
+          "unit": "1",
+          "value": 0.42,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Assumed HDPE cap. Polymer grade unverified. Isotropic Poisson ratio.",
+          "confidence": "low",
+          "bounds": [
+            0.33,
+            0.47
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        },
+        {
+          "id": "transfer.bottle.cap.wall_thickness",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "wall_thickness",
+          "unit": "m",
+          "value": 0.0015,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Structural shell estimate, distinct from the rib envelope.",
+          "confidence": "low",
+          "bounds": [
+            0.0007,
+            0.0028
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        },
+        {
+          "id": "transfer.bottle.cap.young_modulus",
+          "scene": "bottle",
+          "asset": "cap",
+          "name": "young_modulus",
+          "unit": "Pa",
+          "value": 900000000.0,
+          "kind": "assumed",
+          "used_in_run": false,
+          "stage": "transfer_only",
+          "source": "bottle / transfer_only / assumed",
+          "evidence": "Assumed HDPE cap. Polymer grade unverified. Small-strain tangent modulus.",
+          "confidence": "low",
+          "bounds": [
+            400000000.0,
+            1600000000.0
+          ],
+          "bounds_source": "Proposed sensitivity sweep. New measurements should replace these limits."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Dimensions are X, Y, Z bounding lengths of the full display mesh in mm. The GLB uses metres, +Y up, with its base centered on the origin.",
+    "The source_local_to_glb matrix multiplies column vectors. See each variant for frame details. Inertia values use the dry shell.",
+    "Mass is an effective model setting. A filled mass adds the initial inventory at the specified density. The GLB water surface is a still preview.",
+    "The executable package retains the original simulation and solver configuration. The records identify evidence or priors. Transfer assumptions are kept separate from original run values."
+  ]
+}

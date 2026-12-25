@@ -1,0 +1,292 @@
+{
+  "scope": "The evaluated right glove was checked against the shafts, funnel, saucer and tray, along with ten pairs of 60 mm finger regions. Captured frames and the quarter, midpoint and three-quarter instants between them were sampled. These discrete tests do not guarantee continuous clearance or validate grip forces.",
+  "time_samples": 1197,
+  "frames": 300,
+  "pairs": {
+    "stick A / glove": {
+      "min_gap_mm": 0.027824015362369434,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "stick B / glove": {
+      "min_gap_mm": 0.041170502205487354,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "glove / funnel": {
+      "min_gap_mm": 31.45166484922172,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "glove / saucer": {
+      "min_gap_mm": 64.69840880692475,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "glove / tray": {
+      "min_gap_mm": 38.22078739207134,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 0 / 1": {
+      "min_gap_mm": 7.179466323654411,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 0 / 2": {
+      "min_gap_mm": 14.814825195475665,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 0 / 3": {
+      "min_gap_mm": 17.443737935075255,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 0 / 4": {
+      "min_gap_mm": 31.976646523333383,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 1 / 2": {
+      "min_gap_mm": 0.15397775386500775,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 1 / 3": {
+      "min_gap_mm": 12.5891755911809,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 1 / 4": {
+      "min_gap_mm": 25.98548090331214,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 2 / 3": {
+      "min_gap_mm": 0.12305912919426425,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 2 / 4": {
+      "min_gap_mm": 10.018199705826103,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    },
+    "digit 3 / 4": {
+      "min_gap_mm": 0.10154431519482644,
+      "intersecting_frames": [],
+      "midpoint_hits_after_frame": [],
+      "quarter_sample_hits": 0
+    }
+  },
+  "camera_frames": [
+    340,
+    639
+  ],
+  "transfer_frames": [
+    434,
+    567
+  ],
+  "finger_adjustments": {
+    "palm_vertices_unchanged": 190,
+    "wrist_and_mcp_delta_mm": 0,
+    "tip_order": [
+      "thumb",
+      "index",
+      "middle",
+      "ring",
+      "little"
+    ],
+    "tip_change_mm_median": [
+      14.72905445098877,
+      11.426801681518555,
+      3.5452070236206055,
+      7.423246383666992,
+      0.0
+    ],
+    "tip_change_mm_max": [
+      24.06842803955078,
+      19.204395294189453,
+      9.862281799316406,
+      17.55563735961914,
+      0.0
+    ]
+  },
+  "grip": {
+    "A": "thumb against index",
+    "B": "thumb against middle",
+    "metrics": "evaluated-finger.json",
+    "opposition_angle": "Between the radial vectors of the closest points on the two named pads. The support cone separately includes nearby glove vertices.",
+    "clearance_mm_min_median_max": [
+      {
+        "thumb_support_mm": [
+          0.1461,
+          0.15,
+          0.154
+        ],
+        "finger_support_mm": [
+          0.1499,
+          0.1503,
+          0.1539
+        ],
+        "true_pair_angle_deg": [
+          101.36,
+          145.94,
+          180.0
+        ],
+        "intended_fingers_within_2mm_opposition_over_120": 255,
+        "min_gap_mm": [
+          0.1461,
+          0.15,
+          0.1525
+        ],
+        "second_pad_mm": [
+          0.1499,
+          0.1504,
+          0.154
+        ],
+        "sample_support_angle_deg": [
+          164.64,
+          179.64,
+          180.0
+        ],
+        "pad_count_below_2mm": [
+          300,
+          300,
+          0,
+          0,
+          0
+        ],
+        "opposed_support_over_120deg": 300,
+        "two_digits_within_2mm": 300,
+        "penetrating": 0
+      },
+      {
+        "thumb_support_mm": [
+          0.1499,
+          0.1506,
+          0.154
+        ],
+        "finger_support_mm": [
+          0.1499,
+          0.15,
+          0.221
+        ],
+        "true_pair_angle_deg": [
+          145.95,
+          169.97,
+          180.0
+        ],
+        "intended_fingers_within_2mm_opposition_over_120": 300,
+        "min_gap_mm": [
+          0.1499,
+          0.15,
+          0.1533
+        ],
+        "second_pad_mm": [
+          0.15,
+          0.1512,
+          0.221
+        ],
+        "sample_support_angle_deg": [
+          177.54,
+          179.78,
+          180.0
+        ],
+        "pad_count_below_2mm": [
+          300,
+          33,
+          300,
+          0,
+          0
+        ],
+        "opposed_support_over_120deg": 300,
+        "two_digits_within_2mm": 300,
+        "penetrating": 0
+      }
+    ],
+    "interdigit_tests": "evaluated-self.json",
+    "independent_digit_region_geodesic_mm": 60,
+    "provenance": "The baked 4631 vertex right glove and both shafts at 300 frame times. Spatial units are millimetres. A and B oppose the index and middle fingers respectively, using the thumb as a common support.",
+    "surface": "evaluated.npz",
+    "pair_audit": "evaluated-pairs.json",
+    "target_clearance_mm": 0.15,
+    "approach_exception_frames_zero_based": [
+      13,
+      14,
+      15
+    ],
+    "surface_delta_mm_p50_p95_max": [
+      6.3e-05,
+      0.13051,
+      1.122595
+    ],
+    "pad_order": [
+      "A thumb",
+      "A index",
+      "B thumb",
+      "B middle"
+    ],
+    "pad_mm_min_median_max": [
+      [
+        0.146085,
+        0.150001,
+        0.153994
+      ],
+      [
+        0.14991,
+        0.150283,
+        0.153935
+      ],
+      [
+        0.149912,
+        0.150649,
+        0.154033
+      ],
+      [
+        0.149894,
+        0.150032,
+        0.220992
+      ]
+    ],
+    "pinch_pad_mm_min_median_max": [
+      [
+        0.146085,
+        0.150004,
+        0.153882
+      ],
+      [
+        0.14991,
+        0.150278,
+        0.153935
+      ],
+      [
+        0.150051,
+        0.150408,
+        0.154033
+      ],
+      [
+        0.149925,
+        0.15003,
+        0.153736
+      ]
+    ]
+  },
+  "scene_sha256": "178361219085dd58f12cf0d6f2c1d6dd652ff4a87c4e9113c9586842282107b0",
+  "blender_sha256": "5202da68925e29ea71bb68d51648aa87fc4c9fcb8d39ec951a5d20341f4eea97"
+}

@@ -1,0 +1,1426 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "bowl16",
+  "name": "Nesting bowl",
+  "dimensions_mm": [
+    190.9626,
+    48.3694,
+    114.7743
+  ],
+  "shell_mass_kg": 0.0743,
+  "material": "Ivory wheat fiber",
+  "friction": 1.037,
+  "scenes": [
+    "165837",
+    "170055",
+    "164907",
+    "175802"
+  ],
+  "grip_mm": [
+    -88,
+    38,
+    0
+  ],
+  "contact_mm": [
+    0,
+    5,
+    0
+  ],
+  "axis": [
+    0,
+    0,
+    1
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "tray",
+  "archive": "library/bowl",
+  "mass_kg": 0.0743,
+  "model": "models/bowl16.glb",
+  "thumbnail": "thumbs/bowl16.webp",
+  "blend": "blend/bowl16.blend",
+  "parameters": "parameters/bowl16.json",
+  "body_ids": [
+    "bowl16"
+  ],
+  "scene": "165837",
+  "frame_range": [
+    492,
+    791
+  ],
+  "video": "video/165837.mp4",
+  "download": "scenes/165837.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.0241847,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      9.604970771716292e-05,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.00030735343268885627,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0002402757574762847
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 5,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0241847
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "bowl16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "bowl16",
+      "name": "Nesting bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "165837",
+        "170055",
+        "164907",
+        "175802"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "mass_kg": 0.0743,
+      "model": "models/bowl16.glb",
+      "thumbnail": "thumbs/bowl16.webp",
+      "blend": "blend/bowl16.blend",
+      "parameters": "parameters/bowl16.json",
+      "body_ids": [
+        "bowl16"
+      ],
+      "scene": "165837",
+      "frame_range": [
+        492,
+        791
+      ],
+      "video": "video/165837.mp4",
+      "download": "scenes/165837.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          9.604970771716292e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00030735343268885627,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002402757574762847
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 5,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "bowl16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.0221847 0",
+          "size": "0.0794813 0.002 0.04138715",
+          "euler": "0 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 -0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "-12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 -13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0301847 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.165837.bowl16.mass",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "mass",
+          "value": 0.0743,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.sliding_friction",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "sliding_friction",
+          "value": 1.037,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.extent_x",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "extent_x",
+          "value": 0.1909626,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.extent_y",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "extent_y",
+          "value": 0.0483694,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.extent_z",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "extent_z",
+          "value": 0.1147743,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.wrench_gain",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "wrench_gain",
+          "value": 12,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.165837.bowl16.wrench_damping_ratio",
+          "asset": "bowl16",
+          "scene": "165837",
+          "name": "wrench_damping_ratio",
+          "value": 0.8,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 3,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 161,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": 1.8519546910295512,
+          "p95_overlap_mm": 0.0,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 12,
+          "damping_ratio": 0.8,
+          "position_rms_mm": 0.09100328869991982,
+          "rotation_rms_deg": 0.051319369809559354,
+          "objective": 0.1685301752942487
+        },
+        "position_fit_median_mm": 0.05820089297059233,
+        "position_fit_p95_mm": 0.17682532839946108,
+        "mesh_contact": {
+          "n": 161,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.21984736621379852,
+          "p95": 0.0,
+          "sep2": 0,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 1.0725079774856567,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 1.819629882591589,
+            "p95": 37.99210880924452,
+            "max": 42.96516560769398
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.21984736621379852,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 667
+          },
+          "active_median_gap_mm": 0.5857476592063904,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 18.24145019636867,
+            "p95_step_mm": 8.732332500642602,
+            "frame_pair": [
+              667,
+              668
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bowl16",
+      "name": "Nesting bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "165837",
+        "170055",
+        "164907",
+        "175802"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "mass_kg": 0.0743,
+      "model": "models/bowl16.glb",
+      "thumbnail": "thumbs/bowl16.webp",
+      "blend": "blend/bowl16.blend",
+      "parameters": "parameters/bowl16.json",
+      "body_ids": [
+        "bowl16"
+      ],
+      "scene": "170055",
+      "frame_range": [
+        1490,
+        1789
+      ],
+      "video": "video/170055.mp4",
+      "download": "scenes/170055.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          9.604970771716292e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00030735343268885627,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002402757574762847
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 5,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "bowl16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.0221847 0",
+          "size": "0.0794813 0.002 0.04138715",
+          "euler": "0 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 -0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "-12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 -13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0301847 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.170055.bowl16.mass",
+          "asset": "bowl16",
+          "scene": "170055",
+          "name": "mass",
+          "value": 0.0743,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.bowl16.sliding_friction",
+          "asset": "bowl16",
+          "scene": "170055",
+          "name": "sliding_friction",
+          "value": 1.037,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.bowl16.extent_x",
+          "asset": "bowl16",
+          "scene": "170055",
+          "name": "extent_x",
+          "value": 0.1909626,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.bowl16.extent_y",
+          "asset": "bowl16",
+          "scene": "170055",
+          "name": "extent_y",
+          "value": 0.0483694,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.170055.bowl16.extent_z",
+          "asset": "bowl16",
+          "scene": "170055",
+          "name": "extent_z",
+          "value": 0.1147743,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    },
+    {
+      "id": "bowl16",
+      "name": "Nesting bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "165837",
+        "170055",
+        "164907",
+        "175802"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "mass_kg": 0.0743,
+      "model": "models/bowl16.glb",
+      "thumbnail": "thumbs/bowl16.webp",
+      "blend": "blend/bowl16.blend",
+      "parameters": "parameters/bowl16.json",
+      "body_ids": [
+        "bowl16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          9.604970771716292e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00030735343268885627,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002402757574762847
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 5,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "bowl16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.0221847 0",
+          "size": "0.0794813 0.002 0.04138715",
+          "euler": "0 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 -0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "-12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 -13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0301847 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.164907.bowl16.mass",
+          "asset": "bowl16",
+          "scene": "164907",
+          "name": "mass",
+          "value": 0.0743,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.bowl16.sliding_friction",
+          "asset": "bowl16",
+          "scene": "164907",
+          "name": "sliding_friction",
+          "value": 1.037,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.bowl16.extent_x",
+          "asset": "bowl16",
+          "scene": "164907",
+          "name": "extent_x",
+          "value": 0.1909626,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.bowl16.extent_y",
+          "asset": "bowl16",
+          "scene": "164907",
+          "name": "extent_y",
+          "value": 0.0483694,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.bowl16.extent_z",
+          "asset": "bowl16",
+          "scene": "164907",
+          "name": "extent_z",
+          "value": 0.1147743,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    },
+    {
+      "id": "bowl16",
+      "name": "Nesting bowl",
+      "dimensions_mm": [
+        190.9626,
+        48.3694,
+        114.7743
+      ],
+      "shell_mass_kg": 0.0743,
+      "material": "Ivory wheat fiber",
+      "friction": 1.037,
+      "scenes": [
+        "165837",
+        "170055",
+        "164907",
+        "175802"
+      ],
+      "grip_mm": [
+        -88,
+        38,
+        0
+      ],
+      "contact_mm": [
+        0,
+        5,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "tray",
+      "archive": "library/bowl",
+      "mass_kg": 0.0743,
+      "model": "models/bowl16.glb",
+      "thumbnail": "thumbs/bowl16.webp",
+      "blend": "blend/bowl16.blend",
+      "parameters": "parameters/bowl16.json",
+      "body_ids": [
+        "bowl16"
+      ],
+      "scene": "175802",
+      "frame_range": [
+        384,
+        683
+      ],
+      "video": "video/175802.mp4",
+      "download": "scenes/175802.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0241847,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          9.604970771716292e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00030735343268885627,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002402757574762847
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 5,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0241847
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "bowl16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.0221847 0",
+          "size": "0.0794813 0.002 0.04138715",
+          "euler": "0 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 -0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "-12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.0874813 0 0",
+          "size": "0.002 0.0241847 0.04538715",
+          "euler": "0 0 -13",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0 0.05038715",
+          "size": "0.0834813 0.0241847 0.002",
+          "euler": "12 0 0",
+          "friction": "1.037 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "bowl16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0301847 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.175802.bowl16.mass",
+          "asset": "bowl16",
+          "scene": "175802",
+          "name": "mass",
+          "value": 0.0743,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.bowl16.sliding_friction",
+          "asset": "bowl16",
+          "scene": "175802",
+          "name": "sliding_friction",
+          "value": 1.037,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.bowl16.extent_x",
+          "asset": "bowl16",
+          "scene": "175802",
+          "name": "extent_x",
+          "value": 0.1909626,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.bowl16.extent_y",
+          "asset": "bowl16",
+          "scene": "175802",
+          "name": "extent_y",
+          "value": 0.0483694,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.bowl16.extent_z",
+          "asset": "bowl16",
+          "scene": "175802",
+          "name": "extent_z",
+          "value": 0.1147743,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Wheat fiber  |  satin ivory",
+      "role": "solid"
+    }
+  ]
+}

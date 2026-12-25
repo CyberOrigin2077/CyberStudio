@@ -10,7 +10,7 @@ const t1 = V(), t2 = V(), t3 = V(), r = V(), w = V(), qi = new T.Quaternion(), d
 
 export class Body {
   /** points: xyz triples of the object's surface, object frame. mass in kg. */
-  constructor(points, mass, { com = null, bounce = .22, friction = .55, upright = 5 } = {}) {
+  constructor(points, mass, { com = null, bounce = .22, friction = .55, upright = 5, exactFloor = false } = {}) {
     const box = new T.Box3();
     for (let i = 0; i < points.length; i += 3) box.expandByPoint(t1.set(points[i], points[i + 1], points[i + 2]));
     const s = box.getSize(V());
@@ -19,6 +19,13 @@ export class Body {
     this.inertia = new T.Vector3(s.y * s.y + s.z * s.z, s.x * s.x + s.z * s.z, s.x * s.x + s.y * s.y).multiplyScalar(mass / 12);
     this.size = s;
     this.hull = Body.#extremes(points, this.com);
+    // The impulse solver keeps a compact hull. A vessel's actual lowest
+    // point can sit between hull samples, especially at the rim.
+    this.floorPoints = exactFloor ? points : null;
+    if (exactFloor) {
+      this.support = V();
+      this.supportAt = new T.Quaternion(0, 0, 0, 0);
+    }
     Object.assign(this, { bounce, friction, upright });
     this.x = V(); this.v = V(); this.w = V();
     this.q = new T.Quaternion(); this.rest = new T.Quaternion();
@@ -49,6 +56,7 @@ export class Body {
     this.v.set(0, 0, 0); this.w.set(0, 0, 0);
     this.x.set(x, 0, z);
     this.x.y = -this.lowest();
+    this.protectFloor();
     // x is the centre of mass; keep the object's own origin over (x, z).
     t1.copy(this.com).applyQuaternion(q);
     this.x.x += t1.x; this.x.z += t1.z;
@@ -56,6 +64,23 @@ export class Body {
     this.hold = null;
   }
   lowest() { let m = Infinity; for (const h of this.hull) m = Math.min(m, this.x.y + t1.copy(h).applyQuaternion(this.q).y); return m; }
+
+  #support() {
+    if (this.supportAt.equals(this.q)) return this.support;
+    const p = this.floorPoints;
+    const up = t1.set(0, 1, 0).applyQuaternion(qi.copy(this.q).conjugate());
+    let low = Infinity, at = 0;
+    for (let j = 0; j < p.length; j += 3) {
+      const y = up.x * p[j] + up.y * p[j + 1] + up.z * p[j + 2];
+      if (y < low) { low = y; at = j; }
+    }
+    this.supportAt.copy(this.q);
+    return this.support.fromArray(p, at).sub(this.com).applyQuaternion(this.q);
+  }
+
+  protectFloor() {
+    if (this.floorPoints) this.x.y += Math.max(0, .00004 - this.x.y - this.#support().y);
+  }
 
   matrix(out) {
     t1.copy(this.com).applyQuaternion(this.q);
@@ -144,6 +169,13 @@ export class Body {
       const y = this.x.y + t1.y;
       if (y < .0004) touch.push({ at: t1.clone(), deep: -y, n: 0, tx: 0, tz: 0 });
     }
+    // Use that vertex in the impulse solve too, so a heel missed by the
+    // coarse hull still transfers normal and friction forces to the floor.
+    if (this.floorPoints) {
+      const at = this.#support(), y = this.x.y + at.y;
+      if (y < .0004 && !touch.some(c => c.at.distanceToSquared(at) < 1e-12))
+        touch.push({ at: at.clone(), deep: -y, n: 0, tx: 0, tz: 0 });
+    }
     if (touch.length > 14) { touch.sort((a, b) => b.deep - a.deep); touch.length = 14; }
     for (const c of touch) {
       t2.crossVectors(this.w, c.at).add(this.v);
@@ -179,6 +211,7 @@ export class Body {
     this.x.addScaledVector(this.v, h);
     const a = this.w.length() * h;
     if (a > 1e-9) this.q.premultiply(dq.setFromAxisAngle(t1.copy(this.w).normalize(), a)).normalize();
+    this.protectFloor();
     this.landed = !s && touch.length > 0;
     // Come to rest: hand over to a clean standing pose once slow and upright.
     if (!s && touch.length >= 2 && this.v.length() < .03 && this.w.length() < .22) {

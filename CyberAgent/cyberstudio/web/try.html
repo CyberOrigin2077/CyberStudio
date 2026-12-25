@@ -164,6 +164,12 @@
   #agent p[data-state="error"] { color: var(--red); }
   #agent .btns { margin-top: 10px; }
   #agent .btns button[aria-pressed="true"] { border-color: rgb(var(--ac-rgb) / .7); color: var(--ac-hi); background: var(--ac-soft); }
+  #codex-row { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
+  #codex-consent { margin-top: 10px; padding: 12px 14px; border: 1px solid rgb(var(--ac-rgb) / .4); border-radius: 12px; background: rgb(var(--ac-rgb) / .05); }
+  #codex-consent p:first-child { margin-top: 0; }
+  #codex-consent ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  #codex-consent li { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  #codex-consent li b { font-weight: 600; color: var(--ink); }
   #agent[data-state="completed"] { border-color: rgb(var(--ac-rgb) / .42); }
   #agent[data-state="error"] { border-color: rgb(var(--red-rgb) / .42); }
   .meter { height: 6px; margin-top: 12px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
@@ -741,7 +747,7 @@ function banner() {
 // a second tab finds the same task, and a task an AI app started over MCP shows up here as well.
 const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
 const PHASE = { baseline: 'measuring the version it starts from', measure: 'measuring this cell at full precision', search: 'trying candidates', confirm: 'measuring the best candidate again',
-  recheck: 'checking the best one again on the whole grid', done: 'done' };
+  recheck: 'checking the best one again on the whole grid', done: 'done', connecting: 'starting a session of your AI app for this task', awaiting_decision: 'waiting for its decision on the next round' };
 const EVID = { verified_simulation: 'measured twice in simulation, and the two measurements agree', unverified: 'measured once in simulation, not confirmed by a second measurement',
   inconclusive: 'measured twice in simulation, and the two measurements disagree' };
 const mm2 = t => t ? (t.final_xy_m * 1000).toFixed(2) + ' mm' : 'not measured';
@@ -749,6 +755,9 @@ let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey =
 // What a search climbs: `cell` is this cell under the circle on the page, `grid` is the whole level. The page
 // opens on the first, because the page is about this one challenge.
 let mode = 'cell', starting = false, planWait = 0, planFailed = '', planAsked = '', handSig = '', carried = false;
+// The AI app of this machine that can decide the rounds of a task, with what this browser was allowed. Read from
+// the program behind the page, never on the static copy; reading it asks no model anything.
+let AG = null, agAsked = false, consent = false, agKind = 'once', agBusy = false;
 // A task starts from the grip on show. The grip that is kept is one of the grips to watch: on show, it is the start.
 const startRun = () => run && (!run.found || run.task) ? run.id : null;
 // One line that stays on the card before, while and after a task: the circle, the circle of the level, the grip.
@@ -771,8 +780,8 @@ function bound(mm, id) {
 }
 const askSoon = () => { clearTimeout(askWait); askWait = setTimeout(agentAsk, 200); };
 const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
-async function post(url, body) {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
+async function post(url, body, more) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(more || {}) }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
   if (!res.ok || !out || out.error) { const e = new Error(out && out.error || url + ' · HTTP ' + res.status); e.busy = out && out.busy; e.code = out && out.code; throw e; }
   return out;
 }
@@ -809,7 +818,7 @@ async function agentAsk() {
     if (held) adopt(held.run, 'The grip you kept');
     if (T && T.state === 'running') mine.add(T.id);
     // A result is counted once, by the page that saw the task run.
-    else if (T && mine.delete(T.id)) { if (T.state === 'stopped') Events.send('task_stop', told({ exit: T.exit })); else Events.send('task_result', told({ exit: T.exit })); }
+    else if (T && mine.delete(T.id)) { if (T.state === 'stopped') Events.send('task_stop', told({ exit: T.exit })); else Events.send('task_result', told({ exit: T.exit })); if (T.agent) agentTargets(); }
     if (was && T && was.id !== T.id) { fresh = false; lostOpen = false; }
     if (said.startsWith('The program')) said = '';
   } catch (e) { said = 'The program behind this page did not answer: ' + String(e.message || e).slice(0, 160); }
@@ -873,7 +882,7 @@ function agentDraw() {
   if (box.hidden) return;
   const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
   const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? plan.key : 0, idle ? planKey() : '', planFailed, elsewhere && elsewhere.id, finds.length,
-    past.map(t => t.id + t.state).join()].join('|');
+    past.map(t => t.id + t.state).join(), AG ? [AG.available, AG.reason_code, AG.grant.state, AG.grant.kind, AG.grant.left_today.rollouts, AG.grant.left_today.model_requests].join() : '', consent, agKind, agBusy].join('|');
   Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '', pinned: pin || '', mode: idle ? mode : T.mode || 'grid', circle: String(idle ? circle : T.goal.circle_mm) });
   if (sig !== box.dataset.sig) {
     box.dataset.sig = sig;
@@ -889,6 +898,7 @@ function agentDraw() {
     $('agent-bar').style.width = (100 * Math.min(1, p.rollouts / p.of)).toFixed(1) + '%';
     $('agent-meter').setAttribute('aria-valuenow', p.rollouts);
     $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried` + (p.round ? ` · round ${p.round}` : '')
+      + (T.agent ? ` · ${T.agent.requests} of ${T.agent.requests_max} model requests` : '')
       + ` · ${T.stopping ? (p.in_flight ? 'stop asked: finishing the measurement of the grid that had started' : 'stop asked') : PHASE[p.phase] || p.phase}`;
     const ev = T.evidence, lead = $('agent-best');
     if (lead) lead.textContent = ev && ev.best ? `Best landing ${mm2(ev.best)} · Target ${T.goal.circle_mm} mm` : `Target ${T.goal.circle_mm} mm · this cell is not measured yet`;
@@ -920,7 +930,81 @@ function agentIdle() {
       text: held2 ? 'Reading the plan …' : `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
       T && el('button', { type: 'button', id: 'agent-back', text: 'Back to the last task', onclick: () => { fresh = false; agentDraw(); } })].filter(Boolean)),
     el('p', { class: 'fine', id: 'agent-fine', text: `The budget is the most it may simulate, the first measurement and the final check included. Nothing runs before you allow it. ${plan.who} ${plan.runs_in} Nothing is sent anywhere.` }),
+    ...agentCodex(held2),
   ];
+}
+// Which AI app on this machine can decide, and what this browser was allowed. Asked once the card offers a start.
+async function agentTargets() {
+  if (!live()) return;
+  agAsked = true;
+  try { const got = await ask('/api/agent/targets'); AG = { ...got.targets[0], token: got.token, header: got.header }; } catch (e) { AG = null; }
+  agentDraw();
+}
+// A session of the visitor's own AI app can decide the rounds, in place of the rule of this program. It is offered
+// only where the program started one and checked it. What it may do is fixed by the program and allowed here, in
+// this card: the page sends for how long, and nothing else.
+const AGAIN = { used: 'The last grant was for one task, and that task was started.', expired: 'The last grant ran out.', revoked: 'The last grant was taken back.',
+  account_changed: 'The last grant was given for another account of the AI app.', level_changed: 'The last grant was given for another version of this level.' };
+function agentCodex(held2) {
+  if (!agAsked) agentTargets();
+  if (mode !== 'cell' || !AG) return [];
+  if (!AG.available) return ['not_installed', 'off'].includes(AG.reason_code) ? [] : [el('p', { class: 'fine', id: 'codex-why', text: `${AG.alias} cannot decide a task here: ${AG.reason}` })];
+  const g = AG.grant, sc = g.scope, left = g.left_today, on = g.state === 'active', name = AG.alias, item = (k, v) => el('li', {}, [el('b', { text: k + ': ' }), v]);
+  const day = `A day: ${g.daily.rollouts} simulations and ${g.daily.model_requests} model requests. Left today: ${left.rollouts} and ${left.model_requests}.`;
+  const acct = AG.account ? `${AG.account.type === 'chatgpt' ? 'a ChatGPT account' : 'an API key'}${AG.account.plan ? `, plan ${AG.account.plan}` : ''}` : 'an account that could not be read';
+  const out = [el('div', { class: 'btns', id: 'codex-row' }, [el('button', { type: 'button', id: 'codex-start', disabled: elsewhere || held2 || agBusy || !g.enough_today ? '' : null, 'aria-expanded': on ? null : String(consent),
+    'aria-controls': on ? null : 'codex-consent', text: agBusy ? 'Starting …' : on ? `Let my ${name} decide the rounds` : `Let my ${name} decide the rounds …`,
+    onclick: on ? () => codexStart(false) : () => { consent = !consent; agentDraw(); } })])];
+  if (!g.enough_today) out.push(el('p', { class: 'fine', id: 'codex-day', text: `Too little is left of today's amounts for ${name}. ${day} A task takes ${sc.rollouts} and ${sc.model_requests}.` }));
+  else if (on) out.push(el('p', { class: 'fine', id: 'codex-grant' }, [`Allowed from this browser: ${g.kind === 'days' ? `this scope until ${String(g.expires_utc).slice(0, 10)}` : 'one task'}. `
+    + `A task: at most ${sc.rollouts} simulations, ${sc.model_requests} model requests and ${sc.seconds} seconds. ${day} Before each round the numbers this task measured go to the provider of ${name}, on your plan. `,
+    el('button', { type: 'button', class: 'link', id: 'codex-revoke', text: 'Take it back', onclick: codexRevoke })]));
+  else if (consent) out.push(el('div', { id: 'codex-consent', role: 'group', 'aria-label': `Allow ${name} to decide this task` }, [
+    el('p', {}, [el('b', { text: `Allow ${name} to decide the rounds of this task?` })]),
+    el('ul', {}, [
+      item('Who decides', `${name} ${AG.version} on this computer` + (AG.model ? `, model ${AG.model}` : '') + `, logged in with ${acct}.`),
+      item('Asked from', `this browser, on the page at ${location.origin}.`),
+      item('What it may do', `choose each round of one task in this cell, for ${goalSay(circle)}: where the wrist is at the release, and nothing else. CyberStudio runs the simulations and judges them.`),
+      item('At most', `${sc.rollouts} simulations, ${sc.model_requests} model requests and ${sc.seconds} seconds for the task, one task at a time. ${day}`),
+      item('What is sent', `before each round, the numbers this task measured go to the provider of ${name}. Each request is used from your plan.`),
+      item('What it cannot do', `the session is started for this task alone, with no tools, no files and no network, and it is not kept. It cannot run the skills installed in your ${name}; whether their names are left out of what the model reads cannot be checked from here.`),
+      AGAIN[g.state] && item('Why it asks again', AGAIN[g.state]),
+    ].filter(Boolean)),
+    el('div', { class: 'btns', id: 'codex-kinds', role: 'group', 'aria-label': 'For how long' }, Object.entries(g.kinds).map(([k, label]) => el('button', { type: 'button', 'data-kind': k, 'aria-pressed': String(k === agKind), text: label,
+      onclick: () => { agKind = k; agentDraw(); } }))),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'codex-allow', disabled: elsewhere || held2 || agBusy ? '' : null, text: agBusy ? 'Starting …' : 'Allow and start this one', onclick: () => codexStart(true) }),
+      el('button', { type: 'button', id: 'codex-cancel', text: 'Cancel', onclick: () => { consent = false; agentDraw(); } })]),
+    el('p', { class: 'fine', text: 'Cancel sends nothing. What you allow can be taken back in this card at any time, and that stops its task.' }),
+  ]));
+  return out;
+}
+// One press: the grant when it is given with this press, then the task. A task that an AI app decides is asked for
+// with the token of this page, and the program behind the page checks the grant itself.
+async function codexStart(grantFirst) {
+  if (agBusy || starting || !AG) return;
+  agBusy = true;
+  agentDraw();
+  const tok = { [AG.header]: AG.token }, own = a => ({ ...a.targets[0], token: a.token, header: a.header });
+  grantKey = grantKey || 'try-' + rnd();
+  try {
+    if (!plan || plan.key !== planKey()) { clearTimeout(planWait); await agentPlan(); }
+    if (!plan || plan.key !== planKey()) throw new Error((said ? said + ' ' : '') + 'The plan for what is on the page could not be read, so nothing was allowed and nothing was started.');
+    const mine2 = await ask(`/api/play/task/plan?c=${C.ref}&mode=cell&controller=${AG.id}&rollouts=${AG.grant.scope.rollouts}` + (circle !== official ? `&circle_mm=${circle}` : '') + (plan.from ? `&start_run=${encodeURIComponent(plan.from)}` : ''));
+    if (grantFirst) { AG = own(await post('/api/agent/grant', { target: AG.id, kind: agKind }, tok)); consent = false; }
+    const out = await post('/api/play/task', { c: C.ref, controller: AG.id, mode: 'cell', rollouts: AG.grant.scope.rollouts, key: grantKey, circle_mm: circle !== official ? circle : null, start_run: plan.from, context_id: mine2.context_id }, tok);
+    T = out.task; fresh = false; said = ''; lostOpen = false; carried = false; mine.add(T.id); bound(T.goal.circle_mm, T.id);
+    if (pin) { pin = null; sync(); }
+    if (!out.task.deduped) Events.send('task_start', told());
+  } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
+  grantKey = ''; agBusy = false;
+  $('agent').dataset.sig = '';
+  agentTargets();
+  agentAsk();
+}
+async function codexRevoke() {
+  try { const got = await post('/api/agent/revoke', { target: AG.id }, { [AG.header]: AG.token }); AG = { ...got.targets[0], token: got.token, header: got.header }; said = ''; } catch (e) { said = String(e.message || e); }
+  $('agent').dataset.sig = '';
+  agentAsk();
 }
 // The other tasks of this challenge, each with the goal it had. The card shows one goal, and nothing else is lost.
 const ENDED = t => t.state === 'running' ? 'running now' : t.state === 'error' ? 'ended with an error' : t.met ? 'found a grip that passes' : t.improved ? 'found a closer grip'
@@ -934,7 +1018,7 @@ function agentPast() {
 function agentRunning() {
   return [
     targetLine(T.goal.circle_mm, T.start.run),
-    el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` }),
+    el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` + (T.agent ? ` · rounds decided by ${T.agent.alias}` : '') }),
     el('p', { class: 'fine', id: 'agent-goal', text: `Goal: the piece inside ${goalSay(T.goal.circle_mm)} in this cell. It searches ${T.searches || 'the whole grid'}.` }),
     T.mode === 'cell' && el('p', { id: 'agent-best', 'aria-live': 'polite' }),
     el('div', { class: 'meter', id: 'agent-meter', role: 'progressbar', 'aria-label': 'Simulations used', 'aria-valuemin': 0, 'aria-valuemax': T.grant.rollouts }, [el('b', { id: 'agent-bar' })]),
@@ -965,10 +1049,13 @@ function agentDone() {
     lost.length && lostOpen ? el('ul', { id: 'agent-lost' }, lost.map(c => el('li', { text: where(c) + ' · passed before, fails now' }))) : null,
     ev && ev.best && el('p', { id: 'agent-evidence', text: `Best landing ${mm2(ev.best)} · Target ${T.goal.circle_mm} mm · it started at ${mm2(ev.baseline)}. Evidence: ${EVID[ev.status] || ev.status}.` }),
     rounds.length ? el('details', { id: 'agent-rounds' }, [el('summary', { text: `${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'}: what each one was decided from, and what it measured` }),
-      el('ul', {}, rounds.map(x => el('li', { text: `Round ${x.round}, decided from ${x.observed}: ${x.done} of ${x.asked} candidates from ${x.parent === 'best' ? 'the best version so far' : 'the version it started from'} (${x.parent_trial}), `
+      el('ul', {}, rounds.map(x => el('li', { text: `Round ${x.round}, decided ${T.agent && x.by === T.agent.target ? `by ${T.agent.alias} ` : ''}from ${x.observed}: ${x.done} of ${x.asked} candidates from ${x.parent === 'best' ? 'the best version so far' : 'the version it started from'} (${x.parent_trial}), `
         + `${x.direction === 'axis' ? 'each wrist axis in turn' : 'points around it'}, ${x.step_scale} steps. Best before ${x.best_before}, after ${x.best_after}${x.progress ? '' : ': no closer'}.` })))]) : null,
     el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, `
-      + (ev ? `${sp.search} for candidates, ${sp.goal_checks} for this cell at full precision` : `${sp.search + sp.goal_checks} for candidates`) + `, ${sp.recheck} for the final check.` }),
+      + (ev ? `${sp.search} for candidates, ${sp.goal_checks} for this cell at full precision` : `${sp.search + sp.goal_checks} for candidates`) + `, ${sp.recheck} for the final check.`
+      + (T.agent && T.agent.requests ? ` Rounds decided by ${T.agent.alias}${T.agent.model ? ` (${T.agent.model})` : ''}: ${T.agent.requests} of ${T.agent.requests_max} model requests.` : '') }),
+    T.agent && T.state === 'stopped' && el('p', { class: 'fine', id: 'agent-paused' }, [`${T.agent.alias} is not asked again for this task, and no other search took over. `,
+      el('button', { type: 'button', class: 'link', id: 'agent-own-search', text: 'Start a new task with the search of CyberStudio', onclick: () => { fresh = true; grantKey = ''; consent = false; agentDraw(); } })]),
     el('div', { class: 'btns' }, [
       run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => seeFound(run0) }),
       keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
@@ -981,6 +1068,7 @@ function agentDone() {
       : best && r.improved ? 'Not kept yet. Nothing was overwritten: the version you had is still the kept one.'
       : best ? 'No better version was found, so there is nothing to keep. Nothing was overwritten: the version you had is still the kept one.'
       : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
+      : T.agent ? 'Nothing was overwritten. The rounds were decided by a model, so the same request can end another way.'
       : ev ? 'Nothing was overwritten. The search is repeatable: the same request ends the same way.'
       : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
   ].filter(Boolean);

@@ -1,0 +1,942 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "cookie16",
+  "name": "Cocoa biscuit",
+  "dimensions_mm": [
+    26,
+    11,
+    26
+  ],
+  "shell_mass_kg": 0.0047,
+  "material": "Crumbly cocoa biscuit",
+  "friction": 0.52,
+  "scenes": [
+    "174901",
+    "175447",
+    "175802"
+  ],
+  "grip_mm": [
+    0,
+    5.5,
+    0
+  ],
+  "contact_mm": [
+    0,
+    0,
+    0
+  ],
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior based on material and scale",
+  "friction_source": "Object-side material prior",
+  "dimensions_source": "Visual estimate matched to reference objects",
+  "shape": "cylinder",
+  "radius_mm": 13,
+  "mass_kg": 0.0047,
+  "model": "models/cookie16.glb",
+  "thumbnail": "thumbs/cookie16.webp",
+  "blend": "blend/cookie16.blend",
+  "parameters": "parameters/cookie16.json",
+  "body_ids": [
+    "cookie16"
+  ],
+  "scene": "174901",
+  "frame_range": [
+    718,
+    1017
+  ],
+  "video": "video/174901.mp4",
+  "download": "scenes/174901.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.0055,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      3.121583333333334e-07,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      5.295333333333335e-07,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      3.121583333333334e-07
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 1,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0055
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "cookie16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "cookie16",
+      "name": "Cocoa biscuit",
+      "dimensions_mm": [
+        26,
+        11,
+        26
+      ],
+      "shell_mass_kg": 0.0047,
+      "material": "Crumbly cocoa biscuit",
+      "friction": 0.52,
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        0,
+        5.5,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "cylinder",
+      "radius_mm": 13,
+      "mass_kg": 0.0047,
+      "model": "models/cookie16.glb",
+      "thumbnail": "thumbs/cookie16.webp",
+      "blend": "blend/cookie16.blend",
+      "parameters": "parameters/cookie16.json",
+      "body_ids": [
+        "cookie16"
+      ],
+      "scene": "174901",
+      "frame_range": [
+        718,
+        1017
+      ],
+      "video": "video/174901.mp4",
+      "download": "scenes/174901.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0055,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          3.121583333333334e-07,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.295333333333335e-07,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.121583333333334e-07
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0055
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "cookie16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 0 0",
+          "size": "0.013 0.0055",
+          "euler": "90 0 0",
+          "friction": "0.52 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cookie16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0115 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.174901.cookie16.mass",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "mass",
+          "value": 0.0047,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.sliding_friction",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "sliding_friction",
+          "value": 0.52,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.extent_x",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "extent_x",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.extent_y",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "extent_y",
+          "value": 0.011,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.extent_z",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "extent_z",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.wrench_gain",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174901.cookie16.wrench_damping_ratio",
+          "asset": "cookie16",
+          "scene": "174901",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 9,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 147,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": 0.9098182979464459,
+          "p95_overlap_mm": 0.0,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.02722643178338697,
+          "rotation_rms_deg": 0.009566656376210207,
+          "objective": 0.04497113649074491
+        },
+        "position_fit_median_mm": 0.013528930658544661,
+        "position_fit_p95_mm": 0.056155306079960866,
+        "mesh_contact": {
+          "n": 147,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.5773292779922485,
+          "p95": 0.0,
+          "sep2": 14,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 2.3776535987854004,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 0.7519893580529688,
+            "p95": 3.7742248690628752,
+            "max": 15.34395435156326
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.5773292779922485,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 910
+          },
+          "active_median_gap_mm": 1.4168387651443481,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 7.427619714675949,
+            "p95_step_mm": 5.4233733167859866,
+            "frame_pair": [
+              893,
+              894
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "cookie16",
+      "name": "Cocoa biscuit",
+      "dimensions_mm": [
+        26,
+        11,
+        26
+      ],
+      "shell_mass_kg": 0.0047,
+      "material": "Crumbly cocoa biscuit",
+      "friction": 0.52,
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        0,
+        5.5,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "cylinder",
+      "radius_mm": 13,
+      "mass_kg": 0.0047,
+      "model": "models/cookie16.glb",
+      "thumbnail": "thumbs/cookie16.webp",
+      "blend": "blend/cookie16.blend",
+      "parameters": "parameters/cookie16.json",
+      "body_ids": [
+        "cookie16"
+      ],
+      "scene": "175447",
+      "frame_range": [
+        309,
+        608
+      ],
+      "video": "video/175447.mp4",
+      "download": "scenes/175447.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0055,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          3.121583333333334e-07,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.295333333333335e-07,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.121583333333334e-07
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0055
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "cookie16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 0 0",
+          "size": "0.013 0.0055",
+          "euler": "90 0 0",
+          "friction": "0.52 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cookie16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0115 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.175447.cookie16.mass",
+          "asset": "cookie16",
+          "scene": "175447",
+          "name": "mass",
+          "value": 0.0047,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.cookie16.sliding_friction",
+          "asset": "cookie16",
+          "scene": "175447",
+          "name": "sliding_friction",
+          "value": 0.52,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.cookie16.extent_x",
+          "asset": "cookie16",
+          "scene": "175447",
+          "name": "extent_x",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.cookie16.extent_y",
+          "asset": "cookie16",
+          "scene": "175447",
+          "name": "extent_y",
+          "value": 0.011,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.cookie16.extent_z",
+          "asset": "cookie16",
+          "scene": "175447",
+          "name": "extent_z",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 0,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    },
+    {
+      "id": "cookie16",
+      "name": "Cocoa biscuit",
+      "dimensions_mm": [
+        26,
+        11,
+        26
+      ],
+      "shell_mass_kg": 0.0047,
+      "material": "Crumbly cocoa biscuit",
+      "friction": 0.52,
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        0,
+        5.5,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "cylinder",
+      "radius_mm": 13,
+      "mass_kg": 0.0047,
+      "model": "models/cookie16.glb",
+      "thumbnail": "thumbs/cookie16.webp",
+      "blend": "blend/cookie16.blend",
+      "parameters": "parameters/cookie16.json",
+      "body_ids": [
+        "cookie16"
+      ],
+      "scene": "175802",
+      "frame_range": [
+        384,
+        683
+      ],
+      "video": "video/175802.mp4",
+      "download": "scenes/175802.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0055,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          3.121583333333334e-07,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          5.295333333333335e-07,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.121583333333334e-07
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0055
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "cookie16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 0 0",
+          "size": "0.013 0.0055",
+          "euler": "90 0 0",
+          "friction": "0.52 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cookie16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0115 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.175802.cookie16.mass",
+          "asset": "cookie16",
+          "scene": "175802",
+          "name": "mass",
+          "value": 0.0047,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.cookie16.sliding_friction",
+          "asset": "cookie16",
+          "scene": "175802",
+          "name": "sliding_friction",
+          "value": 0.52,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.cookie16.extent_x",
+          "asset": "cookie16",
+          "scene": "175802",
+          "name": "extent_x",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.cookie16.extent_y",
+          "asset": "cookie16",
+          "scene": "175802",
+          "name": "extent_y",
+          "value": 0.011,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.cookie16.extent_z",
+          "asset": "cookie16",
+          "scene": "175802",
+          "name": "extent_z",
+          "value": 0.026000000000000002,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 0,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Toasted cocoa crumb",
+      "source_name": "Toasted cocoa crumb",
+      "hex": "#653a25",
+      "roughness": 0.686,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.96544571,
+      "role": "solid"
+    },
+    {
+      "name": "Roasted flecks",
+      "source_name": "Roasted flecks",
+      "hex": "#3c231a",
+      "roughness": 0.59,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.027599714,
+      "role": "solid"
+    },
+    {
+      "name": "Golden crumb",
+      "source_name": "Golden crumb",
+      "hex": "#ad7753",
+      "roughness": 0.71,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.006954576,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Toasted cocoa crumb",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Roasted flecks",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_02.obj",
+      "material": "Golden crumb",
+      "role": "solid"
+    }
+  ]
+}

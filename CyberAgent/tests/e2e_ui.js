@@ -377,27 +377,27 @@ function check(name, ok, detail = '') {
   await shot('flow_fit');
 
   await send('Page.navigate', { url: BASE + '/physics/recordings?scene=eggplant' });
-  check('Objects opens the requested soft body', await waitFor(`document.body.dataset.ready === 'eggplant' && document.body.dataset.hand === 'CyberDex' && document.querySelector('#stage canvas')`, 30000));
+  check('Objects opens the requested soft body', await waitFor(`document.body.dataset.ready === 'part-eggplant' && document.body.dataset.hand === 'CyberDex' && document.querySelector('#stage canvas')`, 30000));
   check('Objects is a view of CyberPhysics', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'pinch,recordings*,attributes,diag');
   check('The hand passes fingertip registration', await ev(`Number(document.body.dataset.fkErrorMm) < 0.5`));
-  check('All ten scenes and the active object download are present', await ev(`document.querySelectorAll('#scenes a').length === 10 && document.getElementById('object').href.endsWith('/api/physics/objects?scene=eggplant')`));
+  check('The object catalog and the active component download are present', await ev(`document.querySelectorAll('#objects a').length === 45 && document.getElementById('object').href.endsWith('/assets/physics/live/entries/objects/eggplant.zip')`));
   await ev(`document.getElementById('lift').click()`);
   check('Lift engages a grasp', await waitFor(`document.getElementById('status').textContent === 'Grasp engaged'`, 5000));
   await ev(`document.getElementById('release').click()`);
   check('Releasing frees the body', await waitFor(`document.getElementById('status').textContent === 'Ready to grasp'`, 5000));
   await ev(`document.getElementById('ref').click()`);
-  check('The original clip remains available on demand', await waitFor(`document.getElementById('video').readyState >= 2`, 15000));
+  check('The original clip remains available on demand', await waitFor(`document.getElementById('video').readyState >= 2 && !!document.querySelector('#motion[data-ready=true] #trajectory canvas')`, 15000));
   await ev(`document.getElementById('live').click()`);
   await shot('flow_recordings');
-  await send('Page.navigate', { url: BASE + '/physics/recordings?scene=plate' });
+  await send('Page.navigate', { url: BASE + '/physics/recordings?object=plate&view=simulation' });
   const plate = JSON.parse(await ev(`fetch('/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, found: p.records.filter(r => r.kind === 'fit' || r.kind === 'measured').length,
     own: p.records.filter(r => r.asset === 'plate').length, ownFound: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length, friction: p.records.filter(r => /friction/.test(r.name)).length,
     mass: p.records.filter(r => r.name === 'mass').length, massPrior: p.records.filter(r => r.name === 'mass' && r.kind === 'prior').length }))`));
-  check('Objects says which values of the selected object come from the recording', await waitFor(`document.body.dataset.ready === 'plate' && document.querySelectorAll('#known div').length === ${plate.ownFound}`, 30000)
+  check('Objects says which values of the selected object come from the recording', await waitFor(`document.body.dataset.ready === 'simulation-plate' && document.querySelectorAll('#known div').length === ${plate.ownFound}`, 30000)
         && await ev(`document.getElementById('knownCount').textContent`) === `${plate.ownFound} of ${plate.own}`, JSON.stringify(plate));
-  check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#metrics i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('metrics').innerHTML.slice(0, 160)`));
+  check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#benchValues i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('benchValues').innerHTML.slice(0, 160)`));
   await ev(`document.getElementById('openPar').click()`);
-  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from the bench recordings`
+  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from recordings`
         && await ev(`document.querySelectorAll('#lgList .lg-row').length + ' ' + [...document.querySelectorAll('#lgList .lg-row')].every(r => /^(fit|measured)$/.test(r.dataset.kind) && r.querySelector('.lg-why').textContent.length > 10)`) === `${plate.found} true`);
   const pinned = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Parameters files the fingertip friction of the hand first, as fitted in Pinch', await waitFor(`!document.getElementById('lgStudy').hidden`, 5000)
@@ -415,21 +415,26 @@ function check(name, ok, detail = '') {
         && await ev(`(() => { const r = document.querySelector('#lgList .lg-row'); r.click(); return r.getAttribute('aria-expanded') + ' ' + getComputedStyle(r.querySelector('.lg-more')).display; })()`) === 'true block');
   await ev(`(() => { const f = document.getElementById('lgFind'); f.value = 'friction'; f.dispatchEvent(new Event('input')); })()`);
   check('Parameters can be searched by name', await ev(`document.querySelectorAll('#lgList .lg-row').length`) === plate.friction, plate.friction);
-  await ev(`document.querySelector('#scenes a[data-scene="bread"]').click()`);
-  check('Parameters stay open from one scene to the next', await waitFor(`document.body.dataset.ready === 'bread' && !document.getElementById('ledger').hidden && / of 59 values/.test(document.getElementById('lgLead').textContent)`, 30000), await ev(`document.getElementById('lgLead').textContent`));
-  await sleep(400);
+  await ev(`document.querySelector('#objects a[data-object="bread"]').click()`);
+  check('Switching to bread loads the soft body', await waitFor(`document.body.dataset.ready === 'part-bread'`, 30000));
+  await ev(`document.getElementById('par').click()`);
+  check('The bread parameters are available', await waitFor(`!document.getElementById('ledger').hidden && / of 59 values/.test(document.getElementById('lgLead').textContent)`, 30000));
   await shot('flow_parameters');
   await ev(`document.getElementById('live').click()`);
   check('Interact brings the bench back', await ev(`document.getElementById('ledger').hidden && !document.getElementById('tools').hidden && document.getElementById('live').getAttribute('aria-pressed')`) === 'true');
-  const near = `document.getElementById('status').textContent`;
-  check('Objects lists the six things of the room', await ev(`[...document.querySelectorAll('#salon a')].map(a => new URL(a.href).searchParams.get('scene')).join(' ')`) === 'lighter santa gift snowman sofa tree');
-  await ev(`document.querySelector('#salon a[href*="scene=gift"]').click()`);
-  check('The gift box opens close up', await waitFor(`document.body.dataset.ready === 'gift' && document.body.classList.contains('closeup')`, 60000));
+  await ev(`document.querySelector('#objects a[data-object="ivory-chopstick"]').click()`);
+  check('The chopstick opens close up', await waitFor(`document.body.dataset.ready === 'kitchen-chopstick16' && document.body.classList.contains('closeup')`, 60000));
   await ev(`document.getElementById('press').click()`);
-  check('The hand takes the gift box', await waitFor(`/Holding/i.test(${near})`, 20000), await ev(near));
+  check('The hand takes the chopstick', await waitFor(`/Holding/i.test(document.getElementById('status').textContent)`, 20000));
   await shot('flow_closeup');
-  await ev(`document.querySelector('#scenes a[href*="scene=key"]').click()`);
-  check('Objects goes back to the bench scenes', await waitFor(`document.body.dataset.ready === 'key' && !document.body.classList.contains('closeup')`, 30000));
+  await ev(`document.getElementById('recording').click()`);
+  check('Capture and 3D motion start together', await waitFor(`!!document.querySelector('#motion[data-ready=true] #trajectory canvas') && +document.getElementById('motion').dataset.frame > 0`, 30000));
+  await ev(`(() => { const seek = document.getElementById('motionSeek'); seek.value = 167; seek.dispatchEvent(new Event('input')); document.getElementById('gripReplay').click(); })()`);
+  check('Grip follows both shafts at the selected time', await waitFor(`document.getElementById('motion').dataset.frame === '167' && document.getElementById('video').paused && document.getElementById('gripReplay').getAttribute('aria-pressed') === 'true'`, 10000));
+  await ev(`document.querySelector('#objects a[data-object="key-ring"]').click()`);
+  check('Changing objects releases the 3D recording', await waitFor(`document.body.dataset.ready === 'part-wire_ring' && !document.querySelector('#trajectory canvas')`, 60000));
+  await ev(`document.getElementById('simulate').click()`);
+  check('The key simulation is reachable from the object', await waitFor(`document.body.dataset.ready === 'simulation-key' && !document.body.classList.contains('closeup')`, 30000));
 
   // ---- the physics level: the screen holds with numpy and mujoco behind the server and without them ----
   await send('Page.navigate', { url: BASE + '/play?run=random-search&rung=3&start=0' });
@@ -759,7 +764,7 @@ function check(name, ok, detail = '') {
     const had = await latest(), tasks0 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
     if (had.task) { await ev(`agentAsk()`); await waitFor(`!!document.getElementById('agent-again')`, 10000); await ev(`document.getElementById('agent-again').click()`); }
     check('before anything is allowed the card says the goal, what may change and the budgets, and nothing has started',
-      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start')`, 15000)
+      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start') && !document.getElementById('agent-start').disabled`, 15000)
         && await ev(`[${text('agent-state')}, /^Goal: the piece inside the \\d+ mm circle of the level in this cell, lifted and carried\\. May change: the grip only, and only where the wrist is at the release\\. Starts from: the person's grasp, copied as it is\\.$/.test(${text('agent-plan')}),
           [...document.querySelectorAll('#agent-budgets button')].map(b => b.dataset.rollouts + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(','), ${text('agent-start')}, /Nothing runs before you allow it/.test(${text('agent-fine')}), !document.getElementById('agent').hidden].join(' | ')`)
           === 'WAITING FOR YOUR OK | true | 300* | Allow 300 simulations and start | true | true'
@@ -1133,6 +1138,66 @@ function check(name, ok, detail = '') {
     await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000);
     check('while the end is measured once more the slider and its buttons stay in the visitor\'s hand', await ev(`finish(); setCircle(12); [document.getElementById('verdict').dataset.exact, document.getElementById('word').textContent, document.getElementById('circle-mm').disabled, document.getElementById('reset').disabled].join(' ')`) === 'asking … false false'
         && await waitFor(`document.body.dataset.verdict === 'fail' && document.getElementById('verdict').dataset.exact === 'asked'`, 15000), await ev(`document.getElementById('verdict').dataset.exact + ' ' + document.getElementById('circle-mm').disabled`));
+
+    // ---- a session of the visitor's own AI app decides the rounds: allowed in the card, started with one press, taken back there ----
+    // Checked only where the stand-in of the tests answers for the command line (tests/fake_codex): no model is asked here.
+    const agentsNow = () => J(`fetch('/api/agent/targets').then(r => r.json())`), codex = ((await agentsNow()).targets || [])[0];
+    if (codex && codex.available && codex.model === 'fake-model') {
+      await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=random-search&circle=8` });
+      await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000);
+      await ev(`finish()`);
+      if (await waitFor(`!!document.getElementById('agent-again')`, 3000)) await ev(`document.getElementById('agent-again').click()`);
+      const before = (await latest()).task;
+      check('where a session of Codex can be started the card offers it beside the search of CyberStudio, and nothing is allowed yet',
+        await waitFor(`${card}.state === 'idle' && (b => !!b && !b.disabled)(document.getElementById('codex-start'))`, 20000)
+        && await ev(`[${text('codex-start')}, ${text('agent-start')}, !!document.getElementById('codex-consent'), AG.grant.state].join(' | ')`) === 'Let my Codex decide the rounds … | Allow 300 simulations and start | false | none',
+        await ev(`document.getElementById('agent-body').textContent.slice(-200)`));
+      await ev(`document.getElementById('codex-start').click()`);
+      const consent = await ev(`[...document.querySelectorAll('#codex-consent li')].map(li => li.textContent).join('\\n')`);
+      check('the first press asks first: who decides, from where, what it may do, how much, what is sent and what it cannot do',
+        consent.includes('Who decides: Codex 0.146.0 on this computer, model fake-model, logged in with a ChatGPT account, plan pro.') && consent.includes(`Asked from: this browser, on the page at ${BASE}.`)
+        && consent.includes('for your 8 mm circle: where the wrist is at the release, and nothing else.')
+        && consent.includes('At most: 300 simulations, 6 model requests and 600 seconds for the task, one task at a time. A day: 900 simulations and 18 model requests.')
+        && consent.includes('What is sent: before each round, the numbers this task measured go to the provider of Codex. Each request is used from your plan.') && consent.includes('no tools, no files and no network')
+        && await ev(`[...document.querySelectorAll('#codex-kinds button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(',')`) === 'Only this time*,This scope for 7 days', consent.slice(0, 240));
+      await shot('try_codex_consent');
+      await ev(`document.getElementById('codex-cancel').click()`);
+      check('Cancel sends nothing: no grant and no task', await ev(`!document.getElementById('codex-consent')`) && (await agentsNow()).targets[0].grant.state === 'none' && ((await latest()).task || {}).id === (before || {}).id);
+      await ev(`document.getElementById('codex-start').click(); document.querySelector('#codex-kinds [data-kind="days"]').click()`);
+      await ev(`(b => { b.click(); b.click(); })(document.getElementById('codex-allow'))`);
+      const ranC = await waitFor(`${card}.state === 'running' && !!document.getElementById('agent-who')`, 20000), cid = await ev(`${card}.task`);
+      check('Allow and start this one starts one task that Codex decides, and the card says so while it runs', ranC && cid !== (before || {}).id
+        && await ev(`/ · rounds decided by Codex$/.test(${text('agent-who')}) && / of 6 model requests · /.test(${text('agent-progress')})`), await ev(`${card}.state + ' ' + document.getElementById('agent-body').textContent.slice(0, 200)`));
+      const doneC = await waitFor(`${card}.state === 'completed' && ${card}.task === '${cid}'`, 120000), tC = (await J(`fetch('/api/play/task?id=${cid}').then(r => r.json())`)).task;
+      check('it meets the goal in two rounds, the second decided from what the first measured, and the card says who decided and what it cost', doneC && tC.controller === 'codex' && tC.exit === 'goal_reached'
+        && tC.model_requests === 2 && tC.evidence.rounds.length === 2 && tC.evidence.rounds[1].observed !== tC.evidence.rounds[0].observed && tC.evidence.rounds[1].parent_trial === tC.evidence.rounds[0].best_after && tC.source.client === 'web-try'
+        && await ev(`/The rounds were decided by Codex: 2 model requests of at most 6\\.$/.test(${text('agent-exit')}) && /Rounds decided by Codex \\(fake-model\\): 2 of 6 model requests\\.$/.test(${text('agent-cost')})
+          && [...document.querySelectorAll('#agent-rounds li')].every(li => /decided by Codex from trial_\\d{4}/.test(li.textContent)) && !document.getElementById('agent-resume')`),
+        `${tC.exit} ${tC.model_requests} ` + await ev(text('agent-cost')));
+      await shot('try_codex_done');
+      await ev(`document.getElementById('agent-again').click()`);
+      check('with the scope allowed for seven days the next start is one press, and the card says what is left of the day',
+        await waitFor(`!!document.getElementById('codex-grant') && ${text('codex-start')} === 'Let my Codex decide the rounds' && new RegExp('^Allowed from this browser: this scope until \\\\d{4}-\\\\d{2}-\\\\d{2}\\\\. .* Left today: ${900 - tC.spent.rollouts} and 16\\\\.').test(${text('codex-grant')})`, 15000),
+        await ev(`(document.getElementById('codex-grant') || {}).textContent`));
+      await ev(`document.getElementById('codex-start').click()`);
+      const ranC2 = await waitFor(`${card}.state === 'running' && ${card}.task !== '${cid}' && !!document.getElementById('agent-stop')`, 20000), cid2 = await ev(`${card}.task`);
+      await ev(`document.getElementById('agent-stop').click()`);
+      check('one press started the next one; stopped, it does not go on, and no other search took over', ranC2 && await waitFor(`${card}.state === 'stopped' && ${card}.task === '${cid2}'`, 60000)
+        && await ev(`!document.getElementById('agent-resume') && /^Codex is not asked again for this task, and no other search took over\\./.test(${text('agent-paused')})`) && (await latest()).running === null
+        && (await J(`fetch('/api/play/task?id=${cid2}').then(r => r.json())`)).task.controller === 'codex', await ev(`${card}.state + ' ' + document.getElementById('agent-body').textContent.slice(0, 200)`));
+      await ev(`document.getElementById('agent-own-search').click()`);
+      await waitFor(`!!document.getElementById('codex-revoke')`, 15000);
+      await ev(`document.getElementById('codex-revoke').click()`);
+      check('Take it back closes the grant: the next press asks again and says why', await waitFor(`!document.getElementById('codex-grant') && !!document.getElementById('codex-start') && ${text('codex-start')}.endsWith('…')`, 15000)
+        && (await agentsNow()).targets[0].grant.state === 'revoked'
+        && await ev(`document.getElementById('codex-start').click(); [...document.querySelectorAll('#codex-consent li')].pop().textContent`) === 'Why it asks again: The last grant was taken back.', await ev(`document.getElementById('agent-body').textContent.slice(-240)`));
+      const quietC = errors.length;
+      const bare = await J(post('/api/play/task', { c: ch.ref, controller: 'codex', circle_mm: 8, start_run: 'random-search', key: 'e2e-no-token-0001' }));
+      check('a request without the token of the page starts nothing, whatever it says it is', bare.code === 'no_token' && (await latest()).task.id === cid2 && (await latest()).running === null, JSON.stringify(bare).slice(0, 160));
+      await sleep(150);
+      for (let i = errors.length - 1; i >= quietC; i--) if (/status of 403/.test(errors[i])) errors.splice(i, 1);   // the refusal above is the case under test
+      last3 = cid2;
+    }
 
     // ---- the same seven things from the chat of the workspace: a button and a sentence are one request ----
     await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });

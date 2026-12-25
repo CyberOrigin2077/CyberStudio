@@ -26,6 +26,11 @@ export async function loadObject(spec, studio, on) {
     o.material = done.get(key);
     coarsen(o, Math.max(.0015, spec.scale / 320));
   });
+  if (spec.liquid?.volume_ml > 0) {
+    const { Liquid } = await import('./liquid.js');
+    const liquid = new Liquid(spec, root);
+    return { spec, root, liquid, extras: { ...extras, loose: [...(extras?.loose ?? []), liquid.group] } };
+  }
   return { spec, root, extras };
 }
 

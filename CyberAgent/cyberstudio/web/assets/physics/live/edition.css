@@ -1,0 +1,158 @@
+/* Shared exhibition lighting and controls. The green and the type come from CyberStudio. */
+.exhibit .mast {background:var(--bg)}
+.exhibit .collection {background:var(--bg)}
+#directory, #guide {background:var(--face-2);border:1px solid var(--line)}
+#stage #readout {left:10%;right:10%;text-align:center;color:var(--ink)}
+#stage #readout:not([hidden]) {bottom:22%}
+.title .tabs {background:#080f0cac;box-shadow:0 3px 14px #0001}
+.title .tabs button {color:var(--ink-2)}
+.title .tabs button[aria-pressed=true] {background:#ffffff20}
+#utilities button:hover {background:#1a2821}
+#tools #contact .current {color:#d0dad3}
+#contact .bench [data-icon] {width:33px;height:39px;color:#c8d6cb;transform:scaleX(-1)}
+#release i {transform:rotate(180deg)}
+#action {padding-inline:17px}
+#action i {width:16px}
+#benchMoves .tabs button:disabled {opacity:.44}
+#action:disabled {opacity:.74}
+#contact .current i {background:var(--ac-hi)}
+#stage #ledger {--ink:var(--ink-2);--muted:var(--sub);--rule:var(--line);--ice:var(--ac-hi);background:var(--bg)}
+#ledger .lg-top {background:var(--paper)}
+#ledger .lg-kinds button[aria-pressed=true] {background:var(--ac-soft);color:var(--ac-hi)}
+#ledger #lgFind {background:var(--well)}
+#ledger .lg-open {background:var(--face-2)}
+#ledger .lg-row:hover {background:var(--fill)}
+#legend,#caption {color:var(--sub)}
+.exhibit .propertyScroll {scrollbar-width:thin;scrollbar-color:#ffffff28 transparent}
+.exhibit .propertyScroll>details {padding-bottom:6px}
+.exhibit .propertyScroll>details[open] {padding-bottom:18px}
+#drawing,#benchDrawing {box-shadow:inset 0 0 0 1px var(--hair)}
+#benchDrawing svg {display:block;width:100%;height:100%;stroke:none}
+#drawing svg {stroke:none}
+#drawing text,#benchDrawing text {letter-spacing:.01em}
+#benchIdentity .part {position:relative;margin-top:17px;display:flex;align-items:center}
+#choice {width:100%;height:40px;min-height:40px;appearance:none;cursor:pointer;border-radius:9px;
+  padding:0 98px 0 13px;color:var(--ink);font-size:13px;background:var(--fill);border:1px solid var(--line);text-overflow:ellipsis}
+#choice:hover {border-color:var(--hair-3)}
+#choice:focus-visible {outline:2px solid var(--ac);outline-offset:2px}
+#choice option {background:var(--paper)}
+#count,.part i {position:absolute;right:34px;pointer-events:none;color:var(--faint);font:500 10.5px var(--mono)}
+.part i {width:15px;height:15px;right:11px;color:var(--ink-2)}
+#benchValues>div:last-child {padding-left:clamp(14px,1.45vw,26px)}
+#benchValues span {display:flex;align-items:center;gap:7px}
+#benchValues span i {display:inline-block;height:6px;width:6px;border-radius:50%;background:var(--k)}
+#benchRows dd {text-wrap:balance}
+#telemetry {margin-top:13px;padding-top:16px;border-top:1px solid var(--line)}
+#telemetry .section {margin-bottom:5px}
+#runState,#knownCount {font:480 11.5px var(--sans);color:var(--sub);letter-spacing:-.01em}
+#telemetry #metrics div {border:0;min-height:26px;font-size:13px}
+#telemetry #metrics b {font:510 13px var(--sans);font-variant-numeric:tabular-nums}
+#adjust {display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:11px 0 0}
+#adjust label {min-width:0;display:grid;grid-template-columns:auto auto;gap:7px}
+#adjust output {font:500 11.5px var(--mono)}
+#adjust input {grid-column:1/-1;margin:0;min-width:0;height:14px;accent-color:var(--ac)}
+#benchDetails h3 {font-size:14px}
+#benchDetails .section {margin:18px 0 6px}
+#benchDetails #profileNote {margin-top:0}
+#benchDetails #openPar {margin:4px 0;padding:0 10px}
+#openPar i {width:14px;height:14px}
+#benchLinks a:not([href]) {opacity:.55;pointer-events:none}
+#benchLinks #objectSize {margin-left:auto}
+#benchLinks #all {color:var(--sub)}
+#benchLinks #all:hover {color:var(--ac-hi)}
+#benchLinks #all i {width:15px;height:15px}
+#benchLinks .individual a {padding-inline:4px}
+@media(min-width:961px) and (max-width:1370px) {
+  #benchMoves .tabs button {padding-inline:11px}
+  #benchMoves .tabs button i {display:none}
+  #benchMoves #action {padding-inline:13px}
+  #benchViews button {padding-inline:10px}
+}
+@media(min-width:961px) and (max-width:1150px) {
+  #benchViews button i {display:none}
+  #benchMoves #action i {display:none}
+  #contact .bench {display:none}
+}
+@media(min-width:961px) and (max-height:860px) {
+  #benchIdentity .part {margin-top:11px}
+  #choice {height:34px;min-height:34px}
+  #telemetry {margin-top:9px;padding-top:12px}
+  #telemetry #metrics div {min-height:23px}
+  #benchValues {margin:15px 0}
+}
+@media(max-width:960px) {
+  #benchMoves #action {padding-inline:12px}
+  #benchViews button {padding-inline:9px}
+  #benchViews button i {display:none}
+  #benchIdentity {align-items:stretch}
+  #facts {display:none}
+}
+@media(max-width:760px) {
+  #tools {bottom:17px}
+  #utilities {bottom:85px}
+  #contact {bottom:68px}
+  #contact .bench [data-icon] {width:26px;height:28px}
+  #benchViews #par {width:32px;padding:0}
+  #benchViews #par span {display:none}
+  #benchViews #par i {display:inline-flex}
+  #benchViews button {padding-inline:7px}
+  #benchDetails {margin-bottom:0}
+}
+@media(max-width:600px) {
+  #benchViews {position:absolute;right:0;top:0}
+  body:not(.closeup)[data-view=live] .hero .kicker {height:20px;margin-bottom:14px}
+  body:not(.closeup):not([data-view=live]) #benchViews {position:relative}
+  body:not(.closeup):not([data-view=live]) .workspace .title {padding:12px 15px}
+  body:not(.closeup):not([data-view=live]) #heading {font-size:18px}
+  #benchMoves .tabs button,#benchMoves #action {padding-inline:clamp(8px,2.85vw,15px)}
+  #benchMoves #action i {display:none}
+  #benchIdentity .part {margin-top:13px}
+  #contact {bottom:64px}
+  #tools {bottom:16px}
+  #utilities {bottom:83px}
+}
+@media(max-width:380px) {
+  #benchMoves .tabs button,#benchMoves #action {padding-inline:7px;font-size:11.5px}
+  #benchMoves {gap:3px}
+  #benchViews button {padding-inline:5px}
+  #benchViews #par {width:26px}
+  body:not(.closeup) .hero #category {max-width:88px}
+  .props #object,.props #bundle {padding-inline:10px}
+}
+/* The same provenance colours follow the parameter from the inspector to its evidence. */
+.k-fit {--k:var(--ac-hi)}
+.k-measured {--k:#a6c8bf}
+.k-hand {--k:#d5c1a9}
+.k-prior {--k:var(--amber)}
+.k-derived {--k:#9fc6e8}
+.k-numerical {--k:#9ea9a4}
+#ledger .lg-group h3 {padding:13px 8px 9px;background:var(--face);color:var(--ink)}
+#ledger .lg-kinds {gap:4px}
+#ledger .lg-kinds button {padding-inline:9px;outline-offset:2px}
+#ledger .lg-row:focus-visible {outline:1px solid var(--ac-hi)}
+#benchValues span i {width:5px;height:5px}
+#benchValues b+small,#keyValues b+small {margin-left:3px}
+#adjust input {appearance:none;background:none;align-self:center}
+#adjust input::-webkit-slider-runnable-track {height:3px;background:var(--hair-3);border-radius:4px}
+#adjust input::-webkit-slider-thumb {appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:var(--ac-hi)}
+#adjust input::-moz-range-track {height:3px;background:var(--hair-3);border-radius:4px}
+#adjust input::-moz-range-thumb {border:0;width:11px;height:11px;border-radius:50%;background:var(--ac-hi)}
+#adjust input:focus-visible {outline:1px solid var(--ac-hi);outline-offset:3px}
+@media(min-width:961px) and (min-height:850px) and (max-height:955px) {
+  #benchValues {margin:17px 0}
+  #benchDrawing {height:clamp(110px,13.3vh,128px)}
+  #benchDetails summary {padding-block:11px}
+  #benchIdentity:has(#metrics div:nth-child(4)) #benchDrawing {height:109px}
+  #benchIdentity dt,#benchIdentity dd {padding:3.5px 0}
+  #telemetry {margin-top:10px;padding-top:14px}
+  #telemetry #metrics div {min-height:23px}
+}
+@media(min-width:961px) and (max-height:849px) {
+  #benchIdentity dt,#benchIdentity dd {padding:3px 0}
+  #benchDrawing {height:100px}
+  #benchValues {margin:13px 0}
+  #telemetry #metrics div {min-height:22px}
+}
+.noWebGL :is(#utilities,#tools,#telemetry,.shortcut.bench,.shortcut.product) {display:none!important}
+.noWebGL #stage:has(#still:not([hidden])) {background:radial-gradient(ellipse at 56% 62%,#414e47,#141e19 72%)}
+.noWebGL #still {filter:drop-shadow(0 16px 18px #04090655)}

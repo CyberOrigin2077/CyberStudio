@@ -1,0 +1,727 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "mass_kg": 0.005,
+  "shell_mass_kg": 0.005,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.4,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "volume_source": null,
+  "collision_parts": 12,
+  "solver": "MuJoCo 3.3.7",
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "time_step_s": 0.0002,
+  "mass_source": "prior shell mass",
+  "friction_source": "prior sliding coefficient",
+  "com_m": [
+    -6.05607463002619e-20,
+    -1.2261681966966608e-19,
+    -0.07217000000000003
+  ],
+  "inertia_kg_m2": [
+    [
+      8.621393386607693e-06,
+      -7.009345636604383e-26,
+      1.58719229414788e-23
+    ],
+    [
+      -7.009345636604383e-26,
+      8.621393386607693e-06,
+      3.52743169629454e-23
+    ],
+    [
+      1.58719229414788e-23,
+      3.52743169629454e-23,
+      4.4290439882063086e-08
+    ]
+  ],
+  "inertial_frame": "Dry body local frame, inertia about dry COM",
+  "display_com_m": [
+    -3.100098108776983e-09,
+    0.0035000001080334187,
+    6.05607463002619e-20
+  ],
+  "display_com_source": "Shell center of mass in the GLB frame",
+  "display_shell_com_m": [
+    -3.100098108776983e-09,
+    0.0035000001080334187,
+    6.05607463002619e-20
+  ],
+  "display_shell_inertia_kg_m2": [
+    [
+      4.4290439882063086e-08,
+      3.52743169629454e-23,
+      -1.58719229414788e-23
+    ],
+    [
+      3.52743169629454e-23,
+      8.621393386607693e-06,
+      7.009345636604383e-26
+    ],
+    [
+      -1.58719229414788e-23,
+      7.009345636604383e-26,
+      8.621393386607693e-06
+    ]
+  ],
+  "scene": "onset",
+  "body_ids": [
+    "tube"
+  ],
+  "dimensions_mm": [
+    143.65999,
+    7.0,
+    7.0
+  ],
+  "frame_range": [
+    90,
+    1205
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "/api/physics/objects?scene=onset",
+  "video": "/assets/physics/onset.mp4",
+  "source_parameters": "/api/physics/parameters?scene=onset",
+  "source_archive": "/api/physics/objects?scene=onset&body=tube",
+  "source_asset_id": "onset-tube",
+  "source_frame": "MuJoCo body local frame",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 20",
+  "simulation_mode": "isolated rigid body",
+  "id": "tube",
+  "name": "Drinking tube",
+  "material": "Clear polymer",
+  "scenes": [
+    "onset"
+  ],
+  "parameters": "parameters/tube.json",
+  "thumbnail": "thumbs/tube.webp",
+  "model": "models/tube.glb",
+  "source_local_to_glb": [
+    [
+      0,
+      0,
+      1,
+      0.07216999689990192
+    ],
+    [
+      0,
+      1,
+      0,
+      0.0035000001080334187
+    ],
+    [
+      -1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "variants": [
+    {
+      "mass_kg": 0.005,
+      "shell_mass_kg": 0.005,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.4,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "volume_source": null,
+      "fluid": null,
+      "collision_parts": 12,
+      "solver": "MuJoCo 3.3.7",
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "time_step_s": 0.0002,
+      "mass_source": "prior shell mass",
+      "friction_source": "prior sliding coefficient",
+      "com_m": [
+        -6.05607463002619e-20,
+        -1.2261681966966608e-19,
+        -0.07217000000000003
+      ],
+      "inertia_kg_m2": [
+        [
+          8.621393386607693e-06,
+          -7.009345636604383e-26,
+          1.58719229414788e-23
+        ],
+        [
+          -7.009345636604383e-26,
+          8.621393386607693e-06,
+          3.52743169629454e-23
+        ],
+        [
+          1.58719229414788e-23,
+          3.52743169629454e-23,
+          4.4290439882063086e-08
+        ]
+      ],
+      "inertial_frame": "Dry body local frame, inertia about dry COM",
+      "display_com_m": [
+        -3.100098108776983e-09,
+        0.0035000001080334187,
+        6.05607463002619e-20
+      ],
+      "display_com_source": "Shell center of mass in the GLB frame",
+      "display_shell_com_m": [
+        -3.100098108776983e-09,
+        0.0035000001080334187,
+        6.05607463002619e-20
+      ],
+      "display_shell_inertia_kg_m2": [
+        [
+          4.4290439882063086e-08,
+          3.52743169629454e-23,
+          -1.58719229414788e-23
+        ],
+        [
+          3.52743169629454e-23,
+          8.621393386607693e-06,
+          7.009345636604383e-26
+        ],
+        [
+          -1.58719229414788e-23,
+          7.009345636604383e-26,
+          8.621393386607693e-06
+        ]
+      ],
+      "contact_geometry": [
+        {
+          "name": "tube_contact_001",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "0.0028494812 0 -0.07217",
+          "quat": "1 0 0 0"
+        },
+        {
+          "name": "tube_contact_002",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "0.00246772310681 0.0014247406 -0.07217",
+          "quat": "0.965925826289 0 0 0.258819045103"
+        },
+        {
+          "name": "tube_contact_003",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "0.0014247406 0.00246772310681 -0.07217",
+          "quat": "0.866025403784 0 0 0.5"
+        },
+        {
+          "name": "tube_contact_004",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "6.32711927295e-19 0.0028494812 -0.07217",
+          "quat": "0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "tube_contact_005",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-0.0014247406 0.00246772310681 -0.07217",
+          "quat": "0.5 0 0 0.866025403784"
+        },
+        {
+          "name": "tube_contact_006",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-0.00246772310681 0.0014247406 -0.07217",
+          "quat": "0.258819045103 0 0 0.965925826289"
+        },
+        {
+          "name": "tube_contact_007",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-0.0028494812 3.48960803081e-19 -0.07217",
+          "quat": "6.12323399574e-17 0 0 1"
+        },
+        {
+          "name": "tube_contact_008",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-0.00246772310681 -0.0014247406 -0.07217",
+          "quat": "-0.258819045103 0 0 0.965925826289"
+        },
+        {
+          "name": "tube_contact_009",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-0.0014247406 -0.00246772310681 -0.07217",
+          "quat": "-0.5 0 0 0.866025403784"
+        },
+        {
+          "name": "tube_contact_010",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "-6.32711927295e-19 -0.0028494812 -0.07217",
+          "quat": "-0.707106781187 0 0 0.707106781187"
+        },
+        {
+          "name": "tube_contact_011",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "0.0014247406 -0.00246772310681 -0.07217",
+          "quat": "0.866025403784 0 0 -0.5"
+        },
+        {
+          "name": "tube_contact_012",
+          "type": "mesh",
+          "group": "3",
+          "rgba": "0.16 0.76 0.59 0",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.4 0.0006 3e-05",
+          "solref": "0.00052 1",
+          "solimp": "0.97 0.995 0.0005",
+          "mesh": "tube_part_001",
+          "pos": "0.00246772310681 -0.0014247406 -0.07217",
+          "quat": "0.965925826289 0 0 -0.258819045103"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0.71 0.96492 -0.03",
+        "quat": "-0.192575753468 0.192575753468 0.680378261834 0.680378261834"
+      },
+      "solver_options": {
+        "timestep": "0.0002",
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": "65",
+        "tolerance": "1e-10",
+        "cone": "elliptic",
+        "impratio": "3"
+      },
+      "scene": "onset",
+      "body_ids": [
+        "tube"
+      ],
+      "dimensions_mm": [
+        143.65999,
+        7.0,
+        7.0
+      ],
+      "frame_range": [
+        90,
+        1205
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "/api/physics/objects?scene=onset",
+      "video": "/assets/physics/onset.mp4",
+      "source_parameters": "/api/physics/parameters?scene=onset",
+      "source_archive": "/api/physics/objects?scene=onset&body=tube",
+      "source_asset_id": "onset-tube",
+      "source_local_to_glb": [
+        [
+          0,
+          0,
+          1,
+          0.07216999689990192
+        ],
+        [
+          0,
+          1,
+          0,
+          0.0035000001080334187
+        ],
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "source_frame": "MuJoCo body local frame",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 20",
+      "simulation_mode": "isolated rigid body",
+      "records": [
+        {
+          "asset": "tube",
+          "name": "center_of_mass_x",
+          "value": -6.05607463002619e-20,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.center_of_mass_x",
+          "bounds": [
+            -6.05607463002619e-20,
+            -6.05607463002619e-20
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "center_of_mass_y",
+          "value": -1.2261681966966608e-19,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.center_of_mass_y",
+          "bounds": [
+            -1.2261681966966608e-19,
+            -1.2261681966966608e-19
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "center_of_mass_z",
+          "value": -0.07217000000000003,
+          "unit": "m",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.center_of_mass_z",
+          "bounds": [
+            -0.07217000000000003,
+            -0.07217000000000003
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_xx",
+          "value": 8.621393386607693e-06,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_xx",
+          "bounds": [
+            8.621393386607693e-06,
+            8.621393386607693e-06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_xy",
+          "value": -7.009345636604383e-26,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_xy",
+          "bounds": [
+            -7.009345636604383e-26,
+            -7.009345636604383e-26
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_xz",
+          "value": 1.58719229414788e-23,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_xz",
+          "bounds": [
+            1.58719229414788e-23,
+            1.58719229414788e-23
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_yy",
+          "value": 8.621393386607693e-06,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_yy",
+          "bounds": [
+            8.621393386607693e-06,
+            8.621393386607693e-06
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_yz",
+          "value": 3.52743169629454e-23,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_yz",
+          "bounds": [
+            3.52743169629454e-23,
+            3.52743169629454e-23
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "inertia_zz",
+          "value": 4.4290439882063086e-08,
+          "unit": "kg*m^2",
+          "kind": "derived",
+          "used_in_run": true,
+          "evidence": "Closed mesh volume with a uniform effective density and the assigned mass. Tensor at the center of mass in local axes.",
+          "source": "onset/objects.npz",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.inertia_zz",
+          "bounds": [
+            4.4290439882063086e-08,
+            4.4290439882063086e-08
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "mass",
+          "value": 0.005,
+          "unit": "kg",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Dry hardware mass prior by object type. No scale measurement is present.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.mass",
+          "bounds": [
+            0.005,
+            0.005
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "sliding_friction",
+          "value": 0.4,
+          "unit": "1",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Effective dry sliding prior. This coefficient has not been separately measured.",
+          "source": "common/mj_assets.py",
+          "confidence": "low",
+          "stage": "mujoco",
+          "scene": "onset",
+          "id": "run.onset.tube.sliding_friction",
+          "bounds": [
+            0.4,
+            0.4
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "tube_length",
+          "value": 0.14366,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.tube.tube_length",
+          "stage": "geometry",
+          "bounds": [
+            0.14366,
+            0.14366
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        },
+        {
+          "asset": "tube",
+          "name": "tube_radius",
+          "value": 0.0035,
+          "unit": "m",
+          "kind": "prior",
+          "used_in_run": true,
+          "evidence": "Profile assumption constrained by the visible silhouette. No wall thickness gauge or caliper was present.",
+          "source": "onset/flow/rigids.py",
+          "confidence": "low",
+          "scene": "onset",
+          "id": "run.onset.tube.tube_radius",
+          "stage": "geometry",
+          "bounds": [
+            0.0035,
+            0.0035
+          ],
+          "bounds_source": "Single recorded setting. No uncertainty interval was reported."
+        }
+      ],
+      "transfer_records": []
+    }
+  ],
+  "notes": [
+    "Dimensions are X, Y, Z bounding lengths of the full display mesh in mm. The GLB uses metres, +Y up, with its base centered on the origin.",
+    "The source_local_to_glb matrix multiplies column vectors. See each variant for frame details. Inertia values use the dry shell.",
+    "Mass is an effective model setting. A filled mass adds the initial inventory at the specified density. The GLB water surface is a still preview.",
+    "The executable package retains the original simulation and solver configuration. The records identify evidence or priors. Transfer assumptions are kept separate from original run values."
+  ]
+}

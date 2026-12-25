@@ -1,0 +1,337 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "plum",
+  "body_ids": [
+    "dispenser"
+  ],
+  "mass_kg": 0.1776260139069451,
+  "shell_mass_kg": 0.1776260139069451,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.9592014382,
+  "dimensions_mm": [
+    97.6374,
+    185.0,
+    66.7674
+  ],
+  "collision_parts": 7,
+  "volume_ml": 0.0,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0016608,
+  "frame_range": [
+    539,
+    845
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/plum.zip",
+  "id": "dispenser",
+  "label": "Receiving pot",
+  "name": "Receiving carafe",
+  "material": "Chalk white polymer · amber reservoir",
+  "scenes": [
+    "plum",
+    "cooking"
+  ],
+  "parameters": "parameters/dispenser.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "plum",
+      "body_ids": [
+        "dispenser"
+      ],
+      "mass_kg": 0.1776260139069451,
+      "shell_mass_kg": 0.1776260139069451,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.9592014382,
+      "dimensions_mm": [
+        97.6374,
+        185.0,
+        66.7674
+      ],
+      "collision_parts": 7,
+      "volume_ml": 0.0,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        0.011041375420000006,
+        -2.561417994052136e-18,
+        -0.07006287223000002
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0005864292173169228,
+          4.379846610946086e-20,
+          -7.606024187280144e-06
+        ],
+        [
+          4.379846610946087e-20,
+          0.0006739523535,
+          6.18447111217426e-20
+        ],
+        [
+          -7.606024187280144e-06,
+          6.184471112174257e-20,
+          0.00019543044258307795
+        ]
+      ],
+      "parts": [
+        {
+          "id": "dispenser",
+          "body_index": 2,
+          "visual": "dispenser",
+          "visual_materials": [
+            {
+              "name": "Chalk white polymer",
+              "color": [
+                0.87,
+                0.87,
+                0.865
+              ],
+              "metallic": 0,
+              "roughness": 0.235
+            },
+            {
+              "name": "Amber reservoir",
+              "color": [
+                0.165,
+                0.05,
+                0.008
+              ],
+              "metallic": 0.02,
+              "roughness": 0.164,
+              "transmission": 0.44
+            },
+            {
+              "name": "Pale gold switch",
+              "color": [
+                0.97,
+                0.798,
+                0.38
+              ],
+              "metallic": 0.03,
+              "roughness": 0.26
+            }
+          ],
+          "mass_kg": 0.1776260139069451,
+          "center_of_mass_m": [
+            0.01104137542,
+            5.495708035e-19,
+            -0.07006287223
+          ],
+          "principal_inertia_kg_m2": [
+            0.00019528254,
+            0.0005865771199,
+            0.0006739523535
+          ],
+          "inertial_quaternion_wxyz": [
+            -0.495115699290142,
+            -0.495115699290142,
+            -0.5048370472899485,
+            0.5048370472899485
+          ],
+          "pose_world_m_wxyz": [
+            0.8890888385,
+            1.044871046,
+            0.1841150751,
+            0.6633570178116174,
+            -0.6368867341111537,
+            -0.3176403482055628,
+            -0.2311652310040484
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 7,
+              "geom_indices": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "sliding_friction": 0.9592014382,
+              "torsional_friction_m": 0.005304714607,
+              "rolling_friction_m": 0.006868999566,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.00023
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        539,
+        845
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/plum.zip"
+    },
+    {
+      "scene": "cooking",
+      "body_ids": [
+        "dispenser"
+      ],
+      "mass_kg": 0.18088632052733278,
+      "shell_mass_kg": 0.18088632052733278,
+      "liquid_mass_kg": 0.0,
+      "friction": 1.029227848,
+      "dimensions_mm": [
+        99.2834,
+        185.0,
+        64.2629
+      ],
+      "collision_parts": 7,
+      "volume_ml": 0.0,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        0.011041375420000003,
+        -4.064821657723535e-19,
+        -0.07006287223000002
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0005936741798231044,
+          1.4119243097543685e-19,
+          -7.961875704226405e-06
+        ],
+        [
+          1.4119243097543685e-19,
+          0.0006822844601000001,
+          4.502076808686397e-20
+        ],
+        [
+          -7.961875704226405e-06,
+          4.502076808686397e-20,
+          0.000184382338476896
+        ]
+      ],
+      "parts": [
+        {
+          "id": "dispenser",
+          "body_index": 2,
+          "visual": "dispenser",
+          "visual_materials": [
+            {
+              "name": "Chalk white polymer",
+              "color": [
+                0.87,
+                0.87,
+                0.865
+              ],
+              "metallic": 0,
+              "roughness": 0.235
+            },
+            {
+              "name": "Amber reservoir",
+              "color": [
+                0.165,
+                0.05,
+                0.008
+              ],
+              "metallic": 0.02,
+              "roughness": 0.164,
+              "transmission": 0.44
+            },
+            {
+              "name": "Pale gold switch",
+              "color": [
+                0.97,
+                0.798,
+                0.38
+              ],
+              "metallic": 0.03,
+              "roughness": 0.26
+            }
+          ],
+          "mass_kg": 0.18088632052733278,
+          "center_of_mass_m": [
+            0.01104137542,
+            5.495708035e-19,
+            -0.07006287223
+          ],
+          "principal_inertia_kg_m2": [
+            0.0001842275162,
+            0.0005938290021,
+            0.0006822844601
+          ],
+          "inertial_quaternion_wxyz": [
+            0.495115699290142,
+            0.495115699290142,
+            0.5048370472899485,
+            -0.5048370472899485
+          ],
+          "pose_world_m_wxyz": [
+            0.8945526386,
+            0.9927897135,
+            0.2001592142,
+            -0.6472747558971098,
+            0.6620390250970438,
+            0.27754646749876066,
+            0.25633508929885535
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 7,
+              "geom_indices": [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19
+              ],
+              "sliding_friction": 1.029227848,
+              "torsional_friction_m": 0.007425244949,
+              "rolling_friction_m": 0.004704803229,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.00035
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        311,
+        541
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/cooking.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

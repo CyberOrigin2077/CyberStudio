@@ -1,0 +1,266 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "cooking",
+  "body_ids": [
+    "source"
+  ],
+  "mass_kg": 0.4033538599368173,
+  "shell_mass_kg": 0.05794651765494424,
+  "liquid_mass_kg": 0.3454073422818731,
+  "friction": 1.421291738,
+  "dimensions_mm": [
+    78.6245,
+    246.7591,
+    56.2433
+  ],
+  "collision_parts": 12,
+  "volume_ml": 339.29994330242937,
+  "density_kg_m3": 1018.0,
+  "viscosity_pa_s": 0.0016,
+  "surface_tension_n_m": 0.045,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0016608,
+  "frame_range": [
+    311,
+    541
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/cooking.zip",
+  "id": "cooking",
+  "label": "Cooking wine bottle",
+  "name": "Cooking wine",
+  "material": "Umber tinted glass",
+  "scenes": [
+    "cooking"
+  ],
+  "parameters": "parameters/cooking.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": "effective fit to visible entry timing and retention",
+  "variants": [
+    {
+      "scene": "cooking",
+      "body_ids": [
+        "source"
+      ],
+      "mass_kg": 0.4033538599368173,
+      "shell_mass_kg": 0.05794651765494424,
+      "liquid_mass_kg": 0.3454073422818731,
+      "friction": 1.421291738,
+      "dimensions_mm": [
+        78.6245,
+        246.7591,
+        56.2433
+      ],
+      "collision_parts": 12,
+      "volume_ml": 339.29994330242937,
+      "density_kg_m3": 1018.0,
+      "viscosity_pa_s": 0.0016,
+      "surface_tension_n_m": 0.045,
+      "com_m": [
+        -0.0010472694170000105,
+        0.0005296236394999955,
+        -0.16026675170000002
+      ],
+      "inertia_kg_m2": [
+        [
+          0.0010260813360727008,
+          -1.8409441298339398e-06,
+          2.5278111947498984e-05
+        ],
+        [
+          -1.840944129833952e-06,
+          0.0010234848042506746,
+          -8.693300732074185e-06
+        ],
+        [
+          2.527811194749899e-05,
+          -8.693300732074185e-06,
+          0.00017338944817662486
+        ]
+      ],
+      "parts": [
+        {
+          "id": "source",
+          "body_index": 1,
+          "visual": "source",
+          "visual_materials": [
+            {
+              "name": "Umber · tinted glass",
+              "color": [
+                0.155,
+                0.048,
+                0.012
+              ],
+              "metallic": 0.02,
+              "roughness": 0.135,
+              "transmission": 0.6
+            },
+            {
+              "name": "Sunflower closure",
+              "color": [
+                1.0,
+                0.735,
+                0.009
+              ],
+              "metallic": 0.02,
+              "roughness": 0.205
+            },
+            {
+              "name": "Dark tamper band",
+              "color": [
+                0.042,
+                0.022,
+                0.013
+              ],
+              "metallic": 0.15,
+              "roughness": 0.23
+            },
+            {
+              "name": "Uncoated ivory label",
+              "color": [
+                0.83,
+                0.81,
+                0.766
+              ],
+              "metallic": 0,
+              "roughness": 0.53
+            },
+            {
+              "name": "Oxblood foil",
+              "color": [
+                0.21,
+                0.018,
+                0.009
+              ],
+              "metallic": 0.05,
+              "roughness": 0.27
+            },
+            {
+              "name": "Hot gold",
+              "color": [
+                0.74,
+                0.405,
+                0.07
+              ],
+              "metallic": 0.72,
+              "roughness": 0.25
+            }
+          ],
+          "mass_kg": 0.4033538599368173,
+          "center_of_mass_m": [
+            -0.001047269417,
+            0.0005296236395,
+            -0.1602667517
+          ],
+          "principal_inertia_kg_m2": [
+            0.0001725531085,
+            0.001022545656,
+            0.001027856824
+          ],
+          "inertial_quaternion_wxyz": [
+            0.699770150687285,
+            0.15846628189712061,
+            0.6777716634876846,
+            -0.1607350175970794
+          ],
+          "pose_world_m_wxyz": [
+            0.8882020664,
+            1.023207874,
+            0.1862340285,
+            0.5036775282818716,
+            0.08801764933683207,
+            0.33880894058780553,
+            0.7897913285715737
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 12,
+              "geom_indices": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "sliding_friction": 1.421291738,
+              "torsional_friction_m": 0.007425244949,
+              "rolling_friction_m": 0.004704803229,
+              "condim": 6,
+              "priority": 1,
+              "margin_m": 0.00035
+            }
+          ]
+        }
+      ],
+      "fluid": {
+        "volume_ml": 339.29994330242937,
+        "density_kg_m3": 1018.0,
+        "viscosity_pa_s": 0.0016,
+        "surface_tension_n_m": 0.045,
+        "sealed": false,
+        "mass_kg": 0.3454073422818731,
+        "solver": "STRING World Warp MPM",
+        "material_source": "material priors",
+        "volume_source": "effective fit to visible entry timing and retention",
+        "particle_count": 21715,
+        "cell_size_m": 0.0045,
+        "parameters": {
+          "fill": 1.005,
+          "mu": 0.0016,
+          "bulk": 130000.0,
+          "dx": 0.0045,
+          "ppc": 1.8,
+          "pack": 30000.0,
+          "threshold": 0.91,
+          "flip": 0.75,
+          "alpha": 0.11,
+          "pairs": 280000.0,
+          "support": 0.86,
+          "tension": 1.0,
+          "ambient": 1.0,
+          "gamma": 0.045,
+          "friction": 0.018,
+          "live_cup": true,
+          "cup_friction": 0.03,
+          "initial_velocity": true,
+          "origin_m": [
+            0.6345,
+            0.7155,
+            -0.0855
+          ],
+          "domain_m": 0.378
+        }
+      },
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0016608,
+      "gravity_m_s2": [
+        0.0,
+        -9.80665,
+        0.0
+      ],
+      "frame_range": [
+        311,
+        541
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/cooking.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}

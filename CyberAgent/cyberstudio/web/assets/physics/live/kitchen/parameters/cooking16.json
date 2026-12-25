@@ -1,0 +1,1390 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "cooking16",
+  "name": "Cooking wine bottle",
+  "dimensions_mm": [
+    78.6245,
+    246.7591,
+    56.2433
+  ],
+  "shell_mass_kg": 0.05794651765,
+  "material": "Umber tinted glass",
+  "friction": 1.42129,
+  "scenes": [
+    "173849"
+  ],
+  "grip_mm": [
+    -11.19,
+    105,
+    0
+  ],
+  "contact_mm": [
+    -11.19,
+    246,
+    0
+  ],
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "volume_ml": 175,
+  "liquid": "Cooking wine",
+  "density_kg_m3": 1018,
+  "viscosity_pa_s": 0.0016,
+  "surface_tension_n_m": 0.045,
+  "vessel": {
+    "profile": [
+      [
+        6.35,
+        21.9,
+        21.9,
+        4.9
+      ],
+      [
+        8,
+        23.6,
+        23.6,
+        5.0
+      ],
+      [
+        143,
+        23.85,
+        23.85,
+        5.0
+      ],
+      [
+        149,
+        24.95,
+        24.95,
+        4.2
+      ],
+      [
+        154,
+        24.55,
+        24.55,
+        2.45
+      ],
+      [
+        160,
+        19.85,
+        19.85,
+        2.04
+      ],
+      [
+        167,
+        17.4
+      ],
+      [
+        175,
+        15.8
+      ],
+      [
+        186,
+        13
+      ],
+      [
+        202,
+        11.3
+      ],
+      [
+        214,
+        10.4
+      ],
+      [
+        225,
+        9.6
+      ],
+      [
+        235,
+        8
+      ],
+      [
+        246,
+        8
+      ]
+    ],
+    "center": [
+      -11.19,
+      0
+    ],
+    "outlet": [
+      -11.19,
+      246,
+      0
+    ],
+    "radius_mm": 8,
+    "sealed": false,
+    "color": "#cc762d"
+  },
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "bottle",
+  "radius_mm": 28.12,
+  "archive": "library/cooking",
+  "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+  "mass_kg": 0.23609651765,
+  "model": "models/cooking16.glb",
+  "thumbnail": "thumbs/cooking16.webp",
+  "blend": "blend/cooking16.blend",
+  "parameters": "parameters/cooking16.json",
+  "body_ids": [
+    "cooking16"
+  ],
+  "scene": "173849",
+  "frame_range": [
+    494,
+    793
+  ],
+  "video": "video/173849.mp4",
+  "download": "scenes/173849.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    -0.01119,
+    0.12338,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.0012392387121335352,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      8.248916176559249e-05,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0012392387121335352
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.17815,
+  "collision_parts": 15,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.01119
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.12338
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body and static initial payload",
+  "source_asset_id": "cooking16",
+  "fluid": {
+    "volume_ml": 175,
+    "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+    "density_kg_m3": 1018,
+    "viscosity_pa_s": 0.0016,
+    "surface_tension_n_m": 0.045,
+    "mass_kg": 0.17815,
+    "sealed": false,
+    "material_source": "Material priors, no independent viscometer or density measurement",
+    "vessel": {
+      "profile": [
+        [
+          6.35,
+          21.9,
+          21.9,
+          4.9
+        ],
+        [
+          8,
+          23.6,
+          23.6,
+          5.0
+        ],
+        [
+          143,
+          23.85,
+          23.85,
+          5.0
+        ],
+        [
+          149,
+          24.95,
+          24.95,
+          4.2
+        ],
+        [
+          154,
+          24.55,
+          24.55,
+          2.45
+        ],
+        [
+          160,
+          19.85,
+          19.85,
+          2.04
+        ],
+        [
+          167,
+          17.4
+        ],
+        [
+          175,
+          15.8
+        ],
+        [
+          186,
+          13
+        ],
+        [
+          202,
+          11.3
+        ],
+        [
+          214,
+          10.4
+        ],
+        [
+          225,
+          9.6
+        ],
+        [
+          235,
+          8
+        ],
+        [
+          246,
+          8
+        ]
+      ],
+      "center": [
+        -11.19,
+        0
+      ],
+      "outlet": [
+        -11.19,
+        246,
+        0
+      ],
+      "radius_mm": 8,
+      "sealed": false,
+      "color": "#cc762d"
+    },
+    "archive": "173849",
+    "solver": "STRING World Warp MPM",
+    "source": "solvers/MPM/mpm_solver_warp.py",
+    "particle_count": 2832,
+    "substeps": 172,
+    "step_s": 0.00019311627906976744,
+    "cell_size_m": 0.0068,
+    "parameters": {
+      "mu": 0.0016,
+      "bulk": 95000.0,
+      "dx": 0.0068,
+      "ppc": 1.72,
+      "pack": 30000.0,
+      "threshold": 0.915,
+      "flip": 0.74,
+      "alpha": 0.11,
+      "pairs": 70000.0,
+      "support": 0.81,
+      "tension": 1.0,
+      "ambient": 0.0,
+      "gamma": 0.045,
+      "friction": 0.015,
+      "initial_velocity": true,
+      "live_cup": false,
+      "domain_m": 0.5650093649686363,
+      "origin_m": [
+        0.060990635031363816,
+        0.5792820849943129,
+        -0.35250468248431815
+      ]
+    },
+    "cfg": {
+      "gravity_mps2": 9.81,
+      "density_kgm3": 1018,
+      "sealed": false,
+      "inlet_radius_m": 0.116,
+      "reservoir_depth_m": 0.065,
+      "reservoir_area_m2": 0.04227327074670426
+    },
+    "initial_volume_ml": 175.0,
+    "final_ml": {
+      "source": 83.3598163841808,
+      "air": 0.0,
+      "receiver": 91.64018361581921,
+      "missed": 0.0,
+      "invalid": 0.0
+    },
+    "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+    "max_imbalance_ml": 2.842170943040401e-14,
+    "peak_wall_mm": 3.5128820203428335e-05,
+    "role": "source",
+    "replay": "fluid/mpm.npz",
+    "metadata": "fluid/mpm.json",
+    "pose_sequence": "fluid/poses.npz"
+  },
+  "variants": [
+    {
+      "id": "cooking16",
+      "name": "Cooking wine bottle",
+      "dimensions_mm": [
+        78.6245,
+        246.7591,
+        56.2433
+      ],
+      "shell_mass_kg": 0.05794651765,
+      "material": "Umber tinted glass",
+      "friction": 1.42129,
+      "scenes": [
+        "173849"
+      ],
+      "grip_mm": [
+        -11.19,
+        105,
+        0
+      ],
+      "contact_mm": [
+        -11.19,
+        246,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 175,
+      "liquid": "Cooking wine",
+      "density_kg_m3": 1018,
+      "viscosity_pa_s": 0.0016,
+      "surface_tension_n_m": 0.045,
+      "vessel": {
+        "profile": [
+          [
+            6.35,
+            21.9,
+            21.9,
+            4.9
+          ],
+          [
+            8,
+            23.6,
+            23.6,
+            5.0
+          ],
+          [
+            143,
+            23.85,
+            23.85,
+            5.0
+          ],
+          [
+            149,
+            24.95,
+            24.95,
+            4.2
+          ],
+          [
+            154,
+            24.55,
+            24.55,
+            2.45
+          ],
+          [
+            160,
+            19.85,
+            19.85,
+            2.04
+          ],
+          [
+            167,
+            17.4
+          ],
+          [
+            175,
+            15.8
+          ],
+          [
+            186,
+            13
+          ],
+          [
+            202,
+            11.3
+          ],
+          [
+            214,
+            10.4
+          ],
+          [
+            225,
+            9.6
+          ],
+          [
+            235,
+            8
+          ],
+          [
+            246,
+            8
+          ]
+        ],
+        "center": [
+          -11.19,
+          0
+        ],
+        "outlet": [
+          -11.19,
+          246,
+          0
+        ],
+        "radius_mm": 8,
+        "sealed": false,
+        "color": "#cc762d"
+      },
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "bottle",
+      "radius_mm": 28.12,
+      "archive": "library/cooking",
+      "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+      "mass_kg": 0.23609651765,
+      "model": "models/cooking16.glb",
+      "thumbnail": "thumbs/cooking16.webp",
+      "blend": "blend/cooking16.blend",
+      "parameters": "parameters/cooking16.json",
+      "body_ids": [
+        "cooking16"
+      ],
+      "scene": "173849",
+      "frame_range": [
+        494,
+        793
+      ],
+      "video": "video/173849.mp4",
+      "download": "scenes/173849.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.01119,
+        0.12338,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0012392387121335352,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          8.248916176559249e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0012392387121335352
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.17815,
+      "collision_parts": 15,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.01119
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.12338
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "cooking16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 -0.11620455 0",
+          "size": "0.0219 0.000825 0.0219",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 -0.04787955 0",
+          "size": "0.0236 0.0675 0.0236",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0.02262045 0",
+          "size": "0.02385 0.003 0.02385",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0.02812045 0",
+          "size": "0.02495 0.0025 0.02495",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0.03362045 0",
+          "size": "0.02455 0.003 0.02455",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 0.04012045 0",
+          "size": "0.01985 0.0035 0.01985",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_005",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.04762045 0",
+          "size": "0.0176 0.004",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_006",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.05712045 0",
+          "size": "0.0154 0.0055",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_007",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.07062045 0",
+          "size": "0.01315 0.008",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_008",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.08462045 0",
+          "size": "0.01185 0.006",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_009",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.09612045 0",
+          "size": "0.011 0.0055",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_010",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.10662045 0",
+          "size": "0.0098 0.005",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_011",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.11712045 0",
+          "size": "0.009 0.0055",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_012",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0 -0.12020455 0",
+          "size": "0.022 0.003175 0.022",
+          "euler": "0 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_013",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0.034 0.11637955 0",
+          "size": "0.015 0.003",
+          "euler": "90 0 0",
+          "friction": "1.42129 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "cooking16_contact_014",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.12937955 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.173849.cooking16.mass",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "mass",
+          "value": 0.23609651765,
+          "unit": "kg",
+          "kind": "derived",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.sliding_friction",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "sliding_friction",
+          "value": 1.42129,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.extent_x",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "extent_x",
+          "value": 0.0786245,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.extent_y",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "extent_y",
+          "value": 0.24675909999999998,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.extent_z",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "extent_z",
+          "value": 0.056243299999999996,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.initial_volume",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "initial_volume",
+          "value": 0.000175,
+          "unit": "m³",
+          "kind": "prior",
+          "evidence": "Estimated from flow onset tilt (initial inventory prior)",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.density",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "density",
+          "value": 1018,
+          "unit": "kg/m³",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.dynamic_viscosity",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "dynamic_viscosity",
+          "value": 0.0016,
+          "unit": "Pa·s",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.surface_tension",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "surface_tension",
+          "value": 0.045,
+          "unit": "N/m",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.wrench_gain",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.cooking16.wrench_damping_ratio",
+          "asset": "cooking16",
+          "scene": "173849",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": {
+        "volume_ml": 175,
+        "volume_source": "Estimated from flow onset tilt (initial inventory prior)",
+        "density_kg_m3": 1018,
+        "viscosity_pa_s": 0.0016,
+        "surface_tension_n_m": 0.045,
+        "mass_kg": 0.17815,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              6.35,
+              21.9,
+              21.9,
+              4.9
+            ],
+            [
+              8,
+              23.6,
+              23.6,
+              5.0
+            ],
+            [
+              143,
+              23.85,
+              23.85,
+              5.0
+            ],
+            [
+              149,
+              24.95,
+              24.95,
+              4.2
+            ],
+            [
+              154,
+              24.55,
+              24.55,
+              2.45
+            ],
+            [
+              160,
+              19.85,
+              19.85,
+              2.04
+            ],
+            [
+              167,
+              17.4
+            ],
+            [
+              175,
+              15.8
+            ],
+            [
+              186,
+              13
+            ],
+            [
+              202,
+              11.3
+            ],
+            [
+              214,
+              10.4
+            ],
+            [
+              225,
+              9.6
+            ],
+            [
+              235,
+              8
+            ],
+            [
+              246,
+              8
+            ]
+          ],
+          "center": [
+            -11.19,
+            0
+          ],
+          "outlet": [
+            -11.19,
+            246,
+            0
+          ],
+          "radius_mm": 8,
+          "sealed": false,
+          "color": "#cc762d"
+        },
+        "archive": "173849",
+        "solver": "STRING World Warp MPM",
+        "source": "solvers/MPM/mpm_solver_warp.py",
+        "particle_count": 2832,
+        "substeps": 172,
+        "step_s": 0.00019311627906976744,
+        "cell_size_m": 0.0068,
+        "parameters": {
+          "mu": 0.0016,
+          "bulk": 95000.0,
+          "dx": 0.0068,
+          "ppc": 1.72,
+          "pack": 30000.0,
+          "threshold": 0.915,
+          "flip": 0.74,
+          "alpha": 0.11,
+          "pairs": 70000.0,
+          "support": 0.81,
+          "tension": 1.0,
+          "ambient": 0.0,
+          "gamma": 0.045,
+          "friction": 0.015,
+          "initial_velocity": true,
+          "live_cup": false,
+          "domain_m": 0.5650093649686363,
+          "origin_m": [
+            0.060990635031363816,
+            0.5792820849943129,
+            -0.35250468248431815
+          ]
+        },
+        "cfg": {
+          "gravity_mps2": 9.81,
+          "density_kgm3": 1018,
+          "sealed": false,
+          "inlet_radius_m": 0.116,
+          "reservoir_depth_m": 0.065,
+          "reservoir_area_m2": 0.04227327074670426
+        },
+        "initial_volume_ml": 175.0,
+        "final_ml": {
+          "source": 83.3598163841808,
+          "air": 0.0,
+          "receiver": 91.64018361581921,
+          "missed": 0.0,
+          "invalid": 0.0
+        },
+        "coverage": "Prescribed estimated rigid poses, one-way replay. Receiver is a collection aperture. Liquid volume and material constants are priors.",
+        "max_imbalance_ml": 2.842170943040401e-14,
+        "peak_wall_mm": 3.5128820203428335e-05,
+        "role": "source",
+        "replay": "fluid/mpm.npz",
+        "metadata": "fluid/mpm.json",
+        "pose_sequence": "fluid/poses.npz"
+      },
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": -1.458903418772792,
+          "p95_overlap_mm": 2.6529730220358414,
+          "overlap_gt_2mm_frames": 90,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.05944740321709248,
+          "rotation_rms_deg": 0.0016191865266917643,
+          "objective": 0.1329714736638421
+        },
+        "position_fit_median_mm": 0.0339745057969809,
+        "position_fit_p95_mm": 0.12091914340808191,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.11270219832658768,
+          "p95": 0.0,
+          "sep2": 0,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 1.510171890258789,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 16.52714356983192,
+            "p95": 17.829941639827688,
+            "max": 19.14172775752231
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.11270219832658768,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 721
+          },
+          "active_median_gap_mm": 0.7394495010375977,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 7.324244607979131,
+            "p95_step_mm": 5.5856111700447455,
+            "frame_pair": [
+              719,
+              720
+            ]
+          }
+        }
+      },
+      "flow_evidence": {
+        "capture": "173849",
+        "visual_evidence": "No visible pool at 570, initial pool at 621, active flow at 734. Volume is not directly measured.",
+        "inventory_order": [
+          "source",
+          "air",
+          "receiver",
+          "missed",
+          "invalid"
+        ],
+        "interpretation": "Selected frames with visible liquid only constrain timing. Initial fills are assumed or tuned. The aperture retains incoming particles. The visibility threshold varies by camera. The comparisons include the earlier pose fit and the final mesh-corrected rigid motion.",
+        "trials": [
+          {
+            "trajectory": "before mesh contact correction",
+            "initial_ml": 140.0,
+            "first_airborne_frame": 632,
+            "first_received_frame": 640,
+            "received_0_2_ml_frame": 643,
+            "final_inventory_ml": [
+              112.6919682259488,
+              0.0,
+              27.30803177405119,
+              0.0,
+              0.0
+            ],
+            "max_imbalance_ml": 2.842170943040401e-14
+          },
+          {
+            "trajectory": "before mesh contact correction",
+            "initial_ml": 190.0,
+            "first_airborne_frame": 605,
+            "first_received_frame": 612,
+            "received_0_2_ml_frame": 613,
+            "final_inventory_ml": [
+              85.39186990971056,
+              0.0,
+              104.05203250937235,
+              0.5560975609170732,
+              0.0
+            ],
+            "max_imbalance_ml": 5.684341886080802e-14
+          },
+          {
+            "trajectory": "before mesh contact correction",
+            "initial_ml": 175.0,
+            "first_airborne_frame": 607,
+            "first_received_frame": 614,
+            "received_0_2_ml_frame": 617,
+            "final_inventory_ml": [
+              83.29802259887006,
+              0.0,
+              90.8986581920904,
+              0.8033192090395481,
+              0.0
+            ],
+            "max_imbalance_ml": 2.842170943040401e-14
+          },
+          {
+            "trajectory": "released",
+            "initial_ml": 175.0,
+            "first_airborne_frame": 606,
+            "first_received_frame": 612,
+            "received_0_2_ml_frame": 613,
+            "final_inventory_ml": [
+              83.3598163841808,
+              0.0,
+              91.64018361581921,
+              0.0,
+              0.0
+            ],
+            "max_imbalance_ml": 2.842170943040401e-14
+          }
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame.",
+    "The free-body model and its visual mesh carry a fixed initial fill. Each action may use a different fill. Fluid material properties are priors.",
+    "The MPM archive contains the previously solved particle positions and volume budget. Rigid poses drive the liquid in one direction. Replay does not recompute these particles or update rigid-body inertia."
+  ],
+  "visual_materials": [
+    {
+      "name": "Umber glass",
+      "source_name": "Umber · tinted glass",
+      "hex": "#9f5424",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.62,
+      "texture": false,
+      "area_fraction": 0.702829959,
+      "role": "solid"
+    },
+    {
+      "name": "Cooking wine",
+      "source_name": "Cooking wine",
+      "hex": "#cc762d",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.74,
+      "texture": false,
+      "area_fraction": 0.168758779,
+      "role": "liquid"
+    },
+    {
+      "name": "Uncoated ivory label",
+      "source_name": "Uncoated ivory label",
+      "hex": "#ebe8e3",
+      "roughness": 0.365,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.064799699,
+      "role": "solid"
+    },
+    {
+      "name": "Sunflower closure",
+      "source_name": "Sunflower closure",
+      "hex": "#ffdf18",
+      "roughness": 0.365,
+      "metalness": 0.02,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.05467538,
+      "role": "solid"
+    },
+    {
+      "name": "Dark tamper band",
+      "source_name": "Dark tamper band",
+      "hex": "#3a291e",
+      "roughness": 0.365,
+      "metalness": 0.15,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.004273811,
+      "role": "solid"
+    },
+    {
+      "name": "Oxblood foil",
+      "source_name": "Oxblood foil",
+      "hex": "#7e2418",
+      "roughness": 0.245,
+      "metalness": 0.05,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.003186915,
+      "role": "solid"
+    },
+    {
+      "name": "Hot gold",
+      "source_name": "Hot gold",
+      "hex": "#dfab4b",
+      "roughness": 0.245,
+      "metalness": 0.72,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.001475456,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Umber · tinted glass",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Sunflower closure",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_02.obj",
+      "material": "Dark tamper band",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_03.obj",
+      "material": "Uncoated ivory label",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_04.obj",
+      "material": "Oxblood foil",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_05.obj",
+      "material": "Hot gold",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/liquid.obj",
+      "material": "Cooking wine",
+      "role": "liquid"
+    }
+  ]
+}

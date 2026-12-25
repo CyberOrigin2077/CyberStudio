@@ -4,71 +4,130 @@
 'use strict';
 const D=DexTasks,T=THREE,$=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a);
 const root='/assets/physics/live/',stage=$('stage'),video=$('video');
-const scenes=D.scenes,keys=Object.keys(scenes),fmt=n=>String(n).padStart(2,'0');
-const kinds=id=>id==='bread'||id==='eggplant'?'Deformable':['pour','scoop','onset','bottle'].includes(id)?'Rigid + fluid':'Rigid body';
+const scenes=D.scenes,fmt=n=>String(n).padStart(2,'0');
 let lab,hand,ref=false,view='live',pending=0,drag=null,dirty=true,awake=1;
 function error(e){console.error(e);$('readout').hidden=false;$('readout').textContent='Could not open the 3D scene. '+e.message+' • Reference video is available.';document.body.dataset.ready='error';}
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);return r.json();};
-for(const [i,id] of keys.entries()){
-  const a=document.createElement('a');a.href='?scene='+id;a.dataset.scene=id;
-  a.innerHTML='<b>'+fmt(i+1)+'</b><div><strong>'+scenes[id][1]+'</strong><small>'+kinds(id)+'</small></div>';
-  a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(lab?.id!==id){history.pushState({},'',a.href);load(id);}};
-  $('scenes').append(a);
+const library=await ObjectLibrary();
+let current=library.requested();
+const requested=()=>current.scene;
+const closeup=CloseUp({library,get stillOnly(){return !renderer;},rest(){
+  ++pending;
+  if(lab){dispose(lab);lab=null;}
+  show('live');canvas.hidden=true;
+}});
+function go(url){
+  history.pushState({},'',url);
+  open();
 }
-const asked=new URLSearchParams(location.search);
-function requested(){const key=new URLSearchParams(location.search).get('scene');return keys.includes(key)?key:'pour';}
-function set(name){
-  for(const b of $('sets').children)b.setAttribute('aria-pressed',b.dataset.set===name);
-  $('scenes').hidden=name!=='scenes';$('salon').hidden=name!=='salon';
+function open(){
+  if($('materials').open)$('materials').close();
+  const query=new URLSearchParams(location.search);
+  const item=current=library.requested(), mode=query.get('view');
+  const take=item.scenes.includes(query.get('take'))?query.get('take'):item.scene;
+  // Links to old tasks resolve to a model. History keeps the live, contextual
+  // simulation separate so a return to 3D always shows just the selected object.
+  if(query.has('scene')||query.has('object')&&query.get('object')!==item.slug){
+    query.delete('scene');query.delete('body');query.set('object',item.slug);
+    history.replaceState({},'','?'+query);
+  }
+  if(item.soft||item.part&&['simulation','parameters'].includes(mode)){
+    return load(take,item,mode==='parameters'?'par':mode==='recording'?'ref':'live');
+  }
+  const opened=closeup.show(item.key);
+  if(mode==='materials')Materials.open();
+  return opened;
 }
-// The salon objects have their own picture. The bench keeps its canvas and rests meanwhile.
-const closeup=CloseUp({first:keys.length+1,set,rest(){++pending;show('live');if(lab){dispose(lab);lab=null;}canvas.hidden=true;}});
-const open=()=>closeup.asked()?closeup.show(closeup.asked()):load(requested());
 addEventListener('popstate',open);
-for(const b of $('sets').children)b.onclick=()=>{
-  if(closeup.active===(b.dataset.set==='salon'))return;
-  const id=closeup.active?keys[0]:closeup.first();history.pushState({},'','?scene='+id);open();
+$('simulate').onclick=()=>{
+  const take=$('take').value;
+  go('?object='+current.slug+'&view=simulation'+(take!==current.scene?'&take='+take:''));
 };
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.004,10),renderer=new T.WebGLRenderer({antialias:true,alpha:false});
-const canvas=renderer.domElement;stage.prepend(canvas);canvas.setAttribute('aria-label','CyberDex interactive 3D workbench');
+$('single').onclick=()=>go('?object='+current.slug);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.004,10);
+let renderer;
+try { renderer=new T.WebGLRenderer({antialias:true,alpha:false}); }
+catch(e) {
+  console.warn('WebGL unavailable. Showing object stills and recorded actions.', e);
+  document.body.classList.add('noWebGL');
+  $('live').lastChild.textContent='Still';
+  $('hint').textContent='Enable WebGL for live motion. The recording and physical parameters remain available.';
+}
+const canvas=renderer?.domElement||document.createElement('canvas');
+if(renderer)stage.prepend(canvas);
+canvas.setAttribute('aria-label','CyberDex interactive 3D workbench');
 const controls=new T.OrbitControls(cam,canvas);
 controls.maxPolarAngle=Math.PI*.489;controls.minDistance=.14;controls.maxDistance=1.94;controls.enablePan=false;
 controls.addEventListener('change',()=>{dirty=true;});
-CyberStage.setup(renderer,scene,[0,0,0],'lab');
-// Use the same lab, physical materials, contact shadows and filmic pipeline as the CyberDex workspace.
-const gl=renderer.getContext(), info=gl.getExtension('WEBGL_debug_renderer_info');
-const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-const fullQuality=new URLSearchParams(location.search).get('quality')==='studio'||!software;
-const post=fullQuality?CyberStage.post(renderer,scene,cam):null;
-if(!post){cam.layers.enable(1);renderer.toneMapping=T.ACESFilmicToneMapping;}
-scene.traverse(m=>{if(m.isSpotLight){m.shadow.mapSize.setScalar(fullQuality?2048:1024);m.shadow.normalBias=.00065;m.shadow.bias=-.00007;m.angle=.38;}});
+let post;
+const lightPool={value:.5};
+if(renderer){
+  CyberStage.setup(renderer,scene,[0,0,0],'lab');
+  // Use the same lab, physical materials, contact shadows and filmic pipeline as the CyberDex workspace.
+  const gl=renderer.getContext(), info=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  const fullQuality=new URLSearchParams(location.search).get('quality')==='studio'||!software;
+  post=fullQuality?CyberStage.post(renderer,scene,cam):null;
+  if(!post){cam.layers.enable(1);renderer.toneMapping=T.ACESFilmicToneMapping;}
+  scene.traverse(m=>{if(m.isSpotLight){m.shadow.mapSize.setScalar(fullQuality?2048:1024);m.shadow.normalBias=.00065;m.shadow.bias=-.00007;m.angle=.38;}});
 
-function texture(file){
-  const t=new T.TextureLoader().load(root+file,()=>{dirty=true;});
-  t.anisotropy=Math.min(12,renderer.capabilities.getMaxAnisotropy());
-  t.wrapS=t.wrapT=T.RepeatWrapping;t.center.set(.5,.5);t.repeat.set(.92,.67);t.rotation=Math.PI/2;
-  return t;
+  function texture(file){
+    const t=new T.TextureLoader().load(root+file,()=>{dirty=true;});
+    t.anisotropy=Math.min(12,renderer.capabilities.getMaxAnisotropy());
+    t.wrapS=t.wrapT=T.RepeatWrapping;t.center.set(.5,.5);t.repeat.set(.92,.67);t.rotation=Math.PI/2;
+    return t;
+  }
+  const albedo=texture('wood.jpg');albedo.encoding=T.sRGBEncoding;
+  const wood=new T.MeshStandardMaterial({map:albedo,normalMap:texture('wood-normal.jpg'),normalScale:new T.Vector2(.08,.08),
+    roughness:.78,envMapIntensity:.18});
+  // Dark stained wood. Keep the original grain and its surface normals at the calibrated scale.
+  wood.onBeforeCompile=shader=>{
+    shader.uniforms.poolRadius=lightPool;
+    shader.vertexShader='varying vec2 tablePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ntablePosition=(modelMatrix*vec4(position,1.)).xz;');
+    shader.fragmentShader='varying vec2 tablePosition;uniform float poolRadius;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float grain = dot(diffuseColor.rgb, vec3(.299,.587,.114));
+      diffuseColor.rgb = vec3(.027,.036,.032) + vec3(.117,.114,.106) * grain;
+    `).replace('#include <tonemapping_fragment>',`
+      vec2 lightUV = tablePosition / poolRadius;
+      float pool = exp(-dot(lightUV, lightUV) * 2.95);
+      gl_FragColor.rgb *= (.145 + .74 * pool);
+      #include <tonemapping_fragment>
+    `);
+  };
+  CyberStage.bench(renderer,scene,{cx:0,cz:0,w:1.32,d:1.01,r:.045,t:.038},[],{theme:'lab',surface:wood});
+  // A softly lit photographic sweep behind the table. No props block the orbit camera.
+  const sweep=document.createElement('canvas');sweep.width=768;sweep.height=384;
+  const backdrop=sweep.getContext('2d'),wash=backdrop.createRadialGradient(182,164,6,204,242,555);
+  wash.addColorStop(0,'#52605b');wash.addColorStop(.42,'#25302c');wash.addColorStop(1,'#0c1411');
+  backdrop.fillStyle=wash;backdrop.fillRect(0,0,768,384);
+  scene.background=new T.CanvasTexture(sweep);scene.background.encoding=T.sRGBEncoding;
+  const light=(hex,intensity,x,y,z)=>{const m=new T.DirectionalLight(new T.Color(hex).convertSRGBToLinear(),intensity);m.position.set(x,y,z);scene.add(m);};
+  light(0xffe0bd,.32,-1.3,1.3,.62);light(0xd9eeff,.54,.8,1.03,-1.5);
+  const edge=new T.Mesh(new T.BoxGeometry(1.26,.004,.96),new T.MeshStandardMaterial({color:0x9b7950,roughness:.3,metalness:.82}));
+  edge.position.y=-.044;scene.add(CyberStage.decor(edge));
 }
-const albedo=texture('wood.jpg');albedo.encoding=T.sRGBEncoding;
-const wood=new T.MeshStandardMaterial({map:albedo,normalMap:texture('wood-normal.jpg'),normalScale:new T.Vector2(.35,.35),
-  roughnessMap:texture('wood-rough.jpg'),roughness:1.25,envMapIntensity:.29,color:new T.Color(.69,.94,1.24)});
-CyberStage.bench(renderer,scene,{cx:0,cz:0,w:1.32,d:1.01,r:.045,t:.038},[],{theme:'lab',surface:wood});
-// A softly lit photographic sweep behind the table. No props block the orbit camera.
-const sweep=document.createElement('canvas');sweep.width=768;sweep.height=384;
-const backdrop=sweep.getContext('2d'),wash=backdrop.createRadialGradient(182,164,6,204,242,555);
-wash.addColorStop(0,'#687481');wash.addColorStop(.42,'#354452');wash.addColorStop(1,'#161e28');
-backdrop.fillStyle=wash;backdrop.fillRect(0,0,768,384);
-scene.background=new T.CanvasTexture(sweep);scene.background.encoding=T.sRGBEncoding;
-const light=(hex,intensity,x,y,z)=>{const m=new T.DirectionalLight(new T.Color(hex).convertSRGBToLinear(),intensity);m.position.set(x,y,z);scene.add(m);};
-light(0xffe0bd,.32,-1.3,1.3,.62);light(0xd9eeff,.54,.8,1.03,-1.5);
-const edge=new T.Mesh(new T.BoxGeometry(1.26,.004,.96),new T.MeshStandardMaterial({color:0x9b7950,roughness:.3,metalness:.82}));
-edge.position.y=-.044;scene.add(CyberStage.decor(edge));
+// Camera framing is independent of the contact frames and model transforms.
+const viewpoints={
+  pour:    [[-.008,.079,0],[-.3,.55,-1]],
+  scoop:   [[.071,.062,0]],
+  onset:   [[-.036,.106,0]],
+  bottle:  [[-.026,.112,0],[1.18,.48,-1]],
+  bread:   [[-.018,.032,0],[-.35,.64,1]],
+  eggplant:[[0,.051,0],[.36,.7,1]],
+  box:     [[0,.066,0]],
+  spatula: [[.045,.081,0]],
+  plate:   [[.012,.026,.04],[1,.88,.09]],
+  key:     [[-.015,.029,0],[.58,1,1]]
+};
 function home(){
-  const id=lab?.id||requested(),distance=scenes[id][4]/(2*Math.tan(cam.fov*Math.PI/360))*Math.max(.91,1.01/cam.aspect);
-  const center=V(id==='scoop'?.032:id==='onset'?-.005:0,['pour','onset','bottle'].includes(id)?.134:id==='key'?.052:id==='spatula'?.116:id==='box'?.106:.081,0);
-  controls.target.copy(center);
-  const view=id==='pour'?V(-.4,.65,-1):id==='plate'?V(1,.93,.62):id==='key'?V(.83,1,1):id==='eggplant'?V(-.45,.91,-1):V(.33,.61,1);
-  cam.position.copy(view.normalize().multiplyScalar(distance).add(center));
+  if(!lab)return;
+  const id=lab.id,distance=scenes[id][4]/(2*Math.tan(cam.fov*Math.PI/360))*Math.max(.91,1.01/cam.aspect);
+  const [center,direction=[.33,.61,1]]=viewpoints[id];
+  lightPool.value=scenes[id][4];
+  controls.target.set(...center);
+  cam.position.copy(V(...direction).normalize().multiplyScalar(distance).add(controls.target));
   controls.update();dirty=true;
 }
 function resize(){
@@ -76,8 +135,9 @@ function resize(){
   renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,Math.max(1,Math.sqrt(2200000/(w*h)))));
   renderer.setSize(w,h,false);const size=renderer.getDrawingBufferSize(new T.Vector2());post?.resize(size.x,size.y);cam.aspect=w/h;cam.updateProjectionMatrix();home();
 }
-new ResizeObserver(resize).observe(stage);resize();$('home').onclick=()=>closeup.active?closeup.view():home();
-const handReady=loadDexHand(scene,root).then(h=>hand=h);
+if(renderer){new ResizeObserver(resize).observe(stage);resize();}
+$('home').onclick=()=>closeup.active?closeup.view():home();
+const handReady=renderer&&loadDexHand(scene,root).then(h=>hand=h);
 function modelGroup(l){
   const alpha={bottle:[.16,.21],dispenser:[.46,.14],flask:[.34,.23],tray:[.34],basin:[.31]};
   for(const o of l.model.objects){
@@ -109,12 +169,15 @@ function dispose(l){
 // Three ways to look at a scene: the live bench, the reference clip, and the parameters with their evidence.
 // The physics rests while one of the other two covers the stage.
 function show(mode){
+  document.body.dataset.view=mode;
   view=mode;ref=mode!=='live';const clip=mode==='ref',par=mode==='par';
   video.hidden=!clip;$('ledger').hidden=!par;$('tools').hidden=ref;$('adjust').hidden=ref;$('caption').hidden=!clip;$('legend').hidden=!par;
   for(const id of ['live','ref','par'])$(id).setAttribute('aria-pressed',id===mode);
-  $('heading').textContent=scenes[lab?.id||requested()][clip?5:0];
-  if(clip){video.src='/assets/physics/'+(lab?.id||requested())+'.mp4';video.poster=video.src.replace('.mp4','.jpg');video.play().catch(()=>{});}
-  else {video.pause();dirty=true;}
+  $('heading').textContent=clip?scenes[lab?.id||requested()][5]:current.name;
+  if(clip){
+    const id=lab?.id||requested();
+    MotionReplay.open('/assets/physics/'+id+'.mp4','entries',id);
+  }else {MotionReplay.close();dirty=true;}
   if(par)ledger();
 }
 $('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onclick=$('openPar').onclick=()=>show('par');
@@ -146,7 +209,7 @@ function ledger(){
   const l=lab,list=$('lgList');
   if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
   const all=l.params.records,n=k=>all.filter(r=>kindOf(r)===k).length,hits=all.filter(found).length;
-  $('lgLead').textContent=hits+' of '+all.length+' values come from the bench recordings';
+  $('lgLead').textContent=hits+' of '+all.length+' values come from recordings';
   $('lgSub').textContent='The other '+(all.length-hits)+' are '+rest(all)+'.';
   $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
   $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
@@ -231,19 +294,25 @@ function fields(){
   const l=lab,n=l.active,opts=Object.keys(l.bodies),choice=$('choice');
   choice.replaceChildren(...opts.map(k=>new Option(l.bodies[k].userData.label||D.label(k),k,k===n,k===n)));
   $('count').textContent=fmt(opts.indexOf(n)+1)+' / '+fmt(opts.length);
-  const path='/api/physics/objects?scene='+l.id;
-  for(const [id,url] of [['object',path+(l.soft?'':'&body='+n)],['sceneZip',path],['param','/api/physics/parameters?scene='+l.id]]){
-    $(id).href=url;$(id).download='';
-  }
-  $('object').title=l.soft?'Complete deformable object, solver, materials and run parameters':'Individual model, collisions, material and physical parameters';
-  $('sceneZip').textContent=l.soft?'Solver + model':'Full scene';
+  l.profile=library.byBody.get(l.soft?l.id:n);
+  library.downloads(l.profile,true);
+  $('choice').closest('.part').hidden=opts.length<2;
+  $('object').title=l.soft?'Complete deformable model and solver':'Selected model, collisions, material and physical parameters';
+  $('object').querySelector('span').textContent='Download object';
+  $('sceneZip').href='/api/physics/objects?scene='+l.id;
+  $('clipDownload').href='/assets/physics/'+l.id+'.mp4';
+  const origins=l.soft?[]:['mass','sliding_friction'].map(k=>{
+    const kind=l.params?.records.find(r=>r.asset===n&&r.name===k)?.kind;
+    return ORIGIN[kind]&&{kind,description:ORIGIN[kind].join(' · ')};
+  });
+  updateBenchPanel(l,origins);
   $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections. This model can be cut in ten places; the recording has 19 cuts.'):
     'MuJoCo WASM.'+(l.liquid?' Reduced liquid model with estimated volume.':''))+' Guided grasp. Downloads include fitted values and simulation settings.';
-  $('action').textContent=l.soft?.actionLabel||scenes[l.id][3];
+  $('action').querySelector('span').textContent=l.soft?.actionLabel||scenes[l.id][3];
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
-  $('hint').textContent='Drag an object to lift and carry. Drag the table or empty space to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
-  known();stats();dirty=true;
+  if(renderer)$('hint').textContent='Drag an object to lift and carry. Drag the table or empty space to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
+  known();if(renderer)stats();dirty=true;
 }
 function sliders(){
   $('raise').value=0;$('height').textContent='0 mm';$('tilt').value=0;$('angle').textContent=lab.soft?'0%':'0°';
@@ -267,44 +336,51 @@ function reset(){
   l.rigid?.setGuard?.(false);l.soft?.reset();l.rigid?.reset();D.assembly(l);l.liquid?.reset();mass(l);l.rigid?.update(0);
   fields();sliders();hand.move(D.grip(l,l.active),false,0,true);awake=1;dirty=true;
 }
-async function load(id){
-  closeup.hide();set('scenes');canvas.hidden=false;
-  const ticket=++pending;document.body.dataset.ready='loading';show(view==='par'?'par':'live');drag=null;controls.enabled=true;
+async function load(id,item,mode){
+  closeup.hide();canvas.hidden=false;
   if(lab){dispose(lab);lab=null;}
-  $('choice').disabled=true;for(const el of document.querySelectorAll('.export a'))el.removeAttribute('href');
-  const l={id,bodies:{},group:new T.Group(),active:scenes[id][2],auto:null,held:null};
+  library.mark(item);
+  $('single').hidden=item.soft;
+  $('live').lastChild.textContent=!renderer?'Still':item.soft?'3D view':'Simulation';
+  $('live').querySelector('i').hidden=!item.soft;
+  $('status').textContent='Preparing';
+  if(!renderer){$('still').src=item.thumb;$('still').alt=item.name;$('still').hidden=false;}
+  const ticket=++pending;document.body.dataset.ready='loading';show(mode);drag=null;controls.enabled=true;
+  $('choice').disabled=true;for(const el of document.querySelectorAll('#benchLinks a:not(#all)'))el.removeAttribute('href');
+  const l={id,bodies:{},group:new T.Group(),active:item.id,auto:null,held:null};
   const params=get('/api/physics/parameters?scene='+id).catch(e=>{l.paramsError='The parameters of this scene could not be read.';return null;});
   $('readout').hidden=false;$('readout').textContent='Loading '+scenes[id][1].toLowerCase()+'…';
-  for(const a of $('scenes').children)a.setAttribute('aria-current',a.dataset.scene===id);
-  $('heading').textContent=scenes[id][0];$('category').textContent=fmt(keys.indexOf(id)+1)+'  /  '+kinds(id);
   try{
     if(id==='eggplant'||id==='bread'){
       l.soft=await makeSoft({id,group:l.group,root});l.bodies=l.soft.bodies;
     }else{
       l.model=await get(root+'data/'+id+'.json');modelGroup(l);
-      l.rigid=await makeRigid({id,group:l.group,bodies:l.bodies,model:l.model,root});
-      if(l.model.fluid.task)l.liquid=await makeLiquid({id,group:l.group,bodies:l.bodies,params:l.model.fluid,root,floorY:0});
+      if(renderer)l.rigid=await makeRigid({id,group:l.group,bodies:l.bodies,model:l.model,root});
+      if(renderer&&l.model.fluid.task)l.liquid=await makeLiquid({id,group:l.group,bodies:l.bodies,params:l.model.fluid,root,floorY:0});
     }
     await handReady;if(ticket!==pending){dispose(l);return;}
     l.params=await params;if(ticket!==pending){dispose(l);return;}
-    lab=l;scene.add(l.group);reset();home();$('choice').disabled=false;$('readout').hidden=true;if(view==='par')ledger();document.body.dataset.ready=id;
-    if(innerWidth<=1080)document.querySelector('#scenes [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    lab=l;
+    if(renderer){
+      scene.add(l.group);reset();home();
+      if(l.active!==item.id)focus(item.id);
+    }
+    else fields();
+    $('choice').disabled=false;$('readout').hidden=true;
+    if(view==='par')ledger();
+    document.body.dataset.ready=renderer?(item.soft?item.key:'simulation-'+id):'preview';
+    if(new URLSearchParams(location.search).get('view')==='materials')Materials.open();
+
   }catch(e){dispose(l);if(ticket===pending){lab=null;error(e);}}
 }
 function stats(){
   const l=lab;if(!l)return;
-  const bare=l.model?.objects.find(o=>o.id===l.active),data=[];
-  if(bare)data.push({label:l.liquid?'Dry mass':'Mass',value:(bare.mass*1000).toFixed(bare.mass<.01?2:1)+' g',from:'mass'},{label:'Friction μ',value:bare.friction.toFixed(2),from:'sliding_friction'});
+  const data=[];
   if(l.liquid)data.push(...l.liquid.metrics());
-  if(l.soft){
-    data.push(...l.soft.metrics());const kg=l.bodies[l.active]?.userData.massKg;
-    if(kg)data[0]={label:'Model mass',value:(kg*1000).toFixed(1)+' g'};
-  }
+  if(l.soft)data.push(...l.soft.metrics().slice(1));
   if(l.id==='bottle')data.push({label:'Cap travel',value:(l.twist/90).toFixed(2)+' mm'});
   if(l.rigid&&!l.liquid)data.push({label:'Height',value:Math.round(l.bodies[l.active].position.y*1000)+' mm'},{label:'Contacts',value:String(l.rigid.diagnostics.contacts)});
-  // Mass and friction carry the origin of their value: fitted from the recording, or assumed.
-  const mark=m=>{const k=m.from&&l.params?.records.find(r=>r.asset===l.active&&r.name===m.from)?.kind;return ORIGIN[k]?'<i class="k-'+k+'" title="'+ORIGIN[k][0]+' · '+ORIGIN[k][1]+'"></i>':'';};
-  const html=data.map(m=>'<div><span>'+mark(m)+m.label+'</span><b>'+m.value+'</b></div>').join('');
+  const html=data.map(m=>'<div><span>'+m.label+'</span><b>'+m.value+'</b></div>').join('');
   if($('metrics').innerHTML!==html)$('metrics').innerHTML=html;
   const working=l.auto!==null||l.soft?.diagnostics.active;
   $('release').title=l.soft?.diagnostics.active?'Finish the current cut before releasing':'Open the fingers and let go';
@@ -387,7 +463,7 @@ canvas.addEventListener('wheel',e=>{
   $('raise').value=+$('raise').value-Math.sign(e.deltaY)*10;adjust();
 },{passive:false,capture:true});
 addEventListener('keydown',e=>{
-  if(!lab||ref||/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(!renderer||!lab||ref||document.querySelector('dialog[open]')||/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
   const fn={g:grab,l:lift,r:reset,Escape:release,' ':action}[e.key];if(fn){e.preventDefault();fn();}
 });
 function step(dt){
@@ -419,8 +495,9 @@ function step(dt){
       D.move(l,p,q);
     }
   }
-  const hadTool=!!l.soft?.toolGrip;
+  const hadTool=!!l.soft?.toolGrip,cuts=l.soft?.diagnostics.cuts;
   l.rigid?.update(dt);l.soft?.update(dt);l.liquid?.update(dt);mass(l);
+  if(cuts!==l.soft?.diagnostics.cuts)fields();
   hand.move(D.grip(l,l.active),!!(l.held||l.soft?.toolGrip),dt,hadTool&&!l.soft?.toolGrip);
 }
 let last=0,read=0;
@@ -445,5 +522,7 @@ function frame(t){
   }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);if(asked.get('view')==='parameters')show('par');await open();
+if(renderer)requestAnimationFrame(frame);
+library.mount(open);
+await open();
 })().catch(e=>{console.error(e);document.getElementById('readout').textContent='3D could not start. '+e.message;});

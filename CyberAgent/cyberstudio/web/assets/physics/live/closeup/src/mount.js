@@ -22,27 +22,36 @@ export async function mount(host, { svg, words, on }) {
 
   const studio = new Studio(canvas);
   studio.patient = true;
+  // CPU-backed WebGL cannot amortize the multi-frame calibration on each switch.
+  const gl = studio.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  const cpu = info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+    && new URLSearchParams(location.search).get('quality') !== 'studio';
+  if (cpu) {
+    studio.key.shadow.mapSize.setScalar(768);
+    for (const light of [studio.rim, studio.dome]) light.shadow.mapSize.setScalar(384);
+  }
   studio.renderer.debug.checkShaderErrors = false;
   const glyph = new Glyph(svg, words), pace = new Pace(studio), hand = await loadHand(progress('hand'));
   const play = new Play(studio, hand), stage = new Stage(studio, play);
   studio.scene.add(hand.root);
 
   // ---------------------------------------------------------- objects
-  function get(k) {
+  function get(k, spec) {
     if (!kept.has(k)) {
       share.object = 0;
-      const p = import(`./objects/${k}.js`).then(m => loadObject(m.default, studio, progress('object')));
+      const source = spec ? Promise.resolve(spec) : import(`./objects/${k}.js`).then(m => m.default);
+      const p = source.then(config => loadObject(config, studio, progress('object')));
       kept.set(k, p);
       p.catch(() => kept.delete(k));
     }
     return kept.get(k);
   }
   /** Resolves to false when another object was asked for in the meantime. */
-  async function show(k) {
+  async function show(k, spec) {
     const mine = ++turn;
-    if (k === key) return true;
+    if (k === key) { canvas.classList.remove('away'); return true; }
     if (play.pressed) play.release();
-    const next = await get(k);
+    const next = await get(k, spec);
     if (mine !== turn) return false;
     if (item) {
       canvas.classList.add('away');
@@ -57,10 +66,14 @@ export async function mount(host, { svg, words, on }) {
     stage.use(item.spec);
     attend(false);
     play.update(1 / 60);
-    await studio.warm();
-    if (mine !== turn) return false;
-    stage.rehearse(() => studio.render(.016, false));
-    pace.fresh(item);
+    if (cpu) {
+      studio.render(.016, false);
+    } else {
+      await studio.warm();
+      if (mine !== turn) return false;
+      stage.rehearse(() => studio.render(.016, false));
+      pace.fresh(item);
+    }
     calm = 0;
     canvas.classList.remove('away');
     return true;
@@ -139,7 +152,7 @@ export async function mount(host, { svg, words, on }) {
   listen('webglcontextlost', e => { e.preventDefault(); pause(); on.lost(); });
   addEventListener('blur', () => { if (play.pressed && gesture) { play.release(); gesture = null; down.clear(); } }, opts);
   addEventListener('keydown', e => {
-    if (!running || !item || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('a, button, input, select, textarea')) return;
+    if (!running || !item || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('a, button, input, select, textarea')) return;
     const mode = { 1: 'hold', 2: 'pinch', 3: 'touch' }[e.key];
     if (mode) setMode(mode);
     else if (e.key === ' ') { e.preventDefault(); if (!e.repeat) toggle(); }
@@ -148,11 +161,29 @@ export async function mount(host, { svg, words, on }) {
   function setMode(mode) { play.setMode(mode); resting = null; calm = 0; tell(); }
   function toggle() { if (item) play.pressed ? play.release() : play.press(); }
 
+  function commandLiquid(degrees, spray = false) {
+    const liquid = item?.liquid;
+    if (!liquid || !running || (spray && !liquid.shape.spray)) return;
+    if (play.mode === 'touch') setMode('hold');
+    if (!play.pressed && (spray || degrees > 0)) {
+      attend(false);
+      play.press();
+    }
+    liquid.sloshTime = null;
+    liquid.directed = true;
+    liquid.targetDeg = T.MathUtils.clamp(Number(degrees) || 0, 0, 125);
+    if (spray) liquid.armed = true;
+    calm = 0;
+    tell();
+  }
+
   // ---------------------------------------------------------- frames
   function fit() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    studio.resize(w, h, pace.ratio(w, h));
+    const ratio = pace.ratio(w, h);
+    if (cpu) studio.liveScale = 1;
+    studio.resize(w, h, cpu ? Math.min(ratio, Math.sqrt(285000 / (w * h))) : ratio);
     if (item) stage.show();
     calm = 0;
   }
@@ -163,7 +194,7 @@ export async function mount(host, { svg, words, on }) {
     const { body, spec } = item, { state, mode } = play;
     swing.copy(body.rest).invert().premultiply(body.q);
     const up = new T.Vector3(0, 1, 0).applyQuaternion(swing);
-    on.state({ key, name: spec.name, mode, tip: spec.tips[mode] ?? '', pressed: play.pressed, mass: spec.mass,
+    on.state({ key, name: spec.name, mode, liquid: item.liquid?.state ?? null, tip: spec.tips[mode] ?? '', pressed: play.pressed, mass: body.mass,
       doing: state === 'hold' ? 'holding' : state === 'reach' ? 'closing' : state === 'open' ? 'letting go' : mode === 'touch' && play.stroking > .5 ? play.pressed ? 'pressing' : 'stroking' : 'ready',
       height: Math.max(0, body.lowest()), tilt: T.MathUtils.radToDeg(Math.acos(T.MathUtils.clamp(up.y, -1, 1))) });
   }
@@ -176,7 +207,9 @@ export async function mount(host, { svg, words, on }) {
     const moved = Math.max(stage.update(dt), play.update(dt));
     calm = moved > 2.5e-5 ? 0 : calm + 1;
     const quiet = calm > 3;
-    if (!(quiet && studio.settled)) { studio.render(dt, quiet); pace.tick(gap, quiet); }
+    if (cpu) {
+      if (!quiet || calm === 4) studio.render(dt, false);
+    } else if (!(quiet && studio.settled)) { studio.render(dt, quiet); pace.tick(gap, quiet); }
     glyph.show(play);
     if (now - told > 90) { told = now; tell(); }
     const over = gesture === 'orbit' || gesture === 'two' ? 3 : play.pressed ? 2 : play.idle || !play.over() ? 0 : 1;
@@ -190,14 +223,23 @@ export async function mount(host, { svg, words, on }) {
   function resume() {
     if (running) return;
     running = true;
+    if (item) tell();
     fit();
     loop = requestAnimationFrame(t => { last = t - 16; frame(t); });
   }
 
   return {
     canvas, show, setMode, toggle, pause, resume,
+    setTilt(degrees) { commandLiquid(degrees); },
+    spray() { commandLiquid(item?.liquid?.targetDeg ?? 0, true); },
+    slosh() {
+      if (!item?.liquid?.shape.sealed || !running) return;
+      commandLiquid(30);
+      item.liquid.sloshTime = 0;
+      tell();
+    },
     /** Stands the object back where it began, with an empty hand and the first view. */
-    reset() { if (!item) return; play.use(item); stage.use(item.spec); attend(false); calm = 0; },
+    reset() { if (!item) return; play.use(item); stage.use(item.spec); attend(false); calm = 0; tell(); },
     view() { stage.reset(); calm = 0; },
     cancel() { turn++; },
     get inside() { return { studio, play, stage, item, key, calm }; },

@@ -1,0 +1,1916 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "sprayer16",
+  "name": "Pump dispenser",
+  "dimensions_mm": [
+    103,
+    183,
+    68
+  ],
+  "shell_mass_kg": 0.201,
+  "material": "Amber glass · white polymer",
+  "friction": 0.46,
+  "scenes": [
+    "174226",
+    "164442"
+  ],
+  "grip_mm": [
+    40,
+    111,
+    0
+  ],
+  "contact_mm": [
+    -51.5,
+    151,
+    0
+  ],
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "volume_ml": 51,
+  "liquid": "Seasoning",
+  "density_kg_m3": 1100,
+  "viscosity_pa_s": 0.0035,
+  "surface_tension_n_m": 0.049,
+  "vessel": {
+    "profile": [
+      [
+        4,
+        27.8
+      ],
+      [
+        8,
+        30
+      ],
+      [
+        14,
+        30.6
+      ],
+      [
+        102,
+        30.6
+      ],
+      [
+        108,
+        29
+      ],
+      [
+        112,
+        24
+      ],
+      [
+        118,
+        20
+      ],
+      [
+        141,
+        17
+      ],
+      [
+        161,
+        8
+      ],
+      [
+        168,
+        8
+      ],
+      [
+        181,
+        29
+      ]
+    ],
+    "center": [
+      -17.5,
+      0
+    ],
+    "outlet": [
+      -51.5,
+      151,
+      0
+    ],
+    "radius_mm": 0.65,
+    "sealed": false,
+    "color": "#a5661d",
+    "nozzle": [
+      -51.5,
+      151,
+      0
+    ],
+    "direction": [
+      -0.9848,
+      -0.17365,
+      0
+    ],
+    "spray": true
+  },
+  "mass_source": "Prior based on material and scale",
+  "friction_source": "Object-side material prior",
+  "dimensions_source": "Visual estimate matched to reference objects",
+  "shape": "sprayer",
+  "radius_mm": 34,
+  "fill_port_mm": [
+    -17.5,
+    183,
+    0
+  ],
+  "handle_segment_mm": [
+    [
+      40,
+      85,
+      0
+    ],
+    [
+      40,
+      147,
+      0
+    ]
+  ],
+  "trigger_mm": [
+    34,
+    163,
+    0
+  ],
+  "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+  "mass_kg": 0.2571,
+  "model": "models/sprayer16.glb",
+  "thumbnail": "thumbs/sprayer16.webp",
+  "blend": "blend/sprayer16.blend",
+  "parameters": "parameters/sprayer16.json",
+  "body_ids": [
+    "sprayer16"
+  ],
+  "scene": "174226",
+  "frame_range": [
+    394,
+    693
+  ],
+  "video": "video/174226.mp4",
+  "download": "scenes/174226.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    -0.0175,
+    0.0915,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.0007831549838399999,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.00013130631768000002,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0007831549838399999
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0561,
+  "collision_parts": 14,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.0175
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0915
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body and static initial payload",
+  "source_asset_id": "sprayer16",
+  "fluid": {
+    "volume_ml": 51,
+    "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+    "density_kg_m3": 1100,
+    "viscosity_pa_s": 0.0035,
+    "surface_tension_n_m": 0.049,
+    "mass_kg": 0.0561,
+    "sealed": false,
+    "material_source": "Material priors, no independent viscometer or density measurement",
+    "vessel": {
+      "profile": [
+        [
+          4,
+          27.8
+        ],
+        [
+          8,
+          30
+        ],
+        [
+          14,
+          30.6
+        ],
+        [
+          102,
+          30.6
+        ],
+        [
+          108,
+          29
+        ],
+        [
+          112,
+          24
+        ],
+        [
+          118,
+          20
+        ],
+        [
+          141,
+          17
+        ],
+        [
+          161,
+          8
+        ],
+        [
+          168,
+          8
+        ],
+        [
+          181,
+          29
+        ]
+      ],
+      "center": [
+        -17.5,
+        0
+      ],
+      "outlet": [
+        -51.5,
+        151,
+        0
+      ],
+      "radius_mm": 0.65,
+      "sealed": false,
+      "color": "#a5661d",
+      "nozzle": [
+        -51.5,
+        151,
+        0
+      ],
+      "direction": [
+        -0.9848,
+        -0.17365,
+        0
+      ],
+      "spray": true
+    },
+    "solver": "Metered spray model",
+    "role": "source",
+    "coverage": "Plume direction and liquid identity are inferred. Standalone model stores the nominal fill and nozzle parameters.",
+    "model": "Tactile-event spray estimate, ballistic droplets with linear drag",
+    "emitter_speed_m_s": 1.69,
+    "downward_speed_m_s": 0.24,
+    "linear_drag_s_inv": 2.1,
+    "pulse_ml": 0.65,
+    "pulse_frames": [
+      529,
+      574,
+      613,
+      663
+    ],
+    "material": "Unverified amber seasoning",
+    "fit": "Trigger candidates from touch only. Resolution insufficient for flow or dose calibration.",
+    "final_inventory_ml": [
+      48.4,
+      4.440892098500626e-16,
+      2.6000000000000005,
+      0.0,
+      0.0
+    ],
+    "final_ml": {
+      "source": 48.4,
+      "air": 4.440892098500626e-16,
+      "receiver": 2.6000000000000005,
+      "missed": 0.0,
+      "invalid": 0.0
+    }
+  },
+  "variants": [
+    {
+      "id": "sprayer16",
+      "name": "Pump dispenser",
+      "dimensions_mm": [
+        103,
+        183,
+        68
+      ],
+      "shell_mass_kg": 0.201,
+      "material": "Amber glass · white polymer",
+      "friction": 0.46,
+      "scenes": [
+        "174226",
+        "164442"
+      ],
+      "grip_mm": [
+        40,
+        111,
+        0
+      ],
+      "contact_mm": [
+        -51.5,
+        151,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 51,
+      "liquid": "Seasoning",
+      "density_kg_m3": 1100,
+      "viscosity_pa_s": 0.0035,
+      "surface_tension_n_m": 0.049,
+      "vessel": {
+        "profile": [
+          [
+            4,
+            27.8
+          ],
+          [
+            8,
+            30
+          ],
+          [
+            14,
+            30.6
+          ],
+          [
+            102,
+            30.6
+          ],
+          [
+            108,
+            29
+          ],
+          [
+            112,
+            24
+          ],
+          [
+            118,
+            20
+          ],
+          [
+            141,
+            17
+          ],
+          [
+            161,
+            8
+          ],
+          [
+            168,
+            8
+          ],
+          [
+            181,
+            29
+          ]
+        ],
+        "center": [
+          -17.5,
+          0
+        ],
+        "outlet": [
+          -51.5,
+          151,
+          0
+        ],
+        "radius_mm": 0.65,
+        "sealed": false,
+        "color": "#a5661d",
+        "nozzle": [
+          -51.5,
+          151,
+          0
+        ],
+        "direction": [
+          -0.9848,
+          -0.17365,
+          0
+        ],
+        "spray": true
+      },
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "sprayer",
+      "radius_mm": 34,
+      "fill_port_mm": [
+        -17.5,
+        183,
+        0
+      ],
+      "handle_segment_mm": [
+        [
+          40,
+          85,
+          0
+        ],
+        [
+          40,
+          147,
+          0
+        ]
+      ],
+      "trigger_mm": [
+        34,
+        163,
+        0
+      ],
+      "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+      "mass_kg": 0.2571,
+      "model": "models/sprayer16.glb",
+      "thumbnail": "thumbs/sprayer16.webp",
+      "blend": "blend/sprayer16.blend",
+      "parameters": "parameters/sprayer16.json",
+      "body_ids": [
+        "sprayer16"
+      ],
+      "scene": "174226",
+      "frame_range": [
+        394,
+        693
+      ],
+      "video": "video/174226.mp4",
+      "download": "scenes/174226.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.0175,
+        0.0915,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0007831549838399999,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00013130631768000002,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0007831549838399999
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0561,
+      "collision_parts": 14,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.0175
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0915
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "sprayer16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0855 0",
+          "size": "0.0299 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0805 0",
+          "size": "0.0313 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0335 0",
+          "size": "0.0316 0.044",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0135 0",
+          "size": "0.0308 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0185 0",
+          "size": "0.0275 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0235 0",
+          "size": "0.023 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_005",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.038 0",
+          "size": "0.0195 0.0115",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_006",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0595 0",
+          "size": "0.0135 0.01",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_007",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.073 0",
+          "size": "0.009 0.0035",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_008",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.083 0",
+          "size": "0.0195 0.0065",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_009",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.009 0.0585 0",
+          "size": "0.023 0.011 0.014",
+          "euler": "0 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_010",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0895 0",
+          "size": "0.029 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_011",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.057 0.02 0",
+          "size": "0.008 0.038 0.01",
+          "euler": "0 0 -5",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_012",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.045 0.057 0",
+          "size": "0.017 0.009 0.011",
+          "euler": "0 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_013",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0975 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.174226.sprayer16.mass",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "mass",
+          "value": 0.2571,
+          "unit": "kg",
+          "kind": "derived",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.sliding_friction",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "sliding_friction",
+          "value": 0.46,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.extent_x",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "extent_x",
+          "value": 0.10300000000000001,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.extent_y",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "extent_y",
+          "value": 0.183,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.extent_z",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "extent_z",
+          "value": 0.068,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.initial_volume",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "initial_volume",
+          "value": 5.1e-05,
+          "unit": "m³",
+          "kind": "prior",
+          "evidence": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.density",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "density",
+          "value": 1100,
+          "unit": "kg/m³",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.dynamic_viscosity",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "dynamic_viscosity",
+          "value": 0.0035,
+          "unit": "Pa·s",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.surface_tension",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "surface_tension",
+          "value": 0.049,
+          "unit": "N/m",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.wrench_gain",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.174226.sprayer16.wrench_damping_ratio",
+          "asset": "sprayer16",
+          "scene": "174226",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": {
+        "volume_ml": 51,
+        "volume_source": "Fill-height prior from left wrist. Liquid identity is uncertain.",
+        "density_kg_m3": 1100,
+        "viscosity_pa_s": 0.0035,
+        "surface_tension_n_m": 0.049,
+        "mass_kg": 0.0561,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              4,
+              27.8
+            ],
+            [
+              8,
+              30
+            ],
+            [
+              14,
+              30.6
+            ],
+            [
+              102,
+              30.6
+            ],
+            [
+              108,
+              29
+            ],
+            [
+              112,
+              24
+            ],
+            [
+              118,
+              20
+            ],
+            [
+              141,
+              17
+            ],
+            [
+              161,
+              8
+            ],
+            [
+              168,
+              8
+            ],
+            [
+              181,
+              29
+            ]
+          ],
+          "center": [
+            -17.5,
+            0
+          ],
+          "outlet": [
+            -51.5,
+            151,
+            0
+          ],
+          "radius_mm": 0.65,
+          "sealed": false,
+          "color": "#a5661d",
+          "nozzle": [
+            -51.5,
+            151,
+            0
+          ],
+          "direction": [
+            -0.9848,
+            -0.17365,
+            0
+          ],
+          "spray": true
+        },
+        "solver": "Metered spray model",
+        "role": "source",
+        "coverage": "Plume direction and liquid identity are inferred. Standalone model stores the nominal fill and nozzle parameters.",
+        "model": "Tactile-event spray estimate, ballistic droplets with linear drag",
+        "emitter_speed_m_s": 1.69,
+        "downward_speed_m_s": 0.24,
+        "linear_drag_s_inv": 2.1,
+        "pulse_ml": 0.65,
+        "pulse_frames": [
+          529,
+          574,
+          613,
+          663
+        ],
+        "material": "Unverified amber seasoning",
+        "fit": "Trigger candidates from touch only. Resolution insufficient for flow or dose calibration.",
+        "final_inventory_ml": [
+          48.4,
+          4.440892098500626e-16,
+          2.6000000000000005,
+          0.0,
+          0.0
+        ],
+        "final_ml": {
+          "source": 48.4,
+          "air": 4.440892098500626e-16,
+          "receiver": 2.6000000000000005,
+          "missed": 0.0,
+          "invalid": 0.0
+        }
+      },
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 268,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": 9.083143056808279,
+          "p95_overlap_mm": 0.0,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 260
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.018677501841936877,
+          "rotation_rms_deg": 0.00622571223602465,
+          "objective": 0.02699666539889374
+        },
+        "position_fit_median_mm": 0.013108879562714781,
+        "position_fit_p95_mm": 0.035384514361698746,
+        "mesh_contact": {
+          "n": 268,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.7302624583244324,
+          "p95": 0.0,
+          "sep2": 2,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 2.3572564125061035,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 60.983747636630056,
+            "p95": 64.06190196811713,
+            "max": 68.2923126732293
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.7302624583244324,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 408
+          },
+          "active_median_gap_mm": 1.467284917831421,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 3.496838288804372,
+            "p95_step_mm": 1.7188907272841083,
+            "frame_pair": [
+              465,
+              466
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sprayer16",
+      "name": "Pump dispenser",
+      "dimensions_mm": [
+        103,
+        183,
+        68
+      ],
+      "shell_mass_kg": 0.201,
+      "material": "Amber glass · white polymer",
+      "friction": 0.46,
+      "scenes": [
+        "174226",
+        "164442"
+      ],
+      "grip_mm": [
+        40,
+        111,
+        0
+      ],
+      "contact_mm": [
+        -51.5,
+        151,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": 0.0,
+      "liquid": "Soy sauce",
+      "density_kg_m3": 1150,
+      "viscosity_pa_s": 0.0035,
+      "surface_tension_n_m": 0.052,
+      "vessel": {
+        "profile": [
+          [
+            4,
+            27.8
+          ],
+          [
+            8,
+            30
+          ],
+          [
+            14,
+            30.6
+          ],
+          [
+            102,
+            30.6
+          ],
+          [
+            108,
+            29
+          ],
+          [
+            112,
+            24
+          ],
+          [
+            118,
+            20
+          ],
+          [
+            141,
+            17
+          ],
+          [
+            161,
+            8
+          ],
+          [
+            168,
+            8
+          ],
+          [
+            181,
+            29
+          ]
+        ],
+        "center": [
+          -17.5,
+          0
+        ],
+        "outlet": [
+          -51.5,
+          151,
+          0
+        ],
+        "radius_mm": 0.65,
+        "sealed": false,
+        "color": "#a5661d",
+        "nozzle": [
+          -51.5,
+          151,
+          0
+        ],
+        "direction": [
+          -0.9848,
+          -0.17365,
+          0
+        ],
+        "spray": true
+      },
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "sprayer",
+      "radius_mm": 34,
+      "fill_port_mm": [
+        -17.5,
+        183,
+        0
+      ],
+      "handle_segment_mm": [
+        [
+          40,
+          85,
+          0
+        ],
+        [
+          40,
+          147,
+          0
+        ]
+      ],
+      "trigger_mm": [
+        34,
+        163,
+        0
+      ],
+      "volume_source": "Empty receiver prior for this take",
+      "mass_kg": 0.201,
+      "model": "models/sprayer16.glb",
+      "thumbnail": "thumbs/sprayer16.webp",
+      "blend": "blend/sprayer16.blend",
+      "parameters": "parameters/sprayer16.json",
+      "body_ids": [
+        "sprayer16"
+      ],
+      "scene": "164442",
+      "frame_range": [
+        552,
+        851
+      ],
+      "video": "video/164442.mp4",
+      "download": "scenes/164442.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        -0.0175,
+        0.0915,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0006122681903999999,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00010265488080000002,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0006122681903999999
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 14,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.0175
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0915
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body and static initial payload",
+      "source_asset_id": "sprayer16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0855 0",
+          "size": "0.0299 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0805 0",
+          "size": "0.0313 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0335 0",
+          "size": "0.0316 0.044",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0135 0",
+          "size": "0.0308 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0185 0",
+          "size": "0.0275 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_004",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0235 0",
+          "size": "0.023 0.003",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_005",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.038 0",
+          "size": "0.0195 0.0115",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_006",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0595 0",
+          "size": "0.0135 0.01",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_007",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.073 0",
+          "size": "0.009 0.0035",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_008",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.083 0",
+          "size": "0.0195 0.0065",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_009",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.009 0.0585 0",
+          "size": "0.023 0.011 0.014",
+          "euler": "0 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_010",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.0895 0",
+          "size": "0.029 0.002",
+          "euler": "90 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_011",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.057 0.02 0",
+          "size": "0.008 0.038 0.01",
+          "euler": "0 0 -5",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_012",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.045 0.057 0",
+          "size": "0.017 0.009 0.011",
+          "euler": "0 0 0",
+          "friction": "0.46 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "sprayer16_contact_013",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0975 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.164442.sprayer16.mass",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "mass",
+          "value": 0.201,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.sliding_friction",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "sliding_friction",
+          "value": 0.46,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.extent_x",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "extent_x",
+          "value": 0.10300000000000001,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.extent_y",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "extent_y",
+          "value": 0.183,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.extent_z",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "extent_z",
+          "value": 0.068,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.initial_volume",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "initial_volume",
+          "value": 0.0,
+          "unit": "m³",
+          "kind": "prior",
+          "evidence": "Empty receiver prior for this take",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.density",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "density",
+          "value": 1150,
+          "unit": "kg/m³",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.dynamic_viscosity",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "dynamic_viscosity",
+          "value": 0.0035,
+          "unit": "Pa·s",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164442.sprayer16.surface_tension",
+          "asset": "sprayer16",
+          "scene": "164442",
+          "name": "surface_tension",
+          "value": 0.052,
+          "unit": "N/m",
+          "kind": "prior",
+          "evidence": "Material priors, no independent viscometer or density measurement",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": {
+        "volume_ml": 0.0,
+        "volume_source": "Empty receiver prior for this take",
+        "density_kg_m3": 1150,
+        "viscosity_pa_s": 0.0035,
+        "surface_tension_n_m": 0.052,
+        "mass_kg": 0.0,
+        "sealed": false,
+        "material_source": "Material priors, no independent viscometer or density measurement",
+        "vessel": {
+          "profile": [
+            [
+              4,
+              27.8
+            ],
+            [
+              8,
+              30
+            ],
+            [
+              14,
+              30.6
+            ],
+            [
+              102,
+              30.6
+            ],
+            [
+              108,
+              29
+            ],
+            [
+              112,
+              24
+            ],
+            [
+              118,
+              20
+            ],
+            [
+              141,
+              17
+            ],
+            [
+              161,
+              8
+            ],
+            [
+              168,
+              8
+            ],
+            [
+              181,
+              29
+            ]
+          ],
+          "center": [
+            -17.5,
+            0
+          ],
+          "outlet": [
+            -51.5,
+            151,
+            0
+          ],
+          "radius_mm": 0.65,
+          "sealed": false,
+          "color": "#a5661d",
+          "nozzle": [
+            -51.5,
+            151,
+            0
+          ],
+          "direction": [
+            -0.9848,
+            -0.17365,
+            0
+          ],
+          "spray": true
+        },
+        "solver": "Receiving aperture",
+        "role": "receiver",
+        "coverage": "This take models incoming liquid at the filling port. The standalone mesh carries the later nominal payload."
+      },
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame.",
+    "The free-body model and its visual mesh carry a fixed initial fill. Each action may use a different fill. Fluid material properties are priors."
+  ],
+  "visual_materials": [
+    {
+      "name": "Amber glass",
+      "source_name": "Amber glass",
+      "hex": "#bd802e",
+      "roughness": 0.135,
+      "metalness": 0,
+      "opacity": 0.45,
+      "texture": false,
+      "area_fraction": 0.493774085,
+      "role": "solid"
+    },
+    {
+      "name": "White pump housing",
+      "source_name": "White pump housing",
+      "hex": "#eeefeb",
+      "roughness": 0.32,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.381151948,
+      "role": "solid"
+    },
+    {
+      "name": "Seasoning",
+      "source_name": "Seasoning",
+      "hex": "#a5661d",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.74,
+      "texture": false,
+      "area_fraction": 0.077049414,
+      "role": "liquid"
+    },
+    {
+      "name": "Silicone gasket",
+      "source_name": "Silicone gasket",
+      "hex": "#cecac2",
+      "roughness": 0.52,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.025071224,
+      "role": "solid"
+    },
+    {
+      "name": "Butter-yellow trigger",
+      "source_name": "Butter-yellow trigger",
+      "hex": "#ffe499",
+      "roughness": 0.24,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.02216285,
+      "role": "solid"
+    },
+    {
+      "name": "Stainless nozzle",
+      "source_name": "Stainless nozzle",
+      "hex": "#a5acaa",
+      "roughness": 0.2,
+      "metalness": 0.88,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.000764529,
+      "role": "solid"
+    },
+    {
+      "name": "Orifice",
+      "source_name": "Orifice",
+      "hex": "#413f3b",
+      "roughness": 0.48,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 2.595e-05,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Amber glass",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Silicone gasket",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_02.obj",
+      "material": "White pump housing",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_03.obj",
+      "material": "Butter-yellow trigger",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_04.obj",
+      "material": "Stainless nozzle",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_05.obj",
+      "material": "Orifice",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/liquid.obj",
+      "material": "Seasoning",
+      "role": "liquid"
+    }
+  ]
+}

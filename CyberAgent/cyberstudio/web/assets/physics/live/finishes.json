@@ -1,0 +1,1467 @@
+{
+  "capture-board": [
+    {
+      "name": "Satin-oiled bamboo",
+      "source_name": "Bamboo | satin oil & mineral grain",
+      "hex": "#dfb489",
+      "roughness": 0.41,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "capture-bottle": [
+    {
+      "name": "Warm white powder coat",
+      "source_name": "Warm white · powder coat",
+      "hex": "#f3ede3",
+      "roughness": 0.41,
+      "metalness": 0.08,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.700373978,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Liquid | bottle",
+      "hex": "#9ed9ed",
+      "roughness": 0.089,
+      "metalness": 0.055,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.159777413,
+      "role": "liquid",
+      "transmission": 0.65,
+      "ior": 1.333
+    },
+    {
+      "name": "Honey copolyester",
+      "source_name": "Smoke honey · copolyester",
+      "hex": "#cdab86",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.6,
+      "texture": false,
+      "area_fraction": 0.086851,
+      "role": "solid"
+    },
+    {
+      "name": "Tobacco loop",
+      "source_name": "Tobacco loop",
+      "hex": "#543929",
+      "roughness": 0.69,
+      "metalness": 0.06,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.019334547,
+      "role": "solid"
+    },
+    {
+      "name": "Graphite inset",
+      "source_name": "Graphite inset",
+      "hex": "#181922",
+      "roughness": 0.365,
+      "metalness": 0.14,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.018388234,
+      "role": "solid"
+    },
+    {
+      "name": "Matte print panel",
+      "source_name": "Matte information panel",
+      "hex": "#908b89",
+      "roughness": 0.365,
+      "metalness": 0.25,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.008432616,
+      "role": "solid"
+    },
+    {
+      "name": "Champagne trim",
+      "source_name": "Champagne trim",
+      "hex": "#c8af95",
+      "roughness": 0.2,
+      "metalness": 0.82,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.006842212,
+      "role": "solid"
+    }
+  ],
+  "capture-bowl": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "capture-box": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e6d6c1",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.61673418,
+      "role": "solid"
+    },
+    {
+      "name": "Pearl wheat fiber",
+      "source_name": "Wheat fiber  |  pearl ridge",
+      "hex": "#e2d2be",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.38326582,
+      "role": "solid"
+    }
+  ],
+  "capture-chopstick": [
+    {
+      "name": "Ivory glaze",
+      "source_name": "Single utensil  |  ivory glaze",
+      "hex": "#f0eee8",
+      "roughness": 0.26,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "capture-cooking": [
+    {
+      "name": "Umber glass",
+      "source_name": "Umber · tinted glass",
+      "hex": "#9f5424",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.62,
+      "texture": false,
+      "area_fraction": 0.628870408,
+      "role": "solid"
+    },
+    {
+      "name": "Cooking wine",
+      "source_name": "Liquid | cooking",
+      "hex": "#c46b2d",
+      "roughness": 0.089,
+      "metalness": 0.055,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.256231184,
+      "role": "liquid",
+      "transmission": 0.36,
+      "ior": 1.333
+    },
+    {
+      "name": "Uncoated ivory label",
+      "source_name": "Uncoated ivory label",
+      "hex": "#ebe8e3",
+      "roughness": 0.365,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.057980758,
+      "role": "solid"
+    },
+    {
+      "name": "Sunflower closure",
+      "source_name": "Sunflower closure",
+      "hex": "#ffdf18",
+      "roughness": 0.365,
+      "metalness": 0.02,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.048921831,
+      "role": "solid"
+    },
+    {
+      "name": "Dark tamper band",
+      "source_name": "Dark tamper band",
+      "hex": "#3a291e",
+      "roughness": 0.365,
+      "metalness": 0.15,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.003824074,
+      "role": "solid"
+    },
+    {
+      "name": "Oxblood foil",
+      "source_name": "Oxblood foil",
+      "hex": "#7e2418",
+      "roughness": 0.245,
+      "metalness": 0.05,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.002851553,
+      "role": "solid"
+    },
+    {
+      "name": "Hot gold",
+      "source_name": "Hot gold",
+      "hex": "#dfab4b",
+      "roughness": 0.245,
+      "metalness": 0.72,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.001320192,
+      "role": "solid"
+    }
+  ],
+  "capture-dispenser": [
+    {
+      "name": "Amber reservoir",
+      "source_name": "Amber reservoir",
+      "hex": "#9f582c",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.68,
+      "texture": false,
+      "area_fraction": 0.514314038,
+      "role": "solid"
+    },
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f0f0ef",
+      "roughness": 0.29,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.47309603,
+      "role": "solid"
+    },
+    {
+      "name": "Pale gold switch",
+      "source_name": "Pale gold switch",
+      "hex": "#fce7a6",
+      "roughness": 0.245,
+      "metalness": 0.03,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.012589931,
+      "role": "solid"
+    }
+  ],
+  "capture-keys": [
+    {
+      "name": "Satin nickel silver",
+      "source_name": "Nickel silver  |  satin alloy",
+      "hex": "#d4d1c7",
+      "roughness": 0.235,
+      "metalness": 0.88,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.851787442,
+      "role": "solid",
+      "source_names": [
+        "Nickel silver  |  satin alloy",
+        "Nickel silver  |  satin alloy.001",
+        "Nickel silver  |  satin alloy.002"
+      ]
+    },
+    {
+      "name": "Milled keyway",
+      "source_name": "Keyway  |  milled grooves",
+      "hex": "#959ba3",
+      "roughness": 0.365,
+      "metalness": 0.87,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.09549908,
+      "role": "solid",
+      "source_names": [
+        "Keyway  |  milled grooves",
+        "Keyway  |  milled grooves.001",
+        "Keyway  |  milled grooves.002"
+      ]
+    },
+    {
+      "name": "Polished nickel ring",
+      "source_name": "Split ring  |  polished nickel",
+      "hex": "#d8d8d6",
+      "roughness": 0.235,
+      "metalness": 0.88,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.052713479,
+      "role": "solid"
+    }
+  ],
+  "capture-phones": [
+    {
+      "name": "Porcelain-white glaze",
+      "source_name": "Earbuds | glazed porcelain white",
+      "hex": "#eff2f6",
+      "roughness": 0.218,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.983030072,
+      "role": "solid"
+    },
+    {
+      "name": "Graphite lid trim",
+      "source_name": "Lid | graphite shadow",
+      "hex": "#727377",
+      "roughness": 0.365,
+      "metalness": 0.12,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.008347581,
+      "role": "solid"
+    },
+    {
+      "name": "Dark oxide socket",
+      "source_name": "Socket | dark oxide",
+      "hex": "#3c3e44",
+      "roughness": 0.365,
+      "metalness": 0.56,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.008347268,
+      "role": "solid"
+    },
+    {
+      "name": "Smoked glass indicator",
+      "source_name": "Indicator | smoked glass",
+      "hex": "#86a69a",
+      "roughness": 0.365,
+      "metalness": 0.03,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.000275079,
+      "role": "solid"
+    }
+  ],
+  "capture-plum": [
+    {
+      "name": "Molded flint glass",
+      "source_name": "Flint · moulded glass",
+      "hex": "#e8f4fc",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.158,
+      "texture": false,
+      "area_fraction": 0.796514338,
+      "role": "solid"
+    },
+    {
+      "name": "Plum wine",
+      "source_name": "Liquid | plum",
+      "hex": "#e69435",
+      "roughness": 0.089,
+      "metalness": 0.055,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.189392777,
+      "role": "liquid",
+      "transmission": 0.36,
+      "ior": 1.333
+    },
+    {
+      "name": "Gold base trim",
+      "source_name": "Golden heel detail",
+      "hex": "#c29334",
+      "roughness": 0.365,
+      "metalness": 0.78,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.014092885,
+      "role": "solid"
+    }
+  ],
+  "capture-tray": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-basin": [
+    {
+      "name": "Saffron finish",
+      "source_name": "Saffron wash basin",
+      "hex": "#f3c757",
+      "roughness": 0.3,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-blade_a": [
+    {
+      "name": "Brushed nickel",
+      "source_name": "Brushed nickel",
+      "hex": "#ded7c4",
+      "roughness": 0.33,
+      "metalness": 0.84,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.899185141,
+      "role": "solid"
+    },
+    {
+      "name": "Milled groove",
+      "source_name": "Milled groove",
+      "hex": "#7e7973",
+      "roughness": 0.36,
+      "metalness": 0.78,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.100814859,
+      "role": "solid"
+    }
+  ],
+  "part-blade_b": [
+    {
+      "name": "Brushed nickel",
+      "source_name": "Brushed nickel",
+      "hex": "#cec7b5",
+      "roughness": 0.33,
+      "metalness": 0.84,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.899185141,
+      "role": "solid"
+    },
+    {
+      "name": "Milled groove",
+      "source_name": "Milled groove",
+      "hex": "#7e7973",
+      "roughness": 0.36,
+      "metalness": 0.78,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.100814859,
+      "role": "solid"
+    }
+  ],
+  "part-blade_c": [
+    {
+      "name": "Brushed nickel",
+      "source_name": "Brushed nickel",
+      "hex": "#d1cdc2",
+      "roughness": 0.33,
+      "metalness": 0.84,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.899185141,
+      "role": "solid"
+    },
+    {
+      "name": "Milled groove",
+      "source_name": "Milled groove",
+      "hex": "#7e7973",
+      "roughness": 0.36,
+      "metalness": 0.78,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.100814859,
+      "role": "solid"
+    }
+  ],
+  "part-bottle": [
+    {
+      "name": "Clear PET",
+      "source_name": "PET",
+      "hex": "#eaf6fe",
+      "roughness": 0.095,
+      "metalness": 0.055,
+      "opacity": 0.185,
+      "texture": false,
+      "area_fraction": 0.412602827,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Liquid",
+      "hex": "#97d3e7",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.65,
+      "texture": false,
+      "area_fraction": 0.364919043,
+      "role": "liquid"
+    },
+    {
+      "name": "Green label",
+      "source_name": "Green label",
+      "hex": "#166a4d",
+      "roughness": 0.28,
+      "metalness": 0.05,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.156994953,
+      "role": "solid"
+    },
+    {
+      "name": "Molded ridges",
+      "source_name": "Mould ridges",
+      "hex": "#f1f9fd",
+      "roughness": 0.14,
+      "metalness": 0.12,
+      "opacity": 0.245,
+      "texture": false,
+      "area_fraction": 0.031828419,
+      "role": "solid"
+    },
+    {
+      "name": "Lettering",
+      "source_name": "Lettering",
+      "hex": "#f7fdf6",
+      "roughness": 0.3,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.014527623,
+      "role": "solid"
+    },
+    {
+      "name": "Fine line",
+      "source_name": "Fine line",
+      "hex": "#4baa84",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.008818953,
+      "role": "solid"
+    },
+    {
+      "name": "Tamper ring",
+      "source_name": "Tamper ring",
+      "hex": "#f8faf8",
+      "roughness": 0.37,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.007236532,
+      "role": "solid"
+    },
+    {
+      "name": "Barcode",
+      "source_name": "Barcode",
+      "hex": "#2c5250",
+      "roughness": 0.4,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.00307165,
+      "role": "solid"
+    }
+  ],
+  "part-bread": [
+    {
+      "name": "Bread crumb",
+      "source_name": "crumb.jpg",
+      "hex": "#ecca97",
+      "roughness": 0.91,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.833250538,
+      "role": "solid"
+    },
+    {
+      "name": "Bread crust",
+      "source_name": "crust.jpg",
+      "hex": "#b05b22",
+      "roughness": 0.76,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.166749462,
+      "role": "solid"
+    }
+  ],
+  "part-cap": [
+    {
+      "name": "Ribbed HDPE",
+      "source_name": "Ribbed HDPE",
+      "hex": "#f8faf8",
+      "roughness": 0.37,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.943521018,
+      "role": "solid"
+    },
+    {
+      "name": "Print",
+      "source_name": "Print",
+      "hex": "#21a46c",
+      "roughness": 0.38,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.045386377,
+      "role": "solid"
+    },
+    {
+      "name": "Ink",
+      "source_name": "Ink",
+      "hex": "#2c5250",
+      "roughness": 0.4,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.011092605,
+      "role": "solid"
+    }
+  ],
+  "part-closure": [
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f0f0ef",
+      "roughness": 0.235,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.674765301,
+      "role": "solid"
+    },
+    {
+      "name": "Charcoal seal",
+      "source_name": "Charcoal seal",
+      "hex": "#211e1f",
+      "roughness": 0.28,
+      "metalness": 0.05,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.254337836,
+      "role": "solid"
+    },
+    {
+      "name": "Amber glass",
+      "source_name": "Amber glass",
+      "hex": "#76441f",
+      "roughness": 0.17,
+      "metalness": 0.09,
+      "opacity": 0.27,
+      "texture": false,
+      "area_fraction": 0.070896862,
+      "role": "solid"
+    }
+  ],
+  "part-container": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e2c9b3",
+      "roughness": 0.59,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-dispenser": [
+    {
+      "name": "Amber glass",
+      "source_name": "Amber glass",
+      "hex": "#76441f",
+      "roughness": 0.17,
+      "metalness": 0.09,
+      "opacity": 0.27,
+      "texture": false,
+      "area_fraction": 0.387242523,
+      "role": "solid"
+    },
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f0f0ef",
+      "roughness": 0.235,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.376713963,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Liquid",
+      "hex": "#97d3e7",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.65,
+      "texture": false,
+      "area_fraction": 0.223388553,
+      "role": "liquid"
+    },
+    {
+      "name": "Ochre latch",
+      "source_name": "Ochre latch",
+      "hex": "#f6c559",
+      "roughness": 0.26,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.012654961,
+      "role": "solid"
+    }
+  ],
+  "part-eggplant": [
+    {
+      "name": "Eggplant skin",
+      "source_name": "skin.jpg",
+      "hex": "#351148",
+      "roughness": 0.32,
+      "metalness": 0.015,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.951752173,
+      "role": "solid"
+    },
+    {
+      "name": "Calyx and stem",
+      "source_name": "Aubergine 1",
+      "hex": "#4e6331",
+      "roughness": 0.63,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.048211565,
+      "role": "solid",
+      "source_names": [
+        "Aubergine 1",
+        "Stem",
+        "Calyx",
+        "Sepal"
+      ]
+    },
+    {
+      "name": "Eggplant tip",
+      "source_name": "Aubergine 11",
+      "hex": "#2a1042",
+      "roughness": 0.38,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 3.6262e-05,
+      "role": "solid"
+    }
+  ],
+  "part-flask": [
+    {
+      "name": "Satin stainless steel",
+      "source_name": "Satin stainless steel",
+      "hex": "#babec6",
+      "roughness": 0.21,
+      "metalness": 0.87,
+      "opacity": 0.35,
+      "texture": false,
+      "area_fraction": 0.386129283,
+      "role": "solid"
+    },
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f0f0ef",
+      "roughness": 0.235,
+      "metalness": 0,
+      "opacity": 0.48,
+      "texture": false,
+      "area_fraction": 0.324622557,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Liquid",
+      "hex": "#97d3e7",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.65,
+      "texture": false,
+      "area_fraction": 0.241704187,
+      "role": "liquid"
+    },
+    {
+      "name": "Charcoal seal",
+      "source_name": "Charcoal seal",
+      "hex": "#211e1f",
+      "roughness": 0.28,
+      "metalness": 0.05,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.047543973,
+      "role": "solid"
+    }
+  ],
+  "part-ladle": [
+    {
+      "name": "Satin stainless steel",
+      "source_name": "Satin stainless steel",
+      "hex": "#babec6",
+      "roughness": 0.21,
+      "metalness": 0.87,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-lid": [
+    {
+      "name": "Pearl wheat fiber",
+      "source_name": "Wheat fiber  |  pearl ridge",
+      "hex": "#f1dbc6",
+      "roughness": 0.49,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-plate": [
+    {
+      "name": "Ivory molded fiber",
+      "source_name": "Ivory molded fiber",
+      "hex": "#ebd9c2",
+      "roughness": 0.52,
+      "metalness": 0.01,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-protector": [
+    {
+      "name": "Smoked cover",
+      "source_name": "Smoked flip shield",
+      "hex": "#9e8169",
+      "roughness": 0.16,
+      "metalness": 0.05,
+      "opacity": 0.44,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-spatula": [
+    {
+      "name": "Polished steel",
+      "source_name": "Polished steel",
+      "hex": "#cdd2d7",
+      "roughness": 0.28,
+      "metalness": 0.92,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.682601814,
+      "role": "solid"
+    },
+    {
+      "name": "Ivory heat shield",
+      "source_name": "Ivory heat shield",
+      "hex": "#efe3c5",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.271305419,
+      "role": "solid"
+    },
+    {
+      "name": "Graphite insert",
+      "source_name": "Graphite insert",
+      "hex": "#525456",
+      "roughness": 0.59,
+      "metalness": 0.12,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.046092767,
+      "role": "solid"
+    }
+  ],
+  "part-tray": [
+    {
+      "name": "Satin ivory ceramic",
+      "source_name": "Ivory satin ceramic",
+      "hex": "#f1e1ce",
+      "roughness": 0.245,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-tube": [
+    {
+      "name": "Clear tube",
+      "source_name": "Clear drinking tube",
+      "hex": "#e5e8eb",
+      "roughness": 0.22,
+      "metalness": 0,
+      "opacity": 0.5,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "part-wire_ring": [
+    {
+      "name": "Brushed nickel",
+      "source_name": "Brushed nickel",
+      "hex": "#d3d1cb",
+      "roughness": 0.33,
+      "metalness": 0.84,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "kitchen-board16": [
+    {
+      "name": "Satin-oiled bamboo",
+      "source_name": "Bamboo | satin oil & mineral grain",
+      "hex": "#dfb489",
+      "roughness": 0.41,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "kitchen-bowl16": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "kitchen-chopstick16": [
+    {
+      "name": "Ivory glaze",
+      "source_name": "Single utensil  |  ivory glaze",
+      "hex": "#f0eee8",
+      "roughness": 0.26,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "kitchen-cookie16": [
+    {
+      "name": "Toasted cocoa crumb",
+      "source_name": "Toasted cocoa crumb",
+      "hex": "#653a25",
+      "roughness": 0.686,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.96544571,
+      "role": "solid"
+    },
+    {
+      "name": "Roasted flecks",
+      "source_name": "Roasted flecks",
+      "hex": "#3c231a",
+      "roughness": 0.59,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.027599714,
+      "role": "solid"
+    },
+    {
+      "name": "Golden crumb",
+      "source_name": "Golden crumb",
+      "hex": "#ad7753",
+      "roughness": 0.71,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.006954576,
+      "role": "solid"
+    }
+  ],
+  "kitchen-cooking16": [
+    {
+      "name": "Umber glass",
+      "source_name": "Umber · tinted glass",
+      "hex": "#9f5424",
+      "roughness": 0.085,
+      "metalness": 0.2,
+      "opacity": 0.62,
+      "texture": false,
+      "area_fraction": 0.702829959,
+      "role": "solid"
+    },
+    {
+      "name": "Cooking wine",
+      "source_name": "Cooking wine",
+      "hex": "#cc762d",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.74,
+      "texture": false,
+      "area_fraction": 0.168758779,
+      "role": "liquid"
+    },
+    {
+      "name": "Uncoated ivory label",
+      "source_name": "Uncoated ivory label",
+      "hex": "#ebe8e3",
+      "roughness": 0.365,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.064799699,
+      "role": "solid"
+    },
+    {
+      "name": "Sunflower closure",
+      "source_name": "Sunflower closure",
+      "hex": "#ffdf18",
+      "roughness": 0.365,
+      "metalness": 0.02,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.05467538,
+      "role": "solid"
+    },
+    {
+      "name": "Dark tamper band",
+      "source_name": "Dark tamper band",
+      "hex": "#3a291e",
+      "roughness": 0.365,
+      "metalness": 0.15,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.004273811,
+      "role": "solid"
+    },
+    {
+      "name": "Oxblood foil",
+      "source_name": "Oxblood foil",
+      "hex": "#7e2418",
+      "roughness": 0.245,
+      "metalness": 0.05,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.003186915,
+      "role": "solid"
+    },
+    {
+      "name": "Hot gold",
+      "source_name": "Hot gold",
+      "hex": "#dfab4b",
+      "roughness": 0.245,
+      "metalness": 0.72,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.001475456,
+      "role": "solid"
+    }
+  ],
+  "kitchen-dish16": [
+    {
+      "name": "Sunflower yellow",
+      "source_name": "Sunflower yellow",
+      "hex": "#ffcb05",
+      "roughness": 0.255,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.973044936,
+      "role": "solid"
+    },
+    {
+      "name": "Lemon edge",
+      "source_name": "Lemon edge",
+      "hex": "#ffda33",
+      "roughness": 0.21,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.026955064,
+      "role": "solid"
+    }
+  ],
+  "kitchen-funnel16": [
+    {
+      "name": "Chalk white polymer",
+      "source_name": "Chalk white polymer",
+      "hex": "#f1f2ed",
+      "roughness": 0.382,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.956601079,
+      "role": "solid"
+    },
+    {
+      "name": "Satin stem",
+      "source_name": "Satin stem",
+      "hex": "#d7d9d5",
+      "roughness": 0.3,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.043398921,
+      "role": "solid"
+    }
+  ],
+  "kitchen-pan16": [
+    {
+      "name": "Almond ceramic",
+      "source_name": "Almond ceramic",
+      "hex": "#e8d7ca",
+      "roughness": 0.25,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.744129416,
+      "role": "solid"
+    },
+    {
+      "name": "Induction alloy",
+      "source_name": "Induction alloy",
+      "hex": "#777674",
+      "roughness": 0.31,
+      "metalness": 0.78,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.150856716,
+      "role": "solid"
+    },
+    {
+      "name": "Oiled maple",
+      "source_name": "Oiled maple",
+      "hex": "#d0a77e",
+      "roughness": 0.45,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.072313297,
+      "role": "solid"
+    },
+    {
+      "name": "Brushed ferrule",
+      "source_name": "Brushed ferrule",
+      "hex": "#b2aca6",
+      "roughness": 0.27,
+      "metalness": 0.84,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.025986001,
+      "role": "solid"
+    },
+    {
+      "name": "Heat break",
+      "source_name": "Heat break",
+      "hex": "#43382d",
+      "roughness": 0.34,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.006714571,
+      "role": "solid"
+    }
+  ],
+  "kitchen-panlid16": [
+    {
+      "name": "Tempered glass",
+      "source_name": "Tempered glass",
+      "hex": "#d4e3ed",
+      "roughness": 0.105,
+      "metalness": 0,
+      "opacity": 0.27,
+      "texture": false,
+      "area_fraction": 0.695085367,
+      "role": "solid"
+    },
+    {
+      "name": "Stainless edge",
+      "source_name": "Stainless edge",
+      "hex": "#c7c9ca",
+      "roughness": 0.205,
+      "metalness": 0.88,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.243210319,
+      "role": "solid"
+    },
+    {
+      "name": "Maple knob",
+      "source_name": "Maple knob",
+      "hex": "#d1a87e",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.039194795,
+      "role": "solid"
+    },
+    {
+      "name": "Silicone collar",
+      "source_name": "Silicone collar",
+      "hex": "#504b43",
+      "roughness": 0.52,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.02250952,
+      "role": "solid"
+    }
+  ],
+  "kitchen-plate16": [
+    {
+      "name": "Ivory molded fiber",
+      "source_name": "Ivory molded fiber",
+      "hex": "#ebd9c2",
+      "roughness": 0.52,
+      "metalness": 0.01,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "kitchen-soy16": [
+    {
+      "name": "Smoked PET",
+      "source_name": "Smoked PET",
+      "hex": "#35201a",
+      "roughness": 0.125,
+      "metalness": 0,
+      "opacity": 0.49,
+      "texture": false,
+      "area_fraction": 0.553398484,
+      "role": "solid"
+    },
+    {
+      "name": "Matte paper sleeve",
+      "source_name": "Matte paper sleeve",
+      "hex": "#ecebea",
+      "roughness": 0.65,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.234682094,
+      "role": "solid"
+    },
+    {
+      "name": "Soy sauce",
+      "source_name": "Soy sauce",
+      "hex": "#62230d",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.74,
+      "texture": false,
+      "area_fraction": 0.139969632,
+      "role": "liquid"
+    },
+    {
+      "name": "Black closure",
+      "source_name": "Black closure",
+      "hex": "#1e2024",
+      "roughness": 0.26,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.049768607,
+      "role": "solid"
+    },
+    {
+      "name": "Molded band",
+      "source_name": "Molded band",
+      "hex": "#383334",
+      "roughness": 0.31,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.020511745,
+      "role": "solid"
+    },
+    {
+      "name": "Cap hinge",
+      "source_name": "Cap hinge",
+      "hex": "#161619",
+      "roughness": 0.28,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.001669439,
+      "role": "solid"
+    }
+  ],
+  "kitchen-spatula16": [
+    {
+      "name": "Polished steel",
+      "source_name": "Polished steel",
+      "hex": "#cdd2d7",
+      "roughness": 0.28,
+      "metalness": 0.92,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.682601814,
+      "role": "solid"
+    },
+    {
+      "name": "Ivory heat shield",
+      "source_name": "Ivory heat shield",
+      "hex": "#efe3c5",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.271305419,
+      "role": "solid"
+    },
+    {
+      "name": "Graphite insert",
+      "source_name": "Graphite insert",
+      "hex": "#525456",
+      "roughness": 0.59,
+      "metalness": 0.12,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.046092767,
+      "role": "solid"
+    }
+  ],
+  "kitchen-sprayer16": [
+    {
+      "name": "Amber glass",
+      "source_name": "Amber glass",
+      "hex": "#bd802e",
+      "roughness": 0.135,
+      "metalness": 0,
+      "opacity": 0.45,
+      "texture": false,
+      "area_fraction": 0.493774085,
+      "role": "solid"
+    },
+    {
+      "name": "White pump housing",
+      "source_name": "White pump housing",
+      "hex": "#eeefeb",
+      "roughness": 0.32,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.381151948,
+      "role": "solid"
+    },
+    {
+      "name": "Seasoning",
+      "source_name": "Seasoning",
+      "hex": "#a5661d",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.74,
+      "texture": false,
+      "area_fraction": 0.077049414,
+      "role": "liquid"
+    },
+    {
+      "name": "Silicone gasket",
+      "source_name": "Silicone gasket",
+      "hex": "#cecac2",
+      "roughness": 0.52,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.025071224,
+      "role": "solid"
+    },
+    {
+      "name": "Butter-yellow trigger",
+      "source_name": "Butter-yellow trigger",
+      "hex": "#ffe499",
+      "roughness": 0.24,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.02216285,
+      "role": "solid"
+    },
+    {
+      "name": "Stainless nozzle",
+      "source_name": "Stainless nozzle",
+      "hex": "#a5acaa",
+      "roughness": 0.2,
+      "metalness": 0.88,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.000764529,
+      "role": "solid"
+    },
+    {
+      "name": "Orifice",
+      "source_name": "Orifice",
+      "hex": "#413f3b",
+      "roughness": 0.48,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 2.595e-05,
+      "role": "solid"
+    }
+  ],
+  "kitchen-waterbowl16": [
+    {
+      "name": "Ivory wheat fiber",
+      "source_name": "Wheat fiber  |  satin ivory",
+      "hex": "#e8d8c4",
+      "roughness": 0.425,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 0.80486831,
+      "role": "solid"
+    },
+    {
+      "name": "Water",
+      "source_name": "Water",
+      "hex": "#78cfee",
+      "roughness": 0.085,
+      "metalness": 0,
+      "opacity": 0.57,
+      "texture": false,
+      "area_fraction": 0.19513169,
+      "role": "liquid"
+    }
+  ]
+}

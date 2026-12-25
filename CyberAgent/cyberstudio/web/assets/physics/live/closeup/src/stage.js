@@ -25,6 +25,7 @@ export class Stage {
     // Big enough for the object, its shadow and the paper's sweep in every view.
     this.studio.dress(Math.max(spec.scale, spec.view.dist * .42) * 2);
     this.studio.tall = spec.scale * 2.5;
+    this.studio.setProduct?.(spec.url?.match(/\/(library|entries)\//) ? this.play.item : null);
     if (cut) this.#goal(this.now);
     this.show();
   }
@@ -47,6 +48,20 @@ export class Stage {
     // Distances blend geometrically so the pull-back feels even.
     out.dist = a.dist * (b.dist / a.dist) ** t * u.zoom * wide ** (1 - t) * tall ** t;
     out.target.set(...a.target).add(u.slide).lerp(v3(b.target), t).add(this.base);
+    // Keep the point of impact in the frame while a held vessel is tipped.
+    const liquid = this.play.item.liquid;
+    if (liquid?.directed) {
+      const factor = T.MathUtils.smoothstep(liquid.deg, 20, 85) * t;
+      if(liquid.shape.wide){
+        // During a pour keep the low rim and its landing point in view.
+        // Preserve the user's orbit and the normal lift camera.
+        const pour=T.MathUtils.smoothstep(liquid.deg,8,64)*t;
+        out.yaw=lerp(out.yaw,.90+u.yaw,pour);
+        out.pitch=clamp(lerp(out.pitch,.53+u.pitch,pour),-.02,1.35);
+      }
+      out.target.y *= 1 - .35 * factor;
+      out.dist *= 1 + .17 * factor;
+    }
     // Zooming in goes to the hand that holds on, not to the middle of the object.
     if (this.play.state === 'hold') out.target.lerp(this.play.pos, T.MathUtils.smoothstep(1 - u.zoom, .05, .7) * t);
     return out;

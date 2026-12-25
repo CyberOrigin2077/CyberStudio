@@ -510,12 +510,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         # Quiet clean access logs to stderr
         sys.stderr.write(f"[CyberStudio] {self.address_string()} - {fmt % args}\n")
 
-    def _send_json(self, payload: dict, status: int = 200) -> None:
+    def _send_json(self, payload: dict, status: int = 200, headers: dict = None) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -555,9 +557,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     self.end_headers()
                     return
                 status = 206
-        with path.open("rb") as fh:
-            fh.seek(start)
-            data = fh.read(end - start + 1)
+        # The object collections are hundreds of MB each. Bound memory per
+        # download, including video range requests and simultaneous visitors.
+        remaining = max(0, end - start + 1)
         self.send_response(status)
         self.send_header("Content-Type", mime or "application/octet-stream")
         if encoding:   # recordings are stored gzipped; the browser unpacks them
@@ -566,14 +568,25 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             self.send_header("Accept-Ranges", "bytes")
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Length", str(remaining))
         self.send_header("ETag", tag)
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
+        if path.name == "try.html":   # the page where a person allows an AI app is not shown inside another page
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         self.end_headers()
         try:
-            self.wfile.write(data)
+            with path.open("rb") as fh:
+                fh.seek(start)
+                while remaining:
+                    chunk = fh.read(min(remaining, 256 * 1024))
+                    if not chunk:
+                        self.close_connection = True
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError):   # the player dropped a range it no longer needs
             pass
 
@@ -652,12 +665,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     return self._send_json(attempts.index(level, one("c"), one("body")))
                 if path == "/api/play/task/plan":   # what a task would do, said before it is allowed; nothing runs
                     from cyberstudio.play import task
-                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body"), one("mode")))
+                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body"), one("mode"), one("controller")))
                 if path == "/api/play/task":   # one task by id, or the last one of a challenge: how a page that was closed finds it again
                     from cyberstudio.play import attempts, task
                     from cyberstudio.play.level import physics_ready
                     if one("id") and not one("c"):
-                        return self._send_json({"task": task.get(level, one("id"))})
+                        got = task.get(level, one("id"))
+                        # A reader that keeps what it has asks for the events after the last one it saw.
+                        return self._send_json({"task": got, **(task.since(got, one("after_seq")) if one("after_seq") is not None else {})})
                     now = task.running(level)
                     # With both, the page stays on one task it was sent to, and still learns what is kept and what runs.
                     # A page that names its circle gets the task of that goal, and the other tasks of the challenge as a list.
@@ -701,6 +716,13 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                 try:
                     if path.endswith("/resume"):
                         got = task.resume(level, str(payload.get("id") or ""))
+                    elif payload.get("controller") not in (None, "", "search"):
+                        # A task that an AI app decides: only from a browser on this machine that holds a grant for it.
+                        from cyberstudio.agent_bridge import web as agents
+                        try:
+                            got = agents.start(level, agents.writer(self.client_address[0], self.headers), payload)
+                        except agents.Denied as exc:
+                            return self._send_json({"error": exc.say, "code": exc.code}, status=exc.status)
                     else:
                         got = task.start(level, payload.get("c"), payload.get("rollouts"), circle_mm=payload.get("circle_mm"), candidates=payload.get("candidates"),
                                          seed=payload.get("seed"), start_run=payload.get("start_run"), body=payload.get("body"), source=agent, key=payload.get("key"), mode=payload.get("mode"), context_id=payload.get("context_id"))
@@ -731,6 +753,33 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
         except PhysicsUnavailable as exc:
             return self._send_json({"error": str(exc), "physics_missing": True}, status=503)
+        except (PlayError, ValueError, TypeError) as exc:
+            return self._send_json({"error": str(exc)}, status=400)
+
+    def _agents(self, path: str, qs: dict, payload: dict = None) -> None:
+        """Which AI apps can decide a task on this machine, and what the person here allowed. Reading asks no model
+        anything. Changing is for a page of this program in a browser on this machine."""
+        from cyberstudio.agent_bridge import web as agents
+        from cyberstudio.play.level import PlayError, load_level
+        try:
+            level = load_level((payload or {}).get("level") or (qs.get("level") or [None])[0])
+            if payload is None:
+                if path != "/api/agent/targets":
+                    return self.send_error(HTTPStatus.NOT_FOUND)
+                agents.reader(self.client_address[0], self.headers)
+                mark, fresh = agents.mark_of(self.headers.get("Cookie")), None
+                if not mark:
+                    fresh = agents.new_mark()
+                    mark = fresh["mark"]
+                return self._send_json(agents.targets(level, mark), headers={"Set-Cookie": fresh["header"]} if fresh else None)
+            mark = agents.writer(self.client_address[0], self.headers)
+            if path == "/api/agent/grant":
+                return self._send_json({"ok": True, **agents.allow(level, mark, payload)})
+            if path == "/api/agent/revoke":
+                return self._send_json({"ok": True, **agents.revoke(level, mark, payload)})
+            return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
+        except agents.Denied as exc:
+            return self._send_json({"error": exc.say, "code": exc.code}, status=exc.status)
         except (PlayError, ValueError, TypeError) as exc:
             return self._send_json({"error": str(exc)}, status=400)
 
@@ -794,6 +843,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._play(parsed.path, qs)
         if parsed.path.startswith("/api/attributes/"):
             return self._attributes(parsed.path)
+        if parsed.path.startswith("/api/agent/"):
+            return self._agents(parsed.path, qs)
         body_name = (qs.get("body") or ["Adam"])[0]
 
         if parsed.path == "/mcp":
@@ -952,6 +1003,8 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._play(parsed.path, parse_qs(parsed.query), payload if isinstance(payload, dict) else {})
         if parsed.path.startswith("/api/attributes/"):
             return self._attributes(parsed.path, payload if isinstance(payload, dict) else {})
+        if parsed.path.startswith("/api/agent/"):
+            return self._agents(parsed.path, parse_qs(parsed.query), payload if isinstance(payload, dict) else {})
 
         body_name = str(payload.get("body") or payload.get("name") or "Adam")
         ws = PhysicalWorkspace(body_name)

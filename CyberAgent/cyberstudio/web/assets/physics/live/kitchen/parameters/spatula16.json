@@ -1,0 +1,958 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "spatula16",
+  "name": "Wok spatula",
+  "dimensions_mm": [
+    353.99999,
+    164.23999,
+    103
+  ],
+  "shell_mass_kg": 0.125,
+  "material": "Polished steel · insulated grip",
+  "friction": 0.33,
+  "scenes": [
+    "175447",
+    "175802"
+  ],
+  "grip_mm": [
+    125,
+    126,
+    0
+  ],
+  "contact_mm": [
+    -168,
+    3,
+    0
+  ],
+  "axis": [
+    0.86,
+    0.51,
+    0
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "spatula",
+  "archive": "entries/spatula",
+  "handle_segment_mm": [
+    [
+      55,
+      89,
+      0
+    ],
+    [
+      168,
+      155,
+      0
+    ]
+  ],
+  "handle_radius_mm": 11,
+  "blade_center_mm": [
+    -123,
+    10,
+    0
+  ],
+  "blade_width_mm": 103,
+  "mass_kg": 0.125,
+  "model": "models/spatula16.glb",
+  "thumbnail": "thumbs/spatula16.webp",
+  "blend": "blend/spatula16.blend",
+  "parameters": "parameters/spatula16.json",
+  "body_ids": [
+    "spatula16"
+  ],
+  "scene": "175447",
+  "frame_range": [
+    309,
+    608
+  ],
+  "video": "video/175447.mp4",
+  "download": "scenes/175447.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.08212,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.00039149764911666773,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.001415885342916668,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0015863621587000022
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 4,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.08212
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "spatula16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "spatula16",
+      "name": "Wok spatula",
+      "dimensions_mm": [
+        353.99999,
+        164.23999,
+        103
+      ],
+      "shell_mass_kg": 0.125,
+      "material": "Polished steel · insulated grip",
+      "friction": 0.33,
+      "scenes": [
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        125,
+        126,
+        0
+      ],
+      "contact_mm": [
+        -168,
+        3,
+        0
+      ],
+      "axis": [
+        0.86,
+        0.51,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "spatula",
+      "archive": "entries/spatula",
+      "handle_segment_mm": [
+        [
+          55,
+          89,
+          0
+        ],
+        [
+          168,
+          155,
+          0
+        ]
+      ],
+      "handle_radius_mm": 11,
+      "blade_center_mm": [
+        -123,
+        10,
+        0
+      ],
+      "blade_width_mm": 103,
+      "mass_kg": 0.125,
+      "model": "models/spatula16.glb",
+      "thumbnail": "thumbs/spatula16.webp",
+      "blend": "blend/spatula16.blend",
+      "parameters": "parameters/spatula16.json",
+      "body_ids": [
+        "spatula16"
+      ],
+      "scene": "175447",
+      "frame_range": [
+        309,
+        608
+      ],
+      "video": "video/175447.mp4",
+      "download": "scenes/175447.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.08212,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.00039149764911666773,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.001415885342916668,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0015863621587000022
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.08212
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "spatula16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "-0.11 -0.064119995 0",
+          "size": "0.065 0.002 0.04944",
+          "euler": "0 0 12",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.062 0.011 0",
+          "size": "0.125 0.009 0.013",
+          "euler": "0 0 29",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.147 -0.081119995 0",
+          "size": "0.009 0.001 0.044",
+          "euler": "0 0 0",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "name": "support",
+          "type": "mesh",
+          "mesh": "support_hull",
+          "group": "3",
+          "density": "0",
+          "rgba": ".2 .8 .5 0",
+          "contype": "2",
+          "conaffinity": "2",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.33 0.003 0.0002",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0311059 0",
+        "quat": "0.9758871718 0 0 -0.218275578"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.175447.spatula16.mass",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "mass",
+          "value": 0.125,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.sliding_friction",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "sliding_friction",
+          "value": 0.33,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.extent_x",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "extent_x",
+          "value": 0.35399999000000004,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.extent_y",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "extent_y",
+          "value": 0.16423999,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.extent_z",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "extent_z",
+          "value": 0.10300000000000001,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.wrench_gain",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175447.spatula16.wrench_damping_ratio",
+          "asset": "spatula16",
+          "scene": "175447",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": -1.1721073756675782,
+          "p95_overlap_mm": 1.593573508049348,
+          "overlap_gt_2mm_frames": 10,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.02970351382674156,
+          "rotation_rms_deg": 0.0008482585462139728,
+          "objective": 0.04365346666982733
+        },
+        "position_fit_median_mm": 0.012421495070318617,
+        "position_fit_p95_mm": 0.04636965014463524,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.6557343602180481,
+          "p95": 0.0,
+          "sep2": 0,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 0.9613187313079834,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 1.7465539567720094,
+            "p95": 2.3891852931838438,
+            "max": 4.5351315022561245
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.6557343602180481,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 341
+          },
+          "active_median_gap_mm": 0.8506726622581482,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 6.84794279366777,
+            "p95_step_mm": 4.065691017394727,
+            "frame_pair": [
+              313,
+              314
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "spatula16",
+      "name": "Wok spatula",
+      "dimensions_mm": [
+        353.99999,
+        164.23999,
+        103
+      ],
+      "shell_mass_kg": 0.125,
+      "material": "Polished steel · insulated grip",
+      "friction": 0.33,
+      "scenes": [
+        "175447",
+        "175802"
+      ],
+      "grip_mm": [
+        125,
+        126,
+        0
+      ],
+      "contact_mm": [
+        -168,
+        3,
+        0
+      ],
+      "axis": [
+        0.86,
+        0.51,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "spatula",
+      "archive": "entries/spatula",
+      "handle_segment_mm": [
+        [
+          55,
+          89,
+          0
+        ],
+        [
+          168,
+          155,
+          0
+        ]
+      ],
+      "handle_radius_mm": 11,
+      "blade_center_mm": [
+        -123,
+        10,
+        0
+      ],
+      "blade_width_mm": 103,
+      "mass_kg": 0.125,
+      "model": "models/spatula16.glb",
+      "thumbnail": "thumbs/spatula16.webp",
+      "blend": "blend/spatula16.blend",
+      "parameters": "parameters/spatula16.json",
+      "body_ids": [
+        "spatula16"
+      ],
+      "scene": "175802",
+      "frame_range": [
+        384,
+        683
+      ],
+      "video": "video/175802.mp4",
+      "download": "scenes/175802.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.08212,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.00039149764911666773,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.001415885342916668,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0015863621587000022
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.08212
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "spatula16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "-0.11 -0.064119995 0",
+          "size": "0.065 0.002 0.04944",
+          "euler": "0 0 12",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "0.062 0.011 0",
+          "size": "0.125 0.009 0.013",
+          "euler": "0 0 29",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "box",
+          "pos": "-0.147 -0.081119995 0",
+          "size": "0.009 0.001 0.044",
+          "euler": "0 0 0",
+          "friction": "0.33 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "spatula16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "name": "support",
+          "type": "mesh",
+          "mesh": "support_hull",
+          "group": "3",
+          "density": "0",
+          "rgba": ".2 .8 .5 0",
+          "contype": "2",
+          "conaffinity": "2",
+          "priority": "1",
+          "condim": "4",
+          "friction": "0.33 0.003 0.0002",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0311059 0",
+        "quat": "0.9758871718 0 0 -0.218275578"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.175802.spatula16.mass",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "mass",
+          "value": 0.125,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.sliding_friction",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "sliding_friction",
+          "value": 0.33,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.extent_x",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "extent_x",
+          "value": 0.35399999000000004,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.extent_y",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "extent_y",
+          "value": 0.16423999,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.extent_z",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "extent_z",
+          "value": 0.10300000000000001,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.wrench_gain",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.175802.spatula16.wrench_damping_ratio",
+          "asset": "spatula16",
+          "scene": "175802",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": -1.6741218345742637,
+          "p95_overlap_mm": 2.344729597235432,
+          "overlap_gt_2mm_frames": 57,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.09275034690996248,
+          "rotation_rms_deg": 0.001722915408656776,
+          "objective": 0.15964989640619487
+        },
+        "position_fit_median_mm": 0.03323475465871597,
+        "position_fit_p95_mm": 0.2006300188111131,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.6422367691993713,
+          "p95": 0.0,
+          "sep2": 0,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 1.0181589126586914,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 3.019895933924173,
+            "p95": 29.30072377662059,
+            "max": 30.44809285084604
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.6422367691993713,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 624
+          },
+          "active_median_gap_mm": 0.8461787700653076,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 10.65782598158855,
+            "p95_step_mm": 7.51618324549252,
+            "frame_pair": [
+              541,
+              542
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Polished steel",
+      "source_name": "Polished steel",
+      "hex": "#cdd2d7",
+      "roughness": 0.28,
+      "metalness": 0.92,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.682601814,
+      "role": "solid"
+    },
+    {
+      "name": "Ivory heat shield",
+      "source_name": "Ivory heat shield",
+      "hex": "#efe3c5",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.271305419,
+      "role": "solid"
+    },
+    {
+      "name": "Graphite insert",
+      "source_name": "Graphite insert",
+      "hex": "#525456",
+      "roughness": 0.59,
+      "metalness": 0.12,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.046092767,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Polished steel",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Ivory heat shield",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_02.obj",
+      "material": "Graphite insert",
+      "role": "solid"
+    }
+  ]
+}

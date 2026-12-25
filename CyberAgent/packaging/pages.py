@@ -12,6 +12,8 @@ out files, so this script
   - writes every screen of the flow as <route>/index.html,
   - puts `--base` in front of every address a screen names, because a project site is served under a path,
   - adds a few lines to each screen (pages_static.js) that send the remaining addresses of the app to those files,
+  - leaves out what the repository keeps in Git LFS, which a static host has no room for, and sends the links to
+    those files to the address that hands them out (`--media`),
   - builds the manual (docs/manual/build.py) into the folder manual/, so that the Docs links of the screens stay in the copy.
 
 The bench, the teacher replay and the arena change a body on disk, so they stay with the local app. The physics
@@ -22,6 +24,7 @@ The first screen counts a few clicks. A copy sends them only when it is built wi
 """
 
 import argparse
+import fnmatch
 import json
 import mimetypes
 import os
@@ -61,6 +64,10 @@ EVENTS_URL = re.compile(r"^https?://[A-Za-z0-9.-]+(?::\d+)?(?:/[A-Za-z0-9._/-]*)
 TEXT = {".html", ".js", ".mjs", ".css", ".svg", ".json"}
 # Larger text files are recorded data. They name no address and are copied as they are.
 MAX_TEXT = 4 << 20
+# Where a copy reads the files that the repository keeps in Git LFS. They are not in the copy.
+MEDIA = "https://media.githubusercontent.com/media/CyberOrigin2077/CyberStudio/main/CyberAgent/cyberstudio/web"
+# How the note starts that a checkout without the large files holds in place of each of them.
+LFS_NOTE = b"version https://git-lfs.github.com/spec/v1"
 NOT_FOUND = """<!doctype html>
 <html lang="en">
 <head>
@@ -106,12 +113,34 @@ def rewriter(base: str) -> Callable[[str], str]:
     return rewrite
 
 
-def static_lines(base: str, events: str = "") -> str:
-    """The lines every screen of the copy gets: where the copy is served, and where the first screen sends its events."""
+def stored_apart() -> List[str]:
+    """The files under web/assets that the repository keeps in Git LFS, as addresses of the app.
+    The rules are read from the .gitattributes files there, so a checkout with the large files and one without give the same list."""
+    assets, found = WEB_ROOT / "assets", set()
+    for rules in assets.rglob(".gitattributes"):
+        patterns = [line.split()[0] for line in rules.read_text(encoding="utf-8").splitlines() if "filter=lfs" in line.split()[1:]]
+        for src in rules.parent.rglob("*"):
+            if src.is_file() and any(fnmatch.fnmatchcase(src.relative_to(rules.parent).as_posix() if "/" in p else src.name, p.lstrip("/")) for p in patterns):
+                found.add(src)
+    for src in assets.rglob("*"):   # and a note that a rule from higher up left here
+        if src.is_file() and src not in found and src.stat().st_size < 1024:
+            with src.open("rb") as fh:
+                if fh.read(len(LFS_NOTE)) == LFS_NOTE:
+                    found.add(src)
+    return sorted("/" + src.relative_to(WEB_ROOT).as_posix() for src in found)
+
+
+def static_lines(base: str, events: str = "", media: str = "", apart: List[str] = ()) -> str:
+    """The lines every screen of the copy gets: where the copy is served, where the first screen sends its events,
+    and which files are left out of the copy with the address that hands them out."""
+    media = (media or MEDIA).strip().rstrip("/")
+    if not EVENTS_URL.match(media):
+        raise SystemExit(f"--media takes the address the large files are read from, for example {MEDIA}. Got: {media[:80]}")
     events = (events or "").strip()
     if events and not EVENTS_URL.match(events):
         raise SystemExit(f"--events takes the address of a receiver, for example https://events.example. Got: {events[:80]}")
-    return (HERE / "pages_static.js").read_text(encoding="utf-8").replace("__BASE__", base).replace("__EVENTS__", events)
+    return ((HERE / "pages_static.js").read_text(encoding="utf-8").replace("__BASE__", base).replace("__EVENTS__", events)
+            .replace("__MEDIA__", media).replace("__APART__", json.dumps(list(apart))))
 
 
 def answers(paths: List[str]) -> Dict[str, str]:
@@ -158,18 +187,20 @@ def manual(out: Path, count: Dict[str, int]) -> None:
             count["files"] += 1
             count["bytes"] += path.stat().st_size
 
-def build(out: Path, base: str = "", link: bool = False, events: str = "", with_manual: bool = True) -> Dict[str, int]:
+def build(out: Path, base: str = "", link: bool = False, events: str = "", with_manual: bool = True, media: str = "") -> Dict[str, int]:
     """Write the static copy into `out`. `link` hard-links the files that need no change instead of copying them.
     `events` is the address the first screen sends its events to; empty, and the copy sends nothing.
-    The manual is carried when the checkout has it. Without it the Docs links of the screens end at the page for a missing address."""
+    The manual is carried when the checkout has it. Without it the Docs links of the screens end at the page for a missing address.
+    `media` is the address the files that Git LFS holds are read from; they are counted as `apart` and not written."""
     base = "/" + base.strip("/") if base.strip("/") else ""
     rewrite = rewriter(base)
-    lines = "<script>\n" + static_lines(base, events) + "</script>"   # before anything is removed: a bad address stops here
+    apart = stored_apart()
+    lines = "<script>\n" + static_lines(base, events, media, apart) + "</script>"   # before anything is removed: a bad address stops here
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     place = (lambda src, dst: os.link(src, dst)) if link else shutil.copyfile
-    count = {"screens": 0, "files": 0, "bytes": 0, "manual": 0}
+    count = {"screens": 0, "files": 0, "bytes": 0, "manual": 0, "apart": len(apart)}
 
     def put(target: Path, text: str) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +224,7 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
         put(out / route.strip("/") / "index.html", html)
         count["screens"] += 1
     for src in sorted((WEB_ROOT / "assets").rglob("*")):
-        if src.is_file() and not src.name.startswith("."):
+        if src.is_file() and not src.name.startswith(".") and "/" + src.relative_to(WEB_ROOT).as_posix() not in apart:
             carry(src, out / "assets" / src.relative_to(WEB_ROOT / "assets"))
     if (ROOT / "media").is_dir():
         for src in sorted((ROOT / "media").iterdir()):
@@ -293,10 +324,13 @@ def main() -> None:
     parser.add_argument("--serve", type=int, metavar="PORT", help="Serve the copy on this port after building it")
     parser.add_argument("--events", default=os.environ.get("CYBERSTUDIO_EVENTS_URL", ""), metavar="URL",
                         help="The address the first screen sends its events to (see packaging/events-worker). Empty: the copy sends nothing")
+    parser.add_argument("--media", default=os.environ.get("CYBERSTUDIO_MEDIA_URL", ""), metavar="URL",
+                        help=f"The address the files that Git LFS holds are read from. Empty: {MEDIA}")
     parser.add_argument("--no-manual", action="store_true", help="Leave the manual out of the copy")
     args = parser.parse_args()
-    count = build(args.out, args.base, args.link, args.events, not args.no_manual)
-    print(f"{count['screens']} screens, {count['manual']} pages of the manual and {count['files']} files, {count['bytes'] / 1e6:.0f} MB, in {args.out}")
+    count = build(args.out, args.base, args.link, args.events, not args.no_manual, args.media)
+    print(f"{count['screens']} screens, {count['manual']} pages of the manual and {count['files']} files, {count['bytes'] / 1e6:.0f} MB, in {args.out}"
+          + (f"; {count['apart']} files that Git LFS holds are left out" if count["apart"] else ""))
     if args.serve:
         serve(args.out, args.base, args.serve)
 

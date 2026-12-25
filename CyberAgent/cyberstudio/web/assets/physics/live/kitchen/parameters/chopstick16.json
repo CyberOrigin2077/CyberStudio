@@ -1,0 +1,486 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "chopstick16",
+  "name": "Ivory chopstick",
+  "dimensions_mm": [
+    187.6616,
+    7.4971,
+    7.4971
+  ],
+  "shell_mass_kg": 0.0065,
+  "material": "Ivory glaze",
+  "friction": 0.687,
+  "scenes": [
+    "164907"
+  ],
+  "grip_mm": [
+    44,
+    3.75,
+    0
+  ],
+  "contact_mm": [
+    -91,
+    3.75,
+    0
+  ],
+  "axis": [
+    1,
+    0,
+    0
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "rod",
+  "archive": "library/chopstick",
+  "shaft_mm": [
+    [
+      -93.83,
+      3.75,
+      0
+    ],
+    [
+      93.83,
+      3.75,
+      0
+    ]
+  ],
+  "radius_mm": 3.75,
+  "mass_kg": 0.0065,
+  "model": "models/chopstick16.glb",
+  "thumbnail": "thumbs/chopstick16.webp",
+  "blend": "blend/chopstick16.blend",
+  "parameters": "parameters/chopstick16.json",
+  "body_ids": [
+    "chopstick16"
+  ],
+  "scene": "164907",
+  "frame_range": [
+    340,
+    639
+  ],
+  "video": "video/164907.mp4",
+  "download": "scenes/164907.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.00374855,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      6.089038411083089e-08,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.910625308744208e-05,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.910625308744208e-05
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 1,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.00374855
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "chopstick16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "chopstick16",
+      "name": "Ivory chopstick",
+      "dimensions_mm": [
+        187.6616,
+        7.4971,
+        7.4971
+      ],
+      "shell_mass_kg": 0.0065,
+      "material": "Ivory glaze",
+      "friction": 0.687,
+      "scenes": [
+        "164907"
+      ],
+      "grip_mm": [
+        44,
+        3.75,
+        0
+      ],
+      "contact_mm": [
+        -91,
+        3.75,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "rod",
+      "archive": "library/chopstick",
+      "shaft_mm": [
+        [
+          -93.83,
+          3.75,
+          0
+        ],
+        [
+          93.83,
+          3.75,
+          0
+        ]
+      ],
+      "radius_mm": 3.75,
+      "mass_kg": 0.0065,
+      "model": "models/chopstick16.glb",
+      "thumbnail": "thumbs/chopstick16.webp",
+      "blend": "blend/chopstick16.blend",
+      "parameters": "parameters/chopstick16.json",
+      "body_ids": [
+        "chopstick16"
+      ],
+      "scene": "164907",
+      "frame_range": [
+        340,
+        639
+      ],
+      "video": "video/164907.mp4",
+      "download": "scenes/164907.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.00374855,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          6.089038411083089e-08,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.910625308744208e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.910625308744208e-05
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.00374855
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "chopstick16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 0 0",
+          "size": "0.0938308 0.00374855 0.00374855",
+          "euler": "0 0 0",
+          "friction": "0.687 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "chopstick16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.00974855 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.164907.chopstick16.mass",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "mass",
+          "value": 0.0065,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.sliding_friction",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "sliding_friction",
+          "value": 0.687,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.extent_x",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "extent_x",
+          "value": 0.18766159999999998,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.extent_y",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "extent_y",
+          "value": 0.0074971,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.extent_z",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "extent_z",
+          "value": 0.0074971,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.wrench_gain",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.164907.chopstick16.wrench_damping_ratio",
+          "asset": "chopstick16",
+          "scene": "164907",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 2,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": 0.5088919752227251,
+          "p95_overlap_mm": 0.0,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.026132619717308087,
+          "rotation_rms_deg": 0.04499075712647285,
+          "objective": 0.03736864459788986
+        },
+        "position_fit_median_mm": 0.011093901038083383,
+        "position_fit_p95_mm": 0.0610359392904788,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.4985257089138031,
+          "p95": 0.0,
+          "sep2": 0,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 1.6678240299224854,
+          "opposite_overlaps": 0,
+          "correction_from_first_fit_mm": {
+            "median": 0.011093901038083383,
+            "p95": 0.0610359392904788,
+            "max": 0.12140685586269095
+          },
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.16857382655143738,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 346
+          },
+          "active_median_gap_mm": 0.7188209295272827,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 6.40017698296463,
+            "p95_step_mm": 4.0967902382045525,
+            "frame_pair": [
+              362,
+              363
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Ivory glaze",
+      "source_name": "Single utensil  |  ivory glaze",
+      "hex": "#f0eee8",
+      "roughness": 0.26,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Single utensil  |  ivory glaze",
+      "role": "solid"
+    }
+  ]
+}

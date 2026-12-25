@@ -153,6 +153,26 @@ Under the card, "Or let your own AI app try" checks one client from end to end, 
 
 Only at the last step does the page say that the app can start the task, and give a sentence to say to it. A task it starts shows in the same card, with the name of the app that started it. Connected is not a result: a task says how it ended itself. `cyberstudio connect claude-code --check` prints the same steps, and `GET /api/connect/check` answers them. Other clients are read from their settings only, and the page says that they were not checked from end to end.
 
+## Your own Codex decides the rounds
+
+Where Codex is installed and logged in on the same machine, the card has one more button under the search of CyberStudio: "Let my Codex decide the rounds". The program starts a session of Codex for that one task, and Codex chooses each round from what the round before measured. CyberStudio still runs every simulation and makes every verdict. What the model says about the goal is a proposal: whether the goal is met is measured.
+
+The first press opens what is being allowed, in the card: who decides (Codex, its version, the model, the kind of account and the plan), from which browser and page, what it may do, how much, what is sent, and what it cannot do. "Only this time" or "This scope for 7 days", then "Allow and start this one". Cancel sends nothing. With the scope allowed, the next start is one press. "Take it back" closes the grant and stops its task.
+
+| What | The limit |
+|---|---|
+| A task | One cell, the wrist at the release, 300 simulations, 6 model requests, 600 seconds, one task at a time |
+| A day | 900 simulations and 18 model requests. A task takes its whole amount out of the day when it starts and gives back what it did not use |
+| The session | Started for the task from a fixed list of arguments, in an empty folder: read-only, no network, no tools, no MCP servers, no project instructions, not kept. Checked on what Codex itself reports before it is used |
+| What is sent | Before each round, the numbers the task measured, to the provider of Codex, on the person's plan |
+| What a page can send | For how long, and the challenge, the circle and the grip. No prompt, no command, no path. A request with any other field is refused |
+
+A decision that is not in the form gets one correction, and both requests count. After that, or when Codex asks for a tool, does not answer, or says the goal needs a change outside the scope, the task pauses and says why. It never goes on with another search by itself: the search of CyberStudio is a new task, started by hand. A task that Codex decided does not go on after a stop.
+
+What is not there yet: the grant is kept in a file of this installation and not in the credential store of the system; the adapter was run against Codex 0.146.0 on macOS only, and another version is not started; the skills installed in Codex cannot be run by the session, but whether their names are left out of what the model reads cannot be checked from outside. Starting a task on this machine from a page hosted elsewhere is not built.
+
+The code is [`cyberstudio/agent_bridge/`](../CyberAgent/cyberstudio/agent_bridge): `adapters/codex.py` (the session), `controller.py` (the decisions of one task), `grants.py` and `store.py` (what was allowed and what is left), `web.py` (what a page may ask), `probe.py`. Over HTTP: `GET /api/agent/targets`, `POST /api/agent/grant`, `/api/agent/revoke`, and `POST /api/play/task` with `controller: codex`. The tests use a stand-in for the command line ([`tests/fake_codex`](../CyberAgent/tests/fake_codex/codex)) and ask no model.
+
 ## Seven things the chat does on a challenge
 
 With a challenge carried into the workspace, the chat reads a message with a short fixed vocabulary and does one of seven things: reproduce, explain, improve, compare, keep, undo, stop. The seven buttons above the chat name their intent and go through the same reader, so a button and a typed sentence end in the same place ([`cyberstudio/intent.py`](../CyberAgent/cyberstudio/intent.py)).

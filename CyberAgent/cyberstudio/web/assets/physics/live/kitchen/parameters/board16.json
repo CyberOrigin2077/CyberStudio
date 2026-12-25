@@ -1,0 +1,455 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "board16",
+  "name": "Bamboo board",
+  "dimensions_mm": [
+    285,
+    11.9,
+    213
+  ],
+  "shell_mass_kg": 0.38,
+  "material": "Satin-oiled bamboo",
+  "friction": 1.466,
+  "scenes": [
+    "173300"
+  ],
+  "grip_mm": [
+    123,
+    6,
+    0
+  ],
+  "contact_mm": [
+    0,
+    11.9,
+    0
+  ],
+  "axis": [
+    0,
+    0,
+    1
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior from matching archived model",
+  "friction_source": "Prior from matching archived model",
+  "dimensions_source": "Dimensions of the matching CyberStudio model",
+  "shape": "board",
+  "archive": "library/board",
+  "mass_kg": 0.38,
+  "model": "models/board16.glb",
+  "thumbnail": "thumbs/board16.webp",
+  "blend": "blend/board16.blend",
+  "parameters": "parameters/board16.json",
+  "body_ids": [
+    "board16"
+  ],
+  "scene": "173300",
+  "frame_range": [
+    471,
+    770
+  ],
+  "video": "video/173300.mp4",
+  "download": "scenes/173300.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.00595,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.0014411693166666668,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0040088100000000015,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.002576609316666668
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 1,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.00595
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "board16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "board16",
+      "name": "Bamboo board",
+      "dimensions_mm": [
+        285,
+        11.9,
+        213
+      ],
+      "shell_mass_kg": 0.38,
+      "material": "Satin-oiled bamboo",
+      "friction": 1.466,
+      "scenes": [
+        "173300"
+      ],
+      "grip_mm": [
+        123,
+        6,
+        0
+      ],
+      "contact_mm": [
+        0,
+        11.9,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior from matching archived model",
+      "friction_source": "Prior from matching archived model",
+      "dimensions_source": "Dimensions of the matching CyberStudio model",
+      "shape": "board",
+      "archive": "library/board",
+      "mass_kg": 0.38,
+      "model": "models/board16.glb",
+      "thumbnail": "thumbs/board16.webp",
+      "blend": "blend/board16.blend",
+      "parameters": "parameters/board16.json",
+      "body_ids": [
+        "board16"
+      ],
+      "scene": "173300",
+      "frame_range": [
+        471,
+        770
+      ],
+      "video": "video/173300.mp4",
+      "download": "scenes/173300.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.00595,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.0014411693166666668,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0040088100000000015,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.002576609316666668
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 1,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.00595
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "board16",
+      "contact_geometry": [
+        {
+          "type": "box",
+          "pos": "0 0 0",
+          "size": "0.1425 0.00595 0.1065",
+          "euler": "0 0 0",
+          "friction": "1.466 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "board16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.01195 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.173300.board16.mass",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "mass",
+          "value": 0.38,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.sliding_friction",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "sliding_friction",
+          "value": 1.466,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Prior from matching archived model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.extent_x",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "extent_x",
+          "value": 0.28500000000000003,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.extent_y",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "extent_y",
+          "value": 0.0119,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.extent_z",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "extent_z",
+          "value": 0.213,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Dimensions of the matching CyberStudio model",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.wrench_gain",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "wrench_gain",
+          "value": 48,
+          "unit": "s⁻¹",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit. This gain is specific to the action.",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173300.board16.wrench_damping_ratio",
+          "asset": "board16",
+          "scene": "173300",
+          "name": "wrench_damping_ratio",
+          "value": 0.85,
+          "unit": "1",
+          "kind": "fit",
+          "evidence": "Selected on the finite-horizon motion fit.",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Primary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available.",
+      "inverse_dynamics": {
+        "method": "Fixed measured hand geometry. Estimate of the resultant external wrench from an observation-conditioned compliant inverse dynamics fit. Free-body MuJoCo forward replay from one initial state. Secondary poses are observational estimates. No independent prediction of grip forces or validation of intrinsic material properties. Mass and friction are priors.",
+        "scope": "Residuals relative to the pose estimate, not ground truth. Gaps refer to collision proxies and the measured primary hand.",
+        "geometry_check": {
+          "contacts_assessed": 300,
+          "surface_samples": 778,
+          "hand_index": 1,
+          "median_signed_gap_mm": 0.7967236745092823,
+          "p95_overlap_mm": 0.0,
+          "overlap_gt_2mm_frames": 0,
+          "separation_gt_5mm_frames": 0
+        },
+        "selected": {
+          "gain_s_inv": 48,
+          "damping_ratio": 0.85,
+          "position_rms_mm": 0.025371315046640315,
+          "rotation_rms_deg": 0.004514455571625693,
+          "objective": 0.029739883205017623
+        },
+        "position_fit_median_mm": 0.010910569431232297,
+        "position_fit_p95_mm": 0.04772334129917966,
+        "mesh_contact": {
+          "n": 300,
+          "overlap": 0,
+          "gt2": 0,
+          "sample_overlap": 0,
+          "min": 0.44215813279151917,
+          "p95": 0.0,
+          "sep2": 11,
+          "sep5": 0,
+          "sep10": 0,
+          "worst_gap": 2.8326961994171143,
+          "opposite_overlaps": 0,
+          "both_hands_all_frames": {
+            "count": 300,
+            "sample_count": 466800,
+            "min_gap_mm": 0.2624673843383789,
+            "overlap_frames": 0,
+            "overlap_samples": 0,
+            "max_overlap_mm": 0.0,
+            "min_frame": 701
+          },
+          "active_median_gap_mm": 0.8174116611480713,
+          "scope": "Recorded left and right hand vertices in the GLB frame of the primary object at 300 timestamps, testing the closed mesh components. Negative distances indicate penetration. The overlap threshold is 0.01 mm. Active statistics describe the primary grip. No continuous collision, unsampled triangle or secondary-object guarantee.",
+          "motion": {
+            "max_step_mm": 5.589866864501044,
+            "p95_step_mm": 4.494615506201991,
+            "frame_pair": [
+              488,
+              489
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Satin-oiled bamboo",
+      "source_name": "Bamboo | satin oil & mineral grain",
+      "hex": "#dfb489",
+      "roughness": 0.41,
+      "metalness": 0.0,
+      "opacity": 1.0,
+      "texture": true,
+      "area_fraction": 1.0,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Bamboo | satin oil & mineral grain",
+      "role": "solid"
+    }
+  ]
+}

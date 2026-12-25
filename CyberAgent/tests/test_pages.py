@@ -79,7 +79,7 @@ class CopyTests(unittest.TestCase):
     def test_no_address_is_left_at_the_root_of_the_host(self):
         names = "|".join(sorted((re.escape(r.strip("/")) for r in pages.routes() if r != "/"), key=len, reverse=True))
         left = re.compile(r"""["'`(]/(?:assets|api|media|manual)/|["'`]/(?:%s)["'`#?]|href\s*[:=]\s*["']/["']""" % names)
-        lines = pages.static_lines(BASE)
+        lines = pages.static_lines(BASE, apart=pages.stored_apart())
         manual = self.out / "manual"   # its pages quote addresses of the app as text, and link with relative addresses only
         for path in self.out.rglob("*"):
             if path.suffix in pages.TEXT and "vendor" not in path.parts and manual not in path.parents and path.stat().st_size <= pages.MAX_TEXT:
@@ -167,6 +167,28 @@ class CopyTests(unittest.TestCase):
         for bad in ("javascript:alert(1)", "https://a.example/'; alert(1); '", "//a.example", "events.example", "https://a.example/?q=<script>"):
             with self.assertRaises(SystemExit, msg=bad):
                 pages.static_lines(BASE, bad)
+
+    def test_what_git_lfs_holds_is_left_out_and_its_links_go_to_where_it_is_handed_out(self):
+        apart = pages.stored_apart()
+        self.assertEqual(self.count["apart"], len(apart))
+        self.assertIn("/assets/physics/live/kitchen/collection.zip", apart)
+        self.assertIn("/assets/physics/live/kitchen/action/164907.blend", apart)
+        for address in apart:
+            self.assertTrue((WEB_ROOT / address.lstrip("/")).is_file(), address)
+            self.assertFalse((self.out / address.lstrip("/")).exists(), address)
+        # What plays on a screen is an ordinary file, and it is in the copy.
+        self.assertNotIn("/assets/physics/live/kitchen/video/164907.mp4", apart)
+        self.assertTrue((self.out / "assets/physics/live/kitchen/video/164907.mp4").is_file())
+        for path in self.out.rglob("*"):   # no note of Git LFS is handed out in place of a file
+            if path.is_file() and path.stat().st_size < 1024:
+                self.assertFalse(path.read_bytes().startswith(pages.LFS_NOTE), path)
+        page = (self.out / "physics" / "recordings" / "index.html").read_text(encoding="utf-8")
+        self.assertIn(f"const MEDIA = '{pages.MEDIA}', APART = new Set([", page)
+        self.assertIn(json.dumps("/assets/physics/live/kitchen/collection.zip"), page)
+        self.assertIn("MEDIA = 'https://files.example/web', APART = new Set([\"/assets/a.zip\"]);", pages.static_lines(BASE, "", " https://files.example/web/ ", ["/assets/a.zip"]))
+        for bad in ("javascript:alert(1)", "https://a.example/'; alert(1); '", "//a.example"):
+            with self.assertRaises(SystemExit, msg=bad):
+                pages.static_lines(BASE, "", bad)
 
     def test_every_physics_download_has_its_file(self):
         self.assertTrue(self.file_of(BASE + "/api/physics/parameters").is_file())

@@ -1,0 +1,485 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "id": "panlid16",
+  "name": "Glass lid",
+  "dimensions_mm": [
+    260,
+    65,
+    260
+  ],
+  "shell_mass_kg": 0.422,
+  "material": "Tempered glass · maple knob",
+  "friction": 0.38,
+  "scenes": [
+    "173849"
+  ],
+  "grip_mm": [
+    0,
+    53,
+    0
+  ],
+  "contact_mm": [
+    0,
+    0,
+    0
+  ],
+  "axis": [
+    0,
+    1,
+    0
+  ],
+  "volume_ml": null,
+  "liquid": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "vessel": null,
+  "mass_source": "Prior based on material and scale",
+  "friction_source": "Object-side material prior",
+  "dimensions_source": "Visual estimate matched to reference objects",
+  "shape": "lid",
+  "knob_radius_mm": 25,
+  "radius_mm": 130,
+  "knob_base_mm": 43,
+  "mass_kg": 0.422,
+  "model": "models/panlid16.glb",
+  "thumbnail": "thumbs/panlid16.webp",
+  "blend": "blend/panlid16.blend",
+  "parameters": "parameters/panlid16.json",
+  "body_ids": [
+    "panlid16"
+  ],
+  "scene": "173849",
+  "frame_range": [
+    494,
+    793
+  ],
+  "video": "video/173849.mp4",
+  "download": "scenes/173849.zip",
+  "recorded_frame_period_s": 0.033216,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.000519,
+  "gravity_m_s2": [
+    0.0,
+    -9.81,
+    0.0
+  ],
+  "com_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "display_com_m": [
+    0.0,
+    0.0325,
+    0.0
+  ],
+  "display_com_source": "Body-frame model center expressed in GLB coordinates",
+  "inertia_kg_m2": [
+    [
+      0.002525845833333334,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.004754533333333334,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.002525845833333334
+    ]
+  ],
+  "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+  "liquid_mass_kg": 0.0,
+  "collision_parts": 4,
+  "volume_source": null,
+  "source_local_to_glb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0325
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_frame": "Y-up body coordinates in metres",
+  "simulation_up": "+Y",
+  "entrypoint": "python3 demo.py --verify --steps 240",
+  "simulation_mode": "Isolated free rigid body",
+  "source_asset_id": "panlid16",
+  "fluid": null,
+  "variants": [
+    {
+      "id": "panlid16",
+      "name": "Glass lid",
+      "dimensions_mm": [
+        260,
+        65,
+        260
+      ],
+      "shell_mass_kg": 0.422,
+      "material": "Tempered glass · maple knob",
+      "friction": 0.38,
+      "scenes": [
+        "173849"
+      ],
+      "grip_mm": [
+        0,
+        53,
+        0
+      ],
+      "contact_mm": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "volume_ml": null,
+      "liquid": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "vessel": null,
+      "mass_source": "Prior based on material and scale",
+      "friction_source": "Object-side material prior",
+      "dimensions_source": "Visual estimate matched to reference objects",
+      "shape": "lid",
+      "knob_radius_mm": 25,
+      "radius_mm": 130,
+      "knob_base_mm": 43,
+      "mass_kg": 0.422,
+      "model": "models/panlid16.glb",
+      "thumbnail": "thumbs/panlid16.webp",
+      "blend": "blend/panlid16.blend",
+      "parameters": "parameters/panlid16.json",
+      "body_ids": [
+        "panlid16"
+      ],
+      "scene": "173849",
+      "frame_range": [
+        494,
+        793
+      ],
+      "video": "video/173849.mp4",
+      "download": "scenes/173849.zip",
+      "recorded_frame_period_s": 0.033216,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.000519,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "com_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "display_com_m": [
+        0.0,
+        0.0325,
+        0.0
+      ],
+      "display_com_source": "Body-frame model center expressed in GLB coordinates",
+      "inertia_kg_m2": [
+        [
+          0.002525845833333334,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.004754533333333334,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.002525845833333334
+        ]
+      ],
+      "inertial_frame": "Model inertia about body COM, axes X / Y / Z. Liquid contents contribute to the nominal mass.",
+      "liquid_mass_kg": 0.0,
+      "collision_parts": 4,
+      "volume_source": null,
+      "source_local_to_glb": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0325
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "source_frame": "Y-up body coordinates in metres",
+      "simulation_up": "+Y",
+      "entrypoint": "python3 demo.py --verify --steps 240",
+      "simulation_mode": "Isolated free rigid body",
+      "source_asset_id": "panlid16",
+      "contact_geometry": [
+        {
+          "type": "cylinder",
+          "pos": "0 -0.025 0",
+          "size": "0.13 0.0075",
+          "euler": "90 0 0",
+          "friction": "0.38 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "panlid16_contact_000",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 -0.011 0",
+          "size": "0.109 0.0065",
+          "euler": "90 0 0",
+          "friction": "0.38 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "panlid16_contact_001",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.0025 0",
+          "size": "0.077 0.007",
+          "euler": "90 0 0",
+          "friction": "0.38 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "panlid16_contact_002",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        },
+        {
+          "type": "cylinder",
+          "pos": "0 0.021 0",
+          "size": "0.025 0.0115",
+          "euler": "90 0 0",
+          "friction": "0.38 0.003 0.0002",
+          "condim": "4",
+          "rgba": ".2 .8 .5 0",
+          "name": "panlid16_contact_003",
+          "group": "3",
+          "density": "0",
+          "contype": "1",
+          "conaffinity": "1",
+          "priority": "1",
+          "solref": "0.00111585 1",
+          "solimp": ".992 .999 .0004",
+          "margin": "0.00032"
+        }
+      ],
+      "initial_pose": {
+        "pos": "0 0.0385 0",
+        "quat": "1 0 0 0"
+      },
+      "solver_options": {
+        "timestep": 0.000519,
+        "gravity": "0 -9.81 0",
+        "solver": "Newton",
+        "integrator": "implicitfast",
+        "iterations": 100,
+        "tolerance": 1e-08
+      },
+      "records": [
+        {
+          "id": "kitchen.173849.panlid16.mass",
+          "asset": "panlid16",
+          "scene": "173849",
+          "name": "mass",
+          "value": 0.422,
+          "unit": "kg",
+          "kind": "prior",
+          "evidence": "Prior based on material and scale",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.panlid16.sliding_friction",
+          "asset": "panlid16",
+          "scene": "173849",
+          "name": "sliding_friction",
+          "value": 0.38,
+          "unit": "1",
+          "kind": "prior",
+          "evidence": "Object-side material prior",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.panlid16.extent_x",
+          "asset": "panlid16",
+          "scene": "173849",
+          "name": "extent_x",
+          "value": 0.26,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.panlid16.extent_y",
+          "asset": "panlid16",
+          "scene": "173849",
+          "name": "extent_y",
+          "value": 0.065,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        },
+        {
+          "id": "kitchen.173849.panlid16.extent_z",
+          "asset": "panlid16",
+          "scene": "173849",
+          "name": "extent_z",
+          "value": 0.26,
+          "unit": "m",
+          "kind": "derived",
+          "evidence": "Visual estimate matched to reference objects",
+          "used_in_run": true
+        }
+      ],
+      "transfer_records": [],
+      "fluid": null,
+      "capture_role": "Secondary object",
+      "capture_instance_count": 1,
+      "pose_source": "13E mocap tracked wrist and fingers. Rigid motion inferred from tactile-supported grasp intervals and hand transforms fitted to visual keyframes. No independent object mocap. Outside grasp the endpoint pose is held if no other observation is available."
+    }
+  ],
+  "notes": [
+    "The standalone contact test uses a 6 mm drop, a 0.32 mm activation margin, and 64 integration steps per recorded frame. The motion fit has its own solver step. The spatula starts near its support attitude and uses a separate table-only convex hull.",
+    "The standalone MuJoCo model drops one free body onto a level plane. Transparent collision proxies match the fitted simplifications, with additional support geometry for the heel and handles where applicable.",
+    "The GLB and Blender file contain the appearance mesh. The MJCF viewer uses the corresponding OBJ surface groups, texture maps and sampled albedos.",
+    "Mass, friction and inertial shape are modeling assumptions. Motion fit residuals refer to estimated object poses. No independent weighing or force calibration is implied.",
+    "The model frame is measured in metres with Y up. Apply source_local_to_glb to express simulator coordinates in the displayed GLB frame."
+  ],
+  "visual_materials": [
+    {
+      "name": "Tempered glass",
+      "source_name": "Tempered glass",
+      "hex": "#d4e3ed",
+      "roughness": 0.105,
+      "metalness": 0,
+      "opacity": 0.27,
+      "texture": false,
+      "area_fraction": 0.695085367,
+      "role": "solid"
+    },
+    {
+      "name": "Stainless edge",
+      "source_name": "Stainless edge",
+      "hex": "#c7c9ca",
+      "roughness": 0.205,
+      "metalness": 0.88,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.243210319,
+      "role": "solid"
+    },
+    {
+      "name": "Maple knob",
+      "source_name": "Maple knob",
+      "hex": "#d1a87e",
+      "roughness": 0.39,
+      "metalness": 0,
+      "opacity": 1.0,
+      "texture": false,
+      "area_fraction": 0.039194795,
+      "role": "solid"
+    },
+    {
+      "name": "Silicone collar",
+      "source_name": "Silicone collar",
+      "hex": "#504b43",
+      "roughness": 0.52,
+      "metalness": 0,
+      "opacity": 1,
+      "texture": false,
+      "area_fraction": 0.02250952,
+      "role": "solid"
+    }
+  ],
+  "visual_meshes": [
+    {
+      "mesh": "visual/finish_00.obj",
+      "material": "Tempered glass",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_01.obj",
+      "material": "Stainless edge",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_02.obj",
+      "material": "Silicone collar",
+      "role": "solid"
+    },
+    {
+      "mesh": "visual/finish_03.obj",
+      "material": "Maple knob",
+      "role": "solid"
+    }
+  ]
+}

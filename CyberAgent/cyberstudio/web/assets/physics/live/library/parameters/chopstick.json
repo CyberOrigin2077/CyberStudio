@@ -1,0 +1,166 @@
+{
+  "schema": "CyberStudio.Object/1.0",
+  "scene": "sticks",
+  "body_ids": [
+    "chopstick"
+  ],
+  "mass_kg": 0.006454174564535599,
+  "shell_mass_kg": 0.006454174564535599,
+  "liquid_mass_kg": 0.0,
+  "friction": 0.6866911508721327,
+  "dimensions_mm": [
+    187.6616,
+    7.4971,
+    7.4971
+  ],
+  "collision_parts": 1,
+  "volume_ml": null,
+  "density_kg_m3": null,
+  "viscosity_pa_s": null,
+  "surface_tension_n_m": null,
+  "solver": "MuJoCo 3.7.0",
+  "time_step_s": 0.0005931428571428572,
+  "frame_range": [
+    238,
+    269
+  ],
+  "recorded_frame_period_s": 0.033216,
+  "download": "scenes/sticks.zip",
+  "id": "chopstick",
+  "label": "Chopsticks",
+  "name": "Chopstick",
+  "material": "Ivory glaze",
+  "scenes": [
+    "sticks"
+  ],
+  "parameters": "parameters/chopstick.json",
+  "mass_source": "effective model mass, not a scale measurement",
+  "friction_source": "object-side MuJoCo sliding coefficient",
+  "volume_source": null,
+  "variants": [
+    {
+      "scene": "sticks",
+      "body_ids": [
+        "chopstick"
+      ],
+      "mass_kg": 0.006454174564535599,
+      "shell_mass_kg": 0.006454174564535599,
+      "liquid_mass_kg": 0.0,
+      "friction": 0.6866911508721327,
+      "dimensions_mm": [
+        187.6616,
+        7.4971,
+        7.4971
+      ],
+      "collision_parts": 1,
+      "volume_ml": null,
+      "density_kg_m3": null,
+      "viscosity_pa_s": null,
+      "surface_tension_n_m": null,
+      "com_m": [
+        0.09646971718339002,
+        -9.608945315428094e-18,
+        -2.0736786389069385e-18
+      ],
+      "inertia_kg_m2": [
+        [
+          4.927947124033081e-08,
+          -1.8904685520684834e-21,
+          -4.1998825974169093e-22
+        ],
+        [
+          -1.8904685520684834e-21,
+          1.898464314043996e-05,
+          -9.350826838253063e-22
+        ],
+        [
+          -4.1998825974169093e-22,
+          -9.350826838253063e-22,
+          1.898464314043996e-05
+        ]
+      ],
+      "parts": [
+        {
+          "id": "chopstick",
+          "body_index": 1,
+          "visual": "chopstick",
+          "visual_materials": [
+            {
+              "name": "Single utensil  |  ivory glaze",
+              "color": [
+                0.869,
+                0.851,
+                0.807
+              ],
+              "metallic": 0,
+              "roughness": 0.32
+            }
+          ],
+          "mass_kg": 0.006454174564535599,
+          "center_of_mass_m": [
+            0.09646971718339,
+            -2.7474891132839e-20,
+            5.4949782265798e-20
+          ],
+          "principal_inertia_kg_m2": [
+            4.9279471240330784e-08,
+            1.8984643140439955e-05,
+            1.8984643140439955e-05
+          ],
+          "inertial_quaternion_wxyz": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pose_world_m_wxyz": [
+            0.8156455201466236,
+            0.8002512115273993,
+            0.2532562385755983,
+            0.3692795031825172,
+            -0.3382052606172927,
+            0.6090042315771038,
+            0.6151127507548868
+          ],
+          "free_joint": true,
+          "collision_groups": [
+            {
+              "count": 1,
+              "geom_indices": [
+                2
+              ],
+              "sliding_friction": 0.6866911508721327,
+              "torsional_friction_m": 0.00023,
+              "rolling_friction_m": 3e-05,
+              "condim": 4,
+              "priority": 1,
+              "margin_m": 0.00018
+            }
+          ]
+        }
+      ],
+      "fluid": null,
+      "solver": "MuJoCo 3.7.0",
+      "time_step_s": 0.0005931428571428572,
+      "gravity_m_s2": [
+        0.0,
+        -9.81,
+        0.0
+      ],
+      "frame_range": [
+        238,
+        269
+      ],
+      "recorded_frame_period_s": 0.033216,
+      "download": "scenes/sticks.zip"
+    }
+  ],
+  "notes": {
+    "mass": "Mass is for the displayed assembly at frame zero. Loaded source bodies already include the initial fluid mass. Do not add it twice.",
+    "dimensions": "Object envelope in millimetres in display axis order X Y Z, with Y up. COM and inertia remain in the original MuJoCo body frame of the first listed body.",
+    "friction": "Sliding coefficient of the active object collision geoms. The final pair also depends on the contacting material, priorities and solver contact dimensions.",
+    "inertia": "Per-part principal inertias and total inertia about the group center of mass in the first body basis. A multi-body set is evaluated at the initial frame, not welded.",
+    "material": "Appearance metadata from the asset. Liquid density, viscosity and surface tension are material priors. The effective liquid quantity is not a direct volume measurement.",
+    "calibration": "The two bottle grips and the two receiver calibrations retain their own scene variants."
+  }
+}
