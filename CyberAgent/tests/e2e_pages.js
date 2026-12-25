@@ -40,7 +40,7 @@ const SCREENS = [
   ['Pinch', '/pinch/', `document.body.dataset.ready === 'measure'`],
   ['Friction fit', '/fit/', `document.body.dataset.ready === 'fit'`],
   ['Plate slide', '/slide/?t=3.42', `document.body.dataset.ready === 'slide'`],
-  ['Objects', '/physics/recordings/?scene=plate', `document.body.dataset.ready === 'plate'`],
+  ['Objects', '/physics/recordings/?object=plate&view=simulation', `document.body.dataset.ready === 'simulation-plate'`],
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
   ['Attributes', '/attributes/', `document.body.dataset.ready === 'attributes'`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
@@ -106,18 +106,18 @@ const SCREENS = [
   check('Plate slide draws both pictures from the film of the copy', await waitFor(`document.body.dataset.ready === 'slide' && document.body.dataset.film === 'shown' && document.getElementById('film').src.endsWith('${ROOT}/assets/physics/plate-slide.mp4')`, 30000)
         && await ev(`new URL(document.getElementById('filed').href).pathname + ' ' + new URL(document.getElementById('to-pinch').href).pathname`) === `${ROOT}/physics/recordings/ ${ROOT}/pinch/`);
 
-  await open('/physics/recordings/?scene=plate');
-  await waitFor(`document.body.dataset.ready === 'plate'`, 60000);
+  await open('/physics/recordings/?object=plate&view=simulation');
+  await waitFor(`document.body.dataset.ready === 'simulation-plate'`, 60000);
   const plate = JSON.parse(await ev(`fetch('${ROOT}/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, own: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length }))`));
   check('Objects reads the parameters of a scene from their file', plate.all > 0 && await waitFor(`document.querySelectorAll('#known div').length === ${plate.own}`, 10000), JSON.stringify(plate));
   const downloads = await ev(`Promise.all(['object', 'sceneZip', 'param', 'all'].map(id => { const a = document.getElementById(id);
     a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     return fetch(a.href, { method: 'HEAD' }).then(r => (r.ok ? '' : r.status + ' ') + new URL(a.href).pathname.slice(${ROOT.length})); })).then(list => list.join(' '))`);
-  check('every download of Objects points at a file of the copy', downloads === '/assets/physics/live/downloads/plate-plate.zip /assets/physics/live/downloads/plate.zip /assets/physics/plate-parameters.json /assets/physics/physics-parameters.zip', downloads);
-  await ev(`document.querySelector('#scenes a[data-scene="bread"]').click()`);
-  check('Objects moves to another scene without leaving the copy', await waitFor(`document.body.dataset.ready === 'bread' && location.pathname === '${ROOT}/physics/recordings/'`, 60000), await ev(`location.href`));
-  await open('/physics/recordings/?scene=gift');
-  check('Objects opens a thing of the room close up', await waitFor(`document.body.dataset.ready === 'gift' && document.body.classList.contains('closeup')`, 90000), await ev(`document.body.dataset.ready`));
+  check('every download of Objects points at a file of the copy', downloads === '/assets/physics/live/entries/objects/plate.zip /assets/physics/live/downloads/plate.zip /assets/physics/live/entries/parameters/plate.json /assets/physics/live/kitchen/collection.zip', downloads);
+  await ev(`document.querySelector('#objects a[data-object="bread"]').click()`);
+  check('Objects moves to another scene without leaving the copy', await waitFor(`document.body.dataset.ready === 'part-bread' && location.pathname === '${ROOT}/physics/recordings/'`, 60000), await ev(`location.href`));
+  await open('/physics/recordings/?object=ivory-chopstick&view=recording&take=164907');
+  check('Objects loads the glove and both chopsticks under the site base', await waitFor(`document.querySelector('#motion[data-ready=true][data-take="164907"] #trajectory canvas') && !document.getElementById('gripReplay').hidden`, 90000), await ev(`document.body.dataset.ready`));
   check('the close-up asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
 
   await open('/physics/?scene=xmas');
