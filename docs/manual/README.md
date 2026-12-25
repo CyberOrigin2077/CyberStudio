@@ -20,7 +20,7 @@ It needs Python 3.9 or newer and nothing else. `numpy` and `mujoco` are not need
 
 You rarely run the second and third by hand:
 
-- **The local app** serves the manual at `/manual/`. Started from a checkout, it builds the manual the first time a page is asked for, into a folder of its own under the system's temporary folder, and builds it again when a file it is made from has changed. `CYBERSTUDIO_MANUAL=<folder>` serves a copy you built yourself. An app with neither answers `/manual/` with a page that says where to read the manual.
+- **The local app** serves the manual at `/manual/`. Started from a checkout, it builds the manual the first time a page is asked for, into a folder of its own under the system's temporary folder, and builds it again when a file it is made from has changed. `CYBERSTUDIO_MANUAL=<folder>` serves a copy you built yourself. An app with neither answers `/manual/` with a page that links to the same page of the manual online.
 - **The static copy** (`CyberAgent/packaging/pages.py`) builds the manual into its `manual/` folder. `--no-manual` leaves it out.
 
 Every screen of the app has a **Docs** button that opens the page about that screen.

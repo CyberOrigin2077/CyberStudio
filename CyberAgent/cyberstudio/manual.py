@@ -7,6 +7,7 @@ than the last build. An installed package has no script: set CYBERSTUDIO_MANUAL 
 
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,8 @@ from cyberstudio.paths import PACKAGE_ROOT
 
 REPO = PACKAGE_ROOT.parent.parent
 SCRIPT = REPO / "docs" / "manual" / "build.py"
+# The manual of the published static copy, for an install that carries none.
+ONLINE = "https://cyberorigin2077.github.io/CyberStudio/manual/"
 # How often a request looks whether a source file changed.
 LOOK_EVERY_S = 3.0
 NOTICE = """<!doctype html>
@@ -42,7 +45,7 @@ a {color:#69edac}
 <h1>The manual is not in this install</h1>
 <p>__WHY__</p>
 <p>The manual is built from a checkout of the repository: <code>python3 docs/manual/build.py --app ../</code>. Point <code>CYBERSTUDIO_MANUAL</code> at the folder it writes and the app serves it here.</p>
-<p><a href="https://github.com/CyberOrigin2077/CyberStudio#readme">Read the README on GitHub →</a> &nbsp; <a href="/">Back to the Studio →</a></p>
+<p><a href="__ONLINE__">Read this page online →</a> &nbsp; <a href="https://github.com/CyberOrigin2077/CyberStudio#readme">README on GitHub →</a> &nbsp; <a href="/">Back to the Studio →</a></p>
 </main>
 </body>
 </html>
@@ -123,12 +126,14 @@ def target(path: str) -> Optional[Path]:
     return there if there.is_file() and not there.name.startswith(".") else None
 
 
-def notice() -> str:
-    """The page shown in place of the manual when this install has none."""
+def notice(path: str = "") -> str:
+    """The page shown in place of the manual when this install has none. It links to the page asked for, online."""
+    page = path.strip("/")
+    online = ONLINE + (page + "/" if re.fullmatch(r"[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)*", page) else "")
     if os.environ.get("CYBERSTUDIO_MANUAL"):
         why = "<code>CYBERSTUDIO_MANUAL</code> names a folder that has no <code>index.html</code>."
     elif _state["error"]:
         why = "The build of the manual stopped. Run <code>python3 docs/manual/build.py --check</code> in the checkout to see why."
     else:
         why = "This copy of CyberStudio was installed as a package, and a package does not carry the manual."
-    return NOTICE.replace("__WHY__", why)
+    return NOTICE.replace("__WHY__", why).replace("__ONLINE__", online)

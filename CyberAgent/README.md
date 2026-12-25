@@ -124,7 +124,7 @@ cyberstudio init             # creates the body "Adam" and prints the MCP config
 cyberstudio run --open       # http://127.0.0.1:8791
 ```
 
-Or without installing: `python3 run.py run --open`. Started this way, from a checkout, the app also serves the manual at `/manual/`, and the **Docs** button of every screen opens the page about that screen. An installed package does not carry the manual: there the button opens a page that says where to read it.
+Or without installing: `python3 run.py run --open`. Started this way, from a checkout, the app also serves the manual at `/manual/`, and the **Docs** button of every screen opens the page about that screen. An installed package does not carry the manual: there the button opens a page with a link to the same page of the [manual online](https://cyberorigin2077.github.io/CyberStudio/manual/).
 
 State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 

@@ -35,7 +35,7 @@ source: CyberAgent/cyberstudio/server.py
 | `/mimic` | CyberMimic |
 | `/memory` | CyberMemory |
 | `/arena`, `/replay` | The arena, and the teacher replay |
-| `/manual/` | This manual. An app started from a checkout builds it when a page is first asked for. `CYBERSTUDIO_MANUAL` names a copy you built yourself. An app with neither answers with a page that says where to read it |
+| `/manual/` | This manual. An app started from a checkout builds it when a page is first asked for. `CYBERSTUDIO_MANUAL` names a copy you built yourself. An app with neither answers with a page that links to the manual online |
 
 A screen also answers with a slash at its end, `/try/` as well as `/try`, so a link written for the static copy opens in the local app too.
 

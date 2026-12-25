@@ -136,6 +136,8 @@ class ServedTests(unittest.TestCase):
             self.assertIn("The manual is not in this install", html)
             self.assertIn("https://github.com/CyberOrigin2077/CyberStudio#readme", html)
             self.assertIn("CYBERSTUDIO_MANUAL", html)
+        for path, online in (("/manual/", ""), ("/manual/start/install/", "start/install/"), ("/manual/%22%3E%3Cb%3E/", "")):
+            self.assertIn(f'<a href="https://cyberorigin2077.github.io/CyberStudio/manual/{online}">Read this page online', fetch(self.bare + path)[2], path)
 
 
 if __name__ == "__main__":

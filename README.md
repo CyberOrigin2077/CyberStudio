@@ -12,7 +12,7 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 [![Evidence: simulation only](https://img.shields.io/badge/evidence-simulation%20only-e0a948)](#evidence-levels)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
 
-**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
+**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · **[Manual](https://cyberorigin2077.github.io/CyberStudio/manual/)** · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
 
 <p align="center">
   <a href="https://cyberorigin2077.github.io/CyberStudio/"><img src="docs/readme/pipeline.jpg" width="100%" alt="The Pipeline screen of CyberStudio: CyberData, CyberScribe, a learning loop of CyberPhysics and CyberMimic, CyberMemory and Deploy drawn as one graph, each with one number from the run so far"></a>
@@ -243,6 +243,7 @@ The copy has the same screens, 3D scenes, recordings and downloads as the local 
 | [Objects](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/) | Ten interactive scenes, stepped in your browser |
 | [Attributes](https://cyberorigin2077.github.io/CyberStudio/attributes/) | The matrix of ways to take an object |
 | [Chain](https://cyberorigin2077.github.io/CyberStudio/measure/) | The person and the trained policy, step by step |
+| [Manual](https://cyberorigin2077.github.io/CyberStudio/manual/) | Tutorials, a guide to each module, and a reference written from the code |
 
 ### 2. Run it on a laptop
 
@@ -260,7 +261,7 @@ cyberstudio doctor           # check this machine; read-only
 
 Without installing: `cd CyberAgent && python3 run.py run --open`.
 
-The manual has tutorials, a guide to each module and a reference written from the code. An app started from a checkout, as in the line above, serves it at `/manual/`, and every screen has a **Docs** button that opens the page about it. To build the manual on its own: `python3 docs/manual/build.py --serve 8830`.
+The manual has tutorials, a guide to each module and a reference written from the code. It is [online](https://cyberorigin2077.github.io/CyberStudio/manual/) with the live demo. An app started from a checkout, as in the line above, serves it at `/manual/`, and every screen has a **Docs** button that opens the page about it. To build the manual on its own: `python3 docs/manual/build.py --serve 8830`.
 
 `cyberstudio practice --seed 42` prints a report like this one. The numbers come from the practice model, and the report says so on its third line.
 
