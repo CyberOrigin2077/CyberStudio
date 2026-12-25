@@ -89,7 +89,7 @@ class WorkspaceTests(unittest.TestCase):
         stored = (self.ws.dir / clip["path"]).resolve()
         self.assertEqual(stored.parent, (self.ws.dir / "clips").resolve())
         self.assertRegex(stored.name, r"^\d{8}-\d{6}-etc-passwd-x\.webm$")
-        self.assertEqual(clip["watermark"], "SIMULATION")
+        self.assertEqual(clip["watermark"], "PRACTICE MODEL")
         self.assertEqual(self.ws.load_state()["last_clip"]["path"], clip["path"])
 
     def test_empty_and_oversized_clips_are_refused(self):
@@ -107,8 +107,11 @@ class WorkspaceTests(unittest.TestCase):
             self.ws.write_file("../escape.md", "x")
 
     def test_real_evaluation_ticket_is_local_only(self):
-        ticket = self.ws.submit_real_eval("cut-tape", requester="tester")
+        ticket = self.ws.export_real_eval("cut-tape", requester="tester")
         self.assertEqual(find_status(ticket), "LOCAL_TICKET_ONLY")
+        self.assertIn("exported_utc", json.dumps(ticket))
+        self.assertNotIn("submitted", json.dumps(ticket).lower())
+        self.assertIn("nothing sent", self.ws.read_file("MEMORY.md"))
 
     def test_report_states_its_evidence_and_needs_no_channel(self):
         ws = PhysicalWorkspace("reportbody")
@@ -131,10 +134,11 @@ def find_status(ticket):
 
 class McpStdioTests(unittest.TestCase):
     TOOLS = {"adopt_body", "get_body_status", "move_hand", "play_stage", "list_cyberhub_skills", "install_skill", "practice_skill",
-             "read_physical_memory", "submit_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training",
+             "read_physical_memory", "export_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training",
              "open_workspace", "get_arena", "submit_to_arena",
              "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip",
-             "start_physics_task", "get_physics_task", "stop_physics_task"}
+             "start_physics_task", "get_physics_task", "stop_physics_task",
+             "explain_physics_run", "keep_physics_version", "pack_physics_challenge", "check_physics_challenge"}
 
     @classmethod
     def setUpClass(cls):
@@ -189,9 +193,10 @@ class McpStdioTests(unittest.TestCase):
         err, plan = self.call("plan_physics_training", skill_id="cut-tape")
         self.assertFalse(err)
         self.assertEqual(_env.find_key(plan, "task_id"), "Dex-Track-ConnCut")
-        err, ticket = self.call("submit_real_eval", body="McpBody", skill_id="cut-tape")
-        self.assertFalse(err)
-        self.assertEqual(_env.find_key(ticket, "status"), "LOCAL_TICKET_ONLY")
+        for name in ("export_real_eval", "submit_real_eval"):   # the second is the name the tool had before: a client that kept it still gets an answer
+            err, ticket = self.call(name, body="McpBody", skill_id="cut-tape")
+            self.assertFalse(err, name)
+            self.assertEqual(_env.find_key(ticket, "status"), "LOCAL_TICKET_ONLY")
 
     def test_certificate_names_the_connected_client_and_the_declared_model(self):
         self.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "some-client", "version": "9.9"}})
@@ -608,12 +613,12 @@ class McpMessageTests(unittest.TestCase):
     def test_tools_say_what_they_change_and_read_only_ones_write_nothing(self):
         from cyberstudio.mcp_server import TOOLS_SCHEMA
         notes = {t["name"]: t["annotations"] for t in TOOLS_SCHEMA}
-        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["get_arena", "get_physics_level", "list_cyberhub_skills", "plan_physics_training"])
+        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["explain_physics_run", "get_arena", "get_physics_level", "list_cyberhub_skills", "plan_physics_training"])
         self.assertEqual([n for n, a in notes.items() if a["openWorldHint"]], ["send_morning_report"])
         self.assertFalse(any(a["destructiveHint"] for a in notes.values()))
         home = Path(tempfile.mkdtemp(prefix="cyberstudio-readonly-"))
         code = ("from cyberstudio import mcp_server as m\n"
-                "for n in m.READ_ONLY_TOOLS: m.execute_tool(n, {'skill_id': 'assembling-christmas'})")
+                "for n in m.READ_ONLY_TOOLS: m.execute_tool(n, {'skill_id': 'assembling-christmas', 'challenge': 'pinch-2-1'})")
         run = subprocess.run([sys.executable, "-c", code], cwd=_env.ROOT, env=_env.child_env(home), capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual([str(p.relative_to(home)) for p in home.rglob("*")], [])

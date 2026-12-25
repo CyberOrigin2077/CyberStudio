@@ -39,10 +39,12 @@ The offline showcase of recorded whole-body skills is a separate repository, `Cy
 | `feishu.py` | Optional: sends the report through `lark-cli`. The recipient comes from an argument, `CYBERSTUDIO_FEISHU_USER_ID`, or an untracked `config.json` |
 | `server.py`, `web/` | Local HTTP API and every screen: the pipeline (`/`), the screens of the flow with the views they open into (CyberPhysics: the pinch at `/pinch` with its friction fit at `/fit`, the objects at `/physics/recordings`, the material probes at `/physics`, the level at `/play`, the hand attributes at `/attributes`; CyberMimic: hands and whole body at `/mimic`, the chain at `/measure`), and three pages of the practice model that no screen links to (the bench at `/workspace`, `/replay`, `/arena`). Serves video in byte ranges, and files from `media/` in the home folder at `/media/<name>` (`/api/media` lists them) |
 | `cybermemory.py`, `memory/` | CyberMemory: the deposited skills and chains, their validation, and the index `/api/memory` returns |
-| `mcp_server.py` | 24 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
+| `mcp_server.py` | 28 tools as JSON-RPC, over stdio and over HTTP (`/mcp` on the workspace server, one JSON reply per request, no password). Records the connected client's name from the handshake, sends the rules for quoting a number with it, and marks each tool as read-only or not |
 | `connect.py` | `cyberstudio connect`: adds this copy's server to the Claude and ChatGPT desktop apps and to Claude Code. `--check` says in five steps how far one client got: installed, configured, starts, connected, can execute |
-| `intent.py`, `play/chat.py` | What a chat message asks for on a physics challenge, read with a short fixed vocabulary (reproduce, explain, improve, compare, undo, stop), and the answer to each. Nothing is started by a word the reader does not know |
+| `intent.py`, `play/chat.py` | What a chat message asks for on a physics challenge, read with a short fixed vocabulary (reproduce, explain, improve, compare, keep, undo, stop), and the answer to each. Nothing is started by a word the reader does not know |
 | `play/task.py`, `play/attempts.py` | A task with a budget on one challenge: it measures the kept version, searches, checks the best candidate again and names how it ended. Its state is a file, so a page finds it after a refresh and another program can stop it. `attempts.py` lists the runs of one challenge and which one is kept |
+| `play/explain.py`, `play/pack.py` | `explain.py` says why one version fails one challenge from what the rollout measured: the first check that fails, the step, the possible causes marked as guesses, and what is not sampled. `pack.py` writes one result as a challenge package (five JSON documents, no code) and checks one from another machine by reading it and playing the policy again. Nothing in a package is executed |
+| `vocab.py` | One set of words for the five kinds of evidence a screen shows and for what a button does. `web/assets/vocab.js` is written from it |
 | `cli.py` | The `cyberstudio` command |
 
 ## The flow
@@ -108,12 +110,14 @@ Defined once in `skillpack.EVIDENCE_LEVELS` and used by packages, certificates, 
 | Level | Produced by | Shown as |
 |---|---|---|
 | `keyframe_preview` | Scripted poses in a skill's `stage_defs` | The 3D hands in the workspace, captioned "keyframe motion preview" |
-| `surrogate` | `backends/surrogate` | Practice numbers, the "SURROGATE GATE" badge, the clip watermark |
+| `surrogate` | `backends/surrogate` | Practice numbers, the "PRACTICE GATE" badge, the "PRACTICE MODEL" watermark of a practice clip |
 | `kinematic_reference` | A `reference.npz` made by moving a person's recorded hand onto CyberDex, with no physics | The reference replay page, badge "KINEMATIC REFERENCE · NO PHYSICS", the object drawn as an estimate |
 | `teacher_replay` | A `reference.npz` recorded in physics simulation | The teacher replay page, badge "NOT A TRAINED POLICY" |
 | `physics_rollout` | `play/run.py`: a policy anyone supplies, run in MuJoCo on the recorded pinch and re-run by `cyberstudio verify`. `attributes/matrix.py`: a scripted grasp run in MuJoCo and re-run by `cyberstudio attributes cell` | The level page, badge "CPU SIMULATION · YOUR POLICY · ONE RECORDED GRASP", and the last line of every `cyberstudio play` answer. The Attributes page, badge "CPU SIMULATION · ONE HAND · PLACEHOLDER GAINS" |
 | `policy_evaluation` | `eval_track.py` with a checkpoint, ingested from its log | A separate line in the report, with the checkpoint name |
-| `real_hardware` | Nothing yet | Tickets are marked `LOCAL_TICKET_ONLY` |
+| `real_hardware` | Nothing yet | A real-robot test package is a local file marked `LOCAL_TICKET_ONLY` |
+
+The screens show these seven levels as five kinds (keyframe preview, practice model, recorded simulation, simulated just now, measured on a real hand). `vocab.py` holds the words and files each level under one kind.
 
 An ingested evaluation without a checkpoint name is the zero-residual reference run, so it is recorded as `teacher_replay`.
 

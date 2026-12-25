@@ -10,8 +10,8 @@ Everything on these screens is simulation. No real hand is moved by anything in 
 |---|---|---|---|---|---|---|
 | The CyberOrigin website | Another repository. Nothing here writes to it | Not part of this audit | Not part of this audit | Not part of this audit | Not part of this audit | None |
 | The static copy, `https://cyberorigin2077.github.io/CyberStudio/` | [`CyberAgent/packaging/pages.py`](../CyberAgent/packaging/pages.py), published by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on a push to `main` that touches `CyberAgent/**` | Every screen of the flow, the first screen `/try/`, the level `/play/`, with the rollouts and the matrix that were made on the machine that built them | On `/try/`: which of the two recorded grips plays, and the size of the target circle. The last state is kept in the browser and nowhere else | The object scenes step in the browser. The level and the hand attributes are not simulated: the copy has no program behind it | A link to a challenge with the grip and the circle on show, `/try/?c=<reference>&run=<run>&circle=<mm>&from=link`. It opens in any browser | None |
-| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link to the same challenge on the public copy when that copy holds the same version, and otherwise a link that opens on the same machine only, which the page says. A certificate of a scored policy, which `cyberstudio verify` plays again. A clip of one rollout | `submit_real_eval` writes a ticket to a folder of this machine. No lab is connected and nothing is sent |
-| The command line and MCP | [`CyberAgent/cyberstudio/cli.py`](../CyberAgent/cyberstudio/cli.py), [`mcp_server.py`](../CyberAgent/cyberstudio/mcp_server.py) | The same data as text or JSON | The same as the local app | The same as the local app | The same files | The same ticket, nothing more |
+| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link to the same challenge on the public copy when that copy holds the same version, and otherwise a link that opens on the same machine only, which the page says. A certificate of a scored policy, which `cyberstudio verify` plays again. A challenge package of one result, checked the same way on another machine. A clip of one rollout | "Export real-robot test package" (`export_real_eval`) writes a file to a folder of this machine. No lab is connected and nothing is sent |
+| The command line and MCP | [`CyberAgent/cyberstudio/cli.py`](../CyberAgent/cyberstudio/cli.py), [`mcp_server.py`](../CyberAgent/cyberstudio/mcp_server.py) | The same data as text or JSON | The same as the local app | The same as the local app | The same files | The same local file, nothing more |
 
 The first screen was added without moving anything: the Pipeline stays at `/`, and `/try` is one link away from it in both directions.
 
@@ -40,6 +40,18 @@ On a phone the hand comes first, the verdict follows it, and the next step stays
 ## Where a run fails, and two grips side by side
 
 When a run fails, the page marks the moment on the track with a red tick and says what happened there in one sentence, for example at which second the recording has the piece 14 mm up while this run does not. "Show that moment" stops the clock on that step. A check that keeps one largest value and no value per step has no moment to mark, and the page says so.
+
+Under that sentence the page keeps three things apart, and the same explanation is given by `cyberstudio play explain`, `GET /api/play/explain` and the MCP tool `explain_physics_run` ([`cyberstudio/play/explain.py`](../CyberAgent/cyberstudio/play/explain.py)).
+
+| Part | What it holds | How it is marked |
+|---|---|---|
+| Measured in this run | What the rollout recorded, each with the field it comes from. A fact that has a step offers "Show that moment" | Plain text |
+| A possible cause | Why the check may fail, with the fields it rests on. Nothing in a rollout measures why | The chip `A GUESS · NOT MEASURED` |
+| Not available | What a rollout does not sample: how fast the piece slides on the pads, how close each contact is to sliding, the turn of the piece step by step, the torque at the joints | Listed by name and never filled in |
+
+An address can stand on a moment: `&at=<step>` plays the run to its end and stops the clock on that step.
+
+![The first screen after the first grip failed: a possible cause marked as a guess, the three checks with what was measured, the list of what was measured in this run, and the list of what a run does not sample](readme/try-explain.jpg)
 
 After both grips were watched to the end, "Compare both grips" puts them side by side: for each of the three checks, what each grip measured and what it is held against, and the verdict of each under the circle in force. While the comparison is on, the picture draws the piece under the other grip as an outline at the same moment of the same clock. Without a comparison no outline is drawn.
 
@@ -85,7 +97,7 @@ The page keeps the last state in this browser: which challenge, which grip, whic
 | `/play` | another cell of the grid | Nothing: the address drops the reference when the cell is no challenge of its own | Picking the cell again restores it |
 | `/try` or `/play` | `/workspace?c=<reference>&run=<run>&circle=<mm>`, local app only | The challenge is shown above the chat as what it is, with both ways back | The same address fields |
 
-The workspace drives another task, Assembling Christmas, and it never starts that task in place of the challenge. With a challenge carried in, its chat does six things on it, listed below. A reference it cannot open is refused there with the same reasons as on the first screen.
+The workspace drives another task, Assembling Christmas, and it never starts that task in place of the challenge. With a challenge carried in, its chat does seven things on it, listed below. A reference it cannot open is refused there with the same reasons as on the first screen.
 
 ## Letting the program try
 
@@ -105,13 +117,19 @@ The local app can try to do better on a challenge by itself. It is a random sear
 | `stopped` | A person stopped it, or the program that ran it stopped | Stopped, with what was finished. It can go on inside the same grant |
 | `error` | The program failed | Did not finish. That is not a result of the hand |
 
-A result is two versions under the same conditions: the points before and after on the whole grid, the cells that were gained, and the cells that were lost, which the card shows on request and never hides in a total. "Keep this version" makes the found grip the one this challenge starts from next time. "Go back" undoes that. A grip found here is on this machine only, and its link says so.
+A result is two versions under the same conditions: the points before and after on the whole grid, the cells that were gained, and the cells that were lost, which the card shows on request and never hides in a total. The card also names the first check that still fails. Three steps follow, in the same words everywhere:
+
+- "Keep the new version" makes the found grip the one this challenge starts from next time. It is offered only when the found grip is better.
+- "Go back one version" undoes that. The version before was not deleted.
+- "Try again" offers a new grant.
+
+A version that is no better is never kept in place of the one before: the page does not offer it, and the server refuses it for a page, for the chat and for an agent alike. A grip found here is on this machine only, and its link says so. A link with `&task=<id>` opens the same trial again: the same challenge, the card of that task, and the grip it found.
 
 **While it runs.** The card shows the task id, who started it, the simulations spent of the budget, and the last thing that happened. Stop finishes the simulation in progress, checks the best candidate, and stops. The task runs inside the CyberStudio program: closing the page does not stop it, and opening the page again finds it. Stopping the program stops the task, and it can then go on from what was finished.
 
-![The task card on the first screen: the grant, the progress, the result with both versions and the cells that were lost](readme/try-task.jpg)
+![The task card on the first screen after a task ended: the cell, the first check that fails and the whole grid before and after, and the buttons Watch the new grip, Keep the new version and Try again](readme/try-task.jpg)
 
-The code is [`cyberstudio/play/task.py`](../CyberAgent/cyberstudio/play/task.py) (the task), [`cyberstudio/play/attempts.py`](../CyberAgent/cyberstudio/play/attempts.py) (the runs of one challenge and which one is kept). Over HTTP: `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume`, `POST /api/play/keep`, `/api/play/undo`, `GET /api/play/attempts`. The same task is three MCP tools: `start_physics_task`, `get_physics_task`, `stop_physics_task`. An agent that starts one is told that the budget is the person's to give.
+The code is [`cyberstudio/play/task.py`](../CyberAgent/cyberstudio/play/task.py) (the task), [`cyberstudio/play/attempts.py`](../CyberAgent/cyberstudio/play/attempts.py) (the runs of one challenge and which one is kept). Over HTTP: `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume`, `POST /api/play/keep`, `/api/play/undo`, `GET /api/play/attempts`. The same task is four MCP tools: `start_physics_task`, `get_physics_task`, `stop_physics_task`, and `keep_physics_version` for the decision afterwards. An agent that starts one is told that the budget is the person's to give.
 
 ## Your own agent, and whether it can act
 
@@ -127,15 +145,47 @@ Under the card, "Or let your own AI app try" checks one client from end to end, 
 
 Only at the last step does the page say that the app can start the task, and give a sentence to say to it. A task it starts shows in the same card, with the name of the app that started it. Connected is not a result: a task says how it ended itself. `cyberstudio connect claude-code --check` prints the same steps, and `GET /api/connect/check` answers them. Other clients are read from their settings only, and the page says that they were not checked from end to end.
 
-## Six things the chat does on a challenge
+## Seven things the chat does on a challenge
 
-With a challenge carried into the workspace, the chat reads a message with a short fixed vocabulary and does one of six things: reproduce, explain, improve, compare, undo, stop. The six buttons above the chat name their intent and go through the same reader, so a button and a typed sentence end in the same place ([`cyberstudio/intent.py`](../CyberAgent/cyberstudio/intent.py)).
+With a challenge carried into the workspace, the chat reads a message with a short fixed vocabulary and does one of seven things: reproduce, explain, improve, compare, keep, undo, stop. The seven buttons above the chat name their intent and go through the same reader, so a button and a typed sentence end in the same place ([`cyberstudio/intent.py`](../CyberAgent/cyberstudio/intent.py)).
 
 - "Improve" does not start anything. It answers with the goal, what may change and the budgets, and the task starts when a budget is pressed.
+- When a task ends, the comparison comes back in the same conversation: both versions on the grid, and the same three steps as on the first screen (keep the new version, go back one version, try again), with a link that opens the same trial there. "Keep" is offered only when the new version is better.
 - A task the copy does not have is refused by name. "Learn pen spinning" does not start Assembling Christmas, and it does not start the challenge.
 - What a message says not to do is taken out first. "Don't submit to the real robot" writes no ticket.
 - A message that is not in English is refused, because a word the reader cannot read must not start a task.
 - The chat cannot take a demonstration. A message that mentions a glove demo is told that the word changed no number.
+
+## A package to hand on
+
+A link opens a run that ships with a copy. A run that was made on one machine needs more, so the local app exports it as a challenge package: one `.challenge.zip` with five JSON documents (the conditions, the policy as data, the score on the whole grid, the explanation, and a manifest with the software it was made with and the hash of every file). It holds no code.
+
+On `/try` the card that hands a challenge on has two more buttons. "Export a challenge package" saves the file through the browser, and the page says that it was saved on this machine and that nothing was sent. "Check a package" reads a file someone handed over. It is read first and nothing runs. Playing it again here costs 63 simulations and starts only when asked.
+
+| The check says | When |
+|---|---|
+| `reproduced` | Played again here, the verdict and the numbers match what the package states. A run that fails is a result too: it fails here the same way |
+| `differs` | The numbers do not match. The answer says whether the software differs on the two sides |
+| `not_checked` | The package is whole and nothing was played: it was not asked, or `numpy` and `mujoco` are missing |
+| `refused` | Not a package, a file missing or added, a document edited, a policy written as code, another version of the level, or conditions that are not those of the challenge |
+
+![The card that hands a challenge on: a package was read and played again here, it is reproduced, and four steps of the check are listed](readme/try-package.jpg)
+
+Nothing in a package is ever executed. The static copy has no program behind it, so it does not show these buttons. The code is [`cyberstudio/play/pack.py`](../CyberAgent/cyberstudio/play/pack.py). The same package is written by `cyberstudio play pack` and checked by `cyberstudio verify <file>`, over HTTP by `POST /api/play/pack` and `/api/play/pack/check`, and by the MCP tools `pack_physics_challenge` and `check_physics_challenge`.
+
+## One set of words
+
+What a result rests on, and what a button does, are named once in [`cyberstudio/vocab.py`](../CyberAgent/cyberstudio/vocab.py). The pages load the same words from `assets/vocab.js`, which is written from that file, and a test fails when the two differ.
+
+| Shown as | Meaning |
+|---|---|
+| `KEYFRAME PREVIEW` | A motion shown pose by pose. No physics |
+| `PRACTICE MODEL` | A simplified model for practice. No physics, and the numbers are synthetic |
+| `RECORDED SIMULATION` | A physics simulation that was run earlier and is replayed. Nothing is computed now |
+| `SIMULATED JUST NOW` | A physics simulation run now, on this machine |
+| `MEASURED ON A REAL HAND` | Measured on a physical hand. No result in this version has it |
+
+The verbs are replay, simulate, judge again, search, keep the new version, go back one version, try again, export, check and copy link. A file written on this machine is exported. Nothing in this version sends a result anywhere, so the entry that prepares a test on a physical hand is "Export real-robot test package": it writes a file into the folder of the body, and the page says that nothing was sent.
 
 ## Without 3D, on a slow device, from the keyboard
 

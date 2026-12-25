@@ -1,5 +1,5 @@
 """
-The six things the chat can do on a physics challenge: reproduce, explain, improve, compare, undo, stop.
+The seven things the chat can do on a physics challenge: reproduce, explain, improve, compare, keep, undo, stop.
 
 `act` takes a challenge and a message that was already read (see cyberstudio/intent.py) and does exactly one of
 them. Each answer says what was run, in simulations, and what was not. A cause that was not measured is written as
@@ -8,8 +8,10 @@ a guess. Nothing here starts a task without a budget from the person.
 
 from typing import Any, Dict, List, Optional, Tuple
 
+from .. import vocab
 from ..intent import WHAT
 from . import attempts, task
+from . import explain as explaining
 from . import challenge as challenges
 from . import run as play_run
 from .level import EVIDENCE, Level, PlayError, load_level, physics_ready
@@ -18,7 +20,8 @@ ORDER = ("lifted", "carried", "placed")
 NAMES = {"lifted": "Lifted", "carried": "Carried", "placed": "Placed"}
 
 
-def six_lines() -> List[str]:
+def what_lines() -> List[str]:
+    """The things the chat does on a challenge, one line each, as the reply lists them."""
     return [f"• {text}" for text in WHAT.values()]
 
 
@@ -107,29 +110,79 @@ def reproduce(level: Level, found: Dict[str, Any], source: Optional[Dict[str, An
     return {"reply": reply, "action": _action(found, "reproduce", simulations=score["rollouts"], run=got["run"], attempt=got["attempt"]["id"])}
 
 
-def explain(level: Level, found: Dict[str, Any]) -> Dict[str, Any]:
+def explain(level: Level, found: Dict[str, Any], circle_mm: Any = None) -> Dict[str, Any]:
+    """Which check fails first, where in the rollout, and what may be behind it. The explanation is the one every
+    surface shows (see play/explain.py): measured numbers, guesses marked as guesses, and what is not available."""
     kept = attempts.kept(level, found["id"])
-    cell, where, _ = measured(level, found, kept["run"])
-    if cell is None:
-        return {"reply": f"There is nothing to explain yet: {_label(kept['run'])} was {where}. Say \"reproduce\" first. Nothing was run.",
-                "action": _action(found, "explain")}
-    failed = violations(level, cell)
-    cond = found["condition"]
-    lines = [f"What was observed in `{found['ref']}` with {_label(kept['run'])} (fingertip friction {cond['pad_friction']:g}, start {cond['start'] + 1}). Nothing was run for this answer."]
-    if not failed:
-        lines.append(f"• Every check passes: {_cell_line(level, cell)}.")
-    else:
-        lines.append(f"• First check that fails: **{NAMES[failed[0]['check']]}**: {failed[0]['say']}.")
-        lines += [f"• Then: {NAMES[f['check']]}: {f['say']}." for f in failed[1:]]
-        lines.append("• A guess, not a finding: nothing here measured why. With the hand copied as it is, the pads may not hold the piece once the hand moves at this friction.")
-        lines.append("• What can change: the policy only. Say \"improve with at most 600 simulations\" to search for a better one inside that budget.")
-    lines.append(f"• Source of the numbers: {where}. Evidence: `{EVIDENCE}`, simulation only.")
-    return {"reply": "\n".join(lines), "action": _action(found, "explain", first_violation=failed[0]["check"] if failed else None)}
+    try:
+        doc = explaining.for_run(level, found["id"], kept["run"], circle_mm)
+    except PlayError as exc:
+        return {"reply": f"There is nothing to explain yet: {exc} Say \"reproduce\" first. Nothing was run.", "action": _action(found, "explain")}
+    first = doc["first_violation"]
+    lines = [f"What was observed with {_label(kept['run'])} in {doc['say'][0]}"]
+    lines += ["• " + (line.replace(f": {first['name']}:", f": **{first['name']}**:", 1) if first and line.startswith("First check") else line) for line in doc["say"][1:]]
+    if first:
+        lines.insert(-1, "• What can change: the policy only. Say \"improve with at most 600 simulations\" to search for a better one inside that budget.")
+    return {"reply": "\n".join(lines), "action": _action(found, "explain", simulations=doc["simulations"], first_violation=first["check"] if first else None,
+                                                        located=first["located"] if first else None, frame=doc["frame"], guesses=len(doc["causes"]))}
 
+
+def keep(level: Level, found: Dict[str, Any], source: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Keep the version the last task found, when it is better. A version that is no better is never kept in
+    place of the one a person had, and the one before is never deleted."""
+    now = attempts.kept(level, found["id"])
+    last = _last(level, found["id"])
+    if not last or not last.get("best"):
+        why = "no task has run on it yet" if not last else f"task `{last['id']}` found no version that was checked on the whole grid"
+        return {"reply": f"Nothing was kept on `{found['ref']}`: {why}. The version kept is still {_label(now['run'])}. "
+                         "Say \"improve with at most 600 simulations\" to look for a better one.", "action": _action(found, "keep", changed=False, kept=now["run"], offers=offers(level, found["id"], last))}
+    r, best = last["result"] or {}, last["best"]
+    if not r.get("improved"):
+        return {"reply": f"Nothing was kept on `{found['ref']}`: task `{last['id']}` found no better version, so the one you had stays: {_label(now['run'])}. "
+                         "Nothing was overwritten. Say \"improve with at most 600 simulations\" to try again.",
+                "action": _action(found, "keep", changed=False, kept=now["run"], task=last["id"], open=_open(found, last["id"]), offers=offers(level, found["id"], last))}
+    got = attempts.keep(level, found["id"], best["run"], source=source, task=last["id"])
+    lost = len(r.get("lost") or [])
+    reply = (f"Run `{best['run']}` is already the version kept on `{found['ref']}`. Nothing was changed." if not got["changed"] else "\n".join([
+        f"Kept run `{best['run']}` on `{found['ref']}`, the version task `{last['id']}` found. Nothing was simulated.",
+        f"• Grid: {last['baseline']['points']} of {last['baseline']['of']} before, {best['points']} of {best['of']} now" + (f", and {lost} cell{'s' if lost != 1 else ''} it held before {'are' if lost != 1 else 'is'} lost." if lost else "."),
+        f"• In this cell: {_cell_line(level, best['cell'], last['goal']['circle_mm'])}.",
+        "• A new task starts from this version. The one before was not deleted: say \"undo\" to go back to it.",
+        f"• The same trial, with both versions to watch: {_open(found, last['id'])}",
+    ]))
+    return {"reply": reply, "action": _action(found, "keep", changed=got["changed"], kept=got["run"], task=last["id"], open=_open(found, last["id"]), offers=offers(level, found["id"], last))}
+
+
+def _open(found: Dict[str, Any], task_id: str) -> str:
+    """The link that opens one finished task again on the first screen: its two versions, and what to do with them."""
+    return f"{found['links']['try']}&task={task_id}"
+
+
+def _last(level: Level, challenge: str) -> Optional[Dict[str, Any]]:
+    """The last task on a challenge that ended with a version of its own, checked on the whole grid. Comparing and
+    keeping read the same one, so the version that is kept is the one that was shown. A later task that was
+    stopped before it found anything does not hide it. With no such task, the last one that ended."""
+    ended = [t for t in task.tasks(level, challenge=challenge) if t["state"] != "running" and t.get("baseline")]
+    return next((t for t in ended if t.get("best")), ended[0] if ended else None)
+
+
+def offers(level: Level, challenge: str, last: Optional[Dict[str, Any]]) -> List[Dict[str, str]]:
+    """What a person can do with the two versions of a task, in the words of `vocab.VERBS`. A page turns each
+    into a button that sends the same intent. Keeping is offered only for a version that is better."""
+    now = attempts.kept(level, challenge)
+    verb = lambda name, intent, say: {"intent": intent, "label": vocab.VERBS[name]["label"], "say": say, "what": vocab.VERBS[name]["say"]}
+    out = []
+    if last and (last.get("result") or {}).get("improved") and last.get("best") and now["run"] != last["best"]["run"]:
+        out.append(verb("keep", "keep", "keep the new version"))
+    if not now["original"]:
+        out.append(verb("back", "undo", "undo"))
+    out.append(verb("again", "improve", "improve it"))
+    return out
 
 def compare(level: Level, found: Dict[str, Any]) -> Dict[str, Any]:
     kept = attempts.kept(level, found["id"])
-    last = next((t for t in task.tasks(level, challenge=found["id"]) if t.get("baseline") and t.get("best")), None)
+    last = _last(level, found["id"])
+    last = last if last and last.get("best") else None
     lines = [f"Compared in `{found['ref']}`: same level version, same start, same fingertip friction, same checks. Only the policy differs. Nothing was run for this answer."]
     extra: Dict[str, Any] = {}
     if last:
@@ -138,7 +191,8 @@ def compare(level: Level, found: Dict[str, Any]) -> Dict[str, Any]:
                   f"• After (run `{b['run']}`, task `{last['id']}`): {_cell_line(level, b['cell'])}. Grid {b['points']} of {b['of']}.",
                   f"• Cells gained: {len(r.get('gained') or [])}. Cells lost: {len(r.get('lost') or [])}.",
                   "• Source: both were measured on this machine by that task."]
-        extra = {"task": last["id"], "before": a["run"], "after": b["run"]}
+        extra = {"task": last["id"], "before": a["run"], "after": b["run"], "open": _open(found, last["id"])}
+        lines.append(f"• The same trial, with both versions to watch: {_open(found, last['id'])}")
     else:
         pair = (attempts.ORIGINAL, kept["run"]) if not kept["original"] else ((found["pair"]["first"], found["pair"]["other"]) if found.get("pair") else None)
         cells = [(run, *measured(level, found, run)[:2]) for run in pair] if pair else []
@@ -148,8 +202,8 @@ def compare(level: Level, found: Dict[str, Any]) -> Dict[str, Any]:
         for name, (run, cell, where) in zip(("Before", "After"), cells):
             lines.append(f"• {name} ({_label(run)}): {_cell_line(level, cell)}. Source: {where}.")
         extra = {"before": cells[0][0], "after": cells[1][0]}
-    lines.append(f"• Kept now: {_label(kept['run'])}.")
-    return {"reply": "\n".join(lines), "action": _action(found, "compare", **extra)}
+    lines.append(f"• Kept now: {_label(kept['run'])}." + ("" if not last or (last["result"] or {}).get("improved") else " The last task found no better version, so nothing replaces it."))
+    return {"reply": "\n".join(lines), "action": _action(found, "compare", offers=offers(level, found["id"], last), **extra)}
 
 
 def improve(level: Level, found: Dict[str, Any], limits: Dict[str, Any], source: Optional[Dict[str, Any]], key: Any = None) -> Dict[str, Any]:
@@ -192,7 +246,9 @@ def undo(level: Level, found: Dict[str, Any], source: Optional[Dict[str, Any]]) 
     else:
         reply = (f"Went back on `{found['ref']}`: the version kept is {_label(got['run'])} again. Run `{got['left']}` was not deleted; "
                  "it stays in the index and can be kept again. Nothing was simulated.")
-    return {"reply": reply, "action": _action(found, "undo", changed=got["changed"], kept=got["run"])}
+    last = _last(level, found["id"])
+    more = {"task": last["id"], "open": _open(found, last["id"])} if last and last.get("best") else {}
+    return {"reply": reply, "action": _action(found, "undo", changed=got["changed"], kept=got["run"], offers=offers(level, found["id"], last), **more)}
 
 
 def stop(level: Level, found: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -215,7 +271,9 @@ def act(found: Dict[str, Any], parsed: Dict[str, Any], source: Optional[Dict[str
         if intent == "reproduce":
             return reproduce(level, found, source)
         if intent == "explain":
-            return explain(level, found)
+            return explain(level, found, parsed["constraints"].get("circle_mm"))
+        if intent == "keep":
+            return keep(level, found, source)
         if intent == "compare":
             return compare(level, found)
         if intent == "improve":
@@ -226,4 +284,4 @@ def act(found: Dict[str, Any], parsed: Dict[str, Any], source: Optional[Dict[str
             return stop(level, found)
     except PlayError as exc:
         return {"reply": f"That did not work, and nothing was changed: {exc}", "action": _action(found, intent or "none", error="failed")}
-    raise ValueError(f"Not one of the six: {intent}")
+    raise ValueError(f"Not one of the seven: {intent}")

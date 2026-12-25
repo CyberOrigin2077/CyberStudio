@@ -116,6 +116,31 @@
   #relay p b { font-weight: 620; color: var(--ink); }
   #relay .btns { margin-top: 10px; }
   #where { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+  #guess { margin: 8px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+  #guess .chip { margin-right: 8px; vertical-align: 1px; }
+  #guess small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-4); }
+  #explain { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
+  #explain summary, #pack-how summary { cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
+  #explain summary:hover, #pack-how summary:hover { color: var(--ink); }
+  #explain h5 { margin: 12px 0 4px; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); }
+  #explain ul { list-style: none; margin: 0; padding: 0; }
+  #explain li { padding: 3px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  #explain li.gone { color: var(--ink-4); }
+  #explain li.gone b { font-weight: 550; color: var(--ink-3); }
+  /* One result as a file for another machine, and a file someone handed over. */
+  #pack { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair-2); }
+  #pack p { margin: 0; }
+  #pack .btns { margin-top: 10px; }
+  #pack-note { margin-top: 10px !important; }
+  #pack-note[data-state="error"], #pack-result[data-state="refused"] b, #pack-result[data-state="differs"] b { color: var(--red); }
+  #pack-result { margin-top: 10px !important; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  #pack-result b { font-weight: 620; color: var(--ac-hi); }
+  #pack-result[data-state="not_checked"] b { color: var(--amber); }
+  #pack-steps { list-style: none; margin: 8px 0 0; padding: 0; }
+  #pack-steps li { position: relative; padding: 3px 0 3px 16px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  #pack-steps li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+  #pack-steps li[data-ok="true"]::before { background: var(--ac); }
+  #pack-steps li[data-ok="false"]::before { background: var(--red); }
   #next { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
   #versus table, #agent table { width: 100%; border-collapse: collapse; margin-top: 12px; }
   #versus th, #agent th { text-align: left; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 7px 0; }
@@ -205,7 +230,7 @@
   <section id="stage" aria-label="The hand, the piece and the target circle">
     <div class="screen" id="s-dex">
       <img id="still" alt="" hidden>
-      <div class="tagline"><span class="chip sim" id="kind-chip">RECORDED SIMULATION</span><span class="chip" id="cond-chip" hidden></span><span class="chip none" id="ghost-chip" hidden></span></div>
+      <div class="tagline"><span class="chip sim" id="kind-chip"></span><span class="chip" id="cond-chip" hidden></span><span class="chip none" id="ghost-chip" hidden></span></div>
       <div class="ring-label" id="ring-label" hidden></div>
       <div class="notice" id="notice">Loading the hand and the recorded run …</div>
     </div>
@@ -230,7 +255,9 @@
       <div class="vrow"><b id="word">?</b><span id="under"></span></div>
       <p id="why"></p>
       <p id="where" hidden></p>
+      <p id="guess" hidden></p>
       <ul id="checks" hidden></ul>
+      <details id="explain" hidden><summary>What was measured, and what is not available</summary><div id="explain-body"></div></details>
       <p id="official" hidden></p>
       <p id="next" hidden></p>
     </div>
@@ -259,6 +286,14 @@
       <div class="btns" style="margin-top:10px"><button type="button" id="copy">Copy challenge link</button></div>
       <code id="link" tabindex="0" hidden></code>
       <p class="fine" id="copy-note"></p>
+      <div id="pack" hidden>
+        <p class="fine" id="pack-say">A challenge package is one file for another machine: the grip as numbers, the conditions, the version, the score and the list of evidence. It holds no code, and checking one runs none.</p>
+        <div class="btns"><button type="button" id="pack-export">Export a challenge package</button><button type="button" id="pack-pick">Check a package</button><input type="file" id="pack-file" accept=".zip,application/zip" hidden></div>
+        <p class="fine" id="pack-note" hidden></p>
+        <p id="pack-result" hidden></p>
+        <ol id="pack-steps" hidden></ol>
+        <div class="btns" id="pack-more" hidden></div>
+      </div>
     </div>
     <div id="changes" hidden><h4>What changed, in order</h4><ol id="log"></ol></div>
     <div class="card" id="here"></div>
@@ -279,6 +314,7 @@
 <script src="/assets/three.bundle.js"></script>
 <script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/assets/twin.js"></script>
 <script src="/assets/challenge.js"></script>
 <script src="/assets/events.js"></script>
@@ -534,7 +570,7 @@ function setCircle(mm, quiet) {
 // The address always says what is on show, so a refresh opens the same thing.
 function sync() {
   history.replaceState(null, '', `${location.pathname}?c=${C.ref}&run=${encodeURIComponent(run.id)}` + (circle !== official ? `&circle=${circle}` : '')
-    + (relay ? `&from=link&sent=${encodeURIComponent(origin.run)}~${origin.circle}` : ''));
+    + (pin ? `&task=${pin}` : '') + (relay ? `&from=link&sent=${encodeURIComponent(origin.run)}~${origin.circle}` : ''));
   keep();
 }
 function keep() {
@@ -554,23 +590,18 @@ function measured(doc) {
     ['Carried', v.carried, turned ? `turned ${c.turn_max_deg.toFixed(0)}°` : `${far(c.error_max_mm, 1)} off`, turned ? `limit ${ck.carried.turn_max_deg}°` : `limit ${lim} mm`, ck.carried.what],
     ['In the circle', v.placed, moving ? `${c.final_speed_mm_s.toFixed(0)} mm/s` : `${far(c.final_xy_mm, 1)} off`, moving ? `limit ${rest} mm/s` : `circle ${circle} mm`, ck.placed.what]] };
 }
-// The step at which the run on show first breaks the check it fails. A check that keeps one largest value and
-// no value per step has no moment to mark, and says so.
+// The explanation comes with the run, and is the one the chat, an agent and the command line give: for each check
+// the step at which the run first breaks it, what was measured, what may be behind it (a guess, and marked as
+// one), and what a rollout does not hold. The page picks the first check that fails under its own circle.
+const explained = () => (rep && rep.explain) || (run && run.explain) || null;
 function where() {
-  const m = measured(rep), T = L.timeline, n = rep.steps;
-  if (m.v.ok) return null;
-  if (!m.v.lifted) {
-    const zr = rep.object_z_mm.reference, zs = rep.object_z_mm.simulation, k = zr.findIndex(z => z >= m.need);
-    return k < 0 ? null : { step: k, text: `At ${(k * rep.step_s).toFixed(1)} s the recording has the piece ${m.need.toFixed(0)} mm up. In this run it is ${zs[k] < 0 ? 'below where it started' : zs[k].toFixed(0) + ' mm up'}.` };
-  }
-  if (!m.v.carried) {
-    let k = -1;
-    for (let i = T.first_touch_step; i < T.release_step && k < 0; i++) if (rep.object_error_mm[i] > m.lim) k = i;
-    return k < 0 ? { step: null, text: 'The turn of the piece is kept as one largest value and not step by step, so there is no moment to mark.' }
-      : { step: k, text: `From ${(k * rep.step_s).toFixed(1)} s on the piece is more than ${m.lim} mm off the recorded path.` };
-  }
-  return { step: n - 1, text: m.moving ? 'At the end of the run the piece is still moving.' : `At the end of the run the piece lies ${far(m.c.final_xy_mm, 1)} from the centre of the circle.` };
+  const m = measured(rep), E = explained();
+  if (m.v.ok || !E) return null;
+  const check = !m.v.lifted ? 'lifted' : !m.v.carried ? 'carried' : 'placed', part = E.by_check[check], at = part.moment;
+  return { check, step: at.step == null ? null : Math.min(at.step, rep.steps - 1), text: at.say, located: at.located, causes: part.causes };
 }
+// Stand on one step of the run on show.
+function locate(k) { setPlaying(false); seek(k * rep.step_s); document.body.dataset.located = String(k); bring('stage'); }
 function versus() {
   const box = $('versus'), table = $('versus-table'), btn = $('compare');
   box.hidden = !C.pair;
@@ -652,6 +683,8 @@ function banner() {
 const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
 const PHASE = { baseline: 'measuring the version it starts from', search: 'trying candidates', recheck: 'checking the best one again on the whole grid', done: 'done' };
 let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
+// A link from a chat or an agent names one task (`task=`). The card stays on that trial until a new one is started.
+let pin = null;
 const mine = new Set();
 const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
 async function post(url, body) {
@@ -668,7 +701,14 @@ async function agentAsk() {
   clearTimeout(wait);
   if (!live()) return agentDraw();
   try {
-    const doc = await ask(`/api/play/task?c=${C.ref}`), was = T;
+    let doc = null;
+    if (pin) {
+      // A trial of another challenge, or one this machine does not hold, is not shown in place of this one.
+      try { doc = await ask(`/api/play/task?c=${C.ref}&id=${pin}`); } catch (e) { doc = null; }
+      if (!doc || !doc.task || doc.task.challenge !== C.id || (doc.running && doc.running.challenge === C.id && doc.running.id !== pin)) { pin = null; doc = null; }
+    }
+    if (!doc) doc = await ask(`/api/play/task?c=${C.ref}`);
+    const was = T;
     T = doc.task; held = doc.kept; elsewhere = doc.running && doc.running.challenge !== C.id ? doc.running : null;
     if (T && T.best) adopt(T.best.run, 'The grip the search found', T.best.replay, T.id);
     if (held) adopt(held.run, 'The grip you kept');
@@ -693,7 +733,7 @@ function agentDraw() {
   if (box.hidden) return;
   const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
   const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? 1 : 0, elsewhere && elsewhere.id, finds.length].join('|');
-  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '' });
+  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '', pinned: pin || '' });
   if (sig !== box.dataset.sig) {
     box.dataset.sig = sig;
     Object.assign($('agent-state'), { className: 'chip ' + tone, textContent: word });
@@ -735,12 +775,14 @@ function agentDone() {
   const b = T.baseline, best = T.best, r = T.result || {}, sp = T.spent, run0 = best && finds.find(x => x.id === best.run), isKept = !!(best && held && held.run === best.run);
   const cellSay = x => [x.verdict.ok ? 'PASS' : 'FAIL', el('small', { text: far(x.cell.final_xy_mm, 1) + ' from the centre' })], lost = r.lost || [], gained = r.gained || [];
   const keptRun = !best && held && !held.original ? finds.find(x => x.id === held.run) : null;
+  const firstSay = x => x.first_violation ? [x.first_violation.name, el('small', { text: x.first_violation.measured })] : ['None', el('small', { text: 'every check holds' })];
   const where = ([rung, start]) => `friction ${L.score.pad_friction[rung].toFixed(2)} · start ${start + 1}`;
   return [
     el('p', { id: 'agent-exit', 'data-state': T.state === 'error' ? 'error' : '', text: (T.exit_say || T.error || 'It ended without saying why.').trim() }),
     best && b && el('table', { id: 'agent-table' }, [
       el('tr', {}, [el('th', { text: 'Measured' }), el('th', { text: 'Before' }), el('th', { class: 'on', text: 'After' })]),
       el('tr', {}, [el('td', {}, ['This cell', el('small', { text: `${T.goal.circle_mm} mm circle` })]), el('td', { class: b.verdict.ok ? '' : 'bad' }, cellSay(b)), el('td', { class: best.verdict.ok ? '' : 'bad' }, cellSay(best))]),
+      el('tr', { id: 'agent-first' }, [el('td', {}, ['First check that fails', el('small', { text: 'in this cell' })]), el('td', { class: b.first_violation ? 'bad' : '' }, firstSay(b)), el('td', { class: best.first_violation ? 'bad' : '' }, firstSay(best))]),
       el('tr', {}, [el('td', {}, ['Whole grid', el('small', { text: 'every start, every friction' })]), el('td', { text: `${b.points} of ${b.of}` }), el('td', {}, [`${best.points} of ${best.of}`, el('small', { text: `${gained.length} gained · ${lost.length} lost` })])]),
     ]),
     lost.length ? el('p', { class: 'fine' }, [el('button', { type: 'button', class: 'link', id: 'agent-lost-toggle', 'aria-expanded': String(lostOpen), text: lostOpen ? 'Hide the cells it lost' : `See the ${lost.length} ${lost.length === 1 ? 'cell' : 'cells'} it lost`, onclick: () => { lostOpen = !lostOpen; agentDraw(); } })]) : null,
@@ -749,13 +791,14 @@ function agentDone() {
     el('div', { class: 'btns' }, [
       run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => choose(run0) }),
       keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
-      best && !isKept && el('button', { type: 'button', id: 'agent-keep', text: 'Keep this version', onclick: () => agentKeep(best.run) }),
-      held && held.depth > 0 && el('button', { type: 'button', id: 'agent-undo', text: 'Go back one version', onclick: agentUndo }),
+      best && !isKept && r.improved && el('button', { type: 'button', id: 'agent-keep', text: Vocab.verb('keep'), title: Vocab.verbs.keep.say, onclick: () => agentKeep(best.run) }),
+      held && held.depth > 0 && el('button', { type: 'button', id: 'agent-undo', text: Vocab.verb('back'), title: Vocab.verbs.back.say, onclick: agentUndo }),
       T.can_resume && el('button', { type: 'button', id: 'agent-resume', text: `Go on with the ${T.left} left`, onclick: agentResume }),
-      el('button', { type: 'button', id: 'agent-again', text: best ? 'Keep challenging' : 'Try again', onclick: () => { fresh = true; grantKey = ''; agentDraw(); } }),
+      el('button', { type: 'button', id: 'agent-again', text: Vocab.verb('again'), title: Vocab.verbs.again.say, onclick: () => { fresh = true; grantKey = ''; agentDraw(); } }),
     ].filter(Boolean)),
     el('p', { class: 'fine', id: 'agent-kept', text: isKept ? 'Kept: a new task starts from this version. The one before was not deleted, and one step back restores it.'
-      : best ? 'Not kept. Nothing was overwritten: a new task still starts from the version you had.'
+      : best && r.improved ? 'Not kept yet. Nothing was overwritten: a new task still starts from the version you had.'
+      : best ? 'No better version was found, so there is nothing to keep. Nothing was overwritten: the version you had is still the one a new task starts from.'
       : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
       : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
   ].filter(Boolean);
@@ -769,6 +812,7 @@ async function agentStart() {
   try {
     const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try' });
     T = out.task; fresh = false; said = ''; lostOpen = false; mine.add(T.id);
+    if (pin) { pin = null; sync(); }
     if (!out.task.deduped) Events.send('task_start', told());
   } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
   grantKey = '';
@@ -805,6 +849,64 @@ async function ladder() {
 $('agent-own').addEventListener('toggle', e => { if (e.target.open) ladder(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && C && live()) agentAsk(); });
 
+/* ---------- one result as a file for another machine, and a file someone handed over ---------- */
+// The file is made by the program behind this page and saved by the browser. Nothing leaves this machine.
+const b64 = buf => { const u = new Uint8Array(buf); let out = ''; for (let i = 0; i < u.length; i += 0x8000) out += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(out); };
+const PACK_MAX = 2 * 1024 * 1024;
+let handed = null;
+function packSay(text, state) { const note = $('pack-note'); note.hidden = !text; note.textContent = text || ''; note.dataset.state = state || ''; }
+async function packExport() {
+  const btn = $('pack-export');
+  btn.disabled = true;
+  packSay(live() ? `Packing ${nameOf(run).toLowerCase()}. A version with no score on this machine yet is scored first: ${L.score.of} simulations.` : 'Packing …');
+  try {
+    const out = await post('/api/play/pack', { c: C.ref, run: run.id, circle_mm: circle !== official ? circle : null, agent_client: 'web-try' });
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.data_base64), c => c.charCodeAt(0))], { type: 'application/zip' }));
+    const a = el('a', { href: url, download: out.name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    packSay(`Exported ${out.name} (${(out.bytes / 1000).toFixed(1)} kB): your browser saved it on this machine. ${out.say}` + (out.simulations ? ` ${out.simulations} ${out.simulations === 1 ? 'simulation was' : 'simulations were'} run to make it.` : ' Nothing was simulated to make it.'));
+    Object.assign($('pack').dataset, { exported: out.name, sha: out.sha256 });
+  } catch (e) { packSay(String(e.message || e), 'error'); }
+  btn.disabled = false;
+}
+// A package is read first: whole, this version, these conditions, data and no code. It is played again only on
+// a second click, which says what that costs.
+async function packCheck(rerun) {
+  const result = $('pack-result'), steps = $('pack-steps'), more = $('pack-more');
+  packSay(rerun ? `Playing it again on this machine: ${L.score.of} simulations …` : `Reading ${handed.name} …`);
+  more.hidden = true;
+  try {
+    const out = await post('/api/play/pack/check', { data_base64: handed.data, rerun: !!rerun, agent_client: 'web-try' });
+    const WORD = { reproduced: 'REPRODUCED', differs: 'NOT REPRODUCED', not_checked: 'NOT CHECKED YET', refused: 'CANNOT BE CHECKED' };
+    packSay('');
+    result.hidden = false; result.dataset.state = out.state; result.dataset.reason = out.reason || '';
+    // The word in front already says how it ended.
+    const rest = out.say.replace(/^(Reproduced|Not reproduced): /, '');
+    result.replaceChildren(el('b', { text: (WORD[out.state] || out.state) + '. ' }), rest.charAt(0).toUpperCase() + rest.slice(1));
+    // The last step is the answer itself, and is said once.
+    const list = out.steps.filter(st => !out.say.startsWith(st.say.trim()));
+    steps.hidden = !list.length;
+    steps.replaceChildren(...list.map(st => el('li', { 'data-step': st.id, 'data-ok': String(st.ok), text: st.say })));
+    const again = out.state === 'not_checked' && out.reason === 'not_asked' && live();
+    more.hidden = !(again || out.watch);
+    more.replaceChildren(...[again && el('button', { type: 'button', class: 'primary', id: 'pack-rerun', text: `Play it again here · ${L.score.of} simulations`, onclick: () => packCheck(true) }),
+      out.watch && el('a', { class: 'btn', id: 'pack-watch', href: out.watch, text: 'Watch it here' })].filter(Boolean));
+    $('pack').dataset.checked = out.state;
+  } catch (e) { packSay(String(e.message || e), 'error'); }
+}
+async function packPicked(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  $('pack-result').hidden = true; $('pack-steps').hidden = true; $('pack-more').hidden = true;
+  if (file.size > PACK_MAX) return packSay(`${file.name} is ${(file.size / 1e6).toFixed(1)} MB. A challenge package is a few kilobytes and never more than 2 MB, so this is not one. Nothing was read.`, 'error');
+  handed = { name: file.name, data: b64(await file.arrayBuffer()) };
+  packCheck(false);
+}
+$('pack-export').onclick = packExport;
+$('pack-pick').onclick = () => $('pack-file').click();
+$('pack-file').onchange = packPicked;
+
 /* ---------- what the page says ---------- */
 function render() {
   const m = measured(rep), c = m.c, ck = C.success, a = C.adjustable[0], known = revealed(), v = m.v, off = Challenge.judge(c, ck), custom = circle !== official;
@@ -823,7 +925,19 @@ function render() {
   tick.hidden = !(at && at.step != null);
   if (!tick.hidden) { tick.style.left = (100 * at.step / rep.steps) + '%'; tick.title = at.text; tick.dataset.step = at.step; }
   $('where').hidden = !at;
-  $('where').replaceChildren(...(at ? [at.text + ' ', at.step != null ? el('button', { type: 'button', class: 'link', id: 'locate', text: 'Show that moment', onclick: () => { setPlaying(false); seek(at.step * rep.step_s); document.body.dataset.located = String(at.step); } }) : ''] : []));
+  $('where').dataset.check = at ? at.check : '';
+  $('where').replaceChildren(...(at ? [at.text + ' ', at.step != null ? el('button', { type: 'button', class: 'link', id: 'locate', text: 'Show that moment', onclick: () => locate(at.step) }) : ''] : []));
+  // Why it fails is not measured by a run. What may be behind it is said as a guess, with what it rests on.
+  const E = known ? explained() : null, cause = at && at.causes && at.causes[0];
+  $('guess').hidden = !cause;
+  $('guess').replaceChildren(...(cause ? [el('span', { class: 'chip none', text: 'A GUESS · NOT MEASURED' }), cause.say,
+    el('small', { text: 'It rests on ' + E.facts.filter(f => cause.rests_on.includes(f.id)).map(f => f.about).join(' and ') + '. Nothing in the run measures why.' })] : []));
+  $('explain').hidden = !E;
+  if (E) $('explain-body').replaceChildren(
+    el('h5', { text: 'Measured in this run' }),
+    el('ul', { id: 'facts' }, E.facts.map(f => el('li', { 'data-fact': f.id }, [f.say + ' ', f.step != null ? el('button', { type: 'button', class: 'link', text: 'Show that moment', onclick: () => locate(Math.min(f.step, rep.steps - 1)) }) : '']))),
+    el('h5', { text: 'Not available' }),
+    el('ul', { id: 'gone' }, E.unavailable.map(u => el('li', { class: 'gone', 'data-field': u.field }, [el('b', { text: u.what[0].toUpperCase() + u.what.slice(1) }), ': ' + u.why + '.']))));
   const li = ([name, ok, got, held, what]) => el('li', { class: ok ? '' : 'bad', title: what }, [name, el('em', { text: got }), el('small', { text: held })]);
   $('checks').hidden = !known;
   $('checks').replaceChildren(...m.rows.map(li));
@@ -856,8 +970,10 @@ function render() {
   $('circle-note').textContent = !known ? 'Watch the run to the end first. Then shrink the circle, and the same motion is judged again.'
     : act === 'standard' ? 'Only the standard changed. The hand did not move.' : 'Shrink the circle and the same motion is judged again. Nothing is simulated, and the hand does not move.';
 
-  $('kind-chip').textContent = source === 'computed' ? 'SIMULATED JUST NOW · THIS MACHINE' : pictures ? `RECORDED SIMULATION · ${stills.runs[run.id].files.length} PICTURES · ${stills.circle_mm} MM CIRCLE` : 'RECORDED SIMULATION';
-  $('kind-chip').className = 'chip ' + (source === 'computed' ? 'calc' : 'sim');
+  const kind = source === 'computed' ? 'computed' : 'recorded';
+  $('kind-chip').textContent = kind === 'computed' ? Vocab.label(kind, 'THIS MACHINE') : pictures ? Vocab.label(kind, `${stills.runs[run.id].files.length} PICTURES`, `${stills.circle_mm} MM CIRCLE`) : Vocab.label(kind);
+  $('kind-chip').className = 'chip ' + Vocab.tone(kind);
+  $('kind-chip').title = Vocab.kind(kind).say;
   // The way to the level and the way to the workspace hold what is on show: this cell, this grip, this circle.
   const tail = `&run=${encodeURIComponent(run.id)}` + (custom ? `&circle=${circle}` : ''), full = $('to-play'), bench = $('to-workspace');
   if (full) full.href = C.links.play + tail;
@@ -1014,9 +1130,15 @@ function refuse(why) {
       $('foot').textContent = `Simulation only: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. No real hand was moved. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
       lite = q.get('lite') === '1' || store.get(LITE) === '1' || (navigator.deviceMemory || 8) <= 2; liteWhy = lite ? 'set' : '';
       drawHere(); fine();
+      $('pack').hidden = STATIC;
+      // A link from a chat or an agent opens the trial it names: its task, and the version that task found.
+      if (live() && /^t-[0-9a-f]{10}$/.test(q.get('task') || '')) pin = q.get('task');
       // A task of this challenge that is running or has ended is found again before the first run is chosen.
       await agentAsk();
-      const first = all().find(r => r.id === asked) || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
+      // A version that was scored on this machine, by a task or by checking a package, can be watched by its id.
+      if (live() && /^[0-9a-f]{12}$/.test(asked || '') && !all().some(r => r.id === asked)) await ask('/api/play/policy?run=' + asked).then(() => adopt(asked, 'A grip scored on this machine'), () => {});
+      const found0 = pin && !asked && T && T.best ? all().find(r => r.id === T.best.run) : null;
+      const first = all().find(r => r.id === asked) || found0 || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
       if (asked && first.id !== asked) notes.push(`The link names a run called ${asked.slice(0, 40)}, and this copy holds no rollout of it for this challenge. The run on show is ${first.label.toLowerCase()}.`);
       relay = q.get('from') === 'link';
       if (relay) {
@@ -1029,6 +1151,10 @@ function refuse(why) {
       if (C.frames) stills = await ask(C.frames).catch(() => null);
       await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
       await choose(first, { first: true, instant });
+      // A link to one moment (`at=`, a step of the run) opens on the end of the run and stands on that step.
+      const at0 = q.get('at');
+      if (rep && /^\d{1,4}$/.test(at0 || '') && Number(at0) < rep.steps) { finish(); locate(Number(at0)); }
+      if (pin) { document.body.dataset.task = pin; $('agent').scrollIntoView({ block: 'nearest' }); }
       // What the link asked for and this copy does not have is said, and the task stays the same.
       if (notes.length && rep) { $('notice').hidden = false; $('notice').textContent = notes.join(' '); setTimeout(() => { $('notice').hidden = true; }, 7000); }
       if (relay && !q.get('sent')) Events.send('relay_open', told());

@@ -194,3 +194,86 @@ def clip_view(st: Style, out: Dict[str, Any]) -> List[str]:
     lines += table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
     lines += ["", *[(st.warn if out["what_if"] else st.dim)(line) for line in wrap(out["say"], st.width)]]
     return lines
+
+
+def _labelled(st: Style, label: str, text: str, tone: str = "") -> List[str]:
+    """One labelled paragraph: the label in its column, the text wrapped beside it."""
+    width, lines = 24, wrap(text, max(30, st.width - 28))
+    return [f"  {st.dim(label.ljust(width))}  " + (st.paint(lines[0], tone) if tone else lines[0])] + ["  " + " " * width + "  " + (st.paint(line, tone) if tone else line) for line in lines[1:]]
+
+
+def explain_view(st: Style, doc: Dict[str, Any]) -> List[str]:
+    """One explanation, in the order every surface says it: the verdict, the checks, the first one that fails,
+    where, what was measured, the guesses, what is not available, the source."""
+    first, cond = doc["first_violation"], doc["condition"]
+    ok = doc["verdict"]["ok"]
+    lines = [st.bold(f"Run {doc['run']} on {doc['challenge']}") + st.dim(f"  fingertip friction {cond['pad_friction']:g} {st.dot()} start {cond['start'] + 1} {st.dot()} "
+                                                                    f"{doc['circle_mm']:g} mm circle {st.dot()} evidence {doc['evidence']}"), ""]
+    lines.append("  " + (st.ok("Every check passes.") if ok else st.bad("The goal is not met.")))
+    lines += table(st, [], [[row["name"], ("yes", "green") if row["ok"] else ("no", "red"), row["got"], (row["held"], "dim")] for row in doc["checks"]], indent=4)
+    lines.append("")
+    if first:
+        lines += _labelled(st, "First check that fails", f"{first['name']}: {first['measured']}", "red")
+        lines += _labelled(st, "Where", (f"step {first['step']}, {first['t_s']:g} s. " if first["step"] is not None else "not available. ") + first["moment"])
+        if doc["frame"]:
+            lines += _labelled(st, "Open that moment", f"cyberstudio run, then open {doc['frame']['open']}")
+    for fact in doc["facts"]:
+        if fact["id"] in ("touch", "fingers"):
+            lines += _labelled(st, "Measured step by step", fact["say"])
+    for cause in doc["causes"]:
+        rests = ", ".join(f["field"] for f in doc["facts"] if f["id"] in cause["rests_on"])
+        lines += _labelled(st, "A guess, not a finding", f"{cause['say']} It rests on {rests}; nothing here measured why.", "yellow")
+    lines += _labelled(st, "Not available", "; ".join(f"{u['what']} ({u['why']})" for u in doc["unavailable"]) + ".")
+    ran = "Nothing was run for this answer." if not doc["simulations"] else f"{doc['simulations']} simulation was run on this machine to read the steps."
+    lines += _labelled(st, "Source", f"{doc['source']}. {ran}")
+    return lines
+
+
+def pack_view(st: Style, out: Dict[str, Any]) -> List[str]:
+    """The lines the command line prints for a package that was written: the file, what it holds and what it states."""
+    m, claims = out["manifest"], out["manifest"]["claims"]
+    ok = claims["verdict"]["ok"]
+    rows = [
+        ["File", out["file"]],
+        ["Holds", f"{len(m['files']) + 1} JSON documents, {out['bytes'] / 1e3:.1f} kB. No code."],
+        ["Challenge", f"{m['challenge']}, {claims['circle_mm']:g} mm circle"],
+        ["Run", f"{m['run']}" + (f" ({m['named']})" if m["named"] != m["run"] else "")],
+        ["Says", ("the piece ends inside the circle" if ok else "the piece does not end inside the circle", "green" if ok else "red")],
+        ["Grid", f"{claims['points']} of {claims['of']}"],
+        ["Made with", ", ".join(f"{k} {v}" for k, v in m["made_with"].items())],
+        ["Simulated now", f"{out['simulations']} simulations" if out["simulations"] else "nothing: the score was already on this machine"],
+        ["Check it", f"cyberstudio verify {out['file']}"],
+    ]
+    lines = [st.bold("A challenge package was written") + st.dim(f"  evidence {m['evidence'][0]['kind']} {st.dot()} sha256 {out['sha256'][:16]}"), ""]
+    lines += table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+    lines += ["", *[st.dim(line) for line in wrap("The file is on this machine and was sent nowhere. Hand it on yourself; whoever gets it checks it with the command above, "
+                                                 "which plays the policy again. Nothing in a package is executed.", st.width)]]
+    return lines
+
+
+def check_view(st: Style, out: Dict[str, Any], path: str = "") -> List[str]:
+    """The answer to a package that was handed over. A package that fails as it says it fails is reproduced."""
+    state = out["state"]
+    head = {"reproduced": st.ok("ok   ") + st.bold("The package reproduces on this machine."),
+            "differs": st.bad("FAIL ") + st.bold("The package does not reproduce on this machine."),
+            "not_checked": st.warn("--   ") + st.bold("The package is whole. Nothing was played again."),
+            "refused": st.bad("FAIL ") + st.bold("This file was not accepted as a challenge package.")}[state]
+    mark = lambda ok: ("ok", "green") if ok else ("--", "yellow") if ok is None else ("no", "red")
+    lines = [head, ""]
+    for step in out["steps"]:
+        text = wrap(step["say"], max(30, st.width - 10))
+        lines += table(st, [], [[mark(step["ok"]), text[0]]]) + ["      " + line for line in text[1:]]
+    rows = []
+    if out.get("here"):
+        here, claimed = out["here"], out.get("claimed") or {}
+        rows.append(["Here", f"{here['points']} of {here['of']} on the grid; the package states {claimed.get('points')}. {out['simulations']} simulations, evidence {out['evidence']}."])
+        made, mine = out.get("made_with") or {}, out["checked_with"]
+        rows.append(["Made with", f"MuJoCo {made.get('mujoco', '?')} on {made.get('platform', '?')}; checked with MuJoCo {mine['mujoco']} on {mine['platform']}"])
+        rows.append(["Watch it", f"cyberstudio run, then open {out['watch']}"])
+    if out.get("reason"):
+        rows.append(["Reason", (out["reason"], "red" if state in ("differs", "refused") else "yellow")])
+    if path:
+        rows.append(["Package", path])
+    if rows:
+        lines += [""] + table(st, [], [[(r[0], "dim"), r[1]] for r in rows])
+    return lines

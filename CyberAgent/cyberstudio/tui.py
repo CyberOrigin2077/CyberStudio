@@ -107,7 +107,7 @@ def status_view(st: Style, ws: PhysicalWorkspace, state: Dict[str, Any], selecte
         pairs.append(("Physics", f"`{sid}`: evidence {ev.get('evidence')}, {what}. Ingested from a log, not re-run here."))
     tickets = len(state.get("real_eval_tickets") or [])
     pairs += [
-        ("Real hardware", f"No real-hardware results exist. {tickets} local ticket file(s), nothing sent."),
+        ("Real hardware", f"No real-hardware results exist. {tickets} test package(s) exported as local files, nothing sent."),
         ("Pose", str(state.get("current_pose_name", "open"))),
         ("Workspace", str(ws.dir)),
         ("3D page", web_url or "not started from this session (/web)"),

@@ -20,7 +20,7 @@ const PROFILE = path.join(os.tmpdir(), `cyberstudio-e2e-pages-profile-${PORT}`);
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
 const chrome = spawn(CHROME, [
-  '--headless=new', '--lang=en-US', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
+  '--headless=new', '--lang=en-US', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
   '--window-size=1440,900', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const getJson = (url) => new Promise((res, rej) => http.get(url, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(JSON.parse(d))); }).on('error', rej));
@@ -74,6 +74,7 @@ const SCREENS = [
   const waitFor = async (expr, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expr)) return true; await sleep(300); } return false; };
   const open = async (address) => { missing = []; await send('Page.navigate', { url: BASE + address }); };
   await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
 
   for (const [name, address, ready] of SCREENS) {
     await open(address);
@@ -138,6 +139,10 @@ const SCREENS = [
   check('the first screen names the manual of the copy for the docs and for the install', manual === `${ROOT}/manual/ ${ROOT}/manual/start/install/`, manual);
   await ev(`document.getElementById('skip').click()`);
   const failed = await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  check('the copy says why the grip fails from what was recorded: a marked guess, what was measured, what is not available, and no package to make', failed && await ev(`(() => { const g = document.getElementById('guess'); document.getElementById('explain').open = true;
+    return [typeof Vocab.label, !g.hidden && g.querySelector('.chip').textContent, document.getElementById('where').dataset.check, document.querySelectorAll('#facts li').length > 2,
+      [...document.querySelectorAll('#gone li')].map(li => li.dataset.field).join(','), document.getElementById('pack').hidden].join(' | '); })()`) === 'function | A GUESS · NOT MEASURED | lifted | true | pad_slip,friction_margin,turn_by_step,joint_torque | true',
+        await ev(`document.getElementById('guess').textContent.slice(0, 140)`));
   await ev(`document.getElementById('another').click()`);
   const moved = await waitFor(`document.body.dataset.run === 'random-search' && document.body.dataset.playing === '1'`, 15000);
   await ev(`document.getElementById('skip').click()`);

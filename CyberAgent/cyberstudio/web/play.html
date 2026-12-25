@@ -85,7 +85,7 @@
     <div class="pane-b" id="score-b"></div>
   </section>
   <section class="pane glass lit viewer" id="view" aria-label="One rollout">
-    <div class="screen" id="s-dex"><div class="tagline"><span class="chip sim">CPU SIMULATION · MUJOCO</span><span class="chip" id="cell-chip"></span><span class="chip" id="verdict-chip" hidden></span></div>
+    <div class="screen" id="s-dex"><div class="tagline"><span class="chip sim" id="kind-chip"></span><span class="chip" id="cell-chip"></span><span class="chip" id="verdict-chip" hidden></span></div>
       <div class="notice" id="notice" hidden></div>
       <div class="name"><span id="view-title">CyberDex</span><small id="view-sub"></small></div></div>
   </section>
@@ -107,6 +107,7 @@
 <script src="/assets/three.bundle.js"></script>
 <script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/assets/twin.js"></script>
 <script src="/assets/challenge.js"></script>
 <script>
@@ -487,6 +488,9 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
       came = { c: found.id, circle: q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max && Math.round(ring) !== a.official ? Math.round(ring) : null };
     }
     document.body.dataset.live = live() ? '1' : '0';
+    // The same words as the first screen: a rollout played now by this machine, or one that was made with the level.
+    const kind = live() ? 'computed' : 'recorded';
+    Object.assign($('kind-chip'), { textContent: live() ? Vocab.label(kind, 'THIS MACHINE') : Vocab.label(kind), className: 'chip ' + Vocab.tone(kind), title: Vocab.kind(kind).say });
     settle(); drawSide();
     await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
     await show();

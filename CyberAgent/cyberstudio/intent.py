@@ -1,9 +1,10 @@
 """
 What a message asks for, read with a short fixed vocabulary.
 
-On a physics challenge the chat can do six things and no others: reproduce a result, explain it, improve it inside
-a budget, compare two versions, undo the last kept version, and stop a running task. A button of the page names
-its intent itself and goes through the same reader, so a button and a typed sentence end in the same place.
+On a physics challenge the chat can do seven things and no others: reproduce a result, explain it, improve it
+inside a budget, compare two versions, keep the better one, undo the last kept version, and stop a running task.
+A button of the page names its intent itself and goes through the same reader, so a button and a typed sentence
+end in the same place.
 
 The reader is deliberately small. It does three things before any word is matched:
 
@@ -19,12 +20,13 @@ Standard library only. Nothing here runs anything.
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-INTENTS = ("reproduce", "explain", "improve", "compare", "undo", "stop")
+INTENTS = ("reproduce", "explain", "improve", "compare", "keep", "undo", "stop")
 WHAT = {
     "reproduce": "Reproduce: score the kept version again under the same conditions",
-    "explain": "Explain: which check failed first, with the numbers that were measured",
+    "explain": "Explain: which check fails first, where in the run, and what is only a guess",
     "improve": "Improve: search for a better policy inside a budget you give",
     "compare": "Compare: the version you had and the best one found, under the same conditions",
+    "keep": "Keep: keep the better version the last task found; the one before is not deleted",
     "undo": "Undo: go back to the version that was kept before",
     "stop": "Stop: stop the task that is running; what it finished is kept",
 }
@@ -32,6 +34,7 @@ WHAT = {
 _WORDS = (
     ("stop", ("stop", "cancel", "halt", "abort")),
     ("undo", ("undo", "go back", "revert", "roll back", "take it back", "previous version")),
+    ("keep", ("keep it", "keep this", "keep that", "keep the new", "keep the version", "keep the better", "keep the best", "keep the one")),
     ("compare", ("compare", "versus", "vs", "side by side", "difference between", "before and after")),
     ("explain", ("why", "explain", "what happened", "what went wrong")),
     ("improve", ("improve", "do better", "make it better", "optimi", "let my agent try", "let the agent try", "find a better", "search for a better")),
@@ -82,7 +85,7 @@ def _has(low: str, word: str) -> bool:
 
 
 def which(low: str) -> Optional[str]:
-    """The one of the six intents a message words, or None."""
+    """The one of the seven intents a message words, or None."""
     return next((name for name, words in _WORDS if any(_has(low, w) for w in words)), None)
 
 

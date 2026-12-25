@@ -35,9 +35,9 @@
   "mcp_groups": [
     {"title": "Body and hands", "say": "A body is a folder with two simulated CyberDex hands. These tools make one, read it and move it.", "tools": ["adopt_body", "get_body_status", "move_hand", "play_stage", "open_workspace"]},
     {"title": "Skills and practice", "say": "Skills come from the hub. Practice runs on the practice model and writes a report and a certificate.", "tools": ["list_cyberhub_skills", "install_skill", "practice_skill", "read_physical_memory", "plan_physics_training"]},
-    {"title": "Reports and tickets", "say": "The report as text, an optional chat channel, and a local ticket. Nothing here reaches a robot.", "tools": ["get_morning_report", "send_morning_report", "submit_real_eval"]},
+    {"title": "Reports and tickets", "say": "The report as text, an optional chat channel, and a real-robot test package, which is a local file. Nothing here reaches a robot.", "tools": ["get_morning_report", "send_morning_report", "export_real_eval"]},
     {"title": "Arena", "say": "Boards scored by the environment, on the practice model.", "tools": ["get_arena", "submit_to_arena"]},
-    {"title": "Physics level", "say": "A policy written as data, scored in contact physics on a laptop processor. These need numpy and mujoco in the Python that runs the server.", "tools": ["get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip"]},
-    {"title": "Tasks with a budget", "say": "A search inside a budget a person gave, on one challenge of the level. The task says itself how it ended.", "tools": ["start_physics_task", "get_physics_task", "stop_physics_task"]}
+    {"title": "Physics level", "say": "A policy written as data, scored in contact physics on a laptop processor. These need numpy and mujoco in the Python that runs the server.", "tools": ["get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip", "explain_physics_run", "pack_physics_challenge", "check_physics_challenge"]},
+    {"title": "Tasks with a budget", "say": "A search inside a budget a person gave, on one challenge of the level. The task says itself how it ended, and keeping what it found is the person's decision.", "tools": ["start_physics_task", "get_physics_task", "stop_physics_task", "keep_physics_version"]}
   ]
 }
