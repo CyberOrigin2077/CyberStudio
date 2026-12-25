@@ -52,7 +52,7 @@ export class Play {
       root.matrix.identity(); root.updateMatrixWorld(true);
       item.bvh = bvhOf(root, spec.collide ?? (() => true));
       item.contact = new Contact(this.hand, item.bvh);
-      item.body = new Body(pointsOf(root), spec.mass ?? .3, spec.body);
+      item.body = new Body(pointsOf(root), spec.mass ?? .3, { ...spec.body, exactFloor: !!item.liquid });
       item.grips = spec.grips.map(g => ({
         ...g, palmM: g.palmM ?? palmBasis(g.palm), at: v3(...g.at),
         approach: g.approach ? v3(...g.approach).normalize() : null, solids: g.bars?.map(b => bar(...b)) ?? null,
@@ -60,7 +60,9 @@ export class Play {
       }));
       for (const g of item.grips) g.approach ??= v3().setFromMatrixColumn(g.palmM, 2);
     }
+    item.liquid?.reset(item.body);
     this.home();
+    this.openingGrip = false;
     this.settled = true;
     this.state = 'free'; this.grip = null; this.held = 0; this.contacts = [];
     this.pressed = false; this.near = this.last = null; this.tug = null; this.rising = null;
@@ -162,7 +164,15 @@ export class Play {
 
   #drop() {
     const { body } = this.item;
-    body.hold = null; body.asleep = false;
+    // On deep wraps the handle can catch a fingertip if gravity starts before
+    // the fingers have opened. Keep the grip during the initial opening arc.
+    this.openingGrip = !!(this.item.spec.openBeforeDrop || this.item.liquid) && !!body.hold;
+    if (this.openingGrip) {
+      body.hold.goal.copy(body.hold.grip).applyMatrix4(this.world);
+      body.hold.turn.copy(body.q);
+      body.v.setScalar(0); body.w.setScalar(0);
+    } else body.hold = null;
+    body.asleep = false;
     this.squeeze = 0;
     if (body.v.length() > 2.4) body.v.setLength(2.4);
     this.state = 'open';
@@ -191,10 +201,12 @@ export class Play {
     this.#pull(dt);
     item.body.step(dt);
     this.#recover(dt);
+    if (this.rising) item.body.protectFloor();
     if (!item.body.asleep || item.body.hold || this.rising) item.body.matrix(this.world);
     this.settled = item.body.asleep && !item.body.hold && !this.rising;
     this.place.copy(this.settled || this.state !== 'free' ? this.world : this.#standing().world);
     if (this.state === 'hold') this.#ride();
+    if (item.spec.guardContacts || item.liquid) this.#guardContacts();
     item.root.matrix.copy(this.world);
     item.root.updateMatrixWorld(true);
     this.palm.compose(this.pos, this.rot, ONE);
@@ -202,10 +214,74 @@ export class Play {
     this.hand.place(this.palm);
     this.#caps();
     this.busy = this.#touchSoft(dt);
+    if (item.liquid) this.busy = item.liquid.update(dt, this) || this.busy;
     let moved = before.pos.distanceTo(this.pos) + .1 * before.rot.angleTo(this.rot);
     for (let i = 0; i < 23; i++) moved = Math.max(moved, Math.abs(before.angles[i] - this.angles[i]) * .0012);
     for (let i = 0; i < 16; i++) moved = Math.max(moved, Math.abs(w0.elements[i] - this.world.elements[i]) * (i < 12 ? .3 : 1));
     return this.busy ? Math.max(moved, .001) : moved;
+  }
+
+  // Check the final, interpolated finger positions against the surface and
+  // support. Pose interpolation between two valid grasps may cross a rim.
+  #guardContacts() {
+    const { contact } = this.item, inv = this.world.clone().invert(), at = new T.Matrix4();
+    // Keep the fingers clear of the tabletop while backing away from a
+    // tilted rim. A correction along the approach alone can point downward.
+    const floor = this.item.liquid ? this.#handFloor() : -Infinity;
+    this.pos.y = Math.max(this.pos.y, floor);
+    contact.floor = this.#table(inv);
+    contact.floor.d += .001; // leave 0.2 mm above the tabletop
+    try {
+      for (let i = 0; i < 4; ++i) {
+        at.compose(this.pos, this.rot, ONE).premultiply(inv);
+        const gap = contact.clearance(at, this.angles, { limit: .002 });
+        if (gap >= .00005) return;
+        this.pos.addScaledVector(contact.away.transformDirection(this.world), .0002 - gap);
+        this.pos.y = Math.max(this.pos.y, floor);
+      }
+      // Along a thin rim normals on adjacent fingers can oppose one
+      // another. Back out along the approach rather than switching sides.
+      const retreat = this.grip?.back.clone().transformDirection(this.world)
+        ?? (this.mode === 'touch' ? this.lastN : null)
+        ?? this.last?.approach.clone().transformDirection(this.world).negate()
+        ?? v3(0, 1, 0);
+      for (let i = 0; i < 32; ++i) {
+        at.compose(this.pos, this.rot, ONE).premultiply(inv);
+        const gap = contact.clearance(at, this.angles, { limit: .002 });
+        if (gap >= .00005) return;
+        this.pos.addScaledVector(retreat, clamp(.0004 - gap, .0006, .0025));
+        this.pos.y = Math.max(this.pos.y, floor);
+      }
+      if (this.item.liquid) {
+        // A hand wedged between two walls needs a direction which exits
+        // both. A vertical lift is always clear above the object's top.
+        const top = this.item.body.x.y + this.item.body.size.length();
+        while (this.pos.y < top + floor) {
+          at.compose(this.pos, this.rot, ONE).premultiply(inv);
+          const gap = contact.clearance(at, this.angles, { limit: .002 });
+          if (gap >= .00005) break;
+          this.pos.y += clamp(.001 - gap, .001, .005);
+        }
+      }
+    } finally {
+      contact.floor = null;
+    }
+  }
+
+  // Lowest sampled point of this articulated pose, relative to the palm.
+  #handFloor() {
+    const palm = new T.Matrix4().makeRotationFromQuaternion(this.rot), tmp = new T.Matrix4();
+    let low = 0;
+    const test = (link, matrix) => {
+      const p = this.hand.points[link], e = matrix.elements;
+      for (let i = 0; i < p.length; i += 6)
+        low = Math.min(low, e[1] * p[i] + e[5] * p[i + 1] + e[9] * p[i + 2] + e[13]);
+    };
+    test(1, palm);
+    for (const f of FINGERS) this.hand.chain(f, this.angles).forEach((m, k) => {
+      test(CHAINS[f][k], tmp.multiplyMatrices(palm, m));
+    });
+    return .00035 - low;
   }
 
   // A toppled object hops back onto its feet, so every grip stays reachable.
@@ -385,7 +461,11 @@ export class Play {
     s.goal.copy(this.aim);
     s.goal.y = Math.max(s.goal.y, this.ground) + lift;
     this.#frame(s.goal);
+    // Cropping a very small part can move the projected target below the
+    // table. Camera framing must never pull a held part through its support.
+    if (spec.guardContacts || this.item.liquid) s.goal.y = Math.max(s.goal.y, this.ground + lift);
     s.turn.copy(this.turn0).slerp(this.turn1, ease(.05, .9, this.held));
+    this.item.liquid?.steer(this, dt, s);
   }
 
   // Wherever the pointer goes, the held spot, the palm and the middle of the object stay in the picture.
@@ -422,6 +502,11 @@ export class Play {
   }
 
   _open(dt) {
+    if (this.openingGrip && this.t >= .155) {
+      this.item.body.hold = null;
+      this.item.body.asleep = false;
+      this.openingGrip = false;
+    }
     const g = this.grip?.g, f = this.from, t = this.t;
     if (!g) { this.state = 'free'; return; }
     const u = ease(0, .2, t), back = this.grip.back.clone().transformDirection(this.world);

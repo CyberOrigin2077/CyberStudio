@@ -1,0 +1,92 @@
+/* The full sheet keeps solver properties separate from the selected GLB finish. */
+.exhibit .propertyHeading .materialLink {width:auto;min-width:0;height:31px;padding:0 8px;gap:5px;color:var(--ac-hi);border-radius:8px;font-size:12px;margin-right:-7px}
+.exhibit .propertyHeading .materialLink i {height:14px;width:14px;color:inherit}
+.exhibit .propertyHeading .materialLink:hover {background:var(--ac-soft)}
+.exhibit .propertyHeading h2 {font-size:clamp(18px,1.42vw,22px)}
+.exhibit #material {pointer-events:auto;gap:6px;font-weight:440;white-space:normal;text-align:left}
+#material::after {content:'↗';font-size:.92em;color:var(--ink-3);opacity:.8}
+#material:is(:hover,:focus-visible),#material:hover::after {color:var(--ac-hi)}
+.props #identity .propertyKind {margin:15px 0 4px;gap:12px}
+.propertyKind h3 {white-space:nowrap}
+.propertyKind #solidName {color:var(--sub);font:450 12px var(--sans);letter-spacing:-.01em;text-align:right;line-height:1.28;text-wrap:balance}
+#fluidLabel {color:var(--ink);letter-spacing:-.03em}
+#liquidProps .section h3 {font-size:15px}
+#materials {margin:auto;color:var(--ink);background:var(--face);width:min(966px,94vw);max-height:min(91dvh,970px);padding:0;border:1px solid var(--hair-2);border-radius:22px;box-shadow:0 32px 130px #000a}
+#materials[open] {display:flex;flex-direction:column}
+#materials::backdrop {background:#020704aa;backdrop-filter:blur(13px)}
+.sheetHead {display:flex;align-items:center;gap:18px;padding:20px 28px;border-bottom:1px solid var(--hair-2)}
+.sheetHead img {object-fit:contain;padding:3px;border-radius:12px;background:var(--fill);flex:none}
+#sheetKind {color:var(--ac-hi);font:500 10.5px/1.5 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+#sheetName {font:560 29px/1.15 var(--sans);letter-spacing:-.05em;margin-top:4px}
+#sheetFile {display:flex;align-items:center;gap:7px;font-size:13px;font-weight:525;margin-left:auto;min-height:37px;padding:0 13px;white-space:nowrap;border:1px solid var(--line);border-radius:9px}
+#sheetFile small {font-size:10px;font-weight:500;color:var(--sub)}
+#sheetFile i {width:16px;height:16px}
+#closeSheet {border-radius:50%;width:34px;height:34px;color:var(--ink-2);flex:none}
+#closeSheet:hover,#sheetFile:hover {background:var(--fill-2)}
+#sheetScroll {overflow:auto;overscroll-behavior:contain;padding:25px 30px 27px;scrollbar-color:var(--hair-3) transparent;scrollbar-width:thin}
+#physicsSheet {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#physicsSheet section:first-child {padding-right:30px}
+#physicsSheet section+section {padding-left:30px;border-left:1px solid var(--line)}
+#physicsSheet header,.surfaceTitle {display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#physicsSheet header span,.surfaceTitle>span {color:var(--ink-3);font-size:12.5px;text-align:right;text-wrap:balance}
+#sheetScroll h3 {font-size:18px;letter-spacing:-.036em;font-weight:570;white-space:nowrap}
+#sheetScroll p {font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:10px 0 12px;letter-spacing:-.003em}
+#sheetScroll section p:last-child {color:var(--ink-4);margin-bottom:0;font-size:11.5px}
+#physicsSheet dl {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:0 10px}
+#physicsSheet dt,#physicsSheet dd {font-size:13px;line-height:1.4;padding:5px 0}
+#physicsSheet dt {color:var(--ink-2)}
+#physicsSheet dd {display:flex;align-items:center;justify-content:flex-end;gap:11px;font-weight:520;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
+#physicsSheet dd span {min-width:0;overflow-wrap:anywhere}
+#physicsSheet dd small {flex:none;font:450 10.5px/1.4 var(--sans);color:var(--faint);letter-spacing:0;cursor:help}
+#physicsSheet dd .fit,#physicsSheet dd .measured {color:var(--ac-hi)}
+#physicsSheet dd .prior {color:var(--amber)}
+#physicsSheet dd .derived {color:#a7c7d4}
+#physicsSheet .subhead {grid-column:1/-1;margin:12px 0 4px;padding-top:15px;border-top:1px solid var(--line);font-weight:555;font-size:14px;color:var(--ink)}
+#surfaceSheet {margin-top:23px;border-top:1px solid var(--line);padding-top:21px}
+#surfaceList {display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 17px}
+#surfaceList button {gap:7px;min-height:33px;border:1px solid var(--hair-2);padding:0 11px;border-radius:9px;font-size:12px;color:var(--ink-2)}
+#surfaceList button i {width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff20,0 0 0 1px #0002}
+#surfaceList button:hover {background:var(--fill)}
+#surfaceList button[aria-pressed=true] {color:var(--ink);border-color:var(--ac-line);background:var(--ac-soft)}
+#surfaceValues {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));background:var(--fill);border-radius:12px;padding:14px 18px}
+#surfaceValues>div {display:grid;gap:5px}
+#surfaceValues span {font-size:11.5px;color:var(--sub)}
+#surfaceValues b {font:500 15px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+@media (min-height:820px) and (min-width:961px) {
+  #identity #keyValues {margin:16px 0}
+  #identity #drawing {margin-bottom:5px}
+  #identity #dimensions :is(dt,dd),#identity #fluidRows :is(dt,dd) {padding-block:4px}
+}
+@media (max-width:860px) {
+  #physicsSheet {grid-template-columns:1fr;gap:19px}
+  #physicsSheet section:first-child {padding:0}
+  #physicsSheet section+section {padding:19px 0 0;border:none;border-top:1px solid var(--line)}
+  #sheetScroll {padding:21px 24px}
+  .sheetHead {padding:16px 22px;gap:13px}
+  #sheetName {font-size:24px}
+}
+@media (max-width:560px) {
+  #materials {border-radius:16px}
+  .sheetHead {gap:10px;padding:16px 13px}
+  #sheetName {font-size:21px}
+  #sheetKind {font-size:9px;letter-spacing:.04em}
+  .sheetHead img {width:43px;height:49px}
+  #sheetFile {font-size:0;gap:0;min-height:33px;padding:0 8px}
+  #sheetFile small {display:none}
+  #sheetScroll {padding:18px 17px}
+  #physicsSheet dt,#physicsSheet dd {font-size:12px}
+  #physicsSheet dd {gap:6px}
+  #physicsSheet header span {font-size:11.5px}
+  #sheetScroll h3 {font-size:16px}
+  #physicsSheet dd small {font-size:10px}
+  #surfaceList button {padding-inline:8px;font-size:11.5px}
+  #surfaceValues {grid-template-columns:1fr 1fr}
+}
+#sheetName:focus {outline:none}
+#readingGuide {margin-top:20px;border-top:1px solid var(--line);padding-top:17px}
+#readingGuide summary {display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer;font-size:14px;font-weight:520;color:var(--ink-2);list-style:none}
+#readingGuide summary::-webkit-details-marker {display:none}
+#readingGuide summary::after {content:'+';font:400 18px/1 var(--mono);color:var(--ac-hi)}
+#readingGuide[open] summary::after {content:'−'}
+#readingNotes {max-width:86ch}
+#readingNotes strong {font-weight:530;color:var(--ink-2)}

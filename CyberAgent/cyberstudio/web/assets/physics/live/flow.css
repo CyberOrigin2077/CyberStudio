@@ -1,0 +1,98 @@
+/* The instrument strip follows the interactive 3D canvas. The original
+   object data in the inspector stays unchanged as the live inventory drains. */
+.workspace:has(#flowControls:not([hidden])) {container:flow / inline-size}
+#tools:has(#flowControls:not([hidden])) {gap:10px}
+#tools:has(#flowControls:not([hidden])) #facts {display:none}
+#flowControls {
+  display:flex;align-items:center;gap:15px;
+  color:var(--ink);padding:6px 13px 6px 6px;
+  border:1px solid var(--hair-2);border-radius:17px;
+  background:var(--float);backdrop-filter:blur(18px);box-shadow:var(--shadow);
+  pointer-events:auto;
+}
+#flowControls #flowAction {
+  min-width:97px;height:42px;border-radius:11px;gap:6px;padding:0 11px;
+  font-size:13.5px;font-weight:565;letter-spacing:-.018em;
+  border:1px solid #69edac33;background:var(--ac-soft);color:var(--ac-hi)
+}
+#flowAction i {width:17px;height:17px}
+#flowControls #flowAction:hover,#flowControls #flowAction.active {background:#054f2e;border-color:#43d59366;color:#a4ffcd}
+#flowControls .flowAngle {
+  min-width:94px;width:clamp(94px,9.2cqw,120px);display:grid;
+  grid-template-columns:1fr auto;gap:0;align-items:center;
+  font:505 11.5px/1.15 var(--sans);letter-spacing:-.005em;
+  color:var(--ink-2);cursor:pointer;padding-top:4px;
+}
+#flowAngle {font:475 12px/1.15 var(--mono);color:var(--ink);min-width:4ch;text-align:right}
+#flowTilt {
+  --percent:0%;appearance:none;-webkit-appearance:none;cursor:ew-resize;grid-column:1/-1;
+  width:100%;min-width:0;max-width:none;margin:0;height:23px;padding:0;
+  outline-offset:1px;border-radius:6px;border:0;
+  background:linear-gradient(90deg,var(--ac-hi) var(--percent),#ffffff3b var(--percent)) center / 100% 3px no-repeat;
+}
+#flowTilt::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:12px;height:12px;background:var(--ink);
+  border-radius:50%;box-shadow:0 1px 5px #0005;
+}
+#flowTilt::-moz-range-thumb {height:12px;width:12px;border-radius:50%;background:var(--ink);border:0}
+#flowTilt:active::-webkit-slider-thumb {background:var(--ac-hi)}
+#flowMeasures {
+  display:flex;align-items:flex-end;justify-content:center;flex-direction:column;gap:4px;
+  border-left:1px solid var(--hair-2);min-width:87px;
+  font:500 12px/1.15 var(--mono);font-variant-numeric:tabular-nums;
+}
+#flowRate {color:var(--ink-3);font-size:10.75px}
+#flowMeasures.running #flowRate {color:var(--ac-hi)}
+@container flow (max-width:1099px){
+  #tools #moves .tabs button {padding-inline:11px}
+  #tools #moves .tabs button i {display:none}
+  #tools #moves #press {padding-inline:11px;min-width:85px}
+  #tools #contact {gap:7px}
+  #tools #contact #glyph {width:33px}
+  #tools #flowControls {gap:12px;padding-right:11px}
+}
+@container flow (max-width:990px){
+  #tools #contact>div:last-child {display:none}
+  #flowControls #flowAction {min-width:90px;padding-inline:8px;font-size:12.5px}
+  #tools #moves :is(#press,.tabs button) {height:39px;font-size:12.5px;padding-inline:9px}
+  #tools #moves #press{min-width:78px}
+  #flowMeasures {min-width:82px}
+  #flowControls #flowAction {height:39px}
+  #flowControls .flowAngle {min-width:85px;width:85px}
+}
+@container flow (max-width:870px){
+  #tools:has(#flowControls:not([hidden])) {flex-direction:column;gap:6px}
+  #tools #moves,#tools #flowControls {width:min(369px,calc(100% - 24px));justify-content:space-between;border-radius:15px}
+  #tools #moves .tabs {flex:1;justify-content:space-around}
+  #tools #moves .tabs button {flex:1}
+  #tools #flowControls {order:-1;padding:4px 12px 4px 5px}
+  #flowControls #flowAction {height:36px;min-width:91px}
+  #flowControls .flowAngle {width:auto;flex:1;padding-top:3px}
+  #flowControls #flowTilt {height:20px}
+  #tools #contact>div:last-child {display:block}
+  #tools #contact {bottom:5px}
+  #utilities {bottom:var(--gutter)}
+}
+@container flow (max-width:700px){
+  #tools #contact>div:last-child {display:none}
+}
+@container flow (max-width:645px){
+  #utilities {bottom:136px}
+  #tools #contact {bottom:118px}
+  #tools #contact>div:last-child {display:block}
+  #tools #moves,#tools #flowControls {width:min(367px,calc(100% - 30px))}
+  #tools #flowControls {gap:10px}
+}
+@container flow (max-width:365px){
+  #tools #moves :is(#press,.tabs button) {font-size:11.5px;padding-inline:6px}
+  #tools #moves #press {min-width:69px}
+  #tools #moves #press i {display:none}
+  #tools #flowControls {gap:8px}
+  #flowControls #flowAction {min-width:76px;padding-inline:5px}
+  #flowAction i {display:none}
+  #flowControls .flowAngle {min-width:50px}
+}
+
+#massValue, #fluidMass, #fluidVolume {font-variant-numeric:tabular-nums}
+#origin[data-source] {display:inline-flex;align-items:center;gap:5px;color:var(--ac-hi)}
+#origin[data-source]::before {content:"";width:5px;height:5px;border-radius:50%;background:currentColor}

@@ -1,0 +1,103 @@
+/* One object index, available from both the compact rail and the full picker. */
+#catalogButton {height:38px;min-width:148px;gap:10px;border-radius:10px;font-weight:585;font-size:15px;letter-spacing:-.024em}
+#catalogButton:hover,.exhibit:has(#catalog[open]) #catalogButton {background:var(--fill)}
+#catalogButton i:first-of-type {width:16px;height:16px;color:var(--ac-hi)}
+#catalogButton i:last-of-type {width:14px;height:14px;color:var(--ink-3);margin-left:1px}
+#total {font:500 11px var(--mono);align-self:center;color:var(--ac-hi);margin-left:-4px}
+#catalog {color:var(--ink);background:var(--face);width:min(940px,93vw);padding:0;max-height:min(780px,90dvh);border:1px solid var(--line);border-radius:21px;box-shadow:0 32px 120px #0009}
+#catalog[open] {display:flex;flex-direction:column}
+#catalog::backdrop {background:#0206049c;backdrop-filter:blur(12px)}
+#catalog .guideTop {padding:23px 26px 17px;margin:0}
+#catalog h2 {font-size:27px;font-weight:560;letter-spacing:-.048em}
+#closeCatalog {width:32px;height:32px;border-radius:50%;color:var(--ink-2)}
+#closeCatalog:hover {background:var(--fill-2)}
+.searchField {display:flex;align-items:center;margin:0 26px 18px;padding:0 14px;gap:12px;min-height:44px;background:var(--well);border:1px solid var(--hair-2);border-radius:10px;color:var(--ink-4)}
+.searchField:focus-within {border-color:var(--ac-line)}
+.searchField #filter {flex:1;min-width:0;font:450 14px var(--sans);color:var(--ink);height:40px;border:none;background:none;outline:none;padding:0}
+#filter::placeholder {color:var(--ink-4)}
+#matches {font:475 11px var(--mono);color:var(--sub)}
+#gallery {display:grid;position:relative;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 12px;overflow:auto;overscroll-behavior:contain;padding:2px 26px 26px;scrollbar-width:thin;scrollbar-color:var(--hair-3) transparent}
+#gallery a {display:flex;flex-direction:column;gap:10px;min-width:0;border-radius:10px}
+#gallery a>span {display:grid;place-items:center;position:relative;height:108px;background:var(--fill);border-radius:12px}
+#gallery a>div {padding:0 3px}
+#gallery a img {object-fit:contain;max-width:92%;padding:4px 0;transition:transform .23s}
+#gallery a:hover img {transform:scale(1.095)}
+#gallery a:hover>span {background:var(--fill-2)}
+#gallery strong {font-size:13px;letter-spacing:-.022em;font-weight:530;line-height:1.3}
+#gallery small {font:450 11px var(--sans);display:block;color:var(--ink-4);margin-top:4px}
+#gallery a[aria-current=true] {color:var(--ac-hi)}
+#gallery a[aria-current=true]>span {background:var(--ac-soft);box-shadow:inset 0 0 0 1px var(--ac)}
+#gallery a[aria-current=true]>span::after {content:'';position:absolute;right:10px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--ac-hi)}
+#catalog #empty {font-size:14px;color:var(--sub);padding:18px 26px 42px;text-align:center}
+.collection #objects {scroll-snap-type:x proximity;gap:clamp(7px,.58vw,12px);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+#objects a {flex:0 0 clamp(81px,6.25vw,115px);scroll-snap-align:center}
+#objects a strong {font-size:clamp(11px,.8vw,13px)}
+#objects img {width:92%}
+#objects a:first-child {margin-left:4px}
+#objects a:last-child {margin-right:4px}
+#drawing svg {width:100%;height:100%}
+#caption {display:flex}
+#caption a,#sceneZip {color:var(--ac-hi);font-weight:510;white-space:nowrap}
+#sceneZip {display:block;font-size:12px;padding:8px 0 12px}
+#sceneZip small {color:var(--sub);margin-left:4px}
+#benchViews:has(#single:not([hidden])) #par span {display:none}
+#benchViews:has(#single:not([hidden])) #par i {display:inline-flex}
+#benchViews:has(#single:not([hidden])) #par {width:33px;padding-inline:0}
+#benchViews:has(#single:not([hidden])) #ref i {display:none}
+.exhibit[data-ready=loading]:not(.closeup) :is(.benchScroll,#benchLinks,#benchMoves,#contact){visibility:hidden}
+.exhibit[data-ready=loading] #stage canvas {visibility:hidden}
+.exhibit:has(#simulate:not([hidden])) #objectViews {flex-shrink:0}
+@media (max-width:1050px){
+  #gallery {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #objectViews:has(#simulate:not([hidden])) button i {display:none}
+}
+@media (max-width:800px){
+  #gallery {grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:18px;gap:18px 10px}
+  #catalog .guideTop {padding:18px}
+  .searchField {margin:0 18px 15px}
+  #catalogButton {min-width:0;font-size:14px;gap:8px}
+}
+@media (max-width:650px){
+  #gallery {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #gallery a>span {height:93px}
+  #gallery a img {height:84px}
+  #gallery strong {font-size:12px}
+  #gallery small {font-size:10px}
+  #objects a {flex-basis:76px}
+  #objects a strong {font-size:10.5px}
+  #catalog h2 {font-size:22px}
+  #caption {padding:12px;flex-wrap:wrap;gap:4px}
+  .watching .workspace:has(#simulate:not([hidden])) .title {display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  .watching .workspace:has(#simulate:not([hidden])) .title .hero {width:100%}
+  .watching #objectViews:has(#simulate:not([hidden])) {position:static}
+}
+@media(max-width:530px){
+  body:not(.watching).capturing:has(#simulate:not([hidden])) .hero .kicker,
+  body:not(.closeup)[data-view=live]:has(#single:not([hidden])) .hero .kicker {margin-bottom:18px}
+  body:not(.watching).capturing:has(#simulate:not([hidden])) .hero #category,
+  body:not(.closeup)[data-view=live]:has(#single:not([hidden])) .hero #category {display:none}
+  .workspace .hero #sequence:has(+ #category)::after {display:none}
+  .title #benchViews button,.title #objectViews button {padding-inline:6px}
+}
+@media(max-width:380px){
+  #gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .title #benchViews button,.title #objectViews button {padding-inline:4px;font-size:10.5px}
+  .title #benchViews:has(#single:not([hidden])) #par {width:24px}
+  .title #benchViews #single i {display:none}
+  .searchField {gap:5px;padding-inline:8px}
+  .searchField #filter {font-size:12px}
+}
+#assetLinks #objectBlend {margin-top:10px;gap:7px;color:var(--ink-2);min-height:24px;font-size:12.5px}
+#assetLinks #objectBlend:hover {color:var(--ac-hi)}
+#assetLinks #objectBlend small {font-size:10px;color:var(--ink-3)}
+#assetLinks #objectBlend i {width:15px;height:15px}
+#assetLinks #objectBlend:not([hidden])+#wholeLibrary {margin-top:4px}
+#sources .recordingLinks {display:flex;align-items:center;gap:16px;color:var(--ac-hi);font-size:12.5px;font-weight:510}
+#sources .recordingLinks a:hover {color:var(--ink)}
+#sources #take {min-width:0;flex-shrink:1}
+#sources .recordingLinks a {white-space:nowrap}
+@media(max-width:690px){
+ #sources {flex-wrap:wrap}
+ #sources .recordingLinks {width:100%;justify-content:space-between;gap:10px;padding:4px 6px}
+ #sources #take {width:100%;max-width:100%}
+}

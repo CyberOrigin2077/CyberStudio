@@ -6,26 +6,100 @@
 <title>CyberStudio · CyberPhysics · Objects</title>
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
-<link rel="stylesheet" href="/assets/flow.css">
+<meta name="theme-color" content="#070c0a">
 <link rel="stylesheet" href="/assets/physics/live/lab.css">
+<link rel="stylesheet" href="/assets/physics/live/library.css">
+<link rel="stylesheet" href="/assets/physics/live/edition.css">
+<link rel="stylesheet" href="/assets/physics/live/catalog.css">
+<link rel="stylesheet" href="/assets/physics/live/materials.css">
+<link rel="stylesheet" href="/assets/physics/live/flow.css">
+<link rel="stylesheet" href="/assets/physics/live/replay.css">
 </head>
-<body class="shell">
+<body class="exhibit">
+<header class="mast">
+  <div class="signature">
+    <a class="wordmark" href="/" aria-label="CyberStudio home"><i></i>CyberStudio</a>
+    <div class="navigation">
+      <button id="switcher" aria-expanded="false" aria-controls="directory">Physics <i data-icon="down"></i></button>
+      <div id="directory" hidden>
+        <div><h3>CyberStudio</h3><nav class="stages" aria-label="CyberStudio"></nav></div>
+        <div><h3>Physics</h3><nav id="views" aria-label="CyberPhysics"></nav></div>
+      </div>
+    </div>
+  </div>
+  <button id="catalogButton" aria-haspopup="dialog" aria-controls="catalog" title="Browse all objects">
+    <i data-icon="grid"></i> Objects <sup id="total"></sup><i data-icon="down"></i>
+  </button>
+  <div class="actions">
+    <button id="help" title="Controls and shortcuts" aria-label="Controls and shortcuts" aria-haspopup="dialog"><i data-icon="keys"></i><span>Controls</span></button>
+    <button id="focusMode" title="Hide properties" aria-label="Hide properties" aria-pressed="false"><i data-icon="panel"></i></button>
+    <button id="fullscreen" title="Full screen" aria-label="Full screen"><i data-icon="expand"></i></button>
+  </div>
+</header>
 <main class="desk">
-  <nav class="pane glass scenes" aria-label="Interaction scenes">
-    <div class="tabs" id="sets"><button data-set="scenes" aria-pressed="true">Bench <b>10</b></button><button data-set="salon" aria-pressed="false">Salon <b>6</b></button></div>
-    <div id="scenes"></div>
-    <div id="salon" hidden></div>
-  </nav>
-  <article class="pane glass workspace">
-    <div class="title"><div><span id="category"></span><h1 id="heading">Water transfer</h1></div>
-      <div class="tabs bench"><button id="live" aria-pressed="true">Interact</button><button id="ref" aria-pressed="false">Reference</button><button id="par" aria-pressed="false">Parameters</button></div>
+  <article class="workspace" aria-label="Object viewer">
+    <div class="title">
+      <div class="hero">
+        <div class="kicker"><span id="sequence"></span><span id="category"></span></div>
+        <h1 id="heading">Objects</h1>
+        <button id="material" type="button" aria-haspopup="dialog" aria-controls="materials" title="Explore materials"></button>
+      </div>
+      <div class="tabs captured" id="objectViews">
+        <button id="inspect" aria-pressed="true"><i data-icon="cube"></i><span>3D view</span></button>
+        <button id="simulate" hidden title="Interactive simulation with the original task objects"><i data-icon="motion"></i>Simulation</button>
+        <button id="recording" aria-pressed="false"><i data-icon="play"></i>Recording</button>
+      </div>
+      <div class="tabs bench" id="benchViews">
+        <button id="single" hidden><i data-icon="cube"></i>3D view</button>
+        <button id="live" aria-pressed="true"><i data-icon="cube"></i>3D view</button>
+        <button id="ref" aria-pressed="false"><i data-icon="play"></i>Recording</button>
+        <button id="par" aria-pressed="false" title="Physical parameters" aria-label="Physical parameters"><i data-icon="braces"></i><span>Parameters</span></button>
+      </div>
     </div>
     <div id="stage">
-      <div class="badge3d"><i></i><span id="status">Preparing scene</span></div>
-      <button id="home" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 20 20"><path d="M7 3H3v4m10-4h4v4M7 17H3v-4m10 4h4v-4"/><circle cx="10" cy="10" r="3.2"/></svg></button>
+      <img id="still" hidden alt="">
+
+      <div id="utilities">
+        <button id="home" aria-label="Reset camera" title="Reset camera"><i data-icon="target"></i></button>
+        <button id="reset" class="bench" aria-label="Reset scene" title="Reset scene · R"><i data-icon="reset"></i></button>
+        <button id="again" class="product" aria-label="Reset interaction" title="Reset interaction"><i data-icon="reset"></i></button>
+      </div>
       <div id="readout" aria-live="polite">Loading CyberDex…</div>
       <div id="scale" class="bench"><span></span>50 mm</div>
       <video id="video" hidden playsinline muted loop controls preload="none"></video>
+      <section id="motion" aria-label="Synchronized recording and 3D replay" hidden>
+        <div class="motion-left">
+          <div class="motion-label">Capture</div>
+          <canvas id="observation" aria-label="Stereo, wrist cameras and tactile signals"></canvas>
+        </div>
+        <div id="trajectory">
+          <div class="motion-label">3D replay</div>
+          <div class="camera-tools">
+            <button id="gripReplay" hidden aria-label="Follow the grip" aria-pressed="false" title="Follow the grip">Grip</button>
+            <button id="panReplay" aria-label="Pan with primary drag" aria-pressed="false" title="Pan · Shift + drag">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M6 9l-3 3 3 3m12-6 3 3-3 3m-9 9 3 3 3-3"/></svg>
+            </button>
+            <button id="centerReplay" aria-label="Reset replay camera" title="Reset replay camera">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+            </button>
+          </div>
+          <span id="motionStatus" role="status">Loading motion…</span>
+          <span class="motion-hint">Drag to orbit · Shift + drag to pan · Scroll to zoom</span>
+        </div>
+        <div id="transport">
+          <button id="motionPlay" aria-label="Play" title="Play or pause">
+            <svg viewBox="0 0 24 24"><path class="play" d="M6 3v18l14-9Z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+          </button>
+          <button id="motionPrev" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5 9 12l9 7Z"/></svg></button>
+          <button id="motionNext" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7Z"/></svg></button>
+          <span id="motionTime"></span>
+          <input id="motionSeek" type="range" aria-label="Seek both views" min="0" max="1" step="1" value="0">
+          <span id="motionDuration"></span>
+          <select id="motionRate" aria-label="Playback speed">
+            <option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+        </div>
+      </section>
       <section id="ledger" hidden aria-label="Physical parameters of this scene">
         <div class="lg-top">
           <div class="lg-lead"><b id="lgLead"></b><span id="lgSub"></span></div>
@@ -38,52 +112,170 @@
       </section>
     </div>
     <div id="tools">
-      <div class="row8 bench"><button id="action" class="primary"></button><button id="grab">Grab</button><button id="lift">Lift</button><button id="release">Release</button><button id="reset">Reset</button></div>
-      <div id="hint" class="bench">Drag an object to lift it. Drag empty space to orbit. Scroll to zoom.</div>
-      <div class="row8 salon" id="moves"><div class="tabs"><button data-mode="hold" aria-pressed="true">Take</button><button data-mode="pinch" aria-pressed="false">Pinch</button><button data-mode="touch" aria-pressed="false">Stroke</button></div><button id="press" class="primary">Take it</button><button id="again">Reset</button></div>
-      <div class="hint salon"><span id="tip"></span> <span id="how">Press on the object to close the hand and drag to carry it.</span> Drag empty space to orbit. Scroll to zoom.</div>
+      <div class="row8 bench" id="benchMoves">
+        <div class="tabs">
+          <button id="grab" title="Grasp · G"><i data-icon="grasp"></i>Grasp</button>
+          <button id="lift" title="Lift · L"><i data-icon="lift"></i>Lift</button>
+          <button id="release" title="Release · Esc"><i data-icon="lift"></i>Release</button>
+        </div>
+        <button id="action" title="Perform task · Space"><i data-icon="play"></i><span></span></button>
+      </div>
+      <div id="contact">
+        <div class="touch product"><svg id="glyph" viewBox="0 0 64 68" role="img" aria-label="Hand contact"></svg></div>
+        <div class="bench"><i data-icon="grasp"></i></div>
+        <div><strong class="bench">CyberDex <span>· R</span></strong><strong class="product">CyberDex <span>· L</span></strong>
+          <div class="current"><i></i><span id="status">Preparing scene</span></div>
+          <span class="product" id="touching">none</span>
+        </div>
+      </div>
+      <div class="row8 product" id="moves">
+        <div class="tabs">
+          <button data-mode="hold" aria-pressed="true" title="Grasp · 1"><i data-icon="grasp"></i>Grasp</button>
+          <button data-mode="pinch" aria-pressed="false" title="Pinch · 2"><i data-icon="pinch"></i>Pinch</button>
+          <button data-mode="touch" aria-pressed="false" title="Touch · 3"><i data-icon="touch"></i>Touch</button>
+        </div>
+        <button id="press" title="Perform gesture · Space"><i data-icon="lift"></i><span>Lift</span></button>
+      </div>
+      <div id="flowControls" class="product" role="group" aria-label="Live liquid controls" hidden>
+        <button type="button" id="flowAction"><i data-icon="drop"></i><span>Pour</span></button>
+        <label class="flowAngle" for="flowTilt">
+          <span>Tilt</span><output id="flowAngle" for="flowTilt">0°</output>
+          <input id="flowTilt" type="range" min="0" max="125" step="1" value="0" aria-label="Vessel tilt in degrees">
+        </label>
+        <div id="flowMeasures" role="group" aria-label="Live liquid values">
+          <span id="flowRemaining" aria-label="Remaining volume"></span>
+          <span id="flowRate" aria-label="Outflow rate"></span>
+        </div>
+      </div>
+      <div class="product" id="facts"></div>
     </div>
-    <div id="caption" hidden>10 s of the recording of this scene · camera views, touch signals and observation-guided simulation</div>
-    <div id="legend" hidden>Every value says where it comes from. <b>Fit</b> and <b>measured</b> values were taken from the recording of this scene, or from another bench recording with the same object; the evidence says which. <b>Derived</b> values follow from them. A <b>prior</b> is an assumption. <b>Numerical</b> values are solver settings. Select a row to read its evidence. The first row is about the hand and not about this scene: its fingertip friction was fitted on one grasp, in <a href="/pinch">Pinch</a>.</div>
+    <div class="captured" id="sources" hidden><select id="take" aria-label="Recorded action"></select><div class="recordingLinks"><a id="recordingFile" download>MP4 ↓</a><a id="actionBlend" download hidden>Blender ↓</a><a id="downloadScene" download>Scene ZIP ↓</a></div></div>
+    <div id="caption" hidden><span>Camera views, tactile signals and simulation</span><a id="clipDownload" download>Recording MP4</a></div>
+    <div id="legend" hidden>Select a parameter to see its source and supporting evidence. The shared hand calibration comes from <a href="/pinch">Pinch</a>.</div>
   </article>
-  <aside class="pane glass props bench">
-    <div class="section">Selected object <span id="count"></span></div>
-    <select id="choice" aria-label="Select object"></select>
-    <div class="export">
-      <a id="object" class="primary"><svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download object <small>ZIP</small></a>
-      <div><a id="sceneZip">Full scene</a><a id="param">Parameters</a></div>
-    </div>
-    <div class="section">Live state <i></i></div>
-    <div id="metrics"></div>
-    <div id="adjust">
-      <label id="tiltLabel"><span>Tilt</span><output id="angle">0°</output><input id="tilt" type="range" min="-140" max="140" value="0" step="1"></label>
-      <label><span>Lift</span><output id="height">0 mm</output><input id="raise" type="range" min="0" max="225" step="1" value="0"></label>
-    </div>
-    <div class="section">From the bench recordings <span id="knownCount"></span></div>
-    <div id="known"></div>
-    <button id="openPar" type="button">All parameters of this scene</button>
-    <div class="foot">
-      <strong>CyberDex v1 · Right hand</strong>
-      <p id="method"></p>
-      <a id="all" href="/api/physics/parameters" download>All parameters ↓</a>
+  <nav class="collection" aria-label="Select model">
+    <button id="previous" aria-label="Previous object" title="Previous object"><i data-icon="prev"></i></button>
+    <div id="objects" class="strip" aria-label="Objects"></div>
+    <button id="next" aria-label="Next object" title="Next object"><i data-icon="next"></i></button>
+  </nav>
+  <aside class="props bench" aria-label="Simulation properties">
+    <div id="benchIdentity">
+      <div class="propertyScroll benchScroll">
+        <div class="propertyHeading"><h2>Physical properties</h2><button id="benchInfo" class="materialLink" type="button" aria-haspopup="dialog" aria-controls="materials">Materials <i data-icon="out"></i></button></div>
+        <div class="part">
+          <select id="choice" aria-label="Select object"></select>
+          <span id="count"></span><i data-icon="down"></i>
+        </div>
+        <div id="benchValues"></div>
+        <div id="benchDrawing" role="img" aria-label="Object geometry"></div>
+        <dl id="benchRows"></dl>
+        <section id="telemetry">
+          <div class="section"><h3>Live state</h3><span id="runState"></span></div>
+          <div id="metrics"></div>
+          <div id="adjust">
+            <label id="tiltLabel"><span>Tilt</span><output id="angle">0°</output><input id="tilt" type="range" min="-140" max="140" value="0" step="1"></label>
+            <label><span>Lift</span><output id="height">0 mm</output><input id="raise" type="range" min="0" max="225" step="1" value="0"></label>
+          </div>
+        </section>
+        <details id="benchDetails"><summary>Solver &amp; sources <i data-icon="plus"></i></summary>
+          <p id="profileNote"></p><p id="method"></p>
+          <div class="section"><h3>From recordings</h3><span id="knownCount"></span></div>
+          <div id="known"></div>
+          <a id="sceneZip" download>Download original scene <small>ZIP</small></a>
+          <button id="openPar" type="button">View all parameters <i data-icon="next"></i></button>
+        </details>
+      </div>
+      <div id="benchLinks">
+        <a id="object" download><i data-icon="download"></i><span>Download object</span> <small id="objectSize">ZIP</small></a>
+        <div class="individual">
+          <a id="simulationMesh" download><i data-icon="cube"></i>Model <small>GLB</small></a>
+          <a id="param" download><i data-icon="braces"></i>Physics <small>JSON</small></a>
+        </div>
+        <a id="all" download><i data-icon="layers"></i><span>Download collection</span><small></small></a>
+      </div>
     </div>
   </aside>
-  <aside class="pane glass props salon">
-    <div class="section">Selected object</div>
-    <div id="thing"></div>
-    <div class="export"><a id="model" class="primary" download><svg viewBox="0 0 20 20"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download object <small>GLB</small></a></div>
-    <div class="section">Touching <i></i></div>
-    <div class="touch"><svg id="glyph" viewBox="0 0 64 68" role="img" aria-label="Parts of the hand that touch the object"></svg><b id="touching">none</b></div>
-    <div id="facts"></div>
-    <div class="foot">
-      <strong>CyberDex · Left hand</strong>
-      <p>Rigid-body motion solved in the browser, not MuJoCo. The fingers stop on the surface of the model. The big pieces are made light so that one hand can lift them. No forces are measured.</p>
+  <aside class="props product" aria-label="Object properties">
+    <div class="captured" id="identity">
+      <div class="propertyScroll">
+        <div class="propertyHeading"><h2>Physical properties</h2><button id="info" class="materialLink" type="button" aria-haspopup="dialog" aria-controls="materials">Materials <i data-icon="out"></i></button></div>
+        <div id="keyValues">
+          <div><span id="massTitle">Mass</span><div><b id="massValue"></b> <small>g</small></div></div>
+          <div><span>Sliding friction</span><div><b id="muValue"></b> <small>μ</small></div></div>
+        </div>
+        <div id="drawing" role="img" aria-label="Measured object dimensions"></div>
+        <div class="section propertyKind"><h3 id="substanceKind">Rigid body</h3><span id="solidName"></span></div>
+        <dl id="dimensions"></dl>
+        <div id="liquidProps" hidden>
+          <div class="section"><h3><i data-icon="drop"></i><span id="fluidLabel">Fluid</span></h3><span id="origin"></span></div>
+          <dl id="fluidRows"></dl>
+        </div>
+        <section id="inertia" hidden>
+          <div class="section"><h3>Moments of inertia</h3><span>kg·mm²</span></div>
+          <div id="axisValues"></div>
+        </section>
+        <details id="details"><summary>Solver &amp; sources <i data-icon="plus"></i></summary>
+          <dl id="solverData"></dl><p id="solverNote"></p><p id="scope"></p>
+        </details>
+      </div>
+      <div id="assetLinks">
+        <a id="bundle" download><i data-icon="download"></i>Download object <small id="archiveSize">ZIP</small></a>
+        <div class="individual">
+          <a id="mesh" download><i data-icon="cube"></i>Model <small>GLB</small></a>
+          <a id="params" download><i data-icon="braces"></i>Physics <small>JSON</small></a>
+        </div>
+        <a id="objectBlend" download hidden><i data-icon="cube"></i>Blender project <small>BLEND</small></a>
+        <a id="wholeLibrary" download><i data-icon="layers"></i><span>Download collection</span><small></small></a>
+      </div>
     </div>
   </aside>
 </main>
+<dialog id="materials" aria-labelledby="sheetName">
+  <div class="sheetHead">
+    <img id="sample" alt="" width="64" height="64">
+    <div><div id="sheetKind">Materials</div><h2 id="sheetName" tabindex="-1" autofocus></h2></div>
+    <a id="sheetFile" aria-label="Download physical parameters as JSON" download><i data-icon="download"></i>Physics <small>JSON</small></a>
+    <button id="closeSheet" aria-label="Close material details"><i data-icon="x"></i></button>
+  </div>
+  <div id="sheetScroll">
+    <div id="physicsSheet"></div>
+    <section id="surfaceSheet">
+      <div class="surfaceTitle"><h3>Surface finishes</h3><span id="surfaceCount"></span></div>
+      <div id="surfaceList" role="group" aria-label="Model materials"></div>
+      <div id="surfaceValues" aria-live="polite"></div>
+      <p>Colors and surface settings come from the GLB. Texture swatches show an average color. These values control appearance.</p>
+    </section>
+    <details id="readingGuide">
+      <summary>How these properties affect motion</summary>
+      <div id="readingNotes"></div>
+    </details>
+  </div>
+</dialog>
+<dialog id="catalog" aria-labelledby="catalogTitle">
+  <div class="guideTop"><h2 id="catalogTitle">Objects</h2><button id="closeCatalog" aria-label="Close object library"><i data-icon="x"></i></button></div>
+  <div class="searchField"><i data-icon="search"></i><input id="filter" type="search" autocomplete="off" placeholder="Search by object or material" aria-label="Search objects"><output id="matches" for="filter"></output></div>
+  <nav id="gallery" aria-label="All objects"></nav>
+  <p id="empty" hidden>No matching objects. Try another name or material.</p>
+</dialog>
+<dialog id="guide">
+  <div class="guideTop"><h2>Controls</h2><button id="dismiss" aria-label="Close controls"><i data-icon="x"></i></button></div>
+  <p class="product"><b id="tip"></b> <span id="how">Press and drag the object to carry it. Release to let go.</span></p>
+  <div class="shortcut product"><span>Grasp / Pinch / Touch</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></div>
+  <div class="shortcut product"><span>Lift or release</span><kbd>Space</kbd></div>
+  <p class="bench" id="hint">Drag an object to lift it. Drag empty space to orbit.</p>
+  <div class="shortcut bench"><span>Grasp / Lift / Reset</span><kbd>G</kbd><kbd>L</kbd><kbd>R</kbd></div>
+  <div class="shortcut"><span>Orbit</span>Drag the background</div>
+  <div class="shortcut"><span>Zoom</span>Scroll or pinch</div>
+  <div class="shortcut"><span>Previous / Next</span><kbd>←</kbd><kbd>→</kbd></div>
+  <div class="shortcut"><span>Toggle properties</span><kbd>P</kbd></div>
+  <p class="captured" id="flowHelp" hidden>Hold and move the vessel sideways to slosh the liquid. Stop to let it settle. Drag <b>Tilt</b> to turn your wrist. <b>Pour</b> starts a pour and <b>Upright</b> stops it. Sealed vessels let you <b>Slosh</b> the contents. <b>Spray</b> dispenses one pulse. Use the reset arrow to refill. Live movement and outflow use a reduced fluid model.</p>
+  <p class="captured">Recording pairs the captured views with a synchronized 3D replay. Drag to orbit, Shift-drag to pan and scroll to zoom. Pause and step through the motion one frame at a time. Where available, Simulation opens the interactive task with the other objects.</p>
+</dialog>
 <script src="/assets/flow.js"></script>
-<script>Flow.header('physics', { kind: 'ok', text: 'INTERACTIVE SIMULATION' }, { view: 'recordings' });</script>
+<script src="/assets/physics/live/drawings.js"></script>
+<script src="/assets/physics/live/gallery.js"></script>
 <script src="/assets/three.bundle.js"></script>
+<script src="/assets/physics/live/replay.js"></script>
 <script src="/assets/studio.js"></script>
 <script src="/assets/physics/live/glove.js"></script>
 <script src="/assets/physics/live/hand.js"></script>
@@ -91,7 +283,12 @@
 <script src="/assets/physics/live/liquid.js"></script>
 <script src="/assets/physics/live/soft.js"></script>
 <script src="/assets/physics/live/actions.js"></script>
+<script src="/assets/physics/live/catalog.js"></script>
+<script src="/assets/physics/live/materials.js"></script>
+<script src="/assets/physics/live/library.js"></script>
 <script src="/assets/physics/live/closeup.js"></script>
+<script src="/assets/physics/live/benchdata.js"></script>
+<script src="/assets/physics/live/bench.js"></script>
 <script src="/assets/physics/live/lab.js"></script>
 </body>
 </html>

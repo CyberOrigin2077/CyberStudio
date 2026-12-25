@@ -104,7 +104,7 @@ export function shadeDex(shader, grip) {
 }
 
 /** Where the forearm is cut off, on the palm link's X axis (metres). A solid cap closes it there. */
-export const CUT = -.155;
+export const CUT = -.198;
 export function sleeve(mesh, toPalm) {
   const p = mesh.geometry.attributes.position, along = new Float32Array(p.count), v = new T.Vector3(), m = toPalm.clone().multiply(mesh.matrixWorld);
   for (let i = 0; i < p.count; i++) along[i] = v.fromBufferAttribute(p, i).applyMatrix4(m).x - CUT;

@@ -1,0 +1,45 @@
+/* The two panes use one media clock. The native player stays available on fallback. */
+#stage.replaying > :is(#video,#still,#readout,#utilities,canvas),#stage.replaying::after {display:none!important}
+#motion {position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:38% 1fr;grid-template-rows:minmax(0,1fr) 54px;background:#101215;color:#f3f4f4;isolation:isolate}
+#motion .motion-left,#trajectory {position:relative;min-width:0;min-height:0;overflow:hidden}
+#motion .motion-left {border-right:1px solid #ffffff20}
+#stage #motion canvas {visibility:visible;position:absolute;inset:0;width:100%;height:100%}
+#stage #motion #observation {object-fit:contain;inset:40px 12px 10px;width:calc(100% - 24px);height:calc(100% - 50px);touch-action:auto}
+#trajectory {background:radial-gradient(ellipse at 60% 35%,#464341,#201f20)}
+#trajectory canvas {cursor:grab}
+#trajectory canvas:active {cursor:grabbing}
+#trajectory[data-pan] canvas {cursor:move}
+#motion .motion-label,#motion .camera-tools,#motion .motion-hint {position:absolute;z-index:2;top:12px}
+#motion .motion-label {left:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.09em;font:500 11px var(--mono);pointer-events:none;text-shadow:0 1px 5px #0007}
+#motion .motion-label:before {content:'';width:6px;height:6px;border-radius:50%;background:#32dc81}
+#motion .camera-tools {display:flex;right:12px;gap:3px;background:#111315bd;border:1px solid #ffffff23;border-radius:10px;padding:2px;backdrop-filter:blur(10px)}
+#motion .motion-hint {top:auto;bottom:12px;left:50%;transform:translateX(-50%);color:#fffd;white-space:nowrap;pointer-events:none;font:440 11px var(--sans);text-shadow:0 1px 4px #000}
+#motionStatus {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;z-index:1}
+#motion button {width:32px;height:32px;border-radius:7px;color:#e4e6e7;flex:none}
+#motion button:hover,#motion button[aria-pressed=true] {background:#ffffff14;color:#53e699}
+#motion button svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#transport {grid-column:1/-1;display:flex;gap:6px;align-items:center;padding:0 16px;border-top:1px solid #ffffff20;font:450 12px var(--mono);font-variant-numeric:tabular-nums}
+#transport #motionPlay {color:#41df89;margin-right:4px}
+#motionPlay svg path {fill:currentColor;stroke:none}
+#motionPlay:not([data-playing]) .pause,#motionPlay[data-playing] .play {display:none}
+#motionSeek {flex:1;min-width:32px;accent-color:#32d87f;margin:0 8px;cursor:pointer;touch-action:none}
+#motionDuration {color:#b0b3b8}
+#motionTime {margin-left:6px}
+#motionRate {padding:5px 4px;min-width:47px;margin-left:8px;font:500 13px var(--sans);cursor:pointer;color:#fff;background:#25282c;border-radius:6px;color-scheme:dark}
+@media(max-width:1000px){#motion .motion-hint{display:none}}
+@media(max-width:660px){
+ .exhibit .desk:has(#stage.replaying){grid-template-rows:850px var(--rail) auto}
+ #motion {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.93fr) minmax(0,1.12fr) 48px}
+ #motion .motion-left {border-right:none;border-bottom:1px solid #ffffff20}
+ #stage #motion #observation {inset:8px 0;height:calc(100% - 16px);width:100%}
+ #motion .motion-label {font-size:9px;left:10px}
+ #transport {padding:0 6px;gap:1px;font-size:10px}
+ #transport button {width:27px}
+ #motionTime,#motionRate {margin-left:3px}
+ #motionSeek {margin:0 5px}
+ #motionDuration {display:none}
+}
+#trajectory canvas {filter:saturate(.79)}
+#motion .motion-hint {padding:5px 10px;border-radius:7px;background:#11131582}
+.exhibit[data-view=ref] #telemetry {display:none}
+#motion #gripReplay {width:45px;font-size:12px}

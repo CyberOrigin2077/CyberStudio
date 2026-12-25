@@ -104,6 +104,12 @@ const swap = (chunk, a, b) => {
     vec3 p = shadowCoord.xyz / shadowCoord.w;
     p.z += shadowBias;
     if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1. || p.z > 1.) return 1.;
+    // Fade only the receiving paper at the boundary of our finite light frustum.
+    // A hand high above a small part casts beyond the cropped shadow map.
+    #ifdef STUDIO_PAPER
+      vec2 edge = min(p.xy, 1. - p.xy);
+      shadowIntensity *= smoothstep(.004, .155, min(edge.x, edge.y));
+    #endif
     float texel = 1. / shadowMapSize.x;
     float phi = 6.2831853 * ign(gl_FragCoord.xy + 5.588238 * noiseSeed);
     vec2 spin = vec2(cos(phi), sin(phi));
@@ -215,6 +221,19 @@ export const VERTEX_LIGHT = `
 
 /** Give a material the studio's lighting. Hooks edit the shader; each needs a stable `key`. */
 export function adopt(material, ...hooks) {
+  // On a light sweep the contrast of glass comes from its longer optical path
+  // near the silhouette. Retain the reflections of the studio's strip lights.
+  if (material.transparent && /^(Flint|Umber) ·/.test(material.name)) {
+    hooks.push(hook('glass-edge', shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float grazing = 1. - saturate(abs(dot(normal, geometryViewDir)));
+        float thickness = smoothstep(.18, .94, grazing);
+        diffuseColor.a = mix(diffuseColor.a, .95, thickness);
+        outgoingLight = totalDiffuse * mix(vec3(.68), vec3(.084, .10, .124), thickness)
+          + totalSpecular * (1.25 + thickness);
+        #include <opaque_fragment>`);
+    }));
+  }
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, shared);
     for (const h of hooks) h(shader);
@@ -317,7 +336,7 @@ const MEAN = `
 const FINISH = `
   varying vec2 vUv;
   uniform sampler2D live, mean, ao, bloom, glow;
-  uniform float blend, aoPower, exposure, bloomPower, time, aspect;
+  uniform float blend, aoPower, exposure, bloomPower, time, aspect, vignette;
   uniform vec2 size;
   vec3 compress(vec3 c) {
     float peak = max(c.r, max(c.g, c.b));
@@ -344,7 +363,7 @@ const FINISH = `
     if (blend > 0.) c = mix(c, texture2D(mean, vUv).rgb, blend);
     c += texture2D(glow, vUv).rgb + texture2D(bloom, vUv).rgb * bloomPower;
     vec2 q = (vUv - .5) * vec2(min(aspect, 1.7), 1.);
-    c *= exposure * (1. - .3 * smoothstep(.35, 1.05, length(q)));
+    c *= exposure * (1. - vignette * smoothstep(.35, 1.05, length(q)));
     c = compress(max(c, 0.));
     c = mix(c, c * c * (3. - 2. * c), .16);
     c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
@@ -390,7 +409,7 @@ export class Studio {
       down: pass(DOWN, { map: u(null), glow: u(null), px: u(new T.Vector2()), first: u(0) }),
       up: pass(UP, { map: u(null), base: u(null), px: u(new T.Vector2()), gain: u(1) }),
       mean: pass(MEAN, { prev: u(null), map: u(null), weight: u(1) }),
-      finish: pass(FINISH, { live: u(null), mean: u(null), ao: u(null), bloom: u(null), glow: u(null), blend: u(0), aoPower: u(.9), exposure: u(1), bloomPower: u(.03), time: u(0), aspect: u(1), size: u(new T.Vector2()) }),
+      finish: pass(FINISH, { live: u(null), mean: u(null), ao: u(null), bloom: u(null), glow: u(null), blend: u(0), aoPower: u(.9), exposure: u(1), vignette: u(.3), bloomPower: u(.03), time: u(0), aspect: u(1), size: u(new T.Vector2()) }),
     };
   }
 
@@ -463,17 +482,43 @@ export class Studio {
     g.setIndex(idx);
     g.computeVertexNormals();
     this.paper = { tone: { value: new T.Color(.17, .185, .176) }, centre: { value: new T.Vector3() }, spread: { value: 1 }, halo: { value: new T.Vector4(0, 0, -1, 0) }, haloSize: { value: 1 } };
+    this.paper.product = { value: 0 };
+    this.paper.heel = { value: new T.Vector4() };
     const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .82, metalness: 0, envMapIntensity: .8 });
+    m.defines.STUDIO_PAPER = 1;
     adopt(m, hook('paper', s => {
       Object.assign(s.uniforms, this.paper);
-      s.vertexShader = 'varying vec3 vPaper;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaper = (modelMatrix * vec4(position, 1.)).xyz;');
-      s.fragmentShader = 'varying vec3 vPaper; uniform vec3 tone, centre; uniform vec4 halo; uniform float spread, haloSize;\n' + s.fragmentShader
+      s.vertexShader = 'varying vec3 vPaper, vPaperClip;\n' + s.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaper = (modelMatrix * vec4(position, 1.)).xyz;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvPaperClip = gl_Position.xyw;');
+      s.fragmentShader = 'varying vec3 vPaper, vPaperClip; uniform vec3 tone, centre; uniform vec4 halo, heel; uniform float spread, haloSize, product;\n' + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
           float fall = length((vPaper - centre) * vec3(1., .8, 1.)) / spread;
           diffuseColor.rgb = tone;`)
         .replace('#include <opaque_fragment>', `// Besides the pool of light under the object, a soft lamp on the paper behind the black hand.
           float lamp = distance(normalize(vPaper - cameraPosition), halo.xyz) / haloSize;
-          outgoingLight *= mix(.05, 1., 1. - (1. - exp(-fall * fall * .5)) * (1. - halo.w * exp(-lamp * lamp)));
+          if (product > .5) {
+            // A charcoal cyclorama. Meter the background independently from the
+            // object while retaining the key, rim and dome shadow samples.
+            vec2 uv = vPaperClip.xy / vPaperClip.z;
+            float gradient = smoothstep(-1.2, 1.35, .66 * uv.x - .78 * uv.y);
+            vec3 paper = mix(vec3(.013, .024, .019), vec3(.114, .145, .132), gradient);
+            vec2 pool = (uv - vec2(.34, -.30)) * vec2(1.55, 1.64);
+            paper += .10 * exp(-dot(pool, pool)) + .089 * exp(-lamp * lamp);
+            float floorMix = 1. - smoothstep(.28, 1.23, fall);
+            float shade = .33 * (1. - lit[0]) + .115 * (1. - lit[1]) + .25 * still * (1. - lit[2]);
+            // Alpha-blended glass does not cast opaque shadows. Ground its
+            // circular heel at the real base position, fading with elevation.
+            if (heel.w > 0.) {
+              float h = max(0., heel.y) / heel.w;
+              float radius = length(vPaper.xz - heel.xz) / heel.w;
+              shade += .47 * exp(-5. * h) * (1. - smoothstep(.86, 1.19, radius))
+                + .20 * exp(-1.24 * h - .51 * radius * radius / (1. + h));
+            }
+            outgoingLight = paper * (1. - floorMix * min(.86, shade) * vec3(1.055, 1., .93));
+          } else {
+            outgoingLight *= mix(.05, 1., 1. - (1. - exp(-fall * fall * .5)) * (1. - halo.w * exp(-lamp * lamp)));
+          }
           #include <opaque_fragment>`);
     }));
     this.floor = new T.Mesh(g, m);
@@ -481,6 +526,17 @@ export class Studio {
     this.floor.frustumCulled = false;
     this.floor.renderOrder = 9;                  // last, so nothing hidden behind the subject is shaded
     this.scene.add(this.floor);
+  }
+
+  /** The captured objects use the studio sweep. Reset on entering the salon. */
+  setProduct(item) {
+    this.paper.product.value = item ? 1 : 0;
+    this.passes.finish.uniforms.vignette.value = item ? .065 : .3;
+    this.key.color.setRGB(...(item ? [1, .976, .946] : KEY.tint));
+    this.key.intensity = item ? 2.85 : KEY.power;
+    this.rim.intensity = item ? 3.2 : RIM.power;
+    this.glass = item && ['plum', 'cooking'].includes(item.spec.key) ? item : null;
+    this.paper.heel.value.set(0, 0, 0, 0);
   }
 
   /** Size the set: `scale` is roughly the subject's radius in metres. */
@@ -588,6 +644,12 @@ export class Studio {
   render(dt, quiet) {
     const r = this.renderer, look = this.camera.matrixWorld.elements;
     this.floor.rotation.y = Math.atan2(look[8], look[10]);
+    if (this.glass) {
+      const { spec, root, body } = this.glass;
+      const point = this.paper.heel.value;
+      point.set(spec.key === 'cooking' ? -.01119 : 0, 0, 0, 1).applyMatrix4(root.matrix);
+      point.w = .48 * body.size.z;
+    }
     // Tight clip planes keep the depth buffer fine enough for occlusion on the paper.
     const d = this.camera.position.distanceTo(this.focus);
     if (Math.abs(this.camera.near / (d * .12) - 1) > .15) {
