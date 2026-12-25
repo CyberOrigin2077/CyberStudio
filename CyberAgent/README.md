@@ -109,7 +109,7 @@ The workspace page (`/workspace`, the bench) opens with a three-step guide: watc
 - **A real-robot test package is a local file.** Exporting one sends nothing anywhere.
 - **Practice cost is an illustrative compute budget, not a price.**
 
-Each of these is an evidence level. The full table is in the [repository README](../README.md#evidence-levels).
+Each of these is an evidence level. The full table is in [`docs/IN_DEPTH.md`](../docs/IN_DEPTH.md#evidence-levels).
 
 ## Quick start
 

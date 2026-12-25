@@ -2,7 +2,7 @@
 summary: What works today, what does not, and what has not been verified yet. Read this before you rely on anything.
 nav: What works today
 kind: project
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # What works today, and what does not
 
@@ -13,11 +13,11 @@ This page is the short, honest list. The [milestones](milestones.md) say where t
 
 ## What you can do today
 
-<!-- include: README.md#what-you-can-do-today noheading -->
+<!-- include: docs/IN_DEPTH.md#what-you-can-do-today noheading -->
 
 ## Works, and does not
 
-<!-- include: README.md#what-works-today-and-what-does-not noheading -->
+<!-- include: docs/IN_DEPTH.md#what-works-today-and-what-does-not noheading -->
 
 ## About this manual
 

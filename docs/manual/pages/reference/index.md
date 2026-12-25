@@ -15,9 +15,9 @@ A reference page describes what is there and nothing else. Most of these pages a
 | [Command line](cli.md) | Every `cyberstudio` command, its sub-commands and options | Generated from the argument parser in `cli.py` |
 | [HTTP addresses](http.md) | Every address the local app answers | Written by hand, and checked against `server.py` when the manual is built |
 | [Python package](python.md) | Every module, public function and class, with its signature and what the source says about it | Generated from the source files |
-| [Files and formats](formats.md) | The files CyberStudio reads and writes, and the schema of each | The data contracts of the README and the architecture notes |
+| [Files and formats](formats.md) | The files CyberStudio reads and writes, and the schema of each | The data contracts of `docs/IN_DEPTH.md` and the architecture notes |
 | [Events](events.md) | The events the first screen notes, and the fields each may carry | Generated from `events.py` |
-| [Evidence levels](evidence.md) | The seven levels a number can carry, and what to say before quoting one | The README |
+| [Evidence levels](evidence.md) | The seven levels a number can carry, and what to say before quoting one | `docs/IN_DEPTH.md` |
 
 ## How to read a generated page
 

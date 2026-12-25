@@ -3,7 +3,7 @@ screen: /workspace
 summary: The part an AI agent holds. A body is a folder, practice writes a certificate, and the same tools are a command line, a local app and an MCP server.
 nav: CyberAgent
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberAgent: give your AI a body
 
@@ -32,7 +32,7 @@ What belongs to this part:
 
 Tutorials for this part: [Connect an AI agent](../tutorials/connect-agent.md) and [Practice, verify, enter the arena](../tutorials/practice-and-verify.md).
 
-<!-- include: README.md#for-agents noheading -->
+<!-- include: docs/IN_DEPTH.md#for-agents noheading -->
 
 ## Files of a body
 

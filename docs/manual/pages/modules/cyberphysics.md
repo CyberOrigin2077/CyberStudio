@@ -3,7 +3,7 @@ screen: /pinch
 summary: Asks of every value in the simulation where it comes from, fits what it can from the recording, and maps which grasps work at all.
 nav: CyberPhysics
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberPhysics: physics before policy
 
@@ -18,7 +18,7 @@ A policy trained in simulation is only as good as the simulation's physics: it l
 
 Two tutorials use this module: [Score a policy of your own](../tutorials/first-policy.md) and [Read the hand attributes](../tutorials/attributes.md).
 
-<!-- include: README.md#cyberphysics-learn-the-physical-parameters noheading -->
+<!-- include: docs/IN_DEPTH.md#cyberphysics-learn-the-physical-parameters noheading -->
 
 ## In the package
 

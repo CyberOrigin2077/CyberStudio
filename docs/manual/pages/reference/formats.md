@@ -2,7 +2,7 @@
 summary: The files CyberStudio reads and writes, the schema each one carries, and where a body keeps its own.
 nav: Files and formats
 kind: reference
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # Files and formats
 
@@ -22,7 +22,7 @@ Everything a user owns is under the home folder of this copy: `~/.cyberstudio` b
 └── events.jsonl               what was done on the first screen of this machine
 ```
 
-<!-- include: README.md#data-contracts -->
+<!-- include: docs/IN_DEPTH.md#data-contracts -->
 
 ## Files of a body
 
