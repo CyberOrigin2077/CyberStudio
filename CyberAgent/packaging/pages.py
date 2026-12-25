@@ -3,6 +3,7 @@
 
     python3 packaging/pages.py                                    # from CyberAgent/, writes dist/pages
     python3 packaging/pages.py --base /CyberStudio --serve 8800   # the same under a path, then served for a look
+    python3 packaging/pages.py --events https://events.example    # the first screen sends its events there
 
 The screens are written for the local app, which answers some addresses with a program. A static host only hands
 out files, so this script
@@ -10,10 +11,14 @@ out files, so this script
   - starts the app on an empty home, asks those addresses once and writes the answers as files,
   - writes every screen of the flow as <route>/index.html,
   - puts `--base` in front of every address a screen names, because a project site is served under a path,
-  - adds a few lines to each screen (pages_static.js) that send the remaining addresses of the app to those files.
+  - adds a few lines to each screen (pages_static.js) that send the remaining addresses of the app to those files,
+  - builds the manual (docs/manual/build.py) into the folder manual/, so that the Docs links of the screens stay in the copy.
 
 The bench, the teacher replay and the arena change a body on disk, so they stay with the local app. The physics
 level is in the copy with the rollouts that were made with it: scoring a policy needs the local app.
+
+The first screen counts a few clicks. A copy sends them only when it is built with the address of a receiver
+(`--events`, or CYBERSTUDIO_EVENTS_URL): see packaging/events-worker. Without one the copy sends nothing.
 """
 
 import argparse
@@ -41,13 +46,18 @@ sys.path.insert(0, str(ROOT))
 from cyberstudio.paths import WEB_ROOT   # noqa: E402
 from cyberstudio.server import PAGES   # noqa: E402
 
+# The script that writes the manual. It is in a checkout of the repository, next to this package.
+MANUAL = ROOT.parent / "docs" / "manual" / "build.py"
+
 # Screens that write to a body on disk. They need the local app.
 LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
 # What the app answers with a program and a screen of the flow asks for.
-ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level", "/api/attributes/pick"]
+ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level", "/api/play/challenge", "/api/attributes/pick"]
 # What an answer says about the machine that built the copy. A reader of the copy has no use for it.
 MACHINE = {"/api/play/level": ("cli", "physics_available", "physics_missing", "physics_install"),
            "/api/attributes/pick": ("cli", "physics_available", "physics_missing", "physics_install", "same_code")}
+# An address of a receiver is written into every screen, so it is held to what an address is made of.
+EVENTS_URL = re.compile(r"^https?://[A-Za-z0-9.-]+(?::\d+)?(?:/[A-Za-z0-9._/-]*)?$")
 TEXT = {".html", ".js", ".mjs", ".css", ".svg", ".json"}
 # Larger text files are recorded data. They name no address and are copied as they are.
 MAX_TEXT = 4 << 20
@@ -84,7 +94,7 @@ def routes() -> Dict[str, str]:
 def rewriter(base: str) -> Callable[[str], str]:
     """Rewrite the addresses in a text. A screen becomes a folder, so its address ends with a slash."""
     names = sorted((route.strip("/") for route in routes() if route != "/"), key=len, reverse=True)
-    prefix = re.compile(r"""(?<=["'`(])/(assets|api|media)/""")
+    prefix = re.compile(r"""(?<=["'`(])/(assets|api|media|manual)/""")
     screen = re.compile(r"""(?<=["'`])/(%s)(?=["'`#?])""" % "|".join(map(re.escape, names)))
     home = re.compile(r"""(href\s*[:=]\s*["'])/(?=["'])""")
 
@@ -94,6 +104,14 @@ def rewriter(base: str) -> Callable[[str], str]:
         return home.sub(lambda m: f"{m.group(1)}{base}/", text)
 
     return rewrite
+
+
+def static_lines(base: str, events: str = "") -> str:
+    """The lines every screen of the copy gets: where the copy is served, and where the first screen sends its events."""
+    events = (events or "").strip()
+    if events and not EVENTS_URL.match(events):
+        raise SystemExit(f"--events takes the address of a receiver, for example https://events.example. Got: {events[:80]}")
+    return (HERE / "pages_static.js").read_text(encoding="utf-8").replace("__BASE__", base).replace("__EVENTS__", events)
 
 
 def answers(paths: List[str]) -> Dict[str, str]:
@@ -127,15 +145,31 @@ def answers(paths: List[str]) -> Dict[str, str]:
                 app.kill()
 
 
-def build(out: Path, base: str = "", link: bool = False) -> Dict[str, int]:
-    """Write the static copy into `out`. `link` hard-links the files that need no change instead of copying them."""
+def manual(out: Path, count: Dict[str, int]) -> None:
+    """Write the manual into the folder manual/ of the copy, with its links to the screens the copy has."""
+    absent = sorted(route for route, name in PAGES.items() if name in LOCAL_ONLY and not route.endswith(".html"))
+    done = subprocess.run([sys.executable, str(MANUAL), "--out", str(out / "manual"), "--app", "../", "--static", "--without", ",".join(absent)],
+                          capture_output=True, text=True)
+    if done.returncode != 0:
+        raise SystemExit("The manual did not build:\n" + (done.stderr or done.stdout)[-2000:])
+    count["manual"] = sum(1 for _ in (out / "manual").rglob("index.html"))
+    for path in (out / "manual").rglob("*"):
+        if path.is_file():
+            count["files"] += 1
+            count["bytes"] += path.stat().st_size
+
+def build(out: Path, base: str = "", link: bool = False, events: str = "", with_manual: bool = True) -> Dict[str, int]:
+    """Write the static copy into `out`. `link` hard-links the files that need no change instead of copying them.
+    `events` is the address the first screen sends its events to; empty, and the copy sends nothing.
+    The manual is carried when the checkout has it. Without it the Docs links of the screens end at the page for a missing address."""
     base = "/" + base.strip("/") if base.strip("/") else ""
     rewrite = rewriter(base)
+    lines = "<script>\n" + static_lines(base, events) + "</script>"   # before anything is removed: a bad address stops here
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     place = (lambda src, dst: os.link(src, dst)) if link else shutil.copyfile
-    count = {"screens": 0, "files": 0, "bytes": 0}
+    count = {"screens": 0, "files": 0, "bytes": 0, "manual": 0}
 
     def put(target: Path, text: str) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -152,7 +186,6 @@ def build(out: Path, base: str = "", link: bool = False) -> Dict[str, int]:
         count["files"] += 1
         count["bytes"] += src.stat().st_size
 
-    lines = "<script>\n" + (HERE / "pages_static.js").read_text(encoding="utf-8").replace("__BASE__", base) + "</script>"
     for route, name in routes().items():
         html, added = re.subn(r"<meta charset=[^>]*>", lambda m: m.group(0) + "\n" + lines, rewrite((WEB_ROOT / name).read_text(encoding="utf-8")), count=1)
         if not added:
@@ -170,7 +203,13 @@ def build(out: Path, base: str = "", link: bool = False) -> Dict[str, int]:
         doc = json.loads(text)
         if path in MACHINE:
             text = json.dumps({k: v for k, v in doc.items() if k not in MACHINE[path]})
+        if path == "/api/play/challenge":   # the workspace is a screen of the local app: the copy has none to carry a challenge to
+            for item in doc["challenges"]:
+                item["links"].pop("workspace", None)
+            text = json.dumps(doc)
         put(out / (path.strip("/") + ".json"), rewrite(text))
+    if with_manual and MANUAL.is_file():
+        manual(out, count)
     put(out / "404.html", NOT_FOUND.replace("__BASE__", base))
     put(out / ".nojekyll", "")
     return count
@@ -252,9 +291,12 @@ def main() -> None:
     parser.add_argument("--base", default="", help="The path the host serves the copy under, for example /CyberStudio. Empty for the root of a host")
     parser.add_argument("--link", action="store_true", help="Hard-link the files that need no change instead of copying them")
     parser.add_argument("--serve", type=int, metavar="PORT", help="Serve the copy on this port after building it")
+    parser.add_argument("--events", default=os.environ.get("CYBERSTUDIO_EVENTS_URL", ""), metavar="URL",
+                        help="The address the first screen sends its events to (see packaging/events-worker). Empty: the copy sends nothing")
+    parser.add_argument("--no-manual", action="store_true", help="Leave the manual out of the copy")
     args = parser.parse_args()
-    count = build(args.out, args.base, args.link)
-    print(f"{count['screens']} screens and {count['files']} files, {count['bytes'] / 1e6:.0f} MB, in {args.out}")
+    count = build(args.out, args.base, args.link, args.events, not args.no_manual)
+    print(f"{count['screens']} screens, {count['manual']} pages of the manual and {count['files']} files, {count['bytes'] / 1e6:.0f} MB, in {args.out}")
     if args.serve:
         serve(args.out, args.base, args.serve)
 

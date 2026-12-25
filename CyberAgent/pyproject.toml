@@ -23,5 +23,5 @@ include = ["cyberstudio*"]
 [tool.setuptools.package-data]
 cyberstudio = ["web/*.html", "web/assets/*", "web/assets/fonts/*", "web/assets/physics/*",
                "web/assets/physics/live/*", "web/assets/physics/live/**/*",
-               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "web/assets/play/*", "web/assets/attributes/*",
+               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "web/assets/play/*", "web/assets/play/frames/*", "web/assets/attributes/*",
                "play/levels/*/*", "play/levels/*/entries/*", "memory/skills/*/*", "memory/chains/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]

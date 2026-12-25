@@ -1,0 +1,82 @@
+{
+ "schema": "cyberstudio.frames/v1",
+ "challenge": "pinch-2-1",
+ "level": "pinch",
+ "level_sha256": "f9ab64a791dbdbdd7b833eed9a36450f7d823d4fc915778cc1606c32832004d4",
+ "circle_mm": 40,
+ "size": [
+  640,
+  640
+ ],
+ "note": "Pictures of the recorded rollouts, taken from the 3D view of the first screen at evenly spaced moments. The circle is the circle of the level, drawn before any verdict.",
+ "runs": {
+  "reference": {
+   "label": "The person's grasp, copied as it is",
+   "seconds": 6.66,
+   "times": [
+    0,
+    0.555,
+    1.11,
+    1.665,
+    2.22,
+    2.775,
+    3.33,
+    3.885,
+    4.44,
+    4.995,
+    5.55,
+    6.105,
+    6.66
+   ],
+   "files": [
+    "/assets/play/frames/pinch-2-1-reference-00.jpg",
+    "/assets/play/frames/pinch-2-1-reference-01.jpg",
+    "/assets/play/frames/pinch-2-1-reference-02.jpg",
+    "/assets/play/frames/pinch-2-1-reference-03.jpg",
+    "/assets/play/frames/pinch-2-1-reference-04.jpg",
+    "/assets/play/frames/pinch-2-1-reference-05.jpg",
+    "/assets/play/frames/pinch-2-1-reference-06.jpg",
+    "/assets/play/frames/pinch-2-1-reference-07.jpg",
+    "/assets/play/frames/pinch-2-1-reference-08.jpg",
+    "/assets/play/frames/pinch-2-1-reference-09.jpg",
+    "/assets/play/frames/pinch-2-1-reference-10.jpg",
+    "/assets/play/frames/pinch-2-1-reference-11.jpg",
+    "/assets/play/frames/pinch-2-1-reference-12.jpg"
+   ]
+  },
+  "random-search": {
+   "label": "The same grasp with one correction",
+   "seconds": 6.66,
+   "times": [
+    0,
+    0.555,
+    1.11,
+    1.665,
+    2.22,
+    2.775,
+    3.33,
+    3.885,
+    4.44,
+    4.995,
+    5.55,
+    6.105,
+    6.66
+   ],
+   "files": [
+    "/assets/play/frames/pinch-2-1-random-search-00.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-01.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-02.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-03.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-04.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-05.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-06.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-07.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-08.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-09.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-10.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-11.jpg",
+    "/assets/play/frames/pinch-2-1-random-search-12.jpg"
+   ]
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "cyberstudio-events",
+  "private": true,
+  "type": "module",
+  "description": "The receiver of the first-screen events of the public copy of CyberStudio."
+}

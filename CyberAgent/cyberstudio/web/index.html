@@ -64,7 +64,31 @@
   }
   .msg.user { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hair); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px; }
   .msg-head { font: 500 10px var(--mono); color: var(--ink-4); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+  /* A challenge of the physics level that a link carried here. It is another task than the one this bench drives. */
+  .carried { flex: none; margin: 10px 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgb(var(--amber-rgb) / .36); background: rgb(var(--amber-rgb) / .07); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .carried[hidden] { display: none; }
+  .carried h5 { margin: 0 0 4px; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+  .carried b { font: 500 11px var(--mono); color: var(--ink); }
+  .carried p { margin: 4px 0 0; }
+  .carried a { color: var(--ac-hi); text-decoration: underline; text-underline-offset: 3px; margin-right: 12px; white-space: nowrap; }
   .chat-hint { padding: 8px 12px 0; font-size: 11px; color: var(--ink-4); border-top: 1px solid var(--hair); }
+  .carried-next { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--amber-rgb) / .22); }
+  .carried-next:empty { display: none; }
+  .carried-next p { margin: 0 0 6px; }
+  .carried-next .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .carried-next button { font-size: 11.5px; padding: 4px 10px; border-radius: 7px; }
+  .connect-check { margin: 0 0 10px; padding: 9px 10px; border: 1px solid var(--hair); border-radius: 9px; background: var(--well); font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  .connect-check .top { display: flex; align-items: center; gap: 10px; }
+  .connect-check .top b { color: var(--ink); font-weight: 600; }
+  .connect-check ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  .connect-check li { position: relative; padding: 2px 0 2px 15px; }
+  .connect-check li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+  .connect-check li[data-state="ok"]::before { background: var(--ac); }
+  .connect-check li[data-state="no"]::before, .connect-check li[data-state="mismatch"]::before { background: var(--red); }
+  .connect-check li[data-state="warn"]::before { background: var(--amber); }
+  .connect-check li b { color: var(--ink); font-weight: 600; }
+  .connect-check code { font: 11px/1.5 var(--mono); color: var(--ac-hi); overflow-wrap: anywhere; }
+  .connect-check p { margin: 8px 0 0; }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px 9px; }
   .chip { font-size: 11.5px; font-weight: 450; padding: 4px 9px; border-radius: 7px; border-color: var(--hair); color: var(--ink-2); }
   .chip:hover { border-color: var(--ac-line); color: var(--ac-hi); background: var(--ac-soft); }
@@ -340,6 +364,7 @@
   </div>
 </div>
 <script src="/assets/flow.js"></script>
+<script src="/assets/challenge.js"></script>
 <script>
 // The bench belongs to CyberMimic: the shell draws the flow and takes these tools.
 (function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
@@ -355,6 +380,7 @@
       </div>
 
       <div class="pane active" id="pane-chat">
+        <div class="carried" id="carried" hidden></div>
         <div class="chat-list" id="chat-list"></div>
         <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion.</div>
         <div class="quick-chips" id="quick-chips"></div>
@@ -581,6 +607,11 @@
         <span class="connect-note" data-i18n-html="mcp.webNote">A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.</span>
       </div>
     </div>
+    <div class="connect-check" id="mcp-check" data-state="">
+      <div class="top"><button class="btn-line" id="mcp-check-run" style="flex:none;">Check Claude Code</button><span id="mcp-check-state">Not checked yet. The check reads the settings of Claude Code and starts the server of this copy once. It changes nothing.</span></div>
+      <ol id="mcp-check-steps" hidden></ol>
+      <p id="mcp-check-next" hidden></p>
+    </div>
     <details>
       <summary data-i18n="mcp.other">Any other MCP client: the config block</summary>
       <pre id="mcp-json-code"></pre>
@@ -652,7 +683,6 @@ const TEXT = {
   'chips': [
     ['Practice the whole task', 'practice assembling the christmas tree overnight'],
     ['Where does it break?', 'where does it break?'],
-    ['Practice with glove demos', 'practice assembling the christmas tree again with glove demos'],
     ['Replay the 12 stages', 'replay the 12 stages'],
     ['Request a real-robot test', 'request a real robot test'],
   ],
@@ -775,8 +805,7 @@ function applyText() {
   document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = tr(n.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-title]').forEach(n => { n.title = tr(n.dataset.i18nTitle); });
   document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = tr(n.dataset.i18nPh); });
-  $('quick-chips').innerHTML = tr('chips').map(([label, msg]) => `<button class="chip" data-msg="${msg}">${label}</button>`).join('');
-  document.querySelectorAll('.chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg); });
+  drawChips();
   const rounds = $('prac-rounds'), keep = rounds.value || '4';
   rounds.innerHTML = [4, 6, 8].map(n => `<option value="${n}">${tr('prac.rounds', n)}</option>`).join('');
   rounds.value = keep;
@@ -1784,14 +1813,15 @@ async function runPractice() {
   }
 }
 
-async function sendChat(text) {
+async function sendChat(text, more) {
   const msg = (text || $('chat-input').value).trim();
   if (!msg) return;
   $('chat-input').value = '';
   $('chat-send').disabled = true;
   try {
-    const res = await api('/api/chat', { body: currentBody, message: msg });
+    const res = await api('/api/chat', { body: currentBody, message: msg, challenge: carriedRef, ...(more || {}) });
     renderState(res.state);
+    physicsAction(res.action);
     await loadSelectedFile();
   } catch (e) {
     toast(tr('toast.chatErr', e.message));
@@ -1928,9 +1958,97 @@ $('confirm-adopt').onclick = async () => {
   toast(tr('toast.adopted', currentBody));
 };
 
+/* ==================== SIX THINGS ON A CARRIED CHALLENGE ==================== */
+// A button sends the same request as the sentence: the intent goes along, and the server reads no number from a label.
+const PRESETS = [['Reproduce it', 'reproduce it', 'reproduce'], ['Explain the failure', 'explain why it fails', 'explain'], ['Improve it', 'improve it', 'improve'],
+  ['Compare', 'compare the versions', 'compare'], ['Undo', 'undo', 'undo'], ['Stop', 'stop', 'stop']];
+let carriedOk = false, chatWait = 0;
+function drawChips() {
+  const list = carriedOk ? PRESETS : tr('chips');
+  $('quick-chips').innerHTML = list.map(([label, msg, intent]) => `<button class="chip" data-msg="${msg}"${intent ? ` data-intent="${intent}"` : ''}>${label}</button>`).join('');
+  $('quick-chips').dataset.kind = carriedOk ? 'challenge' : 'task';
+  document.querySelectorAll('#quick-chips .chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg, c.dataset.intent ? { intent: c.dataset.intent } : null); });
+}
+// What the chat answered about the challenge, turned into the one thing to press next: a budget, or Stop.
+function physicsAction(a) {
+  const box = $('carried-next'), { el } = Flow;
+  if (!box || !a || a.type !== 'physics') return;
+  if (a.needs === 'grant' && a.plan) {
+    clearTimeout(chatWait);
+    const key = 'chat-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');   // two clicks on one proposal are one request
+    Object.assign(box.dataset, { state: 'grant', task: '' });
+    box.replaceChildren(el('p', { id: 'carried-grant', text: 'The budget is yours to give. Nothing runs before you pick one.' }),
+      el('div', { class: 'row' }, a.plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, text: `Allow ${o.rollouts} simulations and start`,
+        onclick: () => { box.querySelectorAll('button').forEach(b => { b.disabled = true; }); sendChat(`Allow ${o.rollouts} simulations and start`, { intent: 'improve', grant: { rollouts: o.rollouts }, key }); } }))));
+  } else if (a.task) watchTask(a.task);
+}
+async function watchTask(id) {
+  clearTimeout(chatWait);
+  const box = $('carried-next'), { el } = Flow;
+  let t = null;
+  try { t = (await (await fetch('/api/play/task?id=' + encodeURIComponent(id))).json()).task; } catch (e) {}
+  if (!t) return;
+  if (box.dataset.task !== t.id || box.dataset.state !== t.state) {
+    Object.assign(box.dataset, { state: t.state, task: t.id });
+    box.replaceChildren(el('p', { id: 'carried-progress' }), el('div', { class: 'row' }, [
+      t.state === 'running' ? el('button', { type: 'button', id: 'carried-stop', text: 'Stop', onclick: e => { e.target.disabled = true; sendChat('stop', { intent: 'stop' }); } }) : null,
+      el('a', { id: 'carried-watch', href: '/try?c=' + t.ref, text: t.state === 'running' ? 'Watch it on the first screen' : 'Before and after, on the first screen' })]));
+  }
+  $('carried-progress').textContent = t.state === 'running'
+    ? `Task ${t.id} is running: ${t.progress.rollouts} of ${t.progress.of} simulations used, ${t.progress.candidates} ${t.progress.candidates === 1 ? 'candidate' : 'candidates'} tried. It goes on if this page is closed.`
+    : `Task ${t.id} ended. ${(t.exit_say || t.error || '').trim()}`;
+  if (t.state === 'running') chatWait = setTimeout(() => watchTask(id), 800);
+}
+$('mcp-check-run').onclick = async () => {
+  const { el } = Flow, box = $('mcp-check'), btn = $('mcp-check-run');
+  btn.disabled = true; $('mcp-check-state').textContent = 'Checking ...';
+  try {
+    const c = await (await fetch('/api/connect/check?client=claude-code')).json();
+    if (c.error) throw new Error(c.error);
+    box.dataset.state = c.state;
+    $('mcp-check-state').replaceChildren(el('b', { text: `${c.label}: ${c.state_label}. ` }), c.note);
+    $('mcp-check-steps').hidden = false;
+    $('mcp-check-steps').replaceChildren(...c.steps.map(s => el('li', { 'data-state': s.state, 'data-step': s.id }, [el('b', { text: s.label + ' ' }), s.say])));
+    $('mcp-check-next').hidden = !c.next;
+    if (c.next) $('mcp-check-next').replaceChildren(el('b', { text: 'Next: ' }), c.next.say + ' ', c.next.command ? el('code', { text: c.next.command }) : '');
+  } catch (e) { $('mcp-check-state').textContent = 'The check did not run: ' + e.message; }
+  btn.disabled = false;
+};
+/* ==================== A CHALLENGE CARRIED HERE ==================== */
+// A link from the first screen or the level screen names one cell of the physics level. This bench drives another
+// task, so the challenge is shown as what it is, with the way back, and nothing is started in its place. The chat
+// does six things on it; a task that is running is found again after a refresh.
+const carriedRef = new URLSearchParams(location.search).get('c') || '';
+async function showCarried() {
+  if (!carriedRef) return;
+  const box = $('carried'), q = new URLSearchParams(location.search), { el } = Flow;
+  let found;
+  try { found = Challenge.resolve(await Challenge.list(), carriedRef); } catch (e) { found = { error: String(e.message || e), reason: 'load' }; }
+  box.hidden = false;
+  if (found.error) {
+    box.dataset.state = 'refused';
+    box.replaceChildren(el('h5', { text: 'A link that cannot be opened here' }), el('p', { id: 'carried-why', text: found.error }),
+      el('p', {}, ['Nothing was carried here, and no other task was started in its place. ', el('a', { id: 'carried-play', href: '/play', text: 'Open the level of this copy' })]));
+    return;
+  }
+  const cond = found.condition, a = found.adjustable[0], run = found.runs.find(r => r.id === q.get('run')), ring = Number(q.get('circle'));
+  const circle = q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max ? Math.round(ring) : a.official;
+  const tail = `?c=${found.ref}` + (run ? `&run=${encodeURIComponent(run.id)}` : '') + (circle !== a.official ? `&circle=${circle}` : '');
+  box.dataset.state = 'carried'; box.dataset.c = found.id;
+  box.replaceChildren(el('h5', { text: 'Carried here from the physics level' }),
+    el('div', { id: 'carried-what' }, [el('b', { text: found.id }), ` · fingertip friction ${cond.pad_friction.toFixed(2)}, start ${cond.start + 1}` + (run ? ` · ${run.label.toLowerCase()}` : '')
+      + ` · ${circle === a.official ? `the ${a.official} mm circle of the level` : `your ${circle} mm circle`}`]),
+    el('p', { id: 'carried-say', text: 'This bench drives another task, Assembling Christmas, and did not start it in place of this challenge. Here the chat does six things on it: reproduce, explain, improve, compare, undo, stop.' }),
+    el('p', {}, [el('a', { id: 'carried-play', href: '/play' + tail, text: 'Back to the level' }), el('a', { id: 'carried-try', href: '/try' + tail, text: 'Back to the first screen' })]),
+    el('div', { class: 'carried-next', id: 'carried-next' }));
+  carriedOk = true; drawChips();
+  try { const now = await (await fetch('/api/play/task?c=' + found.ref)).json(); if (now.task && now.task.state === 'running') watchTask(now.task.id); } catch (e) {}
+}
+
 /* ==================== BOOTSTRAP ==================== */
 (async function init() {
   applyText();
+  showCarried();
   meta = await api('/api/meta');
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
   for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;

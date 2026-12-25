@@ -15,6 +15,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | Screen | Address | What it is |
 |---|---|---|
 | Pipeline | `/` | The modules as one graph, CyberMimic and CyberPhysics side by side with what passes between them, and the state of this run |
+| One task | `/try` | One cell of the physics level as a question: can you get this piece inside the circle? The hand, the piece and the circle in 3D, two recorded grips under the same friction, start and rules, and a circle that can be made stricter. The page says which change replays a recording, which only judges the same motion again, and which simulates now on this machine. It marks the moment a run fails, puts both grips side by side, and offers one next step after every result. A copied link holds the cell, the grip and the circle (`/try?c=<reference>&run=<run>&circle=<mm>&from=link`), and a link this copy cannot open is refused with the reason. The last visit is kept in the browser. A browser without 3D gets pictures of the recorded run. What a visitor does is counted in `events.jsonl` in the home folder and sent nowhere (`GET /api/events`) |
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds the recording that is followed through the flow (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock), and the other five are marked as coming soon |
 | CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the eight objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded. The room was modelled to match the recording and not scanned. How each object pose was obtained is not recorded, so the poses count as part of the twin and not as measured |
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
@@ -123,7 +124,7 @@ cyberstudio init             # creates the body "Adam" and prints the MCP config
 cyberstudio run --open       # http://127.0.0.1:8791
 ```
 
-Or without installing: `python3 run.py run --open`.
+Or without installing: `python3 run.py run --open`. Started this way, from a checkout, the app also serves the manual at `/manual/`, and the **Docs** button of every screen opens the page about that screen. An installed package does not carry the manual: there the button opens a page with a link to the same page of the [manual online](https://cyberorigin2077.github.io/CyberStudio/manual/).
 
 State is kept in `CYBERSTUDIO_HOME`. If that is not set, a source checkout keeps it next to `run.py`, and an installed package or a plugin uses `~/.cyberstudio`.
 
@@ -178,7 +179,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Client | Manifest | Checked on macOS |
 |---|---|---|
 | Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
-| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 21 now) |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 24 now) |
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
@@ -497,13 +498,16 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 ```
 
 - The screens, the 3D scenes, the recordings and the downloads are the same as in the local app. Every address a screen names gets `--base` in front, and a screen becomes a folder (`/pinch/`).
-- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`, `/api/attributes/pick`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
+- What the app answers with a program (`/api/flow`, `/api/memory`, `/api/media`, `/api/play/level`, `/api/play/challenge`, `/api/attributes/pick`) is asked once from an app on an empty home and written as a file. `packaging/pages_static.js` is added to every screen and sends those addresses, the physics downloads and the packed recordings to their files.
 - The bench (`/workspace`), the teacher replay and the arena are not in the copy. They change a body on disk, so they open in the local app only. There is no MCP endpoint either.
 - The physics level (`/play/`) is in the copy without its simulation: it replays the rollouts that `tools/pipeline/level.py` wrote into `web/assets/play/`, and says how to run the level on your own machine.
+- The first screen (`/try/`) is in the copy with the same rollouts. A link copied there is the address of the copy. For a browser without 3D it shows the pictures in `web/assets/play/frames/`, which `node tools/play/frames.js --base http://127.0.0.1:8791` takes from the 3D scene of a running app. Take them again when the level changes: the pictures name the version they were taken with, and the page shows none for another version.
+- The copy sends nothing by default. `--events <address>` (or `CYBERSTUDIO_EVENTS_URL`) builds a copy whose first screen sends its events to a receiver of your own: see [`packaging/events-worker`](packaging/events-worker/README.md). That receiver is written and tested on one laptop and is not deployed.
 - Attributes (`/attributes/`) is in the copy without its simulation too: it shows the matrix and the pictures that ship, and says how to run a cell on your own machine.
+- The manual in `docs/manual` is built into the copy as `/manual/`, and the screens and its pages lead to each other. `--no-manual` leaves it out.
 - Everything under `cyberstudio/web/assets` and `media/` goes into the copy. Check who can open the site before you publish it.
 
-`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberAgent/`.
+`.github/workflows/pages.yml` at the top of the repository builds this copy and publishes it to GitHub Pages on every push to `main` that touches `CyberAgent/` or what the manual is built from (`docs/`, `README.md`, `MILESTONES.md`).
 
 ## MCP tools
 
@@ -530,8 +534,11 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
 | `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
+| `start_physics_task` | Start a search inside a budget on one challenge (`challenge`, `rollouts`, optional `candidates`, `run`, `circle_mm`, `key`). The budget is the person's to give. One task runs at a time; the same `key` returns the same task |
+| `get_physics_task` | A task's state, why it ended, what it spent and on what, the version it started from and the best one found, and the cells gained and lost |
+| `stop_physics_task` | Stop the running task. It checks the best candidate it has and stops; what it finished is kept, and it can go on inside the same grant |
 
-The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
+The nine physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 ## Files of a body
 
@@ -553,14 +560,14 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed and the physics level and a cell of the attributes matrix are played too
+python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed and the physics level, a task and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 275 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 76 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 103 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

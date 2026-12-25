@@ -95,6 +95,7 @@ function check(name, ok, detail = '') {
   check('workspace stands in the shell under CyberMimic, as a page of the practice model and not as a view', await ev(`document.querySelector('header .stages a.on').id + ' ' + document.querySelectorAll('#views a.on').length + ' ' + document.getElementById('crumb').dataset.page`) === 'rail-mimic 0 bench');
   check('workspace carries the logo and the body tools in the shell', await ev(LOGO) && await ev(`['hdr-body-name', 'btn-adopt', 'btn-feishu', 'btn-mcp'].every(id => !!document.querySelector('#viewbar #' + id))`));
   check('workspace fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
+  check('a workspace that was opened with no challenge shows none', await ev(`document.getElementById('carried').hidden`));
 
   // ---- teacher replay inside the workspace ----
   await ev(`openReplay('assembling-christmas')`);
@@ -193,6 +194,7 @@ function check(name, ok, detail = '') {
   check('CyberPhysics and CyberMimic share one step, parameters before trajectories, and deployment is shown as not built', await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',') + ' ' + document.getElementById('rail-deploy').tagName + ' ' + !!document.getElementById('node-deploy')`) === 'rail-physics,rail-mimic SPAN true',
         await ev(`[...document.querySelectorAll('#rail-pair a')].map(a => a.id).join(',')`));
   check('pipeline carries the logo', await ev(LOGO));
+  check('pipeline offers the screen with one task', await ev(`document.getElementById('to-try').getAttribute('href')`) === '/try');
   check('pipeline fits the window without scrolling', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`));
   check('pipeline leads into the first stage and not to the bench, the teacher or the arena', await ev(`document.getElementById('flow-next').getAttribute('href') + ' ' + ![...document.querySelectorAll('a[href], [data-href]')].some(a => /^\\/(workspace|replay|arena)/.test(a.getAttribute('href') || a.dataset.href))`) === '/data true');
   check('title bar shows how the run stands at each stage', await waitFor(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ') === 'ok ok warn warn warn'`, 8000), await ev(`['data', 'scribe', 'mimic', 'physics', 'memory'].map(s => document.getElementById('rail-' + s).dataset.tone).join(' ')`));
@@ -453,6 +455,389 @@ function check(name, ok, detail = '') {
   check('Play shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_play');
+
+  // ---- the first screen: one hand, one piece, one circle. Watching, judging again and running again are three things ----
+  await send('Page.navigate', { url: BASE + '/try' });
+  check('Try loads the challenge of this copy', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000), await ev(`document.body.dataset.reason || ''`));
+  check('Try starts with the grip that fails and holds the verdict back until the run was watched',
+        await ev(`[document.body.dataset.run, document.body.dataset.verdict, document.getElementById('word').textContent, document.getElementById('circle-mm').disabled, document.getElementById('stricter').disabled, document.getElementById('checks').hidden].join(' ')`) === 'reference pending ? true true true',
+        await ev(`[document.body.dataset.run, document.body.dataset.verdict, document.getElementById('word').textContent].join(' ')`));
+  const ch = JSON.parse(await ev(`fetch('/api/play/challenge').then(r => r.json()).then(d => JSON.stringify({ id: d.default, ref: d.challenges.find(c => c.id === d.default).ref, cell: (c => c.condition.rung + '-' + c.condition.start)(d.challenges.find(c => c.id === d.default)),
+    alone: (d.challenges.find(c => !c.pair) || {}).id || '', level: d.level }))`));
+  check('Try asks one question and says that the hand on show is a recorded simulation', await ev(`[document.getElementById('question').textContent, document.querySelector('#lead .eyebrow').textContent, document.getElementById('kind-chip').textContent].join(' | ')`) === 'Can you get this piece inside the circle? | Give your AI a body. | RECORDED SIMULATION',
+        await ev(`document.getElementById('kind-chip').textContent`));
+  check('Try shows the hand in 3D, in one window, with nothing to fill in', await waitFor(`document.body.dataset.twin === '3d'`, 30000)
+        && await ev(`!document.querySelector('form, textarea, input:not([type=range])') && document.documentElement.scrollHeight <= innerHeight + 1 && !document.getElementById('cond-chip').hidden`), await ev(`document.documentElement.scrollHeight + ' / ' + innerHeight`));
+  check('Try carries the logo and keeps the pipeline one link away', await ev(LOGO) && await ev(`document.getElementById('nav-how').getAttribute('href')`) === '/');
+  await ev(`document.getElementById('skip').click()`);
+  check('Try says why the first grip fails, with the three checks and where the piece was lost', await waitFor(`document.body.dataset.verdict === 'fail'`, 5000)
+        && await ev(`[document.getElementById('word').textContent, document.querySelectorAll('#checks li').length, /not lifted/.test(document.getElementById('why').textContent), !document.getElementById('lost').hidden, document.getElementById('another').classList.contains('nudge')].join(' ')`) === 'FAIL 3 true true true',
+        await ev(`document.getElementById('why').textContent.slice(0, 90)`));
+  check('a failed grip is offered one next step, another grip, and the main button is that step', await ev(`[document.body.dataset.outcome, document.body.dataset.action, document.getElementById('another').textContent, document.getElementById('next').textContent].join(' | ')`) === 'failed | grip | Try another grip | Next: the same task, from the same start, with another grip.',
+        await ev(`document.body.dataset.outcome + ' | ' + document.getElementById('next').textContent`));
+  await ev(`document.getElementById('locate').click()`);
+  check('the moment the run fails is marked on the track, and one click stands on it', await ev(`(() => { const t = document.getElementById('lost'), k = Number(t.dataset.step);
+    return !t.hidden && k > 0 && k < rep.steps && Math.abs(s - k * rep.step_s) < 1e-9 && document.body.dataset.located === String(k) && document.body.dataset.playing === '0' && document.body.dataset.verdict === 'fail'
+      && /^At \\d+\\.\\d s the recording has the piece \\d+ mm up\\. In this run it is /.test(document.getElementById('where').textContent); })()`), await ev(`document.getElementById('where').textContent.slice(0, 110)`));
+  check('two grips are put side by side only after both were watched', await ev(`!document.getElementById('versus').hidden && document.getElementById('compare').disabled && /Watch both grips to the end first/.test(document.getElementById('compare-note').textContent)`));
+  await ev(`document.getElementById('another').click()`);
+  check('Try another grip plays the other recorded rollout of the same cell', await waitFor(`document.body.dataset.run === 'random-search' && document.body.dataset.playing === '1'`, 15000)
+        && await ev(`[location.search, document.body.dataset.verdict, document.body.dataset.source].join(' ')`) === `?c=${ch.ref}&run=random-search pending recorded`, await ev(`location.search`));
+  await ev(`document.getElementById('skip').click()`);
+  check('the other grip passes, and the page lists that the hand moved twice', await waitFor(`document.body.dataset.verdict === 'pass'`, 5000)
+        && await ev(`[...document.querySelectorAll('#log li')].map(li => li.dataset.kind + ':' + li.querySelector('b').textContent + ':' + li.querySelector('em').textContent).join(' | ')`) === 'run:The hand moved:FAIL | run:The hand moved:PASS',
+        await ev(`[...document.querySelectorAll('#log li')].map(li => li.dataset.kind + ':' + li.querySelector('em').textContent).join(' | ')`));
+  check('a grip that passes where the last one failed is said as better, as one cell and not the skill, with one way on', await ev(`[document.body.dataset.outcome, document.body.dataset.action, document.getElementById('another').textContent].join(' | ')`) === 'improved | stricter | Make it stricter: 20 mm'
+        && await ev(`(t => /^Better: this grip passes where the last one failed/.test(t) && /One cell of the level passes\\. That is not the skill\\./.test(t))(document.getElementById('next').textContent)`)
+        && await ev(`document.getElementById('lost').hidden && document.getElementById('where').hidden`), await ev(`document.getElementById('next').textContent`));
+  await ev(`document.getElementById('compare').click()`);
+  const side = JSON.parse(await ev(`JSON.stringify({ on: document.body.dataset.compare, rows: document.querySelectorAll('#versus-table tr').length, head: [...document.querySelectorAll('#versus-table th')].map(t => t.textContent).join(','),
+    verdict: [...document.querySelectorAll('#versus-verdict td')].map(t => t.textContent).join(','), cells: document.querySelectorAll('#versus-table tr:not(#versus-verdict) td + td').length,
+    held: [...document.querySelectorAll('#versus-table tr:not(#versus-verdict) td + td')].every(t => t.firstChild.textContent.length > 2 && /^(needs|limit|circle) /.test(t.querySelector('small').textContent)),
+    chip: document.getElementById('ghost-chip').hidden ? '' : document.getElementById('ghost-chip').textContent, ghost: twin.ghost.material.visible })`));
+  check('side by side shows what each grip measured next to what it is held against, on one clock', side.on === '1' && side.rows === 5 && side.head === 'Check,Grip 1,Grip 2 · on show' && side.verdict === 'Verdictofficial circle,FAIL,PASS'
+        && side.cells === 6 && side.held && side.chip === 'OUTLINE · THE PIECE UNDER GRIP 1 · SAME CLOCK' && side.ghost === true, JSON.stringify(side));
+  await ev(`document.getElementById('compare').click()`);
+  check('the comparison is taken off again and the outline goes with it', await ev(`[document.body.dataset.compare, document.getElementById('versus-table').hidden, document.getElementById('ghost-chip').hidden, twin.ghost.material.visible].join(' ')`) === '0 true true false');
+  const held = await ev(`JSON.stringify([s, document.body.dataset.playing, document.body.dataset.run, document.body.dataset.source, document.getElementById('clock').textContent, performance.getEntriesByType('resource').filter(r => !/\/api\/events/.test(r.name)).length])`);
+  await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
+  check('a stricter circle judges the same run again: the verdict changes, the hand does not move and nothing is asked for',
+        await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('word').textContent, document.getElementById('official-word').textContent, document.getElementById('kind-chip').textContent].join(' ')`) === '10 fail pass FAIL PASS RECORDED SIMULATION'
+        && await ev(`JSON.stringify([s, document.body.dataset.playing, document.body.dataset.run, document.body.dataset.source, document.getElementById('clock').textContent, performance.getEntriesByType('resource').filter(r => !/\/api\/events/.test(r.name)).length])`) === held, held);
+  check('the page says that only the standard changed', await ev(`document.getElementById('circle-note').textContent`) === 'Only the standard changed. The hand did not move.'
+        && await ev(`(li => li.dataset.kind + ':' + li.querySelector('b').textContent + ':' + li.querySelector('em').textContent + ':' + /Circle 40 → 10 mm, same run judged again/.test(li.textContent))(document.querySelector('#log li:last-child'))`) === 'standard:The hand did not move:FAIL:true'
+        && await ev(`!document.getElementById('official').hidden && /Your circle changes no score/.test(document.getElementById('official').textContent) && /your circle · 10 mm/.test(document.getElementById('ring-label').textContent)`),
+        await ev(`document.querySelector('#log li:last-child').textContent`));
+  check('a run that fails only under the visitor\'s circle is not called a failure of the level, and the next step is to hand it on', await ev(`[document.body.dataset.outcome, document.body.dataset.action, document.getElementById('another').textContent].join(' | ')`) === 'your-standard | share | Copy a link to this challenge'
+        && /^No recorded grip passes your 10 mm circle\. The level itself still passes this run\./.test(await ev(`document.getElementById('next').textContent`)), await ev(`document.getElementById('next').textContent`));
+  await ev(`document.getElementById('reset').click()`);
+  check('one click puts the circle of the level back', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.getElementById('official').hidden, document.getElementById('reset').disabled, document.body.dataset.changes, document.getElementById('circle-val').textContent].join(' ')`) === '40 pass true true 2 40 mm · official',
+        await ev(`document.body.dataset.circle + ' ' + document.body.dataset.changes`));
+  check('the slider judges at any radius, on either side of where the piece came to rest', await ev(`(() => { const i = document.getElementById('circle-mm'), at = Math.ceil(rep.cell.final_xy_mm), out = [];
+    for (const mm of [at - 1, at]) { i.value = mm; i.dispatchEvent(new Event('input')); out.push(document.body.dataset.circle === String(mm) && document.body.dataset.verdict); }
+    document.getElementById('reset').click(); return out.join(' ') + ' ' + document.body.dataset.circle; })()`) === 'fail pass 40');
+  check('Try shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
+  await sleep(400);
+  await shot('flow_try');
+  // ---- the main button is the one next step, and a link hands the challenge on ----
+  const fresh = `try { setPlaying(false); localStorage.removeItem('cyberstudio.try'); localStorage.removeItem('cyberstudio.lite'); sessionStorage.clear(); } catch (e) {}`;
+  const link = `${BASE}/try?c=${ch.ref}&run=random-search&circle=10&from=link`;
+  const counted = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`));
+  await ev(`document.getElementById('another').click()`);
+  const step20 = await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.outcome, document.getElementById('another').textContent].join(' | ')`);
+  await ev(`document.getElementById('another').click()`);
+  const step10 = await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.outcome, document.getElementById('another').textContent].join(' | ')`);
+  check('the main button walks the next steps: stricter, stricter, then hand it on', step20 === '20 | pass | passed | Make it stricter: 10 mm' && step10 === '10 | fail | your-standard | Copy a link to this challenge', step20 + ' / ' + step10);
+  check('the way to the level and the way to the workspace hold the grip and the circle on show', await ev(`['to-play', 'to-workspace'].map(id => (a => a.pathname + a.search)(document.getElementById(id))).join(' ')`) === `/play?c=${ch.ref}&run=random-search&circle=10 /workspace?c=${ch.ref}&run=random-search&circle=10`,
+        await ev(`document.getElementById('to-workspace').getAttribute('href')`));
+  // The public copy is not asked from a test. Its answer is put in its place: first as out of reach, then as holding this version.
+  await ev(`(() => { const f = window.fetch; window.__public = 'missing'; window.__copied = [];
+    window.fetch = (u, o) => String(u) !== C.links.public_list ? f(u, o) : window.__public === 'missing' ? Promise.reject(new Error('out of reach')) : f('/api/play/challenge');
+    Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); })()`);
+  await ev(`document.getElementById('another').click()`);
+  check('the link holds the cell, the grip and the circle, and a link that opens on this machine only is said to be that', await waitFor(`document.getElementById('copy-note').dataset.copied === '1'`, 8000)
+        && await ev(`[document.getElementById('link').textContent, window.__copied[0], document.getElementById('copy-note').dataset.where, /^Copied\\. It opens on this machine only/.test(document.getElementById('copy-note').textContent), /There is no link to hand to another person yet\\.$/.test(document.getElementById('copy-note').textContent)].join(' ')`) === `${link} ${link} machine true true`,
+        await ev(`document.getElementById('link').textContent + ' · ' + document.getElementById('copy-note').textContent.slice(0, 60)`));
+  await ev(`window.__public = 'held'; document.getElementById('copy').click()`);
+  check('when the public copy holds this version of the challenge the link opens there, for anyone', await waitFor(`document.getElementById('copy-note').dataset.where === 'public'`, 8000)
+        && await ev(`(t => /^https:\\/\\/[^/]+\\/CyberStudio\\/try\\/$/.test(C.links.public.split('?')[0]) && t === C.links.public.split('?')[0] + '?c=${ch.ref}&run=random-search&circle=10&from=link' && window.__copied[1] === t
+          && /^Copied\\. It opens the public copy of this screen/.test(document.getElementById('copy-note').textContent))(document.getElementById('link').textContent)`), await ev(`document.getElementById('link').textContent`));
+  await ev(`window.__public = 'missing'; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: () => Promise.reject(new Error('not allowed')) }); document.getElementById('copy').click()`);
+  check('where copying is not allowed the link is selected, to be copied by hand', await waitFor(`document.getElementById('copy-note').dataset.copied === '0' && document.getElementById('copy-note').dataset.where === 'machine'`, 8000)
+        && await ev(`getSelection().toString() === document.getElementById('link').textContent && document.activeElement.id === 'link' && /^Copying was not allowed here\\. The link is selected: copy it by hand\\./.test(document.getElementById('copy-note').textContent)`),
+        await ev(`document.getElementById('copy-note').textContent.slice(0, 70)`));
+  check('the page says what it counts and where that stays', await ev(`/counted in a file on this machine and sent nowhere/.test(document.getElementById('count').textContent) && document.getElementById('to-events').getAttribute('href') === '/api/events' && Events.where === 'local'`));
+  if (lvl.live) {
+    await ev(`document.getElementById('again').click()`);
+    check('Try runs the grip again on this machine, or says that it cannot', await waitFor(`document.body.dataset.source === 'computed' && ['0', '1'].includes(document.getElementById('again-note').dataset.same)`, 120000)
+          && await ev(`[document.getElementById('kind-chip').textContent, document.body.dataset.run, document.querySelector('#log li:last-child').dataset.kind, /Simulated here just now/.test(document.getElementById('again-note').textContent)].join(' | ')`) === 'SIMULATED JUST NOW · THIS MACHINE | random-search | computed | true',
+          await ev(`document.getElementById('again-note').textContent.slice(0, 120)`));
+  } else {
+    check('Try runs the grip again on this machine, or says that it cannot', await ev(`!document.getElementById('again') && /cannot run a new one/.test(document.getElementById('here-say').textContent)`), 'numpy and mujoco are not installed for this server');
+  }
+  // ---- a copied link in a browser that kept nothing: the state of the link on show, and what is changed there is the visitor's own ----
+  await ev(fresh);
+  await send('Page.navigate', { url: link });
+  check('a copied link opens the same grip under the same circle, and says that it was sent', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`[document.body.dataset.relay, document.body.dataset.run, document.body.dataset.circle, document.body.dataset.verdict, document.getElementById('relay').dataset.kind, document.getElementById('relay').dataset.same,
+          /^Sent to you\\. The link holds .+, under a 10 mm circle\\./.test(document.getElementById('relay').textContent), document.getElementById('ring-label').textContent].join(' ')`) === '1 random-search 10 pending link 1 true circle of the link · 10 mm',
+        await ev(`document.getElementById('relay').textContent.slice(0, 90)`));
+  await ev(`document.getElementById('skip').click()`);
+  await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  await ev(`document.getElementById('reset').click()`);
+  check('what the visitor changes is their own: the page says so, and the address still holds what was sent', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.getElementById('relay').dataset.same, /^Yours now\\. This differs from what you were sent\\./.test(document.getElementById('relay').textContent), location.search].join(' ')`)
+        === `40 pass 0 true ?c=${ch.ref}&run=random-search&from=link&sent=random-search~10`, await ev(`location.search`));
+  await sleep(900);   // a change is counted once it has come to rest
+  await send('Page.navigate', { url: await ev(`location.href`) });
+  check('a refresh keeps both: the visitor\'s own state on show, and the way back to what was sent', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.verdict === 'pass'`, 60000)
+        && await ev(`[document.body.dataset.circle, document.getElementById('relay').dataset.same, !!document.getElementById('to-sent')].join(' ')`) === '40 0 true', await ev(`document.getElementById('relay').textContent.slice(0, 60)`));
+  await ev(`document.getElementById('to-sent').click()`);
+  check('one click goes back to what was sent', await waitFor(`document.getElementById('relay').dataset.same === '1'`, 5000)
+        && await ev(`[document.body.dataset.circle, document.body.dataset.run, document.body.dataset.verdict, location.search].join(' ')`) === `10 random-search fail ?c=${ch.ref}&run=random-search&circle=10&from=link&sent=random-search~10`, await ev(`location.search`));
+  const told = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)), more = name => told.counts[name] - counted.counts[name];
+  check('the local app counted these steps in its own file: three links copied, one link opened, one challenge taken up', told.schema === 'cyberstudio.events/v1' && more('share') === 3 && more('relay_open') === 1 && more('relay_change') === 1
+        && more('first_choice') >= 1 && more('retry') >= 1 && more('result_viewed') >= 3 && told.sessions > counted.sessions && told.events - counted.events === ['first_choice', 'result_viewed', 'retry', 'share', 'relay_open', 'relay_change', 'resume', 'restart'].reduce((n, k) => n + more(k), 0),
+        JSON.stringify(Object.fromEntries(Object.keys(told.counts).map(k => [k, more(k)]))));
+  check('an event holds a name and values from fixed lists, and nothing else', await ev(`Events.log.length > 0 && Events.log.every(e => Object.keys(e).every(k => ['name', 'page', 'mode', 'session', 'challenge', 'version', 'run', 'circle_mm', 'source', 'relay', 'after', 'verdict'].includes(k)))`),
+        await ev(`JSON.stringify(Events.log[Events.log.length - 1])`));
+
+  // ---- the last visit is kept in this browser, and can be dropped ----
+  await ev(`setPlaying(false)`);
+  await send('Page.navigate', { url: BASE + '/try' });
+  check('the first screen with no link opens the last visit kept in this browser, and promises nothing across devices', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`[document.getElementById('relay').dataset.kind, document.body.dataset.run, document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.relay,
+          /^Last time in this browser\\. .+, under a 10 mm circle: FAIL\\./.test(document.getElementById('relay').textContent), /Kept in this browser only, not in an account, and not on your other devices\\./.test(document.getElementById('relay').textContent)].join(' ')`) === 'resume random-search 10 fail 0 true true',
+        await ev(`document.getElementById('relay').textContent.slice(0, 100)`));
+  await ev(`document.getElementById('go-on').click()`);
+  check('Continue goes on with it', await ev(`document.getElementById('relay').hidden + ' ' + document.body.dataset.circle + ' ' + document.body.dataset.run`) === 'true 10 random-search');
+  await send('Page.navigate', { url: BASE + '/try' });
+  await waitFor(`document.body.dataset.ready === 'try' && !!document.getElementById('start-over')`, 60000);
+  await ev(`document.getElementById('start-over').click()`);
+  check('Start over opens the first visit again', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.run === 'reference' && document.getElementById('relay').hidden`, 60000)
+        && await ev(`[location.search, document.body.dataset.circle, document.body.dataset.verdict].join(' ')`) === `?c=${ch.ref}&run=reference 40 pending`, await ev(`location.search`));
+  const kept = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`));
+  check('going on and starting over are counted too', kept.counts.resume - counted.counts.resume === 1 && kept.counts.restart - counted.counts.restart === 1, `${kept.counts.resume - counted.counts.resume} ${kept.counts.restart - counted.counts.restart}`);
+  await ev(`setPlaying(false); localStorage.setItem('cyberstudio.try', JSON.stringify({ c: '${ch.id}@00000000', run: 'reference', circle: 20, known: true, ok: false }))`);
+  await send('Page.navigate', { url: BASE + '/try' });
+  check('a visit kept from another version of the level is not carried over, and the page says why', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`[document.getElementById('relay').dataset.kind, document.body.dataset.run, document.body.dataset.circle, /^A fresh start\\. Your last visit was on version 00000000 of this level\\. This copy has version /.test(document.getElementById('relay').textContent)].join(' ')`) === 'stale reference 40 true',
+        await ev(`document.getElementById('relay').textContent.slice(0, 100)`));
+  await ev(`document.getElementById('stale-ok').click()`);
+  check('the note about the old visit goes away when it was read', await ev(`document.getElementById('relay').hidden`));
+
+  // ---- reduced motion, the keyboard, and a browser that cannot draw in 3D ----
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await ev(fresh);
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+  check('with reduced motion the verdict is on the page at once, with no run to sit through', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.verdict === 'fail'`, 60000)
+        && await ev(`document.body.dataset.playing === '0' && Math.abs(s - W) < 1e-9 && !document.getElementById('skip') && document.body.dataset.twin === '3d'`), await ev(`s + ' / ' + W`));
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: '' }] });
+  await ev(fresh);
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+  await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.playing === '1'`, 60000);
+  const press = (key, shift = false) => ev(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, shiftKey: ${shift}, bubbles: true, cancelable: true }))`);
+  await press(' ');
+  const paused = await ev(`document.body.dataset.playing`);
+  await press('Home'); await press('ArrowRight'); await press('ArrowRight', true);
+  const stepped = await ev(`Math.round(s / rep.step_s)`);
+  await press('ArrowLeft');
+  const back = await ev(`Math.round(s / rep.step_s) + ' ' + document.body.dataset.verdict`);
+  await press('End');
+  check('the run is driven from the keyboard: space, Home, the arrows, End', paused === '0' && stepped === 11 && back === '10 pending'
+        && await ev(`(t => document.body.dataset.verdict === 'fail' && t.getAttribute('role') === 'slider' && t.tabIndex === 0 && / seconds$/.test(t.getAttribute('aria-valuetext')) && Number(t.getAttribute('aria-valuenow')) === Number(t.getAttribute('aria-valuemax')))(document.getElementById('track'))`),
+        `${paused} ${stepped} ${back}`);
+  const quiet = errors.length;
+  const blind = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; })()` });
+  await ev(fresh);
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+  check('a browser that cannot draw in 3D gets pictures of the same recorded run, and the page says how many and under which circle', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.twin === 'pictures'`, 60000)
+        && await waitFor(`document.getElementById('still').naturalWidth > 0`, 10000)
+        && await ev(`[!document.getElementById('still').hidden, document.getElementById('notice').hidden, stills.runs.reference.files.length >= 8, document.getElementById('kind-chip').textContent === 'RECORDED SIMULATION · ' + stills.runs.reference.files.length + ' PICTURES · ' + stills.circle_mm + ' MM CIRCLE', /^Pictures of the recorded run: /.test(document.getElementById('still').alt)].join(' ')`) === 'true true true true true',
+        await ev(`document.body.dataset.twin + ' ' + document.getElementById('kind-chip').textContent`));
+  await ev(`document.getElementById('skip').click()`);
+  check('the pictures follow the clock, and the verdict and the numbers are those of the run', await waitFor(`document.body.dataset.verdict === 'fail'`, 5000)
+        && await ev(`(f => new URL(document.getElementById('still').src).pathname === new URL(f[f.length - 1], location.href).pathname && document.querySelectorAll('#checks li').length === 3 && !document.getElementById('lost').hidden)(stills.runs.reference.files)`), await ev(`document.getElementById('still').src`));
+  await shot('flow_try_pictures');
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blind.identifier });
+  for (let i = errors.length - 1; i >= quiet; i--) if (/WebGL/i.test(errors[i])) errors.splice(i, 1);   // the 3D library says that it found no WebGL: that is the case under test
+  await ev(fresh);
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=random-search` });
+  check('Try holds on a phone: nothing wider than the window, the hand in the first screen, the next step in reach', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.run === 'random-search'`, 60000)
+        && await ev(`(() => { const hand = document.getElementById('s-dex').getBoundingClientRect(), next = document.getElementById('another').getBoundingClientRect();
+          return document.documentElement.scrollWidth <= innerWidth && hand.top >= 0 && hand.bottom <= innerHeight && hand.height > 200 && next.width > 200 && next.height >= 44; })()`),
+        await ev(`document.documentElement.scrollWidth + ' / ' + innerWidth`));
+  await shot('flow_try_phone');
+  await ev(`document.getElementById('skip').click()`);
+  await waitFor(`document.body.dataset.verdict === 'pass'`, 5000);
+  await sleep(900);
+  check('on a phone the verdict stands whole above the main button when it comes', await ev(`(() => { const v = document.getElementById('verdict').getBoundingClientRect(), b = document.getElementById('another').getBoundingClientRect(); return v.top >= 0 && v.bottom <= b.top && b.bottom <= innerHeight; })()`),
+        await ev(`(() => { const v = document.getElementById('verdict').getBoundingClientRect(), b = document.getElementById('another').getBoundingClientRect(); return [v.top, v.bottom, b.top, b.bottom, innerHeight].map(Math.round).join(' '); })()`));
+  await ev(`document.getElementById('switch').click()`);
+  await waitFor(`document.body.dataset.run === 'reference' && document.body.dataset.playing === '1'`, 15000);
+  await sleep(900);
+  check('on a phone switching the grip brings the hand back into view', await ev(`(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('s-dex').getBoundingClientRect())`), await ev(`(r => Math.round(r.top) + ' ' + Math.round(r.bottom))(document.getElementById('s-dex').getBoundingClientRect())`));
+  await ev(`document.getElementById('skip').click()`);
+  await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
+  await ev(`window.fetch = (f => (u, o) => String(u) === C.links.public_list ? Promise.reject(new Error('out of reach')) : f(u, o))(window.fetch); document.getElementById('compare').click(); document.getElementById('copy').click()`);
+  await waitFor(`!!document.getElementById('copy-note').dataset.copied`, 8000);
+  check('on a phone the comparison and the link stay inside the window', await ev(`document.body.dataset.compare === '1' && !document.getElementById('link').hidden && document.documentElement.scrollWidth <= innerWidth
+    && ['versus-table', 'link', 'verdict', 'send', 'circle'].every(id => (r => r.left >= 0 && r.right <= innerWidth + .5)(document.getElementById(id).getBoundingClientRect()))`), await ev(`document.documentElement.scrollWidth + ' / ' + innerWidth`));
+  await shot('flow_try_phone_compare');
+  await ev(fresh);
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&lite=1` });
+  check('low-power drawing draws one pixel per pixel, and turning it off is remembered', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.twin === '3d'`, 60000)
+        && await ev(`[document.body.dataset.lite, view.renderer.getPixelRatio(), devicePixelRatio, document.getElementById('lite').textContent].join(' ')`) === '1 1 2 Turn it off'
+        && await ev(`(() => { document.getElementById('lite').click(); return [document.body.dataset.lite, view.renderer.getPixelRatio(), localStorage.getItem('cyberstudio.lite'), document.getElementById('prefs').textContent].join(' '); })()`) === '0 2 0 Low-power drawing is off. Turn it on',
+        await ev(`document.body.dataset.lite + ' ' + view.renderer.getPixelRatio() + ' ' + document.getElementById('prefs').textContent`));
+  await ev(fresh);
+  await send('Emulation.clearDeviceMetricsOverride');
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.id}@00000000` });
+  check('a link made with another version of the level is refused and not replaced by another task', await waitFor(`document.body.dataset.ready === 'try'`, 30000)
+        && await ev(`[document.body.dataset.state, document.body.dataset.reason, document.getElementById('try').hidden, document.getElementById('refused').hidden, /This copy has version/.test(document.getElementById('refused-why').textContent), document.getElementById('refused-open').getAttribute('href'), !document.querySelector('#s-dex canvas')].join(' ')`) === 'refused version true false true /try true',
+        await ev(`document.getElementById('refused-why').textContent.slice(0, 120)`));
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.level}-0-0` });
+  check('a cell this copy holds no rollout of is refused too', await waitFor(`document.body.dataset.ready === 'try'`, 30000) && await ev(`document.body.dataset.state + ' ' + document.body.dataset.reason`) === 'refused cell');
+  if (ch.alone) {
+    await send('Page.navigate', { url: `${BASE}/try?c=${ch.alone}` });
+    check('a cell with one rollout says that there is no comparison and offers no second grip', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+          && await ev(`document.getElementById('another').hidden && /no comparison to show/.test(document.getElementById('run-now').textContent)`), await ev(`document.getElementById('run-now').textContent.slice(0, 100)`));
+  }
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}&run=no-such-run` });
+  check('a run the link names and this copy lacks is said, and the task stays the same', await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000)
+        && await ev(`document.body.dataset.run + ' ' + !document.getElementById('notice').hidden + ' ' + /holds no rollout of it/.test(document.getElementById('notice').textContent)`) === 'reference true true');
+  await ev(`document.getElementById('skip').click(); document.getElementById('another').click()`);
+  await waitFor(`document.body.dataset.run === 'random-search'`, 15000);
+  await ev(`location.href = document.getElementById('to-play').href`);
+  check('the full level opens on the cell and the run of the challenge', await waitFor(`document.body.dataset.ready === 'play' && !!document.querySelector('#grid .c.on')`, 60000)
+        && await ev(`document.querySelector('#grid .c.on').dataset.cell + ' ' + (new URLSearchParams(location.search).get('run'))`) === `${ch.cell} random-search`, await ev(`location.search`));
+  check('Play keeps the challenge in its address and offers the way back and the way on', await ev(`[new URLSearchParams(location.search).get('c'), document.body.dataset.challenge, document.getElementById('cell-links').dataset.c, ...['to-try', 'to-workspace'].map(id => (a => a.pathname + a.search)(document.getElementById(id)))].join(' ')`)
+        === `${ch.ref} ${ch.id} ${ch.id} /try?c=${ch.ref}&run=random-search /workspace?c=${ch.ref}&run=random-search`, await ev(`location.search`));
+  const away = await ev(`(() => { const b = [...document.querySelectorAll('#grid .c:not(.on):not(.off)')].find(b => !dares.challenges.some(c => c.condition.rung + '-' + c.condition.start === b.dataset.cell)); if (!b) return 'none';
+    b.click(); return [new URLSearchParams(location.search).get('c'), !!document.getElementById('cell-links'), document.body.dataset.challenge].join(' '); })()`);
+  await ev(`document.querySelector('#grid .c[data-cell="${ch.cell}"]').click()`);
+  check('another cell is no longer that challenge, and the cell of the challenge is one again', away === ' false ' && await ev(`[new URLSearchParams(location.search).get('c'), !!document.getElementById('to-try'), document.querySelector('#grid .c.on').dataset.cell].join(' ')`) === `${ch.ref} true ${ch.cell}`, away);
+  await ev(`location.href = document.getElementById('to-try').href`);
+  const there = await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok' && document.body.dataset.run === 'random-search'`, 60000) && await ev(`location.search`) === `?c=${ch.ref}&run=random-search`;
+  await ev(`setPlaying(false); location.href = document.getElementById('to-play').href`);
+  check('from the level to the first screen and back, the cell and the grip stay the same', there && await waitFor(`document.body.dataset.ready === 'play' && !!document.querySelector('#grid .c.on')`, 60000)
+        && await ev(`(q => [document.querySelector('#grid .c.on').dataset.cell, q.get('run'), q.get('c')].join(' '))(new URLSearchParams(location.search))`) === `${ch.cell} random-search ${ch.ref}`, await ev(`location.search`));
+  await send('Page.navigate', { url: `${BASE}/play?c=${ch.ref}&run=random-search&circle=20` });
+  check('a circle of the visitor\'s own goes along through Play, which says that it judges with the circle of the level', await waitFor(`document.body.dataset.ready === 'play' && !!document.getElementById('cell-links')`, 60000)
+        && await ev(`[/Your 20 mm circle goes along\\. This screen judges with the 40 mm circle of the level\\.$/.test(document.getElementById('cell-links').textContent), (a => a.pathname + a.search)(document.getElementById('to-try')), new URLSearchParams(location.search).get('circle')].join(' ')`) === `true /try?c=${ch.ref}&run=random-search&circle=20 20`,
+        await ev(`document.getElementById('cell-links').textContent.slice(-90)`));
+
+  // ---- the challenge carried to the workspace: shown as what it is, with the way back, and nothing started in its place ----
+  await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}&run=random-search&circle=20` });
+  check('the workspace shows the challenge that was carried there, with the way back', await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'carried'`, 30000)
+        && await ev(`[document.getElementById('carried').dataset.c, /your 20 mm circle$/.test(document.getElementById('carried-what').textContent), /did not start it in place of this challenge\\. Here the chat does six things on it: reproduce, explain, improve, compare, undo, stop\\./.test(document.getElementById('carried-say').textContent),
+          ...['carried-play', 'carried-try'].map(id => (a => a.pathname + a.search)(document.getElementById(id)))].join(' ')`) === `${ch.id} true true /play?c=${ch.ref}&run=random-search&circle=20 /try?c=${ch.ref}&run=random-search&circle=20`,
+        await ev(`document.getElementById('carried').textContent.slice(0, 120)`));
+  await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
+  const spent = await ev(`fetch('/api/state?body=' + encodeURIComponent(currentBody)).then(r => r.json()).then(d => JSON.stringify([d.budget_spent_usd, d.active_skill, (d.practice_runs || []).length]))`);
+  await ev(`sendChat('try the other grip on this piece')`);
+  check('asked for the challenge, the chat says that this task cannot be run here, and nothing was run', await ev(`(t => /Nothing was run\\./.test(t) && t.includes('${ch.ref}'))(document.getElementById('chat-list').lastElementChild.textContent)`)
+        && await ev(`fetch('/api/state?body=' + encodeURIComponent(currentBody)).then(r => r.json()).then(d => JSON.stringify([d.budget_spent_usd, d.active_skill, (d.practice_runs || []).length]))`) === spent, await ev(`document.getElementById('chat-list').lastElementChild.textContent.slice(0, 140)`));
+  check('the workspace with a carried challenge still fits the window', await ev(`document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1`), await ev(`document.documentElement.scrollHeight + ' / ' + innerHeight`));
+  await shot('workspace_carried');
+  await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.id}@00000000` });
+  check('a link the workspace cannot open is said as it is, and nothing is put in its place', await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'refused'`, 30000)
+        && await ev(`/This copy has version/.test(document.getElementById('carried-why').textContent) && document.getElementById('carried-play').getAttribute('href') === '/play' && !document.getElementById('carried-try')`), await ev(`document.getElementById('carried').textContent.slice(0, 120)`));
+  await send('Page.navigate', { url: `${BASE}/play?c=${ch.id}@00000000` });
+  check('Play refuses a link made with another version of the level', await waitFor(`document.body.dataset.ready === 'play'`, 30000)
+        && await ev(`document.body.dataset.refused + ' ' + document.getElementById('refused-open').getAttribute('href') + ' ' + !document.getElementById('notice').hidden + ' ' + !document.querySelector('#grid')`) === 'version /play true true', await ev(`document.getElementById('notice').textContent.slice(0, 100)`));
+  // ---- a task with a budget: allowed once, shown while it runs, found again after a refresh, stopped, gone on with, and kept or not ----
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+  await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000);
+  if (await ev(`document.body.dataset.live`) === '1') {
+    const J = async expr => JSON.parse(await ev(`Promise.resolve(${expr}).then(v => JSON.stringify(v))`));
+    const post = (url, body) => `fetch('${url}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(${JSON.stringify(body)}) }).then(r => r.json())`;
+    const latest = () => J(`fetch('/api/play/task?c=${ch.ref}').then(r => r.json())`);
+    const card = `document.getElementById('agent').dataset`, text = id => `document.getElementById('${id}').textContent`;
+    // A home that was used before starts from the version of the level, with no result on the card.
+    await ev(`(async () => { for (let i = 0; i < 20; i++) if (!(await ${post('/api/play/undo', { c: ch.ref })}).kept.changed) break; })()`);
+    const had = await latest(), tasks0 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
+    if (had.task) { await ev(`agentAsk()`); await waitFor(`!!document.getElementById('agent-again')`, 10000); await ev(`document.getElementById('agent-again').click()`); }
+    check('before anything is allowed the card says the goal, what may change and the budgets, and nothing has started',
+      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start')`, 15000)
+        && await ev(`[${text('agent-state')}, /^Goal: the piece inside the \\d+ mm circle of the level in this cell, lifted and carried\\. May change: the grip only\\. Starts from: the person's grasp, copied as it is\\.$/.test(${text('agent-plan')}),
+          [...document.querySelectorAll('#agent-budgets button')].map(b => b.dataset.rollouts + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(','), ${text('agent-start')}, /Nothing runs before you allow it/.test(${text('agent-fine')}), !document.getElementById('agent').hidden].join(' | ')`)
+          === 'WAITING FOR YOUR OK | true | 300*,600,1500 | Allow 300 simulations and start | true | true'
+        && (t => (t.task ? t.task.id : null) === (had.task ? had.task.id : null) && t.kept.run === 'reference' && t.running === null)(await latest()), await ev(`document.getElementById('agent').textContent.slice(0, 160)`));
+    await ev(`document.querySelector('#agent-budgets [data-rollouts="600"]').click()`);
+    const label = await ev(text('agent-start'));
+    // Two clicks in one moment, and the same request sent once more by hand: one task.
+    await ev(`(b => { b.click(); b.click(); })(document.getElementById('agent-start'))`);
+    const started = await waitFor(`${card}.state === 'running' && /^t-[0-9a-f]{10}$/.test(${card}.task)`, 15000), tid = await ev(`${card}.task`);
+    const twice = await J(post('/api/play/task', { c: ch.ref, rollouts: 900 }));
+    check('one grant starts one task, and a second request for the same challenge gets that task back', label === 'Allow 600 simulations and start' && started && twice.task.id === tid && twice.task.deduped === true && twice.task.grant.rollouts === 600
+        && await ev(`[new RegExp('^Task ${tid} · started from this page · budget 600 simulations$').test(${text('agent-who')}), ${text('agent-state')}, !!document.getElementById('agent-stop'), /Closing the page does not stop it/.test(${text('agent-runs-in')})].join(' ')`) === 'true RUNNING true true',
+        await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    check('while it runs the card says how much of the budget is used', await waitFor(`/^[1-9]\\d* of 600 simulations used · \\d+ candidates? tried · /.test(${text('agent-progress')}) && parseFloat(document.getElementById('agent-bar').style.width) > 0`, 45000), await ev(text('agent-progress')));   // the first measurement is 63 simulations, slow on a busy machine
+    await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+    check('after a refresh the page finds the same task again', await waitFor(`document.body.dataset.ready === 'try' && ${card}.task === '${tid}' && ${card}.state !== 'idle'`, 60000), await ev(`${card}.state + ' ' + ${card}.task`));
+    const ended = await waitFor(`${card}.state !== 'running' && ${card}.state !== 'idle'`, 90000), done = (await latest()).task, sp = done.spent;
+    check('the task ends by itself and says why, what it cost and what it found: the goal is met, and nothing was overwritten', ended && done.id === tid && done.state === 'completed' && done.exit === 'goal_reached'
+        && sp.rollouts <= 600 && sp.rollouts === sp.baseline + sp.search + sp.goal_checks + sp.recheck && sp.recheck > 0 && done.baseline.verdict.ok === false && done.best.verdict.ok === true && (await latest()).kept.run === 'reference'
+        && await ev(`[${text('agent-state')}, /^The goal is met/.test(${text('agent-exit')}), [...document.querySelectorAll('#agent-table tr')].map(r => [...r.children].map(c => c.firstChild.textContent).join('>')).join(' '),
+          ${text('agent-cost')}.includes('Used ${sp.rollouts} of 600 simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.'), /^Not kept\\. Nothing was overwritten/.test(${text('agent-kept')})].join(' | ')`)
+          === `DONE | true | Measured>Before>After This cell>FAIL>PASS Whole grid>${done.baseline.points} of ${done.baseline.of}>${done.best.points} of ${done.best.of} | true | true`,
+        `${done.state} ${done.exit} ` + await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    if (done.result.lost.length) {
+      await ev(`document.getElementById('agent-lost-toggle').click()`);
+      check('the cells the new version lost are listed, each with its friction and its start', await ev(`document.querySelectorAll('#agent-lost li').length`) === done.result.lost.length
+          && await ev(`[...document.querySelectorAll('#agent-lost li')].every(li => /^friction \\d\\.\\d\\d · start \\d · passed before, fails now$/.test(li.textContent))`), await ev(text('agent-lost')));
+    }
+    await ev(`document.getElementById('agent-watch').click()`);
+    await waitFor(`document.body.dataset.run === '${done.best.run}' && document.body.dataset.playing === '1'`, 20000);
+    await ev(`finish()`);
+    check('the version it found is watched like a grip: simulated on this machine, judged by the same checks, in the address', await ev(`[document.body.dataset.run, document.body.dataset.source, document.body.dataset.verdict, document.getElementById('kind-chip').textContent,
+          /^The grip the search found\\. Same start, same fingertips, same rules\\. Simulated on this machine just now\\./.test(document.getElementById('run-now').textContent), location.search].join(' | ')`)
+          === `${done.best.run} | computed | pass | SIMULATED JUST NOW · THIS MACHINE | true | ?c=${ch.ref}&run=${done.best.run}`, await ev(`document.getElementById('run-now').textContent`));
+    await ev(`document.getElementById('copy').click()`);
+    check('a link to a grip that was found here is said to open on this machine only', await waitFor(`document.getElementById('copy-note').dataset.where === 'found'`, 10000) && await ev(`/this grip was found here, and no other copy holds it/.test(${text('copy-note')})`), await ev(text('copy-note')));
+    await ev(`document.getElementById('switch').click()`);
+    check('from the found grip one click goes back to a recorded one', await waitFor(`document.body.dataset.run === 'reference' && document.body.dataset.source === 'recorded'`, 20000), await ev(`document.body.dataset.run`));
+    await ev(`setPlaying(false); document.getElementById('agent-keep').click()`);
+    check('keeping the new version is a choice, and it can be taken back', await waitFor(`${card}.kept === '${done.best.run}' && /^Kept: a new task starts from this version/.test(${text('agent-kept')}) && !document.getElementById('agent-keep') && !!document.getElementById('agent-undo')`, 10000)
+        && (await latest()).kept.previous === 'reference', await ev(text('agent-kept')));
+    await ev(`document.getElementById('agent-undo').click()`);
+    check('one step back restores the version from before, and the new one is not deleted', await waitFor(`${card}.kept === 'reference' && !!document.getElementById('agent-keep') && !document.getElementById('agent-undo')`, 10000)
+        && await ev(`fetch('/api/play/replay?run=${done.best.run}&rung=${ch.cell.split('-')[0]}&start=${ch.cell.split('-')[1]}').then(r => r.json()).then(d => d.verdict.ok)`) === true, await ev(`${card}.kept`));
+    await shot('try_task_done');
+    // Another round: stopped by hand, gone on with, stopped again.
+    await ev(`document.getElementById('agent-again').click()`);
+    await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start') && !!document.getElementById('agent-back')`, 10000);
+    await ev(`document.querySelector('#agent-budgets [data-rollouts="1500"]').click(); document.getElementById('agent-start').click()`);
+    const second = await waitFor(`${card}.state === 'running' && ${card}.task !== '${tid}'`, 15000), tid2 = await ev(`${card}.task`);
+    await waitFor(`/^[1-9]\\d* of 1500 simulations used/.test(${text('agent-progress')})`, 20000);
+    await shot('try_task_running');
+    await ev(`document.getElementById('agent-stop').click()`);
+    const halted = await waitFor(`${card}.state === 'stopped'`, 60000), stopped = (await latest()).task;
+    check('Stop ends the task, keeps what it finished and says how much of the grant is left', second && halted && stopped.id === tid2 && stopped.exit === 'stopped' && stopped.can_resume === true && stopped.left === 1500 - stopped.spent.rollouts
+        && await ev(`[${text('agent-state')}, /^Stopped by hand after ${stopped.spent.rollouts} of 1500 simulations/.test(${text('agent-exit')}), ${text('agent-resume')}].join(' | ')`) === `STOPPED | true | Go on with the ${stopped.left} left`, await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    await ev(`document.getElementById('agent-resume').click()`);
+    const again = await waitFor(`${card}.state === 'running' && ${card}.task === '${tid2}'`, 15000);
+    await ev(`document.getElementById('agent-stop').click()`);
+    const rested = await waitFor(`${card}.state !== 'running'`, 60000), after = (await latest()).task;
+    check('a stopped task goes on inside the same grant: the same task, and what was spent before still counts', again && rested && after.id === tid2 && after.resumes === 1 && after.grant.rollouts === 1500 && after.spent.rollouts >= stopped.spent.rollouts && after.spent.rollouts <= 1500,
+        `${after.state} ${after.exit} ${after.spent.rollouts}`);
+    const tasks1 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
+    check('the local app counted two tasks allowed, one result kept and the stops', tasks1.task_start - tasks0.task_start === 2 && tasks1.task_keep - tasks0.task_keep === 1 && tasks1.task_stop - tasks0.task_stop >= 1
+        && await ev(`Events.log.filter(e => e.name.startsWith('task_')).every(e => Object.keys(e).every(k => ['name', 'page', 'mode', 'session', 'challenge', 'version', 'run', 'circle_mm', 'source', 'relay', 'exit'].includes(k)))`),
+        JSON.stringify(Object.fromEntries(Object.keys(tasks1).filter(k => k.startsWith('task_')).map(k => [k, tasks1[k] - tasks0[k]]))));
+    await ev(`document.getElementById('agent-own').open = true`);
+    check('the way for an AI app is checked step by step when it is opened, and connected is not said to mean a task succeeded', await waitFor(`!!document.getElementById('ladder-steps')`, 30000)
+        && await ev(`[[...document.querySelectorAll('#ladder-steps li')].map(li => li.dataset.step).join(','), /^Claude Code: .+\\./.test(${text('ladder-state')}), /It does not mean a task succeeded/.test(${text('agent-ladder')})].join(' ')`) === 'installed,configured,starts,connected,can_execute true true',
+        await ev(`${text('ladder-state')}`));
+
+    // ---- the same six things from the chat of the workspace: a button and a sentence are one request ----
+    await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });
+    await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'carried' && /Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
+    const bench = () => ev(`fetch('/api/state?body=' + encodeURIComponent(currentBody)).then(r => r.json()).then(d => JSON.stringify([d.budget_spent_usd, d.active_skill, (d.practice_runs || []).length]))`);
+    const bench0 = await bench(), last = `document.getElementById('chat-list').lastElementChild.textContent`, next = `document.getElementById('carried-next')`;
+    check('with a challenge carried here the chat offers the six things it can do on it, and no glove', await ev(`[...document.querySelectorAll('#quick-chips .chip')].map(c => c.dataset.intent).join(',') + ' ' + /glove/i.test(document.getElementById('quick-chips').textContent)`) === 'reproduce,explain,improve,compare,undo,stop false',
+        await ev(`document.getElementById('quick-chips').textContent`));
+    await ev(`document.querySelector('#quick-chips [data-intent="explain"]').click()`);
+    check('Explain reads what was measured, names the first check that fails, marks its guess and runs nothing', await waitFor(`/First check that fails: (Lifted|Carried|Placed)/.test(${last})`, 15000)
+        && await ev(`/Nothing was run for this answer/.test(${last}) && /A guess, not a finding/.test(${last})`), await ev(`${last}.slice(0, 160)`));
+    await ev(`document.querySelector('#quick-chips [data-intent="improve"]').click()`);
+    check('Improve asks for a budget first: three buttons, and nothing has started', await waitFor(`${next}.dataset.state === 'grant'`, 15000)
+        && await ev(`[...${next}.querySelectorAll('button')].map(b => b.dataset.rollouts).join(',') + ' ' + /I need a budget from you first\\. Nothing was run\\./.test(${last})`) === '300,600,1500 true'
+        && (await latest()).task.id === tid2 && (await latest()).running === null, await ev(`${next}.textContent`));
+    await ev(`(b => { b.click(); b.click(); })(${next}.querySelector('[data-rollouts="300"]'))`);
+    const viaChat = await waitFor(`${next}.dataset.state === 'running' && !!document.getElementById('carried-stop')`, 20000), tid3 = await ev(`${next}.dataset.task`), now3 = await latest();
+    check('the button starts one task inside that grant, and the page shows it with a way to stop', viaChat && tid3 !== tid2 && now3.task.id === tid3 && now3.task.grant.rollouts === 300 && now3.task.source.client === 'web-workspace-chat'
+        && await ev(`new RegExp('Started task ${tid3} on ').test(${last}) && new RegExp('^Task ${tid3} is running: \\\\d+ of 300 simulations used').test(document.getElementById('carried-progress').textContent)`), await ev(`${next}.textContent`));
+    await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });
+    check('after a refresh the workspace finds the running task again', await waitFor(`document.getElementById('carried-next') && ${next}.dataset.task === '${tid3}'`, 30000), await ev(`${next} && ${next}.dataset.state`));
+    await ev(`document.querySelector('#quick-chips [data-intent="stop"]').click()`);
+    check('Stop from the chat stops that task, and the task of this bench was never touched', await waitFor(`${next}.dataset.state !== 'running' && ${next}.dataset.state !== 'grant'`, 60000) && (await latest()).task.id === tid3 && (await latest()).running === null
+        && await bench() === bench0, await ev(`${next}.textContent.slice(0, 160)`));
+    await shot('workspace_task');
+  } else {
+    check('without a simulator behind the page no task is offered', await ev(`document.getElementById('agent').hidden`) === true);
+  }
   await send('Page.navigate', { url: BASE + '/attributes#bottle-cap/tripod.top.narrow.centre' });
   check('Attributes loads', await waitFor(`document.body.dataset.ready === 'attributes' && !!document.body.dataset.cells`, 30000), await ev(`document.getElementById('cell').textContent.slice(0, 120)`));
   const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r => r.json()).then(d => JSON.stringify({ o: d.objects.length, a: d.attributes.length, ran: d.totals.ran, held: d.totals.held, trials: d.totals.trials, live: !!d.physics_available,
@@ -495,6 +880,24 @@ function check(name, ok, detail = '') {
   await ev(`[...document.querySelectorAll('#rows > *')].find(r => /22 steps/.test(r.textContent)).click()`);
   check('CyberMemory still holds the chain of the 22 steps', await waitFor(`/22 steps/.test(document.getElementById('title').textContent) && document.querySelectorAll('#steps .stepr').length === 10`, 5000));
 
+  // ---- the manual: served by the app, opened from a screen at the page about it, and back to the screen ----
+  await send('Page.navigate', { url: BASE + '/play' });
+  await waitFor(`document.body.dataset.ready === 'play'`, 30000);
+  check('the title bar of the level names the tutorial about it', await ev(`document.getElementById('flow-docs').getAttribute('href')`) === '/manual/tutorials/first-policy/', await ev(`document.getElementById('flow-docs').getAttribute('href')`));
+  await ev(`document.getElementById('flow-docs').click()`);
+  check('the manual opens from the screen, built from this checkout', await waitFor(`location.pathname === '/manual/tutorials/first-policy/' && document.body.dataset.ready === '1'`, 60000)
+        && await ev(`document.querySelector('h1').textContent`) === 'Score a policy of your own', await ev(`location.pathname + ' ' + document.title`));
+  await shot('manual_tutorial');
+  await ev(`document.getElementById('open-screen').click()`);
+  check('the tutorial opens its screen again', await waitFor(`location.pathname === '/play' && document.body.dataset.ready === 'play'`, 30000), await ev(`location.pathname`));
+  await send('Page.navigate', { url: BASE + '/try' });
+  await waitFor(`document.body.dataset.ready === 'try'`, 30000);
+  await ev(`document.getElementById('nav-docs').click()`);
+  check('the first screen opens the first page of the manual, and that page leads back to the pipeline', await waitFor(`location.pathname === '/manual/' && document.body.dataset.ready === '1'`, 30000)
+        && await ev(`new URL(document.getElementById('to-app').href).pathname`) === '/', await ev(`location.pathname`));
+  await ev(`document.getElementById('search-open').click()`);
+  await ev(`(() => { const q = document.getElementById('q'); q.value = 'budget'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check('the search of the manual finds pages', await waitFor(`document.querySelectorAll('#hits li').length > 3`, 10000), await ev(`document.querySelectorAll('#hits li').length`));
   // ---- workspace page held at one stage, for the preview image ----
   await send('Page.navigate', { url: `${BASE}/workspace?t=9.7` });
   await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);

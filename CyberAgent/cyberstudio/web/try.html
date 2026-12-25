@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="One simulated hand, one small piece, one circle. Watch two grips of the same task, then change the standard yourself. Recorded simulation, no install." />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · Can you get this piece inside the circle?</title>
+<style>
+  [hidden] { display: none !important; }
+  html { height: 100%; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; font-size: 14px;
+    background: radial-gradient(1100px 560px at 18% -12%, rgb(var(--ac-rgb) / .075), transparent 62%), var(--bg); }
+  header.bar { flex: none; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 22px; }
+  header.bar .mark { display: none; height: 20px; width: auto; }
+  header.bar nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  header.bar nav a { padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+  header.bar nav a:hover { color: var(--ink); background: var(--fill); text-decoration: none; }
+
+  main.try { flex: 1; min-height: 0; display: grid; gap: 0 26px; padding: 0 22px 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(372px, 440px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage lead" "stage panel"; }
+  #stage { grid-area: stage; position: relative; min-height: 400px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair-2); background: var(--well);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8); }
+  #stage .screen { position: absolute; inset: 0; }
+  #stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  #stage .screen::after { content: ""; position: absolute; inset: auto 0 0 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(5 9 7 / .78)); z-index: 1; }
+  .ring-label { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; padding: 3px 8px; border-radius: 6px;
+    font: 500 10.5px var(--mono); letter-spacing: .04em; color: var(--ink); background: rgb(7 12 10 / .74); border: 1px solid var(--hair-3); will-change: transform; }
+  .ring-label[data-tone="pass"] { color: var(--ac-hi); border-color: rgb(var(--ac-rgb) / .5); }
+  .ring-label[data-tone="fail"] { color: var(--red); border-color: rgb(var(--red-rgb) / .5); }
+  .notice { position: absolute; left: 50%; top: 44%; z-index: 3; transform: translate(-50%, -50%); width: min(420px, 84%); padding: 16px 18px; border-radius: 12px; text-align: center;
+    background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+
+  /* The run over time: five phases, a playhead, and the step where the piece leaves the recorded path. */
+  .deck { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 9px 16px 9px 9px; border-radius: 14px; }
+  .deck .play { flex: none; min-width: 78px; height: 36px; border-radius: 99px; font-size: 13px; }
+  .track { position: relative; flex: 1; min-width: 0; height: 36px; cursor: ew-resize; touch-action: none; border-radius: 6px; }
+  .phases { position: absolute; inset: 0; display: flex; gap: 2px; }
+  .ph { position: relative; min-width: 0; }
+  .ph span { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font: 500 10px var(--mono); letter-spacing: .04em; color: var(--ink-4); white-space: nowrap; overflow: hidden; transition: color .2s ease; }
+  .ph i { position: absolute; left: 0; right: 0; bottom: 6px; height: 6px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
+  .ph i b { display: block; height: 100%; width: 0; background: rgb(var(--cr) / .78); }
+  .ph.now span { color: var(--ink); }
+  .track .lost { position: absolute; bottom: 1px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .8); pointer-events: none; }
+  .track .knob { position: absolute; bottom: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px rgb(7 12 10 / .7), 0 2px 8px rgb(0 0 0 / .6); pointer-events: none; }
+  .clock { flex: none; min-width: 92px; text-align: right; font: 500 11.5px var(--mono); color: var(--ink-3); white-space: nowrap; }
+
+  #lead { grid-area: lead; padding: 10px 0 18px; }
+  .eyebrow { margin: 0 0 12px; font: 600 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ac-hi); }
+  #lead h1 { margin: 0; font-size: 35px; line-height: 1.08; font-weight: 640; letter-spacing: -0.032em; text-wrap: balance; }
+  #lead .say { margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+
+  #panel { grid-area: panel; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .card { position: relative; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--hair-2); background: rgb(var(--cr) / .028); }
+  #verdict { transition: border-color .3s ease, background-color .3s ease; }
+  #verdict[data-state="fail"] { border-color: rgb(var(--red-rgb) / .42); background: rgb(var(--red-rgb) / .055); }
+  #verdict[data-state="pass"] { border-color: rgb(var(--ac-rgb) / .5); background: rgb(var(--ac-rgb) / .07); }
+  .vrow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  #word { font-size: 40px; line-height: 1; font-weight: 660; letter-spacing: -0.035em; color: var(--ink-4); }
+  #verdict[data-state="fail"] #word { color: var(--red); }
+  #verdict[data-state="pass"] #word { color: var(--ac-hi); }
+  #under { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
+  #under.yours { color: var(--amber); }
+  #why { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  /* The three checks of the level side by side: what was measured, then what it is held against. */
+  #checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 12px 0 0; padding: 11px 0 0; border-top: 1px solid var(--hair-2); }
+  #checks li { position: relative; padding-left: 15px; font-size: 12.5px; font-weight: 550; color: var(--ink); }
+  #checks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .8); }
+  #checks li.bad::before { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); }
+  #checks li em, #checks li small { display: block; font: 500 11px/1.45 var(--mono); font-style: normal; white-space: nowrap; }
+  #checks li em { margin-top: 3px; color: var(--ink-2); } #checks li.bad em { color: var(--red); }
+  #checks li small { color: var(--ink-4); }
+  #official { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+  #official b { font-weight: 600; color: var(--ink); }
+  .link { padding: 0; border: 0; background: none; font: inherit; color: var(--ac-hi); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { background: none; color: var(--ink); }
+
+  #another { width: 100%; height: 50px; border-radius: 13px; font-size: 16px; font-weight: 640; letter-spacing: -0.01em; }
+  #another.nudge { animation: nudge 1.5s ease-in-out 2; }
+  @keyframes nudge { 50% { box-shadow: 0 0 0 7px rgb(var(--ac-rgb) / .22), 0 6px 22px rgb(var(--ac-rgb) / .28); } }
+  .fine { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-4); }
+  #run-now { margin-top: -6px; }
+  .fine b { font-weight: 600; color: var(--ink-2); }
+  .fine a { text-decoration: underline; text-underline-offset: 3px; }
+
+  .crow { display: flex; align-items: baseline; gap: 10px; }
+  .crow label { font-size: 13.5px; font-weight: 600; }
+  .crow small { font-size: 12px; color: var(--ink-4); }
+  .crow output { margin-left: auto; font: 500 12.5px var(--mono); color: var(--ink); white-space: nowrap; }
+  .crow output.yours { color: var(--amber); }
+  #circle-mm { display: block; width: 100%; margin: 12px 0 10px; height: 22px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btns button, .btns a.btn { height: 34px; padding: 0 14px; border-radius: 9px; font-size: 13px; line-height: 32px; }
+  #circle-note[data-on="1"] { color: var(--amber); }
+
+  #changes h4, #here h4 { margin: 0 0 8px; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+  #log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: n; }
+  #log li { counter-increment: n; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  #log li:first-child { border-top: 0; }
+  #log li::before { content: counter(n); font: 500 10.5px var(--mono); color: var(--ink-4); }
+  #log li b { font-weight: 600; color: var(--ink); margin-right: 6px; }
+  #log li[data-kind="standard"] b { color: var(--amber); }
+  #log li em { font: 500 10.5px var(--mono); font-style: normal; letter-spacing: .06em; color: var(--ink-4); }
+  #log li em.pass { color: var(--ac-hi); } #log li em.fail { color: var(--red); }
+  .foot { margin-top: auto; padding-top: 4px; font-size: 11.5px; }
+
+  .track:focus-visible { outline: 2px solid var(--ac-hi); outline-offset: 3px; }
+  #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .notice button { margin-top: 10px; height: 32px; padding: 0 14px; border-radius: 9px; font-size: 13px; }
+  /* Who this state belongs to: a link someone sent, or the last visit kept in this browser. */
+  #relay { border-color: rgb(var(--ac-rgb) / .42); background: rgb(var(--ac-rgb) / .05); }
+  #relay p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+  #relay p b { font-weight: 620; color: var(--ink); }
+  #relay .btns { margin-top: 10px; }
+  #where { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+  #next { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  #versus table, #agent table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  #versus th, #agent th { text-align: left; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 7px 0; }
+  #versus th.on, #agent th.on { color: var(--ink); }
+  #versus td, #agent td { padding: 7px 8px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; font: 500 11.5px/1.45 var(--mono); color: var(--ac-hi); }
+  #versus td.bad, #agent td.bad { color: var(--red); }
+  #versus td:first-child, #agent td:first-child { font: 550 12.5px/1.4 var(--sans); color: var(--ink); }
+  #versus td small, #agent td small { display: block; font: 500 10.5px/1.4 var(--mono); color: var(--ink-4); }
+  #link { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  #link:focus-visible { outline: 2px solid var(--ac-hi); outline-offset: 2px; }
+
+  /* A task that tries on its own: what it may do, how far it is, how it ended. */
+  #agent .crow .chip { margin-left: auto; }
+  #agent p { margin: 9px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  #agent p.fine { font-size: 12.5px; color: var(--ink-4); }
+  #agent p b { font-weight: 600; color: var(--ink); }
+  #agent p[data-state="error"] { color: var(--red); }
+  #agent .btns { margin-top: 10px; }
+  #agent .btns button[aria-pressed="true"] { border-color: rgb(var(--ac-rgb) / .7); color: var(--ac-hi); background: var(--ac-soft); }
+  #agent[data-state="completed"] { border-color: rgb(var(--ac-rgb) / .42); }
+  #agent[data-state="error"] { border-color: rgb(var(--red-rgb) / .42); }
+  .meter { height: 6px; margin-top: 12px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
+  .meter b { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--ac); transition: width .35s ease; }
+  #agent-lost { margin: 6px 0 0; padding-left: 18px; font: 500 11.5px/1.6 var(--mono); color: var(--ink-3); }
+  #agent-own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
+  #agent-own summary { cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
+  #agent-own summary:hover { color: var(--ink); }
+  #agent-own ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  #agent-own li { position: relative; padding: 3px 0 3px 16px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  #agent-own li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+  #agent-own li[data-state="ok"]::before { background: var(--ac); }
+  #agent-own li[data-state="no"]::before, #agent-own li[data-state="mismatch"]::before { background: var(--red); }
+  #agent-own li[data-state="warn"]::before { background: var(--amber); }
+  #agent-own li b { font-weight: 600; color: var(--ink); }
+  #agent-own code { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  #refused { flex: 1; display: grid; place-items: center; padding: 24px; }
+  #refused .card { max-width: 520px; padding: 26px 28px; }
+  #refused h1 { margin: 0 0 10px; font-size: 24px; font-weight: 640; letter-spacing: -0.02em; }
+  #refused p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+  #refused code { overflow-wrap: anywhere; }
+
+  @media (min-width: 981px) {
+    body { height: 100dvh; overflow: hidden; }
+    #panel { overflow: auto; padding-right: 4px; margin-right: -4px; }
+  }
+  @media (min-width: 981px) and (max-height: 860px) {
+    #lead h1 { font-size: 30px; } #lead { padding-bottom: 14px; } #panel { gap: 11px; } .card { padding: 13px 16px; } #word { font-size: 34px; } #another { height: 46px; }
+  }
+  @media (max-width: 980px) {
+    header.bar { height: 50px; padding: 0 14px; gap: 9px; }
+    header.bar .co-logo, header.bar .brand-sep { display: none; }
+    header.bar .mark { display: block; }
+    header.bar nav a { padding: 7px 8px; font-size: 12.5px; }
+    main.try { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "lead" "stage" "panel"; padding: 0 14px 28px; }
+    #lead { padding: 4px 2px 14px; }
+    .eyebrow { margin-bottom: 8px; font-size: 10px; }
+    #lead h1 { font-size: 27px; }
+    #lead .say { margin-top: 8px; font-size: 13.5px; }
+    #stage { height: min(50dvh, 440px); min-height: 300px; border-radius: 16px; }
+    #panel { margin-top: 14px; }
+    .deck { left: 8px; right: 8px; bottom: 8px; gap: 10px; padding: 8px 12px 8px 8px; }
+    .deck .play { min-width: 66px; }
+    .clock { min-width: 0; font-size: 10.5px; }
+    .clock .ph-name { display: none; }
+    .foot { margin-top: 6px; }
+    /* The main action stays in reach while the verdict above it is read. */
+    .stick { position: sticky; bottom: 12px; z-index: 5; border-radius: 13px; box-shadow: 0 0 0 6px var(--bg), 0 -18px 26px 4px var(--bg); }
+  }
+  @media (prefers-reduced-motion: reduce) { #another.nudge { animation: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand-home" href="/try" title="CyberStudio">
+    <img class="co-logo" src="/assets/cyberorigin-logo.svg" alt="CyberOrigin">
+    <img class="mark" src="/assets/cyberorigin-mark.svg" alt="CyberOrigin">
+    <span class="brand-sep"></span><span class="brand-title" aria-label="CyberStudio"><span>Cyber</span><b>Studio</b></span>
+  </a>
+  <nav aria-label="More">
+    <a href="/" id="nav-how">How it works</a>
+    <a href="/manual/" id="nav-docs">Docs</a>
+    <a href="https://github.com/CyberOrigin2077/CyberStudio" id="nav-github" rel="noopener">GitHub</a>
+    <a href="/manual/start/install/" id="nav-install">Install</a>
+  </nav>
+</header>
+<main class="try" id="try">
+  <section id="stage" aria-label="The hand, the piece and the target circle">
+    <div class="screen" id="s-dex">
+      <img id="still" alt="" hidden>
+      <div class="tagline"><span class="chip sim" id="kind-chip">RECORDED SIMULATION</span><span class="chip" id="cond-chip" hidden></span><span class="chip none" id="ghost-chip" hidden></span></div>
+      <div class="ring-label" id="ring-label" hidden></div>
+      <div class="notice" id="notice">Loading the hand and the recorded run …</div>
+    </div>
+    <div class="deck glass" id="deck">
+      <button type="button" class="primary play" id="play">Play</button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Time in the run" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <div class="phases" id="phases"></div>
+        <i class="lost" id="lost" hidden></i>
+        <i class="knob" id="knob"></i>
+      </div>
+      <span class="clock" id="clock"></span>
+    </div>
+  </section>
+  <section id="lead">
+    <p class="eyebrow">Give your AI a body.</p>
+    <h1 id="question">Can you get this piece inside the circle?</h1>
+    <p class="say" id="task"></p>
+  </section>
+  <section id="panel" aria-live="polite">
+    <div class="card" id="relay" hidden></div>
+    <div class="card" id="verdict" data-state="pending">
+      <div class="vrow"><b id="word">?</b><span id="under"></span></div>
+      <p id="why"></p>
+      <p id="where" hidden></p>
+      <ul id="checks" hidden></ul>
+      <p id="official" hidden></p>
+      <p id="next" hidden></p>
+    </div>
+    <div class="stick"><button type="button" class="primary" id="another">Try another grip</button></div>
+    <p class="fine" id="run-now"></p>
+    <div class="card" id="circle">
+      <div class="crow"><label for="circle-mm">Target circle</label><small>radius</small><output id="circle-val" for="circle-mm"></output></div>
+      <input type="range" id="circle-mm" step="1" aria-describedby="circle-note">
+      <div class="btns"><button type="button" id="stricter">Make it stricter</button><button type="button" id="reset">Reset</button></div>
+      <p class="fine" id="circle-note"></p>
+    </div>
+    <div class="card" id="agent" data-state="idle" hidden>
+      <div class="crow"><label>Let a search try</label><span class="chip none" id="agent-state"></span></div>
+      <div id="agent-body"></div>
+      <details id="agent-own"><summary>Or let your own AI app try</summary><div id="agent-ladder"></div></details>
+    </div>
+    <div class="card" id="versus" hidden>
+      <div class="crow"><label>Both grips, one clock</label></div>
+      <div class="btns" style="margin-top:10px"><button type="button" id="compare" aria-pressed="false">Compare both grips</button></div>
+      <p class="fine" id="compare-note"></p>
+      <table id="versus-table" hidden></table>
+    </div>
+    <div class="card" id="send">
+      <div class="crow"><label>Hand it on</label></div>
+      <p class="fine" id="send-say" style="margin-top:6px">A link holds this cell, this grip and this circle. Whoever opens it sees the same run, and what they change is theirs: this one stays as it is.</p>
+      <div class="btns" style="margin-top:10px"><button type="button" id="copy">Copy challenge link</button></div>
+      <code id="link" tabindex="0" hidden></code>
+      <p class="fine" id="copy-note"></p>
+    </div>
+    <div id="changes" hidden><h4>What changed, in order</h4><ol id="log"></ol></div>
+    <div class="card" id="here"></div>
+    <p class="fine foot" id="foot"></p>
+    <p class="fine" id="prefs"></p>
+    <p class="fine" id="count"></p>
+  </section>
+</main>
+<section id="refused" hidden>
+  <div class="card">
+    <p class="eyebrow">Give your AI a body.</p>
+    <h1>This link cannot be opened here</h1>
+    <p id="refused-why"></p>
+    <p class="fine" style="margin:0 0 18px">Nothing else is shown in its place: another task would not be the one you were sent.</p>
+    <div class="btns"><a class="btn btn-primary" id="refused-open" href="/try">Open the challenge of this copy</a><a class="btn" href="/">How it works</a></div>
+  </div>
+</section>
+<script src="/assets/three.bundle.js"></script>
+<script src="/assets/studio.js"></script>
+<script src="/assets/flow.js"></script>
+<script src="/assets/twin.js"></script>
+<script src="/assets/challenge.js"></script>
+<script src="/assets/events.js"></script>
+<script>
+const { el } = Flow;
+const $ = id => document.getElementById(id);
+// The static copy has no simulation behind it: it replays the rollouts that were made with the level.
+const STATIC = !!document.documentElement.dataset.static;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLOR = { idle: 0xf3f2ec, pass: 0x3fe58c, fail: 0xff6b5e, other: 0xf0c35a };
+const KEEP = 'cyberstudio.try', LITE = 'cyberstudio.lite';
+let L = null, C = null, run = null, rep = null, source = 'recorded', twin = null, slots = null, scene = null, view = null, ring = null;
+let s = 0, W = 1, playing = false, last = 0, shown = 0, circle = 0, official = 0, touched = false, drag = false, act = 'run';
+// `before` is the run that was on show before this one, when its verdict was on the page. `step` is the one next step on offer.
+let before = null, step = null, comparing = false, stills = null, pictures = false;
+let lite = false, liteWhy = '', drawn = 0, spent = 0, odd = 0;
+// A link someone sent holds a state that stays theirs (`origin`). The last visit kept in this browser is `resumed`.
+let relay = false, origin = null, resumed = null, stale = null, choices = 0, taken = false, led = 'auto', later = 0;
+const docs = new Map(), loaded = new Map(), seen = new Set(), log = [];
+// Grips this machine found or kept. They are simulated here and are not part of the recorded pair.
+const finds = [];
+let back = null;
+const all = () => [...C.runs, ...finds];
+const nameOf = r => r.found ? 'The found grip' : `Grip ${C.runs.indexOf(r) + 1}`;
+const live = () => !STATIC && !!L.physics_available;
+const key = () => run.id + ':' + source;
+const revealed = () => seen.has(key());
+const watched = r => seen.has(r.id + ':recorded') || seen.has(r.id + ':computed');
+const other = () => !C.pair ? null : run.found ? (back && !back.found ? back : C.runs[0]) : C.runs[(C.runs.indexOf(run) + 1) % C.runs.length];
+// A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
+const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
+const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
+const under = mm => mm === official ? `the ${official} mm circle of the level` : `a ${mm} mm circle`;
+// A browser may refuse storage. Then nothing is kept, and the page works as on a first visit.
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+async function ask(url) {
+  const res = await fetch(url), out = await res.json().catch(() => null);
+  if (!res.ok || !out || out.error) throw new Error(out && out.error || url + ' · HTTP ' + res.status);
+  return out;
+}
+// A rollout that did not arrive is asked for again the next time, not remembered as missing.
+const recorded = r => docs.get(r.id) || docs.set(r.id, ask(r.replay).then(doc => (loaded.set(r.id, doc), doc), e => { docs.delete(r.id); throw e; })).get(r.id);
+
+/* ---------- the scene of the Play screen, with a circle on the table ---------- */
+async function prepare() {
+  const head = await Flow.json('/assets/scribe/scribe-twin.json'), src = await (await fetch('/assets/scribe/' + head.bin)).arrayBuffer();
+  const n = L.steps + L.settle_steps, nb = head.robot.bodies.length, ns = head.robot.sites.length, size = shape => shape.reduce((a, b) => a * b, 1);
+  const at = {}; let offset = Math.ceil(src.byteLength / 4) * 4;
+  for (const [k, shape] of Object.entries({ focus: [n, 3], reference: [n, 7], pose: [n, nb, 7], object: [n, 7], contact_point: [n, ns, 3], contact_force: [n, ns, 3] })) { at[k] = { offset, type: '<f4', shape }; offset += 4 * size(shape); }
+  const buf = new ArrayBuffer(offset); new Uint8Array(buf).set(new Uint8Array(src));
+  Object.assign(head, { steps: n, step_s: L.step_s, focus: at.focus });
+  head.object.reference = at.reference;
+  head.robot.runs = { model: { pose: at.pose, object: at.object, contact_point: at.contact_point, contact_force: at.contact_force } };
+  slots = Object.fromEntries(Object.entries(at).map(([k, d]) => [k, new Float32Array(buf, d.offset, size(d.shape))]));
+  scene = { head, buf };
+}
+// The camera stays where it is for the whole run, so that two grips are seen from the same place.
+const page = { get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {}, still: true, get lite() { return lite; } };
+
+// The circle lies where the recording sets the piece down. It is drawn on the table; the check measures the centre of the piece.
+function dress() {
+  view = twin.views[0];
+  const o = (rep.steps - 1) * 7, flat = opacity => new THREE.MeshBasicMaterial({ color: CyberStage.lin(COLOR.idle), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+  const g = new THREE.Group(); g.position.set(rep.reference[o], rep.reference[o + 1], .0009);
+  const part = opacity => new THREE.Mesh(new THREE.BufferGeometry(), flat(opacity));
+  const edge = part(1), fill = part(.13), was = part(.4), dot = new THREE.Mesh(new THREE.CircleGeometry(.0015, 24), flat(.95));
+  const drop = new THREE.Mesh(new THREE.CircleGeometry(.0024, 24), flat(.95));
+  const tie = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: CyberStage.lin(COLOR.idle), transparent: true, opacity: .8 }));
+  g.add(fill, was, edge, dot);
+  view.world.add(CyberStage.decor(g), CyberStage.decor(drop), CyberStage.decor(tie));
+  ring = { g, edge, fill, was, dot, drop, tie, x: g.position.x, y: g.position.y, r: 0, goal: 0 };
+  // A narrow window keeps the width of the picture: the hand and the circle stay in it.
+  const host = $('s-dex'), wide = 1.15, half = Math.tan(13.5 * Math.PI / 180);
+  new ResizeObserver(() => {
+    const aspect = (host.clientWidth || 320) / (host.clientHeight || 240);
+    view.cam.fov = aspect < wide ? Math.min(58, 2 * Math.atan(half * wide / aspect) * 180 / Math.PI) : 27;
+    view.cam.updateProjectionMatrix(); twin.invalidate();
+  }).observe(host);
+  if (matchMedia('(pointer: coarse)').matches) { view.controls.enabled = false; view.renderer.domElement.style.touchAction = 'pan-y'; }   // a finger on the picture scrolls the page
+  view.controls.enableZoom = false;
+  // One place to look from: aimed between where the piece starts and where the circle is, far enough back for both.
+  const t = view.controls.target, here = twin.lookAt(0), there = twin.lookAt(rep.steps - 1), away = view.cam.position.clone().sub(t).multiplyScalar(1.3);
+  t.copy(here).lerp(there, .5); t.y = Math.min(here.y, there.y) - .012;
+  view.cam.position.copy(t).add(away); view.controls.update();
+  twin.ghost.material.visible = false;
+}
+// The outline is the piece under the other grip, at the same moment. Without a comparison it is not drawn: the
+// outline of where the recording has the piece ends in the middle of the circle and would read as a second circle.
+function outline() {
+  const o = comparing && other() ? loaded.get(other().id) : null, chip = $('ghost-chip');
+  chip.hidden = !(o && twin);
+  if (o) chip.textContent = `OUTLINE · THE PIECE UNDER ${nameOf(other()).toUpperCase()} · SAME CLOCK`;
+  if (!twin || !slots) return;
+  slots.reference.set(o ? o.object : rep.reference);
+  Object.assign(twin.ghost.material, { visible: !!o, opacity: .9 }); twin.ghost.material.color.copy(CyberStage.lin(COLOR.other));
+  twin.invalidate();
+}
+function shape(r) {
+  const R = official / 1000;
+  for (const m of [ring.edge, ring.fill, ring.was]) m.geometry.dispose();
+  ring.edge.geometry = new THREE.RingGeometry(Math.max(0, r - .0016), r + .0016, 128);
+  ring.fill.geometry = new THREE.CircleGeometry(r, 96);
+  ring.was.geometry = new THREE.RingGeometry(R - .0007, R + .0007, 128);
+  ring.was.visible = Math.abs(r - R) > .0004;
+  ring.r = r;
+}
+// Where the centre of the piece is over the table now, and at the end the line from there to the centre of the circle.
+function mark() {
+  if (!ring || !rep) return;
+  const k = Math.min(rep.steps - 1, Math.max(0, Math.round(s / rep.step_s))), x = rep.object[k * 7], y = rep.object[k * 7 + 1];
+  ring.drop.position.set(x, y, .0012);
+  const p = ring.tie.geometry.attributes.position;
+  p.setXYZ(0, ring.x, ring.y, .0011); p.setXYZ(1, x, y, .0011); p.needsUpdate = true;
+  ring.tie.visible = revealed() && s >= W - .03;
+}
+function paint() {
+  if (!ring || !rep) return;
+  const v = revealed() ? Challenge.judge(rep.cell, C.success, circle) : null, color = CyberStage.lin(!v ? COLOR.idle : v.placed ? COLOR.pass : COLOR.fail);
+  for (const m of [ring.edge, ring.fill, ring.dot, ring.drop, ring.tie]) m.material.color.copy(color);
+  ring.edge.material.color.multiplyScalar(v ? 2 : 1.3);
+  ring.goal = circle / 1000;
+  if (CALM || !ring.r) shape(ring.goal);
+  const tag = $('ring-label'), sent = relay && !touched && circle === origin.circle && circle !== official;
+  tag.textContent = (circle === official ? 'target circle · ' : sent ? 'circle of the link · ' : 'your circle · ') + circle + ' mm';
+  tag.dataset.tone = !v ? '' : v.placed ? 'pass' : 'fail';
+  mark(); twin.invalidate();
+}
+const at3 = new THREE.Vector3(), to3 = new THREE.Vector3();
+function label() {
+  const tag = $('ring-label'), host = $('s-dex');
+  if (!ring) { tag.hidden = true; return; }
+  view.world.updateMatrixWorld();
+  view.world.localToWorld(at3.set(ring.x, ring.y, 0));
+  to3.copy(view.cam.position).sub(at3); to3.y = 0; to3.normalize();
+  at3.addScaledVector(to3, ring.r + .003).project(view.cam);
+  const x = (at3.x * .5 + .5) * host.clientWidth, y = (-at3.y * .5 + .5) * host.clientHeight;
+  tag.hidden = at3.z > 1 || x < 0 || x > host.clientWidth || y < 40 || y > host.clientHeight - 90;
+  // Near an edge of the picture the label stays whole and is no longer centred under the circle.
+  const half = tag.offsetWidth / 2 + 8, mid = Math.min(host.clientWidth - half, Math.max(half, x));
+  tag.style.transform = `translate(${mid.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 7px)`;
+}
+// A browser that cannot draw in 3D gets pictures of the same recorded run, when the copy has them for this version.
+function still() {
+  if (!pictures) return;
+  const set = stills.runs[run.id], img = $('still');
+  let i = 0; while (i + 1 < set.times.length && set.times[i + 1] <= s + 1e-6) i++;
+  if (img.dataset.i !== run.id + i) { img.src = set.files[i]; img.dataset.i = run.id + i; }
+}
+
+/* ---------- one rollout on show ---------- */
+function put(doc) {
+  rep = doc; W = doc.steps * doc.step_s;
+  let note = '';
+  if (slots && Object.keys(slots).every(k => doc[k].length === slots[k].length)) {
+    for (const k in slots) slots[k].set(doc[k]);
+    if (!twin) try { twin = HandTwin(scene.head, scene.buf, { robot: $('s-dex') }, page); dress(); } catch (e) { console.warn('3D is not available:', e); twin = null; slots = null; }
+  } else slots = null;
+  pictures = !twin && source === 'recorded' && !!(stills && stills.runs[run.id]);
+  if (!twin && !pictures) note = '3D is not available in this browser, and this copy holds no pictures of this run. The verdict and the numbers beside it are of the same run.';
+  $('still').hidden = !pictures;
+  if (pictures) { $('still').alt = `Pictures of the recorded run: ${run.label.toLowerCase()}`; for (const f of stills.runs[run.id].files) new Image().src = f; }
+  $('notice').hidden = !note; $('notice').textContent = note;
+  document.body.dataset.twin = twin ? '3d' : pictures ? 'pictures' : 'none';
+  outline(); phases();
+}
+function entry(e) { log.push(e); }
+// What an event says about the page: which challenge, which run, which circle. Nothing else leaves the page.
+const told = more => ({ challenge: C.id, version: C.version, run: run.id, circle_mm: circle, source: pictures ? 'pictures' : source, relay, ...more });
+function chose(kind) {
+  Events.send(choices++ ? 'retry' : 'first_choice', told({ after: kind }));
+  if (relay && !taken) { taken = true; Events.send('relay_change', told({ after: kind })); }
+}
+// On a narrow screen the picture and the verdict lie under each other. When the hand moves the picture is brought
+// into view, and when the verdict comes the page moves just far enough for it to stand whole above the main button.
+const NARROW = matchMedia('(max-width: 980px)');
+function bring(what) {
+  if (!NARROW.matches) return;
+  const stage = $('stage').getBoundingClientRect(), v = $('verdict').getBoundingClientRect(), bar = $('another').offsetHeight + 26, behavior = CALM ? 'auto' : 'smooth';
+  if (what === 'stage') { if (stage.top < 0 || stage.bottom > innerHeight) scrollBy({ top: stage.top - 8, behavior }); }
+  else if (stage.bottom > 80 && v.bottom > innerHeight - bar) scrollBy({ top: Math.min(v.bottom - (innerHeight - bar), v.top - 8), behavior });
+}
+function reveal() {
+  if (!rep || revealed()) return;
+  seen.add(key());
+  const ok = Challenge.judge(rep.cell, C.success, circle).ok, open = [...log].reverse().find(e => e.kind !== 'standard' && e.ok == null);
+  if (open) open.ok = ok;
+  if (!ok && C.pair && !touched) $('another').classList.add('nudge');
+  Events.send('result_viewed', told({ after: led, verdict: ok ? 'pass' : 'fail' }));
+  paint(); render(); keep();
+  bring('verdict');
+}
+function finish() { setPlaying(false); seek(W); reveal(); }
+// `opts.first` is the run the page opens with, `opts.instant` shows its end at once (a visit that goes on), and
+// `opts.quiet` is a change the visitor did not choose: going back to what a link held.
+async function choose(next, opts = {}) {
+  const mine = ++shown, main = $('another');
+  main.disabled = true; main.classList.remove('nudge');
+  let doc = null;
+  try { doc = await recorded(next); } catch (e) { if (mine === shown) missing(next, opts, e); }
+  main.disabled = false;
+  if (mine !== shown || !doc) return;
+  before = !opts.first && rep && revealed() ? { id: run.id, cell: rep.cell } : null;
+  if (run && run !== next) back = run;
+  run = next; source = next.found ? 'computed' : 'recorded'; act = 'run'; led = opts.instant ? 'resume' : opts.first ? (relay ? 'link' : 'auto') : 'grip';
+  put(doc);
+  if (!opts.first || !log.length) entry({ kind: 'run', title: 'The hand moved', text: next.found ? `${next.label}, simulated on this machine` : `Grip ${C.runs.indexOf(next) + 1} of ${C.runs.length}, recorded: ${next.label.toLowerCase()}`, ok: seen.has(key()) ? Challenge.judge(doc.cell, C.success, circle).ok : null });
+  if (!opts.first && !opts.quiet) chose('grip');
+  sync(); seek(0); paint(); render();
+  if (!opts.first) bring('stage');
+  if (CALM || opts.instant) finish(); else setPlaying(true);
+}
+// A recording that does not arrive is no result: the page says so and offers to ask again.
+function missing(next, opts, e) {
+  const say = Challenge.next({ loaded: false });
+  $('notice').hidden = false;
+  $('notice').replaceChildren(`The recorded run did not arrive (${String(e.message || e).slice(0, 120)}). ${say.say} `, el('button', { type: 'button', id: 'retry', text: 'Ask for it again', onclick: () => choose(next, opts) }));
+  document.body.dataset.outcome = say.id;
+}
+// The same policy, the same cell, simulated now by the machine that runs this Studio.
+async function again() {
+  const mine = ++shown, note = $('again-note'), was = await recorded(run);
+  $('again').disabled = true; note.dataset.state = ''; note.textContent = 'Simulating on this machine …';
+  try {
+    const t0 = performance.now(), doc = await ask(`/api/play/replay?run=${encodeURIComponent(run.id)}&rung=${C.condition.rung}&start=${C.condition.start}`), ms = performance.now() - t0;
+    if (mine !== shown) return;
+    const names = { lift_mm: 'lift', error_max_mm: 'off the path', turn_max_deg: 'turn', final_xy_mm: 'from the centre', final_speed_mm_s: 'speed at the end' };
+    const diff = Object.keys(names).filter(k => was.cell[k] !== doc.cell[k]).map(k => `${names[k]} ${was.cell[k]} → ${doc.cell[k]}`);
+    source = 'computed'; act = 'run'; led = 'auto'; before = null; seen.delete(key());
+    put(doc);
+    entry({ kind: 'computed', title: 'The hand moved', text: `${nameOf(run)}, simulated on this machine just now`, ok: null });
+    note.textContent = `Simulated here just now, answered in ${ms.toFixed(0)} ms. ` + (diff.length ? 'It differs from the recorded run: ' + diff.join(', ') + '.' : 'Every measured number is the same as in the recorded run.');
+    note.dataset.same = diff.length ? '0' : '1';
+    seek(0); paint(); render();
+    if (CALM) finish(); else setPlaying(true);
+  } catch (e) { note.textContent = String(e.message || e); note.dataset.state = 'error'; }
+  $('again').disabled = false;
+}
+function setCircle(mm, quiet) {
+  const a = C.adjustable[0], next = Math.min(a.max, Math.max(a.min, Math.round(mm)));
+  if (!revealed() || next === circle) { render(); return; }
+  const from = circle, tail = log[log.length - 1];
+  circle = next; touched = true; act = 'standard';
+  $('another').classList.remove('nudge');
+  const ok = Challenge.judge(rep.cell, C.success, circle).ok;
+  if (tail && tail.kind === 'standard') { tail.to = next; tail.ok = ok; if (tail.from === next) log.pop(); }
+  else entry({ kind: 'standard', title: 'The hand did not move', from, to: next, ok });
+  // A slider passes through many values: the change is counted once, when it has come to rest.
+  clearTimeout(later);
+  if (!quiet) later = setTimeout(() => { chose('standard'); Events.send('result_viewed', told({ after: 'standard', verdict: Challenge.judge(rep.cell, C.success, circle).ok ? 'pass' : 'fail' })); }, 600);
+  sync(); paint(); render();
+}
+// The address always says what is on show, so a refresh opens the same thing.
+function sync() {
+  history.replaceState(null, '', `${location.pathname}?c=${C.ref}&run=${encodeURIComponent(run.id)}` + (circle !== official ? `&circle=${circle}` : '')
+    + (relay ? `&from=link&sent=${encodeURIComponent(origin.run)}~${origin.circle}` : ''));
+  keep();
+}
+function keep() {
+  if (!run) return;
+  store.set(KEEP, JSON.stringify({ c: C.ref, run: run.id, circle, known: revealed(), ok: revealed() ? Challenge.judge(rep.cell, C.success, circle).ok : null }));
+}
+
+/* ---------- where a run fails, and two runs side by side ---------- */
+// What was measured in one rollout, next to what it is held against, under the circle in force.
+function measured(doc) {
+  const c = doc.cell, ck = C.success, v = Challenge.judge(c, ck, circle);
+  const need = Math.max(...doc.object_z_mm.reference) * ck.lifted.lift_min_fraction, lim = ck.carried.error_max_m * 1000, rest = ck.placed.final_speed_max_m_s * 1000;
+  // A piece can stay with the hand and still fail the second check, and end in place and still fail the third.
+  const turned = c.error_max_mm <= lim && c.turn_max_deg > ck.carried.turn_max_deg, moving = c.final_speed_mm_s > rest && c.final_xy_mm <= circle;
+  return { c, v, need, lim, rest, turned, moving, rows: [
+    ['Lifted', v.lifted, `rose ${c.lift_mm} mm`, `needs ${need.toFixed(0)} mm`, ck.lifted.what],
+    ['Carried', v.carried, turned ? `turned ${c.turn_max_deg.toFixed(0)}°` : `${far(c.error_max_mm, 1)} off`, turned ? `limit ${ck.carried.turn_max_deg}°` : `limit ${lim} mm`, ck.carried.what],
+    ['In the circle', v.placed, moving ? `${c.final_speed_mm_s.toFixed(0)} mm/s` : `${far(c.final_xy_mm, 1)} off`, moving ? `limit ${rest} mm/s` : `circle ${circle} mm`, ck.placed.what]] };
+}
+// The step at which the run on show first breaks the check it fails. A check that keeps one largest value and
+// no value per step has no moment to mark, and says so.
+function where() {
+  const m = measured(rep), T = L.timeline, n = rep.steps;
+  if (m.v.ok) return null;
+  if (!m.v.lifted) {
+    const zr = rep.object_z_mm.reference, zs = rep.object_z_mm.simulation, k = zr.findIndex(z => z >= m.need);
+    return k < 0 ? null : { step: k, text: `At ${(k * rep.step_s).toFixed(1)} s the recording has the piece ${m.need.toFixed(0)} mm up. In this run it is ${zs[k] < 0 ? 'below where it started' : zs[k].toFixed(0) + ' mm up'}.` };
+  }
+  if (!m.v.carried) {
+    let k = -1;
+    for (let i = T.first_touch_step; i < T.release_step && k < 0; i++) if (rep.object_error_mm[i] > m.lim) k = i;
+    return k < 0 ? { step: null, text: 'The turn of the piece is kept as one largest value and not step by step, so there is no moment to mark.' }
+      : { step: k, text: `From ${(k * rep.step_s).toFixed(1)} s on the piece is more than ${m.lim} mm off the recorded path.` };
+  }
+  return { step: n - 1, text: m.moving ? 'At the end of the run the piece is still moving.' : `At the end of the run the piece lies ${far(m.c.final_xy_mm, 1)} from the centre of the circle.` };
+}
+function versus() {
+  const box = $('versus'), table = $('versus-table'), btn = $('compare');
+  box.hidden = !C.pair;
+  if (!C.pair) return;
+  const side = run.found ? [...C.runs, run] : C.runs, ready = side.every(r => watched(r) && (r === run || loaded.has(r.id)));
+  if (!ready) comparing = false;
+  btn.disabled = !ready; btn.textContent = comparing ? 'Stop comparing' : 'Compare both grips'; btn.setAttribute('aria-pressed', String(comparing));
+  $('compare-note').textContent = !ready ? 'Watch both grips to the end first. Then both can be put side by side.'
+    : comparing ? (twin ? 'The outline in the picture is the piece under the other grip, at the same moment of the same clock. ' : '') + 'Same start, same fingertips, same rules: only the grip differs.'
+    : 'Both grips were watched. Side by side shows what each one measured, next to what it is held against.';
+  table.hidden = !comparing;
+  if (comparing) {
+    const cols = side.map(r => measured(r === run ? rep : loaded.get(r.id)));
+    table.replaceChildren(el('tr', {}, [el('th', { text: 'Check' }), ...side.map(r => el('th', { class: r === run ? 'on' : '', text: nameOf(r) + (r === run ? ' · on show' : '') }))]),
+      ...[0, 1, 2].map(i => el('tr', {}, [el('td', {}, [cols[0].rows[i][0]]), ...cols.map(m => el('td', { class: m.rows[i][1] ? '' : 'bad' }, [m.rows[i][2], el('small', { text: m.rows[i][3] })]))])),
+      el('tr', { id: 'versus-verdict' }, [el('td', {}, ['Verdict', el('small', { text: circle === official ? 'official circle' : 'your circle' })]), ...cols.map(m => el('td', { class: m.v.ok ? '' : 'bad', text: m.v.ok ? 'PASS' : 'FAIL' }))]));
+  }
+  document.body.dataset.compare = comparing ? '1' : '0';
+}
+
+/* ---------- a link to hand on, and the state a link or the last visit brought ---------- */
+// A link is only handed out for a place another person can open. The local app asks the public copy whether it
+// holds this version of the challenge; when it does not, the link is said to open on this machine only.
+async function linkFor() {
+  const tail = `?c=${C.ref}&run=${encodeURIComponent(run.id)}` + (circle !== official ? `&circle=${circle}` : '') + '&from=link';
+  if (STATIC) return { url: location.origin + location.pathname + tail, where: 'copy' };
+  if (run.found) return { url: location.origin + location.pathname + tail, where: 'found' };
+  try {
+    const doc = await (await fetch(C.links.public_list, { cache: 'no-store', signal: AbortSignal.timeout(2500) })).json();
+    if (doc.level_sha256 === C.level_sha256 && doc.challenges.some(c => c.id === C.id && c.runs.some(r => r.id === run.id))) return { url: C.links.public.split('?')[0] + tail, where: 'public' };
+  } catch (e) {}
+  return { url: location.origin + location.pathname + tail, where: 'machine' };
+}
+async function copy() {
+  const btn = $('copy'), note = $('copy-note'), code = $('link');
+  btn.disabled = true; if (!STATIC) note.textContent = 'Asking the public copy whether it holds this challenge …';
+  const made = await linkFor();
+  btn.disabled = false;
+  code.hidden = false; code.textContent = made.url;
+  let ok = false;
+  try { await navigator.clipboard.writeText(made.url); ok = true; } catch (e) {}
+  if (!ok) { const range = document.createRange(); range.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); code.focus(); }
+  note.textContent = (ok ? 'Copied. ' : 'Copying was not allowed here. The link is selected: copy it by hand. ')
+    + (made.where === 'found' ? 'It opens on this machine only: this grip was found here, and no other copy holds it. There is no link to hand to another person yet.'
+      : made.where === 'machine' ? 'It opens on this machine only: the public copy does not hold this version of the challenge, or could not be asked. There is no link to hand to another person yet.'
+      : (made.where === 'public' ? 'It opens the public copy of this screen, which holds the same recorded runs. ' : '') + 'It opens in any browser with nothing to install, on this grip and this circle.');
+  Object.assign(note.dataset, { copied: ok ? '1' : '0', where: made.where });
+  Events.send('share', told());
+}
+function toSent() {
+  const sent = all().find(r => r.id === origin.run);
+  clearTimeout(later); circle = origin.circle; touched = false;
+  if (sent !== run) choose(sent, { quiet: true }); else { act = 'run'; sync(); paint(); render(); }
+}
+function banner() {
+  const box = $('relay'), say = (lead, text, btns, fine) => box.replaceChildren(...[el('p', {}, [el('b', { text: lead + ' ' }), text]), btns && el('div', { class: 'btns' }, btns), fine && el('p', { class: 'fine', text: fine })].filter(Boolean));
+  box.hidden = !(relay || resumed || stale);
+  box.dataset.kind = relay ? 'link' : resumed ? 'resume' : stale ? 'stale' : '';
+  if (relay) {
+    const same = run.id === origin.run && circle === origin.circle, sent = all().find(r => r.id === origin.run);
+    box.dataset.same = same ? '1' : '0';
+    if (same) say('Sent to you.', `The link holds ${sent.label.toLowerCase()}, under ${under(origin.circle)}. Change the grip or the circle: what you change is yours, and the link stays as it is.`);
+    else say('Yours now.', 'This differs from what you were sent. The link you were sent still opens what it held.', [el('button', { type: 'button', id: 'to-sent', text: 'Back to what was sent', onclick: toSent })]);
+  } else if (resumed) {
+    const r = all().find(x => x.id === resumed.run) || run;
+    say('Last time in this browser.', `${r.label}, under ${under(resumed.circle)}` + (resumed.known ? `: ${resumed.ok ? 'PASS' : 'FAIL'}.` : ', not watched to the end.'),
+      [el('button', { type: 'button', class: 'primary', id: 'go-on', text: 'Continue', onclick: () => { Events.send('resume', told()); resumed = null; banner(); } }),
+        el('button', { type: 'button', id: 'start-over', text: 'Start over', onclick: () => { Events.send('restart', told()); store.set(KEEP, null); location.replace(location.pathname); } })],
+      'Kept in this browser only, not in an account, and not on your other devices. To go on with it somewhere else, copy the link below and open it there.');
+  } else if (stale) {
+    say('A fresh start.', `Your last visit was on version ${String(stale.c).split('@')[1] || 'unknown'} of this level. This copy has version ${C.version}, so that run is not carried over.`,
+      [el('button', { type: 'button', id: 'stale-ok', text: 'OK', onclick: () => { stale = null; banner(); } })]);
+  }
+}
+
+/* ---------- a task that tries on its own, inside a budget you allow ---------- */
+// The task runs in the program behind this page, not in the page. The page asks how far it is, so a refresh or
+// a second tab finds the same task, and a task an AI app started over MCP shows up here as well.
+const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
+const PHASE = { baseline: 'measuring the version it starts from', search: 'trying candidates', recheck: 'checking the best one again on the whole grid', done: 'done' };
+let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
+const mine = new Set();
+const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function post(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
+  if (!res.ok || !out || out.error) { const e = new Error(out && out.error || url + ' · HTTP ' + res.status); e.busy = out && out.busy; throw e; }
+  return out;
+}
+// The version a task found, and the version that is kept, can be watched like a recorded grip.
+function adopt(id, label, replay, task) {
+  if (!id || all().some(r => r.id === id) || !/^[0-9a-f]{12}$/.test(id)) return;
+  finds.push({ id, label, replay: replay || `/api/play/replay?run=${id}&rung=${C.condition.rung}&start=${C.condition.start}`, found: true, task: task || null });
+}
+async function agentAsk() {
+  clearTimeout(wait);
+  if (!live()) return agentDraw();
+  try {
+    const doc = await ask(`/api/play/task?c=${C.ref}`), was = T;
+    T = doc.task; held = doc.kept; elsewhere = doc.running && doc.running.challenge !== C.id ? doc.running : null;
+    if (T && T.best) adopt(T.best.run, 'The grip the search found', T.best.replay, T.id);
+    if (held) adopt(held.run, 'The grip you kept');
+    if (T && T.state === 'running') mine.add(T.id);
+    // A result is counted once, by the page that saw the task run.
+    else if (T && mine.delete(T.id)) { if (T.state === 'stopped') Events.send('task_stop', told({ exit: T.exit })); else Events.send('task_result', told({ exit: T.exit })); }
+    if (was && T && was.id !== T.id) { fresh = false; lostOpen = false; }
+    if (said.startsWith('The program')) said = '';
+  } catch (e) { said = 'The program behind this page did not answer: ' + String(e.message || e).slice(0, 160); }
+  agentDraw();
+  if (!document.hidden) wait = setTimeout(agentAsk, T && T.state === 'running' ? 700 : 6000);
+}
+async function agentPlan() {
+  try { plan = await ask(`/api/play/task/plan?c=${C.ref}`); if (!plan.offered.some(o => o.rollouts === budget)) budget = plan.offered[0].rollouts; }
+  catch (e) { said = String(e.message || e); }
+  agentDraw();
+}
+const startedBy = t => t.source.via === 'mcp' ? `started by ${t.source.client || 'an AI app'} over MCP` : t.source.client === 'web-workspace-chat' ? 'started from the workspace chat' : t.source.client === 'web-try' ? 'started from this page' : 'started on this machine';
+function agentDraw() {
+  const box = $('agent');
+  box.hidden = !live();
+  if (box.hidden) return;
+  const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
+  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? 1 : 0, elsewhere && elsewhere.id, finds.length].join('|');
+  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '' });
+  if (sig !== box.dataset.sig) {
+    box.dataset.sig = sig;
+    Object.assign($('agent-state'), { className: 'chip ' + tone, textContent: word });
+    $('agent-body').replaceChildren(...[...(idle ? agentIdle() : state === 'running' ? agentRunning() : agentDone()),
+      elsewhere && el('p', { class: 'fine', id: 'agent-busy', text: `A task is running on another challenge (${elsewhere.challenge}, ${elsewhere.id}). One task runs at a time on this machine.` }),
+      said && el('p', { class: 'fine', id: 'agent-error', 'data-state': 'error', text: said })].filter(Boolean));
+  }
+  if (state === 'running') {
+    const p = T.progress, tail = T.events[T.events.length - 1];
+    $('agent-bar').style.width = (100 * Math.min(1, p.rollouts / p.of)).toFixed(1) + '%';
+    $('agent-meter').setAttribute('aria-valuenow', p.rollouts);
+    $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried · ${PHASE[p.phase] || p.phase}`;
+    $('agent-last').textContent = tail && tail.what !== 'allowed' ? tail.say : 'Nothing measured yet.';
+  }
+}
+function agentIdle() {
+  if (!plan) { agentPlan(); return [el('p', { class: 'fine', text: 'Asking what a task would do …' })]; }
+  const g = plan.goal, pick = plan.offered.find(o => o.rollouts === budget) || plan.offered[0];
+  return [
+    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside the ${g.circle_mm} mm circle of the level in this cell, lifted and carried. `, el('b', { text: 'May change: ' }), 'the grip only. ', el('b', { text: 'Starts from: ' }), plan.start.what + '.']),
+    el('div', { class: 'btns', id: 'agent-budgets', role: 'group', 'aria-label': 'Budget in simulations' }, plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, 'aria-pressed': String(o.rollouts === pick.rollouts),
+      text: `${o.rollouts} · about ${o.about_s} s`, onclick: () => { budget = o.rollouts; agentDraw(); } }))),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'agent-start', disabled: elsewhere ? '' : null, text: `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
+      T && el('button', { type: 'button', id: 'agent-back', text: 'Back to the last task', onclick: () => { fresh = false; agentDraw(); } })].filter(Boolean)),
+    el('p', { class: 'fine', id: 'agent-fine', text: `The budget is the most it may simulate, the first measurement and the final check included. Nothing runs before you allow it. ${plan.who} ${plan.runs_in} Nothing is sent anywhere.` }),
+  ];
+}
+function agentRunning() {
+  return [
+    el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` }),
+    el('div', { class: 'meter', id: 'agent-meter', role: 'progressbar', 'aria-label': 'Simulations used', 'aria-valuemin': 0, 'aria-valuemax': T.grant.rollouts }, [el('b', { id: 'agent-bar' })]),
+    el('p', { id: 'agent-progress' }),
+    el('p', { class: 'fine', id: 'agent-last' }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'agent-stop', text: 'Stop', onclick: agentStop })]),
+    el('p', { class: 'fine', id: 'agent-runs-in', text: T.runs_in }),
+  ];
+}
+function agentDone() {
+  const b = T.baseline, best = T.best, r = T.result || {}, sp = T.spent, run0 = best && finds.find(x => x.id === best.run), isKept = !!(best && held && held.run === best.run);
+  const cellSay = x => [x.verdict.ok ? 'PASS' : 'FAIL', el('small', { text: far(x.cell.final_xy_mm, 1) + ' from the centre' })], lost = r.lost || [], gained = r.gained || [];
+  const keptRun = !best && held && !held.original ? finds.find(x => x.id === held.run) : null;
+  const where = ([rung, start]) => `friction ${L.score.pad_friction[rung].toFixed(2)} · start ${start + 1}`;
+  return [
+    el('p', { id: 'agent-exit', 'data-state': T.state === 'error' ? 'error' : '', text: (T.exit_say || T.error || 'It ended without saying why.').trim() }),
+    best && b && el('table', { id: 'agent-table' }, [
+      el('tr', {}, [el('th', { text: 'Measured' }), el('th', { text: 'Before' }), el('th', { class: 'on', text: 'After' })]),
+      el('tr', {}, [el('td', {}, ['This cell', el('small', { text: `${T.goal.circle_mm} mm circle` })]), el('td', { class: b.verdict.ok ? '' : 'bad' }, cellSay(b)), el('td', { class: best.verdict.ok ? '' : 'bad' }, cellSay(best))]),
+      el('tr', {}, [el('td', {}, ['Whole grid', el('small', { text: 'every start, every friction' })]), el('td', { text: `${b.points} of ${b.of}` }), el('td', {}, [`${best.points} of ${best.of}`, el('small', { text: `${gained.length} gained · ${lost.length} lost` })])]),
+    ]),
+    lost.length ? el('p', { class: 'fine' }, [el('button', { type: 'button', class: 'link', id: 'agent-lost-toggle', 'aria-expanded': String(lostOpen), text: lostOpen ? 'Hide the cells it lost' : `See the ${lost.length} ${lost.length === 1 ? 'cell' : 'cells'} it lost`, onclick: () => { lostOpen = !lostOpen; agentDraw(); } })]) : null,
+    lost.length && lostOpen ? el('ul', { id: 'agent-lost' }, lost.map(c => el('li', { text: where(c) + ' · passed before, fails now' }))) : null,
+    el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.` }),
+    el('div', { class: 'btns' }, [
+      run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => choose(run0) }),
+      keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
+      best && !isKept && el('button', { type: 'button', id: 'agent-keep', text: 'Keep this version', onclick: () => agentKeep(best.run) }),
+      held && held.depth > 0 && el('button', { type: 'button', id: 'agent-undo', text: 'Go back one version', onclick: agentUndo }),
+      T.can_resume && el('button', { type: 'button', id: 'agent-resume', text: `Go on with the ${T.left} left`, onclick: agentResume }),
+      el('button', { type: 'button', id: 'agent-again', text: best ? 'Keep challenging' : 'Try again', onclick: () => { fresh = true; grantKey = ''; agentDraw(); } }),
+    ].filter(Boolean)),
+    el('p', { class: 'fine', id: 'agent-kept', text: isKept ? 'Kept: a new task starts from this version. The one before was not deleted, and one step back restores it.'
+      : best ? 'Not kept. Nothing was overwritten: a new task still starts from the version you had.'
+      : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
+      : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
+  ].filter(Boolean);
+}
+// One click and a second one on its heels are the same request: the button is off at once, and the key is the same.
+async function agentStart() {
+  const btn = $('agent-start');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Starting …';
+  grantKey = grantKey || 'try-' + rnd();
+  try {
+    const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try' });
+    T = out.task; fresh = false; said = ''; lostOpen = false; mine.add(T.id);
+    if (!out.task.deduped) Events.send('task_start', told());
+  } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
+  grantKey = '';
+  $('agent').dataset.sig = '';
+  agentAsk();
+}
+async function act2(url, body, then) {
+  try { const out = await post(url, body); said = ''; then && then(out); } catch (e) { said = String(e.message || e); }
+  $('agent').dataset.sig = '';
+  agentAsk();
+}
+const agentStop = () => { $('agent-stop').disabled = true; act2('/api/play/task/stop', { id: T.id }); };
+const agentResume = () => { $('agent-resume').disabled = true; act2('/api/play/task/resume', { id: T.id }, out => { T = out.task; mine.add(T.id); }); };
+const agentKeep = id => act2('/api/play/keep', { c: C.ref, run: id, task: T.id, agent_client: 'web-try' }, out => { held = out.kept; plan = null; Events.send('task_keep', told()); });
+const agentUndo = () => act2('/api/play/undo', { c: C.ref, agent_client: 'web-try' }, out => { held = out.kept; plan = null; });
+// How far one AI app is from running the same task here. Each step is read when the box is opened, never guessed.
+async function ladder() {
+  const box = $('agent-ladder');
+  box.replaceChildren(el('p', { class: 'fine', text: 'Checking Claude Code on this machine …' }));
+  try {
+    const c = await ask('/api/connect/check?client=claude-code');
+    box.dataset.state = c.state;
+    const copyIt = text => el('button', { type: 'button', class: 'link', text: 'Copy', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select it and copy by hand'; }) });
+    const ask0 = `Use CyberStudio: improve ${C.ref} with a budget of 300 simulations, then tell me how it ended.`;
+    box.replaceChildren(...[
+      el('p', { id: 'ladder-state' }, [el('b', { text: `${c.label}: ${c.state_label}.` }), c.can_execute ? ' It can start the same task, inside the budget you name to it. A task it starts shows in this card.' : ' It cannot start a task here yet.']),
+      el('ol', { id: 'ladder-steps' }, c.steps.map(st => el('li', { 'data-state': st.state, 'data-step': st.id }, [el('b', { text: st.label + ' ' }), st.say]))),
+      c.can_execute ? el('p', { class: 'fine' }, ['Say it to Claude Code in your own words, for example: ', copyIt(ask0), el('code', { id: 'ladder-ask', text: ask0 })])
+        : c.next && el('p', { class: 'fine', id: 'ladder-next' }, [el('b', { text: 'Next: ' }), c.next.say + ' ', c.next.command ? copyIt(c.next.command) : '', c.next.command ? el('code', { text: c.next.command }) : '']),
+      el('p', { class: 'fine' }, [c.note + ' ', el('button', { type: 'button', class: 'link', id: 'ladder-again', text: 'Check again', onclick: ladder })]),
+    ].filter(Boolean));
+  } catch (e) { box.replaceChildren(el('p', { class: 'fine', 'data-state': 'error', text: String(e.message || e) })); }
+}
+$('agent-own').addEventListener('toggle', e => { if (e.target.open) ladder(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && C && live()) agentAsk(); });
+
+/* ---------- what the page says ---------- */
+function render() {
+  const m = measured(rep), c = m.c, ck = C.success, a = C.adjustable[0], known = revealed(), v = m.v, off = Challenge.judge(c, ck), custom = circle !== official;
+  const box = $('verdict');
+  box.dataset.state = !known ? 'pending' : v.ok ? 'pass' : 'fail';
+  $('word').textContent = !known ? '?' : v.ok ? 'PASS' : 'FAIL';
+  $('under').textContent = !known ? 'watching' : custom ? `your standard · ${circle} mm circle` : `official standard · ${official} mm circle`;
+  $('under').className = known && custom ? 'yours' : '';
+  $('why').replaceChildren(...(!known ? ['Does the piece end inside the circle? The verdict shows when the hand is done. ', el('button', { type: 'button', class: 'link', id: 'skip', text: 'Skip to the end', onclick: finish })]
+    : [!v.lifted ? `The piece rose ${c.lift_mm} mm and had to rise ${m.need.toFixed(0)} mm, so it was not lifted. It came to rest ${far(c.final_xy_mm, 1)} from the centre of the circle.`
+      : !v.carried ? (m.turned ? `Lifted, then it turned ${c.turn_max_deg.toFixed(0)}° in the fingers. The limit is ${ck.carried.turn_max_deg}°.` : `Lifted, then lost on the way: it got ${far(c.error_max_mm, 1)} off the recorded path. The limit is ${m.lim} mm.`)
+      : !v.placed ? (m.moving ? `Carried, and still moving at ${c.final_speed_mm_s.toFixed(0)} mm/s at the end. The limit is ${m.rest} mm/s.` : `Carried, then set down ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`)
+      : `Lifted, carried, and at rest ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`]));
+  // Where it fails: a red tick on the track, a sentence, and one click to stand on that moment.
+  const at = known ? where() : null, tick = $('lost');
+  tick.hidden = !(at && at.step != null);
+  if (!tick.hidden) { tick.style.left = (100 * at.step / rep.steps) + '%'; tick.title = at.text; tick.dataset.step = at.step; }
+  $('where').hidden = !at;
+  $('where').replaceChildren(...(at ? [at.text + ' ', at.step != null ? el('button', { type: 'button', class: 'link', id: 'locate', text: 'Show that moment', onclick: () => { setPlaying(false); seek(at.step * rep.step_s); document.body.dataset.located = String(at.step); } }) : ''] : []));
+  const li = ([name, ok, got, held, what]) => el('li', { class: ok ? '' : 'bad', title: what }, [name, el('em', { text: got }), el('small', { text: held })]);
+  $('checks').hidden = !known;
+  $('checks').replaceChildren(...m.rows.map(li));
+  $('official').hidden = !(known && custom);
+  $('official').replaceChildren('The level still judges this run with its own ', el('b', { text: official + ' mm' }), ' circle: ', el('b', { id: 'official-word', text: off.ok ? 'PASS' : 'FAIL' }), '. Your circle changes no score.');
+
+  // One next step, chosen from what just happened. The main button is that step.
+  const o = other(), od = o && loaded.get(o.id);
+  step = Challenge.next({ loaded: true, known, ok: v.ok, act, before: act === 'run' && before ? Challenge.judge(before.cell, ck, circle).ok : null, pair: !!C.pair,
+    otherFails: !!(od && watched(o) && !Challenge.judge(od.cell, ck, circle).ok), circle, official, tighter: a.steps.find(x => x < circle) ?? null, officialOk: off.ok });
+  const main = $('another');
+  main.hidden = !step.action; main.textContent = step.label; main.dataset.action = step.action || '';
+  $('next').hidden = !(known && step.say); $('next').textContent = step.say;
+
+  const i = C.runs.indexOf(run);
+  $('run-now').replaceChildren(...(C.pair
+    ? [el('b', { text: run.found ? run.label + '.' : `Grip ${i + 1} of ${C.runs.length}: ${run.label}.` }), ' Same start, same fingertips, same rules. ' + (source === 'computed' ? 'Simulated on this machine just now.' : 'Recorded: switching computes nothing.'),
+      ...(step.action === 'grip' ? [] : [' ', el('button', { type: 'button', class: 'link', id: 'switch', text: 'Switch grip', onclick: swap })])]
+    : [el('b', { text: run.label + '.' }), ' ' + C.gap]));
+
+  const input = $('circle-mm');
+  Object.assign(input, { min: a.min, max: a.max, value: circle, disabled: !known });
+  $('circle-val').textContent = circle + ' mm' + (custom ? ' · yours' : ' · official');
+  $('circle-val').className = custom ? 'yours' : '';
+  $('stricter').disabled = !known || !a.steps.some(x => x < circle);
+  $('reset').disabled = !known || !custom;
+  $('reset').textContent = `Reset to ${official} mm`;
+  // The line says what the last change was: after another grip it is no longer true that only the standard changed.
+  $('circle-note').dataset.on = known && act === 'standard' ? '1' : '0';
+  $('circle-note').textContent = !known ? 'Watch the run to the end first. Then shrink the circle, and the same motion is judged again.'
+    : act === 'standard' ? 'Only the standard changed. The hand did not move.' : 'Shrink the circle and the same motion is judged again. Nothing is simulated, and the hand does not move.';
+
+  $('kind-chip').textContent = source === 'computed' ? 'SIMULATED JUST NOW · THIS MACHINE' : pictures ? `RECORDED SIMULATION · ${stills.runs[run.id].files.length} PICTURES · ${stills.circle_mm} MM CIRCLE` : 'RECORDED SIMULATION';
+  $('kind-chip').className = 'chip ' + (source === 'computed' ? 'calc' : 'sim');
+  // The way to the level and the way to the workspace hold what is on show: this cell, this grip, this circle.
+  const tail = `&run=${encodeURIComponent(run.id)}` + (custom ? `&circle=${circle}` : ''), full = $('to-play'), bench = $('to-workspace');
+  if (full) full.href = C.links.play + tail;
+  if (bench) bench.href = C.links.workspace + tail;
+
+  $('changes').hidden = log.length < 2;
+  $('log').replaceChildren(...log.map(e => el('li', { 'data-kind': e.kind }, [
+    el('span', {}, [el('b', { text: e.title }), e.kind === 'standard' ? `Circle ${e.from} → ${e.to} mm, same run judged again` : e.text]),
+    el('em', { class: e.ok == null ? '' : e.ok ? 'pass' : 'fail', text: e.ok == null ? 'WATCHING' : e.ok ? 'PASS' : 'FAIL' })])));
+
+  versus(); banner();
+  Object.assign(document.body.dataset, { run: run.id, source, verdict: !known ? 'pending' : v.ok ? 'pass' : 'fail', official: off.ok ? 'pass' : 'fail', circle: String(circle), changes: String(log.length),
+    outcome: step.id, action: step.action || '', relay: relay ? '1' : '0', lite: lite ? '1' : '0' });
+}
+const swap = () => choose(other());
+// The main button does the one step on offer.
+function go() {
+  if (!step || !step.action) return;
+  if (step.action === 'grip') swap();
+  else if (step.action === 'stricter') setCircle(C.adjustable[0].steps.find(x => x < circle));
+  else if (step.action === 'reset') setCircle(official);
+  else if (step.action === 'share') { $('send').scrollIntoView({ block: 'nearest' }); copy(); }
+  else if (step.action === 'play') location.href = $('to-play').href;
+}
+function drawHere() {
+  const full = el('a', { class: 'btn', id: 'to-play', href: C.links.play, text: 'Open the full level' });
+  // The workspace is a screen of the local app. The static copy has none, so it offers none.
+  const bench = STATIC ? [] : [el('a', { class: 'btn', id: 'to-workspace', href: C.links.workspace, text: 'Carry it to the workspace' })];
+  if (live()) return $('here').replaceChildren(el('h4', { text: 'On this machine' }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'again', text: 'Run it again on this machine', onclick: again }), full, ...bench]),
+    el('p', { class: 'fine', id: 'again-note', text: 'This Studio can simulate. Running it again computes the same grip now, on this machine, and says whether the numbers match the recording.' }));
+  $('here').replaceChildren(el('h4', { text: STATIC ? 'What this page can do' : 'On this machine' }),
+    el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip, so nothing can try on its own here: that needs the app on your own machine, on a CPU. There a search, or your own AI app, tries inside a budget you allow.'
+      : 'numpy and mujoco are not installed for the Python that runs this Studio, so this page replays recorded simulations and cannot run a new one.' }),
+    el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: '/manual/start/install/', text: 'Install it' })]));
+}
+// How the picture is drawn and what is counted, said where the fine print is.
+function setLite(on, how) {
+  lite = on; liteWhy = on ? how : '';
+  if (how === 'you') store.set(LITE, on ? '1' : '0');
+  if (twin) twin.quality();
+  fine();
+}
+function fine() {
+  $('prefs').replaceChildren(lite ? `Low-power drawing is on${liteWhy === 'slow' ? ', because this device drew the picture slowly' : ''}: fewer pixels, half as many pictures a second. ` : 'Low-power drawing is off. ',
+    el('button', { type: 'button', class: 'link', id: 'lite', text: lite ? 'Turn it off' : 'Turn it on', onclick: () => setLite(!lite, 'you') }));
+  document.body.dataset.lite = lite ? '1' : '0';
+  const box = $('count');
+  if (Events.where === 'local') box.replaceChildren('What you do here is counted in a file on this machine and sent nowhere: a name, the challenge and the circle, never anything typed. ', el('a', { id: 'to-events', href: '/api/events', text: 'See the counts' }));
+  else if (Events.where === 'page') box.textContent = 'This copy counts nothing and sends nothing.';
+  else box.replaceChildren('This page counts five kinds of clicks to see whether it works: a name, the challenge, the circle, and a random number kept in this browser. No cookie, no address, nothing typed. ',
+    Events.quiet ? 'Your browser asks not to be tracked, so nothing is sent.' : el('button', { type: 'button', class: 'link', id: 'count-off', text: Events.off ? 'Counting is off. Turn it on' : 'Turn it off', onclick: () => { Events.setOff(!Events.off); fine(); } }));
+}
+
+/* ---------- one clock, in seconds of simulation ---------- */
+function phases() {
+  const T = L.timeline, n = rep.steps, list = [['reach', 0, T.first_touch_step], ['grasp', T.first_touch_step, T.unpin_step], ['carry', T.unpin_step, T.release_step], ['let go', T.release_step, T.reference_steps], ['hold', T.reference_steps, n]];
+  $('phases').replaceChildren(...list.map(([name, a, b]) => el('div', { class: 'ph', style: `flex:${b - a}`, 'data-a': a, 'data-b': b, 'data-name': name }, [el('span', { text: name }), el('i', {}, [el('b')])])));
+  $('track').setAttribute('aria-valuemax', W.toFixed(2));
+  fit(); head();
+}
+function fit() { for (const ph of $('phases').children) { const name = ph.firstChild; name.style.visibility = ''; name.style.visibility = name.scrollWidth > name.clientWidth + 1 ? 'hidden' : ''; } }
+function head() {
+  if (!rep) return;
+  const n = rep.steps, k = s / rep.step_s;
+  let name = '';
+  for (const ph of $('phases').children) {
+    const a = Number(ph.dataset.a), b = Number(ph.dataset.b), on = k >= a && (k < b || b === n);
+    ph.querySelector('b').style.width = (100 * Math.min(1, Math.max(0, (k - a) / (b - a)))).toFixed(1) + '%';
+    ph.classList.toggle('now', on); if (on) name = ph.dataset.name;
+  }
+  $('knob').style.left = (100 * s / W).toFixed(2) + '%';
+  $('clock').replaceChildren(el('span', { class: 'ph-name', text: name + ' · ' }), s.toFixed(1) + ' / ' + W.toFixed(1) + ' s');
+  $('track').setAttribute('aria-valuenow', s.toFixed(2));
+  $('track').setAttribute('aria-valuetext', `${name}, ${s.toFixed(1)} of ${W.toFixed(1)} seconds`);
+}
+function seek(next) { s = Math.min(W, Math.max(0, next)); if (twin) twin.invalidate(); mark(); head(); still(); }
+function setPlaying(on) {
+  if (on && rep && s >= W - .01) seek(0);
+  playing = on && !!rep;
+  $('play').textContent = playing ? 'Pause' : s >= W - .01 ? 'Replay' : 'Play';
+  document.body.dataset.playing = playing ? '1' : '0';
+}
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing) {
+    s += dt;
+    if (s >= W) { s = W; setPlaying(false); reveal(); }
+    if (twin) twin.invalidate(); mark(); head(); still();
+    // A device that takes long over each picture is given the low-power drawing without being asked.
+    if (twin && !lite && drawn < 90 && ++drawn && (spent += dt) && drawn === 90 && spent / 90 > .045 && store.get(LITE) !== '0') setLite(true, 'slow');
+  }
+  if (ring && Math.abs(ring.goal - ring.r) > 2e-5) { shape(Math.abs(ring.goal - ring.r) < 2e-4 ? ring.goal : ring.r + (ring.goal - ring.r) * Math.min(1, dt * 11)); twin.invalidate(); }
+  if (twin && !(lite && (odd ^= 1))) { twin.frame(); label(); }
+  requestAnimationFrame(tick);
+}
+
+$('play').onclick = () => setPlaying(!playing);
+$('another').onclick = go;
+$('circle-mm').oninput = e => setCircle(Number(e.target.value));
+$('stricter').onclick = () => setCircle(C.adjustable[0].steps.find(x => x < circle));
+$('reset').onclick = () => setCircle(official);
+$('compare').onclick = () => { comparing = !comparing; outline(); versus(); };
+$('copy').onclick = copy;
+const track = $('track'), at = e => { const box = track.getBoundingClientRect(); return (e.clientX - box.left) / box.width * W; };
+const scrub = e => { const t = at(e); seek(t); if (t >= W) reveal(); };
+track.addEventListener('pointerdown', e => { if (!rep) return; track.setPointerCapture(e.pointerId); drag = true; setPlaying(false); scrub(e); });
+track.addEventListener('pointermove', e => { if (drag) scrub(e); });
+track.addEventListener('pointerup', () => { drag = false; setPlaying(false); });
+addEventListener('keydown', e => {
+  if (!rep || /^(TEXTAREA|INPUT|BUTTON|A)$/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'End') { e.preventDefault(); finish(); }
+  if (e.key === 'Home') { e.preventDefault(); setPlaying(false); seek(0); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * rep.step_s * (e.shiftKey ? 10 : 1)); if (s >= W) reveal(); }
+});
+new ResizeObserver(fit).observe(track);
+
+function refuse(why) {
+  $('try').hidden = true; $('refused').hidden = false;
+  $('refused-why').textContent = why.error;
+  Object.assign(document.body.dataset, { state: 'refused', reason: why.reason || '' });
+}
+(async () => {
+  try {
+    const [list, level] = await Promise.all([Challenge.list(), ask('/api/play/level')]);
+    L = level;
+    const q = Flow.query;
+    let ref = q.get('c'), asked = q.get('run'), ring0 = q.get('circle'), had = null;
+    try { had = JSON.parse(store.get(KEEP) || 'null'); } catch (e) { had = null; }
+    if (!(had && typeof had.c === 'string' && typeof had.run === 'string')) had = null;
+    // An address that names no challenge opens the last visit kept in this browser, when this copy still has it.
+    if (!ref && had) {
+      const last = Challenge.resolve(list, had.c);
+      if (last.error) { stale = had; store.set(KEEP, null); had = null; }
+      // A visit that changed nothing and saw no verdict has nothing to go on with: it opens as a first visit.
+      else if (had.known || last.id !== list.default || had.run !== (last.pair ? last.pair.first : last.runs[0].id) || had.circle !== last.adjustable[0].official) { resumed = had; ref = had.c; asked = had.run; ring0 = String(had.circle); }
+    }
+    const found = Challenge.resolve(list, ref);
+    if (found.error) refuse(found);
+    else {
+      C = found; official = C.adjustable[0].official; circle = official;
+      document.body.dataset.live = live() ? '1' : '0';
+      const cond = C.condition, a = C.adjustable[0], notes = [];
+      if (ring0 != null) {
+        const mm = Number(ring0);
+        if (ring0 !== '' && Number.isFinite(mm) && mm >= a.min && mm <= a.max) circle = Math.round(mm);
+        else notes.push(`The link names a circle of ${String(ring0).slice(0, 12)} mm. This challenge takes ${a.min} to ${a.max} mm, so the circle of the level is used.`);
+      }
+      $('question').textContent = C.question;
+      $('task').textContent = 'A simulated CyberDex hand copies one recorded human grasp: take the piece, carry it, set it down in the circle.';
+      $('cond-chip').hidden = false;
+      $('cond-chip').textContent = `FRICTION ${cond.pad_friction.toFixed(2)} · START ${cond.start + 1} (${signed(cond.start_mm[0])}, ${signed(cond.start_mm[1])} mm)`;
+      $('foot').textContent = `Simulation only: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. No real hand was moved. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
+      lite = q.get('lite') === '1' || store.get(LITE) === '1' || (navigator.deviceMemory || 8) <= 2; liteWhy = lite ? 'set' : '';
+      drawHere(); fine();
+      // A task of this challenge that is running or has ended is found again before the first run is chosen.
+      await agentAsk();
+      const first = all().find(r => r.id === asked) || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
+      if (asked && first.id !== asked) notes.push(`The link names a run called ${asked.slice(0, 40)}, and this copy holds no rollout of it for this challenge. The run on show is ${first.label.toLowerCase()}.`);
+      relay = q.get('from') === 'link';
+      if (relay) {
+        const m = /^(.{1,64})~(\d{1,4})$/.exec(q.get('sent') || ''), fits = m && all().some(r => r.id === m[1]) && Number(m[2]) >= a.min && Number(m[2]) <= a.max;
+        origin = fits ? { run: m[1], circle: Number(m[2]) } : { run: first.id, circle };
+        touched = taken = !!fits && (origin.run !== first.id || origin.circle !== circle);
+      }
+      // The same state as the one kept from the last visit was already watched: its end is shown at once.
+      const instant = !!(had && had.known && had.c === C.ref && had.run === first.id && had.circle === circle);
+      if (C.frames) stills = await ask(C.frames).catch(() => null);
+      await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
+      await choose(first, { first: true, instant });
+      // What the link asked for and this copy does not have is said, and the task stays the same.
+      if (notes.length && rep) { $('notice').hidden = false; $('notice').textContent = notes.join(' '); setTimeout(() => { $('notice').hidden = true; }, 7000); }
+      if (relay && !q.get('sent')) Events.send('relay_open', told());
+      for (const r of C.runs) recorded(r).catch(() => {});
+      document.body.dataset.state = 'ok';
+      requestAnimationFrame(tick);
+    }
+  } catch (e) { refuse({ error: String(e.message || e), reason: 'load' }); }
+  document.body.dataset.ready = 'try';
+})();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 [![Evidence: simulation only](https://img.shields.io/badge/evidence-simulation%20only-e0a948)](#evidence-levels)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
 
-**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
+**[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · **[Manual](https://cyberorigin2077.github.io/CyberStudio/manual/)** · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
 
 <p align="center">
   <a href="https://cyberorigin2077.github.io/CyberStudio/"><img src="docs/readme/pipeline.jpg" width="100%" alt="The Pipeline screen of CyberStudio: CyberData, CyberScribe, a learning loop of CyberPhysics and CyberMimic, CyberMemory and Deploy drawn as one graph, each with one number from the run so far"></a>
@@ -20,8 +20,8 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 
 <p align="center"><sub>The first screen of CyberStudio, and the whole project on one page: five modules, one loop, and on the right the state of the one run so far. Click the picture to open the live demo.</sub></p>
 
-> [!IMPORTANT]
-> **Everything a robot does here is simulation.** Nothing was measured on a physical robot. The video of the person is the recording the work starts from. It is source material, not a robot result.
+> [!NOTE]
+> **From a real recording, through simulation, to a real hand.** The work starts from a video of a real person, and the flow is built to end on a real CyberDex hand. In between it runs in simulation, with physics fitted to the recording where it can be. That is where the robot side stands today: the step onto a physical hand is not built yet, so no number here is a real-robot result, and each one says what kind of evidence it is.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -129,7 +129,7 @@ Every run teaches something the next run should not have to learn again: where t
 
 The flow ends on a real CyberDex hand. That step is not built. The screen draws it as an empty card, and the number of steps run on a real hand is 0. It stays in the picture because it is what every module before it is for, and because a flow drawn without its missing step would read as finished.
 
-**Without it,** everything here is simulation. That is where the project stands today.
+**Without it,** what was learned stays in simulation. That is where the project stands today, and this step is where it is headed.
 
 ### Two rules that run through every module
 
@@ -189,7 +189,7 @@ In the order it was built. The last row is the newest.
 | **The flow on one real recording** | Five modules as screens, from CyberData to CyberMemory: the room as a 3D twin, the cut by touch into 39 sub-clips, the pinch followed touch by touch, 22 steps with the recorded runs of 20 policies, three procedures in memory. A static copy of every screen is published from this repository | [The modules in depth](#the-modules-in-depth) · [live](https://cyberorigin2077.github.io/CyberStudio/) |
 | **The agent side** | One package on the Python standard library: a command line, a 3D workspace, an MCP server, 9 skill packages, practice with certificates anyone can re-run, arena season 0, and plugins for three agent clients | [For agents](#for-agents) |
 | **Physics you can check** | Ten interactive scenes with a ledger of 939 values and the origin of each, ten material probes with their checks, the friction fit over 900 rollouts, and the plate study that tries the method on an object | [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Diag](#diag-material-probes) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Plate slide](#plate-slide-the-same-method-on-an-object) |
-| **The physics level** | The one place where a policy of your own meets contact physics: the recorded pinch on a simulated CyberDex hand, scored on 63 cells on a laptop processor, with certificates, a replay page, clips to send, a board that plays every entry again, and six MCP tools for an agent. The mechanics of one public board are in the package. That board is not open yet | [Play](#play-the-physics-level) · `cyberstudio play` · [live](https://cyberorigin2077.github.io/CyberStudio/play/) |
+| **The physics level** | The one place where a policy of your own meets contact physics: the recorded pinch on a simulated CyberDex hand, scored on 63 cells on a laptop processor, with certificates, a replay page, clips to send, a board that plays every entry again, and nine MCP tools for an agent. The mechanics of one public board are in the package. That board is not open yet | [Play](#play-the-physics-level) · `cyberstudio play` · [live](https://cyberorigin2077.github.io/CyberStudio/play/) |
 | **Hand attributes** · newest | A matrix of 24 named ways for one CyberDex hand to take an object, each tried on 16 objects in CPU MuJoCo: close, lift 120 mm, hold one second, 20 trials per cell. A cell that cannot be tried says why. Any cell runs again on your machine from the screen or the command line | [Attributes](#attributes-which-ways-of-taking-an-object-work) · `cyberstudio attributes` · [live](https://cyberorigin2077.github.io/CyberStudio/attributes/) |
 
 ### Next, then, later
@@ -214,7 +214,7 @@ The whole plan, with what makes each item done and how a number is allowed to mo
 
 ## What you can do today
 
-The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 21 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
+The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 24 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
 
 | You want to | Start here | It needs |
 |---|---|---|
@@ -236,12 +236,14 @@ The copy has the same screens, 3D scenes, recordings and downloads as the local 
 
 | Start here | What you see |
 |---|---|
+| [One task](https://cyberorigin2077.github.io/CyberStudio/try/) | One hand, one piece, one circle: watch two recorded grips under the same conditions, then change the circle and see the same motion judged again |
 | [Pipeline](https://cyberorigin2077.github.io/CyberStudio/) | The five modules and the state of the run |
 | [Scene](https://cyberorigin2077.github.io/CyberStudio/scene/) | The recorded person walking through a 3D twin of the room |
 | [Pinch](https://cyberorigin2077.github.io/CyberStudio/pinch/) | One grasp in three panes on one clock: video, hand twin, CyberDex in simulation |
 | [Objects](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/) | Ten interactive scenes, stepped in your browser |
 | [Attributes](https://cyberorigin2077.github.io/CyberStudio/attributes/) | The matrix of ways to take an object |
 | [Chain](https://cyberorigin2077.github.io/CyberStudio/measure/) | The person and the trained policy, step by step |
+| [Manual](https://cyberorigin2077.github.io/CyberStudio/manual/) | Tutorials, a guide to each module, and a reference written from the code |
 
 ### 2. Run it on a laptop
 
@@ -258,6 +260,8 @@ cyberstudio doctor           # check this machine; read-only
 ```
 
 Without installing: `cd CyberAgent && python3 run.py run --open`.
+
+The manual has tutorials, a guide to each module and a reference written from the code. It is [online](https://cyberorigin2077.github.io/CyberStudio/manual/) with the live demo. An app started from a checkout, as in the line above, serves it at `/manual/`, and every screen has a **Docs** button that opens the page about it. To build the manual on its own: `python3 docs/manual/build.py --serve 8830`.
 
 `cyberstudio practice --seed 42` prints a report like this one. The numbers come from the practice model, and the report says so on its third line.
 
@@ -517,6 +521,12 @@ The reference alone, nothing added
 - **A policy is data or code.** As data it is a `cyberstudio.policy/v1` document: a `schedule` (open loop: joint offsets at chosen steps, interpolated), a `linear` map or a small `mlp` (feedback on the observation), or a `sum` of these. It is read and never executed, so an agent, the page and the board all accept it. As code it is a Python file with `def policy(observation)`, which only the command line runs.
 - **A score can be checked.** Each run writes a certificate with the policy, a hash of the level's code and files, the grid, every cell and the versions it was made with. `cyberstudio verify <certificate>` plays it again and compares.
 - **The page replays any cell.** `/play` lists the runs of this machine and plays one rollout in 3D: the hand and the piece, the contact force on each pad, the height of the piece, and its distance from the recording. It can also score the policy in its text box and search for one.
+- **One cell opens as one task.** `/try` shows a single cell of the level with the hand, the piece and the circle it has to end in. Two recorded grips play under the same friction, start and rules: one fails, one passes. The circle can then be made stricter, and the same motion is judged again without moving the hand. What is replayed, what is judged again and what is simulated now are named on the page, and listed in [`docs/SURFACES.md`](docs/SURFACES.md).
+- **Every result has one next step.** Where a run fails, the moment is marked on the track and one click stands on it. After both grips were watched they can be put side by side, with what each one measured next to what it is held against. The main button is always the one step the page offers next. A recording that is missing is not shown as a failure, and one cell that passes is not called a skill.
+- **A challenge can be handed on.** A copied link holds the cell, the grip and the circle. Whoever opens it sees the same run, and what they change is their own: the link that was sent stays as it is. The same challenge opens on the level screen and is carried to the workspace, which says plainly that it runs another task. The last visit is kept in the browser, with no account and no promise across devices. A browser without 3D gets pictures of the same recorded run.
+
+  ![The first screen: the hand, the piece and the target circle on the left; on the right the same run failing a 10 mm circle of your own while the level still passes it](docs/readme/try.jpg)
+
 - **The board cannot be typed into.** An entry is played again on 12 starts drawn from a seed derived from the policy, at all seven frictions, so a score cannot be written in and the public starts cannot be learned by heart.
 - **One public board, not open yet.** The package can judge a level in one place: an entry is an issue, a workflow plays it on trials drawn from a secret, and `cyberstudio play submit policy.json --public` sends one. It was run end to end in a private repository only. How it works is in the [package README](CyberAgent/README.md#the-public-board).
 
@@ -978,7 +988,7 @@ A skill is a folder with a manifest. CyberHub is a folder of such folders. A pac
 
 ### The physics level, for an agent
 
-An agent has the [physics level](#play-the-physics-level) as six MCP tools. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
+An agent has the [physics level](#play-the-physics-level) as nine MCP tools: six to read the level, score a policy and enter the board, and three to run a task inside a budget a person gave. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
 
 For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](CyberAgent/skills/cyberstudio-hand/SKILL.md) is the level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of the package. It was tried once, in one agent, on macOS.
 
@@ -992,7 +1002,7 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 ### Tools and commands
 
 <details>
-<summary><b>The 21 MCP tools</b></summary>
+<summary><b>The 24 MCP tools</b></summary>
 
 | Tool | What it does |
 |---|---|
@@ -1017,8 +1027,11 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 | `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
 | `submit_physics_policy` | Enter a policy on that board. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it |
+| `start_physics_task` | Start a search inside a budget on one challenge. The budget is the person's to give |
+| `get_physics_task` | A task's state, why it ended, what it spent, and both versions under the same conditions |
+| `stop_physics_task` | Stop the running task. What it finished is kept, and it can go on inside the same grant |
 
-The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
+The nine physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 </details>
 
@@ -1043,6 +1056,7 @@ cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
 cyberstudio arena rules | board | submit | verify | add
 cyberstudio mcp                              # MCP server over stdio
 cyberstudio connect [app]                    # add this copy to Claude, ChatGPT or Claude Code
+cyberstudio connect claude-code --check      # how far it got: installed, configured, starts, connected, can execute
 cyberstudio doctor                           # check this machine; read-only
 cyberstudio completion zsh | bash            # shell completion
 ```
@@ -1071,12 +1085,17 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 
 | Address | What it answers |
 |---|---|
-| `/mcp` | The 21 tools over HTTP, one JSON reply per request |
+| `/mcp` | The 24 tools over HTTP, one JSON reply per request |
 | `GET /api/flow` | How the run stands at each module, and what CyberPhysics and CyberMimic exchange |
 | `GET /api/memory` | The deposits of CyberMemory that validate, and the problems of those that do not |
 | `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |
 | `GET /api/play/level`, `/api/play/replay`, `/api/play/board` | The level, one rollout for the page, the board |
+| `GET /api/play/challenge` | The cells of the level that can be opened as one task, or one of them by reference. A reference this copy cannot open is answered with the reason |
+| `GET /api/events`, `POST /api/events` | What visitors did on the first screen, as counts and three rates, and one event to add. An event is a name and values from fixed lists. It is written to a file in the home folder and sent nowhere |
 | `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
+| `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume` | A task with a budget on one challenge: what it would do, its state, start it, stop it, go on. One task runs at a time, and a repeated start with the same key returns the same task |
+| `GET /api/play/attempts`, `POST /api/play/keep`, `/api/play/undo` | The runs of one challenge on this machine, keep one as the version to start from, go back |
+| `GET /api/connect/check` | How far one client got, in five steps: installed, configured, starts, connected, can execute |
 | `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
 | `GET /api/arena`, `POST /api/arena/submit` | The boards, and an entry |
 
@@ -1198,7 +1217,7 @@ CyberStudio/
 │   ├── packaging/               the installer, the desktop bundle, the static copy
 │   └── tests/                   unit, browser, package and static-copy suites
 ├── CyberMimic/                  physics training and evaluation (Linux, NVIDIA GPU)
-├── docs/                        architecture, skill package format, arena, and the pictures of this page
+├── docs/                        architecture, skill package format, arena, what each surface can do, the manual, and the pictures of this page
 ├── MILESTONES.md                the plan
 ├── LICENSE                      Apache-2.0, for code and the CyberDex hand model
 ├── LICENSE-DATA                 CC BY 4.0, for data, media and documentation
@@ -1211,12 +1230,12 @@ CyberStudio/
 
 ```bash
 cd CyberAgent
-python3 -m unittest discover -s tests        # about 280 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
+python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 185 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 275 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 76 browser checks on the static copy
+node tests/e2e_pages.js                      # 103 browser checks on the static copy
 ```
 
 | Suite | What it covers |
@@ -1237,7 +1256,7 @@ The numbers the package README states about the hand attributes are tied to the 
 
 **Do I need a GPU?** No, not for anything in the laptop package: the screens, the agent side, the physics level and the hand attributes run on a processor. Only training with CyberMimic needs Linux and an NVIDIA GPU.
 
-**Is there a real robot behind any of this?** No. Everything a robot does here is simulation, and the [evidence table](#evidence-levels) says so in its last row. The person in the video is real.
+**Is there a real robot behind any of this?** Not yet. The person in the video is real, and the hand model is the geometry of the real CyberDex hand. What a robot does here today runs in simulation, and the [evidence table](#evidence-levels) says so in its last row. Running on a physical hand is the last step of the flow, and it is on the [roadmap](#next-then-later).
 
 **Can I run the 20 trained policies?** Not yet. They were trained outside this repository and the weights are not here. Making them re-runnable is the first item of [what comes next](#next-then-later). What you can run today is the practice model, the physics level, the hand attributes and the interactive scenes.
 
