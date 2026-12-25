@@ -11,7 +11,7 @@ kind: tutorial
 
 In the last tutorial you ran a search by hand. Here you hand the search over: you give a goal and a budget once, and a task runs inside that grant, says what it is doing, and names how it ended. This is the shape every piece of autonomous work in CyberStudio has.
 
-What tries is CyberStudio's own random search. It is not a model, and the page says so. An AI agent can start the same task with the same tools, which is the next tutorial.
+What tries is CyberStudio's own search: a fixed rule in the cell of the goal, a random search on the grid. It is not a model and not an agent, and the page says so. An AI agent can start the same task with the same tools, which is the next tutorial.
 
 Start the app if it is not running:
 
@@ -24,7 +24,7 @@ cyberstudio run --open       # then open http://127.0.0.1:8791/try
 On `/try`, next to the 3D view, there is a card **Let a search try**. Before anything runs it says three things:
 
 - **Goal:** the piece inside the 40 mm circle of the level in this cell, lifted and carried.
-- **May change:** the grip only.
+- **May change:** the grip only, and only where the wrist is at the release.
 - **Starts from:** the person's grasp, copied as it is.
 
 Above them one line names the target: the circle on the page, the circle of the level, and the grip the search starts from. That is the grip on show.
@@ -33,8 +33,10 @@ The card offers two ways to search:
 
 | On the card | `mode` | What a candidate costs | It is kept when |
 |---|---|---|---|
-| **Solve my challenge** | `cell` | One simulation, in the cell of the goal | The piece gets nearer to the goal in that cell |
+| **Solve my challenge** | `cell` | One simulation, in the cell of the goal | The piece ends closer to the centre in that cell, still lifted and carried |
 | **Improve across the grid** | `grid` | 9 to 63 simulations, on the grid | It scores more points on the whole grid |
+
+**Solve my challenge** may change one thing: the targets of the two wrist translations around the release. It offers one budget, 300, and never spends more than 288. **Improve across the grid** may change the grip from the first touch to the release, and offers 300, 600 or 1500.
 
 Both measure the whole grid before and after, so the cost in other cells is always said. The page opens on **Solve my challenge**. This tutorial uses **Improve across the grid** first, with the circle of the level, and comes back to the other one in step 7.
 
@@ -161,31 +163,36 @@ Going on is the same task inside the same grant. What was spent before still cou
 
 Watch Grip 2 and make the circle stricter until it fails: at 10 mm the piece rests 12.0 mm from the centre. No recorded grip passes now, and the main button under the verdict changes to **Let a search try: allow 300 simulations**. One press is the grant. It starts **Solve my challenge** on this cell, under your 10 mm circle, from the grip on show.
 
+With Grip 1 on show the button first reads **Go back to Grip 2: it only misses the circle**. Grip 1 does not lift the piece high enough, and this search may only shift the wrist at the release, so it starts from the grip it can help.
+
 ```bash
 curl -s -X POST 'http://127.0.0.1:8791/api/play/task' \
   -H 'Content-Type: application/json' \
   -d '{"c": "pinch-2-1", "rollouts": 300, "mode": "cell", "circle_mm": 10, "start_run": "random-search"}'
 ```
 
-On the laptop this was written on it ended after 159 of the 300 simulations:
+On the laptop this was written on it ended after 140 of the 300 simulations:
 
 ```text
 The goal is met: the piece ends inside the 10 mm circle in cell pinch-2-1 (fingertip friction 0.4,
-start 2), lifted and carried. It took 33 candidates and 159 of 300 simulations, the first
+start 2), lifted and carried. It took 12 candidates and 140 of 300 simulations, the first
 measurement and the checks included. In the cell of the goal the best version found passes every
-check. The one it started from failed the check "In the circle": ends 12 mm from the centre
-(circle 10 mm). On the whole grid it scores 20 of 63 (it was 17) and loses 5 cells it held before.
+check. The one it started from failed the check "In the circle": ends 12.044 mm from the centre
+(circle 10 mm). On the whole grid it scores 17 of 63 (it was 17).
 ```
 
-The main button now reads **Watch the grip the search found**. Watched from the same start and under the same rules, it passes: the piece rests 6.2 mm from the centre.
+The 140 are 63 for the first measurement of the grid, 2 for this cell at full precision (the version it started from, and the one that passed, measured again), 12 candidates, and 63 for the final check. Under the sentence the card says **Best landing 9.96 mm · Target 10 mm · it started at 12.04 mm**, that the result was measured twice and the two measurements agree, and lists each round with what it was decided from.
+
+The main button now reads **Watch the grip the search found**. Watched from the same start and under the same rules, it passes.
 
 ![The first screen after a search met a 10 mm circle: the main button reads Watch the grip the search found, and the card names the target, 10 mm against the 40 mm of the level, from Grip 2, with what it cost on the whole grid](/docs/readme/try-search.jpg)
 
 Three things to know about this way to search:
 
-- It is fast because a candidate costs one simulation. The smallest budget is 150. The whole grid is still measured before and after, 63 simulations each.
-- It can give up other cells to win this one, and it says how many. Over 16 seeds from the two recorded grips, a 10 mm circle was reached inside 300 simulations in 31 of 32 searches, and the grid score afterwards was often lower than before.
-- A smaller circle needs more. At 5 mm, 300 simulations reached the goal in 24 of 32 searches and 600 in 30 of 32. When the budget runs out the card says how near it got and which check still fails, and the main button offers a bigger budget.
+- It is cheap because a candidate costs one simulation and there are at most 160 of them, in 4 rounds of 40. The smallest budget is 168, and it never spends more than 288. The whole grid is still measured before and after, 63 simulations each.
+- It changes little, so it costs little elsewhere: in this run the grid score stayed at 17 of 63 and no cell was lost. It also cannot repair a grip that fails before the release. A task started from Grip 1 stops after 64 simulations and says that nothing was searched.
+- The verdict is read from the measured numbers, never from rounded ones: a piece that ends 12.04 mm from the centre fails a 12 mm circle. The version that passes is measured a second time. When the two measurements disagree the result is called inconclusive and cannot be kept.
+- A smaller circle can need more than one task. At 5 mm from Grip 2, the four rounds ended 5.98 mm from the centre: closer, and still outside. The card says how near it got and which check still fails, and the main button offers another search that goes on from the grip it found.
 
 On the public copy nothing can be simulated. There the same button reads **Continue on my computer** and shows how to install the app and the address that opens this cell, this grip and this circle on it.
 

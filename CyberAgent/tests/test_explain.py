@@ -87,6 +87,15 @@ class ExplainTests(unittest.TestCase):
         self.assertTrue(strict["frame"]["open"].endswith(f"&run=random-search&circle=10&at={first['step']}"))
         self.assertEqual({c["status"] for c in strict["causes"]}, {"guess"})
 
+    def test_a_rounded_number_on_the_line_of_the_circle_is_said_as_that(self):
+        on = explain.for_run(self.level, GOAL, "random-search", 12)
+        self.assertEqual((on["cell"]["final_xy_mm"], on["circle_mm"], on["on_the_line"], on["simulations"]), (12.0, 12.0, True, 0))
+        self.assertEqual(sum(line.startswith("On the line: this number is kept to one decimal, and 12 mm reads exactly on the 12 mm circle.") for line in on["say"]), 1)
+        for circle in (None, 10, 13):
+            off = explain.for_run(self.level, GOAL, "random-search", circle)
+            self.assertFalse(off["on_the_line"], circle)
+            self.assertFalse(any(line.startswith("On the line") for line in off["say"]), circle)
+
     def test_a_challenge_or_a_run_this_copy_does_not_have_is_refused_and_not_explained(self):
         with self.assertRaises(challenge.Unresolved):
             explain.for_run(self.level, "pinch-9-9", "reference")

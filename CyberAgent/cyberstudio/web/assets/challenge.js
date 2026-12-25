@@ -37,7 +37,9 @@
        circle, official, tighter (the next smaller step, or null), officialOk (the verdict of the level itself)
        hand      what can take over when no recorded grip passes, or null: { kind, rollouts, about_s }, with kind
                  'start' (a search on this machine, inside that budget), 'more' (the last search used its budget:
-                 a bigger one), 'running' (a search is at work), 'found' (it found a grip that passes this circle),
+                 a bigger one), 'running' (a search is at work), 'found' (it found a better grip; `met` false
+                 when that grip is closer and still outside), 'closer' (this grip fails before the release and
+                 another one only misses the circle),
                  'install' (this copy cannot simulate: the way to a machine that can)
        carried   the challenge was brought here from a copy that cannot simulate, to be tried here
      A missing rollout is not a failure, and one cell that passes is not a skill: both are said as they are. */
@@ -48,7 +50,8 @@
     // When no recorded grip passes, the next step is not to give up the circle: something tries to do better.
     const over = (id, lead) => !h ? null
       : h.kind === 'start' ? { id, action: 'agent', label: `Let a search try: allow ${h.rollouts} simulations`, say: `${lead} Next: a search tries this cell under ${under}, on this machine, inside ${h.rollouts} simulations (about ${h.about_s} s). Your own AI app can take the same goal: the card below has the sentence for it.` }
-      : h.kind === 'more' ? { id, action: 'agent', label: `Let the search go further: allow ${h.rollouts} simulations`, say: `${lead} The last search used its budget and did not get inside. Next: a bigger budget goes further, about ${h.about_s} s.` }
+      : h.kind === 'more' ? { id, action: 'agent', label: `Let the search go further: allow ${h.rollouts} simulations`, say: `${lead} The last search got closer and did not get inside. Next: another search goes on from the grip it found, inside ${h.rollouts} simulations (about ${h.about_s} s).` }
+      : h.kind === 'closer' ? { id, action: 'closer', label: `Go back to ${h.name}: it only misses the circle`, say: `${lead} This grip fails before the release, and a search here may only shift the wrist at the release. Next: ${h.name}, which lifts and carries the piece and only ends outside ${under}. Nothing is switched before you choose it.` }
       : h.kind === 'install' ? { id, action: 'install', label: 'Continue on my computer', say: `${lead} This page replays recordings and cannot try a new grip. Next: the app on your own machine, where a search or your own AI app tries this cell under ${under}.` }
       : null;
     if (x.ok) {
@@ -58,7 +61,7 @@
         : { id, action: 'share', label: 'Copy a link to this challenge', say: lead + ' The circle cannot get smaller. Next: hand it on.' };
     }
     if (h && h.kind === 'running') return { id: 'searching', action: 'task', label: 'View progress', say: `A search is trying this cell under ${under}. It runs on this machine and stops by itself.` };
-    if (h && h.kind === 'found') return { id: 'found', action: 'watch', label: 'Watch the grip the search found', say: `A search found a grip that ends inside ${under}. Next: watch it, from the same start and under the same rules.` };
+    if (h && h.kind === 'found') return { id: 'found', action: 'watch', label: 'Watch the grip the search found', say: (h.met === false ? `A search found a grip that ends closer to the centre, still outside ${under}.` : `A search found a grip that ends inside ${under}.`) + ' Next: watch it, from the same start and under the same rules.' };
     if (x.act === 'run' && x.before === true) return { id: 'regressed', action: 'grip', label: 'Go back to the grip that passed', say: `Worse: the last grip passed under ${under}, and this one fails.` };
     if (x.carried && h && h.kind !== 'install') { const step = over('carried', `This challenge was carried here to be tried: the grip on show fails under ${under}.`); if (step) return step; }
     if (x.act === 'run' && x.before === false) return over('no-improvement', mine ? `No improvement: this grip fails under ${under}, and so did the last one.` : 'No improvement: this grip fails as well, and this copy holds no other recording of this cell.') || (mine

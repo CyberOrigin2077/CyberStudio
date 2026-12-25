@@ -350,6 +350,43 @@ const watched = r => seen.has(r.id + ':recorded') || seen.has(r.id + ':computed'
 const other = () => !C.pair ? null : run.found ? (back && !back.found ? back : C.runs[0]) : C.runs[(C.runs.indexOf(run) + 1) % C.runs.length];
 // A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
 const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
+// A recording keeps one decimal. A distance next to the circle is said with as many decimals as it takes to show
+// which side of the line it is on.
+const tight = mm => far(mm, mm === circle ? 1 : [1, 2].find(n => Number(mm.toFixed(n)) !== circle) || 3);
+// What this machine measured at full precision, by run: by a task that solved this cell, or by the one simulation
+// that is asked for when a recorded number reads exactly on the line of the circle. An entry without a number is
+// a question that has not been answered yet.
+const exact = new Map();
+const onLine = () => !!rep && rep.cell.final_xy_mm === circle;
+const settling = () => onLine() && exact.has(run.id) && exact.get(run.id).final_xy_mm == null && !exact.get(run.id).failed;
+function sharp(id, doc) {
+  const p = exact.get(id);
+  if (p && p.final_xy_mm != null && doc && doc.cell && doc.cell.final_xy_mm !== p.final_xy_mm && Math.abs(doc.cell.final_xy_mm - p.final_xy_mm) <= 0.15) {
+    p.was = doc.cell.final_xy_mm;
+    Object.assign(doc.cell, { final_xy_mm: p.final_xy_mm, final_speed_mm_s: p.final_speed_mm_s });
+  }
+  return doc;
+}
+function know(id, p) { exact.set(id, p); sharp(id, loaded.get(id)); if (run && run.id === id) sharp(id, rep); }
+// A task that solved this cell measured the grip it started from and the grip it found at full precision.
+function learn() {
+  if (!T || T.mode !== 'cell' || T.challenge !== C.id) return;
+  for (const [id, v] of [[T.start.run, T.baseline], [T.best && T.best.run, T.best]])
+    if (id && v && v.trial && (exact.get(id) || {}).final_xy_mm == null) know(id, { final_xy_mm: v.cell.final_xy_mm, final_speed_mm_s: v.cell.final_speed_mm_s, by: 'task' });
+}
+// A rounded number on the line decides nothing. Where this copy can simulate, the end is measured once more.
+function settle() {
+  const id = run.id;
+  if (!live() || !onLine() || exact.has(id)) return;
+  exact.set(id, {});
+  ask(`/api/play/exact?c=${C.ref}&run=${encodeURIComponent(id)}`).then(p => know(id, { final_xy_mm: p.final_xy_mm, final_speed_mm_s: p.final_speed_mm_s, by: 'asked' }), () => exact.set(id, { failed: true }))
+    .then(() => {
+      if (!run || run.id !== id) return;
+      const tail = log[log.length - 1];
+      if (tail && tail.ok != null && revealed()) tail.ok = Challenge.judge(rep.cell, C.success, circle).ok;
+      paint(); render(); keep();
+    });
+}
 const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
 const under = mm => mm === official ? `the ${official} mm circle of the level` : `a ${mm} mm circle`;
 // A browser may refuse storage. Then nothing is kept, and the page works as on a first visit.
@@ -483,6 +520,7 @@ function put(doc) {
   if (pictures) { $('still').alt = `Pictures of the recorded run: ${run.label.toLowerCase()}`; for (const f of stills.runs[run.id].files) new Image().src = f; }
   $('notice').hidden = !note; $('notice').textContent = note;
   document.body.dataset.twin = twin ? '3d' : pictures ? 'pictures' : 'none';
+  learn(); sharp(run.id, doc);
   outline(); phases();
 }
 function entry(e) { log.push(e); }
@@ -522,7 +560,8 @@ async function choose(next, opts = {}) {
   try { doc = await recorded(next); } catch (e) { if (mine === shown) missing(next, opts, e); }
   main.disabled = false;
   if (mine !== shown || !doc) return;
-  before = !opts.first && rep && revealed() ? { id: run.id, cell: rep.cell } : null;
+  // The same grip chosen again is not its own last grip: what was on show before it stays what it is compared with.
+  if (run !== next || opts.first) before = !opts.first && rep && revealed() ? { id: run.id, cell: rep.cell } : null;
   if (run && run !== next) back = run;
   run = next; source = next.found ? 'computed' : 'recorded'; act = 'run'; led = opts.instant ? 'resume' : opts.first ? (relay ? 'link' : 'auto') : 'grip';
   put(doc);
@@ -547,6 +586,7 @@ async function again() {
     const t0 = performance.now(), doc = await ask(`/api/play/replay?run=${encodeURIComponent(run.id)}&rung=${C.condition.rung}&start=${C.condition.start}`), ms = performance.now() - t0;
     if (mine !== shown) return;
     const names = { lift_mm: 'lift', error_max_mm: 'off the path', turn_max_deg: 'turn', final_xy_mm: 'from the centre', final_speed_mm_s: 'speed at the end' };
+    sharp(run.id, doc);
     const diff = Object.keys(names).filter(k => was.cell[k] !== doc.cell[k]).map(k => `${names[k]} ${was.cell[k]} → ${doc.cell[k]}`);
     source = 'computed'; act = 'run'; led = 'auto'; before = null; seen.delete(key());
     put(doc);
@@ -593,7 +633,7 @@ function measured(doc) {
   return { c, v, need, lim, rest, turned, moving, rows: [
     ['Lifted', v.lifted, `rose ${c.lift_mm} mm`, `needs ${need.toFixed(0)} mm`, ck.lifted.what],
     ['Carried', v.carried, turned ? `turned ${c.turn_max_deg.toFixed(0)}°` : `${far(c.error_max_mm, 1)} off`, turned ? `limit ${ck.carried.turn_max_deg}°` : `limit ${lim} mm`, ck.carried.what],
-    ['In the circle', v.placed, moving ? `${c.final_speed_mm_s.toFixed(0)} mm/s` : `${far(c.final_xy_mm, 1)} off`, moving ? `limit ${rest} mm/s` : `circle ${circle} mm`, ck.placed.what]] };
+    ['In the circle', v.placed, moving ? `${c.final_speed_mm_s.toFixed(0)} mm/s` : `${tight(c.final_xy_mm)} off`, moving ? `limit ${rest} mm/s` : `circle ${circle} mm`, ck.placed.what]] };
 }
 // The explanation comes with the run, and is the one the chat, an agent and the command line give: for each check
 // the step at which the run first breaks it, what was measured, what may be behind it (a guess, and marked as
@@ -602,8 +642,10 @@ const explained = () => (rep && rep.explain) || (run && run.explain) || null;
 function where() {
   const m = measured(rep), E = explained();
   if (m.v.ok || !E) return null;
-  const check = !m.v.lifted ? 'lifted' : !m.v.carried ? 'carried' : 'placed', part = E.by_check[check], at = part.moment;
-  return { check, step: at.step == null ? null : Math.min(at.step, rep.steps - 1), text: at.say, located: at.located, causes: part.causes };
+  const check = !m.v.lifted ? 'lifted' : !m.v.carried ? 'carried' : 'placed', part = E.by_check[check], at = part.moment, p = exact.get(run.id);
+  // The sentence came with the rounded number. Where the end was measured exactly, it says that number.
+  const text = check === 'placed' && p && p.was != null ? at.say.replace(`lies ${p.was} mm`, `lies ${tight(m.c.final_xy_mm)}`) : at.say;
+  return { check, step: at.step == null ? null : Math.min(at.step, rep.steps - 1), text, located: at.located, causes: part.causes };
 }
 // Stand on one step of the run on show.
 function locate(k) { setPlaying(false); seek(k * rep.step_s); document.body.dataset.located = String(k); bring('stage'); }
@@ -686,7 +728,11 @@ function banner() {
 // The task runs in the program behind this page, not in the page. The page asks how far it is, so a refresh or
 // a second tab finds the same task, and a task an AI app started over MCP shows up here as well.
 const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
-const PHASE = { baseline: 'measuring the version it starts from', search: 'trying candidates', recheck: 'checking the best one again on the whole grid', done: 'done' };
+const PHASE = { baseline: 'measuring the version it starts from', measure: 'measuring this cell at full precision', search: 'trying candidates', confirm: 'measuring the best candidate again',
+  recheck: 'checking the best one again on the whole grid', done: 'done' };
+const EVID = { verified_simulation: 'measured twice in simulation, and the two measurements agree', unverified: 'measured once in simulation, not confirmed by a second measurement',
+  inconclusive: 'measured twice in simulation, and the two measurements disagree' };
+const mm2 = t => t ? (t.final_xy_m * 1000).toFixed(2) + ' mm' : 'not measured';
 let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
 // What a search climbs: `cell` is this cell under the circle on the page, `grid` is the whole level. The page
 // opens on the first, because the page is about this one challenge.
@@ -704,7 +750,7 @@ const mine = new Set();
 const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
 async function post(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
-  if (!res.ok || !out || out.error) { const e = new Error(out && out.error || url + ' · HTTP ' + res.status); e.busy = out && out.busy; throw e; }
+  if (!res.ok || !out || out.error) { const e = new Error(out && out.error || url + ' · HTTP ' + res.status); e.busy = out && out.busy; e.code = out && out.code; throw e; }
   return out;
 }
 // The version a task found, and the version that is kept, can be watched like a recorded grip.
@@ -757,12 +803,18 @@ function hand() {
   if (!live() || elsewhere || !run) return null;
   const here = T && T.challenge === C.id, same = here && T.goal.circle_mm === circle;
   if (here && T.state === 'running') return { kind: 'running' };
-  if (same && T.best && T.best.verdict.ok && T.best.run !== run.id && all().some(r => r.id === T.best.run)) return { kind: 'found', run: T.best.run };
-  const offered = plan ? plan.offered : [{ rollouts: 300, about_s: 14 }];
-  if (same && T.mode === 'cell' && T.exit === 'budget_reached' && !T.result.goal_met) {
-    const more = offered.find(o => o.rollouts > T.grant.rollouts);
-    return more ? { kind: 'more', ...more } : null;
+  if (same && T.best && T.result && T.result.improved && T.best.run !== run.id && all().some(r => r.id === T.best.run)) return { kind: 'found', run: T.best.run, met: T.best.verdict.ok };
+  // A search here shifts the wrist at the release. A grip that drops the piece before that is not one it can
+  // repair, so the grip that only misses the circle is named first. Nothing is switched before the visitor says so.
+  const v = rep ? Challenge.judge(rep.cell, C.success, circle) : null;
+  if (v && !(v.lifted && v.carried)) {
+    const near = all().find(r => { const d = r.id !== run.id && loaded.get(r.id), w = d && Challenge.judge(d.cell, C.success, circle); return w && w.lifted && w.carried; });
+    if (near) return { kind: 'closer', run: near.id, name: nameOf(near) };
   }
+  const offered = plan ? plan.offered : [{ rollouts: 300, about_s: 14 }];
+  // A search that found nothing better from this grip under this circle would end the same way again.
+  if (same && T.mode === 'cell' && T.start.run === run.id && T.state !== 'stopped' && !(T.result && T.result.improved)) return null;
+  if (same && T.best && T.best.run === run.id && !T.best.verdict.ok) return { kind: 'more', ...offered[0] };
   return { kind: 'start', ...offered[0] };
 }
 // The sentence for an AI app that is connected over MCP: this cell, this circle, this grip, and a budget.
@@ -786,7 +838,10 @@ function agentDraw() {
     const p = T.progress, tail = T.events[T.events.length - 1];
     $('agent-bar').style.width = (100 * Math.min(1, p.rollouts / p.of)).toFixed(1) + '%';
     $('agent-meter').setAttribute('aria-valuenow', p.rollouts);
-    $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried · ${PHASE[p.phase] || p.phase}`;
+    $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried` + (p.round ? ` · round ${p.round}` : '')
+      + ` · ${T.stopping ? (p.in_flight ? 'stop asked: finishing the measurement of the grid that had started' : 'stop asked') : PHASE[p.phase] || p.phase}`;
+    const ev = T.evidence, lead = $('agent-best');
+    if (lead) lead.textContent = ev && ev.best ? `Best landing ${mm2(ev.best)} · Target ${T.goal.circle_mm} mm` : `Target ${T.goal.circle_mm} mm · this cell is not measured yet`;
     $('agent-last').textContent = tail && tail.what !== 'allowed' ? tail.say : 'Nothing measured yet.';
   }
   // The one next step of the page depends on the task: it is said again when the task changes.
@@ -802,7 +857,8 @@ function agentIdle() {
   const from = plan.from && plan.from !== 'reference' && all().find(r => r.id === plan.from);
   return [
     targetLine(circle, plan.start.run),
-    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside ${goalSay(circle)} in this cell, lifted and carried. `, el('b', { text: 'May change: ' }), 'the grip only. ', el('b', { text: 'Starts from: ' }),
+    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside ${goalSay(circle)} in this cell, lifted and carried. `, el('b', { text: 'May change: ' }),
+      mode === 'cell' ? 'the grip only, and only where the wrist is at the release. ' : 'the grip only. ', el('b', { text: 'Starts from: ' }),
       (from ? `the grip on show (${nameOf(from)})` : plan.start.what) + '.']),
     el('div', { class: 'btns', id: 'agent-modes', role: 'group', 'aria-label': 'What the search climbs' }, plan.modes.map(m => el('button', { type: 'button', 'data-mode': m.id, 'aria-pressed': String(m.id === mode), text: m.label,
       onclick: () => { mode = m.id; agentDraw(); } }))),
@@ -819,6 +875,7 @@ function agentRunning() {
     targetLine(T.goal.circle_mm, T.start.run),
     el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` }),
     el('p', { class: 'fine', id: 'agent-goal', text: `Goal: the piece inside ${goalSay(T.goal.circle_mm)} in this cell. It searches ${T.searches || 'the whole grid'}.` }),
+    T.mode === 'cell' && el('p', { id: 'agent-best', 'aria-live': 'polite' }),
     el('div', { class: 'meter', id: 'agent-meter', role: 'progressbar', 'aria-label': 'Simulations used', 'aria-valuemin': 0, 'aria-valuemax': T.grant.rollouts }, [el('b', { id: 'agent-bar' })]),
     el('p', { id: 'agent-progress' }),
     el('p', { class: 'fine', id: 'agent-last' }),
@@ -828,7 +885,9 @@ function agentRunning() {
 }
 function agentDone() {
   const b = T.baseline, best = T.best, r = T.result || {}, sp = T.spent, run0 = best && finds.find(x => x.id === best.run), isKept = !!(best && held && held.run === best.run);
-  const cellSay = x => [x.verdict.ok ? 'PASS' : 'FAIL', el('small', { text: far(x.cell.final_xy_mm, 1) + ' from the centre' })], lost = r.lost || [], gained = r.gained || [];
+  // A task that solved this cell judged it on what was measured, so the landing is shown to a hundredth.
+  const ev = T.evidence, rounds = ev && ev.rounds || [];
+  const cellSay = x => [x.verdict.ok ? 'PASS' : 'FAIL', el('small', { text: far(x.cell.final_xy_mm, ev ? 2 : 1) + ' from the centre' })], lost = r.lost || [], gained = r.gained || [];
   const keptRun = !best && held && !held.original ? finds.find(x => x.id === held.run) : null;
   const firstSay = x => x.first_violation ? [x.first_violation.name, el('small', { text: x.first_violation.measured })] : ['None', el('small', { text: 'every check holds' })];
   const where = ([rung, start]) => `friction ${L.score.pad_friction[rung].toFixed(2)} · start ${start + 1}`;
@@ -843,7 +902,12 @@ function agentDone() {
     ]),
     lost.length ? el('p', { class: 'fine' }, [el('button', { type: 'button', class: 'link', id: 'agent-lost-toggle', 'aria-expanded': String(lostOpen), text: lostOpen ? 'Hide the cells it lost' : `See the ${lost.length} ${lost.length === 1 ? 'cell' : 'cells'} it lost`, onclick: () => { lostOpen = !lostOpen; agentDraw(); } })]) : null,
     lost.length && lostOpen ? el('ul', { id: 'agent-lost' }, lost.map(c => el('li', { text: where(c) + ' · passed before, fails now' }))) : null,
-    el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.` }),
+    ev && ev.best && el('p', { id: 'agent-evidence', text: `Best landing ${mm2(ev.best)} · Target ${T.goal.circle_mm} mm · it started at ${mm2(ev.baseline)}. Evidence: ${EVID[ev.status] || ev.status}.` }),
+    rounds.length ? el('details', { id: 'agent-rounds' }, [el('summary', { text: `${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'}: what each one was decided from, and what it measured` }),
+      el('ul', {}, rounds.map(x => el('li', { text: `Round ${x.round}, decided from ${x.observed}: ${x.done} of ${x.asked} candidates from ${x.parent === 'best' ? 'the best version so far' : 'the version it started from'} (${x.parent_trial}), `
+        + `${x.direction === 'axis' ? 'each wrist axis in turn' : 'points around it'}, ${x.step_scale} steps. Best before ${x.best_before}, after ${x.best_after}${x.progress ? '' : ': no closer'}.` })))]) : null,
+    el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, `
+      + (ev ? `${sp.search} for candidates, ${sp.goal_checks} for this cell at full precision` : `${sp.search + sp.goal_checks} for candidates`) + `, ${sp.recheck} for the final check.` }),
     el('div', { class: 'btns' }, [
       run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => seeFound(run0) }),
       keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
@@ -856,6 +920,7 @@ function agentDone() {
       : best && r.improved ? 'Not kept yet. Nothing was overwritten: the version you had is still the kept one.'
       : best ? 'No better version was found, so there is nothing to keep. Nothing was overwritten: the version you had is still the kept one.'
       : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
+      : ev ? 'Nothing was overwritten. The search is repeatable: the same request ends the same way.'
       : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
   ].filter(Boolean);
 }
@@ -970,7 +1035,8 @@ $('pack-file').onchange = packPicked;
 
 /* ---------- what the page says ---------- */
 function render() {
-  const m = measured(rep), c = m.c, ck = C.success, a = C.adjustable[0], known = revealed(), v = m.v, off = Challenge.judge(c, ck), custom = circle !== official;
+  learn(); settle();
+  const m = measured(rep), c = m.c, ck = C.success, a = C.adjustable[0], known = revealed() && !settling(), v = m.v, off = Challenge.judge(c, ck), custom = circle !== official;
   const box = $('verdict');
   box.dataset.state = !known ? 'pending' : v.ok ? 'pass' : 'fail';
   $('word').textContent = !known ? '?' : v.ok ? 'PASS' : 'FAIL';
@@ -979,8 +1045,16 @@ function render() {
   $('why').replaceChildren(...(!known ? ['Does the piece end inside the circle? The verdict shows when the hand is done. ', el('button', { type: 'button', class: 'link', id: 'skip', text: 'Skip to the end', onclick: finish })]
     : [!v.lifted ? `The piece rose ${c.lift_mm} mm and had to rise ${m.need.toFixed(0)} mm, so it was not lifted. It came to rest ${far(c.final_xy_mm, 1)} from the centre of the circle.`
       : !v.carried ? (m.turned ? `Lifted, then it turned ${c.turn_max_deg.toFixed(0)}° in the fingers. The limit is ${ck.carried.turn_max_deg}°.` : `Lifted, then lost on the way: it got ${far(c.error_max_mm, 1)} off the recorded path. The limit is ${m.lim} mm.`)
-      : !v.placed ? (m.moving ? `Carried, and still moving at ${c.final_speed_mm_s.toFixed(0)} mm/s at the end. The limit is ${m.rest} mm/s.` : `Carried, then set down ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`)
-      : `Lifted, carried, and at rest ${far(c.final_xy_mm, 1)} from the centre. The circle allows ${circle} mm.`]));
+      : !v.placed ? (m.moving ? `Carried, and still moving at ${c.final_speed_mm_s.toFixed(0)} mm/s at the end. The limit is ${m.rest} mm/s.` : `Carried, then set down ${tight(c.final_xy_mm)} from the centre. The circle allows ${circle} mm.`)
+      : `Lifted, carried, and at rest ${tight(c.final_xy_mm)} from the centre. The circle allows ${circle} mm.`]));
+  // A number on the line of the circle: said as measured again, as being measured, or as what a recording cannot settle.
+  const sure = exact.get(run.id) || {};
+  box.dataset.exact = settling() ? 'asking' : sure.by === 'asked' && sure.was === circle ? 'asked' : sure.final_xy_mm != null ? 'known' : onLine() ? 'rounded' : '';
+  if (settling()) { $('word').textContent = '…'; $('why').replaceChildren('The recorded number reads exactly on the line of this circle. This machine is measuring the end once more to place it.'); }
+  else if (known && v.lifted && v.carried && !m.moving) {
+    if (box.dataset.exact === 'asked') $('why').append(` The recording keeps one decimal and reads ${far(sure.was, 1)}, on the line. This machine measured the end once more to place it: one simulation.`);
+    else if (box.dataset.exact === 'rounded') $('why').append(' The recording keeps one decimal, so this number is on the line' + (live() ? '.' : ': the app on your own machine measures it exactly.'));
+  }
   // Where it fails: a red tick on the track, a sentence, and one click to stand on that moment.
   const at = known ? where() : null, tick = $('lost');
   tick.hidden = !(at && at.step != null);
@@ -1014,11 +1088,13 @@ function render() {
     : [el('b', { text: run.label + '.' }), ' ' + C.gap]));
 
   const input = $('circle-mm');
-  Object.assign(input, { min: a.min, max: a.max, value: circle, disabled: !known });
+  // While a number on the line is measured once more the slider stays usable: a drag across that circle must not stop.
+  const shown = revealed();
+  Object.assign(input, { min: a.min, max: a.max, value: circle, disabled: !shown });
   $('circle-val').textContent = circle + ' mm' + (custom ? ' · yours' : ' · official');
   $('circle-val').className = custom ? 'yours' : '';
-  $('stricter').disabled = !known || !a.steps.some(x => x < circle);
-  $('reset').disabled = !known || !custom;
+  $('stricter').disabled = !shown || !a.steps.some(x => x < circle);
+  $('reset').disabled = !shown || !custom;
   $('reset').textContent = `Reset to ${official} mm`;
   // The line says what the last change was: after another grip it is no longer true that only the standard changed.
   $('circle-note').dataset.on = known && act === 'standard' ? '1' : '0';
@@ -1048,7 +1124,7 @@ function render() {
 // One next step, chosen from what just happened. The main button is that step. It is said again when a task
 // starts, ends or finds a grip, because then the next step is another one.
 function offer() {
-  const m = measured(rep), ck = C.success, known = revealed(), o = other(), od = o && loaded.get(o.id);
+  const m = measured(rep), ck = C.success, known = revealed() && !settling(), o = other(), od = o && loaded.get(o.id);
   handSig = JSON.stringify(hand());
   step = Challenge.next({ loaded: true, known, ok: m.v.ok, act, before: act === 'run' && before ? Challenge.judge(before.cell, ck, circle).ok : null, pair: !!C.pair,
     otherFails: !!(od && watched(o) && !Challenge.judge(od.cell, ck, circle).ok), circle, official, tighter: C.adjustable[0].steps.find(x => x < circle) ?? null,
@@ -1075,6 +1151,7 @@ function go() {
   else if (step.action === 'agent' && h && h.rollouts) { mode = 'cell'; budget = h.rollouts; $('agent').scrollIntoView(ease()); agentStart(); }
   else if (step.action === 'task') $('agent').scrollIntoView(ease());
   else if (step.action === 'watch' && h && h.run) seeFound(all().find(r => r.id === h.run));
+  else if (step.action === 'closer' && h && h.run) choose(all().find(r => r.id === h.run));
   else if (step.action === 'install') carry();
 }
 // A copy that cannot simulate hands the challenge to a machine that can: how to install the app, and the address

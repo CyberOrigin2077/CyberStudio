@@ -175,6 +175,10 @@ const SCREENS = [
   await waitFor(`document.body.dataset.verdict === 'fail'`, 5000);
   await ev(`document.getElementById('reset').click()`);
   check('what is changed there is the visitor\'s own, and the address still holds what was sent', await ev(`[document.body.dataset.circle, document.getElementById('relay').dataset.same, new URLSearchParams(location.search).get('sent'), Events.log.map(e => e.name).join(',')].join(' ')`) === '40 0 random-search~10 relay_open,result_viewed', await ev(`location.search`));
+  await ev(`setCircle(12)`);
+  check('a recorded number that reads on the line of the circle is said as that, where nothing can measure it again', await ev(`[document.body.dataset.verdict, document.getElementById('verdict').dataset.exact,
+        / The recording keeps one decimal, so this number is on the line: the app on your own machine measures it exactly\\.$/.test(document.getElementById('why').textContent)].join(' ')`) === 'pass rounded true', await ev(`document.getElementById('why').textContent`));
+  await ev(`document.getElementById('reset').click()`);
   await sleep(800);
   check('the first screen asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   const cell = await ev(`C.condition.rung + '-' + C.condition.start`), ref = await ev(`C.id`);

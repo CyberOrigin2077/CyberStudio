@@ -110,16 +110,17 @@ def reproduce(level: Level, found: Dict[str, Any], source: Optional[Dict[str, An
     return {"reply": reply, "action": _action(found, "reproduce", simulations=score["rollouts"], run=got["run"], attempt=got["attempt"]["id"])}
 
 
-def explain(level: Level, found: Dict[str, Any], circle_mm: Any = None) -> Dict[str, Any]:
+def explain(level: Level, found: Dict[str, Any], circle_mm: Any = None, run: Any = None) -> Dict[str, Any]:
     """Which check fails first, where in the rollout, and what may be behind it. The explanation is the one every
-    surface shows (see play/explain.py): measured numbers, guesses marked as guesses, and what is not available."""
-    kept = attempts.kept(level, found["id"])
+    surface shows (see play/explain.py): measured numbers, guesses marked as guesses, and what is not available.
+    `run` is the grip a page had on show when it asked; without one it is the version kept."""
+    run = str(run or attempts.kept(level, found["id"])["run"])
     try:
-        doc = explaining.for_run(level, found["id"], kept["run"], circle_mm)
+        doc = explaining.for_run(level, found["id"], run, circle_mm)
     except PlayError as exc:
         return {"reply": f"There is nothing to explain yet: {exc} Say \"reproduce\" first. Nothing was run.", "action": _action(found, "explain")}
     first = doc["first_violation"]
-    lines = [f"What was observed with {_label(kept['run'])} in {doc['say'][0]}"]
+    lines = [f"What was observed with {_label(run)} in {doc['say'][0]}"]
     lines += ["• " + (line.replace(f": {first['name']}:", f": **{first['name']}**:", 1) if first and line.startswith("First check") else line) for line in doc["say"][1:]]
     if first:
         lines.insert(-1, "• What can change: the policy only. Say \"improve with at most 600 simulations\" to search for a better one inside that budget.")
@@ -206,22 +207,30 @@ def compare(level: Level, found: Dict[str, Any]) -> Dict[str, Any]:
     return {"reply": "\n".join(lines), "action": _action(found, "compare", offers=offers(level, found["id"], last), **extra)}
 
 
-def improve(level: Level, found: Dict[str, Any], limits: Dict[str, Any], source: Optional[Dict[str, Any]], key: Any = None) -> Dict[str, Any]:
+def improve(level: Level, found: Dict[str, Any], limits: Dict[str, Any], source: Optional[Dict[str, Any]], key: Any = None,
+            goal: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """`goal` is what the page had on show when it asked: the grip to start from and the circle. A circle the
+    message itself says wins over it. The plan and the task read the same two, so what was proposed is what runs."""
     missing = _needs_physics()
     if missing:
         return {"reply": f"Nothing was run: {missing}", "action": _action(found, "improve", error="physics_missing")}
+    goal = goal or {}
+    circle = goal.get("circle_mm") if limits.get("circle_mm") in (None, "") else limits["circle_mm"]
+    start_run = goal.get("run") or None
     try:
         if limits.get("rollouts") in (None, ""):
-            plan = task.plan(level, found["id"], circle_mm=limits.get("circle_mm"), candidates=limits.get("candidates"))
+            plan = task.plan(level, found["id"], circle_mm=circle, candidates=limits.get("candidates"), start_run=start_run)
             offers = ", ".join(f"{o['rollouts']} (about {o['about_s']} s here)" for o in plan["offered"])
+            given = [o["rollouts"] for o in plan["offered"]]
+            example = task.DEFAULT_ROLLOUTS if task.DEFAULT_ROLLOUTS in given or not given else given[0]
             reply = "\n".join([
                 f"I can look for a better policy on `{found['ref']}`, and I need a budget from you first. Nothing was run.",
                 f"• {plan['say']}",
-                f"• Give a budget in simulations: {offers}. For example: \"improve with at most {task.DEFAULT_ROLLOUTS} simulations\".",
+                f"• Give a budget in simulations: {offers}. For example: \"improve with at most {example} simulations\".",
                 f"• {plan['runs_in']}",
             ])
             return {"reply": reply, "action": _action(found, "improve", needs="grant", plan=plan)}
-        got = task.start(level, found["id"], limits["rollouts"], circle_mm=limits.get("circle_mm"), candidates=limits.get("candidates"), source=source, key=key)
+        got = task.start(level, found["id"], limits["rollouts"], circle_mm=circle, candidates=limits.get("candidates"), start_run=start_run, source=source, key=key)
     except task.Busy as exc:
         return {"reply": f"Nothing was started: {exc}", "action": _action(found, "improve", error="busy", task=exc.task)}
     except PlayError as exc:
@@ -263,21 +272,25 @@ def stop(level: Level, found: Optional[Dict[str, Any]] = None) -> Dict[str, Any]
     return {"reply": reply, "action": {**action, "task": got["id"], "challenge": got["ref"]}}
 
 
-def act(found: Dict[str, Any], parsed: Dict[str, Any], source: Optional[Dict[str, Any]] = None, key: Any = None) -> Dict[str, Any]:
-    """Do the one thing a message asks for on a challenge. `parsed` comes from `intent.parse`."""
+def act(found: Dict[str, Any], parsed: Dict[str, Any], source: Optional[Dict[str, Any]] = None, key: Any = None,
+        goal: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Do the one thing a message asks for on a challenge. `parsed` comes from `intent.parse`. `goal` holds the grip
+    (`run`) and the circle (`circle_mm`) the page had on show; explaining and improving read them."""
     level = load_level(found["level"])
     intent = parsed["intent"]
+    goal = goal or {}
     try:
         if intent == "reproduce":
             return reproduce(level, found, source)
         if intent == "explain":
-            return explain(level, found, parsed["constraints"].get("circle_mm"))
+            said = parsed["constraints"].get("circle_mm")
+            return explain(level, found, goal.get("circle_mm") if said is None else said, goal.get("run"))
         if intent == "keep":
             return keep(level, found, source)
         if intent == "compare":
             return compare(level, found)
         if intent == "improve":
-            return improve(level, found, parsed["constraints"], source, key)
+            return improve(level, found, parsed["constraints"], source, key, goal)
         if intent == "undo":
             return undo(level, found, source)
         if intent == "stop":
