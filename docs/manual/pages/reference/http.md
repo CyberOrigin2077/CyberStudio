@@ -49,12 +49,15 @@ These need no body. The ones that simulate need `numpy` and `mujoco`. All of the
 | `GET /api/play/challenge` | `c` | Without `c`, the cells that can be opened as one challenge. With `c`, that challenge. A reference this copy cannot open is answered with `404` and the reason, never with another challenge |
 | `GET /api/play/policy` | `run` | The policy of a run kept here, as data. Without `run`, the reference: a policy that changes nothing |
 | `GET /api/play/replay` | `run`, `start`, `rung` | One rollout to watch: the frames, the checks and the verdict, at one start and one rung of the friction ladder |
+| `GET /api/play/explain` | `c`, `run`, `circle` | Why one version fails one challenge: the three checks, the first one that fails, the step where it breaks, the possible causes marked as guesses, and what a rollout does not sample. Without `run`, the version that is kept |
 | `GET /api/play/board` | | The board of this machine. Every entry is played again |
 | `GET /api/play/public` | | The public board, or where it would be and why it cannot be read |
 | `GET /api/play/attempts` | `c`, `body` | Every score made here for a challenge, and the version that is kept |
 | `POST /api/play/run` | `policy` or `run`, `c` | Score a policy written as data on the whole grid. Returns the run, the score and the file of its certificate |
 | `POST /api/play/search` | `rollouts`, `seed`, `policy` or `run`, `c` | A random search for a policy, at most 1,500 rollouts, then a score of what it found |
 | `POST /api/play/submit` | `policy` or `run`, `author`, `public` | Enter a policy on the board of this machine. With `public`, return the link of an entry and post nothing |
+| `POST /api/play/pack` | `c`, `run`, `circle_mm` | One result as a challenge package: the name of the file, its hash and its bytes in `data_base64`, for the page to save. A version with no score here yet is scored first. Nothing is sent |
+| `POST /api/play/pack/check` | `data_base64`, `rerun` | Check a package someone handed over. It is read first; with `rerun` the policy is played again here. `state` is `reproduced`, `differs`, `not_checked` or `refused`, with `reason`, `say` and the steps. Nothing in a package is executed |
 
 ## Tasks with a budget
 
@@ -63,11 +66,11 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 | Address | Arguments | What it answers |
 |---|---|---|
 | `GET /api/play/task/plan` | `c`, `rollouts`, `candidates`, `circle_mm`, `start_run`, `body` | What a task would do, said before it is allowed: the goal, what may change, where it starts, the budgets on offer. Nothing runs |
-| `GET /api/play/task` | `id`, or `c` and `body` | One task by its id, or the last task of a challenge with the task that is running now and the version that is kept |
+| `GET /api/play/task` | `id`, or `c` and `body` | One task by its id, or the last task of a challenge with the task that is running now and the version that is kept. With both `id` and `c`, that task of that challenge, and for a finished one the steps on offer: keep the new version, go back one version, try again |
 | `POST /api/play/task` | `c`, `rollouts`, `key`, `candidates`, `circle_mm`, `seed`, `start_run`, `body` | Start a task. The same `key` returns the same task and starts nothing. `409` with `busy` when another challenge has a task running |
 | `POST /api/play/task/stop` | `id` | Stop a running task. What it finished is kept |
 | `POST /api/play/task/resume` | `id` | Go on inside the same grant, with what is left of it |
-| `POST /api/play/keep` | `c`, `run`, `task`, `body` | Make one run the version this challenge starts from |
+| `POST /api/play/keep` | `c`, `run`, `task`, `body` | Make one run the version this challenge starts from. With `task`, a version that task found to be no better is refused |
 | `POST /api/play/undo` | `c`, `body` | Go back one version. The one before was not deleted |
 
 ## Hand attributes
@@ -104,8 +107,8 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 | `POST /api/skills/install` | `body`, `skill_id` | Install a skill package into a body |
 | `POST /api/practice` | `body`, `skill_id`, `seed`, `rounds`, `trials_per_round`, `backend` | Practice. Writes the report, the memory and the certificate |
 | `POST /api/ingest_eval` | `body`, `skill_id`, `log`, `checkpoint` | Read an evaluation log of a physics training back in |
-| `POST /api/chat` | `body`, `message`, `challenge`, `intent`, `grant`, `key` | The chat of the workspace. With a challenge it does six things: reproduce, explain, improve, compare, undo, stop |
-| `POST /api/real_eval` | `body`, `skill_id`, `requester` | Write a local ticket. Nothing is sent anywhere |
+| `POST /api/chat` | `body`, `message`, `challenge`, `intent`, `grant`, `key` | The chat of the workspace. With a challenge it does seven things: reproduce, explain, improve, compare, keep, undo, stop |
+| `POST /api/real_eval` | `body`, `skill_id`, `requester` | Export a real-robot test package: a local file. Nothing is sent anywhere |
 | `POST /api/feishu_report` | `body`, `user_id` | Send the report through the optional chat channel, when one is set up on this machine |
 | `GET /api/clip` | `body` | The last clip recorded for a body, as a download |
 | `POST /api/clip` | `body`, `label` | Save a clip. The body of the request is the video itself, not JSON |

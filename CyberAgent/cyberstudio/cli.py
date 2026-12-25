@@ -233,8 +233,18 @@ def _cmd_ingest(args) -> int:
 
 
 def _cmd_verify(args) -> int:
-    cert = json.loads(Path(args.cert).read_text(encoding="utf-8"))
     st = _style(args)
+    from .play import pack
+    if pack.is_package(args.cert) or str(args.cert).endswith(pack.SUFFIX):
+        # A challenge package: read in memory and played again as data. Nothing in it is executed.
+        from . import __version__
+        from .play import view
+        if not args.no_run and sys.stderr.isatty() and not args.json:
+            print("Reading the package, then playing its policy again on the whole grid ...", file=sys.stderr)
+        out = pack.check_file(args.cert, rerun=not args.no_run, source={"via": "cli", "client": "cyberstudio-cli", "client_version": __version__})
+        _print(out) if args.json else _show(view.check_view(st, out, args.cert))
+        return 0 if out["state"] in ("reproduced", "not_checked") else 1
+    cert = json.loads(Path(args.cert).read_text(encoding="utf-8"))
     if isinstance(cert, dict) and str(cert.get("schema", "")).startswith("cyberstudio.play-cert/"):
         from .play import view
         from .play.level import require_physics
@@ -272,6 +282,22 @@ def _cmd_play(args) -> int:
             return 0
         b = play_board.board(level.id)
         _print(b) if args.json else _show(view.board_view(st, b))
+        return 0
+    if args.action in ("explain", "pack"):
+        # Both name one cell of the level and one version in it. `explain` reads a rollout that ships with the
+        # level, or plays one; `pack` scores a version first when it has no score here.
+        from .play import challenge as challenges
+        ref = args.challenge or challenges.builtin(level.id)["default"]
+        if args.action == "explain":
+            from .play import explain
+            out = explain.for_run(level, ref, args.file, args.circle)
+            _print(out) if args.json else _show(view.explain_view(st, out))
+            return 0
+        from .play import pack
+        if sys.stderr.isatty() and not args.json:
+            print("Packing; a version with no score on this machine is scored first ...", file=sys.stderr)
+        out = pack.write(level, ref, args.file, args.circle, out=args.out or ".", source=agent)
+        _print(out) if args.json else _show(view.pack_view(st, out))
         return 0
     require_physics()
     from .play import run
@@ -609,23 +635,29 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--body", default="Adam")
     p.set_defaults(fn=_cmd_ingest)
 
-    p = sub.add_parser("verify", help="Re-run a practice or a physics level from its certificate and compare the result")
-    p.add_argument("cert")
+    p = sub.add_parser("verify", help="Re-run a practice or a physics level from its certificate, or a challenge package, and compare the result")
+    p.add_argument("cert", help="A certificate (.json), or a challenge package (.challenge.zip) someone handed you")
+    p.add_argument("--no-run", action="store_true", help="A challenge package: check the file and its hashes only; play nothing")
     p.add_argument("--trust-code", action="store_true", help="Run the Python policy inside a physics certificate. Only for code you have read")
     p.add_argument("--json", action="store_true", help="Print the JSON result on a terminal too")
     p.set_defaults(fn=_cmd_verify)
 
     p = sub.add_parser("play", help="Physics level: run a policy of your own on a recorded grasp, in CPU MuJoCo")
-    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "clip", "board", "submit", "judge"],
+    p.add_argument("action", nargs="?", default="info", choices=["info", "run", "search", "explain", "pack", "clip", "board", "submit", "judge"],
                    help="info: the level and how to play (default). run: score a policy. search: random search for a starting point. "
+                        "explain: which check a version fails first on one challenge, where, and what is only a guess. "
+                        "pack: write one result on one challenge as a file another machine can check with `cyberstudio verify`. "
                         "clip: record one rollout as a short video file. board, submit: this machine's board, or the public one with --public. "
                         "judge: what the repository of the public board runs for each entry")
     p.add_argument("file", nargs="?", help="policy.json (data) or policy.py (code) for run and clip; policy.json for submit, or to continue a search from. "
-                                           "clip also takes the id of a run kept here, or nothing for the reference alone")
+                                           "clip, explain and pack also take the id of a run kept here or the name of one that ships with the level, or nothing")
     p.add_argument("--level", default="pinch")
     p.add_argument("--rollouts", type=int, default=600, help="How many rollouts a search may spend (the default takes about half a minute on a recent laptop)")
     p.add_argument("--seed", type=int, default=0, help="Seed of the search. The same seed gives the same policy")
-    p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json). clip: where to write the video")
+    p.add_argument("--challenge", default=None, help="explain, pack: the challenge, one cell of the level, for example pinch-2-1 (default: the one the first screen opens)")
+    p.add_argument("--circle", type=float, default=None, help="explain, pack: a smaller target circle than the level's own, in mm")
+    p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json). clip: where to write the video. "
+                                               "pack: a file or a folder (default: the folder you are in)")
     p.add_argument("--friction", type=float, default=None, help="clip: fingertip friction of the rollout. One the level does not score makes the clip a what-if")
     p.add_argument("--start", type=int, default=None, help="clip: which start, as the column of the grid counted from 1. Default: the most slippery rollout the policy holds and the reference does not")
     p.add_argument("--grams", type=float, default=None, help="clip: weigh the piece differently. A what-if, never part of a score")
@@ -713,6 +745,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .term import Style
         message = f"{exc.strerror}: {exc.filename}" if isinstance(exc, OSError) and exc.strerror and exc.filename else str(exc)
         print(f"{Style.detect(sys.stderr, no_color=args.no_color).bad('cyberstudio:')} {message}", file=sys.stderr)
+        if "during a rollout" in message:
+            # A rollout that breaks on another MuJoCo release than the level was recorded with is most often about the release.
+            from .play import software
+            other = software.other_release()
+            if other:
+                print(other["say"], file=sys.stderr)
         return 1
 
 

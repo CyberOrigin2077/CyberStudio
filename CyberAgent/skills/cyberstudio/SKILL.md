@@ -34,7 +34,7 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 9. `get_morning_report(body)`: the latest report as text, with its evidence level and attachments. Send it through whatever channel you have.
 10. `send_morning_report(body, user_id)`: send that report to Feishu through `lark-cli`, if a recipient is configured.
 11. `plan_physics_training(skill_id)`: the CyberMimic commands that train and evaluate a skill in physics simulation. They need Linux and an NVIDIA GPU. Do not claim you ran them.
-12. `submit_real_eval(skill_id)`: write a local ticket. Its status is `LOCAL_TICKET_ONLY`.
+12. `export_real_eval(skill_id)`: export a real-robot test package, a local file. Its status is `LOCAL_TICKET_ONLY`, and nothing is sent.
 13. `open_workspace(port=8791)`: start the local 3D workspace page if it is not running and return its URL (`url`). The same address serves the five screens of the flow from a recording to memory (`pipeline_url`) and the arena page (`arena_url`). A page started this way stops when your session ends.
 14. `get_arena(unit=None)`: the arena's rules, its known limits, the units that can be entered (each policy and `chain`) and the boards.
 15. `submit_to_arena(unit, body="Adam", author="", agent_model=None)`: enter a unit with the settings the body last practiced. The environment recomputes the score from the settings, so it cannot be chosen. For a physics result pass `physics_log` and `checkpoint`.
@@ -47,6 +47,10 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 22. `get_physics_board(level="pinch")`: this machine's board for the level. Every entry is played again on starts drawn from the policy itself.
 23. `submit_physics_policy(policy=None, run=None, author="", agent_model=None)`: enter a policy on that board.
 24. `record_physics_clip(policy=None, run=None, pad_friction=None, start=None, grams=None, compare=True, format=None)`: record one rollout as a short video file you can send, with a still of its last picture and a caption. The recording alone is on the left and the policy on the right. `grams`, or a friction the level does not score, makes it a what-if and never a score.
+25. `explain_physics_run(challenge, run=None, circle_mm=None)`: why one version fails one challenge: the three checks with what was measured, the first check that fails, the step where it breaks, and a link that opens the first screen on that step. Every cause in `causes` is a guess: report it as a guess and name what it rests on. `unavailable` lists what a rollout does not sample: say those are not available and never fill them in.
+26. `keep_physics_version(challenge, action="keep", run=None, body=None, agent_model=None)`: keep the version the last finished task found, or with `action="undo"` go back one version. Call it only when the person said so. A version its task found to be no better is refused. Nothing is deleted and nothing is simulated. The answer has the link that opens the same trial.
+27. `pack_physics_challenge(challenge, run=None, circle_mm=None, agent_model=None)`: export one result as a challenge package, a `.challenge.zip` with five JSON documents and no code, written on this machine. Nothing is sent: say exported, and let the person hand the file on.
+28. `check_physics_challenge(file, rerun=True, agent_model=None)`: check a package someone handed over. It is read, its hashes are compared, and with `rerun` the policy is played again here (63 simulations). `state` is `reproduced`, `differs`, `not_checked` or `refused`, and `say` is the sentence to pass on. Nothing in a package is executed.
 
 ## The physics level
 
@@ -59,6 +63,8 @@ The practice model above has no physics. The level `pinch` does: a three-finger 
 5. `record_physics_clip` writes a video of one rollout. Send the file with its `caption` through whatever channel you have.
 
 When the person names one challenge and a budget ("improve pinch-2-1 with 300 simulations"), use `start_physics_task` and read it with `get_physics_task` until the state is no longer `running`. Report the exit as it is written: `no_improvement`, `stopped` and `error` are not results of the hand, and a connection that works is not a task that succeeded. The page `/try` on this machine shows the same task while it runs.
+
+When it ends, give the person the comparison where they asked: both versions on the grid, the cells gained and lost, the first check that still fails, and the `open` link, which opens the same trial on the first screen. Then offer the three steps in these words: keep the new version, go back one version, try again. Keep nothing on your own, and never offer to keep a version that is no better.
 
 The skill `cyberstudio-hand` is the same level for an agent with a shell and no MCP: the `cyberstudio play` commands, and nothing else.
 
@@ -82,6 +88,6 @@ The skill `cyberstudio-hand` is the same level for an agent with a shell and no 
 - Arena season 0 runs on the practice model, whose best settings are published in the skill packages. It tests the pipeline. Do not present a place on it as an achievement, and do not resubmit near-identical settings to move up within the noise.
 - An arena entry's score is whatever the environment recomputes. Never state a score you did not get back from `submit_to_arena` or `get_arena`.
 - Physics entries are read from an evaluator log and are not re-run here. They sit on a separate board.
-- `submit_real_eval` only writes a local ticket file. Do not say a real robot ran anything.
+- `export_real_eval` only writes a local file. Say exported, never sent, and do not say a real robot ran anything.
 - Tactile readings are raw ADC contact-related observations, never calibrated forces.
 - Joint commands are clamped to CyberDex v1 limits.

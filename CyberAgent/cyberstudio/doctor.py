@@ -105,6 +105,12 @@ def _physics_check() -> Dict[str, str]:
             found.append(f"{name} {version(name)}")
         except PackageNotFoundError:
             found.append(name)
+    from .play import software
+    other = software.other_release()
+    if other:
+        # Scores are repeatable on one MuJoCo release. On another one they may not match the runs that ship.
+        return _check("Physics level", "warn", f"{', '.join(found)}: `cyberstudio play` runs here, and the runs that ship were recorded with MuJoCo {other['recorded']}",
+                      f"Another release can resolve a contact differently, and an older one may not read the model. `{other['install']}` installs the same one.")
     return _check("Physics level", "ok", f"{', '.join(found)}: `cyberstudio play` runs here. Its numbers are simulation only")
 
 

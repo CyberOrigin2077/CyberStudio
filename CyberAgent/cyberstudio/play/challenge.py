@@ -96,8 +96,11 @@ def describe(level: Level, rung: int, start: int) -> Dict[str, Any]:
             continue   # a rollout that is not there is not offered
         if doc.get("pad_friction") != spec["pad_friction"][rung] or doc.get("start") != start:
             continue   # made under other conditions than the cell it is filed under
+        from . import explain   # it reads this module, so it is loaded here and not at the top
         runs.append({"id": item["run"], **known[item["run"]], "replay": "/assets/play/" + item["file"], "kind": "recorded simulation",
-                     "cell": doc["cell"], "verdict": judge(doc["cell"], spec["checks"])})
+                     "cell": doc["cell"], "verdict": judge(doc["cell"], spec["checks"]),
+                     # For each check: the step at which this rollout breaks it, and what may be behind it, marked as a guess.
+                     "explain": explain.by_check(level, doc["cell"], explain.series_of(doc))})
     ref = f"{level.id}-{rung}-{start}"
     full = f"{ref}@{version(level)}"
     failing = next((r["id"] for r in runs if not r["verdict"]["ok"]), None)

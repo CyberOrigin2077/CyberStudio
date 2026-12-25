@@ -49,7 +49,7 @@ Tutorials for this part: [Connect an AI agent](../tutorials/connect-agent.md) an
 | [`cyberstudio.certs`](../reference/python/cyberstudio.certs.md) | Re-running a practice from its certificate |
 | [`cyberstudio.arena`](../reference/python/cyberstudio.arena.md), [`skillpack`](../reference/python/cyberstudio.skillpack.md) | The arena and the skill package format |
 | [`cyberstudio.connect`](../reference/python/cyberstudio.connect.md), [`doctor`](../reference/python/cyberstudio.doctor.md) | Adding this copy to an AI app, checking the connection, and checking the machine |
-| [`cyberstudio.intent`](../reference/python/cyberstudio.intent.md), [`play.chat`](../reference/python/cyberstudio.play.chat.md) | What a chat message asks for, and the six things the chat does on a challenge |
+| [`cyberstudio.intent`](../reference/python/cyberstudio.intent.md), [`play.chat`](../reference/python/cyberstudio.play.chat.md) | What a chat message asks for, and the seven things the chat does on a challenge |
 | [`cyberstudio.report`](../reference/python/cyberstudio.report.md), [`paths`](../reference/python/cyberstudio.paths.md) | The practice report as text, and where the files a user owns are kept |
 
 Every tool is in the [MCP reference](../reference/mcp.md), every command in the [command line reference](../reference/cli.md).

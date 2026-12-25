@@ -37,6 +37,7 @@ from ..certs import agent_block
 from ..paths import HOME
 from . import attempts
 from . import challenge as challenges
+from . import explain as explaining
 from . import policy as policies
 from . import run as play_run
 from .level import Level, PlayError
@@ -221,7 +222,28 @@ def _view(level: Level, doc: Dict[str, Any]) -> Dict[str, Any]:
     out = {k: v for k, v in doc.items() if k not in ("owner", "heartbeat", "key")}
     out["left"] = left
     out["can_resume"] = doc["state"] == "stopped" and left >= _reserve(level) + _row(level)
+    # Where the same trial opens again: the first screen, on this task, with both versions to watch.
+    out["open"] = f"/try?c={doc['ref']}&task={doc['id']}"
+    for which in ("baseline", "best"):
+        if out.get(which):
+            out[which] = {**out[which], "first_violation": _first(level, out[which]["cell"], doc["goal"]["circle_mm"])}
     return out
+
+
+def _first(level: Level, cell: Dict[str, Any], circle: float) -> Optional[Dict[str, Any]]:
+    """The first check a version fails under the circle of the goal, with what was measured. Read from the cell:
+    nothing is simulated, so the step is not here. `explain.for_run` reads it from a rollout."""
+    row = next((r for r in explaining.rows(level, cell, circle) if not r["ok"]), None)
+    return {"check": row["check"], "name": row["name"], "measured": f"{row['got']} ({row['held']})"} if row else None
+
+
+def keepable(level: Level, task_id: str, run: Any) -> None:
+    """Raises when `run` is the version a task found and the task says it is no better than the one it started
+    from. A version that is no better never takes the place of the one a person had."""
+    doc = get(level, task_id)
+    best = doc.get("best") or {}
+    if best.get("run") == str(run or "") and not (doc.get("result") or {}).get("improved"):
+        raise PlayError(f"Task {doc['id']} found no better version than the one it started from, so nothing takes its place. Nothing was changed.")
 
 
 def get(level: Level, task_id: str) -> Dict[str, Any]:

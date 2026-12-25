@@ -112,16 +112,16 @@ A task ends in one of six ways, and each is a different sentence:
 
 A grasp that fails is a valid result. A task that fails is something else, and the page keeps the two apart.
 
-![The task card on the first screen after a task ended: the goal is met, a table of the cell and the whole grid before and after, and the buttons Watch the new grip, Keep this version and Keep challenging](/docs/readme/try-task.jpg)
+![The task card on the first screen after a task ended: the goal is met, a table of the cell and the whole grid before and after, and the buttons Watch the new grip, Keep the new version and Try again](/docs/readme/try-task.jpg)
 
 ## Step 5 · Keep it, or go back
 
 Nothing was overwritten. The task never keeps a version by itself: that is yours to decide.
 
 - **Watch the new grip** plays it on the same screen, as a run that was computed on this machine.
-- **Keep this version** makes it the one this challenge starts from next time.
+- **Keep the new version** makes it the one this challenge starts from next time. It is offered only when the new version is better.
 - **Go back one version** undoes that. The one before was not deleted.
-- **Keep challenging** offers a new grant.
+- **Try again** offers a new grant.
 
 ```bash
 curl -s -X POST 'http://127.0.0.1:8791/api/play/keep' -H 'Content-Type: application/json' \
