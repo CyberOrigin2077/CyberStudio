@@ -13,6 +13,13 @@ reasons:
   stopped            a person stopped it, or the program that ran it stopped (then `interrupted` is true)
   error              the program failed; this is not a result of the hand
 
+A task climbs one of two things, and says which before it is allowed. `cell` is the cell of the goal alone: every
+candidate is one simulation there, kept when the piece gets nearer to the goal, so a circle a person set steers
+the search. `grid` is the score of the level: every candidate is simulated down the grid and kept when it carries
+the piece in more cells. Either way the whole grid is measured before the search and again on the best
+candidate, so what a version gained and lost in other cells is said. Not said, a goal with a circle of a
+person's own is searched in its cell, and a goal with the circle of the level on the grid.
+
 Every simulation counts against the budget: the first measurement, the candidates, the checks of the goal and the
 final check of the best candidate. A task that is stopped keeps what it had finished and can go on later inside
 the same grant, from the same place: stopping and going on gives the result an unbroken run would have given.
@@ -23,7 +30,9 @@ program stops. Its state is a file, so a page that is opened again finds it, and
 Needs numpy and mujoco, like every score of a level.
 """
 
+import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -45,6 +54,19 @@ from .level import Level, PlayError
 SCHEMA = "cyberstudio.task/v1"
 DEFAULT_ROLLOUTS, MAX_ROLLOUTS = 600, play_run.SEARCH_MAX
 OFFERED = (300, 600, 1500)
+# What a search climbs. `cell` is the cell of the goal alone, so it sees the circle a person set; `grid` is the
+# score of the level, which is judged with the circle of the level and so cannot see another one.
+MODES = {
+    "cell": {"label": "Solve my challenge",
+             "say": "Every candidate is simulated once, in the cell of the goal, and is kept when the piece gets nearer to the goal there: lifted, "
+                    "then carried, then at rest, then closer to the centre. The whole grid is measured before and after, so what the new version "
+                    "costs in other cells is said."},
+    "grid": {"label": "Improve across the grid",
+             "say": "Every candidate is simulated down the grid and is kept when it carries the piece in more cells. The circle of the goal is "
+                    "only checked on a candidate that was kept, so a circle of your own does not steer the search."},
+}
+# In the cell of the goal a search that stands still for this many candidates takes wide steps again.
+STALL, STEP = 30, 0.25
 EXITS = ("goal_reached", "already_met", "candidates_tried", "budget_reached", "stopped", "error")
 STATES = ("running", "completed", "no_improvement", "stopped", "error")
 MAY_CHANGE = "the policy only: one offset on the joint targets, held from the first touch to the release"
@@ -106,9 +128,35 @@ def grid_size(level: Level) -> int:
     return len(spec["pad_friction"]) * len(spec["starts_mm"])
 
 
-def minimum(level: Level) -> int:
+def minimum(level: Level, mode: str = "grid") -> int:
     """The smallest budget a task can use: the first measurement, the final check, and room for a few candidates."""
-    return 3 * grid_size(level) + 11
+    return 2 * grid_size(level) + 24 if mode == "cell" else 3 * grid_size(level) + 11
+
+
+def mode_of(mode: Any, circle: float, official: float) -> str:
+    """What a task climbs. Not said, it is the cell of the goal when the circle is a person's own, because the
+    score of the grid is judged with the circle of the level and cannot see another one."""
+    if mode in (None, ""):
+        return "cell" if circle < official else "grid"
+    if str(mode) not in MODES:
+        raise PlayError('mode is "cell" (the cell of the goal) or "grid" (the whole grid).')
+    return str(mode)
+
+
+def nearness(level: Level, cell: Dict[str, Any]) -> float:
+    """How near one rollout came to the goal in its cell, as one number a search can climb: lifted, then carried,
+    then at rest, then closer to the centre. It is read from what a score measures, so the version a task starts
+    from needs no simulation of its own, and the final check gives the number the search saw."""
+    checks = level.doc["score"]["checks"]
+    if not cell["lifted"]:
+        return min(max(cell["lift_mm"], 0.0) / 1000.0, 0.999)
+    if not cell["carried"]:
+        return (1.0 + 0.499 * math.exp(-cell["error_max_mm"] / (checks["carried"]["error_max_m"] * 1000.0))
+                + 0.499 * math.exp(-cell["turn_max_deg"] / checks["carried"]["turn_max_deg"]))
+    rest = checks["placed"]["final_speed_max_m_s"] * 1000.0
+    if cell["final_speed_mm_s"] > rest:
+        return 2.0 + 0.999 * math.exp(-cell["final_speed_mm_s"] / (2.5 * rest))
+    return 3.0 + math.exp(-cell["final_xy_mm"] / (checks["placed"]["final_xy_max_m"] * 500.0))
 
 
 def _circle(level: Level, circle_mm: Any) -> Tuple[float, float]:
@@ -128,14 +176,24 @@ def _mm(value: float) -> str:
     return f"{value:g}"
 
 
+def _context(level: Level, at: Dict[str, Any], mode: str, circle: float, start: str, policy: Any, body: Any) -> str:
+    """One short name for what a task is asked to do: this version of the level, this cell, this circle, this way
+    to search, this starting version with its content, this body. A plan says it, and a request that carries it
+    is refused when what it asks for is no longer what the plan said. The budget and the key are not part of it."""
+    ident = {"level": level.fingerprint(), "challenge": at["id"], "mode": mode, "circle_mm": float(circle), "start": start,
+             "policy": policies.sha256(policy) if policy is not None else None, "body": body}
+    return "c-" + hashlib.sha256(json.dumps(ident, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
 def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = None, candidates: Any = None,
-         start_run: Any = None, body: Any = None) -> Dict[str, Any]:
-    """What a task would do, said before it is allowed: the goal, what may change, the budget, where it runs.
-    Nothing is simulated. Raises PlayError when the request cannot be met, with the reason."""
+         start_run: Any = None, body: Any = None, mode: Any = None) -> Dict[str, Any]:
+    """What a task would do, said before it is allowed: the goal, what may change, what it climbs, the budget,
+    where it runs. Nothing is simulated. Raises PlayError when the request cannot be met, with the reason."""
     at = attempts.where(level, challenge)
     circle, official = _circle(level, circle_mm)
     who = attempts.body_name(body)
-    least, grid = minimum(level), grid_size(level)
+    mode = mode_of(mode, circle, official)
+    least, grid = minimum(level, mode), grid_size(level)
     if rollouts is None or rollouts == "":
         budget = None
     else:
@@ -163,12 +221,16 @@ def plan(level: Level, challenge: Any, rollouts: Any = None, circle_mm: Any = No
             "say": f"the piece ends inside the {_mm(circle)} mm circle in cell {at['id']} (fingertip friction {at['pad_friction']:g}, start {at['start'] + 1}), lifted and carried"}
     from_what = ("the person's grasp, copied as it is" if start == attempts.ORIGINAL
                  else f"run {start}, the one you named" if start_run else f"the version kept for this challenge (run {start})")
-    say = (f"Goal: {goal['say']}. May change: {MAY_CHANGE}. "
+    each = "one simulation" if mode == "cell" else f"{_row(level)} to {grid} simulations"
+    searches = f"{'the cell of the goal' if mode == 'cell' else 'the whole grid'}, {each} for each candidate"
+    say = (f"Goal: {goal['say']}. May change: {MAY_CHANGE}. Searches: {searches}. "
            + (f"Budget: at most {budget} simulations on this machine" if budget else "Budget: not given yet")
            + (f" and at most {cap} candidate{'s' if cap != 1 else ''}" if cap else "")
            + f", the first measurement and the final check included. Starts from: {from_what}. Nothing is sent anywhere.")
     return {
         "challenge": at["id"], "ref": at["ref"], "goal": goal, "may_change": MAY_CHANGE, "start": {"run": start, "what": from_what}, "body": who,
+        "mode": mode, "searches": searches, "context_id": _context(level, at, mode, circle, start, doc, who),
+        "modes": [{"id": name, **MODES[name], "minimum": minimum(level, name)} for name in MODES],
         "grant": {"rollouts": budget, "candidates": cap, "where": "this machine"},
         "offered": [{"rollouts": n, "about_s": round(n * ms / 1000.0)} for n in OFFERED if least <= n <= MAX_ROLLOUTS],
         "minimum": least, "maximum": MAX_ROLLOUTS, "grid": grid, "rollout_ms": ms, "say": say, "runs_in": RUNS_IN,
@@ -189,14 +251,24 @@ def _alive(doc: Dict[str, Any]) -> bool:
     return time.time() - float(doc.get("heartbeat") or 0) < STALE_S
 
 
-def _row(level: Level) -> int:
-    """The fewest simulations one candidate can take: one row of the grid."""
-    return len(level.doc["score"]["starts_mm"])
+def _row(level: Level, mode: str = "grid") -> int:
+    """The fewest simulations one candidate can take: one row of the grid, or the one cell of the goal."""
+    return 1 if mode == "cell" else len(level.doc["score"]["starts_mm"])
 
 
-def _reserve(level: Level) -> int:
-    """What a task never spends on candidates: the final check of the best one, and one check of the goal."""
-    return grid_size(level) + 1
+def _reserve(level: Level, mode: str = "grid") -> int:
+    """What a task never spends on candidates: the final check of the best one, and on the grid one check of the goal."""
+    return grid_size(level) + (0 if mode == "cell" else 1)
+
+
+def _mode(doc: Dict[str, Any]) -> str:
+    """A task written before there were two ways to search climbed the grid."""
+    return doc.get("mode") or "grid"
+
+
+def _room(level: Level, doc: Dict[str, Any]) -> bool:
+    """Whether the grant has enough left for one more candidate and the final check."""
+    return _left(doc) >= _reserve(level, _mode(doc)) + _row(level, _mode(doc))
 
 
 def _left(doc: Dict[str, Any]) -> int:
@@ -221,7 +293,8 @@ def _view(level: Level, doc: Dict[str, Any]) -> Dict[str, Any]:
     left = _left(doc)
     out = {k: v for k, v in doc.items() if k not in ("owner", "heartbeat", "key")}
     out["left"] = left
-    out["can_resume"] = doc["state"] == "stopped" and left >= _reserve(level) + _row(level)
+    out["mode"] = _mode(doc)
+    out["can_resume"] = doc["state"] == "stopped" and _room(level, doc)
     # Where the same trial opens again: the first screen, on this task, with both versions to watch.
     out["open"] = f"/try?c={doc['ref']}&task={doc['id']}"
     for which in ("baseline", "best"):
@@ -297,8 +370,8 @@ def _version(level: Level, got: Dict[str, Any], at: Dict[str, Any], circle: floa
     """One scored version as a task keeps it: its run, its attempt in the index, the grid and the cell of the goal."""
     cell = attempts.cell_of(got["score"], at)
     return {"run": got["run"], "attempt": got["attempt"]["id"], "points": got["score"]["points"], "of": got["score"]["of"], "grid": got["score"]["grid"],
-            "cell": cell, "verdict": _verdict(level, cell, circle), "official": _verdict(level, cell, level.doc["score"]["checks"]["placed"]["final_xy_max_m"] * 1000.0),
-            "replay": got["attempt"]["replay"]["data"]}
+            "cell": cell, "nearness": round(nearness(level, cell), 6), "verdict": _verdict(level, cell, circle),
+            "official": _verdict(level, cell, level.doc["score"]["checks"]["placed"]["final_xy_max_m"] * 1000.0), "replay": got["attempt"]["replay"]["data"]}
 
 
 def fitness(level: Level, doc: Dict[str, Any], budget: int, tick: Callable[[], None]) -> Tuple[float, bool]:
@@ -341,7 +414,9 @@ def _compare(doc: Dict[str, Any]) -> Dict[str, Any]:
            "points_before": base["points"] if base else None, "points_after": None, "gained": [], "lost": [], "same": ["level version", "every start", "every fingertip friction", "the checks", "the circle of the goal"]}
     if not base or not best:
         return out
-    rank = lambda v: (int(v["verdict"]["ok"]), v["points"])
+    # The goal comes first. After it, a task that searched the cell of the goal is judged by how near the piece
+    # came there, and a task that searched the grid by its points.
+    rank = lambda v: (int(v["verdict"]["ok"]), v.get("nearness", 0.0) if _mode(doc) == "cell" else v["points"])
     for r, (row_a, row_b) in enumerate(zip(base["grid"], best["grid"])):
         for s, (a, b) in enumerate(zip(row_a, row_b)):
             if a != b:
@@ -361,6 +436,11 @@ def _say(level: Level, doc: Dict[str, Any]) -> str:
         best = doc["best"]
         found = (f"The best version found scores {best['points']} of {best['of']} on the grid (it was {r['points_before']})"
                  + (f" and loses {len(r['lost'])} cell{'s' if len(r['lost']) != 1 else ''} it held before" if r["lost"] else "") + ". ")
+        if _mode(doc) == "cell":
+            was, now = _first(level, doc["baseline"]["cell"], goal["circle_mm"]), _first(level, best["cell"], goal["circle_mm"])
+            there = ("passes every check" if not now else f"still fails the check \"{now['name']}\": {now['measured']}")
+            found = (f"In the cell of the goal the best version found {there}" + (f". The one it started from failed the check \"{was['name']}\": {was['measured']}" if was else "")
+                     + ". " + found.replace("The best version found scores", "On the whole grid it scores").replace(" on the grid (", " ("))
     elif doc["progress"]["kept"] and not doc["best"]:
         found = "A candidate looked better while searching and was not checked on the whole grid yet. The version you had is unchanged. "
     elif doc["progress"]["kept"]:
@@ -380,7 +460,7 @@ def _say(level: Level, doc: Dict[str, Any]) -> str:
         lead = "The program that ran this task stopped" if doc.get("interrupted") else "Stopped by hand"
         left = _left(doc)
         return (f"{lead} after {used}, {cands} tried. What was finished is kept. " + found
-                + (f"{left} simulations of this grant are left: the task can go on from here." if left >= _reserve(level) + _row(level) else "The grant has too little left to go on."))
+                + (f"{left} simulations of this grant are left: the task can go on from here." if _room(level, doc) else "The grant has too little left to go on."))
     return f"The task failed: {doc.get('error') or 'no message'}. This is a failure of the program, not a result of the hand. What was finished before is kept."
 
 
@@ -402,6 +482,8 @@ def _finish(level: Level, doc: Dict[str, Any], exit_: str, interrupted: bool = F
 
 def _run(level: Level, doc: Dict[str, Any]) -> None:
     tid, grid, grant = doc["id"], grid_size(level), doc["grant"]
+    in_cell = _mode(doc) == "cell"
+    reserve, row = _reserve(level, _mode(doc)), _row(level, _mode(doc))
     at = attempts.where(level, doc["goal"]["challenge"])
     circle, spent, progress = doc["goal"]["circle_mm"], doc["spent"], doc["progress"]
     source = {**doc["source"], "via": "task"}
@@ -461,19 +543,20 @@ def _run(level: Level, doc: Dict[str, Any]) -> None:
         progress["phase"] = "search"
         if "best_fit" not in ck:
             best = play_run.normalize(level, start_doc) if start_doc is not None else play_run._template(level)
-            fit, complete = fitness(level, best, _left(doc) - _reserve(level), tick)
+            # In the cell of the goal the first measurement already holds the number to beat.
+            fit, complete = (nearness(level, doc["baseline"]["cell"]), True) if in_cell else fitness(level, best, _left(doc) - reserve, tick)
             if not complete:
                 exit_ = "budget_reached"
             else:
                 rng.seed(int(doc["seed"]))
-                ck = {"best": best, "best_fit": fit, "sigma": 0.25, "tried": 0, "kept": 0, "rng": rng.getstate(), "checked": None}
+                ck = {"best": best, "best_fit": fit, "sigma": STEP, "tried": 0, "kept": 0, "since": 0, "rng": rng.getstate(), "checked": None}
                 _write(ckpt_file, ck)
         while exit_ is None:
             if grant["candidates"] is not None and ck["tried"] >= grant["candidates"]:
                 exit_ = "candidates_tried"
                 break
-            allow = _left(doc) - _reserve(level)
-            if allow < _row(level):
+            allow = _left(doc) - reserve
+            if allow < row:
                 exit_ = "budget_reached"
                 break
             state = ck["rng"]
@@ -482,21 +565,37 @@ def _run(level: Level, doc: Dict[str, Any]) -> None:
             cand = json.loads(json.dumps(ck["best"]))
             for i in play_run._moved(cand):
                 cand["knots"][i]["action"] = [round(max(-1.0, min(1.0, a + d)), policies.DIGITS) for a, d in zip(cand["knots"][i]["action"], change)]
-            fit, complete = fitness(level, cand, allow, tick)
-            if not complete:
-                exit_ = "budget_reached"
-                break
+            if in_cell:
+                cell = _one_cell(level, cand, at)
+                tick()
+                fit = nearness(level, cell)
+            else:
+                fit, complete = fitness(level, cand, allow, tick)
+                if not complete:
+                    exit_ = "budget_reached"
+                    break
             ck["tried"] += 1
             ck["rng"] = rng.getstate()
             met = False
             if fit > ck["best_fit"]:
-                cand["note"] = f"task {tid}, random search, seed {int(doc['seed'])}, candidate {ck['tried']}"
-                ck.update(best=cand, best_fit=fit, kept=ck["kept"] + 1, sigma=min(0.5, ck["sigma"] * 1.2))
-                cell = _one_cell(level, cand, at)
-                tick("goal_checks")
+                cand["note"] = f"task {tid}, random search{' in one cell' if in_cell else ''}, seed {int(doc['seed'])}, candidate {ck['tried']}"
+                ck.update(best=cand, best_fit=fit, kept=ck["kept"] + 1, sigma=min(0.5, ck["sigma"] * 1.2), since=0)
+                if not in_cell:
+                    cell = _one_cell(level, cand, at)
+                    tick("goal_checks")
                 met = _verdict(level, cell, circle)["ok"]
-                _event(doc, "better", f"Candidate {ck['tried']} carries the piece on more of the grid. In the cell of the goal it rose {cell['lift_mm']} mm and ends "
-                                      f"{cell['final_xy_mm']} mm from the centre: {'inside the ' + _mm(circle) + ' mm circle' if met else 'the goal is not met'}.", candidate=ck["tried"])
+                fails = _first(level, cell, circle)
+                _event(doc, "better", (f"Candidate {ck['tried']} is nearer to the goal in its cell: "
+                                       + (f"the first check that fails is \"{fails['name']}\": {fails['measured']}." if fails
+                                          else f"every check holds, {cell['final_xy_mm']} mm from the centre, inside the {_mm(circle)} mm circle.")) if in_cell
+                       else (f"Candidate {ck['tried']} carries the piece on more of the grid. In the cell of the goal it rose {cell['lift_mm']} mm and ends "
+                             f"{cell['final_xy_mm']} mm from the centre: {'inside the ' + _mm(circle) + ' mm circle' if met else 'the goal is not met'}."), candidate=ck["tried"])
+            elif in_cell:
+                # A search that stands still has made its steps small. After a while it takes wide ones again.
+                ck["since"] = ck.get("since", 0) + 1
+                ck["sigma"] = max(0.02, ck["sigma"] * 0.93)
+                if ck["since"] >= STALL:
+                    ck.update(sigma=STEP, since=0)
             else:
                 ck["sigma"] = max(0.03, ck["sigma"] * 0.93)
             _write(ckpt_file, ck)
@@ -533,30 +632,43 @@ def _launch(level: Level, doc: Dict[str, Any], wait: bool) -> None:
 
 
 def start(level: Level, challenge: Any, rollouts: Any, circle_mm: Any = None, candidates: Any = None, seed: Any = 0, start_run: Any = None,
-          body: Any = None, source: Optional[Dict[str, Any]] = None, key: Any = None, wait: bool = False) -> Dict[str, Any]:
-    """Start a task inside the grant it is given. A second request for a challenge that already has a running task
-    gets that task back, marked `deduped`: asking twice starts one."""
+          body: Any = None, source: Optional[Dict[str, Any]] = None, key: Any = None, wait: bool = False, mode: Any = None,
+          context_id: Any = None) -> Dict[str, Any]:
+    """Start a task inside the grant it is given. A second request for the same goal while a task for it runs gets
+    that task back, marked `deduped`: asking twice starts one. A request for another goal never gets the task of
+    this one: it is refused while that task runs."""
     if rollouts is None or rollouts == "":
         raise PlayError("A task needs a budget: say how many simulations it may spend.")
-    p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body)
+    p = plan(level, challenge, rollouts, circle_mm, candidates, start_run, body, mode)
+    if context_id not in (None, "") and str(context_id) != p["context_id"]:
+        raise PlayError("This request was made from a plan that no longer holds: the circle, the grip, the way to search or the level changed since. "
+                        "Nothing was started. Ask for the plan again.")
     key = str(key) if key and _KEY.fullmatch(str(key)) else None
+    # A task written before a goal had a name is taken for the same goal, as it was then.
+    same_goal = lambda d: d.get("context_id") in (None, p["context_id"])
     with _GATE:
         if key:
             same = next((d for d in _all(level) if d.get("key") == key), None)
+            if same and not (same_goal(same) and int(same["grant"]["rollouts"]) == p["grant"]["rollouts"]):
+                raise PlayError(f"This key already started task {same['id']} with another goal or budget. One key names one request. Nothing was started.")
             if same:
                 return {**_view(level, same), "deduped": True}
         busy = next((d for d in _all(level) if d.get("state") == "running" and _alive(d)), None)
         if busy:
-            if busy["challenge"] == p["challenge"] and busy.get("body") == p["body"]:
+            if busy["challenge"] == p["challenge"] and busy.get("body") == p["body"] and same_goal(busy):
                 return {**_view(level, busy), "deduped": True}
-            raise Busy(f"One task at a time on this machine: task {busy['id']} on challenge {busy['challenge']} is running. Stop it first, or wait for it.", busy["id"])
+            what = (f"task {busy['id']} is running on this challenge with another goal ({busy['goal']['say']})" if busy["challenge"] == p["challenge"]
+                    else f"task {busy['id']} on challenge {busy['challenge']} is running")
+            raise Busy(f"One task at a time on this machine: {what}. Stop it first, or wait for it.", busy["id"])
         try:
             seed = int(seed or 0)
         except (TypeError, ValueError):
             raise PlayError("seed must be a whole number.") from None
         doc = {
             "schema": SCHEMA, "id": "t-" + secrets.token_hex(5), "key": key, "level": level.id, "level_sha256": level.fingerprint(),
-            "challenge": p["challenge"], "ref": p["ref"], "body": p["body"], "goal": p["goal"], "may_change": MAY_CHANGE, "start": p["start"], "seed": seed,
+            "challenge": p["challenge"], "ref": p["ref"], "body": p["body"], "goal": p["goal"], "may_change": MAY_CHANGE, "mode": p["mode"], "searches": p["searches"],
+            "context_id": p["context_id"],
+            "start": p["start"], "seed": seed,
             "grant": {**p["grant"], "given_utc": _now()}, "source": agent_block(source), "say": p["say"], "runs_in": RUNS_IN, "who": p["who"],
             "state": "running", "exit": None, "exit_say": None, "interrupted": False, "error": None, "resumes": 0,
             "spent": {"rollouts": 0, "baseline": 0, "search": 0, "goal_checks": 0, "recheck": 0},
@@ -592,7 +704,7 @@ def resume(level: Level, task_id: str, wait: bool = False) -> Dict[str, Any]:
             return {**_view(level, doc), "deduped": True}
         if doc["state"] != "stopped":
             raise PlayError(f"Task {task_id} ended ({doc['exit']}) and cannot go on. A new task needs a new grant.")
-        if _left(doc) < _reserve(level) + _row(level):
+        if not _room(level, doc):
             raise PlayError(f"The grant of task {task_id} is used up: {doc['spent']['rollouts']} of {doc['grant']['rollouts']} simulations. A new task needs a new grant.")
         if doc["level_sha256"] != level.fingerprint():
             raise PlayError("The level changed since this task was started, so its results would not compare. A new task is needed.")

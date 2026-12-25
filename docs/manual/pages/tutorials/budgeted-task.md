@@ -27,7 +27,18 @@ On `/try`, next to the 3D view, there is a card **Let a search try**. Before any
 - **May change:** the grip only.
 - **Starts from:** the person's grasp, copied as it is.
 
-The same plan over HTTP, for a script or an agent:
+Above them one line names the target: the circle on the page, the circle of the level, and the grip the search starts from. That is the grip on show.
+
+The card offers two ways to search:
+
+| On the card | `mode` | What a candidate costs | It is kept when |
+|---|---|---|---|
+| **Solve my challenge** | `cell` | One simulation, in the cell of the goal | The piece gets nearer to the goal in that cell |
+| **Improve across the grid** | `grid` | 9 to 63 simulations, on the grid | It scores more points on the whole grid |
+
+Both measure the whole grid before and after, so the cost in other cells is always said. The page opens on **Solve my challenge**. This tutorial uses **Improve across the grid** first, with the circle of the level, and comes back to the other one in step 7.
+
+The same plan over HTTP, for a script or an agent. Without `mode` it is `grid` for the circle of the level and `cell` for a smaller circle of your own:
 
 ```bash
 curl -s 'http://127.0.0.1:8791/api/play/task/plan?c=pinch-2-1'
@@ -39,6 +50,9 @@ curl -s 'http://127.0.0.1:8791/api/play/task/plan?c=pinch-2-1'
   "ref": "pinch-2-1@f9ab64a791db",
   "may_change": "the policy only: one offset on the joint targets, held from the first touch to the release",
   "start": {"run": "reference", "what": "the person's grasp, copied as it is"},
+  "mode": "grid",
+  "searches": "the whole grid, 9 to 63 simulations for each candidate",
+  "context_id": "c-cf130d174b987623",
   "offered": [{"rollouts": 300, "about_s": 14}, {"rollouts": 600, "about_s": 29}, {"rollouts": 1500, "about_s": 72}],
   "minimum": 200,
   "maximum": 3000,
@@ -46,11 +60,11 @@ curl -s 'http://127.0.0.1:8791/api/play/task/plan?c=pinch-2-1'
 }
 ```
 
-The answer was shortened. Nothing has run yet. The times are an estimate from this machine.
+The answer was shortened. Nothing has run yet. The times are an estimate from this machine. `context_id` is a short name for this goal: this version of the level, this cell, this circle, this way to search and this start. A request that carries it is refused when the goal changed in between, so a plan that is out of date never starts a task.
 
 ## Step 2 · Allow it, once
 
-Pick a budget and press **Allow 600 simulations and start**. That one press is the grant. A second press, a refresh or a second tab does not start a second task: the request carries a key, and the same key returns the same task.
+Pick **Improve across the grid**, a budget of 600, and press **Allow 600 simulations and start**. That one press is the grant. A second press, a refresh or a second tab does not start a second task: the request carries a key, and the same key returns the same task.
 
 ```bash
 curl -s -X POST 'http://127.0.0.1:8791/api/play/task' \
@@ -119,7 +133,7 @@ A grasp that fails is a valid result. A task that fails is something else, and t
 Nothing was overwritten. The task never keeps a version by itself: that is yours to decide.
 
 - **Watch the new grip** plays it on the same screen, as a run that was computed on this machine.
-- **Keep the new version** makes it the one this challenge starts from next time. It is offered only when the new version is better.
+- **Keep the new version** makes it the version of this challenge: a task that names no grip starts from it, and the page shows it as a grip to watch. It is offered only when the new version is better.
 - **Go back one version** undoes that. The one before was not deleted.
 - **Try again** offers a new grant.
 
@@ -143,6 +157,38 @@ curl -s -X POST 'http://127.0.0.1:8791/api/play/task/resume' -H 'Content-Type: a
 
 Going on is the same task inside the same grant. What was spent before still counts, and stopping and going on gives the result an unbroken run would have given.
 
+## Step 7 · Solve a circle of your own
+
+Watch Grip 2 and make the circle stricter until it fails: at 10 mm the piece rests 12.0 mm from the centre. No recorded grip passes now, and the main button under the verdict changes to **Let a search try: allow 300 simulations**. One press is the grant. It starts **Solve my challenge** on this cell, under your 10 mm circle, from the grip on show.
+
+```bash
+curl -s -X POST 'http://127.0.0.1:8791/api/play/task' \
+  -H 'Content-Type: application/json' \
+  -d '{"c": "pinch-2-1", "rollouts": 300, "mode": "cell", "circle_mm": 10, "start_run": "random-search"}'
+```
+
+On the laptop this was written on it ended after 159 of the 300 simulations:
+
+```text
+The goal is met: the piece ends inside the 10 mm circle in cell pinch-2-1 (fingertip friction 0.4,
+start 2), lifted and carried. It took 33 candidates and 159 of 300 simulations, the first
+measurement and the checks included. In the cell of the goal the best version found passes every
+check. The one it started from failed the check "In the circle": ends 12 mm from the centre
+(circle 10 mm). On the whole grid it scores 20 of 63 (it was 17) and loses 5 cells it held before.
+```
+
+The main button now reads **Watch the grip the search found**. Watched from the same start and under the same rules, it passes: the piece rests 6.2 mm from the centre.
+
+![The first screen after a search met a 10 mm circle: the main button reads Watch the grip the search found, and the card names the target, 10 mm against the 40 mm of the level, from Grip 2, with what it cost on the whole grid](/docs/readme/try-search.jpg)
+
+Three things to know about this way to search:
+
+- It is fast because a candidate costs one simulation. The smallest budget is 150. The whole grid is still measured before and after, 63 simulations each.
+- It can give up other cells to win this one, and it says how many. Over 16 seeds from the two recorded grips, a 10 mm circle was reached inside 300 simulations in 31 of 32 searches, and the grid score afterwards was often lower than before.
+- A smaller circle needs more. At 5 mm, 300 simulations reached the goal in 24 of 32 searches and 600 in 30 of 32. When the budget runs out the card says how near it got and which check still fails, and the main button offers a bigger budget.
+
+On the public copy nothing can be simulated. There the same button reads **Continue on my computer** and shows how to install the app and the address that opens this cell, this grip and this circle on it.
+
 ## The same task, three ways
 
 | From | How |
@@ -151,7 +197,7 @@ Going on is the same task inside the same grant. What was spent before still cou
 | HTTP | `POST /api/play/task`, `GET /api/play/task`, `/task/stop`, `/task/resume` |
 | An agent | The MCP tools [`start_physics_task`](../reference/mcp.md#start_physics_task), [`get_physics_task`](../reference/mcp.md#get_physics_task), [`stop_physics_task`](../reference/mcp.md#stop_physics_task) |
 
-One task runs at a time on a machine. A request for another challenge while one runs is answered with the id of the running one and starts nothing.
+One task runs at a time on a machine. The same goal asked twice gets the task that is running. Another goal is answered with the id of the running task and starts nothing: another challenge, or the same one with another circle, another start or the other way to search.
 
 ## What this showed, and what it did not
 

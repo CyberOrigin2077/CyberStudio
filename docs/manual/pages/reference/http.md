@@ -65,9 +65,9 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 
 | Address | Arguments | What it answers |
 |---|---|---|
-| `GET /api/play/task/plan` | `c`, `rollouts`, `candidates`, `circle_mm`, `start_run`, `body` | What a task would do, said before it is allowed: the goal, what may change, where it starts, the budgets on offer. Nothing runs |
+| `GET /api/play/task/plan` | `c`, `rollouts`, `candidates`, `circle_mm`, `start_run`, `body`, `mode` | What a task would do, said before it is allowed: the goal, what may change, where it starts, what it searches (`mode` is `cell` or `grid`), the budgets on offer, and `context_id`, a short name for this goal. Nothing runs |
 | `GET /api/play/task` | `id`, or `c` and `body` | One task by its id, or the last task of a challenge with the task that is running now and the version that is kept. With both `id` and `c`, that task of that challenge, and for a finished one the steps on offer: keep the new version, go back one version, try again |
-| `POST /api/play/task` | `c`, `rollouts`, `key`, `candidates`, `circle_mm`, `seed`, `start_run`, `body` | Start a task. The same `key` returns the same task and starts nothing. `409` with `busy` when another challenge has a task running |
+| `POST /api/play/task` | `c`, `rollouts`, `key`, `candidates`, `circle_mm`, `seed`, `start_run`, `body`, `mode`, `context_id` | Start a task. The same `key` returns the same task and starts nothing, and is refused for another goal or budget. With `context_id`, refused when the goal is no longer the one the plan named. `409` with `busy` when a task for another goal is running: another challenge, or this one with another circle, start or `mode` |
 | `POST /api/play/task/stop` | `id` | Stop a running task. What it finished is kept |
 | `POST /api/play/task/resume` | `id` | Go on inside the same grant, with what is left of it |
 | `POST /api/play/keep` | `c`, `run`, `task`, `body` | Make one run the version this challenge starts from. With `task`, a version that task found to be no better is refused |

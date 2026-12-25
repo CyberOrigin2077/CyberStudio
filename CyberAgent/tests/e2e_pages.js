@@ -151,6 +151,14 @@ const SCREENS = [
   await ev(`document.getElementById('stricter').click(); document.getElementById('stricter').click()`);
   check('Try judges the same run again with a stricter circle and asks for nothing', await ev(`[document.body.dataset.circle, document.body.dataset.verdict, document.body.dataset.official, document.getElementById('circle-note').textContent].join(' ')`) === '10 fail pass Only the standard changed. The hand did not move.'
         && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, still);
+  check('where nothing can simulate the main button is the way to a machine that can', await ev(`[document.body.dataset.outcome, document.body.dataset.action, document.getElementById('another').textContent, document.getElementById('carry').hidden].join(' | ')`) === 'your-standard | install | Continue on my computer | true'
+        && /^No recorded grip passes your 10 mm circle\. The level itself still passes this run\. This page replays recordings and cannot try a new grip\./.test(await ev(`document.getElementById('next').textContent`)), await ev(`document.getElementById('another').textContent + ' · ' + document.getElementById('next').textContent`));
+  await ev(`document.getElementById('another').click()`);
+  check('it shows how to install the app and the address that opens this cell, this grip and this circle there, and asks for nothing', await ev(`[document.body.dataset.carry, document.getElementById('carry').hidden, document.querySelector('#carry h4').textContent,
+        /^git clone https:\\/\\/github\\.com\\/CyberOrigin2077\\/CyberStudio\\.git\\ncd CyberStudio\\npip install "\\.\\/CyberAgent\\[physics\\]"\\ncyberstudio run$/.test(document.getElementById('carry-install').textContent),
+        document.getElementById('carry-link').textContent, document.querySelector('#carry-fine a').pathname, document.getElementById('agent').hidden].join(' | ')`)
+          === `1 | false | Continue on my computer | true | http://127.0.0.1:8791/try?c=${await ev(`C.ref`)}&run=random-search&circle=10&hand=1 | ${ROOT}/manual/tutorials/connect-agent/ | true`
+        && await ev(`s + ' ' + performance.getEntriesByType('resource').length`) === still, await ev(`document.getElementById('carry').textContent.slice(0, 200)`));
   check('the copy offers no workspace to carry the challenge to and no search, counts nothing and says so', await ev(`[!document.getElementById('to-workspace'), document.getElementById('agent').hidden, Events.where, document.documentElement.dataset.events, document.getElementById('count').textContent].join(' | ')`) === 'true | true | page |  | This copy counts nothing and sends nothing.',
         await ev(`Events.where + ' | ' + document.getElementById('count').textContent`));
   await ev(`window.__copied = []; Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async t => { window.__copied.push(t); } }); document.getElementById('copy').click()`);

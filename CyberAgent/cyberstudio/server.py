@@ -631,7 +631,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     return self._send_json(attempts.index(level, one("c"), one("body")))
                 if path == "/api/play/task/plan":   # what a task would do, said before it is allowed; nothing runs
                     from cyberstudio.play import task
-                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body")))
+                    return self._send_json(task.plan(level, one("c"), one("rollouts"), one("circle_mm"), one("candidates"), one("start_run"), one("body"), one("mode")))
                 if path == "/api/play/task":   # one task by id, or the last one of a challenge: how a page that was closed finds it again
                     from cyberstudio.play import attempts, task
                     from cyberstudio.play.level import physics_ready
@@ -677,7 +677,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                         got = task.resume(level, str(payload.get("id") or ""))
                     else:
                         got = task.start(level, payload.get("c"), payload.get("rollouts"), circle_mm=payload.get("circle_mm"), candidates=payload.get("candidates"),
-                                         seed=payload.get("seed"), start_run=payload.get("start_run"), body=payload.get("body"), source=agent, key=payload.get("key"))
+                                         seed=payload.get("seed"), start_run=payload.get("start_run"), body=payload.get("body"), source=agent, key=payload.get("key"), mode=payload.get("mode"), context_id=payload.get("context_id"))
                 except task.Busy as exc:   # another challenge has a task running: said as it is, and nothing is started
                     return self._send_json({"error": str(exc), "busy": exc.task}, status=409)
                 return self._send_json({"ok": True, "task": got})

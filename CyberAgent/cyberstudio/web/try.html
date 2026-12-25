@@ -151,6 +151,10 @@
   #versus td small, #agent td small { display: block; font: 500 10.5px/1.4 var(--mono); color: var(--ink-4); }
   #link { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   #link:focus-visible { outline: 2px solid var(--ac-hi); outline-offset: 2px; }
+  #carry { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair-2); }
+  #carry p { margin: 8px 0 0; }
+  #carry p b { color: var(--ink); }
+  #carry code { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 
   /* A task that tries on its own: what it may do, how far it is, how it ended. */
   #agent .crow .chip { margin-left: auto; }
@@ -485,6 +489,7 @@ function entry(e) { log.push(e); }
 // What an event says about the page: which challenge, which run, which circle. Nothing else leaves the page.
 const told = more => ({ challenge: C.id, version: C.version, run: run.id, circle_mm: circle, source: pictures ? 'pictures' : source, relay, ...more });
 function chose(kind) {
+  carried = false;
   Events.send(choices++ ? 'retry' : 'first_choice', told({ after: kind }));
   if (relay && !taken) { taken = true; Events.send('relay_change', told({ after: kind })); }
 }
@@ -683,6 +688,16 @@ function banner() {
 const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
 const PHASE = { baseline: 'measuring the version it starts from', search: 'trying candidates', recheck: 'checking the best one again on the whole grid', done: 'done' };
 let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
+// What a search climbs: `cell` is this cell under the circle on the page, `grid` is the whole level. The page
+// opens on the first, because the page is about this one challenge.
+let mode = 'cell', starting = false, planWait = 0, handSig = '', carried = false;
+// A task starts from the grip on show. The grip that is kept is one of the grips to watch: on show, it is the start.
+const startRun = () => run && (!run.found || run.task) ? run.id : null;
+// One line that stays on the card before, while and after a task: the circle, the circle of the level, the grip.
+const gripOf = id => { const r = id && all().find(x => x.id === id); return r ? nameOf(r) : id === 'reference' ? 'Grip 1' : id ? `run ${id}` : 'the kept version'; };
+const targetLine = (mm, id) => el('p', { class: 'fine', id: 'agent-target', text: (mm === official ? `Target ${official} mm, the circle of the level` : `Your target ${mm} mm · Official ${official} mm`) + ` · ${gripOf(id)}` });
+const planKey = () => [circle, mode, startRun() || ''].join('|');
+const goalSay = mm => mm === official ? `the ${official} mm circle of the level` : `your ${mm} mm circle`;
 // A link from a chat or an agent names one task (`task=`). The card stays on that trial until a new one is started.
 let pin = null;
 const mine = new Set();
@@ -721,19 +736,45 @@ async function agentAsk() {
   agentDraw();
   if (!document.hidden) wait = setTimeout(agentAsk, T && T.state === 'running' ? 700 : 6000);
 }
+// The plan is asked for the circle, the grip and the way to search that are on the page now. Nothing is simulated.
 async function agentPlan() {
-  try { plan = await ask(`/api/play/task/plan?c=${C.ref}`); if (!plan.offered.some(o => o.rollouts === budget)) budget = plan.offered[0].rollouts; }
-  catch (e) { said = String(e.message || e); }
+  const key = planKey(), from = startRun(), url = `/api/play/task/plan?c=${C.ref}&mode=${mode}` + (circle !== official ? `&circle_mm=${circle}` : '');
+  try {
+    // A grip a search cannot go on from is not a start: then the task starts from the version that is kept.
+    const named = from ? await ask(url + `&start_run=${encodeURIComponent(from)}`).catch(() => null) : null;
+    const got = named || await ask(url);
+    // An answer for what the page no longer shows is dropped: the newer question is already on its way.
+    if (key !== planKey()) return;
+    plan = { ...got, from: named ? from : null, key };
+    if (!plan.offered.some(o => o.rollouts === budget)) budget = plan.offered[0].rollouts;
+  } catch (e) { said = String(e.message || e); }
   agentDraw();
 }
+// What can take over when no recorded grip passes the circle on the page: a search on this machine, a grip a
+// search already found for this circle, or, on a copy that cannot simulate, the way to a machine that can.
+function hand() {
+  if (STATIC) return { kind: 'install' };
+  if (!live() || elsewhere || !run) return null;
+  const here = T && T.challenge === C.id, same = here && T.goal.circle_mm === circle;
+  if (here && T.state === 'running') return { kind: 'running' };
+  if (same && T.best && T.best.verdict.ok && T.best.run !== run.id && all().some(r => r.id === T.best.run)) return { kind: 'found', run: T.best.run };
+  const offered = plan ? plan.offered : [{ rollouts: 300, about_s: 14 }];
+  if (same && T.mode === 'cell' && T.exit === 'budget_reached' && !T.result.goal_met) {
+    const more = offered.find(o => o.rollouts > T.grant.rollouts);
+    return more ? { kind: 'more', ...more } : null;
+  }
+  return { kind: 'start', ...offered[0] };
+}
+// The sentence for an AI app that is connected over MCP: this cell, this circle, this grip, and a budget.
+const askLine = () => `Use CyberStudio: solve ${C.ref} under a ${circle} mm circle (mode "cell")` + (startRun() ? `, starting from run ${startRun()}` : '') + `, with a budget of ${budget || 300} simulations, then tell me how it ended and which cells it lost.`;
 const startedBy = t => t.source.via === 'mcp' ? `started by ${t.source.client || 'an AI app'} over MCP` : t.source.client === 'web-workspace-chat' ? 'started from the workspace chat' : t.source.client === 'web-try' ? 'started from this page' : 'started on this machine';
 function agentDraw() {
   const box = $('agent');
   box.hidden = !live();
   if (box.hidden) return;
   const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
-  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? 1 : 0, elsewhere && elsewhere.id, finds.length].join('|');
-  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '', pinned: pin || '' });
+  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? plan.key : 0, idle ? planKey() : '', elsewhere && elsewhere.id, finds.length].join('|');
+  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '', pinned: pin || '', mode: idle ? mode : T.mode || 'grid', circle: String(idle ? circle : T.goal.circle_mm) });
   if (sig !== box.dataset.sig) {
     box.dataset.sig = sig;
     Object.assign($('agent-state'), { className: 'chip ' + tone, textContent: word });
@@ -748,12 +789,24 @@ function agentDraw() {
     $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried · ${PHASE[p.phase] || p.phase}`;
     $('agent-last').textContent = tail && tail.what !== 'allowed' ? tail.say : 'Nothing measured yet.';
   }
+  // The one next step of the page depends on the task: it is said again when the task changes.
+  if (run && rep) { const h = JSON.stringify(hand()); if (h !== handSig) { handSig = h; offer(); } }
+  const line = $('ladder-ask');
+  if (line) line.textContent = askLine();
 }
 function agentIdle() {
-  if (!plan) { agentPlan(); return [el('p', { class: 'fine', text: 'Asking what a task would do …' })]; }
-  const g = plan.goal, pick = plan.offered.find(o => o.rollouts === budget) || plan.offered[0];
+  // The plan on the card is for what is on the page. When the circle, the grip or the way to search changes it is asked again.
+  if (!plan || plan.key !== planKey()) { clearTimeout(planWait); planWait = setTimeout(agentPlan, plan ? 180 : 0); }
+  if (!plan) return [el('p', { class: 'fine', text: 'Asking what a task would do …' })];
+  const pick = plan.offered.find(o => o.rollouts === budget) || plan.offered[0], how = plan.modes.find(m => m.id === mode) || plan.modes[0];
+  const from = plan.from && plan.from !== 'reference' && all().find(r => r.id === plan.from);
   return [
-    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside the ${g.circle_mm} mm circle of the level in this cell, lifted and carried. `, el('b', { text: 'May change: ' }), 'the grip only. ', el('b', { text: 'Starts from: ' }), plan.start.what + '.']),
+    targetLine(circle, plan.start.run),
+    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside ${goalSay(circle)} in this cell, lifted and carried. `, el('b', { text: 'May change: ' }), 'the grip only. ', el('b', { text: 'Starts from: ' }),
+      (from ? `the grip on show (${nameOf(from)})` : plan.start.what) + '.']),
+    el('div', { class: 'btns', id: 'agent-modes', role: 'group', 'aria-label': 'What the search climbs' }, plan.modes.map(m => el('button', { type: 'button', 'data-mode': m.id, 'aria-pressed': String(m.id === mode), text: m.label,
+      onclick: () => { mode = m.id; agentDraw(); } }))),
+    el('p', { class: 'fine', id: 'agent-how', text: how.say }),
     el('div', { class: 'btns', id: 'agent-budgets', role: 'group', 'aria-label': 'Budget in simulations' }, plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, 'aria-pressed': String(o.rollouts === pick.rollouts),
       text: `${o.rollouts} · about ${o.about_s} s`, onclick: () => { budget = o.rollouts; agentDraw(); } }))),
     el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'agent-start', disabled: elsewhere ? '' : null, text: `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
@@ -763,7 +816,9 @@ function agentIdle() {
 }
 function agentRunning() {
   return [
+    targetLine(T.goal.circle_mm, T.start.run),
     el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` }),
+    el('p', { class: 'fine', id: 'agent-goal', text: `Goal: the piece inside ${goalSay(T.goal.circle_mm)} in this cell. It searches ${T.searches || 'the whole grid'}.` }),
     el('div', { class: 'meter', id: 'agent-meter', role: 'progressbar', 'aria-label': 'Simulations used', 'aria-valuemin': 0, 'aria-valuemax': T.grant.rollouts }, [el('b', { id: 'agent-bar' })]),
     el('p', { id: 'agent-progress' }),
     el('p', { class: 'fine', id: 'agent-last' }),
@@ -778,6 +833,7 @@ function agentDone() {
   const firstSay = x => x.first_violation ? [x.first_violation.name, el('small', { text: x.first_violation.measured })] : ['None', el('small', { text: 'every check holds' })];
   const where = ([rung, start]) => `friction ${L.score.pad_friction[rung].toFixed(2)} · start ${start + 1}`;
   return [
+    targetLine(T.goal.circle_mm, T.start.run),
     el('p', { id: 'agent-exit', 'data-state': T.state === 'error' ? 'error' : '', text: (T.exit_say || T.error || 'It ended without saying why.').trim() }),
     best && b && el('table', { id: 'agent-table' }, [
       el('tr', {}, [el('th', { text: 'Measured' }), el('th', { text: 'Before' }), el('th', { class: 'on', text: 'After' })]),
@@ -789,33 +845,37 @@ function agentDone() {
     lost.length && lostOpen ? el('ul', { id: 'agent-lost' }, lost.map(c => el('li', { text: where(c) + ' · passed before, fails now' }))) : null,
     el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.` }),
     el('div', { class: 'btns' }, [
-      run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => choose(run0) }),
+      run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => seeFound(run0) }),
       keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
       best && !isKept && r.improved && el('button', { type: 'button', id: 'agent-keep', text: Vocab.verb('keep'), title: Vocab.verbs.keep.say, onclick: () => agentKeep(best.run) }),
       held && held.depth > 0 && el('button', { type: 'button', id: 'agent-undo', text: Vocab.verb('back'), title: Vocab.verbs.back.say, onclick: agentUndo }),
       T.can_resume && el('button', { type: 'button', id: 'agent-resume', text: `Go on with the ${T.left} left`, onclick: agentResume }),
       el('button', { type: 'button', id: 'agent-again', text: Vocab.verb('again'), title: Vocab.verbs.again.say, onclick: () => { fresh = true; grantKey = ''; agentDraw(); } }),
     ].filter(Boolean)),
-    el('p', { class: 'fine', id: 'agent-kept', text: isKept ? 'Kept: a new task starts from this version. The one before was not deleted, and one step back restores it.'
-      : best && r.improved ? 'Not kept yet. Nothing was overwritten: a new task still starts from the version you had.'
-      : best ? 'No better version was found, so there is nothing to keep. Nothing was overwritten: the version you had is still the one a new task starts from.'
+    el('p', { class: 'fine', id: 'agent-kept', text: isKept ? 'Kept: this is the version of this challenge now. A task that names no grip starts from it, and here it is a grip to watch. The one before was not deleted, and one step back restores it.'
+      : best && r.improved ? 'Not kept yet. Nothing was overwritten: the version you had is still the kept one.'
+      : best ? 'No better version was found, so there is nothing to keep. Nothing was overwritten: the version you had is still the kept one.'
       : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
       : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
   ].filter(Boolean);
 }
 // One click and a second one on its heels are the same request: the button is off at once, and the key is the same.
+// The grant holds what is on the page: this circle, this way to search, and the grip the plan said it starts from.
 async function agentStart() {
   const btn = $('agent-start');
-  if (!btn || btn.disabled) return;
-  btn.disabled = true; btn.textContent = 'Starting …';
+  if (starting || (btn && btn.disabled)) return;
+  starting = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Starting …'; }
   grantKey = grantKey || 'try-' + rnd();
   try {
-    const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try' });
-    T = out.task; fresh = false; said = ''; lostOpen = false; mine.add(T.id);
+    if (!plan || plan.key !== planKey()) { clearTimeout(planWait); await agentPlan(); }
+    const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try', mode, circle_mm: circle !== official ? circle : null,
+      start_run: plan && plan.key === planKey() ? plan.from : null, context_id: plan && plan.key === planKey() ? plan.context_id : null });
+    T = out.task; fresh = false; said = ''; lostOpen = false; carried = false; mine.add(T.id);
     if (pin) { pin = null; sync(); }
     if (!out.task.deduped) Events.send('task_start', told());
   } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
-  grantKey = '';
+  grantKey = ''; starting = false;
   $('agent').dataset.sig = '';
   agentAsk();
 }
@@ -835,8 +895,9 @@ async function ladder() {
   try {
     const c = await ask('/api/connect/check?client=claude-code');
     box.dataset.state = c.state;
-    const copyIt = text => el('button', { type: 'button', class: 'link', text: 'Copy', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select it and copy by hand'; }) });
-    const ask0 = `Use CyberStudio: improve ${C.ref} with a budget of 300 simulations, then tell me how it ended.`;
+    // The sentence follows the circle and the grip on the page, so it is read when it is copied.
+    const copyIt = text => el('button', { type: 'button', class: 'link', text: 'Copy', onclick: e => navigator.clipboard.writeText(text === ask0 ? askLine() : text).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select it and copy by hand'; }) });
+    const ask0 = askLine();
     box.replaceChildren(...[
       el('p', { id: 'ladder-state' }, [el('b', { text: `${c.label}: ${c.state_label}.` }), c.can_execute ? ' It can start the same task, inside the budget you name to it. A task it starts shows in this card.' : ' It cannot start a task here yet.']),
       el('ol', { id: 'ladder-steps' }, c.steps.map(st => el('li', { 'data-state': st.state, 'data-step': st.id }, [el('b', { text: st.label + ' ' }), st.say]))),
@@ -944,13 +1005,7 @@ function render() {
   $('official').hidden = !(known && custom);
   $('official').replaceChildren('The level still judges this run with its own ', el('b', { text: official + ' mm' }), ' circle: ', el('b', { id: 'official-word', text: off.ok ? 'PASS' : 'FAIL' }), '. Your circle changes no score.');
 
-  // One next step, chosen from what just happened. The main button is that step.
-  const o = other(), od = o && loaded.get(o.id);
-  step = Challenge.next({ loaded: true, known, ok: v.ok, act, before: act === 'run' && before ? Challenge.judge(before.cell, ck, circle).ok : null, pair: !!C.pair,
-    otherFails: !!(od && watched(o) && !Challenge.judge(od.cell, ck, circle).ok), circle, official, tighter: a.steps.find(x => x < circle) ?? null, officialOk: off.ok });
-  const main = $('another');
-  main.hidden = !step.action; main.textContent = step.label; main.dataset.action = step.action || '';
-  $('next').hidden = !(known && step.say); $('next').textContent = step.say;
+  offer();
 
   const i = C.runs.indexOf(run);
   $('run-now').replaceChildren(...(C.pair
@@ -986,17 +1041,57 @@ function render() {
 
   versus(); banner();
   Object.assign(document.body.dataset, { run: run.id, source, verdict: !known ? 'pending' : v.ok ? 'pass' : 'fail', official: off.ok ? 'pass' : 'fail', circle: String(circle), changes: String(log.length),
-    outcome: step.id, action: step.action || '', relay: relay ? '1' : '0', lite: lite ? '1' : '0' });
+    relay: relay ? '1' : '0', lite: lite ? '1' : '0' });
+  // The card of the task says the goal with the circle and the grip on the page.
+  if (C && live()) agentDraw();
+}
+// One next step, chosen from what just happened. The main button is that step. It is said again when a task
+// starts, ends or finds a grip, because then the next step is another one.
+function offer() {
+  const m = measured(rep), ck = C.success, known = revealed(), o = other(), od = o && loaded.get(o.id);
+  handSig = JSON.stringify(hand());
+  step = Challenge.next({ loaded: true, known, ok: m.v.ok, act, before: act === 'run' && before ? Challenge.judge(before.cell, ck, circle).ok : null, pair: !!C.pair,
+    otherFails: !!(od && watched(o) && !Challenge.judge(od.cell, ck, circle).ok), circle, official, tighter: C.adjustable[0].steps.find(x => x < circle) ?? null,
+    officialOk: Challenge.judge(m.c, ck).ok, hand: known && !m.v.ok ? hand() : null, carried });
+  const main = $('another');
+  main.hidden = !step.action; main.textContent = step.label; main.dataset.action = step.action || '';
+  $('next').hidden = !(known && step.say); $('next').textContent = step.say;
+  Object.assign(document.body.dataset, { outcome: step.id, action: step.action || '' });
 }
 const swap = () => choose(other());
+const ease = () => ({ block: 'nearest', behavior: CALM ? 'auto' : 'smooth' });
+// A grip a search found is watched where its verdict shows.
+const seeFound = r => { choose(r); $('verdict').scrollIntoView(ease()); };
 // The main button does the one step on offer.
 function go() {
   if (!step || !step.action) return;
+  const h = hand();
   if (step.action === 'grip') swap();
   else if (step.action === 'stricter') setCircle(C.adjustable[0].steps.find(x => x < circle));
   else if (step.action === 'reset') setCircle(official);
   else if (step.action === 'share') { $('send').scrollIntoView({ block: 'nearest' }); copy(); }
   else if (step.action === 'play') location.href = $('to-play').href;
+  // The label of the button named the grant, so one press allows it and starts: this cell, this circle, this grip.
+  else if (step.action === 'agent' && h && h.rollouts) { mode = 'cell'; budget = h.rollouts; $('agent').scrollIntoView(ease()); agentStart(); }
+  else if (step.action === 'task') $('agent').scrollIntoView(ease());
+  else if (step.action === 'watch' && h && h.run) seeFound(all().find(r => r.id === h.run));
+  else if (step.action === 'install') carry();
+}
+// A copy that cannot simulate hands the challenge to a machine that can: how to install the app, and the address
+// that opens this cell, this grip and this circle there. Nothing is sent: the visitor carries both.
+function carry() {
+  const box = $('carry'), link = `http://127.0.0.1:8791/try?c=${C.ref}&run=${encodeURIComponent(run.id)}` + (circle !== official ? `&circle=${circle}` : '') + '&hand=1';
+  const cmds = 'git clone https://github.com/CyberOrigin2077/CyberStudio.git\ncd CyberStudio\npip install "./CyberAgent[physics]"\ncyberstudio run';
+  const copyIt = text => el('button', { type: 'button', class: 'link', text: 'Copy', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select it and copy by hand'; }) });
+  box.replaceChildren(el('h4', { text: 'Continue on my computer' }),
+    el('p', { class: 'fine' }, [el('b', { text: '1. ' }), 'Install the app with its simulator: Python 3.11 or newer, a laptop processor, no GPU. ', copyIt(cmds)]),
+    el('code', { id: 'carry-install', tabindex: 0, text: cmds }),
+    el('p', { class: 'fine' }, [el('b', { text: '2. ' }), `Open this address on that machine. It holds this cell, ${nameOf(run).toLowerCase()} and ${under(circle)}, and its main button starts a search inside a budget you allow. `, copyIt(link)]),
+    el('code', { id: 'carry-link', tabindex: 0, text: link }),
+    el('p', { class: 'fine', id: 'carry-fine' }, ['Nothing on this page goes with it: the address holds the cell, the grip and the circle, and nothing else. Your own AI app can take the same goal there: ',
+      el('a', { href: '/manual/tutorials/connect-agent/', text: 'connect an AI app' }), '.']));
+  box.hidden = false; box.scrollIntoView(ease());
+  document.body.dataset.carry = '1';
 }
 function drawHere() {
   const full = el('a', { class: 'btn', id: 'to-play', href: C.links.play, text: 'Open the full level' });
@@ -1008,7 +1103,8 @@ function drawHere() {
   $('here').replaceChildren(el('h4', { text: STATIC ? 'What this page can do' : 'On this machine' }),
     el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip, so nothing can try on its own here: that needs the app on your own machine, on a CPU. There a search, or your own AI app, tries inside a budget you allow.'
       : 'numpy and mujoco are not installed for the Python that runs this Studio, so this page replays recorded simulations and cannot run a new one.' }),
-    el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: '/manual/start/install/', text: 'Install it' })]));
+    el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: '/manual/start/install/', text: 'Install it' })]),
+    STATIC ? el('div', { id: 'carry', hidden: '' }) : '');
 }
 // How the picture is drawn and what is counted, said where the fine print is.
 function setLite(on, how) {
@@ -1133,6 +1229,8 @@ function refuse(why) {
       $('pack').hidden = STATIC;
       // A link from a chat or an agent opens the trial it names: its task, and the version that task found.
       if (live() && /^t-[0-9a-f]{10}$/.test(q.get('task') || '')) pin = q.get('task');
+      // A challenge that was carried here from a copy that cannot simulate came to be tried: the search is the next step.
+      carried = live() && q.get('hand') === '1';
       // A task of this challenge that is running or has ended is found again before the first run is chosen.
       await agentAsk();
       // A version that was scored on this machine, by a task or by checking a package, can be watched by its id.

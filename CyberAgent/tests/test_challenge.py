@@ -246,7 +246,19 @@ const cases = {
   failed: { ...base, ok: false, act: 'run', before: null }, failed_alone: { ...base, ok: false, act: 'run', before: null, pair: false },
   no_recording: { loaded: false },
 };
-console.log(JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, x]) => [k, Challenge.next(x)]))));
+// What the page offers when something can take over: a search on this machine, or the way to a machine that can.
+const start = { kind: 'start', rollouts: 300, about_s: 14 }, none = { ...base, ok: false, act: 'standard', circle: 10, officialOk: true, otherFails: true };
+const hands = {
+  start: { ...none, hand: start }, more: { ...none, hand: { kind: 'more', rollouts: 600, about_s: 29 } },
+  running: { ...none, hand: { kind: 'running' } }, found: { ...none, hand: { kind: 'found' } }, install: { ...none, hand: { kind: 'install' } },
+  carried: { ...none, carried: true, hand: start }, carried_static: { ...none, carried: true, hand: { kind: 'install' } },
+  no_improvement: { ...base, ok: false, act: 'run', before: false, circle: 10, hand: start },
+  other_untried: { ...none, otherFails: false, hand: start }, regressed: { ...base, ok: false, act: 'run', before: true, hand: start },
+  failed: { ...base, ok: false, act: 'run', before: null, hand: start }, failed_alone: { ...base, ok: false, act: 'run', before: null, pair: false, hand: start },
+  improved: { ...base, ok: true, act: 'run', before: false, officialOk: true, hand: start },
+};
+const all = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, Challenge.next(x)]));
+console.log(JSON.stringify({ plain: all(cases), hands: all(hands) }));
 """
 
 
@@ -259,7 +271,8 @@ class NextStepTests(unittest.TestCase):
         ran = subprocess.run([shutil.which("node"), "--input-type=module", "-e", NEXT_STEP, str(WEB_ROOT / "assets" / "challenge.js")], capture_output=True, text=True, timeout=60)
         if ran.returncode:
             raise AssertionError(ran.stderr[-600:])
-        cls.out = json.loads(ran.stdout)
+        both = json.loads(ran.stdout)
+        cls.out, cls.hands = both["plain"], both["hands"]
 
     def test_every_outcome_has_one_step_and_one_sentence(self):
         got = {k: (v["id"], v["action"]) for k, v in self.out.items()}
@@ -287,6 +300,29 @@ class NextStepTests(unittest.TestCase):
         self.assertTrue(out["no_improvement"]["say"].startswith("No improvement:"))
         self.assertTrue(out["improved"]["say"].startswith("Better:"))
         self.assertIn("The level itself still passes this run", out["yours_none_passes"]["say"])
+
+    def test_when_no_recorded_grip_passes_one_press_lets_a_search_try(self):
+        got = {k: (v["id"], v["action"], v["label"]) for k, v in self.hands.items()}
+        self.assertEqual(got, {
+            "start": ("your-standard", "agent", "Let a search try: allow 300 simulations"),
+            "more": ("your-standard", "agent", "Let the search go further: allow 600 simulations"),
+            "running": ("searching", "task", "View progress"), "found": ("found", "watch", "Watch the grip the search found"),
+            "install": ("your-standard", "install", "Continue on my computer"),
+            "carried": ("carried", "agent", "Let a search try: allow 300 simulations"), "carried_static": ("your-standard", "install", "Continue on my computer"),
+            "no_improvement": ("no-improvement", "agent", "Let a search try: allow 300 simulations"),
+            # A grip that was not watched yet, a grip that passed before, and a pass come first.
+            "other_untried": ("your-standard", "grip", "Try the other grip under this circle"), "regressed": ("regressed", "grip", "Go back to the grip that passed"),
+            "failed": ("failed", "grip", "Try another grip"), "failed_alone": ("failed", "agent", "Let a search try: allow 300 simulations"),
+            "improved": ("improved", "stricter", "Make it stricter: 20 mm"),
+        })
+        for key, step in self.hands.items():
+            self.assertEqual(set(step), {"id", "action", "label", "say"}, key)
+            self.assertTrue(step["say"].endswith("."), key)
+            # The search is CyberStudio's own. A button never calls it an agent, and never names an AI app.
+            self.assertNotRegex(step["label"].lower(), r"agent|codex|claude|\bai\b", key)
+        self.assertIn("your 10 mm circle, on this machine, inside 300 simulations (about 14 s)", self.hands["start"]["say"])
+        self.assertIn("cannot try a new grip", self.hands["install"]["say"])
+        self.assertIn("was carried here to be tried", self.hands["carried"]["say"])
 
 
 class ChatTests(unittest.TestCase):

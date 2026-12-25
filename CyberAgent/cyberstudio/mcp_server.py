@@ -273,12 +273,13 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "start_physics_task",
-        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': in simulation, one recorded grasp.",
+        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'mode' says what it climbs: 'cell' tries every candidate once in the cell of the goal, under the circle you pass, and is the one to use when the person wants this one challenge solved; 'grid' tries every candidate down the whole grid and looks for a policy that holds in more cells. Both measure the whole grid before and after and report the cells that were gained and lost. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': in simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1 or pinch-2-1@0123456789ab."},
-                "rollouts": {"type": "integer", "minimum": 200, "maximum": 3000, "description": "The budget in simulations that the person allowed."},
+                "rollouts": {"type": "integer", "minimum": 150, "maximum": 3000, "description": "The budget in simulations that the person allowed. At least 150 in the cell of the goal, 200 on the grid."},
+                "mode": {"type": "string", "enum": ["cell", "grid"], "description": "Optional. What the search climbs: 'cell' (the cell of the goal, one simulation for each candidate) or 'grid' (the whole grid). Default: 'cell' when 'circle_mm' is smaller than the level's own circle, else 'grid'."},
                 "candidates": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Optional. Stop after this many candidates."},
                 "circle_mm": {"type": "number", "description": "Optional. A smaller target circle than the level's own, 5 to 40 mm."},
                 "seed": {"type": "integer", "default": 0},
@@ -480,7 +481,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         from cyberstudio.play import task
 
         def told(doc: Dict[str, Any], **more: Any) -> Dict[str, Any]:
-            keep = ("id", "state", "exit", "exit_say", "interrupted", "error", "challenge", "ref", "goal", "may_change", "grant", "spent", "left", "progress", "result",
+            keep = ("id", "state", "exit", "exit_say", "interrupted", "error", "challenge", "ref", "goal", "may_change", "mode", "searches", "grant", "spent", "left", "progress", "result",
                     "can_resume", "resumes", "say", "runs_in", "who")
             out = {k: doc.get(k) for k in keep}
             for which in ("baseline", "best"):
@@ -522,7 +523,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
             got = task.resume(level, str(args.get("task") or ""))
         else:
             got = task.start(level, args.get("challenge"), args.get("rollouts"), circle_mm=args.get("circle_mm"), candidates=args.get("candidates"), seed=args.get("seed"),
-                             start_run=args.get("run"), body=args.get("body"), source=_agent(args, client), key=args.get("key"))
+                             start_run=args.get("run"), body=args.get("body"), source=_agent(args, client), key=args.get("key"), mode=args.get("mode"))
         return told(got, deduped=got["deduped"], next="Call get_physics_task with this id until the state is no longer running.")
     if name == "explain_physics_run":
         from cyberstudio.play import explain

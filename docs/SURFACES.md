@@ -101,9 +101,17 @@ The workspace drives another task, Assembling Christmas, and it never starts tha
 
 ## Letting the program try
 
-The local app can try to do better on a challenge by itself. It is a random search of this program, not a model: no agent decides anything in it, and the page says so. On `/try` it is one card under the circle, shown only where the copy can simulate. The static copy cannot, and says that nothing there can try on its own.
+The local app can try to do better on a challenge by itself. It is a random search of this program, not a model: no agent decides anything in it, and the page says so. On `/try` it is one card under the circle, shown only where the copy can simulate. The static copy cannot simulate: there the main button reads "Continue on my computer" and shows how to install the app and the address that opens the same cell, grip and circle on it.
 
-**One grant, given once.** The card names three things before anything runs: the goal (this piece inside this circle, in this cell), what may change (the policy only), and where it starts from (the version kept for this challenge). The visitor picks a budget of 300, 600 or 1500 simulations and presses one button. Nothing starts before that, and a second press, a refresh or a second tab does not start a second task.
+**One grant, given once.** The card names its target in one line (the circle on the page, the circle of the level, the grip) and three things before anything runs: the goal (this piece inside this circle, in this cell), what may change (the policy only), and where it starts from (the grip on show). The visitor picks a budget of 300, 600 or 1500 simulations and presses one button. Nothing starts before that, and a second press, a refresh or a second tab does not start a second task.
+
+**Two ways to search.** "Solve my challenge" simulates every candidate once, in the cell of the goal, and keeps the one that gets nearer to the goal there. "Improve across the grid" scores every candidate on the grid. The page opens on the first. Both measure the whole grid before and after. A request without a word about it searches the cell when the circle is a visitor's own, and the grid when it is the circle of the level.
+
+**At the moment of failure.** When no recorded grip passes the circle on the page, the main button no longer hands the challenge on: it reads "Let a search try: allow 300 simulations", and one press is the grant. While the search runs it reads "View progress", and when a grip was found, "Watch the grip the search found". When the budget ran out it offers a bigger one. The search is this program's own, and no button calls it an agent.
+
+![The first screen after a search met a 10 mm circle: the main button reads Watch the grip the search found, and the card names the target, 10 mm against the 40 mm of the level, from Grip 2, with what it cost on the whole grid](readme/try-search.jpg)
+
+**One goal, one name.** A plan carries `context_id`, a short name for the level version, the cell, the circle, the way to search and the start. The page sends it with the grant, and a grant made from a plan that no longer holds is refused. The same goal asked twice while a task runs gets that task. Another goal is refused until it ends.
 
 **What the budget pays for.** Every simulation counts: the first measurement of the starting version, each candidate, the checks of the goal, and the final check of the best candidate on the whole grid. The card shows how many are spent and on what.
 
@@ -119,7 +127,7 @@ The local app can try to do better on a challenge by itself. It is a random sear
 
 A result is two versions under the same conditions: the points before and after on the whole grid, the cells that were gained, and the cells that were lost, which the card shows on request and never hides in a total. The card also names the first check that still fails. Three steps follow, in the same words everywhere:
 
-- "Keep the new version" makes the found grip the one this challenge starts from next time. It is offered only when the found grip is better.
+- "Keep the new version" makes the found grip the version of this challenge: a task that names no grip starts from it, and the page shows it as a grip to watch. It is offered only when the found grip is better.
 - "Go back one version" undoes that. The version before was not deleted.
 - "Try again" offers a new grant.
 

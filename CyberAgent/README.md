@@ -537,7 +537,7 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
 | `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
-| `start_physics_task` | Start a search inside a budget on one challenge (`challenge`, `rollouts`, optional `candidates`, `run`, `circle_mm`, `key`). The budget is the person's to give. One task runs at a time; the same `key` returns the same task |
+| `start_physics_task` | Start a search inside a budget on one challenge (`challenge`, `rollouts`, optional `candidates`, `run`, `circle_mm`, `mode`, `key`). `mode` is `cell` (one simulation for each candidate, in the cell of the goal) or `grid`. The budget is the person's to give. One task runs at a time; the same `key` returns the same task |
 | `get_physics_task` | A task's state, why it ended, what it spent and on what, the version it started from and the best one found, and the cells gained and lost |
 | `stop_physics_task` | Stop the running task. It checks the best candidate it has and stops; what it finished is kept, and it can go on inside the same grant |
 | `explain_physics_run` | One version on one challenge (`challenge`, optional `run`, `circle_mm`): the three checks with what was measured, the first one that fails, the step where it breaks, a link that opens the first screen on that step, and the possible causes. Every cause is marked as a guess, and what a rollout does not sample is listed as not available |
@@ -569,12 +569,12 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ```bash
 python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed and the physics level, a task and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 286 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 297 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
-node tests/e2e_pages.js                      # 104 browser checks on the static copy, served the way a static host does
+node tests/e2e_pages.js                      # 106 browser checks on the static copy, served the way a static host does
 ```
 
 The browser run practices, records a clip and submits an arena entry, so point it at a throwaway home: `CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791`. It also writes screenshots of every page. `SCALE=2 OUT=<folder> node tests/e2e_ui.js` writes them at twice the resolution.

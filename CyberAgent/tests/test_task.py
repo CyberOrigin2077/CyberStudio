@@ -81,6 +81,33 @@ class IndexTests(unittest.TestCase):
                 task.get(self.level, bad)
         self.assertEqual(len(task.tasks(self.level)), had)   # a plan and a refusal start nothing
 
+    def test_a_plan_names_what_the_search_climbs_and_the_goal_it_was_made_for(self):
+        level = self.level
+        official, mine = task.plan(level, GOAL), task.plan(level, GOAL, circle_mm=10)
+        # Without a word about it, a circle of your own is searched in its cell and the circle of the level on the grid.
+        self.assertEqual((official["mode"], mine["mode"], task.plan(level, GOAL, circle_mm=10, mode="grid")["mode"], task.plan(level, GOAL, mode="cell")["mode"]),
+                         ("grid", "cell", "grid", "cell"))
+        self.assertEqual([(m["id"], m["label"], m["minimum"]) for m in mine["modes"]], [("cell", "Solve my challenge", 150), ("grid", "Improve across the grid", 200)])
+        self.assertEqual((mine["searches"], official["searches"]), ("the cell of the goal, one simulation for each candidate", "the whole grid, 9 to 63 simulations for each candidate"))
+        self.assertIn("Searches: the cell of the goal, one simulation for each candidate.", mine["say"])
+        self.assertEqual((mine["minimum"], official["minimum"]), (150, 200))
+        self.assertEqual(task.plan(level, GOAL, rollouts=150, circle_mm=10)["grant"]["rollouts"], 150)
+        for bad in ({"rollouts": 150}, {"rollouts": 149, "circle_mm": 10}, {"mode": "fast"}):
+            with self.assertRaises(PlayError, msg=str(bad)):
+                task.plan(level, GOAL, **bad)
+        # The name of a goal: the same for another budget, another one for another circle, way to search or start.
+        names = [p["context_id"] for p in (mine, task.plan(level, GOAL, circle_mm=10, rollouts=600), official, task.plan(level, GOAL, circle_mm=10, mode="grid"),
+                                           task.plan(level, GOAL, circle_mm=10, start_run="random-search"), task.plan(level, "pinch-3-1", circle_mm=10))]
+        for name in names:
+            self.assertRegex(name, r"^c-[0-9a-f]{16}$")
+        self.assertEqual(names[0], names[1])
+        self.assertEqual(len(set(names)), 5)
+        had = len(task.tasks(level))
+        with self.assertRaises(PlayError) as ctx:   # a request made from a plan that no longer holds starts nothing
+            task.start(level, GOAL, rollouts=300, circle_mm=10, context_id=official["context_id"])
+        self.assertIn("a plan that no longer holds", str(ctx.exception))
+        self.assertEqual(len(task.tasks(level)), had)
+
     def test_a_task_whose_program_stopped_is_written_down_as_interrupted(self):
         level = self.level
         p = task.plan(level, "pinch-4-4", rollouts=600)
@@ -203,6 +230,80 @@ class TaskTests(unittest.TestCase):
         t = task.start(self.level, GOAL, rollouts=300, start_run="random-search", wait=True)
         self.assertEqual((t["state"], t["exit"], t["spent"]["rollouts"], t["progress"]["candidates"]), ("completed", "already_met", 63, 0))
         self.assertEqual((t["result"]["improved"], t["result"]["goal_met"], t["result"]["keep"]), (False, True, "original"))
+
+
+@unittest.skipUnless(PHYSICS, "needs numpy and mujoco")
+class CellTests(unittest.TestCase):
+    """A search in the cell of the goal, under a circle of your own. Seed 0 from the shipped random-search grip
+    meets a 10 mm circle at its thirty-third candidate."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.level = load_level()
+        cls.plan = task.plan(cls.level, GOAL, rollouts=300, circle_mm=10, start_run="random-search")
+        cls.found = task.start(cls.level, GOAL, rollouts=300, circle_mm=10, start_run="random-search", seed=0, key="cell-goal-run-0001",
+                               context_id=cls.plan["context_id"], wait=True)
+
+    def test_the_goal_is_met_in_its_cell_and_what_it_cost_on_the_grid_is_said(self):
+        t = self.found
+        self.assertEqual((t["state"], t["exit"], t["mode"], t["deduped"], t["context_id"]), ("completed", "goal_reached", "cell", False, self.plan["context_id"]))
+        self.assertEqual((t["goal"]["circle_mm"], t["start"]["run"]), (10.0, "random-search"))
+        # One simulation for each candidate, and the whole grid before and after.
+        self.assertEqual(t["spent"], {"rollouts": 159, "baseline": 63, "search": 33, "goal_checks": 0, "recheck": 63})
+        self.assertEqual(t["progress"]["candidates"], 33)
+        base, best, r = t["baseline"], t["best"], t["result"]
+        self.assertEqual((base["verdict"]["ok"], base["cell"]["final_xy_mm"], base["first_violation"]["check"]), (False, 12.0, "placed"))
+        self.assertEqual((best["verdict"]["ok"], best["first_violation"]), (True, None))
+        self.assertLessEqual(best["cell"]["final_xy_mm"], 10.0)
+        self.assertEqual((r["improved"], r["goal_met"], r["keep"], r["run"], r["points_before"], r["points_after"]), (True, True, "new", best["run"], 17, 20))
+        self.assertEqual((len(r["lost"]), len(r["gained"])), (5, 8))   # the cells it gave up are counted, never hidden
+        for part in ("The goal is met", "It took 33 candidates and 159 of 300 simulations", 'failed the check "In the circle"', "loses 5 cells it held before"):
+            self.assertIn(part, t["exit_say"])
+        self.assertTrue(attempts.kept(self.level, GOAL)["original"])   # keeping it stays the choice of a person
+
+    def test_one_key_names_one_request(self):
+        level, had = self.level, len(task.tasks(self.level))
+        again = task.start(level, GOAL, rollouts=300, circle_mm=10, start_run="random-search", key="cell-goal-run-0001")
+        self.assertEqual((again["id"], again["deduped"]), (self.found["id"], True))
+        for other in ({"circle_mm": 5, "start_run": "random-search"}, {"circle_mm": 10}, {"circle_mm": 10, "start_run": "random-search", "mode": "grid"},
+                      {"circle_mm": 10, "start_run": "random-search", "rollouts": 600}):
+            with self.assertRaises(PlayError, msg=str(other)) as ctx:
+                task.start(level, GOAL, **{"rollouts": 300, "key": "cell-goal-run-0001", **other})
+            self.assertIn("One key names one request", str(ctx.exception))
+        self.assertEqual(len(task.tasks(level)), had)
+
+    def test_a_budget_that_runs_out_says_how_near_it_got_and_claims_nothing(self):
+        t = task.start(self.level, GOAL, rollouts=300, circle_mm=5, seed=0, wait=True)
+        self.assertEqual((t["exit"], t["mode"], t["result"]["goal_met"], t["spent"]["rollouts"], t["left"], t["can_resume"]), ("budget_reached", "cell", False, 300, 0, False))
+        self.assertEqual((t["best"]["verdict"]["ok"], t["best"]["first_violation"]["check"]), (False, "placed"))
+        for part in ("The budget is used up: 300 of 300 simulations", 'still fails the check "In the circle"', "The goal is not met."):
+            self.assertIn(part, t["exit_say"])
+        self.assertNotIn("The goal is met", t["exit_say"])
+
+    def test_another_goal_waits_and_a_stopped_search_goes_on_to_the_same_grip(self):
+        level = self.level
+        whole = task.start(level, GOAL, rollouts=300, circle_mm=10, seed=0, wait=True)
+        self.assertEqual((whole["exit"], whole["progress"]["candidates"], whole["start"]["run"]), ("goal_reached", 90, "reference"))
+        first = task.start(level, GOAL, rollouts=300, circle_mm=10, seed=0)
+        self.assertEqual((first["state"], first["deduped"]), ("running", False))
+        self.assertNotEqual(first["id"], whole["id"])
+        same = task.start(level, GOAL, rollouts=600, circle_mm=10, seed=3)   # the same goal, asked again: the same task
+        self.assertEqual((same["id"], same["deduped"], same["grant"]["rollouts"]), (first["id"], True, 300))
+        # Another circle, another grip to start from and the whole grid are other goals. None of them gets this task.
+        for other in ({"circle_mm": 5}, {"circle_mm": 10, "start_run": "random-search"}, {"circle_mm": 10, "mode": "grid"}, {}):
+            with self.assertRaises(task.Busy, msg=str(other)) as ctx:
+                task.start(level, GOAL, rollouts=300, **other)
+            self.assertEqual(ctx.exception.task, first["id"])
+            self.assertIn("with another goal", str(ctx.exception))
+        wait_for(level, first["id"], lambda d: d["progress"]["candidates"] >= 10)
+        task.stop(level, first["id"])
+        task.join(first["id"], 30)
+        stopped = task.get(level, first["id"])
+        self.assertEqual((stopped["state"], stopped["can_resume"]), ("stopped", True))
+        self.assertLess(stopped["progress"]["candidates"], 90)
+        done = task.resume(level, first["id"], wait=True)
+        self.assertEqual((done["exit"], done["progress"]["candidates"], done["best"]["run"]), ("goal_reached", 90, whole["best"]["run"]))
+        self.assertLessEqual(done["spent"]["rollouts"], 300)
 
 
 if __name__ == "__main__":
