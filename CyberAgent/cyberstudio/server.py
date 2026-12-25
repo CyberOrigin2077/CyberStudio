@@ -660,9 +660,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                         return self._send_json({"task": task.get(level, one("id"))})
                     now = task.running(level)
                     # With both, the page stays on one task it was sent to, and still learns what is kept and what runs.
-                    shown = task.get(level, one("id")) if one("id") else task.latest(level, one("c"), one("body")) if one("c") else None
+                    # A page that names its circle gets the task of that goal, and the other tasks of the challenge as a list.
+                    goal = one("circle_mm")
+                    shown = (task.get(level, one("id")) if one("id") else task.shown(level, one("c"), one("body"), goal) if goal
+                             else task.latest(level, one("c"), one("body"))) if one("c") else None
                     out = {"task": shown, "running": {"id": now["id"], "challenge": now["challenge"]} if now else None,
                            "kept": attempts.kept(level, one("c"), one("body")) if one("c") else None, "physics": physics_ready()[0]}
+                    if goal and one("c"):
+                        out["others"] = task.others(level, one("c"), one("body"), skip=shown["id"] if shown else None)
                     if shown and one("c") and shown["state"] != "running":   # what can be done with its two versions: keep, go back, try again
                         from cyberstudio.play import chat
                         out["offers"] = chat.offers(level, shown["challenge"], shown)

@@ -193,6 +193,27 @@ class KeepTests(unittest.TestCase):
         back = mcp_server.execute_tool("keep_physics_version", {"challenge": GOAL, "action": "undo"})
         self.assertEqual((back["changed"], back["left"], attempts.kept(level, GOAL)["original"]), (True, t["best"]["run"], True))
 
+    def test_a_page_of_one_goal_is_not_handed_the_task_of_another(self):
+        level, t = self.level, self.done
+        # The same task, as it would read had it been started later for a 10 mm circle.
+        raw = json.loads(task._file(level.id, t["id"]).read_text(encoding="utf-8"))
+        raw.update(id="t-00000000cc", created=raw["created"] + 60, goal={**raw["goal"], "circle_mm": 10.0})
+        task._file(level.id, raw["id"]).write_text(json.dumps(raw), encoding="utf-8")
+        try:
+            official = t["goal"]["circle_mm"]
+            self.assertEqual(task.latest(level, GOAL)["id"], raw["id"])   # with no circle named: the newest one, as before
+            self.assertEqual(task.latest(level, GOAL, circle_mm=official)["id"], t["id"])
+            self.assertEqual(task.shown(level, GOAL, circle_mm="10")["id"], raw["id"])
+            self.assertIsNone(task.shown(level, GOAL, circle_mm=25))
+            rest = {o["id"]: o for o in task.others(level, GOAL, skip=t["id"])}
+            self.assertNotIn(t["id"], rest)
+            self.assertEqual((rest[raw["id"]]["circle_mm"], rest[raw["id"]]["open"]), (10.0, t["open"].replace(t["id"], raw["id"])))
+            self.assertIn(t["id"], [o["id"] for o in task.others(level, GOAL, skip=raw["id"])])
+            with self.assertRaisesRegex(PlayError, "must be a number"):
+                task.latest(level, GOAL, circle_mm="wide")
+        finally:
+            task._file(level.id, raw["id"]).unlink()
+
     def test_a_later_task_that_was_stopped_early_does_not_hide_the_version_that_was_compared(self):
         level, t = self.level, self.done
         # A task started after it and stopped before it tried a candidate: it measured the start and found nothing.

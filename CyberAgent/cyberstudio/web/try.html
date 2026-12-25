@@ -168,7 +168,13 @@
   #agent[data-state="error"] { border-color: rgb(var(--red-rgb) / .42); }
   .meter { height: 6px; margin-top: 12px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
   .meter b { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--ac); transition: width .35s ease; }
+  @media (prefers-reduced-motion: reduce) { .meter b { transition: none; } }
   #agent-lost { margin: 6px 0 0; padding-left: 18px; font: 500 11.5px/1.6 var(--mono); color: var(--ink-3); }
+  #agent-past { margin-top: 12px; }
+  #agent-past summary { cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
+  #agent-past summary:hover { color: var(--ink); }
+  #agent-past ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+  #agent-past a { color: var(--ac-hi); text-underline-offset: 3px; }
   #agent-own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
   #agent-own summary { cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
   #agent-own summary:hover { color: var(--ink); }
@@ -210,6 +216,9 @@
     .clock { min-width: 0; font-size: 10.5px; }
     .clock .ph-name { display: none; }
     .foot { margin-top: 6px; }
+    #agent-past summary { padding: 15px 0; }
+    #agent-past li { padding-top: 6px; }
+    #agent-past a { display: block; padding: 12px 0; }
     /* The main action stays in reach while the verdict above it is read. */
     .stick { position: sticky; bottom: 12px; z-index: 5; border-radius: 13px; box-shadow: 0 0 0 6px var(--bg), 0 -18px 26px 4px var(--bg); }
   }
@@ -329,7 +338,7 @@ const $ = id => document.getElementById(id);
 const STATIC = !!document.documentElement.dataset.static;
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLOR = { idle: 0xf3f2ec, pass: 0x3fe58c, fail: 0xff6b5e, other: 0xf0c35a };
-const KEEP = 'cyberstudio.try', LITE = 'cyberstudio.lite';
+const KEEP = 'cyberstudio.try', LITE = 'cyberstudio.lite', BOUND = 'cyberstudio.tasks';
 let L = null, C = null, run = null, rep = null, source = 'recorded', twin = null, slots = null, scene = null, view = null, ring = null;
 let s = 0, W = 1, playing = false, last = 0, shown = 0, circle = 0, official = 0, touched = false, drag = false, act = 'run';
 // `before` is the run that was on show before this one, when its verdict was on the page. `step` is the one next step on offer.
@@ -603,6 +612,9 @@ function setCircle(mm, quiet) {
   if (!revealed() || next === circle) { render(); return; }
   const from = circle, tail = log[log.length - 1];
   circle = next; touched = true; act = 'standard';
+  // The card follows the circle on the page. A trial of another goal steps aside, and stays in the list under the card.
+  if (pin && T && T.id === pin && T.goal.circle_mm !== circle) pin = null;
+  if (live()) askSoon();
   $('another').classList.remove('nudge');
   const ok = Challenge.judge(rep.cell, C.success, circle).ok;
   if (tail && tail.kind === 'standard') { tail.to = next; tail.ok = ok; if (tail.from === next) log.pop(); }
@@ -733,10 +745,10 @@ const PHASE = { baseline: 'measuring the version it starts from', measure: 'meas
 const EVID = { verified_simulation: 'measured twice in simulation, and the two measurements agree', unverified: 'measured once in simulation, not confirmed by a second measurement',
   inconclusive: 'measured twice in simulation, and the two measurements disagree' };
 const mm2 = t => t ? (t.final_xy_m * 1000).toFixed(2) + ' mm' : 'not measured';
-let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
+let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false, past = [], askWait = 0;
 // What a search climbs: `cell` is this cell under the circle on the page, `grid` is the whole level. The page
 // opens on the first, because the page is about this one challenge.
-let mode = 'cell', starting = false, planWait = 0, handSig = '', carried = false;
+let mode = 'cell', starting = false, planWait = 0, planFailed = '', planAsked = '', handSig = '', carried = false;
 // A task starts from the grip on show. The grip that is kept is one of the grips to watch: on show, it is the start.
 const startRun = () => run && (!run.found || run.task) ? run.id : null;
 // One line that stays on the card before, while and after a task: the circle, the circle of the level, the grip.
@@ -747,6 +759,17 @@ const goalSay = mm => mm === official ? `the ${official} mm circle of the level`
 // A link from a chat or an agent names one task (`task=`). The card stays on that trial until a new one is started.
 let pin = null;
 const mine = new Set();
+// A task this browser started is remembered by its challenge and its circle. The page that is opened again finds
+// that task, and not a later one that had another goal.
+const marks = () => { try { const m = JSON.parse(store.get(BOUND) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } };
+function bound(mm, id) {
+  const m = marks(), k = `${C.ref}|${mm}`;
+  delete m[k];
+  if (id) m[k] = id;
+  for (const old of Object.keys(m).slice(0, -40)) delete m[old];
+  store.set(BOUND, JSON.stringify(m));
+}
+const askSoon = () => { clearTimeout(askWait); askWait = setTimeout(agentAsk, 200); };
 const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
 async function post(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
@@ -759,18 +782,29 @@ function adopt(id, label, replay, task) {
   finds.push({ id, label, replay: replay || `/api/play/replay?run=${id}&rung=${C.condition.rung}&start=${C.condition.start}`, found: true, task: task || null });
 }
 async function agentAsk() {
-  clearTimeout(wait);
+  clearTimeout(wait); clearTimeout(askWait);
   if (!live()) return agentDraw();
+  const at = circle;
   try {
     let doc = null;
+    const byId = id => ask(`/api/play/task?c=${C.ref}&id=${id}&circle_mm=${at}`).catch(() => null);
+    // A trial of another challenge, or one this machine does not hold, is not shown in place of this one.
+    const gone = d => !d || !d.task || d.task.challenge !== C.id, outrun = d => d.running && d.running.challenge === C.id && d.running.id !== d.task.id;
     if (pin) {
-      // A trial of another challenge, or one this machine does not hold, is not shown in place of this one.
-      try { doc = await ask(`/api/play/task?c=${C.ref}&id=${pin}`); } catch (e) { doc = null; }
-      if (!doc || !doc.task || doc.task.challenge !== C.id || (doc.running && doc.running.challenge === C.id && doc.running.id !== pin)) { pin = null; doc = null; }
+      doc = await byId(pin);
+      if (gone(doc) || outrun(doc)) { pin = null; doc = null; }
     }
-    if (!doc) doc = await ask(`/api/play/task?c=${C.ref}`);
+    const own = !doc && marks()[`${C.ref}|${at}`];
+    if (own) {
+      doc = await byId(own);
+      if (gone(doc) || doc.task.goal.circle_mm !== at) { bound(at, null); doc = null; }
+      else if (outrun(doc)) doc = null;
+    }
+    if (!doc) doc = await ask(`/api/play/task?c=${C.ref}&circle_mm=${at}`);
+    // An answer for a circle the page no longer shows is dropped, and the task of the circle on the page is asked for.
+    if (at !== circle) return askSoon();
     const was = T;
-    T = doc.task; held = doc.kept; elsewhere = doc.running && doc.running.challenge !== C.id ? doc.running : null;
+    T = doc.task; held = doc.kept; past = doc.others || []; elsewhere = doc.running && doc.running.challenge !== C.id ? doc.running : null;
     if (T && T.best) adopt(T.best.run, 'The grip the search found', T.best.replay, T.id);
     if (held) adopt(held.run, 'The grip you kept');
     if (T && T.state === 'running') mine.add(T.id);
@@ -785,16 +819,29 @@ async function agentAsk() {
 // The plan is asked for the circle, the grip and the way to search that are on the page now. Nothing is simulated.
 async function agentPlan() {
   const key = planKey(), from = startRun(), url = `/api/play/task/plan?c=${C.ref}&mode=${mode}` + (circle !== official ? `&circle_mm=${circle}` : '');
+  planAsked = key;
   try {
     // A grip a search cannot go on from is not a start: then the task starts from the version that is kept.
     const named = from ? await ask(url + `&start_run=${encodeURIComponent(from)}`).catch(() => null) : null;
     const got = named || await ask(url);
     // An answer for what the page no longer shows is dropped: the newer question is already on its way.
-    if (key !== planKey()) return;
-    plan = { ...got, from: named ? from : null, key };
+    if (key !== planKey()) return wantPlan();
+    plan = { ...got, from: named ? from : null, key }; planFailed = '';
     if (!plan.offered.some(o => o.rollouts === budget)) budget = plan.offered[0].rollouts;
-  } catch (e) { said = String(e.message || e); }
+  } catch (e) { if (key === planKey()) { said = String(e.message || e); planFailed = key; } }
+  finally { if (planAsked === key) planAsked = ''; }
   agentDraw();
+}
+// While the plan for what is on the page is on its way, the buttons that would start a task are held: a press
+// allows the plan that is read, never one for a circle or a grip the page has left.
+const planning = () => (!plan || plan.key !== planKey()) && planFailed !== planKey();
+// One question for what is on the page: a second one is not sent while the first is on its way.
+function wantPlan() { if ((!plan || plan.key !== planKey()) && planAsked !== planKey()) { clearTimeout(planWait); planWait = setTimeout(agentPlan, plan ? 180 : 0); } }
+// The main button starts a task when the step it offers is a search, so it is held like the start button of the card.
+function mainLock() {
+  const lock = !!(step && step.action === 'agent' && (!T || fresh) && planning());
+  $('another').disabled = lock;
+  if (lock) wantPlan();
 }
 // What can take over when no recorded grip passes the circle on the page: a search on this machine, a grip a
 // search already found for this circle, or, on a copy that cannot simulate, the way to a machine that can.
@@ -825,14 +872,17 @@ function agentDraw() {
   box.hidden = !live();
   if (box.hidden) return;
   const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
-  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? plan.key : 0, idle ? planKey() : '', elsewhere && elsewhere.id, finds.length].join('|');
+  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? plan.key : 0, idle ? planKey() : '', planFailed, elsewhere && elsewhere.id, finds.length,
+    past.map(t => t.id + t.state).join()].join('|');
   Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '', pinned: pin || '', mode: idle ? mode : T.mode || 'grid', circle: String(idle ? circle : T.goal.circle_mm) });
   if (sig !== box.dataset.sig) {
     box.dataset.sig = sig;
     Object.assign($('agent-state'), { className: 'chip ' + tone, textContent: word });
-    $('agent-body').replaceChildren(...[...(idle ? agentIdle() : state === 'running' ? agentRunning() : agentDone()),
+    const open = [...$('agent-body').querySelectorAll('details[open]')].map(d => d.id);
+    $('agent-body').replaceChildren(...[...(idle ? agentIdle() : state === 'running' ? agentRunning() : agentDone()), agentPast(),
       elsewhere && el('p', { class: 'fine', id: 'agent-busy', text: `A task is running on another challenge (${elsewhere.challenge}, ${elsewhere.id}). One task runs at a time on this machine.` }),
       said && el('p', { class: 'fine', id: 'agent-error', 'data-state': 'error', text: said })].filter(Boolean));
+    for (const id of open) { const d = id && $(id); if (d) d.open = true; }
   }
   if (state === 'running') {
     const p = T.progress, tail = T.events[T.events.length - 1];
@@ -846,17 +896,18 @@ function agentDraw() {
   }
   // The one next step of the page depends on the task: it is said again when the task changes.
   if (run && rep) { const h = JSON.stringify(hand()); if (h !== handSig) { handSig = h; offer(); } }
+  mainLock();
   const line = $('ladder-ask');
   if (line) line.textContent = askLine();
 }
 function agentIdle() {
   // The plan on the card is for what is on the page. When the circle, the grip or the way to search changes it is asked again.
-  if (!plan || plan.key !== planKey()) { clearTimeout(planWait); planWait = setTimeout(agentPlan, plan ? 180 : 0); }
+  wantPlan();
   if (!plan) return [el('p', { class: 'fine', text: 'Asking what a task would do …' })];
   const pick = plan.offered.find(o => o.rollouts === budget) || plan.offered[0], how = plan.modes.find(m => m.id === mode) || plan.modes[0];
-  const from = plan.from && plan.from !== 'reference' && all().find(r => r.id === plan.from);
+  const from = plan.from && plan.from !== 'reference' && all().find(r => r.id === plan.from), held2 = planning();
   return [
-    targetLine(circle, plan.start.run),
+    targetLine(circle, held2 ? startRun() || plan.start.run : plan.start.run),
     el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside ${goalSay(circle)} in this cell, lifted and carried. `, el('b', { text: 'May change: ' }),
       mode === 'cell' ? 'the grip only, and only where the wrist is at the release. ' : 'the grip only. ', el('b', { text: 'Starts from: ' }),
       (from ? `the grip on show (${nameOf(from)})` : plan.start.what) + '.']),
@@ -865,10 +916,20 @@ function agentIdle() {
     el('p', { class: 'fine', id: 'agent-how', text: how.say }),
     el('div', { class: 'btns', id: 'agent-budgets', role: 'group', 'aria-label': 'Budget in simulations' }, plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, 'aria-pressed': String(o.rollouts === pick.rollouts),
       text: `${o.rollouts} · about ${o.about_s} s`, onclick: () => { budget = o.rollouts; agentDraw(); } }))),
-    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'agent-start', disabled: elsewhere ? '' : null, text: `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'agent-start', disabled: elsewhere || held2 ? '' : null, 'aria-busy': held2 ? 'true' : null,
+      text: held2 ? 'Reading the plan …' : `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
       T && el('button', { type: 'button', id: 'agent-back', text: 'Back to the last task', onclick: () => { fresh = false; agentDraw(); } })].filter(Boolean)),
     el('p', { class: 'fine', id: 'agent-fine', text: `The budget is the most it may simulate, the first measurement and the final check included. Nothing runs before you allow it. ${plan.who} ${plan.runs_in} Nothing is sent anywhere.` }),
   ];
+}
+// The other tasks of this challenge, each with the goal it had. The card shows one goal, and nothing else is lost.
+const ENDED = t => t.state === 'running' ? 'running now' : t.state === 'error' ? 'ended with an error' : t.met ? 'found a grip that passes' : t.improved ? 'found a closer grip'
+  : t.exit === 'already_met' ? 'the start already passed' : t.state === 'stopped' ? 'stopped before it found a better grip' : 'found no better grip';
+function agentPast() {
+  if (!past.length) return null;
+  return el('details', { id: 'agent-past' }, [el('summary', { text: past.length === 1 ? '1 other task on this challenge' : `${past.length} other tasks on this challenge` }),
+    el('ul', {}, past.map(t => el('li', { 'data-task': t.id, 'data-circle': String(t.circle_mm) }, [
+      `${t.circle_mm === official ? `The ${official} mm circle of the level` : `A ${t.circle_mm} mm circle`}: ${ENDED(t)}. `, el('a', { href: t.open, text: `Open task ${t.id}` })])))]);
 }
 function agentRunning() {
   return [
@@ -934,9 +995,11 @@ async function agentStart() {
   grantKey = grantKey || 'try-' + rnd();
   try {
     if (!plan || plan.key !== planKey()) { clearTimeout(planWait); await agentPlan(); }
+    // No plan for what is on the page, no grant: a task is never started on the plan of another circle or grip.
+    if (!plan || plan.key !== planKey()) throw new Error((said ? said + ' ' : '') + 'The plan for what is on the page could not be read, so nothing was started.');
     const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try', mode, circle_mm: circle !== official ? circle : null,
-      start_run: plan && plan.key === planKey() ? plan.from : null, context_id: plan && plan.key === planKey() ? plan.context_id : null });
-    T = out.task; fresh = false; said = ''; lostOpen = false; carried = false; mine.add(T.id);
+      start_run: plan.from, context_id: plan.context_id });
+    T = out.task; fresh = false; said = ''; lostOpen = false; carried = false; mine.add(T.id); bound(T.goal.circle_mm, T.id);
     if (pin) { pin = null; sync(); }
     if (!out.task.deduped) Events.send('task_start', told());
   } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
@@ -950,7 +1013,7 @@ async function act2(url, body, then) {
   agentAsk();
 }
 const agentStop = () => { $('agent-stop').disabled = true; act2('/api/play/task/stop', { id: T.id }); };
-const agentResume = () => { $('agent-resume').disabled = true; act2('/api/play/task/resume', { id: T.id }, out => { T = out.task; mine.add(T.id); }); };
+const agentResume = () => { $('agent-resume').disabled = true; act2('/api/play/task/resume', { id: T.id }, out => { T = out.task; mine.add(T.id); bound(T.goal.circle_mm, T.id); }); };
 const agentKeep = id => act2('/api/play/keep', { c: C.ref, run: id, task: T.id, agent_client: 'web-try' }, out => { held = out.kept; plan = null; Events.send('task_keep', told()); });
 const agentUndo = () => act2('/api/play/undo', { c: C.ref, agent_client: 'web-try' }, out => { held = out.kept; plan = null; });
 // How far one AI app is from running the same task here. Each step is read when the box is opened, never guessed.
@@ -1133,6 +1196,7 @@ function offer() {
   main.hidden = !step.action; main.textContent = step.label; main.dataset.action = step.action || '';
   $('next').hidden = !(known && step.say); $('next').textContent = step.say;
   Object.assign(document.body.dataset, { outcome: step.id, action: step.action || '' });
+  mainLock();
 }
 const swap = () => choose(other());
 const ease = () => ({ block: 'nearest', behavior: CALM ? 'auto' : 'smooth' });
@@ -1310,6 +1374,8 @@ function refuse(why) {
       carried = live() && q.get('hand') === '1';
       // A task of this challenge that is running or has ended is found again before the first run is chosen.
       await agentAsk();
+      // A link that names a task and no circle opens on the circle that task was for.
+      if (pin && T && T.id === pin && ring0 == null && T.goal.circle_mm !== circle && Number.isInteger(T.goal.circle_mm) && T.goal.circle_mm >= a.min && T.goal.circle_mm <= a.max) circle = T.goal.circle_mm;
       // A version that was scored on this machine, by a task or by checking a package, can be watched by its id.
       if (live() && /^[0-9a-f]{12}$/.test(asked || '') && !all().some(r => r.id === asked)) await ask('/api/play/policy?run=' + asked).then(() => adopt(asked, 'A grip scored on this machine'), () => {});
       const found0 = pin && !asked && T && T.best ? all().find(r => r.id === T.best.run) : null;
