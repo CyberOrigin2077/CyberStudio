@@ -13,12 +13,26 @@
      two, so they sit in one frame and trade with each other; one wire comes back from memory. */
   #canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   #canvas::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(var(--cr) / .075) 1px, transparent 1.4px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); mask-image: radial-gradient(ellipse at 50% 50%, #000 34%, transparent 82%); }
-  .title { position: absolute; left: 26px; top: 22px; z-index: 3; }
-  .title small { font: 500 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
-  .title a { margin-left: 14px; font-size: 12px; font-weight: 550; }
+  /* The title on the left, the one thing a visitor can do at once on the right. The row itself lets clicks through to the graph. */
+  .title { position: absolute; left: 26px; right: 22px; top: 18px; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 18px; pointer-events: none; }
+  .title > * { pointer-events: auto; }
+  .title .what { padding-top: 4px; min-width: 0; }
+  .title .what small { font: 500 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
   .title h1 { margin: 7px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -0.022em; }
-  .keys { position: absolute; right: 24px; top: 26px; z-index: 3; display: flex; gap: 16px; font-size: 11.5px; color: var(--ink-4); white-space: nowrap; }
-  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .try {
+    flex: none; display: inline-flex; align-items: center; gap: 11px; padding: 7px 15px 7px 8px; border-radius: 13px; color: var(--ac-ink);
+    background: linear-gradient(180deg, #2fe07a, var(--ac)); border: 1px solid rgb(105 237 172 / .8);
+    box-shadow: 0 10px 28px -8px rgb(var(--ac-rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .35), 0 0 0 0 rgb(var(--ac-rgb) / .5);
+    transition: transform .18s ease, background-color .15s ease; animation: try-ring 2.8s ease-out 1.2s infinite;
+  }
+  .try:hover { text-decoration: none; color: var(--ac-ink); transform: translateY(-1px); background: linear-gradient(180deg, #4dea90, var(--ac-hover)); border-color: #a5f5cb; }
+  .try i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; flex: none; background: rgb(4 17 10 / .9); }
+  .try i svg { width: 13px; height: 13px; margin-left: 2px; fill: var(--ac-hi); }
+  .try b { display: block; font-size: 13.5px; font-weight: 650; letter-spacing: -0.012em; line-height: 1.2; white-space: nowrap; }
+  .try small { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 520; line-height: 1.25; color: rgb(4 17 10 / .74); white-space: nowrap; }
+  .try em { font-style: normal; font-size: 17px; font-weight: 600; line-height: 1; margin-left: 2px; transition: transform .18s ease; }
+  .try:hover em { transform: translateX(3px); }
+  @keyframes try-ring { 0% { box-shadow: 0 10px 28px -8px rgb(var(--ac-rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .35), 0 0 0 0 rgb(var(--ac-rgb) / .5); } 55%, 100% { box-shadow: 0 10px 28px -8px rgb(var(--ac-rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .35), 0 0 0 13px rgb(var(--ac-rgb) / 0); } }
   .led { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--ac); box-shadow: 0 0 8px rgb(var(--ac-rgb) / .8); }
   .led.warn { background: var(--amber); box-shadow: 0 0 8px rgb(var(--amber-rgb) / .7); }
   .led.bad { background: var(--red); box-shadow: 0 0 8px rgb(var(--red-rgb) / .7); }
@@ -99,17 +113,17 @@
   @media (max-width: 1320px) { #graph { column-gap: 22px; padding-inline: 18px; } }
   @media (max-width: 1200px) { .desk { grid-template-columns: minmax(0, 1fr) 292px; } #graph { column-gap: 18px; padding-inline: 14px; } .node { padding-inline: 13px; } .node b.name { font-size: 14px; } #graph > .node .role { display: none; } }
   @media (max-width: 1080px), (max-height: 600px) { #canvas { min-height: 1280px; } #graph { grid-template-columns: 1fr; row-gap: 16px; position: relative; padding: 96px 22px 30px; } #wire, .back-note { display: none; } }
-  /* On a phone the title takes two lines, so the key goes under it and the first card starts lower. */
-  @media (max-width: 560px) { .title { right: 22px; } .keys { left: 26px; right: 22px; top: 102px; gap: 4px 12px; flex-wrap: wrap; } #graph { padding-top: 156px; } }
-  @media (prefers-reduced-motion: reduce) { #wire .flow, #wire .back, .node, .loop { animation: none; } }
+  /* Where the title and the button do not fit side by side, the button goes under the title at full width and the first card starts lower. */
+  @media (max-width: 780px) { .title { flex-direction: column; align-items: stretch; } .try { justify-content: flex-start; padding-block: 9px; } .try em { margin-left: auto; } #graph { padding-top: 150px; } }
+  @media (max-width: 560px) { #graph { padding-top: 186px; } }
+  @media (prefers-reduced-motion: reduce) { #wire .flow, #wire .back, .node, .loop, .try { animation: none; } }
 </style>
 </head>
 <body class="app">
 <main class="desk">
   <section class="pane glass lit stagepane" aria-label="Pipeline">
     <div id="canvas">
-      <div class="title"><small>Pipeline</small><a id="to-try" href="/try" title="One hand, one piece, one circle: watch two grips and change the standard">Try one task yourself →</a><h1>From a person's hands to a CyberDex hand</h1></div>
-      <div class="keys" aria-label="What the dots mean"><span><i class="led"></i>done</span><span><i class="led warn"></i>done, with a caveat</span><span><i class="led bad"></i>failed</span><span><i class="led off"></i>no result yet</span></div>
+      <div class="title"><div class="what"><small>Pipeline</small><h1>From a person's hands to a CyberDex hand</h1></div><a class="try" id="to-try" href="/try" title="One hand, one piece, one circle: watch two grips and change the standard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></i><span><b>Try one task yourself</b><small>One hand, one piece, one circle</small></span><em aria-hidden="true">→</em></a></div>
       <svg id="wire" aria-hidden="true"></svg>
       <div id="graph"></div>
       <div class="back-note" id="back-note">what is kept comes back to the next annotation</div>
@@ -274,7 +288,7 @@ function wire() {
 }
 
 Flow.header('home', { kind: 'stage' });
-const bar = Flow.status('1 recording followed · in simulation today · next: the real hand', []);   // the colours are explained on the canvas
+const bar = Flow.status('1 recording followed · in simulation today · next: the real hand', [['real', 'DONE'], ['sim', 'DONE, WITH A CAVEAT'], ['fail', 'FAILED'], ['none', 'NO RESULT YET']]);   // what the dot on a card means
 addEventListener('resize', wire);
 (async () => {
   draw();
