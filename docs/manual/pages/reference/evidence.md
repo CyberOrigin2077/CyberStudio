@@ -1,5 +1,6 @@
 ---
 summary: The seven levels a number can carry, from a drawing to a real hand, and what to say before quoting one.
+note: The seven levels a number can carry
 nav: Evidence levels
 kind: reference
 source: docs/IN_DEPTH.md

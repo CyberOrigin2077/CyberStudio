@@ -1,6 +1,7 @@
 ---
 screen: /play
 summary: Read the level, search for a first policy, score it on 63 cells of contact physics, and check its certificate.
+note: Laptop · 10 min · a policy scored on 63 cells
 nav: 2 · Score a policy of your own
 time: 10 minutes
 needs: CyberStudio, `numpy` and `mujoco`

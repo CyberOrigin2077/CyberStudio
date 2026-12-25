@@ -1,5 +1,6 @@
 ---
 summary: The questions people ask first, with short answers and where to read more.
+note: The questions people ask first
 nav: Questions
 kind: project
 source: docs/IN_DEPTH.md

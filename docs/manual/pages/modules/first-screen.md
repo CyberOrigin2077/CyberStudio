@@ -1,6 +1,7 @@
 ---
 screen: /try
 summary: Where a visitor meets CyberStudio, what each place can do, and how one grasp leads to the level, the workspace and back.
+note: Where a visitor meets CyberStudio
 nav: The first screen
 kind: guide
 source: docs/SURFACES.md

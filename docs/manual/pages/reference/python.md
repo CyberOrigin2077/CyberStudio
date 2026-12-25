@@ -1,5 +1,6 @@
 ---
 summary: Every module of the cyberstudio package, with its public functions and classes, read from the source.
+note: {modules} modules, {functions} functions and classes
 nav: Python package
 kind: reference
 source: CyberAgent/cyberstudio/__init__.py

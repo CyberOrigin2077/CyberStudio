@@ -1,5 +1,6 @@
 ---
 summary: What is shipped, what comes next, the number each milestone moves, and why each one matters.
+note: Shipped, next, and the number each one moves
 nav: Milestones
 kind: project
 source: MILESTONES.md

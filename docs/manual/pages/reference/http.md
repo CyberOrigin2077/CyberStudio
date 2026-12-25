@@ -1,5 +1,6 @@
 ---
 summary: Every address the local app answers, with its arguments and what it returns.
+note: {routes} addresses the local app answers
 nav: HTTP addresses
 kind: reference
 source: CyberAgent/cyberstudio/server.py

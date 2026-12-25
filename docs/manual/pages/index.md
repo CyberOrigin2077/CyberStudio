@@ -1,5 +1,6 @@
 ---
 summary: Tutorials, guides and reference for CyberStudio, an open workbench that turns one recording of a person at work into skills for a pair of CyberDex hands.
+note: Where the project stands, and every page of the manual in one tree
 nav: Overview
 kind: home
 ---
@@ -14,48 +15,30 @@ kind: home
 <a href="project/milestones.md#later" class="later"><i>Real · not built yet</i><b>A real CyberDex hand</b><span>The step every other one is for. It is on the roadmap, with the number it moves.</span></a>
 </div>
 
-<!-- generate: stats -->
+## The manual on one page
 
-## Pick where to start
+New here? Start with [One task on the first screen](tutorials/first-screen.md): a browser, two minutes, nothing to install. To run it on your own machine, go to the [Quick start](start/quickstart.md). Press <kbd>/</kbd> anywhere to search every page.
 
-<div class="cards">
-<a href="tutorials/first-screen.md"><i>No install · 2 minutes</i><b>See one grasp, and change its verdict</b><span>One hand, one piece, one circle, in the browser. The shortest way to see what the project measures.</span></a>
-<a href="start/quickstart.md"><i>Laptop · 5 minutes</i><b>Run it on your own machine</b><span>Install one package, make a body, open the screens, practice once and read the report.</span></a>
-<a href="tutorials/first-policy.md"><i>Laptop · 10 minutes</i><b>Score a policy of your own</b><span>Search for a first policy, score it on 63 cells of contact physics, and check its certificate.</span></a>
-<a href="tutorials/connect-agent.md"><i>Agent · 10 minutes</i><b>Give your AI agent the hands</b><span>Connect Claude Code, check the connection in five steps, and hand it one task with a budget.</span></a>
-<a href="reference/index.md"><i>Look something up</i><b>Reference</b><span>Every MCP tool, every command, every HTTP address and every function of the package, written from the code.</span></a>
-<a href="project/milestones.md"><i>Where it stands</i><b>Milestones</b><span>What is shipped, what comes next, the number each milestone moves, and why it matters.</span></a>
-</div>
+<!-- generate: map -->
+
+The five parts are kept apart because a reader comes to each with a different need. Get started and the tutorials are written by hand, and every command in them was run. The module guides share their text with `docs/IN_DEPTH.md` of the repository. The reference is read from the code each time the manual is built.
 
 ## What CyberStudio is
 
-CyberStudio takes one recording of a person at work and turns it, step by step, into skills for a pair of CyberDex hands. The recording is filed, annotated, cut by touch, moved onto the hand, replayed in physics and trained as one policy per step. What was learned on the way is kept for the next recording.
+CyberStudio takes one recording of a person at work and turns it, step by step, into skills for a pair of CyberDex hands. Each module is there because the one after it cannot do its work without it. What was learned on the way is kept for the next recording.
 
-It is five modules in a row, and each one is there because the one after it cannot do its work without it.
+```tree
+One recording of a person at work
+  [CyberData](modules/cyberdata.md)  Files the recording, its five streams on one clock, and a 3D twin of the room
+  [CyberScribe](modules/cyberscribe.md)  Labels it, cuts it into steps where a touch starts and ends, and moves the motion onto CyberDex
+  [CyberPhysics](modules/cyberphysics.md)  Asks of every value in the simulation where it comes from, and fits what it can from the recording
+  [CyberMimic](modules/cybermimic.md)  Learns one policy per step in physics simulation, and reports where one step does not run on into the next
+  [CyberMemory](modules/cybermemory.md)  Keeps what the runs taught, as procedures an agent can follow
+  [A real CyberDex hand](project/milestones.md#later)  The step every other one is for. Not built yet
+[CyberAgent](modules/cyberagent.md)  Next to the flow, the part an AI agent holds: a command line, a local app with every screen, and an MCP server
+```
 
-| Module | What it does | Guide |
-|---|---|---|
-| **CyberData** | Files one recording of a person, its five streams on one clock, and a 3D twin of the room | [CyberData](modules/cyberdata.md) |
-| **CyberScribe** | Labels the recording, cuts it into steps where a touch starts and ends, and moves the motion onto CyberDex | [CyberScribe](modules/cyberscribe.md) |
-| **CyberPhysics** | Asks of every value in the simulation where it comes from, and fits what it can from the recording | [CyberPhysics](modules/cyberphysics.md) |
-| **CyberMimic** | Learns one policy per step in physics simulation, and reports where one step does not run on into the next | [CyberMimic](modules/cybermimic.md) |
-| **CyberMemory** | Keeps what the runs taught, as procedures an agent can follow | [CyberMemory](modules/cybermemory.md) |
-
-Next to the flow sits **CyberAgent**, the part an AI agent holds: a command line, a local app with every screen, and an MCP server. It is one Python package on the standard library, and it is what most of this manual teaches. [CyberAgent](modules/cyberagent.md) is its guide.
-
-## How the manual is organised
-
-The manual keeps four kinds of pages apart, because a reader comes to each with a different need.
-
-| Part | You come here to | It is written |
-|---|---|---|
-| [Get started](start/install.md) | Get it running and learn the words | By hand, with commands that were run |
-| [Tutorials](tutorials/index.md) | Learn by doing one small thing from start to end | By hand. Every command was run on one laptop and its output is quoted |
-| [Modules](modules/index.md) | Understand one part: what it takes in, what it hands on, what it found | From the same text as `docs/IN_DEPTH.md` of the repository, so the two cannot drift apart |
-| [Reference](reference/index.md) | Look up a tool, a command, an address or a function | From the code, each time the manual is built |
-| [Project](project/milestones.md) | Know what is done, what is next and what is not verified | From the roadmap and `docs/IN_DEPTH.md` |
-
-Press <kbd>/</kbd> anywhere to search all of it.
+CyberAgent is one Python package on the standard library, and it is what most of this manual teaches.
 
 ## What this manual does not claim
 

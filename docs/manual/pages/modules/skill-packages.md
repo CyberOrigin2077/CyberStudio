@@ -1,5 +1,6 @@
 ---
 summary: The one format a skill is shipped in, shared by teacher production, training, replay and the workspace.
+note: The one format a skill is shipped in
 nav: Skill packages
 kind: guide
 source: docs/SKILL_PACKAGE.md

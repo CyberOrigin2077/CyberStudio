@@ -1,6 +1,7 @@
 ---
 screen: /memory
 summary: Keeps what the runs taught as procedures an agent can follow, and the chain of decisions that led from the recording to the trained steps.
+note: What the runs taught, kept as procedures
 nav: CyberMemory
 kind: guide
 source: docs/IN_DEPTH.md

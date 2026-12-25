@@ -1,5 +1,6 @@
 ---
 summary: Every cyberstudio command, its sub-commands and its options.
+note: {commands} commands and their options · from `cli.py`
 nav: Command line
 kind: reference
 source: CyberAgent/cyberstudio/cli.py

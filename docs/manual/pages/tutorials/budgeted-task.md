@@ -1,6 +1,7 @@
 ---
 screen: /try
 summary: Give a goal and a budget once. Watch the program search, stop it, let it go on, and read how it ended and what it cost.
+note: Laptop · 5 min · a goal and a budget, given once
 nav: 3 · Let the program try inside a budget
 time: 5 minutes
 needs: The local app, `numpy` and `mujoco`

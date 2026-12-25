@@ -1,6 +1,7 @@
 ---
 screen: /pinch
 summary: Asks of every value in the simulation where it comes from, fits what it can from the recording, and maps which grasps work at all.
+note: Where every value of the simulation comes from
 nav: CyberPhysics
 kind: guide
 source: docs/IN_DEPTH.md

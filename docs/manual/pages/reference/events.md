@@ -1,5 +1,6 @@
 ---
 summary: The events the first screen notes, the fields each may carry, and where they go.
+note: What the first screen notes about a visit
 nav: Events
 kind: reference
 source: CyberAgent/cyberstudio/events.py

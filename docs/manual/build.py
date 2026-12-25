@@ -11,6 +11,10 @@ The pages are Markdown files in `pages/`, listed in `manual.json`. Two comments 
 
     <!-- include: docs/IN_DEPTH.md#the-pipeline -->     a section of another file of this repository, by its heading
     <!-- generate: mcp -->                       a reference written from the code (mcp, cli, events, python, routes)
+    <!-- generate: map part=Reference -->        the pages of the manual as a tree, each with the note its file gives
+
+A block fenced as ```tree is a structure with a note at the end of each line: two spaces deeper is one level down,
+and the note starts two spaces after the name. A listing drawn with ├── and └── is shown the same way.
 
 A section that is included stays in one place, so the manual and the repository cannot drift apart. The reference
 is read from the code each time, so it cannot drift either. Standard library only.
@@ -40,6 +44,7 @@ MEDIA = {".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".mp4"}
 EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 MARKER = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 FENCE = re.compile(r"^(\s{0,3})(`{3,}|~{3,})\s*([\w+-]*)")
+TREE_LINE = re.compile(r"^((?:│   |    )*)(?:├── |└── )(.*)$")
 RAW = re.compile(r"^\s{0,3}</?(?:details|summary|p|div|img|a|picture|video|table|figure|br|section)\b", re.I)
 CALLOUTS = {"NOTE": "Note", "TIP": "Tip", "IMPORTANT": "Important", "STATUS": "Where it stands", "WARNING": "Warning", "CAUTION": "Caution"}
 CURRENT_TAB, CURRENT_PAGE, EXT, TASK = ' aria-current="true"', ' aria-current="page"', ' class="ext" rel="noopener"', ' class="task"'
@@ -218,7 +223,7 @@ class Site:
                 own = []
             options = dict((o.partition("=")[0], o.partition("=")[2]) for o in m.group(3).split())
             if m.group(1) == "generate":
-                out.append(Segment(page.src, GENERATORS[m.group(2)](self, page).splitlines()))
+                out.append(Segment(page.src, GENERATORS[m.group(2)](self, page, options).splitlines()))
                 continue
             rel, _, anchor = m.group(2).partition("#")
             body, top = self.section_of(rel, anchor, "noheading" in options)
@@ -327,8 +332,12 @@ class Site:
                 here = p is page or page.parent is p
                 side.append(f'<li><a href="{page.to(p)}"{CURRENT_PAGE if p is page else ""}>{e(p.nav)}</a>')
                 if p.children and here:
+                    # The modules of a folder sit under it, one step in, with the name they have inside it.
+                    names = {c.nav for c in p.children}
+                    above = lambda c: [u for u in (c.nav.rsplit(".", k)[0] for k in range(1, c.nav.count(".") + 1)) if u in names]
                     side.append('<ul class="sub">' + "".join(
-                        f'<li><a href="{page.to(c)}"{CURRENT_PAGE if c is page else ""}>{e(c.nav)}</a></li>' for c in p.children) + "</ul>")
+                        f'<li style="--d:{len(above(c))}"><a href="{page.to(c)}"{CURRENT_PAGE if c is page else ""}>{e(c.nav[len(above(c)[0]) + 1:] if above(c) else c.nav)}</a></li>'
+                        for c in p.children) + "</ul>")
                 side.append("</li>")
             side.append("</ul>")
         toc = "".join(f'<li class="l{level}"><a href="#{hid}">{e(text)}</a></li>' for level, hid, text in page.toc)
@@ -495,7 +504,8 @@ class Renderer:
                 while j < n and not close.match(lines[j]):
                     body.append(lines[j][len(indent):] if lines[j].startswith(indent) else lines[j].lstrip())
                     j += 1
-                out.append(code("\n".join(body), lang))
+                rows = self.tree_rows(body) if lang == "tree" else text_tree(body) if lang in ("", "text") else None
+                out.append(self.tree(rows, plain=lang != "tree") if rows else code("\n".join(body), lang))
                 i = j + 1
                 continue
             if line.lstrip().startswith("<!--"):
@@ -663,11 +673,58 @@ class Renderer:
         first = ' start="' + start.group() + '"' if ordered and start.group() != "1" else ""
         return f'<{tag}{first}>{"".join(out)}</{tag}>', i
 
+    def tree_rows(self, body: List[str]) -> List[Tuple[int, str, str]]:
+        """The lines of a ```tree block: two spaces deeper is one level down, and what follows two spaces after
+        the name is the note of that line."""
+        rows = []
+        for line in body:
+            if line.strip():
+                parts = re.split(r"\s{2,}", line.strip(), 1)
+                rows.append(((len(line) - len(line.lstrip(" "))) // 2, parts[0], parts[1] if len(parts) > 1 else ""))
+        return rows
+
+    def tree(self, rows: List[Tuple[int, str, str]], plain: bool = False) -> str:
+        """A structure with a note at the end of each line. `plain` rows are file names as they were typed."""
+        if plain:
+            shown = [(d, f'<span class="f">{html.escape(name, quote=False)}</span>', html.escape(note, quote=False)) for d, name, note in rows]
+        else:
+            shown = [(d, self.inline(name), self.inline(note)) for d, name, note in rows]
+        # The notes start in one column: as wide as the longest name with a note needs, and never most of the line.
+        wide = [d * 22 + len(strip_tags(name)) * (8.0 if "<code>" in name or plain else 7.3) for d, name, note in shown if note]
+        out, level = [f'<div class="tree" style="--nc:{min(340, max(96, int(max(wide, default=96)) + 34))}px">'], -1
+        for k, (depth, name, note) in enumerate(shown):
+            depth = min(depth, level + 1)
+            out.append("<ul>" if depth > level else "</li>" + "</ul></li>" * (level - depth))
+            branch = k + 1 < len(shown) and shown[k + 1][0] > depth
+            tail = f'<i></i></span><span class="note">{note}</span>' if note else "</span>"
+            out.append(f'<li><div class="row{" branch" if branch else ""}{"" if note else " solo"}" style="--d:{depth}"><span class="name"><span>{name}</span>{tail}</div>')
+            level = depth
+        return "".join(out) + "</li>" + "</ul></li>" * level + "</ul></div>"
+
     def raw(self, block: str) -> str:
         def fix(m: "re.Match[str]") -> str:
             url, outside = self.site.resolve(html.unescape(m.group(2)), self.seg.src, self.page)
             return f'{m.group(1)}="{html.escape(url, quote=True)}"'
         return re.sub(r'\b(src|href)="([^"]*)"', fix, block)
+
+
+def text_tree(body: List[str]) -> Optional[List[Tuple[int, str, str]]]:
+    """A listing drawn with ├── and └──, as (depth, name, note) rows. None when the block is anything else."""
+    lines = [line.rstrip() for line in body if line.strip()]
+    if len(lines) < 3 or TREE_LINE.match(lines[0]) or not all(TREE_LINE.match(line) for line in lines[1:]):
+        return None
+    # The notes of a listing start in one column. A line with several names and no note has no gap that ends there.
+    gaps = [[m.end() for m in re.finditer(r"(?<=\S) {2,}(?=\S)", line)] for line in lines]
+    seen = [c for found in gaps for c in found]
+    column = max(set(seen), key=seen.count) if seen and max(seen.count(c) for c in set(seen)) > 1 else -1
+    rows = []
+    for line, found in zip(lines, gaps):
+        m = TREE_LINE.match(line)
+        depth, start = (len(m.group(1)) // 4 + 1, m.start(2)) if m else (0, 0)
+        wide = next((m2.end() for m2 in re.finditer(r"(?<=\S) {3,}(?=\S)", line)), -1)
+        cut = column if column in found else wide
+        rows.append((depth, re.sub(r" {2,}", "  ", line[start:cut].strip() if cut > 0 else line[start:].strip()), line[cut:].strip() if cut > 0 else ""))
+    return rows
 
 
 def code(body: str, lang: str) -> str:
@@ -692,7 +749,12 @@ def cell(text: Any) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ").strip()
 
 
-def gen_mcp(site: Site, page: Page) -> str:
+def first_sentence(text: str, stops: str = ".:") -> str:
+    """The first sentence of a description, on one line, for a list where each thing gets one line."""
+    return re.split(rf"(?<=[{stops}])\s", " ".join(text.split()), 1)[0].rstrip(":") if text else ""
+
+
+def gen_mcp(site: Site, page: Page, options: Dict[str, str]) -> str:
     from cyberstudio import mcp_server
     tools = {t["name"]: t for t in mcp_server.TOOLS_SCHEMA}
     groups = site.config["mcp_groups"]
@@ -701,12 +763,14 @@ def gen_mcp(site: Site, page: Page) -> str:
     site.stats["tools"] = len(tools)
     out = [f"The server has **{len(tools)} tools**. This page is written from `TOOLS_SCHEMA` in "
            "[`cyberstudio/mcp_server.py`](/CyberAgent/cyberstudio/mcp_server.py) each time the manual is built, so it lists what the server lists.", "",
-           "| Tool | Group | Changes something |", "|---|---|---|"]
+           "```tree"]
     for g in groups:
-        for name in g["tools"]:
-            if name in tools:
-                ro = (tools[name].get("annotations") or {}).get("readOnlyHint")
-                out.append(f"| [`{name}`](#{name}) | {g['title']} | {'No, it only reads' if ro else 'Yes'} |")
+        held = [name for name in g["tools"] if name in tools]
+        out.append(f"[**{g['title']}**](#{slug(g['title'])})  {len(held)} {'tool' if len(held) == 1 else 'tools'}")
+        for name in held:
+            ro = (tools[name].get("annotations") or {}).get("readOnlyHint")
+            out.append(f"  [`{name}`](#{name})  {first_sentence(tools[name].get('description', ''))} " + ('<i class="ro">reads only</i>' if ro else '<i class="rw">changes state</i>'))
+    out.append("```")
     for g in groups:
         out += ["", f"## {g['title']}", "", g.get("say", ""), ""]
         for name in g["tools"]:
@@ -736,7 +800,7 @@ def gen_mcp(site: Site, page: Page) -> str:
     return "\n".join(out)
 
 
-def gen_cli(site: Site, page: Page) -> str:
+def gen_cli(site: Site, page: Page, options: Dict[str, str]) -> str:
     os.environ["COLUMNS"] = "92"
     from cyberstudio.cli import build_parser
     parser = build_parser()
@@ -774,8 +838,19 @@ def gen_cli(site: Site, page: Page) -> str:
     out += [f"`cyberstudio` has **{len(names)} commands**. This page is written from the argument parser in "
             "[`cyberstudio/cli.py`](/CyberAgent/cyberstudio/cli.py) each time the manual is built. From a checkout, "
             "`python3 run.py <command>` in `CyberAgent/` runs the same commands without an install.", "",
-            "| Command | What it does |", "|---|---|"]
-    out += [f"| [`cyberstudio {n}`](#cyberstudio-{n}) | {cell(helps.get(n, ''))} |" for n in names] + [""]
+            "```tree", f"`cyberstudio`  {len(names)} commands"]
+
+    def branch(p: argparse.ArgumentParser, name: str, depth: int, said: str) -> None:
+        out.append("  " * depth + f"[`{name.split()[-1]}`](#{slug(name)})  {first_sentence(said or p.description or '')}")
+        for a in p._actions:
+            if isinstance(a, argparse._SubParsersAction):
+                said_of = {c.dest: c.help or "" for c in a._choices_actions}
+                for sub in [k for k, v in a.choices.items() if k == next(n for n, w in a.choices.items() if w is v)]:
+                    branch(a.choices[sub], f"{name} {sub}", depth + 1, said_of.get(sub, ""))
+
+    for n in names:
+        branch(top.choices[n], f"cyberstudio {n}", 1, helps.get(n, ""))
+    out += ["```", ""]
     out += ["## Options of every command", ""] + options(parser)
     for n in names:
         also = [k for k, v in top.choices.items() if v is top.choices[n] and k != n]
@@ -783,15 +858,16 @@ def gen_cli(site: Site, page: Page) -> str:
     return "\n".join(out)
 
 
-def gen_events(site: Site, page: Page) -> str:
+def gen_events(site: Site, page: Page, options: Dict[str, str]) -> str:
     from cyberstudio import events
     out = ["| Event | When it is noted |", "|---|---|"] + [f"| `{n}` | {cell(events.WHAT.get(n, ''))} |" for n in events.NAMES]
     out += ["", "Every event may carry these fields and no others. A field the code does not know is dropped.", "", ", ".join(f"`{f}`" for f in events.FIELDS) + "."]
     return "\n".join(out)
 
 
-def gen_routes(site: Site, page: Page) -> str:
-    """The addresses the server answers that the page does not describe. Empty when the page is complete."""
+def gen_routes(site: Site, page: Page, options: Dict[str, str]) -> str:
+    """Every address of the page as a tree, under the heading that describes it. A warning in place of the tree
+    when the server answers an address the page does not describe."""
     source = (PKG / "cyberstudio" / "server.py").read_text(encoding="utf-8")
     found = sorted(set(re.findall(r'"(/(?:api|mcp)[\w/]*)"', source)))
     text = "\n".join(page.lines)
@@ -799,7 +875,21 @@ def gen_routes(site: Site, page: Page) -> str:
                and not any(r == posixpath.dirname(known) + "/" + posixpath.basename(r) and f"`/{posixpath.basename(r)}`" in text for known in found)]
     site.stats["routes"] = len(found)
     if not missing:
-        return f"The server answers {len(found)} addresses under `/api` and `/mcp`, and every one of them is on this page. The build checks that against `server.py`."
+        # Every address of the page on one line, under the heading that describes it.
+        groups: Dict[str, List[str]] = {}
+        head = ""
+        for line in page.lines:
+            m = re.match(r"^##\s+(.*?)\s*$", line)
+            if m:
+                head = m.group(1)
+            m = re.match(r"^\|\s*(`(?:GET|POST) /[^|]*?)\s*\|.*\|\s*([^|]+?)\s*\|\s*$", line)
+            if m and head:
+                note = first_sentence(m.group(2), stops=".").rstrip(".")
+                cut = note.find(": ", 20)
+                groups.setdefault(head, []).append(f"  {m.group(1)}  {note[:cut] if len(note) > 90 and cut > 0 else note}")
+        tree = [row for head, rows in groups.items() for row in [f"[**{head}**](#{slug(head)})  {len(rows)} addresses"] + rows]
+        return (f"The server answers {len(found)} addresses under `/api` and `/mcp`, and every one of them is on this page. The build checks that against `server.py`.\n\n"
+                + "\n".join(["```tree"] + tree + ["```"]))
     for r in missing:
         warn(f"reference/http: {r} is answered by server.py and not described on the page")
     return "> [!WARNING]\n> These addresses are answered by the server and not described here yet: " + ", ".join(f"`{r}`" for r in missing) + "."
@@ -899,7 +989,7 @@ def python_pages(site: Site, index: Page) -> List[Page]:
     return pages
 
 
-def gen_python(site: Site, page: Page) -> str:
+def gen_python(site: Site, page: Page, options: Dict[str, str]) -> str:
     mods = python_modules()
     public = sum(len(m["public"]) for m in mods)
     described = sum(1 for m in mods for n in m["public"] if ast.get_docstring(n))
@@ -907,33 +997,65 @@ def gen_python(site: Site, page: Page) -> str:
     out = [f"The package has **{len(mods)} modules** with **{public} public functions and classes**. {described} of them say in the source what they do; "
            f"the other {public - described} are listed with their signature and marked as not described yet. This index and every page under it are read from the "
            "source files each time the manual is built. Nothing is imported or run to make them.", ""]
-    groups: Dict[str, List[Dict[str, Any]]] = {}
-    for m in mods:
+    out += ["## The package as a tree", "", "Every line is one module. The number at its end counts its public functions and classes; a module with none shows no number.", "", "```tree"]
+    listed, folders = {m["name"] for m in mods}, set()
+    for m in sorted(mods, key=lambda m: m["name"]):
         parts = m["name"].split(".")
-        groups.setdefault(".".join(parts[:2]) if len(parts) > 2 else "cyberstudio", []).append(m)
-    for group, items in groups.items():
-        out += [f"## `{group}`" if group != "cyberstudio" else "## The package", "", "| Module | What it is | Functions | Imports |", "|---|---|---|---|"]
-        for m in items:
-            first = re.split(r"(?<=[.:])\s", " ".join((m["doc"] or "").split()), 1)[0] if m["doc"] else "Not described in the source yet."
-            out.append(f"| [`{m['name']}`](python/{m['name']}.md) | {cell(first)} | {len(m['public'])} | {' and '.join(m['needs'])} |")
-        out.append("")
+        for k in range(1, len(parts)):   # a folder that says nothing about itself still holds its modules
+            above = ".".join(parts[:k])
+            if above not in listed and above not in folders:
+                folders.add(above)
+                out.append("  " * (k - 1) + f"`{parts[k - 1]}`")
+        tail = " · ".join(([str(len(m["public"]))] if m["public"] else []) + (["imports " + " and ".join(m["needs"])] if m["needs"] else []))
+        out.append("  " * (len(parts) - 1) + f"[`{parts[-1]}`](python/{m['name']}.md)  {first_sentence(m['doc'] or '') or 'Not described in the source yet.'}" + (f" <i>{tail}</i>" if tail else ""))
+    out += ["```", ""]
     return "\n".join(out)
 
 
-def gen_stats(site: Site, page: Page) -> str:
-    """The counts the other generators found. Empty on the first round, when they have not run yet."""
-    s = site.stats
-    rows = [("tools", "MCP tools", "reference/mcp"), ("commands", "commands", "reference/cli"), ("routes", "HTTP addresses", "reference/http"),
-            ("functions", "functions and classes", "reference/python")]
-    cells = []
-    for key, label, name in rows:
-        target = site.by_src.get(f"{PAGES_REL}/{name}.md")
-        if key in s and target:
-            cells.append(f'<a href="{posixpath.relpath(target.src, posixpath.dirname(page.src))}"><b>{s[key]}</b><span>{label}</span></a>')
-    return '<div class="stat">' + "".join(cells) + "</div>" if cells else ""
+def python_parts() -> List[Tuple[str, str, int]]:
+    """The folders of the package that hold modules of their own: (name, what its first lines say, how many modules)."""
+    mods = python_modules()
+    names = sorted({".".join(m["name"].split(".")[:2]) for m in mods if m["name"].count(".") > 1})
+    said = {m["name"]: first_sentence(m["doc"] or "") for m in mods}
+    return [(name, said.get(name, ""), sum(1 for m in mods if m["name"].startswith(name + "."))) for name in names]
 
 
-GENERATORS = {"mcp": gen_mcp, "cli": gen_cli, "events": gen_events, "routes": gen_routes, "python": gen_python, "stats": gen_stats}
+def gen_map(site: Site, page: Page, options: Dict[str, str]) -> str:
+    """The pages of the manual as one tree, each with the note its own file gives. `part=Reference` draws one part,
+    and goes one level into the pages that are written from the code."""
+    part = options.get("part", "").replace("-", " ")
+    counts = {key: str(value) for key, value in site.stats.items()}
+    to = lambda p: posixpath.relpath(p.src, posixpath.dirname(page.src))
+
+    def note(p: Page) -> str:
+        text = p.meta.get("note", "")
+        if not text:
+            warn(f"{p.src}: the page has no note, and the map of the manual needs one line about it")
+        return re.sub(r"\{(\w+)\}", lambda m: counts.get(m.group(1), ""), text)
+
+    out = ["```tree"]
+    for section in site.config["sections"]:
+        if part and section["title"] != part:
+            continue
+        pages = [site.by_src[f"{PAGES_REL}/{name}.md"] for name in section["pages"]]
+        first = next((p for p in pages if p.path == "" or p.path.endswith("/index")), None)
+        depth = 0 if part else 1
+        if not part:
+            title = f"**{section['title']}**"
+            out.append((f"[{title}]({to(first)})" if first and first is not page else title) + f"  {section.get('say', '')}")
+        for p in pages:
+            if p is first or p is page:
+                continue
+            out.append("  " * depth + f"[{p.nav}]({to(p)})  {note(p)}")
+            if part and p.path == "reference/mcp":
+                out += ["  " * (depth + 1) + f"[{g['title']}]({to(p)}#{slug(g['title'])})  {len(g['tools'])} tools" for g in site.config["mcp_groups"]]
+            if part and p.path == "reference/python":
+                out += ["  " * (depth + 1) + (f"[`{name}`](python/{name}.md)" if f"{PAGES_REL}/reference/python/{name}.md" in site.by_src else f"`{name}`") + f"  {said} <i>{n} modules</i>"
+                        for name, said, n in python_parts()]
+    return "\n".join(out + ["```"])
+
+
+GENERATORS = {"mcp": gen_mcp, "cli": gen_cli, "events": gen_events, "routes": gen_routes, "python": gen_python, "map": gen_map}
 
 
 def main() -> int:
