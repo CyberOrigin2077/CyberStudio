@@ -307,6 +307,8 @@ class PackTests(unittest.TestCase):
         made = json.loads(zipfile.ZipFile(io.BytesIO(self.passes["data"])).read("manifest.json"))["made_with"]["mujoco"]
         self.assertEqual((software.here(), software.recorded_with(self.level.id), software.other_release()), (made, made, None))
         self.assertTrue(software.pin("4.0.0").endswith("-m pip install mujoco==4.0.0"))
+        # The physics extra installs the release that recorded the shipped runs, where the Python can run it.
+        self.assertIn(f"\"mujoco=={made}; python_version >= '3.11'\"", (_env.ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         # A package made with another release that states another result: the difference is put on the release.
         lie = {"lifted": True, "carried": True, "placed": True, "ok": True}
         other = self.remake(self.fails["data"], lambda f: self.manifest(f, lambda m: (m["claims"].update(verdict=lie), m["made_with"].update(mujoco="4.0.0"))))
