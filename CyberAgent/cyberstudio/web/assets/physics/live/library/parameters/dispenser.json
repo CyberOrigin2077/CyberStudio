@@ -27,7 +27,7 @@
   "recorded_frame_period_s": 0.033216,
   "download": "scenes/plum.zip",
   "id": "dispenser",
-  "label": "接收壶",
+  "label": "Receiving pot",
   "name": "Receiving carafe",
   "material": "Chalk white polymer · amber reservoir",
   "scenes": [
