@@ -12,7 +12,9 @@ dependencies = []
 
 [project.optional-dependencies]
 # The physics level (`cyberstudio play`) steps a contact simulation. Everything else needs nothing.
-physics = ["numpy", "mujoco"]
+# A contact simulation is repeatable on one MuJoCo release, so the release that recorded the shipped runs is pinned.
+# It needs Python 3.11; an older Python gets the newest release it can run, and CyberStudio says that it differs.
+physics = ["numpy", "mujoco==4.2.0; python_version >= '3.11'", "mujoco; python_version < '3.11'"]
 
 [project.scripts]
 cyberstudio = "cyberstudio.cli:main"
