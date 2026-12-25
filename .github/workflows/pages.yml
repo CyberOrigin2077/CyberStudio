@@ -27,12 +27,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Check the static copy
         working-directory: CyberAgent
         run: python3 -m unittest discover -s tests -p 'test_pages.py'
@@ -42,9 +42,11 @@ jobs:
           # While the variable is not set the copy sends nothing.
           CYBERSTUDIO_EVENTS_URL: ${{ vars.CYBERSTUDIO_EVENTS_URL }}
         run: python3 CyberAgent/packaging/pages.py --base "${{ steps.pages.outputs.base_path }}" --out _site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # The copy holds a .nojekyll file, and this action leaves hidden files out unless told to keep them.
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -54,4 +56,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
