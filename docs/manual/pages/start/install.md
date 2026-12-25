@@ -52,7 +52,7 @@ cyberstudio doctor · version 0.4.0
   ok    Bodies          1 in ~/.cyberstudio/workspaces: adam
   ok    Skill hub       9 bundled skill packages validate
   ok    Practice model  loads: 12 stages, 7 policies. Its numbers are surrogate, not physics
-  ok    Physics level   numpy and mujoco found: `cyberstudio play` runs here. Its numbers are simulation only
+  ok    Physics level   numpy and mujoco found: `cyberstudio play` runs here. Its numbers are simulation results
   ok    Clips           OpenGL opens without a window, ffmpeg writes mp4 and gif: `cyberstudio play clip` records a rollout here
   ok    Line editing    readline: tab completion and history in `cyberstudio shell`
 

@@ -97,6 +97,7 @@
   </aside>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script>
 const { el, chip } = Flow;
 let mem = null, steps = null, sel = { kind: location.hash === '#skills' ? 'skill' : 'chain', i: 0 }, stepN = 1, tab = 'step';
@@ -219,7 +220,7 @@ function drawChain(c) {
   document.querySelectorAll('.sop li + li').forEach(li => li.style.setProperty('--up', li.previousElementSibling.offsetHeight - 14 + 'px'));
 }
 
-Flow.header('memory', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' });
+Flow.header('memory', { kind: 'stage' });
 const bar = Flow.status('CyberMemory · experience and the chain of thought', []);
 addEventListener('resize', draw);
 (async () => {

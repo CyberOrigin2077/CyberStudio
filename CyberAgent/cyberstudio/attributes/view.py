@@ -19,7 +19,7 @@ def _held(st: Style, held: int, trials: int) -> str:
 
 def matrix_view(st: Style, o: Dict[str, Any]) -> List[str]:
     t = o["totals"]
-    lines = [st.bold("Hand attributes") + st.dim(f"  layer `{o['layer']}` {st.dot()} evidence {o['evidence']} {st.dot()} simulation only"), ""]
+    lines = [st.bold("Hand attributes") + st.dim(f"  layer `{o['layer']}` {st.dot()} evidence {o['evidence']} {st.dot()} in simulation"), ""]
     lines += wrap(f"{t['attributes']} ways for one CyberDex hand to take an object from a table, each tried on {t['objects']} objects of the package. "
                   f"A cell is one attribute on one object: close, lift {o['lift_mm']} mm, hold {o['hold_s']:g} s. "
                   f"{t['ran']} of {t['cells']} cells could be tried; the other {t['na']} say why not.", st.width - 2, "  ")
@@ -61,7 +61,7 @@ def matrix_view(st: Style, o: Dict[str, Any]) -> List[str]:
         [("cyberstudio attributes matrix --out pick.json", "cyan"), "the whole matrix again, minutes on every core"],
         [("cyberstudio run", "cyan"), "then open /attributes: the matrix with a picture of every cell"],
     ])
-    lines += ["", *[st.dim(line) for line in wrap("Simulation only, and not a claim about a real hand: the servo gains are placeholders and the pad friction is swept, not measured. "
+    lines += ["", *[st.dim(line) for line in wrap("In simulation, as a first look before the real hand: the servo gains are placeholders and the pad friction is swept, not measured. "
                                                   + ("" if o.get("same_code", True) else "The code of this copy differs from the code that made the shipped matrix. "), st.width)]]
     return lines
 

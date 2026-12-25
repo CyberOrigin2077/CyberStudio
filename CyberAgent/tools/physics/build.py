@@ -30,7 +30,7 @@ from rig import Rig  # noqa: E402
 OUT = Path(__file__).resolve().parents[2] / "cyberstudio" / "web" / "assets" / "physics"
 
 LIMITS = [
-    "Recorded simulation (MuJoCo, CPU), driven by a fixed script. Not a learned policy and not a real hand.",
+    "Recorded simulation (MuJoCo, CPU), driven by a fixed script. No learned policy takes part.",
     "Contact forces are simulated. They are not CyberGlove readings and not measurements.",
     "Material numbers are typical handbook values unless marked observed. None was measured on our objects or with our fingertip pads.",
     "Each check compares the simulation with a number known in advance: the material table, a weight, a textbook formula. "

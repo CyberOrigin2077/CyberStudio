@@ -167,7 +167,7 @@
   "No policy was trained. This is a mechanics module and a reference, not weights.",
   "The replay loses the piece once the hand moves, so the reference does not pass the Fast Gate.",
   "Object mass is assumed. Fingertip friction is the hand model's value; in simulation the piece is carried only from 0.7 up, and the real pads were not measured.",
-  "Never run on a real hand."
+  "Not run on a real hand yet: that is the step that follows."
  ],
  "written_by": "tools/pipeline/run.py"
 }

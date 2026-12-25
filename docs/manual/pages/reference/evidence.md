@@ -9,7 +9,7 @@ source: README.md
 Every number in CyberStudio carries the kind of evidence behind it. The levels are one table, used by every screen, command, tool and file. A number without its level is not a result.
 
 > [!IMPORTANT]
-> A practice-model number is never reported as physics. A simulation is never reported as a robot. A demonstration's success is never reported as a policy's success. The highest level, a real hand, has no record yet.
+> A practice-model number is never reported as physics. A simulation is never reported as a robot. A demonstration's success is never reported as a policy's success. The highest level, a real hand, is what the flow is built to reach. It has no record yet.
 
 <!-- include: README.md#evidence-levels noheading -->
 

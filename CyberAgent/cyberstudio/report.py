@@ -20,7 +20,7 @@ def format_morning_report(state: Dict[str, Any]) -> str:
     evidence = rep.get("evidence", "surrogate")
     lines = [
         f"[{name} · CyberStudio Morning Report]",
-        f"Body: Virtual {body}, simulation only",
+        f"Body: Virtual {body}, in simulation",
         f"Skill: {rep['skill_name']} (`{rep['skill_id']}`)",
         f"Evidence: {evidence} · {EVIDENCE_LEVELS.get(evidence, '')}",
     ]

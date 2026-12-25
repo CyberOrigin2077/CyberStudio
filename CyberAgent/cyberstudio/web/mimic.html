@@ -82,6 +82,7 @@
 <script src="/assets/three.bundle.js"></script>
 <script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/assets/twin.js"></script>
 <script src="/assets/f501.js"></script>
 <script>
@@ -181,7 +182,7 @@ function drawStep() {
     procStep(s.policy ? '' : 'bad', 'Train', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
     procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed by a person, reviewed by an agent'),
     procStep(s.policy ? '' : 'off', 'Policy', s.policy ? `${s.object} within ${F501.mm(s.error_peak_mm)} mm of its path` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
-    procStep('off', 'Real hand', 'not run'));
+    procStep('off', 'Real hand', 'the next step'));
   document.getElementById('insp-title').textContent = 'Training';
   const span = F501.minutes(s.minutes_total).split(' ');
   document.getElementById('inspb').replaceChildren(...[
@@ -243,7 +244,7 @@ function drawBody() {
         : `${r.how.kept} work with the control as it was, ${r.how.planned} after planning it again.`) })]) : null,
     recipe ? el('div', { class: 'sec', id: 'recipe' }, [el('h4', { text: 'Training for a moved chair' }), el('p', { class: 'say', text: `Learn from at least ${recipe.runs_needed} replanned runs, improve with PPO, test on ${recipe.unseen} unseen places. The chair varies by up to ±${recipe.place_mm} mm, its mass and friction by up to ±${recipe.mass_friction_pct}%.` }),
       el('p', { class: 'cap', text: 'The training code is there. There is no trained result yet.' })]) : null,
-    el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back. No policy decides anything here, and nothing ran on a real robot.' }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back in simulation. No policy decides anything here yet.' }),
       el('li', { text: 'The robot plays at its own speed. The person took another time for it, so the recording is stretched to match.' }),
       el('li', { text: 'The room is scenery. Only the robot and the things it handles are simulated.' })])]),
     el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe?t=' + task.window_s[0], text: 'See the recording in CyberScribe' })].filter(Boolean));
@@ -320,7 +321,7 @@ const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameter
   el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
   el('button', { type: 'button', 'data-run': 'fit' }, ['From CyberPhysics', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; document.body.dataset.run = runId; pick.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); if (twin) twin.invalidate(); draw(); });
-Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
+Flow.header('mimic', { kind: 'stage' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
 const status = Flow.status('CyberMimic');
 (async () => {
   const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'),

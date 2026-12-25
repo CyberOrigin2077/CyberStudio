@@ -9,7 +9,7 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](CyberAgent/pyproject.toml)
 [![Laptop package: no dependencies](https://img.shields.io/badge/laptop%20package-standard%20library%20only-48e08e)](CyberAgent/pyproject.toml)
 [![Agents: MCP, early access](https://img.shields.io/badge/agents-MCP%20%C2%B7%20early%20access-8fe3b4)](#for-agents)
-[![Evidence: simulation only](https://img.shields.io/badge/evidence-simulation%20only-e0a948)](#evidence-levels)
+[![Stage: simulation, next the real robot](https://img.shields.io/badge/stage-simulation%20%E2%86%92%20real%20robot-8fe3b4)](#milestones)
 [![Live demo](https://img.shields.io/badge/live%20demo-open-8fe3b4)](https://cyberorigin2077.github.io/CyberStudio/)
 
 **[Live demo](https://cyberorigin2077.github.io/CyberStudio/)** · **[Manual](https://cyberorigin2077.github.io/CyberStudio/manual/)** · [Start here](#one-challenge-three-ways) · [The pipeline](#the-pipeline) · [The run so far](#the-run-so-far) · [Milestones](#milestones) · [Quick start](#quick-start) · [Modules in depth](#the-modules-in-depth) · [For agents](#for-agents) · [Evidence](#evidence-levels) · [License](#license)
@@ -21,7 +21,7 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
 <p align="center"><sub>The first screen of CyberStudio, and the whole project on one page: five modules, one loop, and on the right the state of the one run so far. Click the picture to open the live demo.</sub></p>
 
 > [!NOTE]
-> **From a real recording, through simulation, to a real hand.** The work starts from a video of a real person, and the flow is built to end on a real CyberDex hand. In between it runs in simulation, with physics fitted to the recording where it can be. That is where the robot side stands today: the step onto a physical hand is not built yet, so no number here is a real-robot result, and each one says what kind of evidence it is.
+> **From a real recording, through simulation, to a real hand.** The work starts from a video of a real person, and the flow is built to end on a real CyberDex hand. In between it runs in simulation, with physics fitted to the recording where it can be. That is where the robot side stands today. The step onto a physical hand is what everything here is built for, and it comes next. Until it is built, each number says what kind of evidence it is.
 
 <details>
 <summary><b>Contents</b></summary>
@@ -39,7 +39,7 @@ CyberStudio is an open workbench for dexterous robot hands. It takes one recordi
   - [CyberPhysics](#cyberphysics-learn-the-physical-parameters): [Pinch](#pinch-the-measure-of-the-module) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Play](#play-the-physics-level) · [Plate slide](#plate-slide-the-same-method-on-an-object) · [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Attributes](#attributes-which-ways-of-taking-an-object-work) · [Diag](#diag-material-probes)
   - [CyberMimic](#cybermimic-learn-a-policy-for-each-step): [Hands](#hands-22-steps-one-policy-each) · [Chain](#chain-the-person-and-the-hands-on-one-clock) · [Whole body](#whole-body-a-planned-control-not-a-policy) · [the training code](#the-training-code)
   - [CyberMemory](#cybermemory-keep-what-was-learned): what the runs left behind
-  - [Deploy](#deploy-the-step-that-is-not-built): not built
+  - [Deploy](#deploy-the-step-everything-is-built-for): the last step, not built yet
 - [For agents](#for-agents): [connect](#connect-an-agent) · [a body](#a-body-is-a-folder) · [practice](#practice-assembling-christmas) · [certificates](#certificates-anyone-can-re-run) · [arena](#arena) · [teacher replay](#teacher-replay) · [skill packages](#skill-packages) · [the physics level, for an agent](#the-physics-level-for-an-agent) · [sharing](#sharing-a-result) · [tools and commands](#tools-and-commands)
 - [Evidence levels](#evidence-levels)
 - [What works today, and what does not](#what-works-today-and-what-does-not)
@@ -176,7 +176,7 @@ Every run teaches something the next run should not have to learn again: where t
 
 **Not built, and drawn that way.**
 
-The flow ends on a real CyberDex hand. That step is not built. The screen draws it as an empty card, and the number of steps run on a real hand is 0. It stays in the picture because it is what every module before it is for, and because a flow drawn without its missing step would read as finished.
+The flow ends on a real CyberDex hand, and that is what every module before it is for. The step is not built yet: the screen draws it as an empty card, and the number of steps run on a real hand is 0.
 
 **Without it,** what was learned stays in simulation. That is where the project stands today, and this step is where it is headed.
 
@@ -316,7 +316,7 @@ The manual has tutorials, a guide to each module and a reference written from th
 
 ```text
 [Adam · CyberStudio Morning Report]
-Body: Virtual 2 x CyberDex v1 (23-DoF per hand), simulation only
+Body: Virtual 2 x CyberDex v1 (23-DoF per hand), in simulation
 Skill: Assembling Christmas (12 stages, no reset) (`assembling-christmas`)
 Evidence: surrogate · Parametric stand-in for practice. No physics. Numbers are synthetic.
 Full run, 12 stages, no reset (20,880 practice trials):
@@ -726,7 +726,7 @@ cyberstudio attributes matrix --out pick.json                     # the whole ma
 The same over HTTP: `GET /api/attributes/pick`, and `POST /api/attributes/cell` with `{"object": ..., "attribute": ..., "search": false}`.
 
 > **Limits**
-> - **Simulation only.** No real hand has run any of this, and the numbers are not a claim about one.
+> - **In simulation.** The same picks on a real hand are the step that follows.
 > - **The servo gains are placeholders.** The fingers close to a position, not to a force. Grip forces of tens of newtons on objects of a few grams are a sign of that.
 > - **The pad friction is swept, not measured.** It stands in for the whole hand.
 > - **A floating left hand with no arm**, rigid objects, an ideal table. Reach and arm collisions are not checked.
@@ -901,9 +901,9 @@ A deposit is a file with a schema (`cyberstudio.memory.skill/v1`, `cyberstudio.m
 **Screens:** CyberMemory `/memory` ([live](https://cyberorigin2077.github.io/CyberStudio/memory/))<br>
 **Code:** [`cyberstudio/cybermemory.py`](CyberAgent/cyberstudio/cybermemory.py), [`cyberstudio/memory/`](CyberAgent/cyberstudio/memory/)
 
-### Deploy: the step that is not built
+### Deploy: the step everything is built for
 
-Deployment on the real CyberDex hand is the last step of the flow. It is not built, and the screens draw it as a placeholder. Nothing in this repository ran on a real hand.
+Deployment on the real CyberDex hand is the last step of the flow, and the one every module before it works toward. It is not built yet, and the screens draw it as a placeholder.
 
 <p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
@@ -1049,7 +1049,7 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 - **A clip of a practice.** **Record clip** in the workspace plays the full run and saves a 1280 × 720 video, with the result panel and a PRACTICE MODEL watermark burned into every frame.
 - **The report.** `cyberstudio report` and the `get_morning_report` tool return the report text, its evidence level and the files that go with it. Send them through any channel.
 - **A challenge package.** `cyberstudio play pack` writes one result of the physics level as a file that another machine checks with `cyberstudio verify`. It is exported, not sent: you hand the file on yourself.
-- **A real-robot test package is a local file.** **Export real-robot test package** writes it into the folder of the body. No lab is connected, and nothing is sent anywhere.
+- **A real-robot test package is a local file.** **Export real-robot test package** writes it into the folder of the body. A lab is not connected yet, so nothing is sent anywhere.
 
 ### Tools and commands
 
@@ -1176,7 +1176,7 @@ Every number and every motion in CyberStudio carries one of these labels. A weak
 | `teacher_replay` | States recorded from a scripted or teacher controller in a physics simulation. Not a trained policy | `cut-tape`, `open-box`, stages 02 to 04 of the chain, the pinch, and the material probes |
 | `physics_rollout` | A policy anyone supplies, or a scripted grasp, run in a CPU physics simulation and re-run by whoever checks it | The level `pinch` of `cyberstudio play`, and the matrix of `cyberstudio attributes` |
 | `policy_evaluation` | A trained policy run on its own in a physics simulation | The path exists (`plan`, `ingest-eval`), and no result is checked in through it. The screens of the flow show recorded runs of 20 policies that were trained outside this repository |
-| `real_hardware` | Measured on a physical robot | None |
+| `real_hardware` | Measured on a physical robot | None yet: the flow is built to reach it |
 
 On the screens, in the chat and on what you hand on, these seven levels are shown as five kinds, in the same words everywhere. The words are kept in one file, [`cyberstudio/vocab.py`](CyberAgent/cyberstudio/vocab.py).
 
@@ -1195,7 +1195,7 @@ The buttons use one set of verbs as well: replay, simulate, judge again, search,
 - Say the level with the number. "89% on the practice model" and "89%" are different statements.
 - A practice-model number is not a physics number. A simulation number is not a robot number.
 - A fit is a fit to one recording. Say which recording, and what was assumed.
-- When a screen says what it is not, that is part of the result. Quote it with the result.
+- When a screen says what a result rests on, that is part of the result. Quote it with the result.
 
 <p align="right"><a href="#cyberstudio">Back to top ↑</a></p>
 
@@ -1327,7 +1327,7 @@ The numbers the package README states about the hand attributes are tied to the 
 
 **Do I need a GPU?** No, not for anything in the laptop package: the screens, the agent side, the physics level and the hand attributes run on a processor. Only training with CyberMimic needs Linux and an NVIDIA GPU.
 
-**Is there a real robot behind any of this?** Not yet. The person in the video is real, and the hand model is the geometry of the real CyberDex hand. What a robot does here today runs in simulation, and the [evidence table](#evidence-levels) says so in its last row. Running on a physical hand is the last step of the flow, and it is on the [roadmap](#next-then-later).
+**Is there a real robot behind any of this?** That is where it is headed. The person in the video is real, and the hand model is the geometry of the real CyberDex hand. Today what a robot does here runs in simulation, and the [evidence table](#evidence-levels) says so in its last row. Running on a physical hand is the last step of the flow, and it is on the [roadmap](#next-then-later).
 
 **Can I run the 20 trained policies?** Not yet. They were trained outside this repository and the weights are not here. Making them re-runnable is the first item of [what comes next](#next-then-later). What you can run today is the practice model, the physics level, the hand attributes and the interactive scenes.
 

@@ -210,7 +210,7 @@ class RolloutTests(unittest.TestCase):
         ran = _env.cli("play", "run", str(policy), home=home)
         self.assertEqual(ran.returncode, 0, ran.stderr)
         self.assertIn(f"{self.starter['points']} of 63", ran.stdout)
-        self.assertIn("Simulation only", ran.stdout)
+        self.assertIn("In simulation.", ran.stdout)
         cert = home / "play" / "pinch" / "runs" / f"{self.got['run']}.json"
         checked = _env.cli("verify", str(cert), home=home)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)

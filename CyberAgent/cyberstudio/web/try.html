@@ -1127,7 +1127,7 @@ function refuse(why) {
       $('task').textContent = 'A simulated CyberDex hand copies one recorded human grasp: take the piece, carry it, set it down in the circle.';
       $('cond-chip').hidden = false;
       $('cond-chip').textContent = `FRICTION ${cond.pad_friction.toFixed(2)} · START ${cond.start + 1} (${signed(cond.start_mm[0])}, ${signed(cond.start_mm[1])} mm)`;
-      $('foot').textContent = `Simulation only: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. No real hand was moved. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
+      $('foot').textContent = `Runs in simulation: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. The real hand is the step this is built for. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
       lite = q.get('lite') === '1' || store.get(LITE) === '1' || (navigator.deviceMemory || 8) <= 2; liteWhy = lite ? 'set' : '';
       drawHere(); fine();
       $('pack').hidden = STATIC;

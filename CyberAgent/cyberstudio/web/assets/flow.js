@@ -88,7 +88,7 @@
   }
 
   /* current: a stage id, or 'home' for the overview. badge: { kind, text } says what kind of result the screen
-     shows. opts.view picks the view of the stage; opts.tools are the controls of that view. */
+     shows; { kind: 'stage' } says where the work stands, in the shared words (the page loads vocab.js). opts.view picks the view of the stage; opts.tools are the controls of that view. */
   function header(current, badge, opts) {
     opts = opts || {};
     const stage = STAGES.find(s => s.id === current) || null, at = STEPS.findIndex(step => step.includes(stage));
@@ -135,7 +135,9 @@
       sub ? el('span', { class: 'vb-crumb', id: 'crumb', 'data-page': sub.id, title: sub.hint }, [el('i', { text: '›' }), sub.name]) : null,
       el('span', { class: 'vb-sp' }),
       el('div', { class: 'vb-tools', id: 'vb-tools' }, opts.tools || []),
-      badge ? el('span', { class: 'badge ' + (badge.kind || 'warn'), id: 'page-badge', text: badge.text }) : null,
+      !badge ? null : badge.kind === 'stage'
+        ? el('span', { class: 'badge stage', id: 'page-badge', title: Vocab.stage.say }, [el('span', { text: Vocab.stage.now }), el('span', { class: 'to', text: ' · ' + Vocab.stage.next })])
+        : el('span', { class: 'badge ' + (badge.kind || 'warn'), id: 'page-badge', text: badge.text }),
     ]);
     if (stage) document.documentElement.style.setProperty('--stage', stage.rgb);
     document.body.prepend(head, bar);

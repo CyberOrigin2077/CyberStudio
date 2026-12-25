@@ -91,7 +91,7 @@ def deposit(rt, window: dict, scene: dict, meta: dict, compare: dict, ref_path: 
             "No policy was trained. This is a mechanics module and a reference, not weights.",
             "The replay loses the piece once the hand moves, so the reference does not pass the Fast Gate.",
             "Object mass is assumed. Fingertip friction is the hand model's value.",
-            "Never run on a real hand.",
+            "Not run on a real hand yet: that is the step that follows.",
         ],
         "written_by": "tools/pipeline/run.py",
     }

@@ -130,7 +130,7 @@ function drawSide() {
     d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the start of its path alone it is ${rep.object_error_mm.mean_while_held} mm.`));
   const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
   document.getElementById('inspb').replaceChildren(
-    el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'NOT MEASURED ON HARDWARE')]),
+    el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'REAL PADS: TO BE MEASURED')]),
     el('p', { class: 'say', style: 'margin-top:14px', text: 'The reference is replayed over a grid of fingertip friction and object mass. What the recording can check is kept as the score: the piece is carried, and the pads touch when the glove says.' }),
     el('div', { class: 'sec' }, [el('h4', { text: 'Parameters' }), el('div', { class: 'params' }, fit.parameters.map(p => el('div', { class: 'param' + (p.fitted != null ? ' hit' : '') }, [
       el('div', { class: 'h' }, [el('b', { text: p.name }), el('span', { text: p.identified })]),
@@ -139,13 +139,13 @@ function drawSide() {
     el('div', { class: 'sec', id: 'cell' }),
     Flow.exchange('physics'),
     el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/pinch?fit=1', text: 'Watch the replay at the fitted friction →' }),
-    el('details', { class: 'fold' }, [el('summary', { text: 'What this fit is not' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
+    el('details', { class: 'fold' }, [el('summary', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
   drawCell();
 }
 
 document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { layer = b.dataset.layer; drawMap(); });
 document.getElementById('cells').addEventListener('mouseleave', () => { held = null; drawMap(); drawCell(); });
-Flow.header('physics', { kind: 'warn', text: 'FIT IN SIMULATION · NOT MEASURED ON HARDWARE' }, { view: 'fit' });
+Flow.header('physics', { kind: 'warn', text: 'FIT IN SIMULATION · TO ONE RECORDING' }, { view: 'fit' });
 const bar = Flow.status('CyberPhysics · Fit');
 (async () => {
   try {

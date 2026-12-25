@@ -18,7 +18,7 @@ cyberstudio attributes
 ```
 
 ```text
-Hand attributes  layer `pick` · evidence physics_rollout · simulation only
+Hand attributes  layer `pick` · evidence physics_rollout · in simulation
 
   24 ways for one CyberDex hand to take an object from a table, each tried on 16 objects of the
   package. A cell is one attribute on one object: close, lift 120 mm, hold 1 s. 128 of 384 cells
@@ -85,6 +85,6 @@ cyberstudio attributes matrix --out pick.json                # the whole matrix 
 
 ## What this showed, and what it did not
 
-It showed which scripted grasps hold in a CPU simulation, on one machine, and that one cell repeats there. It is not a claim about a real hand: the servo gains are placeholders and the pad friction is swept, not measured. It covers picking up from a table only. Placing, an object on an object and two hands are not in the matrix.
+It showed which scripted grasps hold in a CPU simulation, on one machine, and that one cell repeats there. It is a first look in simulation before the real hand: the servo gains are placeholders and the pad friction is swept, not measured. It covers picking up from a table only. Placing, an object on an object and two hands are not in the matrix.
 
 Next: [Build the static copy](static-copy.md). The matrix is described in full under [CyberPhysics](../modules/cyberphysics.md).

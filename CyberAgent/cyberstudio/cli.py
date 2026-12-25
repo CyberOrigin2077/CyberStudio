@@ -54,7 +54,7 @@ def _cmd_init(args) -> int:
     from .workspace import PhysicalWorkspace
     ws = PhysicalWorkspace(args.body)
     state = ws.ensure_initialized()
-    print(f"Body '{state['name']}' is ready: two Virtual CyberDex v1 hands, 23-DoF each, simulation only.")
+    print(f"Body '{state['name']}' is ready: two Virtual CyberDex v1 hands, 23-DoF each, in simulation.")
     print(f"  Workspace : {ws.dir}")
     print("  Files     : BODY.yaml, MEMORY.md, skills/assembling-christmas/SKILL.md")
     print(f"  Home      : {HOME}  (override with CYBERSTUDIO_HOME)")

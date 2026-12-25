@@ -1,6 +1,6 @@
 ---
 name: cyberstudio
-description: Give your AI agent two 23-DoF Virtual CyberDex hands. Use when the user wants to practice, diagnose or replay the 12-stage "Assembling Christmas" task (sealed carton to standing tree, no reset), run or install a CyberHub skill, read the body's MEMORY.md and BODY.yaml, get a practice report or certificate, enter the stage-level arena, plan physics training, or write and score a policy on the physics level (a recorded grasp in CPU simulation). Simulation only.
+description: Give your AI agent two 23-DoF Virtual CyberDex hands. Use when the user wants to practice, diagnose or replay the 12-stage "Assembling Christmas" task (sealed carton to standing tree, no reset), run or install a CyberHub skill, read the body's MEMORY.md and BODY.yaml, get a practice report or certificate, enter the stage-level arena, plan physics training, or write and score a policy on the physics level (a recorded grasp in CPU simulation). Runs in simulation, on the way to a real robot.
 ---
 
 # CyberStudio: give your AI a body
@@ -78,16 +78,16 @@ The skill `cyberstudio-hand` is the same level for an agent with a shell and no 
 
 ## What to tell the user
 
-- Everything is simulation. Practice runs on a surrogate, a practice model without physics, so its success rates are synthetic. Report them as surrogate results, with the seed.
+- The flow is built to end on a real robot, and today everything runs in simulation: say so with every result. Practice runs on a surrogate, a practice model without physics, so its success rates are synthetic. Report them as surrogate results, with the seed.
 - Keep the evidence line with every number you pass on: `keyframe_preview`, `surrogate`, `teacher_replay`, `physics_rollout`, `policy_evaluation` or `real_hardware`.
-- A physics level score is evidence `physics_rollout`: a policy run in a CPU simulation of one recorded grasp of one object. It is simulation only. The starts are public, the mass and friction of the piece are assumed, and a policy that scores well has learned this grasp, not grasping. Say so with the number, and never state a score you did not get back from `run_physics_policy`.
+- A physics level score is evidence `physics_rollout`: a policy run in a CPU simulation of one recorded grasp of one object. It is a simulation result. The starts are public, the mass and friction of the piece are assumed, and a policy that scores well has learned this grasp, not grasping. Say so with the number, and never state a score you did not get back from `run_physics_policy`.
 - The physics board runs on this machine and its starts are public. Do not present a place on it as an achievement.
-- The `demo_reference` numbers come from the Assembling Christmas demo video, which is also simulation only. Do not mix them with a practice run's own numbers.
+- The `demo_reference` numbers come from the Assembling Christmas demo video, which also ran in simulation. Do not mix them with a practice run's own numbers.
 - The 3D hands are a keyframe motion preview. The teacher replay page shows recorded simulation states from a teacher controller, not a trained policy.
 - A certificate records who directed the run (`agent`) and who wrote the skill (`skill_author`). The agent's client and model are declared, not checked. `cyberstudio verify` re-runs the practice and compares the result, the skill version and the skill author.
 - Arena season 0 runs on the practice model, whose best settings are published in the skill packages. It tests the pipeline. Do not present a place on it as an achievement, and do not resubmit near-identical settings to move up within the noise.
 - An arena entry's score is whatever the environment recomputes. Never state a score you did not get back from `submit_to_arena` or `get_arena`.
 - Physics entries are read from an evaluator log and are not re-run here. They sit on a separate board.
-- `export_real_eval` only writes a local file. Say exported, never sent, and do not say a real robot ran anything.
+- `export_real_eval` only writes a local file. Say exported, never sent: the run on a real robot is the step after it, and it has not happened yet.
 - Tactile readings are raw ADC contact-related observations, never calibrated forces.
 - Joint commands are clamped to CyberDex v1 limits.

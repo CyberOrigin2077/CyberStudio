@@ -85,7 +85,7 @@
 // The probes are the Diag view of CyberPhysics: the shell draws the flow and the views, and takes these tools.
 (function () {
   const tools = document.getElementById('lab-tools');
-  Flow.header('physics', { kind: 'warn', text: 'RECORDED PHYSICS SIMULATION · SCRIPTED PROBE · NOT A POLICY · NOT REAL HARDWARE' }, { view: 'diag', tools: [...tools.children] });
+  Flow.header('physics', { kind: 'warn', text: 'RECORDED PHYSICS SIMULATION · SCRIPTED PROBE' }, { view: 'diag', tools: [...tools.children] });
   tools.remove();
 })();
 </script>
@@ -133,7 +133,7 @@
         <div id="checks"></div>
       </div>
       <div class="card">
-        <h4>What this is not</h4>
+        <h4>Good to know</h4>
         <div class="fine"><ul class="limits" id="limits"></ul>
           <div style="color:var(--ink-4);margin-top:6px;">The bench or table, the room and everything else around the probe, the lighting, the reflections and the soft shadows are a backdrop drawn by this page. They were not simulated.</div>
         </div>

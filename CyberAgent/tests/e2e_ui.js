@@ -71,7 +71,7 @@ function check(name, ok, detail = '') {
   check('practice finishes and shows the practice gate', await waitFor(`/PRACTICE GATE/.test(document.getElementById('fast-gate-badge').textContent)`, 30000),
         await ev(`document.getElementById('fast-gate-badge').textContent + ' | ' + document.getElementById('cert-sha').textContent`));
   check('certificate line carries the seed', /seed \d+/.test(await ev(`document.getElementById('cert-sha').textContent`)));
-  check('the result is also said in one plain sentence', /\d%.*not a physics simulation/.test(await ev(`document.getElementById('plain-result').textContent`)));
+  check('the result is also said in one plain sentence', /\d%.*practice model, the first step\. Physics simulation and the real robot come after it/.test(await ev(`document.getElementById('plain-result').textContent`)));
   check('practice ticks step 2 of the guide', await ev(`document.getElementById('g-step-2').classList.contains('done')`));
   check('workspace has no language switch', await ev(`!document.getElementById('btn-lang') && document.documentElement.lang`) === 'en');
   await ev(`document.querySelector('.tab[data-tab="hub"]').click()`);
@@ -150,7 +150,7 @@ function check(name, ok, detail = '') {
   check('physics lab loads its recording', await waitFor(`(document.body.dataset.ready || '').startsWith('${SCENE}/')`, 30000), await ev(`document.body.dataset.ready`));
   check('physics lab lists its 4 probes and the 2 deformable-object probes', await ev(`[...document.querySelectorAll('#probes button')].slice(4).map(b => b.dataset.id).join(',') + ' ' + document.querySelectorAll('#probes button').length + ' ' + document.querySelector('#probes .group').textContent`) === 'bend-foam,pinch-foam 6 Deformable objects');
   check('hand forward kinematics matches the simulator', Number(await ev(`document.body.dataset.fkErrorMm`)) < 0.5, await ev(`document.body.dataset.fkErrorMm`) + ' mm');
-  check('physics lab says what it is not', /NOT A POLICY/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
+  check('physics lab says what it is not', /SCRIPTED PROBE/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
   check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics pinch=/pinch recordings=/physics/recordings attributes=/attributes diag*=/physics');
   check('every recorded check is listed as passed', await ev(`document.querySelectorAll('#checks .check').length > 0 && document.querySelectorAll('#checks .bad').length === 0`));
   check('physics lab carries the logo', await ev(LOGO));
@@ -899,7 +899,7 @@ function check(name, ok, detail = '') {
   check('Attributes opens the cell of the address with its counts and its rollout', await ev(`document.body.dataset.sel + ' ' + document.getElementById('n-held').firstChild.textContent + ' ' + document.querySelector('#matrix td.sel').textContent.replace(/[^0-9]/g, '')`) === `bottle-cap/tripod.top.narrow.centre ${att.cell.improved.held} ${att.cell.improved.held}`
         && await waitFor(`(() => { const m = document.querySelector('#cell .shot video, #cell .shot img'); return !!m && (m.tagName === 'VIDEO' ? m.readyState >= 2 : m.naturalWidth > 0); })()`, 20000));
   check('Attributes says that it is a simulation and what is assumed', /^SIMULATION/.test(await ev(`document.querySelector('#cell .tagline').textContent`)) && await ev(`document.querySelectorAll('#cell details.fold li').length`) >= 6
-        && /Simulation only/.test(await ev(`document.querySelector('#cell details.fold li').textContent`)));
+        && /In simulation\. The same picks on a real hand are the step that follows/.test(await ev(`document.querySelector('#cell details.fold li').textContent`)));
   await ev(`document.querySelector('[data-plan="baseline"]').click()`);
   check('Attributes shows the default settings on their own', await ev(`document.body.dataset.plan + ' ' + document.querySelector('#matrix td.sel').textContent + ' ' + document.getElementById('all').textContent`) === `baseline ${att.cell.baseline.held} ${(100 * att.held.baseline / att.trials).toFixed(0)}%`);
   await ev(`document.querySelector('[data-plan="improved"]').click()`);

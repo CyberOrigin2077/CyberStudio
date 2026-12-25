@@ -277,8 +277,8 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "",
             "written on this machine in `real_eval_queue/`.\n"
             f"• Ticket ID: `{ticket['ticket_id']}`\n"
             f"• Bundle SHA-256: `{ticket['bundle_sha256'][:16]}...`\n"
-            "• Status: a local file only. This version is not connected to a remote hardware lab, so nothing was sent "
-            "and nothing is scheduled. The success rate so far comes from the practice model. Nothing has run on real hardware."
+            "• Status: a local file only. A remote hardware lab is not connected yet, so nothing was sent "
+            "and nothing is scheduled. The success rate so far comes from the practice model. The run on real hardware is the step this package is made for."
         )
     elif any(k in low for k in ["feishu", "report"]):
         preview = format_morning_report(state)

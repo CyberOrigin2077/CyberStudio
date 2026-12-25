@@ -12,7 +12,7 @@ Four suites check the package: unit tests of the Python, browser checks of the l
 
 ## What the tests do not show
 
-A test checks that the program does what it says. It does not check that the simulation is right. A passing suite says nothing about a real hand, and the [evidence levels](../reference/evidence.md) of the numbers stay what they are.
+A test checks that the program does what it says. It does not check that the simulation is right. A passing suite is about the program, and the [evidence levels](../reference/evidence.md) of the numbers stay what they are.
 
 ## Checking the manual
 

@@ -359,7 +359,7 @@
   <div class="hdr-actions">
     <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
     <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
-    <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a test package on this computer. No real-robot lab is connected in this version, so nothing is sent.">Export real-robot test package</button>
+    <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a test package on this computer. A real-robot lab is not connected yet, so nothing is sent.">Export real-robot test package</button>
     <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
   </div>
 </div>
@@ -416,7 +416,7 @@
         <div class="hud-pill glass">
           <div class="hud-title">
             <span id="stage-agent-title">Adam · Assembling Christmas</span>
-            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="Everything in this view is simulation. No real robot is moving.">SIMULATION · 2 × 23-DoF</span>
+            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="This view runs in simulation today. The real robot is the step it is built for.">SIMULATION · 2 × 23-DoF</span>
           </div>
           <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
         </div>
@@ -468,7 +468,7 @@
             <span data-i18n="g.title">Start here · 3 steps</span>
             <button class="guide-x" id="guide-close" data-i18n="g.hide">Hide</button>
           </div>
-          <p class="guide-intro" data-i18n="g.intro">This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.</p>
+          <p class="guide-intro" data-i18n="g.intro">This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. It all runs in simulation today, on the way to the real robot.</p>
           <ol class="steps">
             <li class="step" id="g-step-1">
               <span class="step-n">1</span>
@@ -510,7 +510,7 @@
               <div class="kpi">
                 <div class="kpi-label" id="kpi-sr-label">Success in practice</div>
                 <div class="kpi-val" id="kpi-sr">--%</div>
-                <span class="kpi-tag" data-i18n="kpi.tag" data-i18n-title="kpi.tagTip" title="This number comes from the practice model, not from a physics simulator or a robot.">practice model · not physics</span>
+                <span class="kpi-tag" data-i18n="kpi.tag" data-i18n-title="kpi.tagTip" title="This number comes from the practice model. Physics simulation and the real robot are the steps after it.">practice model</span>
               </div>
               <div class="kpi">
                 <div class="kpi-label" data-i18n="kpi.gain">Gain since round 1</div>
@@ -556,7 +556,7 @@
             <span data-i18n="tk.title">Real-robot test packages</span>
             <span class="badge" id="queue-count">0</span>
           </div>
-          <div class="card-sub" data-i18n="tk.sub">Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.</div>
+          <div class="card-sub" data-i18n="tk.sub">Saved on this computer only. A real-robot lab is not connected yet, so nothing is sent or scheduled.</div>
           <div id="queue-list" style="font-size:11.5px;color:var(--ink-4);"></div>
         </div>
 
@@ -622,7 +622,7 @@
       </div>
     </details>
     <div class="modal-foot">
-      <span data-i18n-html="mcp.foot">Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.</span>
+      <span data-i18n-html="mcp.foot">Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” What the assistant reports from here is a simulation result; practice numbers are evidence <code>surrogate</code>.</span>
     </div>
   </div>
 </div>
@@ -677,7 +677,7 @@ const TEXT = {
   'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
   'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
   'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
-  'hdr.real': Vocab.real_test.label, 'hdr.realTip': 'Writes a test package on this computer. No real-robot lab is connected in this version, so nothing is sent.',
+  'hdr.real': Vocab.real_test.label, 'hdr.realTip': 'Writes a test package on this computer. A real-robot lab is not connected yet, so nothing is sent.',
   'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
   'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
   'chat.hint': 'Tell the hands what to do, or tap a suggestion.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
@@ -688,7 +688,7 @@ const TEXT = {
     ['Export a real-robot test package', 'export a real robot test package'],
   ],
   'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
-  'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'Everything in this view is simulation. No real robot is moving.',
+  'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'This view runs in simulation today. The real robot is the step it is built for.',
   'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
   'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
   'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
@@ -701,7 +701,7 @@ const TEXT = {
   'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
   'strip.groupTip': (name) => `Replay ${name}`,
   'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
-  'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. Nothing here moves a real robot.',
+  'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. It all runs in simulation today, on the way to the real robot.',
   'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
   'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
   'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
@@ -713,17 +713,17 @@ const TEXT = {
   'prac.start': 'Start practice', 'prac.running': 'Practising...',
   'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
   'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
-  'plain.note': 'This number comes from the practice model. It is not a physics simulation and not a real robot.',
-  'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model · not physics', 'kpi.tagTip': 'This number comes from the practice model, not from a physics simulator or a robot.',
+  'plain.note': 'This number comes from the practice model, the first step. Physics simulation and the real robot come after it.',
+  'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model', 'kpi.tagTip': 'This number comes from the practice model. Physics simulation and the real robot are the steps after it.',
   'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
   'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
   'gate.pass': 'PRACTICE GATE: PASS', 'gate.hold': 'PRACTICE GATE: HOLD',
   'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
   'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
-  'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (simulation only) went ${a} → ${b} → ${c}.`,
+  'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (in simulation) went ${a} → ${b} → ${c}.`,
   'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
   'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
-  'tk.title': 'Real-robot test packages', 'tk.sub': 'Saved on this computer only. No real-robot lab is connected in this build, so nothing is sent or scheduled.',
+  'tk.title': 'Real-robot test packages', 'tk.sub': 'Saved on this computer only. A real-robot lab is not connected yet, so nothing is sent or scheduled.',
   'tk.count': (n) => `${n} saved`, 'tk.empty': 'No packages yet.', 'tk.local': 'LOCAL',
   'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
   'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.reference': 'Reference replay', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
@@ -733,18 +733,18 @@ const TEXT = {
   'mcp.claude': '<b>Claude</b>desktop app', 'mcp.chatgpt': '<b>ChatGPT</b>desktop app, and Codex', 'mcp.claudeCode': '<b>Claude Code</b>in a terminal', 'mcp.web': '<b>ChatGPT</b>in a browser',
   'mcp.webNote': 'A browser cannot start a program on your computer, so it needs this address through a tunnel from your own OpenAI account. The same command ending in <code>connect chatgpt-web</code> prints the steps. The address has no password.',
   'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
-  'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” Whatever the assistant reports from here is simulation; practice numbers are evidence <code>surrogate</code>.',
+  'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” What the assistant reports from here is a simulation result; practice numbers are evidence <code>surrogate</code>.',
   'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
   'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
   'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
   'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
-  'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Keyframe motion, practice-model numbers. No physics. Not real hardware.',
+  'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Keyframe motion with practice-model numbers.',
   'toast.norec': 'This browser cannot record the canvas.', 'toast.clipSaved': (mb, path) => `Clip saved (${mb} MB): ${path}`, 'toast.clipFail': (m) => 'Clip failed: ' + m,
   'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
   'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
   'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
   'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
-  'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Exported test package ${id} on this computer. No real-robot lab is connected in this version, so nothing was sent.`,
+  'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Exported test package ${id} on this computer. A real-robot lab is not connected yet, so nothing was sent.`,
   'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
 };
 function tr(key, ...args) {
