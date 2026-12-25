@@ -2,13 +2,13 @@
 summary: The four test suites, what each one checks, and how to run them.
 nav: Tests
 kind: project
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # Tests
 
 Four suites check the package: unit tests of the Python, browser checks of the local app, browser checks of the static copy, and checks of the built package.
 
-<!-- include: README.md#tests noheading -->
+<!-- include: docs/IN_DEPTH.md#tests noheading -->
 
 ## What the tests do not show
 

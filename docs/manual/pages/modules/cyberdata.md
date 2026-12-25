@@ -3,7 +3,7 @@ screen: /data
 summary: The recording of a person and a 3D twin of its room. Every later module points back at a frame of it.
 nav: CyberData
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberData: one recording, followed all the way
 
@@ -16,7 +16,7 @@ A hand learns a task from the way a person does it, so the first thing that has 
 > [!NOTE]
 > **Without it,** a result further down has nothing to be checked against.
 
-<!-- include: README.md#cyberdata-the-recording-and-its-room noheading -->
+<!-- include: docs/IN_DEPTH.md#cyberdata-the-recording-and-its-room noheading -->
 
 ## In the package
 

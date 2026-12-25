@@ -3,7 +3,7 @@ screen: /scribe
 summary: Labels the recording, cuts it into steps where a touch starts and ends, and moves the motion onto CyberDex with a contact plan.
 nav: CyberScribe
 kind: guide
-source: README.md
+source: docs/IN_DEPTH.md
 ---
 # CyberScribe: touch decides the cut
 
@@ -16,7 +16,7 @@ A recording of four minutes is one long motion, and no policy learns that in one
 > [!NOTE]
 > **Without it,** the cut would follow the camera, and the hand would get a motion with no statement of where it has to touch.
 
-<!-- include: README.md#cyberscribe-annotate-cut-by-touch-move-onto-cyberdex noheading -->
+<!-- include: docs/IN_DEPTH.md#cyberscribe-annotate-cut-by-touch-move-onto-cyberdex noheading -->
 
 ## In the package
 

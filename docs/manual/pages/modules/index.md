@@ -45,4 +45,4 @@ CyberPhysics and CyberMimic are one step, done side by side, with physics first.
 
 ## How a module guide is written
 
-Each guide starts with what the module takes in and hands on, then goes through its screens in depth, with the numbers of the run so far and the evidence behind each. The in-depth text is the same text as the project README, pulled in when the manual is built, so the two cannot drift apart. At the end, each guide names the files of the package that belong to the module.
+Each guide starts with what the module takes in and hands on, then goes through its screens in depth, with the numbers of the run so far and the evidence behind each. The in-depth text is the same text as `docs/IN_DEPTH.md` of the repository, pulled in when the manual is built, so the two cannot drift apart. At the end, each guide names the files of the package that belong to the module.

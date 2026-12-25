@@ -16,12 +16,12 @@ One package holds everything that runs. The screens are static files, the server
 <div class="ext"><i>prints the commands, reads the log back in</i><div><b>CyberMimic</b><span>training and evaluation · Linux, NVIDIA GPU · outside the package</span></div></div>
 </div>
 
-<!-- include: README.md#how-the-parts-fit noheading -->
+<!-- include: docs/IN_DEPTH.md#how-the-parts-fit noheading -->
 
 <!-- include: docs/ARCHITECTURE.md noheading -->
 
 ## Repository layout
 
-<!-- include: README.md#repository-layout noheading -->
+<!-- include: docs/IN_DEPTH.md#repository-layout noheading -->
 
 The functions of every module are in the [Python reference](../reference/python.md).
