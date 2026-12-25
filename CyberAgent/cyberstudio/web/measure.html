@@ -277,7 +277,7 @@ function result() {
       el('li', { id: 'mass-note', text: `Object mass ${Math.round(sim.assumed.object_mass_kg * 1000)} g is assumed: the piece was not weighed.` + (step8 ? ` The policy for the same grasp, step ${step8.n} in CyberMimic, was trained at ${Math.round(step8.mass_kg * 1000)} g.` : '') }),
       el('li', { text: 'The gift box is not simulated. The piece is pinned where it rests until the recorded lift; the dashed outline marks that support.' }),
       el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one, and their place on the twin is approximate.' }),
-      el('li', { text: 'No policy, no GPU, no real hand.' }),
+      el('li', { text: 'A reference replay on a CPU. It needs no policy and no GPU.' }),
     ])]));
 }
 // What this grasp taught: the friction that carries the piece. The map of friction against mass is one step away,

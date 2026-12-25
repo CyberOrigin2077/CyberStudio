@@ -105,7 +105,7 @@ def reproduce(level: Level, found: Dict[str, Any], source: Optional[Dict[str, An
         f"• Whole grid: {score['points']} of {score['of']}.",
         f"• Against before: {same}.",
         f"• Watch it: /play?run={got['run']}&c={found['ref']}",
-        f"• Evidence: `{EVIDENCE}`, simulation only. Attempt `{got['attempt']['id']}` is in the index of this machine.",
+        f"• Evidence: `{EVIDENCE}`, in simulation. Attempt `{got['attempt']['id']}` is in the index of this machine.",
     ])
     return {"reply": reply, "action": _action(found, "reproduce", simulations=score["rollouts"], run=got["run"], attempt=got["attempt"]["id"])}
 

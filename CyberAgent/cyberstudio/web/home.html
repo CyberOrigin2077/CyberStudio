@@ -131,6 +131,7 @@
   </aside>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/assets/f501.js"></script>
 <script>
 const { el } = Flow;
@@ -161,7 +162,7 @@ function nodes() {
           what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/attributes', 'Attributes'], ['/physics', 'Diag']] },
     memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules the agent found and keeps', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
       what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
-    deploy: { tone: 'off', state: 'not built', fig: '—', what: 'This module is not built yet.', ports: [] },
+    deploy: { tone: 'off', state: 'not built', fig: '—', what: 'Where the whole flow leads: a real CyberDex hand. Not built yet.', ports: [] },
   };
 }
 
@@ -197,7 +198,7 @@ function draw() {
     all ? li('warn', 'Runs on without a reset', `${all.joins_ok} of ${all.joins} joins`) : null,
     fit ? li('warn', 'Fingertip friction fitted', `${fit.baseline.pad_friction} → ${fit.fitted.pad_friction}`) : li('off', 'Fingertip friction fitted', 'not run'),
     li(rules ? 'warn' : '', 'Kept in memory', rules ? rules + ' rules' : ''),
-    li('off', 'Deployed on a CyberDex hand', 'not built')].filter(Boolean));
+    li('off', 'Deployed on a CyberDex hand', 'next')].filter(Boolean));
   const item = t => el('li', { text: t });
   document.getElementById('real').replaceChildren(...[
     item('One recording followed from start to end: first-person video, body and hand tracking, an 11-site tactile glove on each hand.'),
@@ -207,9 +208,9 @@ function draw() {
   document.getElementById('notdone').replaceChildren(...[
     all ? item(`${all.steps - all.trained} steps have no policy yet: ${f501.steps.filter(s => !s.policy).map(s => s.name.toLowerCase()).join(' and ')}.`) : item('No policy was trained. What CyberMimic hands to CyberPhysics is the reference replay.'),
     all ? item(`The recording does not run through in one go: ${all.joins - all.joins_ok} of ${all.joins} joins between steps still need a reset.`) : null,
-    item('The fitted friction is a fit in simulation to one recording. The pads of a real CyberDex were not measured.'),
+    item('The fitted friction is a fit in simulation to one recording. The pads of a real CyberDex are still to be measured.'),
     lost ? item('With the hand model\'s own friction, the replayed pinch does not lift the piece.') : null,
-    item('Nothing was run on a real hand, and the deployment module is not built. The gloves are not calibrated to force.'),
+    item('The step onto a real hand comes next: the deployment module is not built yet. The gloves are not calibrated to force yet.'),
     item('Five of the six scene types are coming soon. No recording is filed under them yet.')].filter(Boolean));
   document.getElementById('paper').replaceChildren(...[
     ['CyberData', 'Human PPU: episode replay'], ['CyberScribe', 'Annotation, Real2Sim'],
@@ -272,8 +273,8 @@ function wire() {
   note.style.left = (k.cx + s.cx) / 2 + 'px'; note.style.top = floor + 'px';
 }
 
-Flow.header('home', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' });
-const bar = Flow.status('1 recording followed · nothing ran on a real hand', []);   // the colours are explained on the canvas
+Flow.header('home', { kind: 'stage' });
+const bar = Flow.status('1 recording followed · in simulation today · next: the real hand', []);   // the colours are explained on the canvas
 addEventListener('resize', wire);
 (async () => {
   draw();
@@ -283,7 +284,7 @@ addEventListener('resize', wire);
   const failed = got.slice(0, 3).filter(g => g.status === 'rejected').map(g => String(g.reason.message || g.reason));
   if (failed.length) document.getElementById('err').textContent = 'Some numbers are missing: ' + failed.join('; ');
   draw();
-  if (f501) bar.set(`1 recording followed · ${f501.totals.steps} steps, ${f501.totals.trained} with a trained policy · nothing ran on a real hand`);
+  if (f501) bar.set(`1 recording followed · ${f501.totals.steps} steps, ${f501.totals.trained} with a trained policy · in simulation today · next: the real hand`);
   else document.getElementById('clip').hidden = true;
   playSteps();
   document.fonts.ready.then(wire);

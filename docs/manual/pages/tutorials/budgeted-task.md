@@ -155,6 +155,6 @@ One task runs at a time on a machine. A request for another challenge while one 
 
 ## What this showed, and what it did not
 
-It showed one grant, a task that ran inside it, a stop, a resume, and an ending that names its reason and its cost. The score is one run of a random search in a CPU simulation on one laptop. It gained one cell of 63 as its goal and lost two others, which is why the page shows both. Nothing here is a learned skill, and nothing was measured on a real hand.
+It showed one grant, a task that ran inside it, a stop, a resume, and an ending that names its reason and its cost. The score is one run of a random search in a CPU simulation on one laptop. It gained one cell of 63 as its goal and lost two others, which is why the page shows both. Nothing here is a learned skill yet, and the same test on a real hand is the step that follows.
 
 Next: [Connect an AI agent](connect-agent.md) and let it start the same task.

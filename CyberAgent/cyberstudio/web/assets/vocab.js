@@ -31,7 +31,7 @@
         "label": "MEASURED ON A REAL HAND",
         "name": "measured on a real hand",
         "tone": "real",
-        "say": "Measured on a physical hand. No result in this version has it."
+        "say": "Measured on a physical hand. The flow is built to reach it, and no result has it yet."
       }
     },
     "levels": {
@@ -43,6 +43,23 @@
       "policy_evaluation": "recorded",
       "real_hardware": "real"
     },
+    "stage": {
+      "now": "SIMULATION STAGE",
+      "next": "NEXT: REAL ROBOT",
+      "label": "SIMULATION STAGE · NEXT: REAL ROBOT",
+      "short": "in simulation",
+      "say": "Today this runs in simulation. The flow is built to end on a real robot, and that step comes next."
+    },
+    "retold": [
+      [
+        "Simulation only. Nothing here was run on a real hand.",
+        "Runs in simulation today. The real hand is the step this is built for."
+      ],
+      [
+        "Simulation only.",
+        "In simulation."
+      ]
+    ],
     "verbs": {
       "replay": {
         "label": "Replay",
@@ -88,11 +105,13 @@
     "real_test": {
       "label": "Export real-robot test package",
       "noun": "real-robot test package",
-      "say": "Written on this machine. No real-robot lab is connected in this version, so nothing was sent or scheduled."
+      "say": "Written on this machine. A real-robot lab is not connected yet, so nothing was sent or scheduled."
     }
   };
   const kind = id => V.evidence[id] || V.evidence[V.levels[id]] || V.evidence.practice;
   // The chip text of a kind, with what follows it after a centred dot.
   const label = (id, ...more) => [kind(id).label, ...more.filter(Boolean)].join(' · ');
-  window.Vocab = { ...V, kind, label, tone: id => kind(id).tone, verb: id => V.verbs[id].label };
+  // A sentence of a level file as it is shown: the same facts, with the stage in today's words.
+  const said = text => V.retold.reduce((t, [old, now]) => t.split(old).join(now), text);
+  window.Vocab = { ...V, kind, label, said, tone: id => kind(id).tone, verb: id => V.verbs[id].label };
 })();

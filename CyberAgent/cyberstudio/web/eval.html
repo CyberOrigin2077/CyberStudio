@@ -77,6 +77,7 @@
   </aside>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/vocab.js"></script>
 <script src="/assets/f501.js"></script>
 <script>
 const { el } = Flow, $ = id => document.getElementById(id);
@@ -130,7 +131,7 @@ function paint() {
       s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
       next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
       li(s.policy ? tone : 'bad', 'Policy from CyberMimic', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'automatic check' : 'a person, then agent review'),
-      li('off', 'On a real hand', 'not run')])]),
+      li('off', 'On a real hand', 'the next step')])]),
     s.break ? el('p', { class: 'cap', text: `The join to step ${next.n} does not hold without a reset: ${s.break}.` }) : null,
     // Where this step sits in the chain, and the physical parameters its trajectory relies on.
     el('div', { class: 'sec', id: 'chain' }, [el('h4', { text: 'The chain' }), el('div', { class: 'kvs' }, [
@@ -208,7 +209,7 @@ new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.wi
 const reach = el('div', { class: 'seg', id: 'reach', title: 'Repeat the step on show, or play the recording from step to step' }, [
   el('button', { type: 'button', 'data-reach': 'all', text: 'All steps' }), el('button', { type: 'button', 'data-reach': 'one', text: 'This step' })]);
 reach.querySelectorAll('button').forEach(b => b.onclick = () => { setThrough(b.dataset.reach === 'all'); if (step) paint(); });
-Flow.header('mimic', { kind: 'warn', text: 'SIMULATION · NO REAL ROBOT' }, { view: 'chain', tools: [reach] });
+Flow.header('mimic', { kind: 'stage' }, { view: 'chain', tools: [reach] });
 const status = Flow.status('CyberMimic · Chain');
 (async () => {
   doc = await F501.load();

@@ -47,7 +47,7 @@ class ManifestTests(unittest.TestCase):
             doc = load(PLUGIN / rel)
             self.assertEqual((doc["name"], doc["version"]), ("cyberstudio", __version__), rel)
             self.assertIn("23-DoF", doc["description"], rel)
-            self.assertIn("Simulation only", doc["description"], rel)
+            self.assertIn("Runs in simulation, on the way to a real robot.", doc["description"], rel)
         self.assertIn(f'version = "{__version__}"', (PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))
 
     def test_every_client_is_told_to_start_the_same_server_in_plugin_mode(self):
@@ -78,7 +78,7 @@ class ManifestTests(unittest.TestCase):
         for tool in TOOLS_SCHEMA:
             self.assertIn(f"`{tool['name']}(", text, tool["name"])
         self.assertEqual(len(re.findall(r"^\d+\. `\w+\(", text, re.M)), len(TOOLS_SCHEMA))
-        for phrase in ("Everything is simulation", "declared, not checked", "never calibrated forces", "LOCAL_TICKET_ONLY", "tests the pipeline"):
+        for phrase in ("today everything runs in simulation", "declared, not checked", "never calibrated forces", "LOCAL_TICKET_ONLY", "tests the pipeline"):
             self.assertIn(phrase, text)
         self.assertNotIn("21-DoF", text)
 
@@ -92,7 +92,7 @@ class ManifestTests(unittest.TestCase):
         fields = dict(line.split(": ", 1) for line in front.group(1).splitlines())
         self.assertEqual(fields["name"], folder.name)                                   # the name of a skill is the name of its folder
         self.assertLess(len(fields["description"]), 160)
-        self.assertIn("Simulation only", fields["description"])
+        self.assertIn("in simulation on the way to a real hand", fields["description"])
         self.assertEqual(sorted(fields), ["description", "name"])                       # nothing in it belongs to one agent product
         # every command the skill names is one the command line has
         source = (PLUGIN / "cyberstudio" / "cli.py").read_text(encoding="utf-8")
@@ -103,7 +103,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(sorted(flag for flag in flags if f'"{flag}"' not in source), [])
         self.assertTrue({"--json", "--grams", "--friction", "--start"} <= flags, flags)
         self.assertTrue(callable(cli.main))
-        for phrase in ("Everything here is simulation", "It is not a score", "never say a real hand did anything", "assumed, not measured",
+        for phrase in ("The hand runs in simulation today", "It is not a score", "report it as a simulation result", "assumed, not measured",
                        "Never state a score you did not get back", "your own memory", "your own scheduler", "with the `caption`"):
             self.assertIn(phrase, text)
         for tool in ("get_physics_level", "run_physics_policy", "record_physics_clip"):

@@ -140,6 +140,6 @@ On `/play` you can click any cell of the grid and replay that rollout in 3D. The
 
 ## What this showed, and what it did not
 
-It showed a policy scored in a CPU physics simulation of one recorded grasp, and a certificate that repeats on the same machine. Whether two machines agree has not been checked. The fingertip friction is swept, not measured, and nothing here says how a real hand behaves. In the project's own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
+It showed a policy scored in a CPU physics simulation of one recorded grasp, and a certificate that repeats on the same machine. Whether two machines agree has not been checked. The fingertip friction is swept, not measured, and how a real hand behaves is what the step after simulation will show. In the project's own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
 
 Next: [Let the program try inside a budget](budgeted-task.md). Every option of these commands is in the [command line reference](../reference/cli.md#cyberstudio-play), and the level is described in full under [CyberPhysics](../modules/cyberphysics.md).

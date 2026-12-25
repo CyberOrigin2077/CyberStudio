@@ -8,7 +8,10 @@ Evidence: five kinds, from the weakest to the strongest. A result names exactly 
   practice    a simplified model for practice; no physics, the numbers are synthetic
   recorded    a physics simulation that was run earlier and is replayed; nothing is computed now
   computed    a physics simulation run now, on this machine
-  real        measured on a physical hand; no result in this version has it
+  real        measured on a physical hand; the kind the flow is built to reach, and no result has it yet
+
+Stage: where the work stands, said the same way everywhere. The flow is built to end on a real robot, and today
+the robot side runs in simulation. A surface names the stage and where it leads.
 
 Verbs: what an action does, in the words its button uses. A file written on this machine is exported. Nothing in
 this version sends a result anywhere, so there is no verb for that.
@@ -32,7 +35,7 @@ EVIDENCE: Dict[str, Dict[str, str]] = {
     "computed": {"label": "SIMULATED JUST NOW", "name": "simulated just now", "tone": "calc",
                  "say": "A physics simulation run now, on this machine."},
     "real": {"label": "MEASURED ON A REAL HAND", "name": "measured on a real hand", "tone": "real",
-             "say": "Measured on a physical hand. No result in this version has it."},
+             "say": "Measured on a physical hand. The flow is built to reach it, and no result has it yet."},
 }
 
 # The evidence levels a skill package may declare (`skillpack.EVIDENCE_LEVELS`), each filed under one kind.
@@ -54,9 +57,28 @@ VERBS: Dict[str, Dict[str, str]] = {
     "copy": {"label": "Copy link", "say": "Put a link on the clipboard. Nothing is sent."},
 }
 
+# Where the work stands. A surface says the stage and where it leads, in these words.
+STAGE = {"now": "SIMULATION STAGE", "next": "NEXT: REAL ROBOT", "label": "SIMULATION STAGE · NEXT: REAL ROBOT",
+         "short": "in simulation",
+         "say": "Today this runs in simulation. The flow is built to end on a real robot, and that step comes next."}
+
 # The one name of the action that prepares a test on a physical hand. It writes a file here and sends nothing.
 REAL_TEST = {"label": "Export real-robot test package", "noun": "real-robot test package",
-             "say": "Written on this machine. No real-robot lab is connected in this version, so nothing was sent or scheduled."}
+             "say": "Written on this machine. A real-robot lab is not connected yet, so nothing was sent or scheduled."}
+
+# A level file is hashed into every certificate, so its sentences stay as they were written. Where one of them is
+# shown, what it says about the stage is said in today's words. The longer sentence comes first.
+RETOLD = [
+    ["Simulation only. Nothing here was run on a real hand.", "Runs in simulation today. The real hand is the step this is built for."],
+    ["Simulation only.", "In simulation."],
+]
+
+
+def said(text: str) -> str:
+    """A sentence of a level file as it is shown: the same facts, with the stage in today's words."""
+    for old, new in RETOLD:
+        text = text.replace(old, new)
+    return text
 
 
 def kind_of(level: str) -> str:
@@ -70,8 +92,8 @@ def label(kind: str, *more: str) -> str:
 
 
 def document() -> Dict[str, Any]:
-    """The words as one document: the kinds of evidence, the levels filed under them, the verbs and the real-robot test."""
-    return {"evidence": EVIDENCE, "levels": LEVELS, "verbs": VERBS, "real_test": REAL_TEST}
+    """The words as one document: the kinds of evidence, the levels filed under them, the stage, the verbs and the real-robot test."""
+    return {"evidence": EVIDENCE, "levels": LEVELS, "stage": STAGE, "retold": RETOLD, "verbs": VERBS, "real_test": REAL_TEST}
 
 
 def javascript() -> str:
@@ -85,7 +107,9 @@ def javascript() -> str:
         "  const kind = id => V.evidence[id] || V.evidence[V.levels[id]] || V.evidence.practice;\n"
         "  // The chip text of a kind, with what follows it after a centred dot.\n"
         "  const label = (id, ...more) => [kind(id).label, ...more.filter(Boolean)].join(' · ');\n"
-        "  window.Vocab = { ...V, kind, label, tone: id => kind(id).tone, verb: id => V.verbs[id].label };\n"
+        "  // A sentence of a level file as it is shown: the same facts, with the stage in today's words.\n"
+        "  const said = text => V.retold.reduce((t, [old, now]) => t.split(old).join(now), text);\n"
+        "  window.Vocab = { ...V, kind, label, said, tone: id => kind(id).tone, verb: id => V.verbs[id].label };\n"
         "})();\n"
     )
 

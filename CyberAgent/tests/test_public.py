@@ -117,7 +117,7 @@ class BoardFileTests(unittest.TestCase):
         self.assertEqual((out["entries"], out["earlier_entries"], out["trials_id"], out["schema"]), (4, 2, "aaaaaaaa", public.BOARD_SCHEMA))
         self.assertEqual((out["trials"], out["daily_limit"], out["level_sha256"]), (240, public.DAILY, level.fingerprint()))
         self.assertNotIn("policy", json.dumps(out["rows"]))                        # the policies stay in the row files
-        self.assertIn("Simulation only", out["limits"][0]["text"])
+        self.assertIn("In simulation", out["limits"][0]["text"])
         empty = public.ranking(level, [])
         self.assertEqual((empty["rows"], empty["trials_id"]), ([], ""))
 
@@ -146,14 +146,14 @@ class BoardFileTests(unittest.TestCase):
             self.assertEqual((got["rows"][0]["entry_id"], got["source"]), ("abc", os.environ["CYBERSTUDIO_BOARD_URL"]))
             ran = _env.cli("play", "board", "--public", CYBERSTUDIO_BOARD_URL=os.environ["CYBERSTUDIO_BOARD_URL"])
             self.assertEqual(ran.returncode, 0, ran.stderr)
-            for text in ("public board", "50.0%", "120/240", "0/72", "someone (Someone", "model-x", "cyberstudio play submit policy.json --public", "Simulation only"):
+            for text in ("public board", "50.0%", "120/240", "0/72", "someone (Someone", "model-x", "cyberstudio play submit policy.json --public", "In simulation"):
                 self.assertIn(text, ran.stdout)
             self.assertNotIn("\x1b", ran.stdout)                                # what an entry declares cannot colour a terminal
             # an agent reads the same board, and needs neither numpy nor mujoco for it
             with mock.patch("cyberstudio.play.level.physics_ready", return_value=(False, "missing")):
                 seen = mcp_server.execute_tool("get_physics_board", {"public": True})
             self.assertEqual((seen["rows"][0]["entry_id"], seen["same_level_here"]), ("abc", True))
-            self.assertIn("Simulation only", seen["note"])
+            self.assertIn("In simulation", seen["note"])
 
     def test_an_entry_is_posted_only_by_the_command_line_of_github_and_only_when_asked(self):
         gh = self.tmp / "gh"
@@ -288,7 +288,7 @@ class JudgeTests(unittest.TestCase):
             stored = json.loads(row_file.read_text(encoding="utf-8"))
             self.assertEqual((stored["account"], stored["issue"], stored["baseline"], stored["trials"], stored["author"]), ("alice", 11, False, 12, "Team <b>A</b>"))
             self.assertLessEqual(stored["successes"], 12)                              # the score an entry states is not the one that is kept
-            for text in ("**Judged.**", "@alice", f"`{stored['entry_id']}`", "Held-back trials", "model-x someone", "Simulation only"):
+            for text in ("**Judged.**", "@alice", f"`{stored['entry_id']}`", "Held-back trials", "model-x someone", "In simulation"):
                 self.assertIn(text, first["reply"])
             self.assertNotIn("knots", first["reply"])
             self.assertNotIn("@someone", first["reply"])                                # a declared name cannot mention anyone

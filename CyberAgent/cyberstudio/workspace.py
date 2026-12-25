@@ -535,7 +535,7 @@ class PhysicalWorkspace:
         return clip
 
     def export_real_eval(self, skill_id: str, requester: str = "Developer") -> Dict[str, Any]:
-        """Write a real-robot test package: a local file. Nothing is sent, and nothing runs on a real hand."""
+        """Write a real-robot test package: a local file. Nothing is sent: the run on a real hand is the step after it."""
         if skill_id not in CYBERHUB_SKILLS:
             raise ValueError(f"Unknown CyberHub skill: {skill_id}")
         state = self.load_state()
@@ -546,7 +546,7 @@ class PhysicalWorkspace:
         bundle = {
             "ticket_id": ticket_id,
             "status": "LOCAL_TICKET_ONLY",
-            "note": "Written to real_eval_queue/ on this machine. No remote lab is connected in this build, so nothing has been sent or scheduled.",
+            "note": "Written to real_eval_queue/ on this machine. A remote lab is not connected yet, so nothing has been sent or scheduled.",
             "agent_name": self.display_name,
             "embodiment": EMBODIMENT,
             "skill_id": skill_id,

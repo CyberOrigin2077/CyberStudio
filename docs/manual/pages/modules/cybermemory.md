@@ -20,7 +20,7 @@ So far the corrections behind the rules came from people, and every rule rests o
 
 <!-- include: README.md#cybermemory-keep-what-was-learned noheading -->
 
-<!-- include: README.md#deploy-the-step-that-is-not-built -->
+<!-- include: README.md#deploy-the-step-everything-is-built-for -->
 
 ## In the package
 

@@ -4,6 +4,7 @@ where the stream can show it. Standard library only."""
 from typing import Any, Dict, List
 
 from ..term import Style, table, wrap
+from ..vocab import said
 
 
 def _marks(st: Style):
@@ -52,7 +53,7 @@ def level_view(st: Style, s: Dict[str, Any]) -> List[str]:
         [("cyberstudio play clip policy.json", "cyan"), "record one rollout as a short video you can send"],
         [("cyberstudio play submit policy.json", "cyan"), "enter a policy on this machine's board; --public enters the public one"],
     ])
-    lines += ["", *[st.dim(line) for line in wrap(s["evidence_meaning"], st.width)]]
+    lines += ["", *[st.dim(line) for line in wrap(said(s["evidence_meaning"]), st.width)]]
     if s.get("open_question"):
         lines += [st.dim(line) for line in wrap(s["open_question"], st.width)]
     return lines
@@ -73,7 +74,7 @@ def score_view(st: Style, result: Dict[str, Any], title: str) -> List[str]:
         lines.append(f"  Check it     cyberstudio verify {result['file']}")
         if result["certificate"]["policy"]["form"] == "data":
             lines.append(f"  Watch it     cyberstudio run, then open /play?run={result['run']}")
-    lines += ["", st.dim(result["certificate"]["evidence_meaning"])]
+    lines += ["", st.dim(said(result["certificate"]["evidence_meaning"]))]
     return lines
 
 

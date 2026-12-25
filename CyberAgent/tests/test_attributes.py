@@ -130,7 +130,7 @@ class MatrixTests(unittest.TestCase):
         self.assertIn(INSTALL_HINT, out["physics_missing"])
         self.assertIn("numpy mujoco", out["physics_install"])
         self.assertEqual([o["name"] for o in out["objects"]], [catalog.NAMES[i] for i in spec.OBJECT_IDS])
-        self.assertIn("Simulation only", out["limits"][0][0])
+        self.assertIn("In simulation", out["limits"][0][0])
 
     def test_the_readme_quotes_the_matrix_that_ships(self):
         t = self.totals
@@ -143,7 +143,7 @@ class MatrixTests(unittest.TestCase):
         for kind, n in t["reasons"].items():
             self.assertIn(f"({n})", section, kind)
         self.assertIn(f"MuJoCo {self.doc['engine']['mujoco']}", section)
-        self.assertIn("Simulation only", section)
+        self.assertIn("In simulation", section)
 
 
 class CommandTests(unittest.TestCase):
@@ -154,7 +154,7 @@ class CommandTests(unittest.TestCase):
         text = " ".join(shown.stdout.split())   # the lines are wrapped to the width of the terminal
         self.assertIn(f"{t['held']['improved']} of {t['trials']}", text)
         self.assertIn(f"{t['ran']} of {t['cells']} cells could be tried", text)
-        self.assertIn("Simulation only", text)
+        self.assertIn("In simulation", text)
         self.assertNotIn("\x1b[", shown.stdout)   # a pipe gets no colour
         as_data = _env.cli("attributes", "--json")
         self.assertEqual(as_data.returncode, 0, as_data.stderr)

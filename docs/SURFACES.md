@@ -1,8 +1,8 @@
 # Surfaces: where a visitor meets CyberStudio, and what each place can do
 
-This page is an audit, written with the first screen (`/try`). For every place a person can meet CyberStudio it says what can be seen there, what can be changed, what is computed, what can be handed on, and whether a real hand moves. Where something is missing, the page says so.
+This page is an audit, written with the first screen (`/try`). For every place a person can meet CyberStudio it says what can be seen there, what can be changed, what is computed, what can be handed on, and how it leads to a real hand. Where something is missing, the page says so.
 
-Everything on these screens is simulation. No real hand is moved by anything in this repository.
+Everything on these screens runs in simulation today. The flow is built to end on a real hand, and that step is not built yet.
 
 ## The places
 
@@ -10,7 +10,7 @@ Everything on these screens is simulation. No real hand is moved by anything in 
 |---|---|---|---|---|---|---|
 | The CyberOrigin website | Another repository. Nothing here writes to it | Not part of this audit | Not part of this audit | Not part of this audit | Not part of this audit | None |
 | The static copy, `https://cyberorigin2077.github.io/CyberStudio/` | [`CyberAgent/packaging/pages.py`](../CyberAgent/packaging/pages.py), published by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on a push to `main` that touches `CyberAgent/**` | Every screen of the flow, the first screen `/try/`, the level `/play/`, with the rollouts and the matrix that were made on the machine that built them | On `/try/`: which of the two recorded grips plays, and the size of the target circle. The last state is kept in the browser and nowhere else | The object scenes step in the browser. The level and the hand attributes are not simulated: the copy has no program behind it | A link to a challenge with the grip and the circle on show, `/try/?c=<reference>&run=<run>&circle=<mm>&from=link`. It opens in any browser | None |
-| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link to the same challenge on the public copy when that copy holds the same version, and otherwise a link that opens on the same machine only, which the page says. A certificate of a scored policy, which `cyberstudio verify` plays again. A challenge package of one result, checked the same way on another machine. A clip of one rollout | "Export real-robot test package" (`export_real_eval`) writes a file to a folder of this machine. No lab is connected and nothing is sent |
+| The local app, `cyberstudio run` | [`CyberAgent/cyberstudio/server.py`](../CyberAgent/cyberstudio/server.py), the same screen files | The same screens, and the ones that write to disk: the workspace, the arena, the teacher replay | The same on `/try`. On `/play`: the policy. On `/attributes`: which cell runs again. In the workspace: the body and its practice | With numpy and mujoco installed: a grip run again on `/try`, a policy scored or searched on `/play`, a cell of the matrix. Without them the screens replay what ships and say what to install | A link to the same challenge on the public copy when that copy holds the same version, and otherwise a link that opens on the same machine only, which the page says. A certificate of a scored policy, which `cyberstudio verify` plays again. A challenge package of one result, checked the same way on another machine. A clip of one rollout | "Export real-robot test package" (`export_real_eval`) writes a file to a folder of this machine. A lab is not connected yet, so nothing is sent |
 | The command line and MCP | [`CyberAgent/cyberstudio/cli.py`](../CyberAgent/cyberstudio/cli.py), [`mcp_server.py`](../CyberAgent/cyberstudio/mcp_server.py) | The same data as text or JSON | The same as the local app | The same as the local app | The same files | The same local file, nothing more |
 
 The first screen was added without moving anything: the Pipeline stays at `/`, and `/try` is one link away from it in both directions.
@@ -185,7 +185,7 @@ What a result rests on, and what a button does, are named once in [`cyberstudio/
 | `PRACTICE MODEL` | A simplified model for practice. No physics, and the numbers are synthetic |
 | `RECORDED SIMULATION` | A physics simulation that was run earlier and is replayed. Nothing is computed now |
 | `SIMULATED JUST NOW` | A physics simulation run now, on this machine |
-| `MEASURED ON A REAL HAND` | Measured on a physical hand. No result in this version has it |
+| `MEASURED ON A REAL HAND` | Measured on a physical hand. The flow is built to reach it, and no result has it yet |
 
 The verbs are replay, simulate, judge again, search, keep the new version, go back one version, try again, export, check and copy link. A file written on this machine is exported. Nothing in this version sends a result anywhere, so the entry that prepares a test on a physical hand is "Export real-robot test package": it writes a file into the folder of the body, and the page says that nothing was sent.
 
@@ -239,5 +239,5 @@ A run the link names and this copy lacks is said on the page, and the task stays
 - **Pictures for one cell.** The pictures for a browser without 3D exist for the cell with two grips, and they show the circle of the level, not a circle of your own.
 - **No preview picture for a link.** A link pasted into a chat shows its address and no picture of the run.
 - **One language.** The screens are in English.
-- **No real hand.** The mass and the friction of the piece are assumed. The rollouts were made on one machine with one version of MuJoCo. Whether two machines agree to the last digit has not been checked, which is why the page compares a run made now with the recording and says what it finds.
+- **The real hand comes next.** The mass and the friction of the piece are assumed. The rollouts were made on one machine with one version of MuJoCo. Whether two machines agree to the last digit has not been checked, which is why the page compares a run made now with the recording and says what it finds.
 - **The website.** The first screen is not on the CyberOrigin website. Putting it there is a change in another repository.

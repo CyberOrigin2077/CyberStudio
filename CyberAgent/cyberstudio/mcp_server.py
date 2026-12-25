@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 # Ensure package root is importable when invoked as a script
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__, arena, connect
+from cyberstudio import __version__, arena, connect, vocab
 from cyberstudio.backends import get_backend, list_backends
 from cyberstudio.engine import CYBERHUB_SKILLS, POSES, STAGE_IDS, TASK_ID, task_meta
 from cyberstudio.feishu import send_feishu_report
@@ -36,16 +36,17 @@ PROTOCOL_VERSION = PROTOCOL_VERSIONS[-1]
 
 # Sent in the handshake, so a client that never loads the skill file still gets the rules for quoting a number.
 INSTRUCTIONS = (
-    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. Everything is simulation; nothing here "
-    "comes from a physical robot. Practice numbers come from a parametric practice model with no physics: report them "
-    "as evidence 'surrogate', never as physics or real-hardware results. play_stage and move_hand show a keyframe "
+    "CyberStudio gives you a body: two Virtual CyberDex hands, 23-DoF each. The flow is built to end on a real "
+    "robot, and today the body runs in simulation: report every number as a simulation result with its evidence "
+    "level, because the real-hardware level has no record yet. Practice numbers come from a parametric practice "
+    "model with no physics: report them as evidence 'surrogate'. play_stage and move_hand show a keyframe "
     "motion preview. Tactile values are raw ADC observations, never calibrated forces. A real-robot test package "
     "(export_real_eval) is a local file and a request, never a result, and it is sent nowhere. Arena season 0 tests the pipeline and has no ranking weight. "
     "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
     "then get_morning_report. open_workspace gives the user a 3D page to watch. "
     "The physics level is the one place with contact physics: get_physics_level, then run_physics_policy with a "
     "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
-    "'physics_rollout', simulation only, never as real-hardware results, and say that the score is on public starts. "
+    "'physics_rollout', a simulation result, and say that the score is on public starts. "
     "record_physics_clip writes a short video of one rollout that you can send to the person you work for: send its "
     "caption with it. start_physics_task runs a search inside a budget on one challenge: the budget is the person's "
     "to give, so ask for it and never choose it. Being connected is not a result: report what a task says about "
@@ -152,7 +153,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "export_real_eval",
-        "description": "Export a real-robot test package: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine as a ticket. It is a local file. No remote lab is connected in this build, so nothing is sent or scheduled: say 'exported' or 'written', never 'sent' or 'submitted'. A ticket is a request, never a result.",
+        "description": "Export a real-robot test package: the policy and its practice certificate (SHA-256) are written to real_eval_queue/ on this machine as a ticket. It is a local file. A remote lab is not connected yet, so nothing is sent or scheduled: say 'exported' or 'written', never 'sent' or 'submitted'. A ticket is a request, never a result.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -233,7 +234,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_physics_level",
-        "description": "The physics level: one recorded grasp of a person, moved onto a CyberDex hand and run in a CPU physics simulation (MuJoCo) on this machine. Returns the task, what a policy sees (18 numbers) and moves (one residual per joint), the policy formats, the timeline of the grasp, how a run is scored (a grid of fingertip frictions and starts), what the reference scores with nothing added, a small policy to start from and the known limits. Unlike practice_skill this is real contact physics: report its numbers as evidence 'physics_rollout', simulation only. Needs numpy and mujoco here; the answer says if they are missing.",
+        "description": "The physics level: one recorded grasp of a person, moved onto a CyberDex hand and run in a CPU physics simulation (MuJoCo) on this machine. Returns the task, what a policy sees (18 numbers) and moves (one residual per joint), the policy formats, the timeline of the grasp, how a run is scored (a grid of fingertip frictions and starts), what the reference scores with nothing added, a small policy to start from and the known limits. Unlike practice_skill this is real contact physics: report its numbers as evidence 'physics_rollout', a simulation result. Needs numpy and mujoco here; the answer says if they are missing.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -243,7 +244,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "run_physics_policy",
-        "description": "Score a policy of your own on the physics level: 63 rollouts (7 fingertip frictions x 9 starts), a few seconds on a recent laptop. 'policy' is a cyberstudio.policy/v1 document (kind schedule, linear, mlp or sum; see get_physics_level). It is read as data and never executed. Without 'policy' the reference is played with nothing added. Returns the points, the grid, one line per cell saying which check failed and by how much, and the certificate file that `cyberstudio verify` re-runs. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "description": "Score a policy of your own on the physics level: 63 rollouts (7 fingertip frictions x 9 starts), a few seconds on a recent laptop. 'policy' is a cyberstudio.policy/v1 document (kind schedule, linear, mlp or sum; see get_physics_level). It is read as data and never executed. Without 'policy' the reference is played with nothing added. Returns the points, the grid, one line per cell saying which check failed and by how much, and the certificate file that `cyberstudio verify` re-runs. Evidence 'physics_rollout': in simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -272,7 +273,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "start_physics_task",
-        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': simulation only, one recorded grasp.",
+        "description": "Start a task with a budget on one challenge of the physics level (one cell: a fingertip friction and a start). CyberStudio's own random search looks for a policy that gets the piece inside the circle there, and spends at most 'rollouts' simulations, the first measurement and the final check included. 'rollouts' is the grant of the person you work for: ask them for it, never choose it yourself. Returns at once with a task id; read progress with get_physics_task and stop with stop_physics_task. The task runs inside this server and stops when this server stops; it is then kept as stopped and can go on inside the same grant ('resume': true with its 'task' id). Asking twice for the same challenge returns the task that is running, marked deduped. One task at a time on a machine. A task never keeps a version: the person decides. Evidence 'physics_rollout': in simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -316,7 +317,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "explain_physics_run",
-        "description": "Explain one version on one challenge of the physics level: the three checks with what was measured next to what each is held against, the first check that fails, the step of the rollout at which it breaks, a link that opens the first screen on that step, and the possible causes. Every cause is a guess and says so: nothing in a rollout measures why a check fails, so report a cause as a guess and name what it rests on. 'unavailable' lists what a rollout does not sample: say those are not available and never fill them in. Without 'run' the version that is kept. A rollout that ships with the level is read and nothing is run; any other version is played once (one simulation), and 'simulations' says so. Writes nothing. Evidence 'physics_rollout': simulation only.",
+        "description": "Explain one version on one challenge of the physics level: the three checks with what was measured next to what each is held against, the first check that fails, the step of the rollout at which it breaks, a link that opens the first screen on that step, and the possible causes. Every cause is a guess and says so: nothing in a rollout measures why a check fails, so report a cause as a guess and name what it rests on. 'unavailable' lists what a rollout does not sample: say those are not available and never fill them in. Without 'run' the version that is kept. A rollout that ships with the level is read and nothing is run; any other version is played once (one simulation), and 'simulations' says so. Writes nothing. Evidence 'physics_rollout': in simulation.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -375,7 +376,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "get_physics_board",
-        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement. With 'public' true you get the public board instead: one ranking for everyone, judged in one place on trials nobody outside the judge can compute, read from the repository of the board. Simulation only, one recorded grasp.",
+        "description": "This machine's board for the physics level. Every entry is played again here on 12 starts drawn from a seed derived from the policy, so a score cannot be typed in. The first call after a change takes a few seconds per entry. The board is local and its starts are public: do not present a place on it as an achievement. With 'public' true you get the public board instead: one ranking for everyone, judged in one place on trials nobody outside the judge can compute, read from the repository of the board. In simulation, one recorded grasp.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -401,7 +402,7 @@ TOOLS_SCHEMA = [
     },
     {
         "name": "record_physics_clip",
-        "description": "Record one rollout of the physics level as a short video file (about 9 seconds) that you can send to the person you work for. On the left the recorded grasp with nothing added, on the right the same rollout with the policy, and the verdict of the level on the last picture. Pass 'policy' or the 'run' id of an earlier run; with neither the reference is recorded alone. What 'pad_friction' and 'start' leave open is chosen for you: the most slippery rollout the policy holds and the reference does not. 'grams', or a 'pad_friction' the level does not score, makes the clip a what-if: something to look at, never part of a score, and the picture says so. Returns the file, a still of the last picture and a caption to send with it. Draws with OpenGL on this machine; mp4 and gif need ffmpeg, apng needs nothing. Simulation only.",
+        "description": "Record one rollout of the physics level as a short video file (about 9 seconds) that you can send to the person you work for. On the left the recorded grasp with nothing added, on the right the same rollout with the policy, and the verdict of the level on the last picture. Pass 'policy' or the 'run' id of an earlier run; with neither the reference is recorded alone. What 'pad_friction' and 'start' leave open is chosen for you: the most slippery rollout the policy holds and the reference does not. 'grams', or a 'pad_friction' the level does not score, makes the clip a what-if: something to look at, never part of a score, and the picture says so. Returns the file, a still of the last picture and a caption to send with it. Draws with OpenGL on this machine; mp4 and gif need ffmpeg, apng needs nothing. In simulation.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -463,6 +464,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     level = load_level(args.get("level"))
     if name == "get_physics_level":
         out = level.summary()
+        out["evidence_meaning"], out["limits"] = vocab.said(out["evidence_meaning"]), [vocab.said(text) for text in out["limits"]]
         out["examples"] = [{k: ex[k] for k in ("id", "title", "what", "points", "of", "by_friction") if k in ex} for ex in level.doc.get("examples") or []]
         out["how"] = ("run_physics_policy scores a policy; search_physics_policy gives a starting point; record_physics_clip writes a short video of one rollout "
                       "that you can send; submit_physics_policy enters a policy on this machine's board. "
@@ -487,7 +489,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
                 out[which] = {"run": v["run"], "attempt": v["attempt"], "points": v["points"], "of": v["of"], "goal_met": v["verdict"]["ok"], "cell": _cell_line(v["cell"]),
                               "first_check_that_fails": f"{first['name']}: {first['measured']}" if first else None} if v else None
             out["events"] = [e["say"] for e in (doc.get("events") or [])[-6:]]
-            out["evidence"] = level.doc["evidence_meaning"]
+            out["evidence"] = vocab.said(level.doc["evidence_meaning"])
             base = workspace_url or "open_workspace, then on that address: "
             out["watch"] = base + f"/try?c={doc['ref']}"
             # The same trial, not a file: the first screen on this task, with both versions and what to do with them.
@@ -602,7 +604,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     got = attempts.scored(level, policy, source=agent, challenge=args.get("challenge") or None, body=args.get("body"))
     score = got["score"]
     out = {
-        "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": got["certificate"]["evidence_meaning"],
+        "run": got["run"], "level": level.id, "evidence": got["certificate"]["evidence"], "evidence_meaning": vocab.said(got["certificate"]["evidence_meaning"]),
         "points": score["points"], "of": score["of"], "reference_alone_points": got["baseline"]["points"],
         "pad_friction": score["pad_friction"], "points_by_friction": score["by_friction"],
         "grid": ["".join("#" if ok else "." for ok in row) for row in score["grid"]],
@@ -610,7 +612,7 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
         "failed_checks": score["failed_checks"], "cells": [_cell_line(c) for c in score["cells"]],
         "certificate_file": got["file"], "verify": f"cyberstudio verify {got['file']}",
         "watch": (workspace_url + f"/play?run={got['run']}") if workspace_url else f"open_workspace, then open /play?run={got['run']} on that address",
-        "seconds": score["seconds"], "limits": level.doc["limits"][:3],
+        "seconds": score["seconds"], "limits": [vocab.said(text) for text in level.doc["limits"][:3]],
     }
     out["attempt"] = got["attempt"]["id"]
     if got["attempt"]["challenge"]:

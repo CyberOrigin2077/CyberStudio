@@ -15,7 +15,7 @@ cyberstudio init
 ```
 
 ```text
-Body 'Adam' is ready: two Virtual CyberDex v1 hands, 23-DoF each, simulation only.
+Body 'Adam' is ready: two Virtual CyberDex v1 hands, 23-DoF each, in simulation.
   Workspace : ~/.cyberstudio/workspaces/adam
   Files     : BODY.yaml, MEMORY.md, skills/assembling-christmas/SKILL.md
 
@@ -57,7 +57,7 @@ Two hands turn a sealed carton into a standing Christmas tree in 12 stages witho
 
 ```text
 [Adam · CyberStudio Morning Report]
-Body: Virtual 2 x CyberDex v1 (23-DoF per hand), simulation only
+Body: Virtual 2 x CyberDex v1 (23-DoF per hand), in simulation
 Skill: Assembling Christmas (12 stages, no reset) (`assembling-christmas`)
 Evidence: surrogate · Parametric stand-in for practice. No physics. Numbers are synthetic.
 Full run, 12 stages, no reset (20,880 practice trials):

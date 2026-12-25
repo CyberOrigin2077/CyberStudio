@@ -16,7 +16,7 @@ CyberAgent is the package you install. It is one Python package on the standard 
 | MCP server | `cyberstudio mcp`, or `/mcp` of the local app | An AI agent, through tools |
 
 > [!IMPORTANT]
-> The hands of a body are simulated. Practice on the practice model is evidence of the mechanics and of nothing about physics. The physics level is contact physics in a CPU simulation. Nothing reaches a real robot.
+> The hands of a body are simulated. Practice on the practice model is evidence of the mechanics and of nothing about physics. The physics level is contact physics in a CPU simulation. The real robot is the step these lead to, and it is not built yet.
 
 What belongs to this part:
 

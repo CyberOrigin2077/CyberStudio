@@ -278,7 +278,7 @@ def lines(doc: Dict[str, Any]) -> List[str]:
         out.append(f"A guess, not a finding: {cause['say']} It rests on {rests}; nothing here measured why.")
     out.append("Not available: " + "; ".join(f"{u['what']} ({u['why']})" for u in doc["unavailable"]) + ".")
     ran = "Nothing was run for this answer." if not doc["simulations"] else f"{doc['simulations']} simulation was run on this machine to read the steps."
-    out.append(f"Source of the numbers: {doc['source']}. {ran} Evidence: `{doc['evidence']}`, simulation only.")
+    out.append(f"Source of the numbers: {doc['source']}. {ran} Evidence: `{doc['evidence']}`, in simulation.")
     return out
 
 

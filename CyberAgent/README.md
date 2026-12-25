@@ -67,7 +67,6 @@ The plate (Plate slide of CyberPhysics):
 - **The simulated plate does not stay on its table.** While it slides it is off the table in 93 of 100 steps and hops up to 2.5 mm, with the solver settings of the scene file or without them. The scene file replays the recorded motion; it is not yet a plate that slides by itself, and the screen says so.
 - A plate slows the same at any mass, so this recording cannot find the mass: it stays a prior (12 g). The friction is that of this plate on this table in one recording, with low confidence: a hand force that the tracking does not see can be in the samples. CyberDex is not in this study.
 
-Nothing ran on a real hand.
 
 The full head-camera video of the recording (14 MB) is in this repository at `media/ego_full.mp4`, so CyberScribe and the Scene view play it when the Studio runs from a checkout. The installers do not carry the full video, only clips of it in `cyberstudio/web/assets/f501/`: one for each of the 22 steps and four for the whole-body tasks, together about 219 of its 244 s. An installed Studio plays the full one once the file is at `media/ego_full.mp4` in its home folder, and until then the screen says so and shows the data tracks. The video and the clips show a real person at work. They are not covered by the licences of this repository: see [`NOTICE`](../NOTICE).
 
@@ -102,7 +101,7 @@ The workspace page (`/workspace`, the bench) opens with a three-step guide: watc
 
 ## Read this before quoting a number
 
-- **Everything here is simulation.** No result comes from a physical robot.
+- **Everything here runs in simulation today, on the way to a real robot.** The real-hardware level has no result yet.
 - **Practice runs on a surrogate**, a parametric practice model with no physics. It reproduces the structure of the hand-off problem so the agent loop, diagnosis, memory and reports can be exercised in seconds. Its success rates are synthetic. The gate and the certificate describe that surrogate run only.
 - **The 3D hands are a keyframe motion preview.** The hand model is the real CyberDex geometry; the props are stand-ins. The bench or table and the room around it are a backdrop the page draws procedurally. There are two, switched with **Lab | Christmas** under the 3D view or with `?scene=lab` / `?scene=xmas`: a chemistry lab bench (cutting mat, steel top, casework, shelves, bottles) and a Christmas living room (wooden table, felt mat, trees, gifts, fireplace). Neither is a scan or footage of a real site, and neither is recorded data. The coloured ribbons trace the fingertips of that preview and the rings on the mat mark where each hand sits over it. They are not contact or tactile signals.
 - **The teacher replay page shows recorded physics-simulation states** from a scripted or teacher controller. It is not a trained policy.
@@ -341,9 +340,9 @@ Every probe ends with checks that compare the simulation with a number known bef
 
 The tests fail if any check in the committed recordings did not pass.
 
-**What this is not.**
+**Good to know.**
 
-- It is a recorded simulation (MuJoCo, CPU) driven by a fixed script. It is not a learned policy and not a real hand.
+- It is a recorded simulation (MuJoCo, CPU) driven by a fixed script. No learned policy takes part.
 - The contact forces are simulated. They are not CyberGlove readings and not measurements.
 - Density, Young's modulus, Poisson's ratio and friction are typical handbook values for each class of material. None was measured on our objects or with our fingertip pads. The carton crease is the one value set from behaviour seen on a real carton (a flap left open stays open); its torque is chosen, not measured. The foam slice is marked assumed: its numbers are placeholders in a plausible range, not from a handbook.
 - A passing check shows that the simulation is consistent with the numbers it was given. It does not show that it matches a real object.
@@ -426,9 +425,9 @@ To open a board in a repository: put the workflow on the default branch, set the
 
 The public board of this repository is not open yet. The mechanics were run end to end in a private repository only.
 
-**What this is not.**
+**Good to know.**
 
-- Simulation only. One recording of one person and one object. A policy that scores well has learned this grasp, not grasping.
+- In simulation, on one recording of one person and one object. A policy that scores well has learned this grasp, not grasping.
 - The mass and friction of the piece are assumed, and the servo gains of the hand are placeholders. The friction of the real fingertips was not measured. The gift box is not simulated.
 - The same policy gives the same result every time on one machine. Whether another processor or MuJoCo version resolves every contact the same way has not been checked. A certificate records what it was made with, and `verify` says so when the versions differ.
 - The board of your machine is scored on starts you can compute, so a policy can be tuned to them and the board's noise can be mined. The public board holds its trials back and has limits of its own: entries are public, so anyone can copy one and change a digit; the daily limit is per account, and nothing stops one person from using several; every answer gives a few numbers about the trials away, so the secret has to be changed from time to time; and the machine of the judge decides. It is not open on this repository yet.
@@ -470,7 +469,7 @@ What the matrix that ships says (made on one machine, MuJoCo 4.2.0):
 
 What it does not say:
 
-- **Simulation only.** No real hand has run any of this, and the numbers are not a claim about one.
+- **In simulation.** The same picks on a real hand are the step that follows.
 - **The servo gains are placeholders.** The fingers close to a position, not to a force. Grip forces of tens of newtons on objects of a few grams are a sign of that.
 - **The pad friction is swept, not measured.** It stands in for the whole hand.
 - **A floating left hand with no arm**, rigid objects, an ideal table. Reach and arm collisions are not checked, and a round piece that stands upright does so only because of that table.

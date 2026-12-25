@@ -68,7 +68,7 @@ def evidence_line(state: Dict[str, Any]) -> str:
     """One line that says what the body's latest numbers are evidence of."""
     rep = state.get("last_report")
     if not rep:
-        return "No practice yet. Practice numbers are surrogate (practice model, not physics). No real-hardware results exist."
+        return "No practice yet. Practice numbers are surrogate (practice model, not physics). Real-hardware results are the last step, and none exist yet."
     chain = rep.get("chain")
     if chain:
         last = chain["rounds"][-1]
@@ -80,7 +80,7 @@ def evidence_line(state: Dict[str, Any]) -> str:
 
 def header_view(st: Style, state: Dict[str, Any]) -> List[str]:
     return [st.bold(f"CyberStudio {__version__}") + st.dim(f" {st.dot()} interactive session")] + _pairs(st, [
-        ("Body", f"{state['name']} {st.dot()} Virtual {state.get('embodiment', '')}, simulation only"),
+        ("Body", f"{state['name']} {st.dot()} Virtual {state.get('embodiment', '')}, in simulation"),
         ("Budget", _budget_cell(state)),
         ("Active skill", state.get("active_skill") or "none practiced yet"),
         ("Evidence", evidence_line(state)),
@@ -90,7 +90,7 @@ def header_view(st: Style, state: Dict[str, Any]) -> List[str]:
 def status_view(st: Style, ws: PhysicalWorkspace, state: Dict[str, Any], selected: str, web_url: Optional[str] = None) -> List[str]:
     rep = state.get("last_report") or {}
     pairs: List[Tuple[str, Cell]] = [
-        ("Body", f"{state['name']} {st.dot()} Virtual {state.get('embodiment', '')}, simulation only"),
+        ("Body", f"{state['name']} {st.dot()} Virtual {state.get('embodiment', '')}, in simulation"),
         ("Budget", _budget_cell(state)),
         ("", "The budget is an illustrative compute budget, not a price."),
         ("Active skill", state.get("active_skill") or "none practiced yet"),
@@ -107,7 +107,7 @@ def status_view(st: Style, ws: PhysicalWorkspace, state: Dict[str, Any], selecte
         pairs.append(("Physics", f"`{sid}`: evidence {ev.get('evidence')}, {what}. Ingested from a log, not re-run here."))
     tickets = len(state.get("real_eval_tickets") or [])
     pairs += [
-        ("Real hardware", f"No real-hardware results exist. {tickets} test package(s) exported as local files, nothing sent."),
+        ("Real hardware", f"The last step of the flow, with no result yet. {tickets} test package(s) exported as local files, nothing sent."),
         ("Pose", str(state.get("current_pose_name", "open"))),
         ("Workspace", str(ws.dir)),
         ("3D page", web_url or "not started from this session (/web)"),
@@ -617,7 +617,7 @@ class Session:
         self.say(*wrap("Plain text talks to the body. It is the chat the web workspace uses, so asking it to practice "
                        "spends practice budget too.", st.width, "  "))
         self.say(*wrap("Practice numbers are surrogate: they come from the practice model, not from physics. "
-                       "No real-hardware results exist.", st.width, "  "))
+                       "Real-hardware results are the last step, and none exist yet.", st.width, "  "))
         self.say("  Tab completes commands and skill ids. `cyberstudio --help` lists the one-shot commands.")
 
     def _cmd_status(self, argv: List[str]) -> None:

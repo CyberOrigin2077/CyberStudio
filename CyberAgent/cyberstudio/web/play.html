@@ -183,7 +183,7 @@ function links() {
     ...(STATIC ? [] : [' · ', el('a', { id: 'to-workspace', href: carry('/workspace', d), text: 'Carry it to the workspace' })]),
     ring != null ? ` Your ${ring} mm circle goes along. This screen judges with the ${d.adjustable[0].official} mm circle of the level.` : '']);
 }
-// Without a simulation only the rollouts made with the level can be shown: open one the run has.
+// With no simulation here, only the rollouts made with the level can be shown: open one the run has.
 function settle() { const k = !live() && !keptFor(cur.id, rung, start) && kept.replays.find(k => k.run === cur.id); if (k) { rung = k.rung; start = k.start; } }
 function choose(id) { cur = runs.find(r => r.id === id) || runs[0]; settle(); show(); }
 function pick(r, c) { rung = r; start = c; show(); }
@@ -406,7 +406,7 @@ async function loadPublic() {
       el('td', { class: 'num' }, [Number(r.success_rate_pct).toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials + ' · ±' + Number(r.noise_pp).toFixed(1) + ' pp' })]),
       el('td', { class: 'num', text: r.held_back.successes + '/' + r.held_back.trials })]))]) : 'No entries yet.');
   const stale = b.level_here && b.level_sha256 !== b.level_here ? ' The board judges another version of this level than the copy on this machine.' : '';
-  $('public-cap').textContent = `${b.scoring} One account enters at most ${b.daily_limit} times in 24 hours. Entries are public, policy included. Simulation only.${stale} From a terminal: ${where.enter}`;
+  $('public-cap').textContent = `${b.scoring} One account enters at most ${b.daily_limit} times in 24 hours. Entries are public, policy included. Scores are simulation results.${stale} From a terminal: ${where.enter}`;
 }
 function enterPublic() {
   let entry = null;
@@ -444,7 +444,7 @@ function drawSide() {
       el('div', { id: 'board', class: 'fine', text: live() ? 'Scoring the entries on this machine …' : 'A board is scored by the machine it runs on: every entry is played again, on starts drawn from the policy itself.' }),
       live() ? el('div', { class: 'btns' }, [el('input', { id: 'author', placeholder: 'Author (declared)', 'aria-label': 'Author' }), el('button', { type: 'button', id: 'btn-submit', text: 'Enter the run on show', onclick: submitIt })]) : null,
       el('div', { class: 'msg', id: 'board-msg' }), el('div', { class: 'cap', id: 'board-cap' })]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, L.limits.map(text => el('li', { text })))]));
+    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, L.limits.map(text => el('li', { text: Vocab.said(text) })))]));
 }
 
 $('play').onclick = () => setPlaying(!playing);
