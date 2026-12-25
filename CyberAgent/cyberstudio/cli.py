@@ -69,6 +69,20 @@ def _cmd_connect(args) -> int:
     from . import connect
     from .paths import HOME
     st = _style(args)
+    if args.check:   # how far one app is from running a task here, step by step; nothing is written to the app
+        got = connect.check(args.app if args.app and args.app != "all" else "claude-code")
+        if args.json:
+            _print(got)
+            return 0 if got["can_execute"] else 1
+        mark = {"ok": ("ok", "green"), "no": ("no", "yellow"), "warn": ("!!", "yellow"), "mismatch": ("!!", "yellow")}
+        print(st.bold(f"{got['label']} {st.dot()} {got['state_label']}"))
+        for s in got["steps"]:
+            word, tone = mark.get(s["state"], ("--", "dim"))
+            print(f"  {st.paint(word, tone)}  {s['label']:<12} {s['say']}")
+            if s["fix"]:
+                print(f"      next: {s['fix']['say']}" + (f"\n            {s['fix']['command']}" if s["fix"]["command"] else ""))
+        print(f"\n  {got['note']}")
+        return 0 if got["can_execute"] else 1
     if not args.app:
         rows = connect.status()
         if args.json:
@@ -559,6 +573,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Without one: list the apps on this machine and whether each is connected. Nothing is written")
     p.add_argument("--remove", action="store_true", help="Take the cyberstudio server out again")
     p.add_argument("--dry-run", action="store_true", help="Say what would be written and write nothing")
+    p.add_argument("--check", action="store_true", help="Say how far the app is from running a task here: installed, configured, starts, connected, can execute. "
+                                                         "Claude Code is checked from end to end; without an app it is the one checked")
     p.add_argument("--port", type=int, default=8791, help="The workspace port named in the chatgpt-web steps")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=_cmd_connect)

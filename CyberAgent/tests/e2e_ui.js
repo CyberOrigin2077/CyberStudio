@@ -710,7 +710,7 @@ function check(name, ok, detail = '') {
   // ---- the challenge carried to the workspace: shown as what it is, with the way back, and nothing started in its place ----
   await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}&run=random-search&circle=20` });
   check('the workspace shows the challenge that was carried there, with the way back', await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'carried'`, 30000)
-        && await ev(`[document.getElementById('carried').dataset.c, /your 20 mm circle$/.test(document.getElementById('carried-what').textContent), /It cannot play the physics level, and it did not start Assembling Christmas in its place\\./.test(document.getElementById('carried-say').textContent),
+        && await ev(`[document.getElementById('carried').dataset.c, /your 20 mm circle$/.test(document.getElementById('carried-what').textContent), /did not start it in place of this challenge\\. Here the chat does six things on it: reproduce, explain, improve, compare, undo, stop\\./.test(document.getElementById('carried-say').textContent),
           ...['carried-play', 'carried-try'].map(id => (a => a.pathname + a.search)(document.getElementById(id)))].join(' ')`) === `${ch.id} true true /play?c=${ch.ref}&run=random-search&circle=20 /try?c=${ch.ref}&run=random-search&circle=20`,
         await ev(`document.getElementById('carried').textContent.slice(0, 120)`));
   await waitFor(`/Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
@@ -726,6 +726,118 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: `${BASE}/play?c=${ch.id}@00000000` });
   check('Play refuses a link made with another version of the level', await waitFor(`document.body.dataset.ready === 'play'`, 30000)
         && await ev(`document.body.dataset.refused + ' ' + document.getElementById('refused-open').getAttribute('href') + ' ' + !document.getElementById('notice').hidden + ' ' + !document.querySelector('#grid')`) === 'version /play true true', await ev(`document.getElementById('notice').textContent.slice(0, 100)`));
+  // ---- a task with a budget: allowed once, shown while it runs, found again after a refresh, stopped, gone on with, and kept or not ----
+  await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+  await waitFor(`document.body.dataset.ready === 'try' && document.body.dataset.state === 'ok'`, 60000);
+  if (await ev(`document.body.dataset.live`) === '1') {
+    const J = async expr => JSON.parse(await ev(`Promise.resolve(${expr}).then(v => JSON.stringify(v))`));
+    const post = (url, body) => `fetch('${url}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(${JSON.stringify(body)}) }).then(r => r.json())`;
+    const latest = () => J(`fetch('/api/play/task?c=${ch.ref}').then(r => r.json())`);
+    const card = `document.getElementById('agent').dataset`, text = id => `document.getElementById('${id}').textContent`;
+    // A home that was used before starts from the version of the level, with no result on the card.
+    await ev(`(async () => { for (let i = 0; i < 20; i++) if (!(await ${post('/api/play/undo', { c: ch.ref })}).kept.changed) break; })()`);
+    const had = await latest(), tasks0 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
+    if (had.task) { await ev(`agentAsk()`); await waitFor(`!!document.getElementById('agent-again')`, 10000); await ev(`document.getElementById('agent-again').click()`); }
+    check('before anything is allowed the card says the goal, what may change and the budgets, and nothing has started',
+      await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start')`, 15000)
+        && await ev(`[${text('agent-state')}, /^Goal: the piece inside the \\d+ mm circle of the level in this cell, lifted and carried\\. May change: the grip only\\. Starts from: the person's grasp, copied as it is\\.$/.test(${text('agent-plan')}),
+          [...document.querySelectorAll('#agent-budgets button')].map(b => b.dataset.rollouts + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(','), ${text('agent-start')}, /Nothing runs before you allow it/.test(${text('agent-fine')}), !document.getElementById('agent').hidden].join(' | ')`)
+          === 'WAITING FOR YOUR OK | true | 300*,600,1500 | Allow 300 simulations and start | true | true'
+        && (t => (t.task ? t.task.id : null) === (had.task ? had.task.id : null) && t.kept.run === 'reference' && t.running === null)(await latest()), await ev(`document.getElementById('agent').textContent.slice(0, 160)`));
+    await ev(`document.querySelector('#agent-budgets [data-rollouts="600"]').click()`);
+    const label = await ev(text('agent-start'));
+    // Two clicks in one moment, and the same request sent once more by hand: one task.
+    await ev(`(b => { b.click(); b.click(); })(document.getElementById('agent-start'))`);
+    const started = await waitFor(`${card}.state === 'running' && /^t-[0-9a-f]{10}$/.test(${card}.task)`, 15000), tid = await ev(`${card}.task`);
+    const twice = await J(post('/api/play/task', { c: ch.ref, rollouts: 900 }));
+    check('one grant starts one task, and a second request for the same challenge gets that task back', label === 'Allow 600 simulations and start' && started && twice.task.id === tid && twice.task.deduped === true && twice.task.grant.rollouts === 600
+        && await ev(`[new RegExp('^Task ${tid} · started from this page · budget 600 simulations$').test(${text('agent-who')}), ${text('agent-state')}, !!document.getElementById('agent-stop'), /Closing the page does not stop it/.test(${text('agent-runs-in')})].join(' ')`) === 'true RUNNING true true',
+        await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    check('while it runs the card says how much of the budget is used', await waitFor(`/^[1-9]\\d* of 600 simulations used · \\d+ candidates? tried · /.test(${text('agent-progress')}) && parseFloat(document.getElementById('agent-bar').style.width) > 0`, 20000), await ev(text('agent-progress')));
+    await send('Page.navigate', { url: `${BASE}/try?c=${ch.ref}` });
+    check('after a refresh the page finds the same task again', await waitFor(`document.body.dataset.ready === 'try' && ${card}.task === '${tid}' && ${card}.state !== 'idle'`, 60000), await ev(`${card}.state + ' ' + ${card}.task`));
+    const ended = await waitFor(`${card}.state !== 'running' && ${card}.state !== 'idle'`, 90000), done = (await latest()).task, sp = done.spent;
+    check('the task ends by itself and says why, what it cost and what it found: the goal is met, and nothing was overwritten', ended && done.id === tid && done.state === 'completed' && done.exit === 'goal_reached'
+        && sp.rollouts <= 600 && sp.rollouts === sp.baseline + sp.search + sp.goal_checks + sp.recheck && sp.recheck > 0 && done.baseline.verdict.ok === false && done.best.verdict.ok === true && (await latest()).kept.run === 'reference'
+        && await ev(`[${text('agent-state')}, /^The goal is met/.test(${text('agent-exit')}), [...document.querySelectorAll('#agent-table tr')].map(r => [...r.children].map(c => c.firstChild.textContent).join('>')).join(' '),
+          ${text('agent-cost')}.includes('Used ${sp.rollouts} of 600 simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.'), /^Not kept\\. Nothing was overwritten/.test(${text('agent-kept')})].join(' | ')`)
+          === `DONE | true | Measured>Before>After This cell>FAIL>PASS Whole grid>${done.baseline.points} of ${done.baseline.of}>${done.best.points} of ${done.best.of} | true | true`,
+        `${done.state} ${done.exit} ` + await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    if (done.result.lost.length) {
+      await ev(`document.getElementById('agent-lost-toggle').click()`);
+      check('the cells the new version lost are listed, each with its friction and its start', await ev(`document.querySelectorAll('#agent-lost li').length`) === done.result.lost.length
+          && await ev(`[...document.querySelectorAll('#agent-lost li')].every(li => /^friction \\d\\.\\d\\d · start \\d · passed before, fails now$/.test(li.textContent))`), await ev(text('agent-lost')));
+    }
+    await ev(`document.getElementById('agent-watch').click()`);
+    await waitFor(`document.body.dataset.run === '${done.best.run}' && document.body.dataset.playing === '1'`, 20000);
+    await ev(`finish()`);
+    check('the version it found is watched like a grip: simulated on this machine, judged by the same checks, in the address', await ev(`[document.body.dataset.run, document.body.dataset.source, document.body.dataset.verdict, document.getElementById('kind-chip').textContent,
+          /^The grip the search found\\. Same start, same fingertips, same rules\\. Simulated on this machine just now\\./.test(document.getElementById('run-now').textContent), location.search].join(' | ')`)
+          === `${done.best.run} | computed | pass | SIMULATED JUST NOW · THIS MACHINE | true | ?c=${ch.ref}&run=${done.best.run}`, await ev(`document.getElementById('run-now').textContent`));
+    await ev(`document.getElementById('copy').click()`);
+    check('a link to a grip that was found here is said to open on this machine only', await waitFor(`document.getElementById('copy-note').dataset.where === 'found'`, 10000) && await ev(`/this grip was found here, and no other copy holds it/.test(${text('copy-note')})`), await ev(text('copy-note')));
+    await ev(`document.getElementById('switch').click()`);
+    check('from the found grip one click goes back to a recorded one', await waitFor(`document.body.dataset.run === 'reference' && document.body.dataset.source === 'recorded'`, 20000), await ev(`document.body.dataset.run`));
+    await ev(`setPlaying(false); document.getElementById('agent-keep').click()`);
+    check('keeping the new version is a choice, and it can be taken back', await waitFor(`${card}.kept === '${done.best.run}' && /^Kept: a new task starts from this version/.test(${text('agent-kept')}) && !document.getElementById('agent-keep') && !!document.getElementById('agent-undo')`, 10000)
+        && (await latest()).kept.previous === 'reference', await ev(text('agent-kept')));
+    await ev(`document.getElementById('agent-undo').click()`);
+    check('one step back restores the version from before, and the new one is not deleted', await waitFor(`${card}.kept === 'reference' && !!document.getElementById('agent-keep') && !document.getElementById('agent-undo')`, 10000)
+        && await ev(`fetch('/api/play/replay?run=${done.best.run}&rung=${ch.cell.split('-')[0]}&start=${ch.cell.split('-')[1]}').then(r => r.json()).then(d => d.verdict.ok)`) === true, await ev(`${card}.kept`));
+    await shot('try_task_done');
+    // Another round: stopped by hand, gone on with, stopped again.
+    await ev(`document.getElementById('agent-again').click()`);
+    await waitFor(`${card}.state === 'idle' && !!document.getElementById('agent-start') && !!document.getElementById('agent-back')`, 10000);
+    await ev(`document.querySelector('#agent-budgets [data-rollouts="1500"]').click(); document.getElementById('agent-start').click()`);
+    const second = await waitFor(`${card}.state === 'running' && ${card}.task !== '${tid}'`, 15000), tid2 = await ev(`${card}.task`);
+    await waitFor(`/^[1-9]\\d* of 1500 simulations used/.test(${text('agent-progress')})`, 20000);
+    await shot('try_task_running');
+    await ev(`document.getElementById('agent-stop').click()`);
+    const halted = await waitFor(`${card}.state === 'stopped'`, 60000), stopped = (await latest()).task;
+    check('Stop ends the task, keeps what it finished and says how much of the grant is left', second && halted && stopped.id === tid2 && stopped.exit === 'stopped' && stopped.can_resume === true && stopped.left === 1500 - stopped.spent.rollouts
+        && await ev(`[${text('agent-state')}, /^Stopped by hand after ${stopped.spent.rollouts} of 1500 simulations/.test(${text('agent-exit')}), ${text('agent-resume')}].join(' | ')`) === `STOPPED | true | Go on with the ${stopped.left} left`, await ev(`document.getElementById('agent').textContent.slice(0, 200)`));
+    await ev(`document.getElementById('agent-resume').click()`);
+    const again = await waitFor(`${card}.state === 'running' && ${card}.task === '${tid2}'`, 15000);
+    await ev(`document.getElementById('agent-stop').click()`);
+    const rested = await waitFor(`${card}.state !== 'running'`, 60000), after = (await latest()).task;
+    check('a stopped task goes on inside the same grant: the same task, and what was spent before still counts', again && rested && after.id === tid2 && after.resumes === 1 && after.grant.rollouts === 1500 && after.spent.rollouts >= stopped.spent.rollouts && after.spent.rollouts <= 1500,
+        `${after.state} ${after.exit} ${after.spent.rollouts}`);
+    const tasks1 = JSON.parse(await ev(`fetch('/api/events').then(r => r.text())`)).counts;
+    check('the local app counted two tasks allowed, one result kept and the stops', tasks1.task_start - tasks0.task_start === 2 && tasks1.task_keep - tasks0.task_keep === 1 && tasks1.task_stop - tasks0.task_stop >= 1
+        && await ev(`Events.log.filter(e => e.name.startsWith('task_')).every(e => Object.keys(e).every(k => ['name', 'page', 'mode', 'session', 'challenge', 'version', 'run', 'circle_mm', 'source', 'relay', 'exit'].includes(k)))`),
+        JSON.stringify(Object.fromEntries(Object.keys(tasks1).filter(k => k.startsWith('task_')).map(k => [k, tasks1[k] - tasks0[k]]))));
+    await ev(`document.getElementById('agent-own').open = true`);
+    check('the way for an AI app is checked step by step when it is opened, and connected is not said to mean a task succeeded', await waitFor(`!!document.getElementById('ladder-steps')`, 30000)
+        && await ev(`[[...document.querySelectorAll('#ladder-steps li')].map(li => li.dataset.step).join(','), /^Claude Code: .+\\./.test(${text('ladder-state')}), /It does not mean a task succeeded/.test(${text('agent-ladder')})].join(' ')`) === 'installed,configured,starts,connected,can_execute true true',
+        await ev(`${text('ladder-state')}`));
+
+    // ---- the same six things from the chat of the workspace: a button and a sentence are one request ----
+    await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });
+    await waitFor(`document.getElementById('carried') && document.getElementById('carried').dataset.state === 'carried' && /Ready/.test(document.getElementById('stage-status').textContent)`, 30000);
+    const bench = () => ev(`fetch('/api/state?body=' + encodeURIComponent(currentBody)).then(r => r.json()).then(d => JSON.stringify([d.budget_spent_usd, d.active_skill, (d.practice_runs || []).length]))`);
+    const bench0 = await bench(), last = `document.getElementById('chat-list').lastElementChild.textContent`, next = `document.getElementById('carried-next')`;
+    check('with a challenge carried here the chat offers the six things it can do on it, and no glove', await ev(`[...document.querySelectorAll('#quick-chips .chip')].map(c => c.dataset.intent).join(',') + ' ' + /glove/i.test(document.getElementById('quick-chips').textContent)`) === 'reproduce,explain,improve,compare,undo,stop false',
+        await ev(`document.getElementById('quick-chips').textContent`));
+    await ev(`document.querySelector('#quick-chips [data-intent="explain"]').click()`);
+    check('Explain reads what was measured, names the first check that fails, marks its guess and runs nothing', await waitFor(`/First check that fails: (Lifted|Carried|Placed)/.test(${last})`, 15000)
+        && await ev(`/Nothing was run for this answer/.test(${last}) && /A guess, not a finding/.test(${last})`), await ev(`${last}.slice(0, 160)`));
+    await ev(`document.querySelector('#quick-chips [data-intent="improve"]').click()`);
+    check('Improve asks for a budget first: three buttons, and nothing has started', await waitFor(`${next}.dataset.state === 'grant'`, 15000)
+        && await ev(`[...${next}.querySelectorAll('button')].map(b => b.dataset.rollouts).join(',') + ' ' + /I need a budget from you first\\. Nothing was run\\./.test(${last})`) === '300,600,1500 true'
+        && (await latest()).task.id === tid2 && (await latest()).running === null, await ev(`${next}.textContent`));
+    await ev(`(b => { b.click(); b.click(); })(${next}.querySelector('[data-rollouts="300"]'))`);
+    const viaChat = await waitFor(`${next}.dataset.state === 'running' && !!document.getElementById('carried-stop')`, 20000), tid3 = await ev(`${next}.dataset.task`), now3 = await latest();
+    check('the button starts one task inside that grant, and the page shows it with a way to stop', viaChat && tid3 !== tid2 && now3.task.id === tid3 && now3.task.grant.rollouts === 300 && now3.task.source.client === 'web-workspace-chat'
+        && await ev(`new RegExp('Started task ${tid3} on ').test(${last}) && new RegExp('^Task ${tid3} is running: \\\\d+ of 300 simulations used').test(document.getElementById('carried-progress').textContent)`), await ev(`${next}.textContent`));
+    await send('Page.navigate', { url: `${BASE}/workspace?c=${ch.ref}` });
+    check('after a refresh the workspace finds the running task again', await waitFor(`document.getElementById('carried-next') && ${next}.dataset.task === '${tid3}'`, 30000), await ev(`${next} && ${next}.dataset.state`));
+    await ev(`document.querySelector('#quick-chips [data-intent="stop"]').click()`);
+    check('Stop from the chat stops that task, and the task of this bench was never touched', await waitFor(`${next}.dataset.state !== 'running' && ${next}.dataset.state !== 'grant'`, 60000) && (await latest()).task.id === tid3 && (await latest()).running === null
+        && await bench() === bench0, await ev(`${next}.textContent.slice(0, 160)`));
+    await shot('workspace_task');
+  } else {
+    check('without a simulator behind the page no task is offered', await ev(`document.getElementById('agent').hidden`) === true);
+  }
   await send('Page.navigate', { url: BASE + '/attributes#bottle-cap/tripod.top.narrow.centre' });
   check('Attributes loads', await waitFor(`document.body.dataset.ready === 'attributes' && !!document.body.dataset.cells`, 30000), await ev(`document.getElementById('cell').textContent.slice(0, 120)`));
   const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r => r.json()).then(d => JSON.stringify({ o: d.objects.length, a: d.attributes.length, ran: d.totals.ran, held: d.totals.held, trials: d.totals.trials, live: !!d.physics_available,

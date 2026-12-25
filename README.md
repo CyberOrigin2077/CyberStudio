@@ -189,7 +189,7 @@ In the order it was built. The last row is the newest.
 | **The flow on one real recording** | Five modules as screens, from CyberData to CyberMemory: the room as a 3D twin, the cut by touch into 39 sub-clips, the pinch followed touch by touch, 22 steps with the recorded runs of 20 policies, three procedures in memory. A static copy of every screen is published from this repository | [The modules in depth](#the-modules-in-depth) · [live](https://cyberorigin2077.github.io/CyberStudio/) |
 | **The agent side** | One package on the Python standard library: a command line, a 3D workspace, an MCP server, 9 skill packages, practice with certificates anyone can re-run, arena season 0, and plugins for three agent clients | [For agents](#for-agents) |
 | **Physics you can check** | Ten interactive scenes with a ledger of 939 values and the origin of each, ten material probes with their checks, the friction fit over 900 rollouts, and the plate study that tries the method on an object | [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Diag](#diag-material-probes) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Plate slide](#plate-slide-the-same-method-on-an-object) |
-| **The physics level** | The one place where a policy of your own meets contact physics: the recorded pinch on a simulated CyberDex hand, scored on 63 cells on a laptop processor, with certificates, a replay page, clips to send, a board that plays every entry again, and six MCP tools for an agent. The mechanics of one public board are in the package. That board is not open yet | [Play](#play-the-physics-level) · `cyberstudio play` · [live](https://cyberorigin2077.github.io/CyberStudio/play/) |
+| **The physics level** | The one place where a policy of your own meets contact physics: the recorded pinch on a simulated CyberDex hand, scored on 63 cells on a laptop processor, with certificates, a replay page, clips to send, a board that plays every entry again, and nine MCP tools for an agent. The mechanics of one public board are in the package. That board is not open yet | [Play](#play-the-physics-level) · `cyberstudio play` · [live](https://cyberorigin2077.github.io/CyberStudio/play/) |
 | **Hand attributes** · newest | A matrix of 24 named ways for one CyberDex hand to take an object, each tried on 16 objects in CPU MuJoCo: close, lift 120 mm, hold one second, 20 trials per cell. A cell that cannot be tried says why. Any cell runs again on your machine from the screen or the command line | [Attributes](#attributes-which-ways-of-taking-an-object-work) · `cyberstudio attributes` · [live](https://cyberorigin2077.github.io/CyberStudio/attributes/) |
 
 ### Next, then, later
@@ -214,7 +214,7 @@ The whole plan, with what makes each item done and how a number is allowed to mo
 
 ## What you can do today
 
-The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 21 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
+The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 24 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
 
 | You want to | Start here | It needs |
 |---|---|---|
@@ -985,7 +985,7 @@ A skill is a folder with a manifest. CyberHub is a folder of such folders. A pac
 
 ### The physics level, for an agent
 
-An agent has the [physics level](#play-the-physics-level) as six MCP tools. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
+An agent has the [physics level](#play-the-physics-level) as nine MCP tools: six to read the level, score a policy and enter the board, and three to run a task inside a budget a person gave. It reads the level, writes a policy as data, scores it, and gets back one line per failed cell, so it can read what went wrong and write the next policy. Over MCP it can read the public board and get the link of an entry. It cannot post one: a person sends it.
 
 For an agent that has a shell and its own chat, memory and schedule, [`skills/cyberstudio-hand/SKILL.md`](CyberAgent/skills/cyberstudio-hand/SKILL.md) is the level as one skill file: read the level, write a policy, score it, record a clip, send it. It uses the `cyberstudio play` commands and nothing else of the package. It was tried once, in one agent, on macOS.
 
@@ -999,7 +999,7 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 ### Tools and commands
 
 <details>
-<summary><b>The 21 MCP tools</b></summary>
+<summary><b>The 24 MCP tools</b></summary>
 
 | Tool | What it does |
 |---|---|
@@ -1024,8 +1024,11 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 | `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
 | `submit_physics_policy` | Enter a policy on that board. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it |
+| `start_physics_task` | Start a search inside a budget on one challenge. The budget is the person's to give |
+| `get_physics_task` | A task's state, why it ended, what it spent, and both versions under the same conditions |
+| `stop_physics_task` | Stop the running task. What it finished is kept, and it can go on inside the same grant |
 
-The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
+The nine physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 </details>
 
@@ -1050,6 +1053,7 @@ cyberstudio ingest-eval --skill cut-tape --log eval.log --checkpoint <name>
 cyberstudio arena rules | board | submit | verify | add
 cyberstudio mcp                              # MCP server over stdio
 cyberstudio connect [app]                    # add this copy to Claude, ChatGPT or Claude Code
+cyberstudio connect claude-code --check      # how far it got: installed, configured, starts, connected, can execute
 cyberstudio doctor                           # check this machine; read-only
 cyberstudio completion zsh | bash            # shell completion
 ```
@@ -1078,7 +1082,7 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 
 | Address | What it answers |
 |---|---|
-| `/mcp` | The 21 tools over HTTP, one JSON reply per request |
+| `/mcp` | The 24 tools over HTTP, one JSON reply per request |
 | `GET /api/flow` | How the run stands at each module, and what CyberPhysics and CyberMimic exchange |
 | `GET /api/memory` | The deposits of CyberMemory that validate, and the problems of those that do not |
 | `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |
@@ -1086,6 +1090,9 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 | `GET /api/play/challenge` | The cells of the level that can be opened as one task, or one of them by reference. A reference this copy cannot open is answered with the reason |
 | `GET /api/events`, `POST /api/events` | What visitors did on the first screen, as counts and three rates, and one event to add. An event is a name and values from fixed lists. It is written to a file in the home folder and sent nowhere |
 | `POST /api/play/run`, `/api/play/search`, `/api/play/submit` | Score a policy written as data, search for one, enter one |
+| `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume` | A task with a budget on one challenge: what it would do, its state, start it, stop it, go on. One task runs at a time, and a repeated start with the same key returns the same task |
+| `GET /api/play/attempts`, `POST /api/play/keep`, `/api/play/undo` | The runs of one challenge on this machine, keep one as the version to start from, go back |
+| `GET /api/connect/check` | How far one client got, in five steps: installed, configured, starts, connected, can execute |
 | `GET /api/attributes/pick`, `POST /api/attributes/cell` | The matrix with its sums, and one cell run again |
 | `GET /api/arena`, `POST /api/arena/submit` | The boards, and an entry |
 
@@ -1220,9 +1227,9 @@ CyberStudio/
 
 ```bash
 cd CyberAgent
-python3 -m unittest discover -s tests        # about 310 tests, about 20 seconds; a minute or two where numpy and mujoco are installed
+python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed
 CYBERSTUDIO_HOME=$(mktemp -d) cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 249 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 270 browser checks; needs Chrome and Node 22+
 python3 packaging/build.py && python3 tests/e2e_package.py   # 65 checks: install the built packages into an empty home and exercise them
 python3 packaging/pages.py --base /CyberStudio --serve 8800 &
 node tests/e2e_pages.js                      # 95 browser checks on the static copy

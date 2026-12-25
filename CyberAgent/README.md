@@ -179,7 +179,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Client | Manifest | Checked on macOS |
 |---|---|---|
 | Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
-| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 21 now) |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 24 now) |
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
@@ -533,8 +533,11 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `get_physics_board` | This machine's board for the level. Every entry is played again. `public` reads the public board instead |
 | `submit_physics_policy` | Enter a policy on that board. `author` and `agent_model` are declared. With `public` it returns the link of an entry and posts nothing |
 | `record_physics_clip` | One rollout as a short video file, with a still and a caption to send with it. `grams` or an unscored `pad_friction` makes it a what-if |
+| `start_physics_task` | Start a search inside a budget on one challenge (`challenge`, `rollouts`, optional `candidates`, `run`, `circle_mm`, `key`). The budget is the person's to give. One task runs at a time; the same `key` returns the same task |
+| `get_physics_task` | A task's state, why it ended, what it spent and on what, the version it started from and the best one found, and the cells gained and lost |
+| `stop_physics_task` | Stop the running task. It checks the best candidate it has and stops; what it finished is kept, and it can go on inside the same grant |
 
-The six physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
+The nine physics tools need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing. They do not use a body.
 
 ## Files of a body
 
@@ -556,9 +559,9 @@ Arena entries made on this machine are in `arena/s0/entries/` next to `workspace
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # about 310 tests, about 20 seconds; a minute or two where numpy and mujoco are installed and the physics level and a cell of the attributes matrix are played too
+python3 -m unittest discover -s tests        # about 350 tests, about 20 seconds; a few minutes where numpy and mujoco are installed and the physics level, a task and a cell of the attributes matrix are played too
 cyberstudio run --port 8791 &
-node tests/e2e_ui.js                         # 249 browser checks; needs Chrome and Node 22+
+node tests/e2e_ui.js                         # 270 browser checks; needs Chrome and Node 22+
 SCENE=xmas node tests/e2e_ui.js              # the same checks in the Christmas backdrop
 python3 packaging/build.py                   # the wheel, the Claude Desktop bundle and the installer archive, into dist/
 python3 tests/e2e_package.py                 # 65 checks on those packages, in an empty home

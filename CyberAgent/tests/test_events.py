@@ -92,11 +92,16 @@ class FileTests(unittest.TestCase):
         self.send("relay_change", THIRD, after="standard", relay=True)
         out = events.summary(self.root)
         self.assertEqual((out["schema"], out["events"], out["sessions"]), (events.SCHEMA, 8, 3))
-        self.assertEqual(out["counts"], {"first_choice": 2, "result_viewed": 2, "retry": 1, "share": 1, "relay_open": 1, "relay_change": 1, "resume": 0, "restart": 0})
+        self.assertEqual(out["counts"], {**{name: 0 for name in events.NAMES}, "first_choice": 2, "result_viewed": 2, "retry": 1, "share": 1, "relay_open": 1, "relay_change": 1})
         # The run that plays by itself is no choice, and a choice counts once its result was on the page.
         self.assertEqual({k: v["value"] for k, v in out["rates"].items()}, {"first_choice": round(1 / 3, 3), "retry": 0.5, "relay": 1.0})
         self.assertEqual((len(out["last"]), out["fields"]), (8, list(events.FIELDS)))
         self.assertIn("sent nowhere", out["note"])
+
+    def test_a_task_is_counted_by_how_it_ended_and_by_nothing_else(self):
+        got = events.clean({"name": "task_result", "exit": "goal_reached", "challenge": "pinch-2-1", "budget": 300, "task": "t-0123456789", "say": "typed"})
+        self.assertEqual(got, {"name": "task_result", "exit": "goal_reached", "challenge": "pinch-2-1"})
+        self.assertEqual(events.clean({"name": "task_stop", "exit": "because I said so"}), {"name": "task_stop"})
 
     def test_the_file_stays_small_and_a_damaged_line_is_skipped(self):
         with mock.patch.object(events, "MAX_BYTES", 2000):
@@ -192,7 +197,7 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual(len(out["wrote"]), 1)   # only the good one was stored
         row = out["wrote"][0]
         self.assertEqual(row["indexes"], ["first_choice"])
-        self.assertEqual(row["blobs"], ["first_choice", "try", "local", "pinch-2-1", "f9ab64a791db", "random-search", "", "grip", "recorded", SESSION, ""])
+        self.assertEqual(row["blobs"], ["first_choice", "try", "local", "pinch-2-1", "f9ab64a791db", "random-search", "", "grip", "recorded", SESSION, "", ""])   # the last column is how a task ended
         self.assertEqual(row["doubles"], [20, 0])
         self.assertNotIn("secret", json.dumps(out["wrote"]))
 

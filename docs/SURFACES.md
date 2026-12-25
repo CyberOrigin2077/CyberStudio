@@ -85,7 +85,57 @@ The page keeps the last state in this browser: which challenge, which grip, whic
 | `/play` | another cell of the grid | Nothing: the address drops the reference when the cell is no challenge of its own | Picking the cell again restores it |
 | `/try` or `/play` | `/workspace?c=<reference>&run=<run>&circle=<mm>`, local app only | The challenge is shown above the chat as what it is, with both ways back | The same address fields |
 
-The workspace drives another task, Assembling Christmas. It cannot play the physics level, and it does not start its own task in its place. Asked in the chat for the challenge, it answers that nothing was run and names the level screen. A reference it cannot open is refused there with the same reasons as on the first screen.
+The workspace drives another task, Assembling Christmas, and it never starts that task in place of the challenge. With a challenge carried in, its chat does six things on it, listed below. A reference it cannot open is refused there with the same reasons as on the first screen.
+
+## Letting the program try
+
+The local app can try to do better on a challenge by itself. It is a random search of this program, not a model: no agent decides anything in it, and the page says so. On `/try` it is one card under the circle, shown only where the copy can simulate. The static copy cannot, and says that nothing there can try on its own.
+
+**One grant, given once.** The card names three things before anything runs: the goal (this piece inside this circle, in this cell), what may change (the policy only), and where it starts from (the version kept for this challenge). The visitor picks a budget of 300, 600 or 1500 simulations and presses one button. Nothing starts before that, and a second press, a refresh or a second tab does not start a second task.
+
+**What the budget pays for.** Every simulation counts: the first measurement of the starting version, each candidate, the checks of the goal, and the final check of the best candidate on the whole grid. The card shows how many are spent and on what.
+
+**How it ends.** A task names its own ending, and the card shows it in words.
+
+| Ending | When | The card says |
+|---|---|---|
+| `goal_reached` | A candidate gets the piece inside the circle in this cell | Done, with the two versions side by side |
+| `already_met` | The starting version already meets the goal | Done. Nothing was searched |
+| `candidates_tried`, `budget_reached` | The grant is used up without meeting the goal | No improvement, or the best one found, with what it cost |
+| `stopped` | A person stopped it, or the program that ran it stopped | Stopped, with what was finished. It can go on inside the same grant |
+| `error` | The program failed | Did not finish. That is not a result of the hand |
+
+A result is two versions under the same conditions: the points before and after on the whole grid, the cells that were gained, and the cells that were lost, which the card shows on request and never hides in a total. "Keep this version" makes the found grip the one this challenge starts from next time. "Go back" undoes that. A grip found here is on this machine only, and its link says so.
+
+**While it runs.** The card shows the task id, who started it, the simulations spent of the budget, and the last thing that happened. Stop finishes the simulation in progress, checks the best candidate, and stops. The task runs inside the CyberStudio program: closing the page does not stop it, and opening the page again finds it. Stopping the program stops the task, and it can then go on from what was finished.
+
+![The task card on the first screen: the grant, the progress, the result with both versions and the cells that were lost](readme/try-task.jpg)
+
+The code is [`cyberstudio/play/task.py`](../CyberAgent/cyberstudio/play/task.py) (the task), [`cyberstudio/play/attempts.py`](../CyberAgent/cyberstudio/play/attempts.py) (the runs of one challenge and which one is kept). Over HTTP: `GET /api/play/task/plan`, `GET /api/play/task`, `POST /api/play/task`, `/task/stop`, `/task/resume`, `POST /api/play/keep`, `/api/play/undo`, `GET /api/play/attempts`. The same task is three MCP tools: `start_physics_task`, `get_physics_task`, `stop_physics_task`. An agent that starts one is told that the budget is the person's to give.
+
+## Your own agent, and whether it can act
+
+Under the card, "Or let your own AI app try" checks one client from end to end, Claude Code, and shows five separate steps. Each step that fails names one thing to do.
+
+| Step | What it means | When it fails |
+|---|---|---|
+| Installed | The `claude` command is on this machine | Install it |
+| Configured | Its settings hold an entry for this copy | `cyberstudio connect claude-code` |
+| Starts | That entry starts a server that answers and lists its tools | The page shows what the server said |
+| Connected | Claude Code said hello to this copy, with this version | Open a new session, or run `claude mcp list` |
+| Can execute | It called a tool of this copy and got an answer | Ask it for one thing; the page gives the sentence |
+
+Only at the last step does the page say that the app can start the task, and give a sentence to say to it. A task it starts shows in the same card, with the name of the app that started it. Connected is not a result: a task says how it ended itself. `cyberstudio connect claude-code --check` prints the same steps, and `GET /api/connect/check` answers them. Other clients are read from their settings only, and the page says that they were not checked from end to end.
+
+## Six things the chat does on a challenge
+
+With a challenge carried into the workspace, the chat reads a message with a short fixed vocabulary and does one of six things: reproduce, explain, improve, compare, undo, stop. The six buttons above the chat name their intent and go through the same reader, so a button and a typed sentence end in the same place ([`cyberstudio/intent.py`](../CyberAgent/cyberstudio/intent.py)).
+
+- "Improve" does not start anything. It answers with the goal, what may change and the budgets, and the task starts when a budget is pressed.
+- A task the copy does not have is refused by name. "Learn pen spinning" does not start Assembling Christmas, and it does not start the challenge.
+- What a message says not to do is taken out first. "Don't submit to the real robot" writes no ticket.
+- A message that is not in English is refused, because a word the reader cannot read must not start a task.
+- The chat cannot take a demonstration. A message that mentions a glove demo is told that the word changed no number.
 
 ## Without 3D, on a slow device, from the keyboard
 
@@ -99,7 +149,7 @@ The workspace drives another task, Assembling Christmas. It cannot play the phys
 
 ## What is counted
 
-The first screen notes eight kinds of events: a first choice, a result that was seen, another try, a link copied, a link opened, a link taken up, going on with a kept visit, and starting over. An event is a name and a few values from fixed lists: the challenge, the version, the run, the circle. It holds nothing a person typed, no address and no path. A field the code does not know is dropped ([`cyberstudio/events.py`](../CyberAgent/cyberstudio/events.py)).
+The first screen notes twelve kinds of events: a first choice, a result that was seen, another try, a link copied, a link opened, a link taken up, going on with a kept visit, starting over, and four for a task with a budget (started, stopped, ended, kept). An event is a name and a few values from fixed lists: the challenge, the version, the run, the circle, how a task ended. It holds nothing a person typed, no address and no path. A field the code does not know is dropped ([`cyberstudio/events.py`](../CyberAgent/cyberstudio/events.py)).
 
 | Where | What happens to an event |
 |---|---|

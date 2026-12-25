@@ -15,13 +15,14 @@ One row per event, with these columns and nothing else:
 
 | Column | Holds |
 |---|---|
-| `blob1` | name of the event: `first_choice`, `result_viewed`, `retry`, `share`, `relay_open`, `relay_change`, `resume`, `restart` |
+| `blob1` | name of the event: `first_choice`, `result_viewed`, `retry`, `share`, `relay_open`, `relay_change`, `resume`, `restart`, and from a local app only `task_start`, `task_stop`, `task_result`, `task_keep` |
 | `blob2` | page (`try`) |
 | `blob3` | `static` or `local` |
 | `blob4`, `blob5`, `blob6` | challenge (for example `pinch-2-1`), version of the level, run on show |
 | `blob7`, `blob8`, `blob9` | verdict on the page, what led to it, where the picture came from |
 | `blob10` | a random number of the browser tab |
 | `blob11` | a random number kept in the browser, so that two visits are not counted as two people |
+| `blob12` | how a task ended (`goal_reached`, `candidates_tried`, `budget_reached`, `stopped`, ...); empty for every other event |
 | `double1`, `double2` | radius of the circle in mm; 1 when the visit came from a copied link |
 
 No address of the sender is read or stored, no cookie is set, and no text a person typed is in an event: a field

@@ -2,7 +2,7 @@
 What a visitor did on the first screen, kept as a short list of named events.
 
 Five things are counted: the first choice a visitor makes, a result they saw, another try, a link they copied, and
-a link someone else opened and changed. An event is a name and a few values from fixed lists: which challenge, which
+a link someone else opened and changed. The local app also counts a task with a budget: started, stopped, ended, kept. An event is a name and a few values from fixed lists: which challenge, which
 run, which circle. It never holds what a person typed, an address, a path on disk or a prompt, and a field this
 module does not know is dropped before anything is written.
 
@@ -26,7 +26,8 @@ FILE = "events.jsonl"
 MAX_BYTES = 2 << 20
 
 # The names, in the order a visit goes through them.
-NAMES = ("first_choice", "result_viewed", "retry", "share", "relay_open", "relay_change", "resume", "restart")
+NAMES = ("first_choice", "result_viewed", "retry", "share", "relay_open", "relay_change", "resume", "restart",
+         "task_start", "task_stop", "task_result", "task_keep")
 WHAT = {
     "first_choice": "The first thing a visitor changed: another grip, or the circle.",
     "result_viewed": "A verdict was on the page. `after` says what led to it; `auto` is the run that plays by itself.",
@@ -36,6 +37,10 @@ WHAT = {
     "relay_change": "A visitor who came from a link changed something: the challenge was taken up.",
     "resume": "A returning visitor went on from the last state kept in the browser.",
     "restart": "A returning visitor started over.",
+    "task_start": "A task with a budget was allowed and started from the page.",
+    "task_stop": "A task ended because it was stopped by hand.",
+    "task_result": "A task ended by itself. `exit` says how: the goal was met, the candidates or the budget ran out, or it failed to run.",
+    "task_keep": "The version a task found was kept.",
 }
 _ONE_OF = {
     "name": NAMES,
@@ -44,6 +49,7 @@ _ONE_OF = {
     "after": ("auto", "grip", "standard", "link", "resume"),
     "source": ("recorded", "computed", "pictures"),
     "mode": ("static", "local"),
+    "exit": ("goal_reached", "already_met", "candidates_tried", "budget_reached", "stopped", "error"),
 }
 _LIKE = {
     "challenge": re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-\d{1,3}-\d{1,3}$"),

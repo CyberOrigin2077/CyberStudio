@@ -133,7 +133,8 @@ class McpStdioTests(unittest.TestCase):
     TOOLS = {"adopt_body", "get_body_status", "move_hand", "play_stage", "list_cyberhub_skills", "install_skill", "practice_skill",
              "read_physical_memory", "submit_real_eval", "send_morning_report", "get_morning_report", "plan_physics_training",
              "open_workspace", "get_arena", "submit_to_arena",
-             "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip"}
+             "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip",
+             "start_physics_task", "get_physics_task", "stop_physics_task"}
 
     @classmethod
     def setUpClass(cls):

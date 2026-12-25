@@ -117,16 +117,40 @@
   #relay .btns { margin-top: 10px; }
   #where { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
   #next { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-  #versus table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  #versus th { text-align: left; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 7px 0; }
-  #versus th.on { color: var(--ink); }
-  #versus td { padding: 7px 8px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; font: 500 11.5px/1.45 var(--mono); color: var(--ac-hi); }
-  #versus td.bad { color: var(--red); }
-  #versus td:first-child { font: 550 12.5px/1.4 var(--sans); color: var(--ink); }
-  #versus td small { display: block; font: 500 10.5px/1.4 var(--mono); color: var(--ink-4); }
+  #versus table, #agent table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  #versus th, #agent th { text-align: left; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 7px 0; }
+  #versus th.on, #agent th.on { color: var(--ink); }
+  #versus td, #agent td { padding: 7px 8px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; font: 500 11.5px/1.45 var(--mono); color: var(--ac-hi); }
+  #versus td.bad, #agent td.bad { color: var(--red); }
+  #versus td:first-child, #agent td:first-child { font: 550 12.5px/1.4 var(--sans); color: var(--ink); }
+  #versus td small, #agent td small { display: block; font: 500 10.5px/1.4 var(--mono); color: var(--ink-4); }
   #link { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   #link:focus-visible { outline: 2px solid var(--ac-hi); outline-offset: 2px; }
 
+  /* A task that tries on its own: what it may do, how far it is, how it ended. */
+  #agent .crow .chip { margin-left: auto; }
+  #agent p { margin: 9px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  #agent p.fine { font-size: 12.5px; color: var(--ink-4); }
+  #agent p b { font-weight: 600; color: var(--ink); }
+  #agent p[data-state="error"] { color: var(--red); }
+  #agent .btns { margin-top: 10px; }
+  #agent .btns button[aria-pressed="true"] { border-color: rgb(var(--ac-rgb) / .7); color: var(--ac-hi); background: var(--ac-soft); }
+  #agent[data-state="completed"] { border-color: rgb(var(--ac-rgb) / .42); }
+  #agent[data-state="error"] { border-color: rgb(var(--red-rgb) / .42); }
+  .meter { height: 6px; margin-top: 12px; border-radius: 3px; background: rgb(var(--cr) / .13); overflow: hidden; }
+  .meter b { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--ac); transition: width .35s ease; }
+  #agent-lost { margin: 6px 0 0; padding-left: 18px; font: 500 11.5px/1.6 var(--mono); color: var(--ink-3); }
+  #agent-own { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
+  #agent-own summary { cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
+  #agent-own summary:hover { color: var(--ink); }
+  #agent-own ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  #agent-own li { position: relative; padding: 3px 0 3px 16px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+  #agent-own li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+  #agent-own li[data-state="ok"]::before { background: var(--ac); }
+  #agent-own li[data-state="no"]::before, #agent-own li[data-state="mismatch"]::before { background: var(--red); }
+  #agent-own li[data-state="warn"]::before { background: var(--amber); }
+  #agent-own li b { font-weight: 600; color: var(--ink); }
+  #agent-own code { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--hair-2); background: var(--well); color: var(--ink); font: 11.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   #refused { flex: 1; display: grid; place-items: center; padding: 24px; }
   #refused .card { max-width: 520px; padding: 26px 28px; }
   #refused h1 { margin: 0 0 10px; font-size: 24px; font-weight: 640; letter-spacing: -0.02em; }
@@ -217,6 +241,11 @@
       <div class="btns"><button type="button" id="stricter">Make it stricter</button><button type="button" id="reset">Reset</button></div>
       <p class="fine" id="circle-note"></p>
     </div>
+    <div class="card" id="agent" data-state="idle" hidden>
+      <div class="crow"><label>Let a search try</label><span class="chip none" id="agent-state"></span></div>
+      <div id="agent-body"></div>
+      <details id="agent-own"><summary>Or let your own AI app try</summary><div id="agent-ladder"></div></details>
+    </div>
     <div class="card" id="versus" hidden>
       <div class="crow"><label>Both grips, one clock</label></div>
       <div class="btns" style="margin-top:10px"><button type="button" id="compare" aria-pressed="false">Compare both grips</button></div>
@@ -268,11 +297,16 @@ let lite = false, liteWhy = '', drawn = 0, spent = 0, odd = 0;
 // A link someone sent holds a state that stays theirs (`origin`). The last visit kept in this browser is `resumed`.
 let relay = false, origin = null, resumed = null, stale = null, choices = 0, taken = false, led = 'auto', later = 0;
 const docs = new Map(), loaded = new Map(), seen = new Set(), log = [];
+// Grips this machine found or kept. They are simulated here and are not part of the recorded pair.
+const finds = [];
+let back = null;
+const all = () => [...C.runs, ...finds];
+const nameOf = r => r.found ? 'The found grip' : `Grip ${C.runs.indexOf(r) + 1}`;
 const live = () => !STATIC && !!L.physics_available;
 const key = () => run.id + ':' + source;
 const revealed = () => seen.has(key());
 const watched = r => seen.has(r.id + ':recorded') || seen.has(r.id + ':computed');
-const other = () => C.pair ? C.runs[(C.runs.indexOf(run) + 1) % C.runs.length] : null;
+const other = () => !C.pair ? null : run.found ? (back && !back.found ? back : C.runs[0]) : C.runs[(C.runs.indexOf(run) + 1) % C.runs.length];
 // A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
 const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
 const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
@@ -336,7 +370,7 @@ function dress() {
 function outline() {
   const o = comparing && other() ? loaded.get(other().id) : null, chip = $('ghost-chip');
   chip.hidden = !(o && twin);
-  if (o) chip.textContent = `OUTLINE · THE PIECE UNDER GRIP ${C.runs.indexOf(other()) + 1} · SAME CLOCK`;
+  if (o) chip.textContent = `OUTLINE · THE PIECE UNDER ${nameOf(other()).toUpperCase()} · SAME CLOCK`;
   if (!twin || !slots) return;
   slots.reference.set(o ? o.object : rep.reference);
   Object.assign(twin.ghost.material, { visible: !!o, opacity: .9 }); twin.ghost.material.color.copy(CyberStage.lin(COLOR.other));
@@ -447,9 +481,10 @@ async function choose(next, opts = {}) {
   main.disabled = false;
   if (mine !== shown || !doc) return;
   before = !opts.first && rep && revealed() ? { id: run.id, cell: rep.cell } : null;
-  run = next; source = 'recorded'; act = 'run'; led = opts.instant ? 'resume' : opts.first ? (relay ? 'link' : 'auto') : 'grip';
+  if (run && run !== next) back = run;
+  run = next; source = next.found ? 'computed' : 'recorded'; act = 'run'; led = opts.instant ? 'resume' : opts.first ? (relay ? 'link' : 'auto') : 'grip';
   put(doc);
-  if (!opts.first || !log.length) entry({ kind: 'run', title: 'The hand moved', text: `Grip ${C.runs.indexOf(next) + 1} of ${C.runs.length}, recorded: ${next.label.toLowerCase()}`, ok: seen.has(key()) ? Challenge.judge(doc.cell, C.success, circle).ok : null });
+  if (!opts.first || !log.length) entry({ kind: 'run', title: 'The hand moved', text: next.found ? `${next.label}, simulated on this machine` : `Grip ${C.runs.indexOf(next) + 1} of ${C.runs.length}, recorded: ${next.label.toLowerCase()}`, ok: seen.has(key()) ? Challenge.judge(doc.cell, C.success, circle).ok : null });
   if (!opts.first && !opts.quiet) chose('grip');
   sync(); seek(0); paint(); render();
   if (!opts.first) bring('stage');
@@ -473,7 +508,7 @@ async function again() {
     const diff = Object.keys(names).filter(k => was.cell[k] !== doc.cell[k]).map(k => `${names[k]} ${was.cell[k]} → ${doc.cell[k]}`);
     source = 'computed'; act = 'run'; led = 'auto'; before = null; seen.delete(key());
     put(doc);
-    entry({ kind: 'computed', title: 'The hand moved', text: `Grip ${C.runs.indexOf(run) + 1}, simulated on this machine just now`, ok: null });
+    entry({ kind: 'computed', title: 'The hand moved', text: `${nameOf(run)}, simulated on this machine just now`, ok: null });
     note.textContent = `Simulated here just now, answered in ${ms.toFixed(0)} ms. ` + (diff.length ? 'It differs from the recorded run: ' + diff.join(', ') + '.' : 'Every measured number is the same as in the recorded run.');
     note.dataset.same = diff.length ? '0' : '1';
     seek(0); paint(); render();
@@ -539,7 +574,7 @@ function versus() {
   const box = $('versus'), table = $('versus-table'), btn = $('compare');
   box.hidden = !C.pair;
   if (!C.pair) return;
-  const ready = C.runs.every(r => watched(r) && (r === run || loaded.has(r.id)));
+  const side = run.found ? [...C.runs, run] : C.runs, ready = side.every(r => watched(r) && (r === run || loaded.has(r.id)));
   if (!ready) comparing = false;
   btn.disabled = !ready; btn.textContent = comparing ? 'Stop comparing' : 'Compare both grips'; btn.setAttribute('aria-pressed', String(comparing));
   $('compare-note').textContent = !ready ? 'Watch both grips to the end first. Then both can be put side by side.'
@@ -547,8 +582,8 @@ function versus() {
     : 'Both grips were watched. Side by side shows what each one measured, next to what it is held against.';
   table.hidden = !comparing;
   if (comparing) {
-    const cols = C.runs.map(r => measured(r === run ? rep : loaded.get(r.id)));
-    table.replaceChildren(el('tr', {}, [el('th', { text: 'Check' }), ...C.runs.map((r, i) => el('th', { class: r === run ? 'on' : '', text: `Grip ${i + 1}` + (r === run ? ' · on show' : '') }))]),
+    const cols = side.map(r => measured(r === run ? rep : loaded.get(r.id)));
+    table.replaceChildren(el('tr', {}, [el('th', { text: 'Check' }), ...side.map(r => el('th', { class: r === run ? 'on' : '', text: nameOf(r) + (r === run ? ' · on show' : '') }))]),
       ...[0, 1, 2].map(i => el('tr', {}, [el('td', {}, [cols[0].rows[i][0]]), ...cols.map(m => el('td', { class: m.rows[i][1] ? '' : 'bad' }, [m.rows[i][2], el('small', { text: m.rows[i][3] })]))])),
       el('tr', { id: 'versus-verdict' }, [el('td', {}, ['Verdict', el('small', { text: circle === official ? 'official circle' : 'your circle' })]), ...cols.map(m => el('td', { class: m.v.ok ? '' : 'bad', text: m.v.ok ? 'PASS' : 'FAIL' }))]));
   }
@@ -561,6 +596,7 @@ function versus() {
 async function linkFor() {
   const tail = `?c=${C.ref}&run=${encodeURIComponent(run.id)}` + (circle !== official ? `&circle=${circle}` : '') + '&from=link';
   if (STATIC) return { url: location.origin + location.pathname + tail, where: 'copy' };
+  if (run.found) return { url: location.origin + location.pathname + tail, where: 'found' };
   try {
     const doc = await (await fetch(C.links.public_list, { cache: 'no-store', signal: AbortSignal.timeout(2500) })).json();
     if (doc.level_sha256 === C.level_sha256 && doc.challenges.some(c => c.id === C.id && c.runs.some(r => r.id === run.id))) return { url: C.links.public.split('?')[0] + tail, where: 'public' };
@@ -577,13 +613,14 @@ async function copy() {
   try { await navigator.clipboard.writeText(made.url); ok = true; } catch (e) {}
   if (!ok) { const range = document.createRange(); range.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); code.focus(); }
   note.textContent = (ok ? 'Copied. ' : 'Copying was not allowed here. The link is selected: copy it by hand. ')
-    + (made.where === 'machine' ? 'It opens on this machine only: the public copy does not hold this version of the challenge, or could not be asked. There is no link to hand to another person yet.'
+    + (made.where === 'found' ? 'It opens on this machine only: this grip was found here, and no other copy holds it. There is no link to hand to another person yet.'
+      : made.where === 'machine' ? 'It opens on this machine only: the public copy does not hold this version of the challenge, or could not be asked. There is no link to hand to another person yet.'
       : (made.where === 'public' ? 'It opens the public copy of this screen, which holds the same recorded runs. ' : '') + 'It opens in any browser with nothing to install, on this grip and this circle.');
   Object.assign(note.dataset, { copied: ok ? '1' : '0', where: made.where });
   Events.send('share', told());
 }
 function toSent() {
-  const sent = C.runs.find(r => r.id === origin.run);
+  const sent = all().find(r => r.id === origin.run);
   clearTimeout(later); circle = origin.circle; touched = false;
   if (sent !== run) choose(sent, { quiet: true }); else { act = 'run'; sync(); paint(); render(); }
 }
@@ -592,12 +629,12 @@ function banner() {
   box.hidden = !(relay || resumed || stale);
   box.dataset.kind = relay ? 'link' : resumed ? 'resume' : stale ? 'stale' : '';
   if (relay) {
-    const same = run.id === origin.run && circle === origin.circle, sent = C.runs.find(r => r.id === origin.run);
+    const same = run.id === origin.run && circle === origin.circle, sent = all().find(r => r.id === origin.run);
     box.dataset.same = same ? '1' : '0';
     if (same) say('Sent to you.', `The link holds ${sent.label.toLowerCase()}, under ${under(origin.circle)}. Change the grip or the circle: what you change is yours, and the link stays as it is.`);
     else say('Yours now.', 'This differs from what you were sent. The link you were sent still opens what it held.', [el('button', { type: 'button', id: 'to-sent', text: 'Back to what was sent', onclick: toSent })]);
   } else if (resumed) {
-    const r = C.runs.find(x => x.id === resumed.run) || run;
+    const r = all().find(x => x.id === resumed.run) || run;
     say('Last time in this browser.', `${r.label}, under ${under(resumed.circle)}` + (resumed.known ? `: ${resumed.ok ? 'PASS' : 'FAIL'}.` : ', not watched to the end.'),
       [el('button', { type: 'button', class: 'primary', id: 'go-on', text: 'Continue', onclick: () => { Events.send('resume', told()); resumed = null; banner(); } }),
         el('button', { type: 'button', id: 'start-over', text: 'Start over', onclick: () => { Events.send('restart', told()); store.set(KEEP, null); location.replace(location.pathname); } })],
@@ -607,6 +644,165 @@ function banner() {
       [el('button', { type: 'button', id: 'stale-ok', text: 'OK', onclick: () => { stale = null; banner(); } })]);
   }
 }
+
+/* ---------- a task that tries on its own, inside a budget you allow ---------- */
+// The task runs in the program behind this page, not in the page. The page asks how far it is, so a refresh or
+// a second tab finds the same task, and a task an AI app started over MCP shows up here as well.
+const STATE = { running: ['RUNNING', 'calc'], completed: ['DONE', 'real'], no_improvement: ['NO IMPROVEMENT', 'sim'], stopped: ['STOPPED', 'sim'], error: ['DID NOT FINISH', 'fail'] };
+const PHASE = { baseline: 'measuring the version it starts from', search: 'trying candidates', recheck: 'checking the best one again on the whole grid', done: 'done' };
+let T = null, held = null, elsewhere = null, plan = null, budget = 0, grantKey = '', fresh = false, wait = 0, said = '', lostOpen = false;
+const mine = new Set();
+const rnd = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function post(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), out = await res.json().catch(() => null);
+  if (!res.ok || !out || out.error) { const e = new Error(out && out.error || url + ' · HTTP ' + res.status); e.busy = out && out.busy; throw e; }
+  return out;
+}
+// The version a task found, and the version that is kept, can be watched like a recorded grip.
+function adopt(id, label, replay, task) {
+  if (!id || all().some(r => r.id === id) || !/^[0-9a-f]{12}$/.test(id)) return;
+  finds.push({ id, label, replay: replay || `/api/play/replay?run=${id}&rung=${C.condition.rung}&start=${C.condition.start}`, found: true, task: task || null });
+}
+async function agentAsk() {
+  clearTimeout(wait);
+  if (!live()) return agentDraw();
+  try {
+    const doc = await ask(`/api/play/task?c=${C.ref}`), was = T;
+    T = doc.task; held = doc.kept; elsewhere = doc.running && doc.running.challenge !== C.id ? doc.running : null;
+    if (T && T.best) adopt(T.best.run, 'The grip the search found', T.best.replay, T.id);
+    if (held) adopt(held.run, 'The grip you kept');
+    if (T && T.state === 'running') mine.add(T.id);
+    // A result is counted once, by the page that saw the task run.
+    else if (T && mine.delete(T.id)) { if (T.state === 'stopped') Events.send('task_stop', told({ exit: T.exit })); else Events.send('task_result', told({ exit: T.exit })); }
+    if (was && T && was.id !== T.id) { fresh = false; lostOpen = false; }
+    if (said.startsWith('The program')) said = '';
+  } catch (e) { said = 'The program behind this page did not answer: ' + String(e.message || e).slice(0, 160); }
+  agentDraw();
+  if (!document.hidden) wait = setTimeout(agentAsk, T && T.state === 'running' ? 700 : 6000);
+}
+async function agentPlan() {
+  try { plan = await ask(`/api/play/task/plan?c=${C.ref}`); if (!plan.offered.some(o => o.rollouts === budget)) budget = plan.offered[0].rollouts; }
+  catch (e) { said = String(e.message || e); }
+  agentDraw();
+}
+const startedBy = t => t.source.via === 'mcp' ? `started by ${t.source.client || 'an AI app'} over MCP` : t.source.client === 'web-workspace-chat' ? 'started from the workspace chat' : t.source.client === 'web-try' ? 'started from this page' : 'started on this machine';
+function agentDraw() {
+  const box = $('agent');
+  box.hidden = !live();
+  if (box.hidden) return;
+  const idle = !T || fresh, state = idle ? 'idle' : T.state, [word, tone] = idle ? ['WAITING FOR YOUR OK', 'none'] : STATE[state] || [String(state).toUpperCase(), 'none'];
+  const sig = [state, idle ? '' : T.id, idle ? '' : T.can_resume, held && held.run, budget, lostOpen, said, plan ? 1 : 0, elsewhere && elsewhere.id, finds.length].join('|');
+  Object.assign(box.dataset, { state, task: idle ? '' : T.id, exit: idle ? '' : T.exit || '', kept: held ? held.run : '' });
+  if (sig !== box.dataset.sig) {
+    box.dataset.sig = sig;
+    Object.assign($('agent-state'), { className: 'chip ' + tone, textContent: word });
+    $('agent-body').replaceChildren(...[...(idle ? agentIdle() : state === 'running' ? agentRunning() : agentDone()),
+      elsewhere && el('p', { class: 'fine', id: 'agent-busy', text: `A task is running on another challenge (${elsewhere.challenge}, ${elsewhere.id}). One task runs at a time on this machine.` }),
+      said && el('p', { class: 'fine', id: 'agent-error', 'data-state': 'error', text: said })].filter(Boolean));
+  }
+  if (state === 'running') {
+    const p = T.progress, tail = T.events[T.events.length - 1];
+    $('agent-bar').style.width = (100 * Math.min(1, p.rollouts / p.of)).toFixed(1) + '%';
+    $('agent-meter').setAttribute('aria-valuenow', p.rollouts);
+    $('agent-progress').textContent = `${p.rollouts} of ${p.of} simulations used · ${p.candidates} ${p.candidates === 1 ? 'candidate' : 'candidates'} tried · ${PHASE[p.phase] || p.phase}`;
+    $('agent-last').textContent = tail && tail.what !== 'allowed' ? tail.say : 'Nothing measured yet.';
+  }
+}
+function agentIdle() {
+  if (!plan) { agentPlan(); return [el('p', { class: 'fine', text: 'Asking what a task would do …' })]; }
+  const g = plan.goal, pick = plan.offered.find(o => o.rollouts === budget) || plan.offered[0];
+  return [
+    el('p', { id: 'agent-plan' }, [el('b', { text: 'Goal: ' }), `the piece inside the ${g.circle_mm} mm circle of the level in this cell, lifted and carried. `, el('b', { text: 'May change: ' }), 'the grip only. ', el('b', { text: 'Starts from: ' }), plan.start.what + '.']),
+    el('div', { class: 'btns', id: 'agent-budgets', role: 'group', 'aria-label': 'Budget in simulations' }, plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, 'aria-pressed': String(o.rollouts === pick.rollouts),
+      text: `${o.rollouts} · about ${o.about_s} s`, onclick: () => { budget = o.rollouts; agentDraw(); } }))),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'agent-start', disabled: elsewhere ? '' : null, text: `Allow ${pick.rollouts} simulations and start`, onclick: agentStart }),
+      T && el('button', { type: 'button', id: 'agent-back', text: 'Back to the last task', onclick: () => { fresh = false; agentDraw(); } })].filter(Boolean)),
+    el('p', { class: 'fine', id: 'agent-fine', text: `The budget is the most it may simulate, the first measurement and the final check included. Nothing runs before you allow it. ${plan.who} ${plan.runs_in} Nothing is sent anywhere.` }),
+  ];
+}
+function agentRunning() {
+  return [
+    el('p', { class: 'fine', id: 'agent-who', text: `Task ${T.id} · ${startedBy(T)} · budget ${T.grant.rollouts} simulations` }),
+    el('div', { class: 'meter', id: 'agent-meter', role: 'progressbar', 'aria-label': 'Simulations used', 'aria-valuemin': 0, 'aria-valuemax': T.grant.rollouts }, [el('b', { id: 'agent-bar' })]),
+    el('p', { id: 'agent-progress' }),
+    el('p', { class: 'fine', id: 'agent-last' }),
+    el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'agent-stop', text: 'Stop', onclick: agentStop })]),
+    el('p', { class: 'fine', id: 'agent-runs-in', text: T.runs_in }),
+  ];
+}
+function agentDone() {
+  const b = T.baseline, best = T.best, r = T.result || {}, sp = T.spent, run0 = best && finds.find(x => x.id === best.run), isKept = !!(best && held && held.run === best.run);
+  const cellSay = x => [x.verdict.ok ? 'PASS' : 'FAIL', el('small', { text: far(x.cell.final_xy_mm, 1) + ' from the centre' })], lost = r.lost || [], gained = r.gained || [];
+  const keptRun = !best && held && !held.original ? finds.find(x => x.id === held.run) : null;
+  const where = ([rung, start]) => `friction ${L.score.pad_friction[rung].toFixed(2)} · start ${start + 1}`;
+  return [
+    el('p', { id: 'agent-exit', 'data-state': T.state === 'error' ? 'error' : '', text: (T.exit_say || T.error || 'It ended without saying why.').trim() }),
+    best && b && el('table', { id: 'agent-table' }, [
+      el('tr', {}, [el('th', { text: 'Measured' }), el('th', { text: 'Before' }), el('th', { class: 'on', text: 'After' })]),
+      el('tr', {}, [el('td', {}, ['This cell', el('small', { text: `${T.goal.circle_mm} mm circle` })]), el('td', { class: b.verdict.ok ? '' : 'bad' }, cellSay(b)), el('td', { class: best.verdict.ok ? '' : 'bad' }, cellSay(best))]),
+      el('tr', {}, [el('td', {}, ['Whole grid', el('small', { text: 'every start, every friction' })]), el('td', { text: `${b.points} of ${b.of}` }), el('td', {}, [`${best.points} of ${best.of}`, el('small', { text: `${gained.length} gained · ${lost.length} lost` })])]),
+    ]),
+    lost.length ? el('p', { class: 'fine' }, [el('button', { type: 'button', class: 'link', id: 'agent-lost-toggle', 'aria-expanded': String(lostOpen), text: lostOpen ? 'Hide the cells it lost' : `See the ${lost.length} ${lost.length === 1 ? 'cell' : 'cells'} it lost`, onclick: () => { lostOpen = !lostOpen; agentDraw(); } })]) : null,
+    lost.length && lostOpen ? el('ul', { id: 'agent-lost' }, lost.map(c => el('li', { text: where(c) + ' · passed before, fails now' }))) : null,
+    el('p', { class: 'fine', id: 'agent-cost', text: `Task ${T.id} · ${startedBy(T)}. Used ${sp.rollouts} of ${T.grant.rollouts} simulations: ${sp.baseline} for the first measurement, ${sp.search + sp.goal_checks} for candidates, ${sp.recheck} for the final check.` }),
+    el('div', { class: 'btns' }, [
+      run0 && el('button', { type: 'button', class: 'primary', id: 'agent-watch', text: 'Watch the new grip', onclick: () => choose(run0) }),
+      keptRun && el('button', { type: 'button', class: 'primary', id: 'agent-watch-kept', text: 'Watch the kept grip', onclick: () => choose(keptRun) }),
+      best && !isKept && el('button', { type: 'button', id: 'agent-keep', text: 'Keep this version', onclick: () => agentKeep(best.run) }),
+      held && held.depth > 0 && el('button', { type: 'button', id: 'agent-undo', text: 'Go back one version', onclick: agentUndo }),
+      T.can_resume && el('button', { type: 'button', id: 'agent-resume', text: `Go on with the ${T.left} left`, onclick: agentResume }),
+      el('button', { type: 'button', id: 'agent-again', text: best ? 'Keep challenging' : 'Try again', onclick: () => { fresh = true; grantKey = ''; agentDraw(); } }),
+    ].filter(Boolean)),
+    el('p', { class: 'fine', id: 'agent-kept', text: isKept ? 'Kept: a new task starts from this version. The one before was not deleted, and one step back restores it.'
+      : best ? 'Not kept. Nothing was overwritten: a new task still starts from the version you had.'
+      : T.exit === 'already_met' ? 'Nothing was searched and nothing was overwritten.' + (held && held.depth > 0 ? ' One step back gives the search an older version to start from.' : '')
+      : 'Nothing was overwritten. The search is repeatable: the same budget ends the same way, a bigger one goes further.' }),
+  ].filter(Boolean);
+}
+// One click and a second one on its heels are the same request: the button is off at once, and the key is the same.
+async function agentStart() {
+  const btn = $('agent-start');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Starting …';
+  grantKey = grantKey || 'try-' + rnd();
+  try {
+    const out = await post('/api/play/task', { c: C.ref, rollouts: budget, key: grantKey, agent_client: 'web-try' });
+    T = out.task; fresh = false; said = ''; lostOpen = false; mine.add(T.id);
+    if (!out.task.deduped) Events.send('task_start', told());
+  } catch (e) { said = String(e.message || e); if (e.busy) elsewhere = e.busy; }
+  grantKey = '';
+  $('agent').dataset.sig = '';
+  agentAsk();
+}
+async function act2(url, body, then) {
+  try { const out = await post(url, body); said = ''; then && then(out); } catch (e) { said = String(e.message || e); }
+  $('agent').dataset.sig = '';
+  agentAsk();
+}
+const agentStop = () => { $('agent-stop').disabled = true; act2('/api/play/task/stop', { id: T.id }); };
+const agentResume = () => { $('agent-resume').disabled = true; act2('/api/play/task/resume', { id: T.id }, out => { T = out.task; mine.add(T.id); }); };
+const agentKeep = id => act2('/api/play/keep', { c: C.ref, run: id, task: T.id, agent_client: 'web-try' }, out => { held = out.kept; plan = null; Events.send('task_keep', told()); });
+const agentUndo = () => act2('/api/play/undo', { c: C.ref, agent_client: 'web-try' }, out => { held = out.kept; plan = null; });
+// How far one AI app is from running the same task here. Each step is read when the box is opened, never guessed.
+async function ladder() {
+  const box = $('agent-ladder');
+  box.replaceChildren(el('p', { class: 'fine', text: 'Checking Claude Code on this machine …' }));
+  try {
+    const c = await ask('/api/connect/check?client=claude-code');
+    box.dataset.state = c.state;
+    const copyIt = text => el('button', { type: 'button', class: 'link', text: 'Copy', onclick: e => navigator.clipboard.writeText(text).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select it and copy by hand'; }) });
+    const ask0 = `Use CyberStudio: improve ${C.ref} with a budget of 300 simulations, then tell me how it ended.`;
+    box.replaceChildren(...[
+      el('p', { id: 'ladder-state' }, [el('b', { text: `${c.label}: ${c.state_label}.` }), c.can_execute ? ' It can start the same task, inside the budget you name to it. A task it starts shows in this card.' : ' It cannot start a task here yet.']),
+      el('ol', { id: 'ladder-steps' }, c.steps.map(st => el('li', { 'data-state': st.state, 'data-step': st.id }, [el('b', { text: st.label + ' ' }), st.say]))),
+      c.can_execute ? el('p', { class: 'fine' }, ['Say it to Claude Code in your own words, for example: ', copyIt(ask0), el('code', { id: 'ladder-ask', text: ask0 })])
+        : c.next && el('p', { class: 'fine', id: 'ladder-next' }, [el('b', { text: 'Next: ' }), c.next.say + ' ', c.next.command ? copyIt(c.next.command) : '', c.next.command ? el('code', { text: c.next.command }) : '']),
+      el('p', { class: 'fine' }, [c.note + ' ', el('button', { type: 'button', class: 'link', id: 'ladder-again', text: 'Check again', onclick: ladder })]),
+    ].filter(Boolean));
+  } catch (e) { box.replaceChildren(el('p', { class: 'fine', 'data-state': 'error', text: String(e.message || e) })); }
+}
+$('agent-own').addEventListener('toggle', e => { if (e.target.open) ladder(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && C && live()) agentAsk(); });
 
 /* ---------- what the page says ---------- */
 function render() {
@@ -643,7 +839,7 @@ function render() {
 
   const i = C.runs.indexOf(run);
   $('run-now').replaceChildren(...(C.pair
-    ? [el('b', { text: `Grip ${i + 1} of ${C.runs.length}: ${run.label}.` }), ' Same start, same fingertips, same rules. ' + (source === 'computed' ? 'Simulated on this machine just now.' : 'Recorded: switching computes nothing.'),
+    ? [el('b', { text: run.found ? run.label + '.' : `Grip ${i + 1} of ${C.runs.length}: ${run.label}.` }), ' Same start, same fingertips, same rules. ' + (source === 'computed' ? 'Simulated on this machine just now.' : 'Recorded: switching computes nothing.'),
       ...(step.action === 'grip' ? [] : [' ', el('button', { type: 'button', class: 'link', id: 'switch', text: 'Switch grip', onclick: swap })])]
     : [el('b', { text: run.label + '.' }), ' ' + C.gap]));
 
@@ -693,7 +889,7 @@ function drawHere() {
     el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'again', text: 'Run it again on this machine', onclick: again }), full, ...bench]),
     el('p', { class: 'fine', id: 'again-note', text: 'This Studio can simulate. Running it again computes the same grip now, on this machine, and says whether the numbers match the recording.' }));
   $('here').replaceChildren(el('h4', { text: STATIC ? 'What this page can do' : 'On this machine' }),
-    el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip: that needs the app on your own machine, on a CPU.'
+    el('p', { class: 'fine', style: 'margin:0 0 10px', id: 'here-say', text: STATIC ? 'It replays simulations that were recorded when the level was made, and judges them again. It cannot simulate a new grip, so nothing can try on its own here: that needs the app on your own machine, on a CPU. There a search, or your own AI app, tries inside a budget you allow.'
       : 'numpy and mujoco are not installed for the Python that runs this Studio, so this page replays recorded simulations and cannot run a new one.' }),
     el('div', { class: 'btns' }, [full, ...bench, el('a', { class: 'btn', id: 'to-install', href: 'https://github.com/CyberOrigin2077/CyberStudio#quick-start', rel: 'noopener', text: 'Install it' })]));
 }
@@ -817,11 +1013,13 @@ function refuse(why) {
       $('foot').textContent = `Simulation only: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. No real hand was moved. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
       lite = q.get('lite') === '1' || store.get(LITE) === '1' || (navigator.deviceMemory || 8) <= 2; liteWhy = lite ? 'set' : '';
       drawHere(); fine();
-      const first = C.runs.find(r => r.id === asked) || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
+      // A task of this challenge that is running or has ended is found again before the first run is chosen.
+      await agentAsk();
+      const first = all().find(r => r.id === asked) || C.runs.find(r => r.id === (C.pair && C.pair.first)) || C.runs[0];
       if (asked && first.id !== asked) notes.push(`The link names a run called ${asked.slice(0, 40)}, and this copy holds no rollout of it for this challenge. The run on show is ${first.label.toLowerCase()}.`);
       relay = q.get('from') === 'link';
       if (relay) {
-        const m = /^(.{1,64})~(\d{1,4})$/.exec(q.get('sent') || ''), fits = m && C.runs.some(r => r.id === m[1]) && Number(m[2]) >= a.min && Number(m[2]) <= a.max;
+        const m = /^(.{1,64})~(\d{1,4})$/.exec(q.get('sent') || ''), fits = m && all().some(r => r.id === m[1]) && Number(m[2]) >= a.min && Number(m[2]) <= a.max;
         origin = fits ? { run: m[1], circle: Number(m[2]) } : { run: first.id, circle };
         touched = taken = !!fits && (origin.run !== first.id || origin.circle !== circle);
       }
