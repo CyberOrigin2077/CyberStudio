@@ -418,6 +418,7 @@ PAGES = {
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
+    "/physics/pour-study": "pour-study.html",
     "/physics/recordings": "recordings.html", "/slide": "slide.html",
     "/play": "play.html", "/attributes": "attributes.html", "/try": "try.html",
 }
