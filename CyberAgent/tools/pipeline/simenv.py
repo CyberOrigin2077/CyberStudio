@@ -29,6 +29,25 @@ SETTLE_S = 0.8                                   # the hand holds its last targe
 ACTION_SCALE = {"wrist_t": 0.005, "wrist_r": 0.03, "finger": 0.3}
 OBJECT_MASS, OBJECT_MU = 0.05, 0.8               # assumed: the piece was not weighed and its friction was not measured
 CONTACT_MIN_N = 0.02                             # a touch lighter than this is not counted as contact
+WRIST_KP_SCALE, WRIST_KV_SCALE = 30.0, 5.0       # the wrist servo of the replay: stiff enough to reach a plain position target
+
+
+def hand_spec(side: str, hand_base, wrist_kp: float = WRIST_KP_SCALE, wrist_kv: float = WRIST_KV_SCALE):
+    """The floating hand with the servo gains the replay runs on. `wrist_kp=1, wrist_kv=1` keeps the wrist servo of
+    the hand model, which lags a plain position target and needs an action reference to follow it."""
+    if str(CYBERMIMIC_SRC) not in sys.path:
+        sys.path.insert(0, str(CYBERMIMIC_SRC))
+    from dex_supermimic.assets import cyberdex as cdx
+    spec = cyberdex_spec(side)
+    spec.body("wrist_base").pos = hand_base
+    cdx._scale_finger_servos(spec, cdx.LEFT_CLAMP_KP_SCALE, cdx.LEFT_CLAMP_FORCE_SCALE)
+    for a in spec.actuators:                                         # the stiff wrist is the one of spray.py
+        if a.name.startswith("wrist_"):
+            a.gainprm[0] *= wrist_kp; a.biasprm[1] *= wrist_kp; a.biasprm[2] *= wrist_kv
+            a.forcerange = [a.forcerange[0] * wrist_kp, a.forcerange[1] * wrist_kp]
+    spec.option.timestep = TIMESTEP
+    spec.option.integrator = mj.mjtIntegrator.mjINT_IMPLICITFAST     # mjlab's default; the stiff servos diverge under Euler
+    return spec
 
 
 @dataclass
@@ -41,26 +60,23 @@ class Scenario:
 
 
 class HandObjectEnv:
-    def __init__(self, ref: Dict[str, np.ndarray], meta: dict, side: str) -> None:
-        if str(CYBERMIMIC_SRC) not in sys.path:
-            sys.path.insert(0, str(CYBERMIMIC_SRC))
-        from dex_supermimic.assets import cyberdex as cdx
+    def __init__(self, ref: Dict[str, np.ndarray], meta: dict, side: str, commands: Optional[np.ndarray] = None,
+                 wrist_kp: float = WRIST_KP_SCALE, wrist_kv: float = WRIST_KV_SCALE) -> None:
+        """`commands` is an action reference, (K, joints): what to send the servos at each step so that the hand
+        reaches the reference. Without it the reference itself is sent. It holds for the wrist gains it was made for."""
         self.side, self.ref, self.meta = side, ref, meta
         c = side[0]
         self.q_ref = np.asarray(ref[f"q_{side}"], float)
+        self.commands = self.q_ref if commands is None else np.asarray(commands, float)
+        if self.commands.shape != self.q_ref.shape:
+            raise ValueError(f"commands are {self.commands.shape}, the reference is {self.q_ref.shape}")
         self.contact_ref = np.asarray(ref[f"contact_{c}"], bool)
         self.tips_ref = np.asarray(ref[f"tips_{c}"], float)
         self.obj_ref = np.asarray(ref["obj_pose"], float)
         self.K = len(self.q_ref)
         self.settle = int(round(SETTLE_S / (TIMESTEP * DECIMATION)))
 
-        spec = cyberdex_spec(side)
-        spec.body("wrist_base").pos = meta["hand_base"]
-        cdx._scale_finger_servos(spec, cdx.LEFT_CLAMP_KP_SCALE, cdx.LEFT_CLAMP_FORCE_SCALE)
-        for a in spec.actuators:                                     # wrist servo kp x30, kv x5, as in spray.py
-            if a.name.startswith("wrist_"):
-                a.gainprm[0] *= 30; a.biasprm[1] *= 30; a.biasprm[2] *= 5
-                a.forcerange = [a.forcerange[0] * 30, a.forcerange[1] * 30]
+        spec = hand_spec(side, meta["hand_base"], wrist_kp, wrist_kv)
         verts = np.asarray(meta["object_vertices"], float)
         p0 = self.obj_ref[0, :3]; table = float(meta["table_top_z"])
         spec.add_mesh(name="object_mesh", uservert=verts.ravel().tolist())
@@ -78,10 +94,8 @@ class HandObjectEnv:
         pin.data[:11] = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1]             # the two frames coincide
         moved = np.linalg.norm(self.obj_ref[:, :3] - p0, axis=1) > 0.0005
         self.k_unpin = int(np.argmax(moved)) if moved.any() else self.K
-        spec.option.timestep = TIMESTEP
         spec.option.iterations, spec.option.ls_iterations = 10, 20
         spec.option.impratio = 10; spec.option.cone = mj.mjtCone.mjCONE_ELLIPTIC
-        spec.option.integrator = mj.mjtIntegrator.mjINT_IMPLICITFAST    # mjlab's default; the stiff servos diverge under Euler
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             self.model = spec.compile()
@@ -162,10 +176,12 @@ class HandObjectEnv:
             force[s] += max(buf[0], 0.0)
         return force > CONTACT_MIN_N, force
 
-    def step(self, k: int, action: Optional[np.ndarray] = None):
-        """Advance one control step toward reference step k (clamped to the last one), with an optional residual."""
+    def step(self, k: int, action: Optional[np.ndarray] = None, hold: bool = False):
+        """Advance one control step toward reference step k (clamped to the last one), with an optional residual.
+        `hold` asks for the pose of step k and no motion: a command carries the push that keeps the hand moving,
+        so a hand that is to stay where it is gets the reference pose itself. The same holds past the last step."""
         m, d = self.model, self.data
-        target = self.q_ref[min(k, self.K - 1)].copy()
+        target = (self.q_ref[min(k, self.K - 1)] if hold or k >= self.K else self.commands[k]).copy()
         if action is not None:
             target += self.scale * np.clip(action, -1.0, 1.0)
         d.ctrl[self.ctrl_of] = np.clip(target, self.lo, self.hi)
@@ -243,7 +259,7 @@ def hold_test(env: HandObjectEnv, freeze_step: int, steps: int = 150, sc: Scenar
     env.reset(sc)
     p0 = None
     for k in range(freeze_step + steps):
-        _, force = env.step(min(k, freeze_step))
+        _, force = env.step(min(k, freeze_step), hold=k >= freeze_step)
         if k >= freeze_step:
             env.data.eq_active[env.pin] = 0
             if p0 is None:

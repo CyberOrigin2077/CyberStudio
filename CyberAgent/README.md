@@ -77,6 +77,17 @@ cd tools/pipeline
 PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, retarget, replay, measure, fit, twin, deposit; about 50 s, most of it the fit
 ```
 
+A second command looks at what the replay sends to the servos. It changes nothing the Studio serves and writes only into `tools/pipeline/out/`:
+
+```bash
+PYTHONPATH=. python action_reference.py            # on the reference the run above wrote
+PYTHONPATH=. python action_reference.py --slow 1   # the same episode, retargeted at the speed of the recording
+```
+
+The replay above sends the reference itself as the position target, at half the person's speed, on a wrist servo 30 times stiffer than the hand model's. A servo pushes only once it has an error to push against, so on the hand model's own wrist the hand trails that target: by 20 mm at the fingertips at the speed of the recording, by 10 mm at half speed. An action reference is the command sequence that does reach the reference: inverse dynamics first, then iLQR over the whole trajectory, both on the hand alone with contacts off (the action reference of LeanRetarget, arXiv:2612.40583; a few seconds on a CPU). With it, at the speed of the recording and on the wrist servo of the hand model, the fingertips end each control step 0.17 mm from the reference on average. Replayed with the piece, with no policy and at the hand model's friction of 0.3, it carries the piece from 9 of 9 starts, where the shipped replay carries it from 0 of 9.
+
+**Read the 9 of 9 with care.** The wrist decides it, not the tracking: the stiff wrist tracks to about 1 mm and leaves the piece behind, and the softer one gives way by up to 14 mm while the fingers touch. The same recipe on a wrist 3 times stiffer carries 4 of 9 and on one 10 times stiffer 1 of 9. The counts also move with small changes: at half speed the recipe carries 9 of 9 at the hand model's friction and 5 or 6 of 9 at fingertip frictions of 0.5 and above. The servo gains of the hand model are placeholders, and an action reference holds only for the gains it was made for. The shipped replay, the fit and the physics level are unchanged and still use the stiff wrist.
+
 It rewrites `cyberstudio/web/assets/scribe/` and deposits `cyberstudio/memory/skills/<id>/` (`cyberstudio.memory.skill/v1`: contact plan, pinch geometry, forces, the reference with its hash, gates, limits) and `cyberstudio/memory/chains/<id>.json` (`cyberstudio.memory.chain/v1`: each step with what it decided and why, and the rules, each pointing at the step it came from). `/api/memory` returns both. A chain with `"kind": "sop"` is a procedure: each step also has `sop` (when, check, do, accept) and `case` (the correction, before and after). The three `f501-sop-*.json` were written from the working records of the project, which are not in this repository. The deposit of the single pinch is not shipped with the app: running this command writes it, and `tests/fixtures/memory/` keeps a sample for the tests. A deposit that does not validate is listed as a problem and not returned as memory.
 
 The 22 steps come from a training package that is not in this repository. The four whole-body tasks come from a second one, and the furnished room they all stand in from the Christmas Salon demo. These scripts bring them in; they need numpy, scipy, Pillow, mujoco, ffmpeg and `fast_simplification`:
