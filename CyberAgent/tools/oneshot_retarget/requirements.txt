@@ -1,0 +1,9 @@
+# Tested with CPython 3.13 on Linux, independent of the CyberAgent CLI.
+mujoco==4.2.0
+numpy==2.4.4
+scipy==1.17.1
+trimesh==4.12.2
+networkx==3.6.1
+pillow==12.2.0
+av==19.0.2
+opencv-python-headless==4.13.0.92

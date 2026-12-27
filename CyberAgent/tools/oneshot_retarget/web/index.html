@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>F501 · Motion and physics replay</title>
+    <link rel="stylesheet" href="/view.css" />
+  </head>
+  <body>
+    <header>
+      <div class="id">
+        <svg
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        >
+          <path d="M14 2 26 8v12l-12 6L2 20V8zM2 8l12 6 12-6M14 14v12M8 5l12 6v6" /></svg
+        ><b>F501</b><span class="dim">Motion and physics replay</span>
+      </div>
+      <span class="green">Local preview</span>
+    </header>
+    <main>
+      <aside>
+        <div class="section">
+          <h2>Clips</h2>
+          <small id="count"></small>
+        </div>
+        <nav id="list" aria-label="Choose a clip"></nav>
+      </aside>
+      <article>
+        <select id="mobile" aria-label="Clip"></select>
+        <div class="tools" role="group" aria-label="View controls">
+          <label id="bodyToggle" hidden title="Estimated body from the capture"
+            ><input id="estimate" type="checkbox" checked /><span id="bodyLabel" class="green"
+              >Estimated body</span
+            ></label
+          >
+          <label
+            id="opticalToggle"
+            hidden
+            title="Smoothed stereo hands before body fitting. Used to plan and verify the hand motion."
+            ><input id="ghost" type="checkbox" /><span class="optical">Original 3D hands</span></label
+          >
+          <label
+            id="ikToggle"
+            hidden
+            title="IK skeleton in full and upper body views. Left in orange, right in blue, spine in green."
+            ><input id="ikBody" type="checkbox" checked />IK body</label
+          >
+          <label><input id="arms" type="checkbox" checked />IK arms</label>
+          <label
+            ><input id="robot" type="checkbox" checked /><span id="robotLabel"
+              >Simulated hands</span
+            ></label
+          >
+          <label
+            title="Left in orange, right in blue. Dashed paths show recorded hand estimates. Solid paths show MuJoCo."
+            ><input id="trail" type="checkbox" checked />Wrist paths</label
+          >
+          <button id="home">Reset view</button>
+        </div>
+        <div class="plate">
+          <div class="panes">
+            <div class="viewport">
+              <span class="tag" id="exposure">Left camera</span>
+              <video
+                id="movie"
+                muted
+                playsinline
+                preload="auto"
+                src="/left.mp4"
+                aria-hidden="true"
+              ></video>
+              <canvas
+                id="picture"
+                width="960"
+                height="600"
+                aria-label="Synchronized source video"
+              ></canvas>
+              <canvas id="projection" width="960" height="600" aria-hidden="true"></canvas>
+              <span class="floating" id="key" hidden
+                ><span id="fusionKey" class="green">● Fitted</span
+                ><span id="opticalKey" class="optical">◆ Original</span
+                ><span id="simKey" class="amber">○ Sim</span></span
+              >
+              <button
+                class="floating"
+                id="compare"
+                title="Show wrist and fingertip projections on the video"
+                aria-pressed="false"
+                hidden
+              >
+                Wrists & tips
+              </button>
+            </div>
+            <div class="viewport spatial">
+              <div class="camera">
+                <div id="views" role="group" aria-label="3D view">
+                  <button data-view="full" aria-pressed="true">Full body</button>
+                  <button data-view="upper" aria-pressed="false">Upper body</button>
+                  <button data-view="hand" aria-pressed="false">Hands</button>
+                  <button data-view="follow" id="follow" aria-pressed="false">Follow</button>
+                </div>
+                <span class="dim" id="navHint">MuJoCo · Drag to rotate, scroll to zoom</span>
+                <button id="focus">Key frame</button>
+              </div>
+              <div class="world-frame">
+                <canvas
+                  id="world"
+                  aria-label="IK body, MuJoCo hand and object motion, and measured skeletons"
+                  title="Drag to rotate, scroll to zoom"
+                ></canvas>
+                <div id="orientation" role="group" aria-label="Standard views">
+                  <button
+                    id="viewCube"
+                    aria-label="View selector"
+                    aria-controls="standardViews"
+                    aria-expanded="false"
+                    title="Choose a face, or use the standard views. Alt-click a face for its opposite."
+                  >
+                    <svg viewBox="0 0 120 108" aria-hidden="true">
+                      <g stroke-linejoin="round">
+                        <path data-angle="top" fill="#c3cbd3" d="M34 21 73 4 113 21 73 39Z" />
+                        <path data-angle="left" fill="#7c8895" d="M34 21 73 39 73 83 34 65Z" />
+                        <path data-angle="front" fill="#a3afbc" d="M73 39 113 21 113 65 73 83Z" />
+                        <text transform="translate(73 22) skewX(-13)">TOP</text>
+                        <text transform="translate(54 52) skewY(25)">LEFT</text>
+                        <text transform="translate(93 52) skewY(-25)" font-size="9">FRONT</text>
+                        <path
+                          data-angle="iso"
+                          fill="#e3e8ef"
+                          d="M66 36 73 32 80 36 80 43 73 47 66 43Z"
+                        />
+                      </g>
+                      <g id="axes" transform="translate(27 80)">
+                        <g color="#ff806f">
+                          <line />
+                          <text>X</text>
+                        </g>
+                        <g color="var(--green)">
+                          <line />
+                          <text>Y</text>
+                        </g>
+                        <g color="#79afff">
+                          <line />
+                          <text>Z</text>
+                        </g>
+                        <circle r="2.2" fill="#eee" />
+                      </g>
+                    </svg>
+                  </button>
+                  <div
+                    id="standardViews"
+                    role="group"
+                    aria-label="Look from the selected side of the person"
+                  >
+                    <button data-angle="front">Front</button><button data-angle="back">Back</button>
+                    <button data-angle="left">Left</button><button data-angle="right">Right</button>
+                    <button data-angle="top">Top</button><button data-angle="bottom">Bottom</button>
+                    <button data-angle="iso">Isometric</button>
+                  </div>
+                </div>
+                <canvas
+                  id="pressureDots"
+                  aria-label="Hand–object contact centers sized by normal force and arrows scaled by net force"
+                ></canvas>
+              </div>
+              <span class="floating" id="bodyGap" hidden>Body estimate unavailable</span>
+              <div id="notice" role="status">Loading…</div>
+            </div>
+          </div>
+          <div id="bodyStats" hidden>
+            <b id="diffLabel" class="green">IK vs. estimate · L / R (cm)</b>
+            <span>Shoulder <output id="shoulderDiff"></output></span>
+            <span>Elbow <output id="elbowDiff"></output></span>
+            <span title="3D distance between the IK wrist and the estimated body wrist"
+              >Wrist <output id="wristDiff"></output
+            ></span>
+            <span hidden>Pelvis <output id="pelvisDiff"></output></span>
+            <span hidden>Knee <output id="kneeDiff"></output></span>
+            <span hidden>Ankle <output id="ankleDiff"></output></span>
+          </div>
+          <div class="controls">
+            <button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button
+            ><button id="next" aria-label="Next frame">+1</button>
+            <input type="range" min="0" value="0" step="1" id="scrub" aria-label="Current frame" />
+            <output id="frame"></output>
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+        <section class="chart plate">
+          <div class="section">
+            <h2>Relative pressure</h2>
+            <div class="legend">
+              <span class="side" data-hand="0">Left</span><span class="side" data-hand="1">Right</span>
+              <span class="recorded">Glove</span><span>MuJoCo</span>
+            </div>
+          </div>
+          <canvas
+            id="chart"
+            aria-label="Left and right hand pressure over time. Select a point to seek."
+          ></canvas>
+          <div class="section">
+            <small id="pressure"></small
+            ><small>Each hand is scaled to its 95th percentile. Gaps indicate missing data.</small>
+          </div>
+          <small id="quiet"></small>
+          <div id="events" aria-label="Seek to a change in glove pressure"></div>
+        </section>
+        <section id="contacts" aria-label="Glove channels and simulated contacts" hidden>
+          <div class="source plate">
+            <div class="section">
+              <h2>Recorded glove load</h2>
+              <small>Relative</small>
+            </div>
+            <small>Bars scaled per hand · Sensor positions are unverified.</small>
+            <div id="gloveRows"></div>
+            <div class="contact-read" id="gloveRead"><b></b> <span></span></div>
+          </div>
+          <div class="source plate">
+            <div class="section">
+              <h2>Simulated contact force</h2>
+              <select id="forceMetric" aria-label="Contact force">
+                <option value="normal">Normal sum</option>
+                <option value="net">Net force</option>
+              </select>
+            </div>
+            <small>5 fingers + 6 estimated palm zones · <span id="forceScale"></span></small>
+            <div id="physicsRows"></div>
+            <div class="contact-read" id="physicsRead"><b></b> <span></span></div>
+          </div>
+        </section>
+        <div class="stats" role="group" aria-label="Results across all clips">
+          <div><small>Hand motion + physics</small><strong id="both" class="green">—</strong></div>
+          <div>
+            <small title="Motion and physics including all original mechanism checks"
+              >With mechanism checks</small
+            ><strong id="strict">—</strong>
+          </div>
+          <div><small>If glue is molten</small><strong id="melt" class="amber">—</strong></div>
+          <div>
+            <small title="Simulated contacts when the glove registers a load">Contact under load</small
+            ><strong id="coverage">—</strong><small id="weak"></small>
+          </div>
+        </div>
+        <section class="evidence plate">
+          <div class="section">
+            <h2>Clip results</h2>
+            <small id="steps"></small>
+          </div>
+          <div id="numbers"></div>
+          <details>
+            <summary id="rounds">Planning trials</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Trial</th>
+                    <th>Motion</th>
+                    <th>Physics</th>
+                    <th>Interaction</th>
+                    <th>Object position RMSE</th>
+                    <th>Missed contacts</th>
+                    <th>Feedback</th>
+                  </tr>
+                </thead>
+                <tbody id="attempts"></tbody>
+              </table>
+            </div>
+            <small
+              >The planner selects one trial for execution. After all clips are sealed, an independent
+              replay checks the results and verifies which glove samples are valid.</small
+            >
+          </details>
+        </section>
+        <footer>
+          <p id="appearanceNote" hidden></p>
+          <p id="fusionNote" hidden>
+            The green body and hands share the same SMPL-X fit. The purple 3D hands guided planning and
+            evaluation. They were estimated before body fitting, so their wrists can differ from the
+            fitted wrists.
+          </p>
+          <p>
+            Joint distances compare IK with the body estimate at the same instant. Hand motion is scored
+            separately. Wrist paths follow the visible layers. Orange marks the left hand and blue marks
+            the right. Dashed paths show estimated wrists, solid paths show MuJoCo. Missing observations
+            stay hidden. These controls only affect the display.
+          </p>
+          <p id="ikNote" hidden>
+            The IK skeleton shows the left side in orange, the right side in blue and the spine in green.
+            Standard views use the shoulder direction at selection. Full-body IK keeps the solved
+            shoulders, elbows and wrists fixed and uses neighboring frames for isolated gaps. Close-ups
+            show the robotic forearms. MuJoCo checks hand–object interactions. Whole-body balance, joint
+            torque and foot support remain unverified.
+          </p>
+          <p id="note"></p>
+          <p id="seal"></p>
+        </footer>
+      </article>
+    </main>
+    <script src="/three.js"></script>
+    <script src="/view.js"></script>
+  </body>
+</html>
