@@ -1,0 +1,32 @@
+{
+ "schema": "cyberstudio.spin_controller/v1",
+ "hand": "cyberdex/right.xml",
+ "joints": [
+  "right_finger1_joint1",
+  "right_finger1_joint2",
+  "right_finger1_joint3",
+  "right_finger1_joint4",
+  "right_finger1_joint5",
+  "right_finger2_joint1",
+  "right_finger2_joint2",
+  "right_finger2_joint3",
+  "right_finger2_joint4",
+  "right_finger3_joint1",
+  "right_finger3_joint2",
+  "right_finger3_joint3",
+  "right_finger3_joint4",
+  "right_finger4_joint1",
+  "right_finger4_joint2",
+  "right_finger4_joint3",
+  "right_finger4_joint4",
+  "right_finger5_joint1",
+  "right_finger5_joint2",
+  "right_finger5_joint3",
+  "right_finger5_joint4"
+ ],
+ "omega": 8.0,
+ "amplitude": 0.5,
+ "encoding": "3 rows of one byte per joint: offset = lo + b/255*(hi-lo); sine and cosine weight = (b-128)/127*amplitude",
+ "bytes": "0cd993fff899001858ff00fad69f4044c44a31b951ffff01dd01ddc5c4cc7d01a7ffff0101ff01ff010101ffffff6730ff01c8ff0101c201fffd7e012e0118",
+ "found_by": "CMA-ES on the simulator, seed 0, 300 generations, mujoco 4.2.0"
+}
