@@ -286,6 +286,14 @@ def choose(ranked, history, best):
     return next((v for v in trials if v not in seen), None)
 
 
+def reach_plan(plan, row):
+    """Correct the reach without disturbing a load already tracking its path."""
+    repaired = dict(plan, recoverReach=True)
+    if {"position_rmse_25mm", "path_50mm", "endpoint_20mm"}.intersection(row["failed"]):
+        repaired["balanceWrists"] = True
+    return repaired
+
+
 def late_placement(c, row):
     """Only retry placement when the complete transport was inside tolerance."""
     # The same post-release wobble can fail both final and peak displacement.
@@ -529,7 +537,7 @@ def solve(m, c, ref, sensors):
         if steady:
             plan = dict(plan, steady=steady)
         if recover:
-            plan = dict(incumbent, recoverReach=True, balanceWrists=True)
+            plan = reach_plan(incumbent, best)
         cmd, dense, meta = propose(
             m,
             plan,

@@ -250,8 +250,9 @@ def dense_arm(m, c, ref, wrist, load, local):
             dt,
             None,
             iterations=10,
-            # Scapular travel can correct residual translation, not rotation.
-            turn_first=True,
+            # Prioritize orientation when the wrists must support a torque.
+            # Otherwise keep the position fit for the existing grasp.
+            turn_first=bool(c.get("balanceWrists")),
         )
         return recover_reach(dense, requested, dt)
     dense = interpolate(state, goal, load, dt, body)

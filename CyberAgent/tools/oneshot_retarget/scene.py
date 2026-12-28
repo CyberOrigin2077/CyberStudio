@@ -248,10 +248,10 @@ def path(c, k, evidence, owners):
     anchor = int(np.argmax(np.where(pair if shared else known, smooth(score), -1)))
     a, b = min(a, anchor), max(b, anchor)
     ext = c["extent"][k]
-    if shared and moving.any():
-        # During an asynchronous pickup the incoming hand is still reaching.
-        # Its displacement relative to the loaded hand cannot be rigid motion
-        # of the object. Keep the initial pose fixed until both hands engage.
+    if shared and moving.any() and c.get("motion_reference") == "fused":
+        # A shared body fit constrains both wrist roots. When one hand is
+        # still reaching, that change in span is not object motion. Independent
+        # optical hands keep the original first-load estimate.
         together = np.flatnonzero(((owners > 0) & evidence["on"]).all(1))
         if (
             len(together)

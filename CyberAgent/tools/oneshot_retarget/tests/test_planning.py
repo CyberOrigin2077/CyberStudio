@@ -1034,6 +1034,7 @@ def test_joint_lift_distinguishes_prior_contact_from_a_second_hand_reaching(lead
     from oneshot_retarget.roles import first_touch
 
     c = window()
+    c["motion_reference"] = "fused"
     c["dt"] = 1.0 / 30
     c["edges"][:] = 1
     c["verbs"] = np.array(["grasp"] * 9 + ["lift"] * 12)
@@ -1047,6 +1048,8 @@ def test_joint_lift_distinguishes_prior_contact_from_a_second_hand_reaching(lead
     assert np.allclose(trajectory[:6], trajectory[6])
     assert first_touch(c, sensors, 0, leading, 6) == 2
     assert first_touch(c, sensors, 0, 1 - leading, 6) == 6
+    # Without a shared body fit, wrist separation cannot override first load.
+    assert estimate(dict(c, motion_reference="optical"))[2][0]["first"] == 2
     # For a rigid two-hand reach the first hand can already be moving the part.
     c["hand21_world_m"] = baseline
     assert estimate(c)[2][0]["first"] == 2
@@ -1124,6 +1127,20 @@ def test_contact_on_a_passive_payload_does_not_count_as_the_grip():
     normal[8, 1, :, 0] = 0.03
     assert passive_contacts(c, result) == [7]
     assert passive_contacts(dict(timeline=timeline), result) == []
+
+
+def test_reach_recovery_preserves_load_balance_unless_the_object_drifts():
+    from oneshot_retarget.rounds import reach_plan
+
+    plan = dict(softPickup=True)
+    contact = dict(failed=["peak_overlap_1_5mm"])
+    assert reach_plan(plan, contact) == dict(softPickup=True, recoverReach=True)
+    balanced = dict(plan, balanceWrists=True)
+    assert reach_plan(balanced, contact) == dict(balanced, recoverReach=True)
+    for drift in ("position_rmse_25mm", "path_50mm", "endpoint_20mm"):
+        row = dict(failed=[*contact["failed"], drift])
+        assert reach_plan(plan, row) == dict(balanced, recoverReach=True)
+    assert plan == dict(softPickup=True)
 
 
 def test_landing_feedback_distinguishes_post_release_drift_from_early_slip():

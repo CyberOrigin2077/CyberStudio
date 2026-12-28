@@ -587,7 +587,7 @@ def propose(m, c, ref, sensors, layout, grips, *, gain=1.0, lift=0.0, previous=N
     args = w, q, active, local, engage
     feedback = {}
     pilot = (grips, bias, feedback) if c.get("exchange") else None
-    recovery = bool(c.get("recoverReach"))
+    recovery = bool(c.get("recoverReach")), bool(c.get("balanceWrists"))
     same = (
         pilot is None
         and bool(previous)
