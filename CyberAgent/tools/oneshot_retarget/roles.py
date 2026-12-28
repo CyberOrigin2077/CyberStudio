@@ -75,6 +75,23 @@ def presence(t, windows):
     return 1 - ramp(distance(t, windows) / 2)
 
 
+def first_touch(c, sensors, k, h, a):
+    """Preserve a leading hand's contact before a jointly loaded pickup."""
+    if a <= 0:
+        return a
+    loaded = (c["edges"][: a + 1, k] > 0) & sensors["on"][: a + 1]
+    if not loaded[a].all() or loaded[:a, 1 - h].any():
+        return a
+    # Work backwards from pickup. A separate, earlier touch is not a hold.
+    gap = max(1, round(0.10 / float(c["dt"])))
+    touch = a
+    for t in np.flatnonzero(loaded[:a, h])[::-1]:
+        if touch - t > gap + 1:
+            break
+        touch = int(t)
+    return touch
+
+
 def retime(c, grips, events, strength, *, on=None, release_only=False):
     """Align an existing grasp boundary with the measured change on that hand.
 

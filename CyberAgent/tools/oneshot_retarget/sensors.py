@@ -264,17 +264,7 @@ def glove(exposure, capture):
     ), normalization
 
 
-def build(output=OUT):
-    output = Path(output)
-    require(not output.exists(), "Output already exists")
-    paths = [SOURCE, CAMERA_LOG, LANDMARKS, RAW / "left.jsonl", RAW / "right.jsonl"]
-    inputs = {
-        p.name: dict(path=str(p.relative_to(INPUTS)), sha256=sha(p)) for p in paths
-    }
-    body, camera, version, members = source_arrays()
-    hands = body["hand21_world_m"]
-    cam = camera["T_world_cam0"]
-    times = body["timestamps_ns"]
+def exposure_clock(times):
     camera_rows = [json.loads(line) for line in CAMERA_LOG.open()]
     exposure = np.array(
         [r["exposure_start_ns"] + r["exposure_duration_ns"] // 2 for r in camera_rows],
@@ -292,6 +282,21 @@ def build(output=OUT):
         and np.array_equal(exposure[capture], times),
         "Exposure mismatch",
     )
+    return exposure, capture
+
+
+def build(output=OUT):
+    output = Path(output)
+    require(not output.exists(), "Output already exists")
+    paths = [SOURCE, CAMERA_LOG, LANDMARKS, RAW / "left.jsonl", RAW / "right.jsonl"]
+    inputs = {
+        p.name: dict(path=str(p.relative_to(INPUTS)), sha256=sha(p)) for p in paths
+    }
+    body, camera, version, members = source_arrays()
+    hands = body["hand21_world_m"]
+    cam = camera["T_world_cam0"]
+    times = body["timestamps_ns"]
+    exposure, capture = exposure_clock(times)
     local = world_to_camera(hands, cam)
     lens, calibration = lens_fit(local)
     uv = project(local, lens)

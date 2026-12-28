@@ -13,6 +13,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
 from . import cyberhand as native
+from . import fused
 from .aim import aim
 from .carry import carry, transfer_tilt
 from .common import DT, STRIDE, quat, rays, read, require, sha
@@ -53,11 +54,20 @@ def read_window(raw, row):
     )
     with np.load(archive, allow_pickle=False) as z:
         c = dict(z)
-    with np.load(WORK / "derived/optical/hands.npz", allow_pickle=False) as z:
+    c["motion_reference"] = read(raw / "inputs.json").get("motionReference", "optical")
+    paired = c["motion_reference"] == "fused"
+    source = (
+        raw / "footing/paired.npz" if paired else WORK / "derived/optical/hands.npz"
+    )
+    if paired:
+        require(sha(source) == ready["body"]["paired.npz"], "Changed paired estimate")
+    with np.load(source, allow_pickle=False) as z:
         for k in ("hand21_world_m", "cam", "valid", "exact", "timestamps_ns"):
             c[k] = z[k][first:end].copy()
         c["lens"] = z["lens"]
-    with np.load(WORK / "derived/glove/data.npz", allow_pickle=False) as z:
+    with np.load(
+        fused.SENSORS if paired else WORK / "derived/glove/data.npz", allow_pickle=False
+    ) as z:
         for k in ("glove", "relative_load", "ageMs", "exposure_ns"):
             c[k] = z[k][first:end].copy()
         transitions, sustained = activity(z["relative_load"], z["ageMs"])
@@ -126,7 +136,7 @@ def triangulate(cam, first, stereo):
     t = stereo["source_frame"][stereo["sample_index"][mask]] - first
     require(np.all((t >= 0) & (t < len(cam))), "Stereo frame outside source interval")
     k = stereo["object_index"][mask]
-    cameras = read(WORK / "derived/optical/camera_params.json")["cameras"][:2]
+    cameras = read(WORK / "capture/camera_params.json")["cameras"][:2]
     rays3 = []
     positions = []
     for i, cal in enumerate(cameras):
@@ -237,13 +247,27 @@ def path(c, k, evidence, owners):
     score = trust.sum(-1)
     anchor = int(np.argmax(np.where(pair if shared else known, smooth(score), -1)))
     a, b = min(a, anchor), max(b, anchor)
+    ext = c["extent"][k]
+    if shared and moving.any():
+        # During an asynchronous pickup the incoming hand is still reaching.
+        # Its displacement relative to the loaded hand cannot be rigid motion
+        # of the object. Keep the initial pose fixed until both hands engage.
+        together = np.flatnonzero(((owners > 0) & evidence["on"]).all(1))
+        if (
+            len(together)
+            and a < together[0] <= min(anchor, moving.argmax())
+            and valid[a].all()
+        ):
+            joint = int(together[0])
+            baseline = hands[[a, joint], 1, 0] - hands[[a, joint], 0, 0]
+            if np.linalg.norm(baseline[1] - baseline[0]) > 0.5 * max(ext[:2]):
+                a = joint
     w = np.minimum(weight[:-1], weight[1:])
     delta = np.diff(center, axis=0)
     step = (np.nan_to_num(delta) * w[..., None]).sum(1) / np.maximum(
         w.sum(1, keepdims=True), 1e-12
     )
     trace = np.vstack((np.zeros(3), step.cumsum(0)))
-    ext = c["extent"][k]
     if shared:
         origin = center[anchor].mean(0)
         line = center[:, 1] - center[:, 0]

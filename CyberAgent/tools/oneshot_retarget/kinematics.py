@@ -250,7 +250,8 @@ def dense_arm(m, c, ref, wrist, load, local):
             dt,
             None,
             iterations=10,
-            turn_first=c.get("exchange", False),
+            # Scapular travel can correct residual translation, not rotation.
+            turn_first=True,
         )
         return recover_reach(dense, requested, dt)
     dense = interpolate(state, goal, load, dt, body)

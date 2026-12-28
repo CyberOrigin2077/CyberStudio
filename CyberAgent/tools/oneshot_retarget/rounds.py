@@ -23,7 +23,7 @@ from .metrics import score
 from .motion_screen import THRESHOLDS, _approach, measure
 from .roles import retime, support_grasps, support_until
 from .rollout import rollout
-from .sequence import flight, loss_frames
+from .sequence import flight, loss_frames, passive_contacts
 from .tactile import tactile_metrics
 from .transport import candidates, landing, propose
 
@@ -147,7 +147,12 @@ def evaluate(m, c, ref, sensors, layout, cmd):
         for t in lost
         if any((a + b) / 2 <= t <= b + 2 for a, b in c["timeline"] if a >= 0)
     ]
-    goal = goal and not lost
+    # Pressure timing can improve simply because a withdrawing hand brushes
+    # another layer. Never credit this as a successful transfer of the load.
+    touched = passive_contacts(c, result)
+    goal = goal and not lost and not touched
+    if touched:
+        problem = "collision"
     settlement = {}
     if lost:
         problem = "support"
@@ -180,6 +185,7 @@ def evaluate(m, c, ref, sensors, layout, cmd):
                 warnings=audit["warnings"],
                 forecastInteraction=goal,
                 forecastMotion=motion["passed"],
+                passiveContacts=touched,
                 unsupportedFrames=lost,
                 landingLoss=landing,
                 atPickup=bool(problem == "slip" and first <= a + 8 and a > 4),
@@ -215,6 +221,19 @@ def choose(ranked, history, best):
     g = best["geometry"]
     reason = best["reason"]
     trials = []
+    if reason == "posture" and best.get("forecastPhysics"):
+        # Preserve any hand already carrying its load. Look for a smaller
+        # observed wrist displacement on the side that missed the motion.
+        missed = {h for h, errors in enumerate(best["motionReasons"]) if errors}
+        fixed = {id(p) for p in ranked[g][1] if p.h not in missed}
+        options = []
+        for j, (cost, grips) in enumerate(ranked):
+            if not fixed.issubset(id(p) for p in grips):
+                continue
+            err = [p.info["motion"] for p in grips if p.h in missed]
+            if err:
+                options.append((max(e[0] for e in err) + 0.1 * cost, j))
+        trials.extend((j, best["gain"], best["lift"]) for _, j in sorted(options))
     if reason == "approach":
         trials.extend([(g, 1.0, 0.085), (g, 1.0, 0.055)])
     if reason == "support":
@@ -267,6 +286,18 @@ def choose(ranked, history, best):
     return next((v for v in trials if v not in seen), None)
 
 
+def late_placement(c, row):
+    """Only retry placement when the complete transport was inside tolerance."""
+    # The same post-release wobble can fail both final and peak displacement.
+    # Both checks still apply to every fresh rollout.
+    failures = set(row["failed"])
+    return (
+        bool(failures)
+        and failures <= {"endpoint_20mm", "path_50mm"}
+        and row["firstDeviation"] >= c["timeline"][:, 1].max()
+    )
+
+
 def solve(m, c, ref, sensors):
     layout = Layout(m, margin=0.003)
     transfers = exchange.candidates(layout, c, ref, sensors)
@@ -294,6 +325,42 @@ def solve(m, c, ref, sensors):
             ),
         )
 
+    def refine(plan, signal):
+        cmd, dense, meta = propose(
+            m,
+            plan,
+            ref,
+            signal,
+            layout,
+            ranked[best["geometry"]][1],
+            lift=0.05 if "sag" in plan else best["lift"],
+            gain=best["gain"],
+            previous=previous,
+        )
+        if withdrawal is not None:
+            lo, hi = m.actuator_ctrlrange[:42].T
+            cmd["ctrl"] = np.clip(cmd["ctrl"] + withdrawal, lo + 0.01, hi - 0.01)
+        return cmd, dense, meta
+
+    def settle(plan, source, result):
+        if len(history) >= limit:
+            return
+        drift, offsets = landing(c, result)
+        if not offsets:
+            return
+        adjusted = dict(plan, landing=offsets)
+        trial = refine(adjusted, tuned)
+        outcome, measured, simulation = evaluate(m, c, ref, sensors, layout, trial[0])
+        after, _ = landing(c, simulation)
+        row = dict(source, **outcome)
+        row.update(
+            round=len(history) + 1,
+            landingFrom=source["round"],
+            placementMm=[1000 * drift, 1000 * after],
+        )
+        history.append(row)
+        return row, trial, simulation, adjusted, measured
+
     limit = MAX_FORECASTS
     for i in range(1, limit + 1):
         if (
@@ -301,8 +368,7 @@ def solve(m, c, ref, sensors):
             and best is history[-1]
             and best["forecastMotion"]
             and best["forecastInteraction"]
-            and best["failed"] == ["endpoint_20mm"]
-            and best["firstDeviation"] >= c["timeline"][:, 1].max()
+            and late_placement(c, best)
         ):
             # A second strike during withdrawal calls for local clearance,
             # not a different grasp. It consumes a normal forecast slot.
@@ -318,6 +384,25 @@ def solve(m, c, ref, sensors):
                 if row["rank"][0] and row["missed"] <= best["missed"]:
                     withdrawal = trial["ctrl"] - selected[0]["ctrl"]
                     best, selected = row, (trial, *selected[1:])
+                    trace, forecast = measured, simulation
+                yield record()
+                if best["rank"][0]:
+                    break
+                continue
+            # Transfer drift can tilt a load before it touches the support.
+            # Correct that measured offset on the way down, before spending
+            # another forecast replacing a grip that held throughout flight.
+            if "landingFrom" not in best and (
+                fixed := settle(incumbent, best, forecast)
+            ):
+                row, trial, simulation, adjusted, measured = fixed
+                before, after = row["placementMm"]
+                if (
+                    row["rank"][0]
+                    and after < before
+                    and row["missed"] <= best["missed"]
+                ):
+                    incumbent, selected, best = adjusted, trial, row
                     trace, forecast = measured, simulation
                 yield record()
                 if best["rank"][0]:
@@ -390,6 +475,7 @@ def solve(m, c, ref, sensors):
             and best["maxArmErrorMm"] > 1.5
             and not best["forecastPhysics"]
             and not any(r.get("reachFrom") == best["round"] for r in history)
+            and "reachFrom" not in best
         )
         if recover:
             proposal = best["geometry"], best["gain"], best["lift"]
@@ -397,8 +483,17 @@ def solve(m, c, ref, sensors):
             break
         j, gain, lift = proposal
         plan = c
+        restore = {
+            h
+            for row in history
+            if row["forecastPhysics"]
+            for h, reasons in enumerate(row["motionReasons"])
+            if "opposed_approach_direction" in reasons
+        }
+        if restore:
+            plan = dict(plan, restoreApproach=restore)
         if any(a.get("atPickup") for a in history):
-            plan = dict(c, softPickup=True)
+            plan = dict(plan, softPickup=True)
         if transfers:
             plan = dict(
                 plan,
@@ -434,7 +529,7 @@ def solve(m, c, ref, sensors):
         if steady:
             plan = dict(plan, steady=steady)
         if recover:
-            plan = dict(incumbent, recoverReach=True)
+            plan = dict(incumbent, recoverReach=True, balanceWrists=True)
         cmd, dense, meta = propose(
             m,
             plan,
@@ -497,23 +592,6 @@ def solve(m, c, ref, sensors):
         2 if retime(incumbent, grips, best["gloveTiming"], 1.0, on=sensors["on"]) else 0
     )
     failed = False
-
-    def refine(plan, signal):
-        cmd, dense, meta = propose(
-            m,
-            plan,
-            ref,
-            signal,
-            layout,
-            grips,
-            lift=0.05 if "sag" in plan else best["lift"],
-            gain=best["gain"],
-            previous=previous,
-        )
-        if withdrawal is not None:
-            lo, hi = m.actuator_ctrlrange[:42].T
-            cmd["ctrl"] = np.clip(cmd["ctrl"] + withdrawal, lo + 0.01, hi - 0.01)
-        return cmd, dense, meta
 
     for attempt in range(min(5, limit - len(history) - reserve)):
         if not best["rank"][0] or button(layout) is not None:
@@ -591,24 +669,6 @@ def solve(m, c, ref, sensors):
                 best, selected, forecast = row, (trial, dense, meta), simulation
             yield record()
 
-    def settle(plan, source, result):
-        if len(history) >= limit:
-            return
-        drift, offsets = landing(c, result)
-        if not offsets:
-            return
-        trial = refine(dict(plan, landing=offsets), tuned)
-        outcome, _, simulation = evaluate(m, c, ref, sensors, layout, trial[0])
-        after, _ = landing(c, simulation)
-        row = dict(source, **outcome)
-        row.update(
-            round=len(history) + 1,
-            landingFrom=source["round"],
-            placementMm=[1000 * drift, 1000 * after],
-        )
-        history.append(row)
-        return row, trial, simulation
-
     def stable(row):
         return (
             row["rank"][0]
@@ -662,8 +722,7 @@ def solve(m, c, ref, sensors):
         # can be lost if the only response to a failed placement is to undo it.
         if (
             not retried
-            and row["failed"] == ["endpoint_20mm"]
-            and row["firstDeviation"] >= c["timeline"][:, 1].max()
+            and late_placement(c, row)
             and timing_cost(row["gloveTiming"]) < timing_cost(best["gloveTiming"])
             and len(history) + 1 < limit
         ):
@@ -671,7 +730,7 @@ def solve(m, c, ref, sensors):
             fixed = settle(plan, row, simulation)
             if fixed is not None:
                 retried = True
-                row, (cmd, dense, meta), simulation = fixed
+                row, (cmd, dense, meta), simulation, plan, _ = fixed
         delta = timing_cost(best["gloveTiming"]) - timing_cost(row["gloveTiming"])
         protect = set(row["lostReach"]) - set(best["lostReach"])
         better = (
@@ -694,7 +753,7 @@ def solve(m, c, ref, sensors):
     if best["rank"][0] and "landingFrom" not in best:
         fixed = settle(incumbent, best, forecast)
         if fixed is not None:
-            row, trial, _ = fixed
+            row, trial, *_ = fixed
             if stable(row):
                 best, selected = row, trial
             yield record()

@@ -10,7 +10,8 @@ import numpy as np
 
 from . import body_observations, full_body
 from . import cyberhand as native
-from .calibration import DIGEST, NATIVE_DIGEST, calibration
+from . import fused as capture_fit
+from .calibration import DIGEST, FUSED_DIGEST, NATIVE_DIGEST, calibration
 from .common import DT, STRIDE, plain, project, read, require, rows, save, sha
 from .freeze import arrays, hashes
 from .geometry_view import geometry, pack
@@ -65,8 +66,11 @@ def cohort(folder):
     raw = folder / "raw"
     source = read(raw / "ready.json")
     capture = read(raw / "inputs.json")
+    reference = capture.get("motionReference", "optical")
+    paired = reference == "fused"
     require(
-        source["inputs"] == sha(raw / "inputs.json")
+        report.get("motionReference", "optical") == reference
+        and source["inputs"] == sha(raw / "inputs.json")
         and source["body"] == hashes(raw / "footing")
         and [r["track"] for r in source["hands"]] == keys
         and {r["track"] + ".npz": r["sha256"] for r in source["hands"]}
@@ -74,12 +78,20 @@ def cohort(folder):
         and capture["rawCaptureVerified"] is True
         and [r["track"] for r in capture["clips"]] == keys
         and capture.get("handModel") == native.MODEL
-        and report.get("handReferenceSha256") == NATIVE_DIGEST
+        and report.get("handReferenceSha256")
+        == (FUSED_DIGEST if paired else NATIVE_DIGEST)
         and all(r.get("handModel") == native.MODEL for r in report["rows"])
-        and inputs() == capture["inputs"],
+        and inputs(reference) == capture["inputs"],
         "Changed capture",
     )
     for key in keys:
+        require(
+            read(folder / "scenes" / key / "scene.json").get(
+                "motionReference", "optical"
+            )
+            == reference,
+            "Mixed motion references",
+        )
         for name, proof in [("scenes", scenes), ("run", done)]:
             require(
                 hashes(folder / name / key) == proof["windows"][key],
@@ -144,11 +156,7 @@ def body_skeleton(raw, obs):
 
 
 def fusion_hands(path, raw):
-    """Read the hands from the very same SMPL-X fit as the displayed body.
-
-    The full fit is a display input only. Do not translate optical landmarks
-    to meet the wrists, or pass fused fingers to generation or scoring.
-    """
+    """Check the original paired estimate against the frozen body and clock."""
     payload = path.read_bytes()
     require(
         hashlib.sha256(payload).hexdigest() == body_observations.LINEAGE["fusion"],
@@ -158,20 +166,7 @@ def fusion_hands(path, raw):
         np.load(io.BytesIO(payload), allow_pickle=False) as fit,
         np.load(raw / "footing/body.npz", allow_pickle=False) as frozen,
     ):
-        body = frozen["joints"]
-        hands = fit["hand21_world_m"]
-        require(
-            np.array_equal(fit["timestamps_ns"], frozen["timestamps_ns"])
-            and np.array_equal(fit["joints55_world_m"][:, :22], body),
-            "Fusion does not match the frozen body or clock",
-        )
-        require(
-            hands.shape == (len(body), 2, 21, 3)
-            and np.isfinite(hands).all()
-            and np.array_equal(hands[:, :, 0], body[:, 20:22]),
-            "Invalid fusion hands or disconnected wrists",
-        )
-    return hands
+        return capture_fit.paired(fit, frozen)
 
 
 def project_landmarks(cam, lens, points):
@@ -241,8 +236,17 @@ def export_track(job):
         [upper[k][:, :, :3] for k in ("shoulder", "elbow", "wrist")], axis=2
     )
     measured = pressure(joint, result, raw, row["tactile"])
-    with np.load(WORK / "derived/optical/hands.npz", allow_pickle=False) as f:
-        lens = f["lens"]
+    paired = info.get("motionReference") == "fused"
+    if paired:
+        require(
+            fused is not None and np.array_equal(fused, obs["hand21_world_m"]),
+            "Different motion and display hands",
+        )
+        lens = capture_fit.lens()
+    else:
+        with np.load(WORK / "derived/optical/hands.npz", allow_pickle=False) as f:
+            lens = f["lens"]
+        desc["opticalOffset"] = pack(binary, skeleton, "<f4")
     tips = (
         np.frombuffer(binary, "<f4", 30 * n, desc["tipsOffset"])
         .reshape(n, 2, 5, 3)
@@ -253,7 +257,6 @@ def export_track(job):
         schema="f501_observed_scene_v1",
         track=key,
         first=first,
-        opticalOffset=pack(binary, skeleton, "<f4"),
         armsOffset=pack(binary, body, "<f4"),
         pressureOffset=pack(binary, measured, "<f4"),
         leftPixelsOffset=pack(binary, pixels, "<f4"),
@@ -261,20 +264,22 @@ def export_track(job):
         ik22Offset=pack(binary, solved, "<f4"),
     )
     if fused is not None:
-        # Hide the complete paired skeleton at a missing body exposure. The
-        # independent optical overlay retains its own per-hand validity mask.
+        # Preserve missing exposures and the validity of each measured hand.
         fused = np.where(body_valid[:, None, None, None], fused, np.nan)
         require(
             np.array_equal(fused[:, :, 0], estimate[:, 20:22], equal_nan=True),
             "Different body and hand windows",
         )
+        if paired:
+            fused = np.where(raw["valid"][:, :, None, None], fused, np.nan)
         markers = project_landmarks(obs["cam"], lens, fused[:, :, HAND_MARKERS])
         desc.update(
             fusedOffset=pack(binary, fused, "<f4"),
             fusedPixelsOffset=pack(binary, markers, "<f4"),
         )
-    # These measurements only depend on the optical clock and the sealed simulation.
-    channels, contacts, vectors = contact_data(model, cmd, obs, result, names)
+    channels, contacts, vectors = contact_data(
+        model, cmd, obs, result, names, sensors=capture_fit.SENSORS if paired else None
+    )
     desc.update(
         channelsOffset=pack(binary, channels, "<f4"),
         contactsOffset=pack(binary, contacts, "<f4"),
@@ -355,10 +360,12 @@ def export_track(job):
                         "timingFrom",
                         "holdFrom",
                         "maintainFrom",
+                        "reachFrom",
                         "withdrawalFrom",
                         "placementMm",
                         "sagM",
                         "unsupportedFrames",
+                        "passiveContacts",
                     )
                     if h.get(k)
                 }
@@ -398,12 +405,23 @@ def repeat_check(folder, report, other):
     return sha(other / "ready.json")
 
 
-def export(folder, out, jobs, repeat=None, fusion=None):
+def export(folder, out, jobs, repeat=None):
     report = cohort(folder)
     replica = repeat_check(folder, report, repeat) if repeat else None
     receipt = sha(folder / "ready.json")
     actions = {r["track"]: r for r in rows()}
     ledger = read(folder / "raw/inputs.json")["inputs"]
+    paired = report.get("motionReference") == "fused"
+    if paired:
+        require(
+            ledger.get(capture_fit.FILE) == body_observations.LINEAGE["fusion"],
+            "Different paired capture",
+        )
+        fusion = capture_fit.SOURCE
+    else:
+        fusion = WORK / "review/fusion.npz"
+        if not fusion.exists():
+            fusion = None
     meta = "clips.csv"
     require(sha(WORK / meta) == ledger[meta], "Changed track order")
     hands = fusion_hands(fusion, folder / "raw") if fusion is not None else None
@@ -428,13 +446,15 @@ def export(folder, out, jobs, repeat=None, fusion=None):
     )
     index = dict(
         schema="f501_observed_review_v1",
-        version="V12.15" if replica else None,
+        version=("V12.16" if paired else "V12.15") if replica else None,
         repeat=replica,
         dt=DT,
         counts=report["counts"],
         receipt=receipt,
         entries=entries,
     )
+    if paired:
+        index["motionReference"] = "fused"
     if hands is not None:
         index["fusionSha256"] = body_observations.LINEAGE["fusion"]
     index["contacts"] = "glove_and_contact_forces_v1"

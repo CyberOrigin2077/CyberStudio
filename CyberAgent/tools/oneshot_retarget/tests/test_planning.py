@@ -94,12 +94,15 @@ def test_planning_scope_blocks_prior_runs_and_the_evaluation_protocol(
     monkeypatch.setattr(freeze.sys, "addaudithook", hooks.append)
     monkeypatch.setattr(freeze, "WORK", tmp_path / "inputs")
     folder = freeze.WORK / "current"
-    freeze.guard([folder])
+    # Even an accidentally broad list of inputs must exclude scoring files.
+    freeze.guard([folder, freeze.WORK / "evaluation"])
     watch = hooks[0]
     watch("open", (str(folder / "raw.npz"),))
     for path in (
         freeze.WORK / "previous" / "result.npz",
         freeze.WORK / "evaluation/f501_observed_evaluation.json",
+        freeze.WORK / "evaluation/f501_fused_reference.json",
+        freeze.WORK / "evaluation/f501_cyberhand_reference.json",
     ):
         with pytest.raises(PermissionError):
             watch("open", (bytes(path),))
@@ -1024,3 +1027,149 @@ def test_switch_clock_does_not_infer_temperature_or_credit_future_or_failed_pres
     assert [a["possibleWarmupS"] for a in result["applications"]] == [None, 15.5, None]
     assert result["measuredTemperature"] is None
     assert not result["continuousPowerObserved"]
+
+
+@pytest.mark.parametrize("leading", [0, 1])
+def test_joint_lift_distinguishes_prior_contact_from_a_second_hand_reaching(leading):
+    from oneshot_retarget.roles import first_touch
+
+    c = window()
+    c["dt"] = 1.0 / 30
+    c["edges"][:] = 1
+    c["verbs"] = np.array(["grasp"] * 9 + ["lift"] * 12)
+    c["relative_load"][:6, 1 - leading] = 0
+    c["relative_load"][:2, leading] = 0
+    c["hand21_world_m"][:, 1, :, 1] += 0.15
+    baseline = c["hand21_world_m"].copy()
+    c["hand21_world_m"][:6, 1 - leading, :, 1] += np.linspace(0.15, 0.0, 7)[:-1, None]
+    trajectory, sensors, fits = estimate(c)
+    assert fits[0]["first"] == 6
+    assert np.allclose(trajectory[:6], trajectory[6])
+    assert first_touch(c, sensors, 0, leading, 6) == 2
+    assert first_touch(c, sensors, 0, 1 - leading, 6) == 6
+    # For a rigid two-hand reach the first hand can already be moving the part.
+    c["hand21_world_m"] = baseline
+    assert estimate(c)[2][0]["first"] == 2
+
+
+def test_preload_requires_one_sustained_leading_hand_on_the_same_part():
+    from oneshot_retarget.roles import first_touch
+
+    on = np.zeros((30, 2), bool)
+    on[[0, 1, 5, 20, 21, 22, 24], 0] = True
+    on[24, 1] = True
+    c = dict(dt=1.0 / 30, edges=np.ones((30, 2, 2)))
+    c["edges"][:24, 1] = 0
+    assert first_touch(c, {"on": on}, 0, 0, 24) == 20
+    assert first_touch(c, {"on": on}, 1, 0, 24) == 24
+    on[21, 1] = True
+    assert first_touch(c, {"on": on}, 0, 0, 24) == 24
+    assert first_touch(c, {"on": on}, 0, 1, 0) == 0
+
+
+def test_stack_sag_correction_keeps_clear_of_the_nearby_support():
+    from oneshot_retarget.sequence import flight
+
+    pose = np.zeros((100, 7))
+    pose[:, 3] = 1.0
+    pose[:, 0] = np.clip((np.arange(100) - 30) / 32.0, 0, 1) * 0.40
+    pose[23:34, 2] = -0.016
+    original = pose.copy()
+    fixed = flight(pose, 4, 88, 1.0 / 30, sag=0.0, footprint=[0.21, 0.18, 0.08])
+    assert fixed[23:32, 2].min() > 0.006
+    assert fixed[4, 2] == fixed[88, 2] == 0
+    level = flight(pose, 4, 88, 1.0 / 30, sag=0.0)
+    np.testing.assert_equal(fixed[:, :2], level[:, :2])
+    np.testing.assert_equal(pose, original)
+
+
+def test_posture_feedback_retains_the_other_hands_feasible_grasp():
+    from types import SimpleNamespace
+
+    from oneshot_retarget.rounds import choose
+
+    def make(h, mm):
+        return SimpleNamespace(h=h, info=dict(motion=[mm, 0.0]))
+
+    held, missed = make(0, 8), make(1, 90)
+    ranked = [
+        (1.0, [held, missed]),
+        (1.1, [make(0, 8), make(1, 4)]),
+        (1.3, [held, make(1, 44)]),
+        (1.4, [held, make(1, 22)]),
+    ]
+    best = dict(
+        geometry=0,
+        gain=0.75,
+        lift=0.025,
+        reason="posture",
+        forecastPhysics=True,
+        motionReasons=[[], ["medianWristMm_exceeded"]],
+    )
+    assert choose(ranked, [best], best) == (3, 0.75, 0.025)
+
+
+def test_contact_on_a_passive_payload_does_not_count_as_the_grip():
+    from oneshot_retarget.sequence import passive_contacts
+
+    timeline = np.array([[1, 4], [-1, -1], [10, 20]])
+    c = dict(timeline=timeline, payloads=np.ones((3, 3), bool))
+    normal = np.zeros((22, 3, 2, 6))
+    normal[:6, 0] = 1
+    normal[9:, 2] = 1
+    result = dict(object_region_n=normal)
+    assert passive_contacts(c, result) == []
+    # Include the open reach between two grasps. Sum regions per hand.
+    normal[7, 1, 0, 1:3] = 0.03
+    normal[8, 1, :, 0] = 0.03
+    assert passive_contacts(c, result) == [7]
+    assert passive_contacts(dict(timeline=timeline), result) == []
+
+
+def test_landing_feedback_distinguishes_post_release_drift_from_early_slip():
+    from oneshot_retarget.rounds import late_placement
+
+    c = dict(timeline=np.array([[1, 18], [23, 40]]))
+    drift = dict(firstDeviation=42, failed=["endpoint_20mm", "path_50mm"])
+    assert late_placement(c, drift)
+    assert late_placement(c, dict(drift, failed=["endpoint_20mm"]))
+    assert not late_placement(c, dict(drift, failed=[]))
+    assert not late_placement(c, dict(drift, firstDeviation=39))
+    assert not late_placement(c, dict(drift, failed=["endpoint_20mm", "forearm"]))
+
+
+def test_exchange_returns_only_the_cleared_free_hand_to_its_observed_reach():
+    from types import SimpleNamespace
+
+    from oneshot_retarget.exchange import approach
+
+    grips = [
+        SimpleNamespace(
+            h=h,
+            wrist=np.array([0.1, 0, 0]),
+            patches=[SimpleNamespace(point=[0, 0, h * 0.04])],
+            q=np.zeros(21),
+            opening=np.ones(21) * 0.1,
+            info={"windows": [window]},
+        )
+        for h, window in enumerate([(0, 8), (6, 36)])
+    ]
+    hi = np.ones((2, 21))
+    layout = SimpleNamespace(lo=-hi, hi=hi)
+    pose = np.tile([0.0, 0, 0, 1, 0, 0, 0], (42, 1))
+
+    def reach(x):
+        w = np.zeros((len(pose), 2, 3))
+        measured = w.copy()
+        measured[:, 0, 0] = x
+        q = np.zeros((len(w), 2, 21))
+        load = np.zeros((len(w), 2))
+        active = np.zeros_like(load, int)
+        approach(layout, grips, pose, measured, w, q, load, active)
+        return w
+
+    close, far = reach(0.16), reach(-0.50)
+    np.testing.assert_array_equal(far[:, 1], close[:, 1])
+    np.testing.assert_array_equal(far[:17, 0], close[:17, 0])
+    np.testing.assert_array_equal(far[37:, 0], close[37:, 0])
+    assert np.linalg.norm(far[25, 0] - [-0.5, 0, 0]) == pytest.approx(0.18)

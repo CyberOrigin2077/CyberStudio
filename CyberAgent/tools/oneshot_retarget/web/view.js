@@ -1203,23 +1203,25 @@
                 ? "Avoid a second contact on withdrawal"
                 : a.maintainFrom
                   ? "Maintain grip while airborne"
-                  : a.steady
-                    ? "Maintain support"
-                    : a.pressM
-                      ? "Compensate for clearance"
-                      : reasons[a.reason] || "—";
-      const load = a.unsupportedFrames?.length
-        ? a.unsupportedFrames.length +
+                  : a.reachFrom
+                    ? "Correct wrist orientation and balance the load"
+                    : a.steady
+                      ? "Maintain support"
+                      : a.pressM
+                        ? "Compensate for clearance"
+                        : reasons[a.reason] || "—";
+      let load = a.forecastInteraction ? "Pass" : "Fail";
+      if (a.passiveContacts?.length) load = "Contact with an upper layer";
+      else if (a.unsupportedFrames?.length)
+        load =
+          a.unsupportedFrames.length +
           " unsupported " +
           (a.unsupportedFrames.length === 1 ? "frame" : "frames") +
           " · Sag " +
           Object.values(a.sagM || {})
             .map((g) => fmt(g * 1000, 2))
             .join(" / ") +
-          " mm"
-        : a.forecastInteraction
-          ? "Pass"
-          : "Fail";
+          " mm";
       for (const value of [
         (chosen ? "✓ " : "") + a.round,
         a.forecastMotion ? "Pass" : "Fail",
@@ -1378,8 +1380,8 @@
         throw Error("The scene and replay timelines do not match.");
       const paired = !!index.fusionSha256,
         n = entry.frames;
-      if (showOriginal && !Number.isInteger(desc.opticalOffset))
-        throw Error("Original 3D hands are missing.");
+      if (showOriginal !== Number.isInteger(desc.opticalOffset))
+        throw Error("The hand layers differ from the selected motion reference.");
       if (
         Number.isInteger(desc.ik22Offset) &&
         (entry.ikFrames !== n ||
@@ -1509,12 +1511,18 @@
     $("opticalToggle").hidden = $("opticalKey").hidden = !showOriginal;
     $("ghost").disabled = !showOriginal;
     $("ghost").checked = !paired;
-    $("fusionNote").hidden = !paired || !showOriginal;
+    $("fusionNote").hidden = !paired;
+    if (reference === "fused") {
+      $("fusionNote").textContent =
+        "The green body and hands come from the same capture-side SMPL-X fit. " +
+        "The hands guide planning and motion checks. The shoulders and elbows guide arm IK.";
+    }
     $("fusionKey").hidden = !paired;
     if (paired) {
       $("bodyLabel").textContent = "Original body & hands";
-      $("bodyToggle").title =
-        "Body and hands fitted together in SMPL-X. Both use the same wrist positions.";
+      $("bodyToggle").title = showOriginal
+        ? "Body and hands fitted together in SMPL-X. Both use the same wrist positions."
+        : "The same SMPL-X body and hands used for planning and motion checks.";
       $("diffLabel").textContent = "IK vs. fitted body · L / R (cm)";
     }
     const hasIK = hasBody && index.entries.every((r) => r.ikFrames === r.frames);

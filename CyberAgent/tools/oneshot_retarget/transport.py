@@ -346,7 +346,12 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
         pose = c["target"][:, k]
         if "stage" in c:
             pose = sequence.flight(
-                pose, a, b, float(c["dt"]), sag=c.get("sag", {}).get(k)
+                pose,
+                a,
+                b,
+                float(c["dt"]),
+                sag=c.get("sag", {}).get(k),
+                footprint=c["extent"][k],
             )
         else:
             pose = pickup(layout, c, k, pose)
@@ -377,6 +382,9 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
             windows = c["retime"][k, h]
             if not transfer:
                 a, b = windows[0]
+        elif not transfer and grip.info["paired"] and "stage" not in c:
+            a = roles.first_touch(c, sensors, k, h, a)
+            windows = [(a, b)]
         if "sag" in c and not transfer:
             # On a loaded stack build a bilateral grip before lifting if a
             # hand is already taking weight. The load path stays frozen.
@@ -481,6 +489,15 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
             wrist[:, h, :3] += np.outer(back * np.maximum(0, width - separation), out)
         # A hand near a resting object approaches above the inferred surface.
         wrist[:, h, 2] += lift * hover * (1.0 - near if side_approach else 1.0)
+        if h in c.get("restoreApproach", ()) and a >= 9:
+            # Preserve the observed direction of the reach in the new grasp
+            # frame. Keep the last part of the collision-checked entry intact.
+            anchor = a - 8
+            join = ramp((t - a + 34) / 10) * (1 - ramp((t - anchor + 3) / 3))
+            offset = wrist[anchor, h, :3] - initial[anchor, h, :3]
+            wrist[:, h, :3] += join[:, None] * (
+                initial[:, h, :3] + offset - wrist[:, h, :3]
+            )
         # A released hand gives way to another hand still handling a
         # different part. Retreat toward its own wrist on the table plane.
         if len(c["timeline"]) > 1 and (c["timeline"][:, 1] > c["timeline"][k, 1]).any():
@@ -498,10 +515,13 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
             # fingers continue to steady the surface before opening.
             unload = min(b, c["timeline"][k, 1])
             if c.get("balanceWrists"):
-                # Release wrist torque and finger pressure together over the
-                # final descent, before opening on a fully grounded load.
+                # Transfer weight to the support without opening the fingers
+                # while this glove still measures pressure. The grasp window
+                # above continues to bound both finger and wrist torque.
                 span = min((b - a) / 3, 0.6 / float(c["dt"]))
-                bias[:, h] *= ramp((unload - t) / max(1, round(span)))[:, None]
+                airborne = ramp((unload - t) / max(1, round(span)))
+                pressure = sensors["target"][:, h]
+                bias[:, h] *= (airborne + (1 - airborne) * pressure)[:, None]
             else:
                 bias[:, h] *= ramp((unload + 1 - t) / 7)[:, None]
         local[:, h] += near[:, None] * (
@@ -510,7 +530,7 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
         )
     q = np.clip(q, layout.lo + 0.035, layout.hi - 0.035)
     if c.get("exchange"):
-        exchange.approach(layout, grips, pose, wrist, q, engage, active)
+        exchange.approach(layout, grips, pose, initial, wrist, q, engage, active)
     return wrist, q, active, local, engage, bias
 
 

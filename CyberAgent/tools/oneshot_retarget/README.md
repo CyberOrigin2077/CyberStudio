@@ -30,9 +30,10 @@ INPUTS=/path/to/f501-inputs
 OUT=/path/to/new-run
 
 # Skip this command when the derived measurements already exist.
-python -m oneshot_retarget prepare --inputs "$INPUTS"
+python -m oneshot_retarget prepare --inputs "$INPUTS" --motion-reference fused
 
-python -m oneshot_retarget run --inputs "$INPUTS" --output "$OUT" --jobs 7 --with-review
+python -m oneshot_retarget run --inputs "$INPUTS" --motion-reference fused \
+  --output "$OUT" --jobs 7 --with-review
 python -m oneshot_retarget serve --inputs "$INPUTS" --review "$OUT/review"
 ```
 
@@ -46,6 +47,19 @@ diagnostic files there. Only a completed experiment has `experiment/ready.json`.
 The number of workers changes concurrency. It does not set the number of
 planning attempts.
 
+### Choosing the motion reference
+
+Use `--motion-reference fused` on both `prepare` and `run` for V12.16.
+The capture team has already fitted the human pose. The solver independently
+reconstructs object placement, grasp, arm IK and control. It reads no separate
+optical hands, earlier registration, robot trajectory or previous simulation.
+
+The default `optical` option preserves the older input contract. The same
+planning improvements apply to both modes. To reproduce the historical
+V12.15 implementation exactly, check out commit `dd028b3` separately.
+The verifier and viewer select the mode recorded at launch. A missing
+fused file stops the run. No switch to another reference is automatic.
+
 ## Input contract
 
 Keep these files outside the checkout. Use regular files and directories.
@@ -55,17 +69,39 @@ right. Positions are in metres in a Z-up world.
 | Input relative to `$INPUTS` | Role |
 | --- | --- |
 | `clips.csv` | One row per clip with `index,track,action,source_first,source_end_exclusive,objects`. Bounds are zero-based and half-open. Track IDs have a two-digit prefix and an underscore. Object names are space-separated in mask order. |
-| `capture/hand.npz`, `alignment.npz`, `receipt.json` | Existing smoothed optical 21-point hand estimates, their mapping to exposures and the source receipt. Repeated and missing observations are excluded from IK. |
-| `capture/camera_body_world.npz`, `camera_params.json`, `exposures.jsonl` | Recorded `T_world_cam0` poses, native lens and rig calibration, and ordered front-camera exposure records. |
-| `body/footing.npz`, `body/footing.json` | Existing four-view body estimates and their receipt. The reader selects `J_base` and observed 2D evidence for the arm prior. |
-| `body/estimates/capture.npz`, `body/estimates/ready.json` | Existing capture-world body joints and confidence evidence. These guide the upper-body fit. |
+| `capture/camera_params.json` | Native lens calibration and stereo rig geometry. |
 | `masks/<track>/semantic.json`, `observations.npz` | Supplied per-frame action and object edges, object identities, masks, observation flags, image centres and confidence. Stereo preparation also verifies the matching `ready.json`. |
 | `assets/F501_MuJoCo/scene.xml` and `meshes/` | Static MJCF templates, collisions, inertial and contact parameters. |
 | `assets/objects/` | Standalone tree-part GLBs, including `base.glb`, `green.glb` and `small.glb`. |
 | `assets/Apollo_CyberHand/robot.xml` and `hand_meshes/` | Required articulated CyberHand MJCF and its original hand meshes. |
 | `evaluation/f501_observed_evaluation.json` | Original scoring windows, observation fingerprints, glove digest and applicable mechanism checks. |
-| `evaluation/f501_cyberhand_reference.json` | Native CyberHand reference fingerprints for the same scoring protocol. |
-| `review/fusion.npz` | Optional full SMPL-X fit for the paired body-and-hands overlay. The planner and scorer never read this file. |
+| `derived/geometry/geometry.json`, `derived/stereo/<track>/observations.npz` | Geometry and stereo measurements from preparation. |
+| `media/left.mp4`, `media/media.json` | Playback video and its receipt, required for `serve` and `--preview`. |
+
+**Fused input** adds these three files for a prepared run.
+
+| Path | Role |
+| --- | --- |
+| `body/body_hand_smplx.npz` | Official F501 capture fit. `hand21_world_m` and the first 22 entries of `joints55_world_m` share the same world frame and timestamps. The two hand roots must equal body joints 20 and 21 at every exposure. |
+| `derived/fused/sensors.npz` | Camera transforms, clock, original exposure and per-hand validity masks, glove channels, relative load, sample age and ADC. Contains no pose arrays from older estimates. |
+| `evaluation/f501_fused_reference.json` | Pinned V12.16 hand-reference fingerprints. Use the supplied file alongside the shared evaluation protocol. |
+
+For an existing authorized F501 input package, the optional
+`review/fusion.npz` from the optical run may already contain the official
+fit. Verify SHA-256 `fd7c47ee113e2572c0e49a15ab05199d43964d7ca7482d77a26fe23e5099e31c`
+before copying it to the new body path. When geometry and stereo are
+already prepared, add the fused reference file and run only the fused
+glove stage shown below. Existing optical outputs can stay in place.
+
+**Optical input** instead requires the following files.
+
+| Path | Role |
+| --- | --- |
+| `capture/{hand.npz,alignment.npz,receipt.json,camera_body_world.npz,exposures.jsonl}` | Original hand estimates, camera poses and exposure mapping. |
+| `body/{footing.npz,footing.json}`, `body/estimates/{capture.npz,ready.json}` | Four-view shoulder and elbow evidence and original arm prior. |
+| `derived/optical/{hands.npz,camera_params.json}`, `derived/glove/data.npz` | Optical hands aligned to the exposure clock and the original glove export. |
+| `evaluation/f501_cyberhand_reference.json` | Pinned optical-hand fingerprints for Apollo CyberHand. |
+| `review/fusion.npz` | Optional paired body and hands for display only in optical mode. |
 
 The reader verifies the F501 input hashes. It accepts the original CyberHand
 robot XML or the same XML with only the root model name set to
@@ -81,17 +117,18 @@ contract and independently specified scoring protocol.
 
 `prepare` writes new directories only. It uses existing `media/` when present.
 To generate just missing outputs, select stages, for example
-`python -m oneshot_retarget prepare --inputs "$INPUTS" --only glove stereo`.
+`python -m oneshot_retarget prepare --inputs "$INPUTS" --motion-reference fused --only glove`.
 
 | Stage | Additional inputs and processing | Output |
 | --- | --- | --- |
 | `media` | Split `capture/front.mp4` (3840 × 1200, 7,486 frames) into two eyes. Verify the frame clock, keyframes and dimensions. | `media/{left.mp4,right.mp4,media.json}` |
-| `optical` | Align existing optical estimates with their actual exposures, apply the supplied camera poses and check the native fisheye reprojection. | `derived/optical/{hands.npz,camera_params.json}` |
-| `glove` | Read `sensors/{left.jsonl,right.jsonl}` and the exposure log. Reconstruct the 11 ADC channels per hand, compute baseline, noise and scale, and check the clock. | `derived/glove/{data.npz,calibration.json}` |
+| `optical` (optical mode only) | Align existing optical estimates with their actual exposures, apply the supplied camera poses and check the native fisheye reprojection. | `derived/optical/{hands.npz,camera_params.json}` |
+| `glove` (fused) | Read `sensors/{left.jsonl,right.jsonl}`, `capture/exposures.jsonl` and the clock, transformations and validity flags from `body/estimates/capture.npz`. Align 11 ADC channels per hand. The planning step does not need this preparation archive. | `derived/fused/sensors.npz` |
+| `glove` (optical) | Reconstruct the same ADC channels and original combined archive with the additional diagnostic inputs below. | `derived/glove/{data.npz,calibration.json}` |
 | `geometry` | Assemble object templates, collision hulls and inertias from MJCF and GLB assets. Compute bounds in the native object frames. | `derived/geometry/geometry.json`, catalog MJCF and meshes |
 | `stereo` | Match image features across the two eyes under the supplied masks. Retain correspondences and local consistency checks. | `derived/stereo/<track>/observations.npz` |
 
-The glove stage also reconstructs the original diagnostic lens fit. It reads
+In optical mode the glove stage also reconstructs the original diagnostic lens fit. It reads
 `sensors/landmarks.json` (frame, hand, joint and full-resolution image coordinates)
 and `sensors/estimates.zip`. The ZIP has a `F501_body_hands_trajectories_full/`
 directory containing `manifest.json`, `body_hand_smplx.npz` and
@@ -114,7 +151,8 @@ comparison.
 ## What a run verifies
 
 1. `source` verifies the measurement files and solves bounded hand IK from
-   the observed optical landmarks.
+   the selected 21-point landmarks. It retains the original exposure and
+   hand validity masks. A missing sample stays missing.
 2. `freeze` triangulates stereo matches and registers object geometry, support
    surfaces and manipulation targets before any rollout.
 3. `rounds` adapts candidates to the current simulation. It fits the arms and
@@ -136,7 +174,8 @@ The primary output is `$OUT/experiment/report.json`.
 
 | Field | Interpretation |
 | --- | --- |
-| `counts.handAndCommon` | Both the optical hand motion screen and common dynamics passed. |
+| `counts.handAndCommon` | Both the selected hand motion screen and common dynamics passed. |
+| `counts.body` | Passed the upper-body kinematic constraints. |
 | `counts.joint` | Both passed together with all applicable mechanism requirements. |
 | `counts.jointWithMoltenAdhesive` | Conditional result under the molten-adhesive assumption. Temperature and actual glue flow were not measured. |
 | `counts.contacts / counts.positive` | Loaded hand samples with simulated contact out of all loaded glove samples. |
@@ -146,6 +185,12 @@ Clip numbers identify the benchmark windows and the scorer's task-specific
 checks. Object registration and the proposal policy work from the current
 observations and geometry. The benchmark includes object-specific physical
 templates. Passing this cohort does not establish success on unseen tasks.
+
+For a fused run, expect `motionReference` to be `fused` and `version` to be
+`V12.16` in the report. The green replay skeleton and the motion check
+use the same fit. The independent optical hand toggle is absent. The
+review index only receives a release version after a successful
+`review --repeat` comparison of two independent runs.
 
 ### Verify again or build a review later
 

@@ -31,6 +31,13 @@ def options(argv=None):
         cmd.add_argument(
             "--inputs", required=True, type=Path, help="external F501 input root"
         )
+    for cmd in (prep, run):
+        cmd.add_argument(
+            "--motion-reference",
+            choices=("optical", "fused"),
+            default="optical",
+            help="Use the capture-side SMPL-X body and hands (fused) or the original optical hand inputs (default)",
+        )
     prep.add_argument(
         "--only",
         nargs="+",
@@ -94,12 +101,15 @@ def execute(opt):
     from .paths import PACKAGE, checked, module_hashes
 
     checked("evaluation/f501_observed_evaluation.json")
-    checked("evaluation/f501_cyberhand_reference.json")
+    if opt.motion_reference == "fused":
+        checked("evaluation/f501_fused_reference.json")
+    else:
+        checked("evaluation/f501_cyberhand_reference.json")
     folder = opt.output / "experiment"
     opt.output.mkdir(parents=True, exist_ok=False)
     folder.mkdir()
     steps = [
-        ("source", ["raw"]),
+        ("source", ["raw", "--motion-reference", opt.motion_reference]),
         ("freeze", ["raw", "scenes"]),
         ("rounds", ["raw", "scenes", "run"]),
         ("verify", ["scenes", "run", "report.json"]),
@@ -126,6 +136,10 @@ def execute(opt):
             check=True,
         )
     report = read(folder / "report.json")
+    require(
+        report.get("motionReference", "optical") == opt.motion_reference,
+        "Verification used a different motion reference",
+    )
     counts = report["counts"]
     require(
         code == module_hashes() == report["code"], "Source changed during verification"
@@ -152,13 +166,9 @@ def execute(opt):
 
 
 def export(experiment, out, jobs, repeat=None):
-    from .paths import INPUTS
     from .view import export as write_review
 
-    fusion = INPUTS / "review/fusion.npz"
-    write_review(
-        experiment, out, jobs, repeat=repeat, fusion=fusion if fusion.exists() else None
-    )
+    write_review(experiment, out, jobs, repeat=repeat)
     print("Replay", out / "ready.json", flush=True)
 
 
@@ -171,7 +181,7 @@ def main(argv=None):
         MKL_NUM_THREADS="1",
     )
     if opt.command == "prepare":
-        prepare(opt.only)
+        prepare(opt.only, motion_reference=opt.motion_reference)
     elif opt.command == "run":
         experiment = execute(opt)
         if opt.with_review or opt.preview:
@@ -190,6 +200,12 @@ def main(argv=None):
             opt.experiment / "scenes", opt.experiment / "run", opt.output, opt.jobs
         )
         replay = read(opt.output)
+        require(
+            replay.get("motionReference", "optical")
+            == original.get("motionReference", "optical")
+            and replay.get("version") == original.get("version"),
+            "Independent report uses a different motion reference",
+        )
         for key in (
             "run",
             "benchmarkSha256",

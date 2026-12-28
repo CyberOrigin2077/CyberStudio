@@ -8,7 +8,7 @@ import numpy as np
 from . import arm_limits as arm
 from . import body_observations as body
 from . import cyberhand as native
-from . import footing
+from . import footing, fused
 from .body_tracking import Tracking
 from .common import plain, read, require, save, sha
 from .freeze import arrays, code, guard, hashes, write_arrays
@@ -20,10 +20,17 @@ def context(raw, folder, expected):
     info = read(folder / "scene.json")
     m = mj.MjModel.from_xml_path(str(folder / "scene.xml"))
     c = arrays(folder / "observed.npz")
-    c.update(
-        upper_body_prior=footing.load(raw, c),
-        body_objective=Tracking(body.load(raw, c)),
-    )
+    obs = body.load(raw, c)
+    if info.get("motionReference") == "fused":
+        require(
+            not obs["metadata"]["wrist_diagnostic_only"]
+            and np.array_equal(c["hand21_world_m"][:, :, 0], obs["joints"][:, 20:22]),
+            "Disconnected fused wrist",
+        )
+        prior = fused.upper_body(obs)
+    else:
+        prior = footing.load(raw, c)
+    c.update(upper_body_prior=prior, body_objective=Tracking(obs))
     ref = arrays(folder / "reference.npz")
     sensors = arrays(folder / "sensor.npz")
     return info, m, c, ref, sensors

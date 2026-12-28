@@ -1,4 +1,4 @@
-"""Fit bounded finger joints to existing 21-point optical observations."""
+"""Fit bounded finger joints to the selected 21-point hand observations."""
 
 from __future__ import annotations
 

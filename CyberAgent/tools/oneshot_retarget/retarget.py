@@ -1,4 +1,4 @@
-"""Retarget smoothed source keypoints while preserving missing observations.
+"""Retarget measured hand keypoints while preserving missing observations.
 
 Each call creates independent hand IK solvers. Only source-valid,
 exact observations enter the solve. Missing and repeated samples keep NaN
@@ -15,7 +15,7 @@ SOURCE = INPUTS / "derived/optical/hands.npz"
 SOURCE_FRAMES = 7357
 
 
-def load_ik(first, end):
+def load_ik(first, end, *, source_path=None):
     """Return ik[N,44,7], joints[N,2,21], tips[N,2,5,3], ik_valid[N,2].
 
     Link poses use metres, world XYZ and WXYZ quaternions in the source world
@@ -28,7 +28,9 @@ def load_ik(first, end):
         or not 0 <= first < end <= SOURCE_FRAMES
     ):
         raise ValueError("Expected a positive in-range source interval")
-    with np.load(SOURCE, allow_pickle=False) as source:
+    with np.load(
+        SOURCE if source_path is None else source_path, allow_pickle=False
+    ) as source:
         points = source["hand21_world_m"]
         valid = source["valid"]
         exact = source["exact"]
@@ -37,7 +39,7 @@ def load_ik(first, end):
             or valid.shape != (SOURCE_FRAMES, 2)
             or exact.shape != (SOURCE_FRAMES,)
         ):
-            raise ValueError("Unexpected smoothed hand source dimensions")
+            raise ValueError("Unexpected hand source dimensions")
         if valid.dtype.kind != "b" or exact.dtype.kind != "b":
             raise ValueError(
                 "Expected boolean source validity and exact-observation masks"
@@ -64,7 +66,7 @@ def load_ik(first, end):
                 or not np.isfinite(pose).all()
                 or not np.isfinite(tips).all()
             ):
-                raise ValueError("Nonfinite smoothed-keypoint IK result")
+                raise ValueError("Nonfinite hand IK result")
             if np.any(solver.q < solver.lo - 1e-9) or np.any(
                 solver.q > solver.hi + 1e-9
             ):

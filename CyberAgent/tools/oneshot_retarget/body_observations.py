@@ -1,4 +1,4 @@
-"""Freeze capture-world SMPL-X body observations; never provide hand targets."""
+"""Freeze the SMPL-X body and its shoulder/elbow observation quality."""
 
 import hashlib
 import io
@@ -29,6 +29,12 @@ LINEAGE = {
     "footing": "97c10cc595e30a8eac4b0b55f52f0703370f073991dc7c5ab6c9fccf816ccbaa",
     "captureCamera": "9aaa1127bde1056ab70bd41b5a34a99463cb098873d72fbf10c652d9a684aa6a",
 }
+
+PAIRED_PINS = {
+    "body_hand_smplx.npz": LINEAGE["fusion"],
+    "sensors.npz": "465a0d479c2bd8452b7b331b8cbb7f20e7dcb9e2b0e7a391e9b70db3f87984a2",
+}
+PAIRED_LINEAGE = {k: LINEAGE[k] for k in ("fusion", "captureCamera")}
 
 JOINTS = (
     "pelvis left_hip right_hip spine1 left_knee right_knee spine2 left_ankle "
@@ -139,28 +145,33 @@ def _source():
         "Unexpected capture body provenance",
     )
     with np.load(io.BytesIO(raw["capture.npz"]), allow_pickle=False) as z:
-        joints = z["joints55_world_m"][:, :22].copy()
-        original = z["original_hand_exposure"]
-        errors = z["arm_4cam_reproj_err_px"]
-        _require(
-            original.shape == (COUNT,)
-            and original.dtype.kind == "b"
-            and errors.shape == (COUNT, 4, 6),
-            "Unexpected arm observation masks",
-        )
-        data = dict(
-            joints=joints,
-            source_frame=z["source_frame"].copy(),
-            timestamps_ns=z["timestamps_ns"].copy(),
-            cam=z["T_world_cam0"].copy(),
-            original_exposure=original.copy(),
-            joint_valid=np.isfinite(joints).all(-1),
-            **_quality(errors, joints, original),
-        )
-        _require(
-            np.array_equal(z["capture_frame_index"], data["source_frame"] + 129),
-            "Changed original capture offset",
-        )
+        return _observations(z, z)
+
+
+def _observations(fit, z):
+    """Extract only the first 22 joints, using camera metadata on the same clock."""
+    joints = fit["joints55_world_m"][:, :22].copy()
+    original = z["original_hand_exposure"]
+    errors = fit["arm_4cam_reproj_err_px"]
+    _require(
+        original.shape == (COUNT,)
+        and original.dtype.kind == "b"
+        and errors.shape == (COUNT, 4, 6),
+        "Unexpected arm observation masks",
+    )
+    data = dict(
+        joints=joints,
+        source_frame=z["source_frame"].copy(),
+        timestamps_ns=fit["timestamps_ns"].copy(),
+        cam=z["T_world_cam0"].copy(),
+        original_exposure=original.copy(),
+        joint_valid=np.isfinite(joints).all(-1),
+        **_quality(errors, joints, original),
+    )
+    _require(
+        np.array_equal(z["capture_frame_index"], data["source_frame"] + 129),
+        "Changed original capture offset",
+    )
     _validate(data)
     coverage = data["observed_views"]
     metadata = dict(
@@ -218,11 +229,12 @@ def _verified(root):
         "Missing/incomplete frozen body observations; refusing implicit creation",
     )
     meta = json.loads((folder / "body.json").read_bytes())
+    paired = meta.get("motionReference") == "fused"
     _require(
         meta.get("schema") == SCHEMA
         and meta.get("frames") == COUNT
-        and meta.get("input_hashes") == PINS
-        and meta.get("lineage") == LINEAGE
+        and meta.get("input_hashes") == (PAIRED_PINS if paired else PINS)
+        and meta.get("lineage") == (PAIRED_LINEAGE if paired else LINEAGE)
         and meta.get("joint_names") == JOINTS,
         "Frozen body observations have different fixed provenance",
     )
@@ -233,7 +245,7 @@ def _verified(root):
     return folder
 
 
-def pin(root):
+def pin(root, *, paired=None):
     """Freeze once; existing two-file snapshots need no external source."""
     folder = _folder(root)
     present = [(folder / name).exists() for name in ("body.npz", "body.json")]
@@ -242,7 +254,18 @@ def pin(root):
         "Incomplete frozen body observations; never overwrite",
     )
     if not any(present):
-        data, meta = _source()
+        if paired is None:
+            data, meta = _source()
+        else:
+            fit, clock = paired
+            data, meta = _observations(fit, clock)
+            meta["motionReference"] = "fused"
+            meta["input_hashes"] = PAIRED_PINS
+            meta["lineage"] = PAIRED_LINEAGE
+            meta["wrist_use"] = (
+                "Paired SMPL-X wrists seed the arm IK and coincide with the hand roots."
+            )
+            meta["exclusions"].remove("hand replacement")
         folder.mkdir(parents=True, exist_ok=True)
         with (folder / "body.npz").open("xb") as stream:
             np.savez_compressed(stream, **data)
@@ -251,6 +274,12 @@ def pin(root):
             json.dump(meta, stream, indent=2, allow_nan=False)
             stream.write("\n")
     folder = _verified(root)
+    meta = json.loads((folder / "body.json").read_bytes())
+    _require(
+        meta.get("motionReference", "optical")
+        == ("fused" if paired is not None else "optical"),
+        "Frozen body belongs to another motion source",
+    )
     return dict(
         schema=SCHEMA,
         hashes={name: _sha(folder / name) for name in ("body.npz", "body.json")},
@@ -287,12 +316,16 @@ def load(root, c):
         "Body capture-world camera mismatch",
     )
     out = {key: value[take].copy() for key, value in data.items()}
+    paired = (
+        json.loads((folder / "body.json").read_bytes()).get("motionReference")
+        == "fused"
+    )
     out["metadata"] = dict(
         schema=SCHEMA,
         coordinates="Capture world metres, Z up",
         estimate=True,
-        wrist_diagnostic_only=True,
-        no_hand_replacement=True,
+        wrist_diagnostic_only=not paired,
+        no_hand_replacement=not paired,
         quality_uses_shoulder_elbow_not_wrist=True,
         confidence_requires_exact_mask=True,
     )

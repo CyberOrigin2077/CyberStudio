@@ -40,17 +40,14 @@ def hashes(folder):
 def guard(allowed):
     """Reject Python-side reads from earlier runs, even when imported indirectly."""
     workspace = WORK.resolve()
-    evaluations = {
-        (WORK / "evaluation" / name).resolve()
-        for name in ("f501_observed_evaluation.json", "f501_cyberhand_reference.json")
-    }
+    evaluations = (WORK / "evaluation").resolve()
     sources = tuple(d.resolve() for d in allowed)
 
     def watch(event, args):
         if event == "open" and isinstance(args[0], (bytes, str)):
             file = args[0]
             p = Path(file.decode() if isinstance(file, bytes) else file).resolve()
-            if p in evaluations or (
+            if p.is_relative_to(evaluations) or (
                 p.is_relative_to(workspace)
                 and not any(p == d or p.is_relative_to(d) for d in sources)
             ):
@@ -112,6 +109,8 @@ def prepare(job):
         },
     )
     info = dict(names=names, frames=c["n"], fits=fits, handModel=native.MODEL)
+    if c["motion_reference"] == "fused":
+        info["motionReference"] = "fused"
     if "phases" in c:
         info["stackRegistration"] = dict(
             schema="christmas_four_body_stack_v1",
@@ -136,7 +135,10 @@ def freeze(raw, dest, jobs):
         "Source changed",
     )
     require(ledger.get("handModel") == native.MODEL, "Expected Apollo CyberHand inputs")
-    require(inputs() == ledger["inputs"], "Input hashes changed")
+    require(
+        inputs(ledger.get("motionReference", "optical")) == ledger["inputs"],
+        "Input hashes changed",
+    )
     modules = code()
     require(
         modules == ledger["code"],

@@ -6,6 +6,11 @@ actuators come from the supplied robot XML and hand meshes. A run fits the
 observations, plans within each clip, executes in MuJoCo and independently
 replays the commands before sealing the results.
 
+For V12.16 pass `--motion-reference fused` to both preparation and planning.
+The solver takes both hands and the upper body from one supplied SMPL-X
+fit. The verifier and replay use that same source. Omitting this option
+preserves the optical input workflow.
+
 The [F501 guide](tools/oneshot_retarget/README.md) describes the required
 external data, preparation, commands, acceptance checks and limitations.
 Use a fresh Python 3.13 environment on Linux. From this directory, run

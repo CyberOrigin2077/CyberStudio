@@ -369,9 +369,10 @@ def torques(layout, c, group):
     return bias
 
 
-def approach(layout, grips, pose, w, q, engage, active):
+def approach(layout, grips, pose, observed, w, q, engage, active):
     """Clear the other hand axially before withdrawing along the wrist side."""
     t = np.arange(len(w))
+    axial_gap, radial_gap = 0.060, 0.120
     for g in grips:
         h = g.h
         R = rotation(pose[:, 3:])
@@ -384,11 +385,19 @@ def approach(layout, grips, pose, w, q, engage, active):
         passon = roles.distance(t, other.info["windows"]) == 0
         active_transfer = (dist > 0) & (dist <= 21) & passon
         outward = normalized(g.wrist[:3] * [1, 1, 0])
-        shift = 0.060 * handed * ramp((dist - 2) / 6)
-        radial = 0.12 * ramp((dist - 6) / 10)
+        shift = axial_gap * handed * ramp((dist - 2) / 6)
+        radial = radial_gap * ramp((dist - 6) / 10)
         point = ctr + R.apply(np.outer(radial, outward) + np.outer(shift, [0, 0, 1]))
         f = active_transfer * (1 - ramp((dist - 15) / 6))
         w[:, h, :3] += f[:, None] * (point - w[:, h, :3])
+        # Once the fingers clear the other hand, a free wrist need not
+        # follow the load. Keep the axial + radial clearance allowance,
+        # fading any larger detour back toward the measured reach.
+        delta = observed[:, h, :3] - w[:, h, :3]
+        length = np.maximum(np.linalg.norm(delta, axis=1), 1e-5)
+        free = passon * ramp((dist - 8) / 8)
+        excess = np.maximum(0, 1 - (axial_gap + radial_gap) / length)
+        w[:, h, :3] += (free * excess)[:, None] * delta
         opening = g.q + np.outer(1.35 * ramp((dist - 0.5) / 4), g.opening)
         q[:, h] += f[:, None] * (opening - q[:, h])
         q[:, h] = q[:, h].clip(layout.lo[h] + 0.035, layout.hi[h] - 0.035)

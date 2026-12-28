@@ -252,6 +252,15 @@ def carry(m, c, target, fits):
     pinch = np.median(oppose[a : a + 6], axis=0)
     offset_handle = abs(side) > 0.1 * extent[major]
     if offset_handle:
+        # Near a vertical pinch, a few millimetres of finger retargeting
+        # can rotate a projected handle by a quarter turn. Use the observed
+        # thumb and opposing fingers to identify an underhand grasp.
+        valid = c["ik_valid"][a : a + 6, h]
+        digits = c["hand21_world_m"][a : a + 6, h][valid]
+        if len(digits) >= 3:
+            observed = np.median(digits[:, 4] - digits[:, [8, 12]].mean(1), axis=0)
+            if np.linalg.norm(observed[:2]) < abs(observed[2]):
+                pinch = observed
         attitude = handle_frame(attitude, side, major, w[a] - finger[a], pinch)
     # Dampen the uncertain slant near each observed support. At the end of a
     # sustained hold no fictitious support or final release is added.

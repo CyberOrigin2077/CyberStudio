@@ -85,7 +85,7 @@ def test_triangulation_uses_camera_extrinsics_and_accepted_matches(
                 extrinsic=dict(T_self_ref_flat=extrinsic.ravel().tolist()),
             )
         )
-    dest = tmp_path / "derived/optical"
+    dest = tmp_path / "capture"
     dest.mkdir(parents=True)
     (dest / "camera_params.json").write_text(json.dumps(dict(cameras=calibrations)))
     monkeypatch.setattr(scene, "WORK", tmp_path)

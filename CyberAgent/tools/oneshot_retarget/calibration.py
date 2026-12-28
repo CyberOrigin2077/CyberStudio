@@ -9,7 +9,9 @@ from functools import lru_cache
 
 import numpy as np
 
+from . import body_observations as body
 from . import cyberhand as native
+from . import fused
 from .common import read, require, sha
 from .paths import INPUTS as WORK
 from .scene import activity
@@ -22,6 +24,9 @@ DIGEST = "3abbcf3b258ba53e4b8c21fdf3eea87e64771189915e756608f7157c51916746"
 NATIVE_REFERENCE = WORK / "evaluation/f501_cyberhand_reference.json"
 
 NATIVE_DIGEST = "1ab9cfdf041c31cdb926d79869947c4f8825558138109bfdc8c4417a99ea9a7a"
+
+FUSED_REFERENCE = WORK / "evaluation/f501_fused_reference.json"
+FUSED_DIGEST = "631b1cf185478a2a03e98d7248c09053adf1a98089808d513fc0d7b9968507d3"
 
 HAND_FIELDS = (
     "valid",
@@ -54,15 +59,17 @@ def fingerprint(ref, joint, changes):
     return out.hexdigest()
 
 
-@lru_cache(maxsize=1)
-def capture():
-    path = WORK / "derived/glove/data.npz"
+@lru_cache(maxsize=2)
+def capture(paired=False):
+    path = fused.SENSORS if paired else WORK / "derived/glove/data.npz"
     require(sha(BENCHMARK) == DIGEST, "Changed evaluation protocol")
     benchmark = read(BENCHMARK)
     require(
         benchmark["schema"] == "f501_observed_evaluation_v1"
         and len(benchmark["windows"]) == 22
-        and sha(path) == benchmark["gloveSha256"],
+        and benchmark["gloveSha256"] == fused.GLOVE_SHA
+        and sha(path)
+        == (body.PAIRED_PINS["sensors.npz"] if paired else benchmark["gloveSha256"]),
         "Different glove evidence",
     )
     with np.load(path, allow_pickle=False) as data:
@@ -94,7 +101,10 @@ def measured(load, age, spans):
 
 
 def calibration(key, ref, info):
-    windows, load, age, changes = capture()
+    mode = info.get("motionReference", "optical")
+    require(mode in ("optical", "fused"), "Unknown motion reference")
+    paired = mode == "fused"
+    windows, load, age, changes = capture(paired)
     lock = windows[key]
     a, b = lock["exposures"]
     require(b - a == info["frames"], "Different physical clock")
@@ -103,11 +113,22 @@ def calibration(key, ref, info):
     ref = dict(ref, glove_on=on)
     change = changes[a:b]
     require(info.get("handModel") == native.MODEL, "Expected an Apollo CyberHand scene")
-    # Always use the native hand fingerprint with the locked observation windows.
-    require(sha(NATIVE_REFERENCE) == NATIVE_DIGEST, "Different native reference")
-    pin = read(NATIVE_REFERENCE)
+    # Only the hand targets differ. Exposure windows, masks and thresholds stay fixed.
+    path = FUSED_REFERENCE if paired else NATIVE_REFERENCE
     require(
-        pin["schema"] == "f501_cyberhand_reference_v1"
+        sha(path) == (FUSED_DIGEST if paired else NATIVE_DIGEST),
+        "Different native reference",
+    )
+    pin = read(path)
+    if paired:
+        require(
+            pin["fusionSha256"] == body.LINEAGE["fusion"]
+            and pin["captureSha256"] == body.PINS["capture.npz"],
+            "Changed fused body or clock",
+        )
+    require(
+        pin["schema"]
+        == ("f501_fused_reference_v1" if paired else "f501_cyberhand_reference_v1")
         and pin["benchmarkSha256"] == DIGEST
         and pin["robotSha256"] == native.XML_SHA
         and pin["handMeshesSha256"] == native.MESH_SHA

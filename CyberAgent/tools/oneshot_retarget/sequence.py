@@ -2,6 +2,7 @@
 
 import mujoco as mj
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
 from .common import require
@@ -37,7 +38,7 @@ def segments(c):
     return stages
 
 
-def flight(trajectory, a, b, dt, *, sag=None):
+def flight(trajectory, a, b, dt, *, sag=None, footprint=None):
     """Carry a stack clear of its shelves, settling slowly before release.
 
     A few millimetres of vertical hand noise must not bounce the entire
@@ -68,6 +69,23 @@ def flight(trajectory, a, b, dt, *, sag=None):
         y[:, 2] += blend * (start + settle - y[:, 2])
         y[:, :2] += blend[:, None] * (y[b, :2] - y[:, :2])
         weight *= 1 - blend
+        if footprint is not None:
+            # A noisy height trace can dip back through the support, even
+            # after the initial lift. Hold clearance while the footprints
+            # overlap, then descend on the already modelled landing path.
+            span = max(1e-6, max(footprint[:2]))
+            z = y[:, 2]
+            for j, progress in (
+                (a, ramp((t - a) / duration)),
+                (b, ramp((b - t - 4) / (1.6 * duration))),
+            ):
+                travel = np.linalg.norm(trajectory[:, :2] - trajectory[j, :2], axis=1)
+                near = 1 - ramp((travel / span - 0.4) / 0.6)
+                if j == b:
+                    near *= 1 - blend
+                z += near * np.maximum(0, trajectory[j, 2] + 0.008 * progress - z)
+            free = ramp((t - a) / duration) * ramp((b - t) / duration)
+            z += free * (gaussian_filter1d(z, duration / 6, mode="nearest") - z)
     R = rotation(y[:, 3:])
     delta = (R[b].inv() * R).as_rotvec()
     y[:, 3:] = quat(R[b] * Rotation.from_rotvec(delta * weight[:, None]))
@@ -150,6 +168,15 @@ def integrated_positions(m, cmd, expected):
     for i, d in ticks(m, cmd, expected):
         arr[i] = d.qpos
     return arr
+
+
+def passive_contacts(c, result):
+    """Identify fingers striking a carried layer instead of its supporting grip."""
+    if "payloads" not in c:
+        return []
+    passive = c["timeline"][:, 0] < 0
+    normal = result["object_region_n"][:, passive].sum(axis=(1, 3))
+    return np.flatnonzero((normal >= 0.05).any(axis=1)).tolist()
 
 
 def loss_frames(m, c, layout, cmd, expected):

@@ -24,7 +24,7 @@ ROOT = INPUTS / "assets/Apollo_CyberHand"
 XML_SHA = "2cbd5e548c2076400850363b56140f8c231fbcbb1f876076b965c196022c80d1"
 
 # The second pinned export differs only in the MJCF root's display name.
-# Keep the vendor digest as the identity of the optical reference protocol.
+# Both motion protocols use the vendor digest for the robot identity.
 LABELED_XML_SHA = "41a2e60a6afb132c015a5a916ba952ec42af08066cf86105560df54787365899"
 ROBOT_EXPORTS = (XML_SHA, LABELED_XML_SHA)
 

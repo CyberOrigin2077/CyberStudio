@@ -2,7 +2,7 @@
 
 The calibrated source skeleton and the bounded model differ in proportions.
 Retarget the trunk frame and arm directions before constructing point errors.
-Never use the fused hand as a target or change the native robot dimensions.
+This objective uses the trunk and arms. Hand targets are fitted separately.
 """
 
 import numpy as np

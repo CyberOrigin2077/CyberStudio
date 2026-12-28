@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberstudio"
-version = "0.4.0+oneshot.1"
+version = "0.4.0+oneshot.2"
 description = "F501 retargeting, independent MuJoCo verification and replay for Apollo CyberHand"
 readme = "README.md"
 requires-python = ">=3.11"

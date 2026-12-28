@@ -20,6 +20,7 @@ from . import motion_screen as motion
 from .calibration import (
     BENCHMARK,
     DIGEST,
+    FUSED_DIGEST,
     NATIVE_DIGEST,
     calibration,
 )
@@ -275,6 +276,15 @@ def main(scenes, runs, out, jobs):
         and plan["version"] == mj.__version__,
         "Incomplete or different generation",
     )
+    sources = {
+        read(scenes / key / "scene.json").get("motionReference", "optical")
+        for key in windows
+    }
+    require(
+        len(sources) == 1 and sources <= {"fused", "optical"},
+        "Mixed or unknown motion references",
+    )
+    paired = sources == {"fused"}
     modules = code()
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         rows = list(
@@ -318,7 +328,8 @@ def main(scenes, runs, out, jobs):
             dict(
                 run=sha(runs / "ready.json"),
                 benchmarkSha256=DIGEST,
-                handReferenceSha256=NATIVE_DIGEST,
+                **(dict(motionReference="fused", version="V12.16") if paired else {}),
+                handReferenceSha256=FUSED_DIGEST if paired else NATIVE_DIGEST,
                 code=modules,
                 counts=counts,
                 rows=rows,

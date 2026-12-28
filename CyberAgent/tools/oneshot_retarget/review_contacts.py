@@ -136,9 +136,11 @@ class ContactForces:
         )
 
 
-def contact_data(model, cmd, obs, result, names):
+def contact_data(model, cmd, obs, result, names, *, sensors=None):
     """Pack frame/hand totals and 11 channels, plus each object's contact centers."""
-    with np.load(WORK / "derived/glove/data.npz", allow_pickle=False) as capture:
+    with np.load(
+        sensors or WORK / "derived/glove/data.npz", allow_pickle=False
+    ) as capture:
         samples, load = glove_samples(obs, capture)
     expected = result["digit_mean"]
     force = result["object_region_n"]
