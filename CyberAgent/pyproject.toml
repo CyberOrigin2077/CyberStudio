@@ -4,26 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberstudio"
-version = "0.4.0"
-description = "Give your AI agent a body: two Virtual CyberDex hands, a skill hub and a practice loop, over MCP."
+version = "0.4.0+oneshot.1"
+description = "F501 retargeting, independent MuJoCo verification and replay for Apollo CyberHand"
 readme = "README.md"
-requires-python = ">=3.9"
-dependencies = []
-
-[project.optional-dependencies]
-# The physics level (`cyberstudio play`) steps a contact simulation. Everything else needs nothing.
-# A contact simulation is repeatable on one MuJoCo release, so the release that recorded the shipped runs is pinned.
-# It needs Python 3.11; an older Python gets the newest release it can run, and CyberStudio says that it differs.
-physics = ["numpy", "mujoco==4.2.0; python_version >= '3.11'", "mujoco; python_version < '3.11'"]
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
 
 [project.scripts]
 cyberstudio = "cyberstudio.cli:main"
+oneshot-retarget = "cyberstudio.cli:main"
 
-[tool.setuptools.packages.find]
-include = ["cyberstudio*"]
+[tool.setuptools]
+packages = ["cyberstudio", "oneshot_retarget"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"oneshot_retarget" = "tools/oneshot_retarget"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["tools/oneshot_retarget/requirements.txt"]}
 
 [tool.setuptools.package-data]
-cyberstudio = ["web/*.html", "web/assets/*", "web/assets/fonts/*", "web/assets/physics/*",
-               "web/assets/physics/live/*", "web/assets/physics/live/**/*",
-               "web/assets/scribe/*", "web/assets/scene/*", "web/assets/f501/*", "web/assets/salon/*", "web/assets/salon/utils/*", "web/assets/play/*", "web/assets/play/frames/*", "web/assets/attributes/*",
-               "play/levels/*/*", "play/levels/*/entries/*", "memory/skills/*/*", "memory/chains/*", "hub/index.json", "hub/*/*", "seasons/*/season.json", "seasons/*/entries/*.json"]
+cyberstudio = ["hub/index.json", "web/assets/three.bundle.js", "web/assets/salon/THREE-LICENSE.txt"]
+"oneshot_retarget" = ["web/index.html", "web/view.css", "web/view.js", "README.md", "requirements.txt"]

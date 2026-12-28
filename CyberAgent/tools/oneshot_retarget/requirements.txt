@@ -1,4 +1,4 @@
-# Tested with CPython 3.13 on Linux, independent of the CyberAgent CLI.
+# Tested with CPython 3.13 on Linux.
 mujoco==4.2.0
 numpy==2.4.4
 scipy==1.17.1

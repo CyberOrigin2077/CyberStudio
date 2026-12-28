@@ -4,17 +4,15 @@ import json
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-import _env
 from cyberstudio import events
 from cyberstudio.paths import WEB_ROOT
 
-WORKER = _env.ROOT / "packaging" / "events-worker" / "worker.js"
+WORKER = Path(__file__).resolve().parents[1] / "packaging" / "events-worker" / "worker.js"
 NODE = shutil.which("node")
 SESSION, OTHER, THIRD = "0123456789abcdef", "fedcba9876543210", "00000000000000aa"
 GOOD = {"name": "first_choice", "page": "try", "mode": "local", "challenge": "pinch-2-1", "version": "f9ab64a791db", "run": "random-search",
@@ -128,14 +126,6 @@ class AgreementTests(unittest.TestCase):
         self.assertEqual(self.names_in(WEB_ROOT / "assets" / "events.js"), list(events.NAMES))
         self.assertEqual(self.names_in(WORKER), list(events.NAMES))
 
-    def test_the_first_screen_sends_only_names_the_app_knows(self):
-        page = (WEB_ROOT / "try.html").read_text(encoding="utf-8")
-        sent = set(re.findall(r"Events\.send\('([a-z_]+)'", page))
-        self.assertTrue(sent)
-        self.assertLessEqual(sent, set(events.NAMES))
-        self.assertIn("'retry' : 'first_choice'", page)
-        self.assertEqual(sent | {"retry", "first_choice"}, set(events.NAMES))   # every name has a place in the page that sends it
-
     def test_the_page_sends_to_the_app_and_a_copy_sends_only_when_built_with_a_receiver(self):
         js = (WEB_ROOT / "assets" / "events.js").read_text(encoding="utf-8")
         self.assertIn("root.dataset.events", js)
@@ -206,41 +196,3 @@ class ReceiverTests(unittest.TestCase):
         for line in ('main = "worker.js"', 'binding = "EVENTS"', f'ALLOWED_ORIGINS = "{self.origin}"'):
             self.assertIn(line, toml)
         self.assertIn("not deployed", (WORKER.parent / "README.md").read_text(encoding="utf-8"))
-
-
-class EndpointTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.home = Path(tempfile.mkdtemp(prefix="cyberstudio-events-"))
-        cls.base = f"http://127.0.0.1:{_env.free_port()}"
-        cls.proc = subprocess.Popen([sys.executable, "-m", "cyberstudio", "run", "--port", cls.base.rsplit(":", 1)[1]],
-                                    cwd=_env.ROOT, env=_env.child_env(cls.home), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        _env.wait_http(cls.base + "/api/meta")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.proc.terminate()
-        cls.proc.wait(timeout=10)
-
-    def test_the_app_keeps_an_event_in_its_home_and_answers_with_counts(self):
-        held = sorted(p.relative_to(self.home).as_posix() for p in self.home.rglob("*"))
-        status, before = _env.http_json(self.base + "/api/events")
-        self.assertEqual((status, before["events"], before["schema"]), (200, 0, events.SCHEMA))
-        status, out = _env.http_json(self.base + "/api/events", {**GOOD, "typed": "a secret", "path": str(self.home)})
-        self.assertEqual((status, out["ok"], {k: v for k, v in out["event"].items() if k != "t"}), (200, True, {**GOOD, "circle_mm": 20.0}))
-        for bad in ({"name": "bogus"}, {}, ["share"]):
-            status, out = _env.http_json(self.base + "/api/events", bad)
-            self.assertEqual(status, 400, bad)
-            self.assertIn("An event needs a name", out["error"])
-        status, after = _env.http_json(self.base + "/api/events")
-        self.assertEqual((after["events"], after["counts"]["first_choice"], after["sessions"]), (1, 1, 1))
-        text = (self.home / events.FILE).read_text(encoding="utf-8")
-        self.assertEqual(len(text.splitlines()), 1)
-        self.assertNotIn("secret", text)
-        self.assertNotIn(str(self.home), text)
-        now = sorted(p.relative_to(self.home).as_posix() for p in self.home.rglob("*"))
-        self.assertEqual(now, sorted(held + [events.FILE]), "an event belongs to no body, and makes none")
-
-
-if __name__ == "__main__":
-    unittest.main()

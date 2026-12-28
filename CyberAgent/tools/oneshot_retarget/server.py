@@ -156,7 +156,12 @@ def handler(routes, video):
 def serve(folder, port):
     routes = replay_paths(folder)
     ui = PACKAGE / "web"
-    bundle = PACKAGE.parents[1] / "cyberstudio/web/assets/three.bundle.js"
+    # In a checkout tools/ sits next to cyberstudio/. In a wheel both
+    # Python packages share the same parent directory.
+    root = PACKAGE.parent
+    if root.name == "tools":
+        root = root.parent
+    bundle = root / "cyberstudio/web/assets/three.bundle.js"
     for route, path in [
         ("/", ui / "index.html"),
         ("/view.css", ui / "view.css"),

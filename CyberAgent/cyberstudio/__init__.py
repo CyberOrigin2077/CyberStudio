@@ -1,2 +1,3 @@
-"""CyberStudio agent workspace: give your AI agent a body (two Virtual CyberDex hands, 23-DoF each)."""
-__version__ = "0.4.0"
+"""CyberStudio one-shot retargeting for Apollo CyberHand."""
+
+__version__ = "0.4.0+oneshot.1"

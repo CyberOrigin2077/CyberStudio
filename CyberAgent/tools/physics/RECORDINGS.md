@@ -1,10 +1,27 @@
-# Synchronized 3D recordings
+# Synchronized human recordings
 
-Run `git lfs pull` before serving or packaging this checkout. Object archives, Blender projects and scene bundles in the three catalogs use Git LFS. The playback files themselves are ordinary Git blobs. Run `python tools/physics/check_recordings.py` from the CyberAgent directory to check the motion buffers, model paths and download digests.
+These 30 recordings pair human observations with sampled 3D motion.
+The archive is independent of the Apollo CyberHand benchmark and is
+excluded from its wheel and from the input discovery path.
 
-Open `/physics/recordings?object=ivory-chopstick&view=recording&take=164907`. Drag on the right to orbit, Shift-drag to pan and scroll to zoom. Grip follows the hand. The transport controls affect both panes. The MP4 download retains the original composite layout. A browser without WebGL or gzip stream support uses that composite as a fallback.
+From `CyberAgent`, start the static viewer on loopback with
 
-The left pane crops the sensor views and tactile plot from the recording. Its media clock also selects a 3D sample and any available fill history. Short clips from the library include a real-time pass and a 4× slow replay. The 3D pane replays exported poses and surface meshes. Live object interaction runs separately.
+```bash
+python -m http.server 8047 --bind 127.0.0.1 --directory cyberstudio/web
+```
+
+Open [the recordings](http://127.0.0.1:8047/recordings.html) or link to
+[a specific take](http://127.0.0.1:8047/recordings.html?group=kitchen&take=164907).
+Drag on the right to orbit, Shift-drag to pan and scroll to zoom.
+Grip follows the recorded hand. Both panes use the media clock. The MP4
+download keeps the original composite layout. That video is also the
+fallback when 3D playback is unavailable.
+
+The regular Git files are sufficient for playback. Separate downloadable
+object archives, Blender projects and scene bundles use Git LFS. To check
+those downloads and their digests as well, run `git lfs pull` and then
+`python tools/physics/check_recordings.py` in an LFS-enabled checkout.
+See [NOTICE](../../../NOTICE) for the restrictions on recorded media.
 
 ## Archive format
 

@@ -1,1 +1,0 @@
-"""Dexterous cube reorientation task."""

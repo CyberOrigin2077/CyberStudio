@@ -1,6 +1,11 @@
 CyberStudio
 Copyright 2026 CyberOrigin
 
+The oneshot-retarget distribution changes the CLI, replay and documentation.
+The Apollo CyberHand robot package and the F501 retargeting inputs are
+provided separately by their respective owners. These licences do not
+extend to external inputs, models or results supplied by a user.
+
 This file says which licence covers which part of this repository, which
 parts are not licensed, and which third-party material the repository
 includes. Where this file and a README or a badge disagree, this file
@@ -14,13 +19,6 @@ Apache License, Version 2.0 (the file LICENSE)
 
   - The source code in CyberAgent/ and CyberMimic/, except the
     third-party code listed in section 4.
-  - The skill packages in CyberAgent/cyberstudio/hub/.
-  - The CyberDex hand model, in every form it has here:
-      CyberAgent/cyberstudio/web/assets/CyberDex.glb
-      CyberAgent/cyberstudio/web/assets/physics/hand_right.bin
-      CyberAgent/cyberstudio/web/assets/physics/hand_right.json
-      CyberAgent/cyberstudio/web/assets/physics/live/closeup/assets/hand.glb
-      CyberMimic/src/dex_supermimic/assets/resources/cyberdex_v1/
 
 Creative Commons Attribution 4.0 International (the file LICENSE-DATA)
 
@@ -29,7 +27,7 @@ Creative Commons Attribution 4.0 International (the file LICENSE-DATA)
     listed in section 2.
   - Media: the pictures and animations of the screens and of the
     simulation, except what is listed in section 2.
-  - Documentation: the README files, MILESTONES.md and docs/.
+  - Documentation: the README files and associated guides.
 
   To give credit, write "CyberStudio, by CyberOrigin", link to
   https://github.com/CyberOrigin2077/CyberStudio, and say whether you
@@ -39,7 +37,7 @@ Creative Commons Attribution 4.0 International (the file LICENSE-DATA)
 2. Not licensed
 ===============
 
-The files below are in the repository so that the screens work. No
+The following files are part of the existing recording archive. No
 licence is granted for them, and all rights are reserved. This section
 will change when their status is settled.
 
@@ -57,8 +55,6 @@ will change when their status is settled.
   CyberAgent/cyberstudio/web/assets/physics/ : the .mp4 and .jpg
     files of bottle, box, bread, eggplant, key, onset, plate, pour,
     scoop, spatula and plate-slide
-  docs/readme/ : the parts of the pictures and animations that show
-    this footage
 
 2.2 The recorded body surface
 
@@ -80,8 +76,8 @@ will change when their status is settled.
 3. Names and marks
 ==================
 
-Neither licence grants a right to the names and logos of CyberOrigin,
-CyberStudio and CyberDex, including
+Neither licence grants a right to the names and logos of CyberOrigin or
+CyberStudio, including
 CyberAgent/cyberstudio/web/assets/cyberorigin-logo.svg and
 cyberorigin-mark.svg. You may use the names to say where the material
 comes from.
@@ -98,27 +94,16 @@ In CyberMimic/
   - CyberMimic is derived from Dex-Supermimic
     (https://github.com/CumulusAlpha/Dex-Supermimic), which is published
     under the Apache License 2.0.
-  - src/dex_supermimic/tasks/dex_reorient/ and
-    src/dex_supermimic/tasks/pen_spin/ are adapted from wuji-mjlab, the
-    Wuji Hand RL Training Framework, Copyright 2026 Wuji Technology Co.,
-    Ltd., Apache License 2.0. Each folder carries its LICENSE and NOTICE.
-    The cube and pen assets in src/dex_supermimic/assets/resources/
-    belong to these tasks.
-  - packages/wuji-description/ and the Wuji hand models in
-    src/dex_supermimic/assets/resources/ are by Wuji Technology, MIT
-    License (packages/wuji-description/LICENSE).
-  - The training code builds on rsl-rl (BSD-3-Clause), mjlab
-    (Apache-2.0), MuJoCo Warp (Apache-2.0) and PyTorch (BSD-3-Clause).
-    They are installed as dependencies and are not copied here.
-  - The method follows SuperMimic (https://supermimic.github.io/). The
-    projects that CyberMimic thanks are listed in CyberMimic/README.md.
+  - The cube and pen helpers and resources in src/dex_supermimic/assets/
+    are adapted from wuji-mjlab, Copyright 2026 Wuji Technology Co., Ltd.,
+    Apache License 2.0. Their LICENSE and NOTICE files are retained in
+    src/dex_supermimic/tasks/dex_reorient/ and
+    src/dex_supermimic/tasks/pen_spin/.
+  - See the file headers of the training utilities for attribution to
+    SuperMimic (https://supermimic.github.io/).
 
 In CyberAgent/cyberstudio/web/assets/
 
-  - f501/body.bin holds the Apollo robot body (Apache License 2.0,
-    f501/LICENSE.apollo) and the Wuji Hand 2 by Wuji Technology (MIT
-    License, f501/LICENSE.wuji). Both were changed by reducing their
-    triangles.
   - three.bundle.js, and in salon/ the files three.js, GLTFLoader.js,
     RoomEnvironment.js and utils/BufferGeometryUtils.js: three.js, MIT
     License (salon/THREE-LICENSE.txt, and the notice in three.bundle.js).

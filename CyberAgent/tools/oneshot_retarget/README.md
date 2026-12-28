@@ -14,8 +14,10 @@ in this folder. The synthetic tests work without this input package.
 
 ## Run from a checkout
 
-Use Linux and CPython 3.13. Install the numerical environment separately from
-the CyberAgent CLI. The raw stereo video path also requires `ffmpeg` and
+Use Linux and CPython 3.13. You can install the CLI from the repository
+root with `python -m pip install ./CyberAgent` or use the source layout below.
+After installation, `python -m oneshot_retarget` and `oneshot-retarget` work
+from any directory. The raw stereo video path also requires `ffmpeg` and
 `ffprobe` on `PATH`. The tested version was FFmpeg 8.0.
 
 ```bash
