@@ -187,8 +187,9 @@ observations and geometry. The benchmark includes object-specific physical
 templates. Passing this cohort does not establish success on unseen tasks.
 
 For a fused run, expect `motionReference` to be `fused` and `version` to be
-`V12.16` in the report. The green replay skeleton and the motion check
-use the same fit. The independent optical hand toggle is absent. The
+`V12.16` in the report. Enable `Original body & hands` to see the green
+skeleton used for the motion check. The overlay starts hidden. Wrist paths
+are on by default. The independent optical hand toggle is absent. The
 review index only receives a release version after a successful
 `review --repeat` comparison of two independent runs.
 

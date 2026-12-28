@@ -581,7 +581,8 @@
       });
       for (const layer of layers) {
         layer.hands.forEach((paint, h) => paint(layer.data, i * 126 + h * 63, layer.toggle.checked));
-        layer.trails.visible = layer.toggle.checked && $("trail").checked;
+        // Wrist comparison stays available with the fitted skeleton hidden.
+        layer.trails.visible = $("trail").checked && (layer.data === fused || layer.toggle.checked);
       }
       wristDots.forEach((dot, h) => {
         dot.position.copy(groups[d.skeleton[h].root].position);

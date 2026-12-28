@@ -34,7 +34,7 @@
         <select id="mobile" aria-label="Clip"></select>
         <div class="tools" role="group" aria-label="View controls">
           <label id="bodyToggle" hidden title="Estimated body from the capture"
-            ><input id="estimate" type="checkbox" checked /><span id="bodyLabel" class="green"
+            ><input id="estimate" type="checkbox" /><span id="bodyLabel" class="green"
               >Estimated body</span
             ></label
           >
@@ -294,9 +294,9 @@
           </p>
           <p>
             Joint distances compare IK with the body estimate at the same instant. Hand motion is scored
-            separately. Wrist paths follow the visible layers. Orange marks the left hand and blue marks
-            the right. Dashed paths show estimated wrists, solid paths show MuJoCo. Missing observations
-            stay hidden. These controls only affect the display.
+            separately. Wrist paths stay visible when the fitted skeleton is hidden. Orange marks the
+            left hand and blue marks the right. Dashed paths show estimated wrists, solid paths show
+            MuJoCo. Missing observations stay hidden. These controls only affect the display.
           </p>
           <p id="ikNote" hidden>
             The IK skeleton shows the left side in orange, the right side in blue and the spine in green.
