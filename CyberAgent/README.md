@@ -365,6 +365,10 @@ The material table is `tools/physics/materials.py`, the probes are `tools/physic
 
 The plate study (`/slide`) is written by `tools/physics/slide.py` (MuJoCo and numpy, about 20 s). Without arguments it replays the fit from the files of the package. `--source <checkout of the CyberPhysics assets>` re-reads the coasting samples and the glove signals, and `--film <cases/plate/Full.mp4>` cuts the film into the two pictures of the screen (needs ffmpeg).
 
+The sphere rotation is `tools/physics/spin.py` (MuJoCo and numpy). A ball rests on the open hand, and every finger joint is sent `offset + a*sin(w*t) + b*cos(w*t)` with one frequency for the whole hand and no feedback: 63 numbers, kept as one byte each in `tools/physics/cyberdex/spin.json`. Without arguments the tool measures the committed controller: 13.9 turns about the vertical in 20 s, and the ball stays in the hand from 10 of 10 random starts within 3 mm and at friction 0.5 to 1.5. `--search` finds a controller again with CMA-ES (about 25 minutes on 12 cores), and `--film <mp4>` films it (needs ffmpeg). The task, the form of the controller and the measures follow [revo3-heuristic-learning](https://github.com/DavidLXu/revo3-heuristic-learning) (MIT), which does this on another hand. None of its code or models is used.
+
+This is a result about the simulator, not about the hand. The servo gains of the hand model are placeholders and the wrist is ideal. The 63 numbers fit this scene: the ball is lost at friction 0.45 and below, with a ball 2 mm smaller, with the palm tilted 10 degrees toward the wrist, and with a softer contact or more spin friction in the contact model. Halving or doubling the servo gains keeps the ball.
+
 ## Physics level
 
 `cyberstudio play` is the one place in this package where a policy of your own meets contact physics. It takes the pinch of the CyberPhysics screen (one three-finger grasp recorded from a person, moved onto one CyberDex hand) and runs it in MuJoCo on the processor of your machine. Your policy adds a correction to the joint targets of the recorded motion.
