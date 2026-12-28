@@ -86,6 +86,15 @@ class CopyTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8").replace(lines, "")
                 self.assertIsNone(left.search(text), f"{path.relative_to(self.out)}: {left.search(text)}")
 
+    def test_every_screen_leads_back_to_the_repository(self):
+        repo = "https://github.com/CyberOrigin2077/CyberStudio"
+        flow = (self.out / "assets" / "flow.js").read_text(encoding="utf-8")
+        self.assertIn(f"const REPO = '{repo}';", flow)
+        self.assertIn("id: 'flow-repo', href: REPO", flow)   # the title bar that most screens share
+        for route in pages.routes():
+            html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
+            self.assertTrue("Flow.header(" in html or f'href="{repo}"' in html, route)   # the bar, or a link of its own
+
     def test_third_party_code_is_copied_untouched(self):
         for path in (WEB_ROOT / "assets").rglob("vendor/*.js"):
             self.assertEqual((self.out / "assets" / path.relative_to(WEB_ROOT / "assets")).read_bytes(), path.read_bytes(), path.name)

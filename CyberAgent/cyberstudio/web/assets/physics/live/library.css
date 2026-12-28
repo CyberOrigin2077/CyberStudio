@@ -35,6 +35,8 @@
 .actions button:hover,#dismiss:hover {background:var(--pale);color:var(--ink)}
 .actions #help {width:auto;gap:9px;padding:0 9px;font-size:13px}
 .actions #help i {width:20px;height:20px}
+.actions #repo {display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:520;color:var(--ink-2);white-space:nowrap}
+.actions #repo:hover {background:var(--pale);color:var(--ink)}
 #focusMode {margin-left:21px;position:relative}
 #focusMode::before {content:'';height:18px;width:1px;background:var(--line);position:absolute;left:-13px}
 #focusMode[aria-pressed=true] {background:var(--ac-soft);color:var(--ac-hi)}

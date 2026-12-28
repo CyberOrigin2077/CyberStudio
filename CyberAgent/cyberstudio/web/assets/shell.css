@@ -63,6 +63,9 @@ header.top .stages .sep.dash { height: 0; background: none; border-top: 1px dash
 header.top .right { display: flex; align-items: center; gap: 6px; justify-self: end; }
 header.top .step { white-space: nowrap; padding: 6px 12px; }
 header.top .step.prev { color: var(--ink-3); padding: 6px 10px; }
+/* The way back to the repository. It is quiet: the buttons beside it lead on through the flow, this one leads out. */
+header.top .step.repo { background: none; border-color: transparent; color: var(--ink-3); padding: 6px 8px; }
+header.top .step.repo:hover { color: var(--ink); background: var(--fill); }
 
 /* Stage bar: where you are, the views of this stage, the tools of this view, and what kind of result it shows. */
 .viewbar { display: flex; align-items: center; gap: 14px; min-height: 36px; padding: 0 4px 0 8px; min-width: 0; }
@@ -95,4 +98,17 @@ header.top .step.prev { color: var(--ink-3); padding: 6px 10px; }
   .viewbar { flex-wrap: wrap; row-gap: 6px; }
 }
 @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
+/* Just before the stages move to a line of their own the bar is at its tightest: the stages stand closer, so that their names stay in view. */
+@media (min-width: 1081px) and (max-width: 1275px) and (min-height: 601px) {
+  header.top .stages a, header.top .stages .soon { padding-inline: 7px; gap: 6px; }
+  header.top .stages .pair a { padding-inline: 7px; }
+  header.top .stages .sep { width: 9px; }
+}
+/* On a phone the logo keeps its mark and drops the name, as the Objects screen does: the buttons need the room. */
+@media (max-width: 480px) {
+  header.top { column-gap: 8px; padding-left: 12px; }
+  header.top .co-logo { width: 25px; object-fit: cover; object-position: left center; }
+  header.top .right { gap: 4px; }
+  header.top .step.repo { padding-inline: 5px; }
+}
 @media (prefers-reduced-motion: reduce) { header.top .stages .sep.lit::after { animation: none; } }
