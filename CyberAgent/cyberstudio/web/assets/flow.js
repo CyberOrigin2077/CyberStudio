@@ -53,6 +53,8 @@
   // The page of the manual about a stage, or about one view of it. The first page when nothing is named.
   const DOCS = { data: 'modules/cyberdata/', scribe: 'modules/cyberscribe/', physics: 'modules/cyberphysics/', mimic: 'modules/cybermimic/', memory: 'modules/cybermemory/',
     play: 'tutorials/first-policy/', attributes: 'tutorials/attributes/', bench: 'modules/cyberagent/', arena: 'modules/arena/' };
+  // Where the Studio is published. A copy on a static host has no other way back to its source.
+  const REPO = 'https://github.com/CyberOrigin2077/CyberStudio';
   // Finger pads first, as the glove orders them. The simulation tells the five pads and the palm apart.
   const SITES = ['thumb', 'index', 'middle', 'ring', 'little', 'inner_palm', 'center_palm', 'outer_palm', 'palm_edge', 'palm_heel', 'thumb_base'];
   const SITE_NAMES = ['Thumb', 'Index', 'Middle', 'Ring', 'Little', 'Inner palm', 'Center palm', 'Outer palm', 'Palm edge', 'Palm heel', 'Thumb base', 'Palm'];
@@ -119,6 +121,7 @@
       ]),
       nav,
       el('div', { class: 'right' }, [
+        el('a', { class: 'btn step repo', id: 'flow-repo', href: REPO, rel: 'noopener', title: 'The source of CyberStudio on GitHub', text: 'GitHub' }),
         el('a', { class: 'btn step docs', id: 'flow-docs', href: '/manual/' + doc, title: doc ? 'The manual, at the page about this screen' : 'The manual: tutorials, guides and reference', text: 'Docs' }),
         back ? el('a', { class: 'btn step prev', id: 'flow-back', href: back.href, title: 'Back to ' + back.name, 'aria-label': 'Back to ' + back.name, text: '←' }) : null,
         next ? el('a', { class: 'btn btn-line step', id: 'flow-next', href: next[0].href, title: next.map(s => s.role).join(' · '), text: name(next) + ' →' })

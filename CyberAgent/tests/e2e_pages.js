@@ -13,6 +13,7 @@ const BASE = (process.env.BASE || 'http://127.0.0.1:8800/CyberStudio').replace(/
 const ROOT = new URL(BASE + '/').pathname.replace(/\/$/, '');   // the path the copy is served under, '' at the root of a host
 const OUT = process.env.OUT || path.join(os.tmpdir(), 'cyberstudio-e2e-pages');
 const HOST = new URL(BASE + '/').origin;                        // the public board is read from another host and is not part of the copy
+const REPO = 'https://github.com/CyberOrigin2077/CyberStudio';   // every screen names it: a copy has no other way back to its source
 const PORT = Number(process.env.CDP_PORT || 9467);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 fs.mkdirSync(OUT, { recursive: true });
@@ -80,8 +81,10 @@ const SCREENS = [
     await open(address);
     check(`${name} opens from the static copy`, await waitFor(ready, 60000), await ev(`document.body.dataset.ready || document.title`));
     check(`${name} carries the lines of the static copy`, await ev(`document.documentElement.dataset.static`) === (ROOT || '/'));
-    const links = await ev(`[...document.querySelectorAll('header.top a, #views a')].map(a => a.pathname).filter(p => !(p.startsWith('${ROOT}/') && p.endsWith('/'))).join(' ')`);
+    const links = await ev(`[...document.querySelectorAll('header.top a:not(#flow-repo), #views a')].map(a => a.pathname).filter(p => !(p.startsWith('${ROOT}/') && p.endsWith('/'))).join(' ')`);
     check(`${name} links to screens of the copy only`, links === '', links);
+    const back = await ev(`[...document.querySelectorAll('#flow-repo, #repo, #nav-github')].filter(a => a.getClientRects().length).map(a => a.href).join(' ')`);
+    check(`${name} leads back to the repository`, back === REPO, back);
     await sleep(1200);
     check(`${name} asks for nothing the copy lacks`, missing.length === 0, missing.slice(0, 4).join(' | '));
     await shot('pages_' + name.toLowerCase().replace(/[^a-z]+/g, '_'));
