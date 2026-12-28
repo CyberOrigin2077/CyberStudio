@@ -134,8 +134,9 @@ class Retarget:
     joint_names: List[str] = field(default_factory=list)
 
 
-def run(surface: f501.Surface, annotation: dict, scene: dict, contact_frames: np.ndarray) -> Retarget:
-    """`contact_frames` is (frames in window, 5) from the annotation: which finger pads are in contact."""
+def run(surface: f501.Surface, annotation: dict, scene: dict, contact_frames: np.ndarray, slow: float = SLOW) -> Retarget:
+    """`contact_frames` is (frames in window, 5) from the annotation: which finger pads are in contact.
+    `slow` stretches the reference clock; 1.0 keeps the speed of the recording."""
     side = annotation["grasp"]["hand"]
     f0, f1 = annotation["episode"]["frames"]
     fr = np.arange(f0, f1 + 1); n = len(fr)
@@ -420,7 +421,7 @@ def run(surface: f501.Surface, annotation: dict, scene: dict, contact_frames: np
 
     # 4) the reference at the control rate: slowed and smoothed, with the same three phases rebuilt on the smoothed
     #    motion, and the contact plan restored where the smoothing blurred it
-    T = (fr - fr[0]) * f501.STEP * SLOW
+    T = (fr - fr[0]) * f501.STEP * slow
     tt = np.arange(0, T[-1], DT); K = len(tt)
     Qs = gaussian_filter1d(Q, SMOOTH_FRAMES, axis=0, mode="nearest")
     qs = np.stack([np.interp(tt, T, Qs[:, j]) for j in range(Qs.shape[1])], 1)
@@ -491,7 +492,7 @@ def run(surface: f501.Surface, annotation: dict, scene: dict, contact_frames: np
                                    "note": "how far each touching fingertip moves over the piece between lift and release"},
         "reference_check": check,
         "palm_side_flipped": bool(flip[1, 1] < 0),
-        "reference": {"steps": K, "dt": DT, "duration_s": round(K * DT, 2), "slow": SLOW, "smooth_sigma_frames": SMOOTH_FRAMES,
+        "reference": {"steps": K, "dt": DT, "duration_s": round(K * DT, 2), "slow": slow, "smooth_sigma_frames": SMOOTH_FRAMES,
                       "press_mm": PRESS_M * 1000, "clear_mm": CLEAR_M * 1000},
     }
     return Retarget(side=side, frames=[int(f0), int(f1)], grasp_frames=[int(g0 + f0), int(g1 + f0)], t=tt, q=q, wrist=wrist_k, tips=tips_k, contact=contact,
@@ -506,7 +507,7 @@ def write_reference(rt: Retarget, scene: dict, path: Path, q_reached: np.ndarray
                 frame="F501 digital twin: metres, +Z up; wrist = palm_link pose [pos, quat wxyz]",
                 contact="glove tactile per finger pad, per frame (thumb to little)",
                 object_name=obj["name"], object_vertices=obj["vertices"], table_top_z=scene["table_top_z"],
-                slow=SLOW, smooth_sigma_frames=SMOOTH_FRAMES, episode="%s%05d" % (rt.side[0].upper(), rt.grasp_frames[0]),
+                slow=rt.report.get("reference", {}).get("slow", SLOW), smooth_sigma_frames=SMOOTH_FRAMES, episode="%s%05d" % (rt.side[0].upper(), rt.grasp_frames[0]),
                 window_s=[round(rt.frames[0] * f501.STEP, 3), round(rt.frames[1] * f501.STEP, 3)], source=source or "F501 %s, frames %d-%d" % (scene["segment"], *rt.frames))
     K = len(rt.t)
     arrays = {"t": rt.t, f"q_{rt.side}": rt.q.astype(np.float32),

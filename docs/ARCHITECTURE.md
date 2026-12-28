@@ -68,6 +68,8 @@ Five modules take one recording to something the Studio remembers. CyberPhysics 
 
 `tools/pipeline/run.py` runs the eight steps (load, annotate, retarget, replay, measure, fit, twin, deposit) on one sub-clip. It needs numpy, scipy and mujoco and reads the CyberDex model from `CyberMimic/`. The package itself stays standard-library only: it serves what the run wrote.
 
+`tools/pipeline/action_reference.py` is a study next to the chain, not a step of it. It turns the reference into the commands that make the position servos reach it (inverse dynamics, then iLQR over the whole trajectory, on the hand alone with contacts off) and replays them with the piece on the wrist servo of the hand model. It writes `out/action_<episode>.json` (`cyberstudio.action_reference/v1`) and the commands next to it, and nothing the Studio serves. `simenv.HandObjectEnv` takes the commands and the wrist gains as arguments; without them it is the shipped replay, step for step.
+
 `tools/pipeline/hands.py` and `steps.py` bring in the 22 steps from a delivered training package. Their runs are recorded rollouts of policies that were trained outside this repository, 20 of 22 steps; the weights are not here and the rollouts are not entries of the arena.
 
 The replay of the pinch is the retargeted reference followed by joint servos in CPU MuJoCo with no residual, so its evidence level is `teacher_replay`. The fit is a fit in simulation to one recording: it gives a lower bound on fingertip friction at an assumed mass, and the replay at the hand model's own friction stays the gate. A skill whose gates did not all pass cannot be deposited as a success: `cybermemory.validate_skill` refuses it.
