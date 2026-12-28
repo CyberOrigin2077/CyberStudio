@@ -8,7 +8,7 @@ from threading import Thread
 
 import pytest
 
-from oneshot_retarget import calibration, common, paths, server, view
+from oneshot_retarget import calibration, common, cyberhand, paths, server, view
 from oneshot_retarget.__main__ import execute, options
 
 
@@ -68,6 +68,7 @@ def review(folder):
         schema="f501_observed_review_v1",
         receipt="dummy",
         counts=dict(n=22),
+        handModel=cyberhand.review_model("1" * 64, cyberhand.XML_SHA),
         entries=[dict(track=name) for name in names],
     )
     common.save(folder / "index.json", index)
@@ -154,3 +155,52 @@ def test_local_http_seeking_and_replay_hashes(tmp_path):
 def test_malformed_or_unsatisfiable_video_ranges(value):
     with pytest.raises(ValueError):
         server.byte_range(value, 9)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        None,
+        {"motorsPerHand": 21},
+        {"fingerContacts": False},
+        {"robotSha256": "0" * 64},
+        {"handMeshesSha256": "0" * 64},
+        {"scenesSha256": "missing"},
+    ],
+)
+def test_replay_requires_the_native_model_even_with_valid_hashes(tmp_path, change):
+    ledger = review(tmp_path)
+    p = tmp_path / "index.json"
+    index = json.loads(p.read_bytes())
+    if change is None:
+        index.pop("handModel")
+    else:
+        index["handModel"].update(change)
+    p.write_text(json.dumps(index))
+    ledger[p.name] = common.sha(p)
+    (tmp_path / "ready.json").write_text(
+        json.dumps(dict(files=ledger, receipt="dummy"))
+    )
+    with pytest.raises(ValueError, match="CyberHand"):
+        server.replay_paths(tmp_path)
+
+
+def test_missing_hand_reference_stops_before_solving(tmp_path, monkeypatch):
+    inputs = tmp_path / "inputs"
+    evaluation = inputs / "evaluation"
+    evaluation.mkdir(parents=True)
+    (evaluation / "f501_observed_evaluation.json").touch()
+    original = paths.checked
+    monkeypatch.setattr(paths, "checked", lambda name: original(name, inputs))
+    dest = tmp_path / "trial"
+    with pytest.raises(FileNotFoundError, match="cyberhand_reference"):
+        execute(options(["run", "--inputs", str(inputs), "--output", str(dest)]))
+    assert not dest.exists()
+
+
+def test_review_identifies_the_exact_robot_export():
+    for digest in (cyberhand.XML_SHA, cyberhand.LABELED_XML_SHA):
+        model = cyberhand.review_model("7" * 64, digest)
+        assert model["robotSha256"] == digest
+        assert model["handMeshesSha256"] == cyberhand.MESH_SHA
+        assert model["motorsPerHand"] == 23 and model["fingerContacts"] is True

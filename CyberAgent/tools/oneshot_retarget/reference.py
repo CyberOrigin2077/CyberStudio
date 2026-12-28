@@ -5,24 +5,15 @@ and world fingertip errors are reported separately. Velocity uses adjacent
 valid frames only and is expressed in degrees per recording frame.
 """
 
-from functools import lru_cache
-from xml.etree import ElementTree as ET
-
 import mujoco as mj
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from . import cyberhand as f501_cyberhand
-from .hand_ik import SOURCE
-
-
-@lru_cache(maxsize=2)
-def _source_joint_names(side):
-    tree = ET.parse(SOURCE / "mjcf" / (side + ".xml"))
-    return tuple(j.get("name") for j in tree.find("worldbody").iter("joint"))
+from .cyberhand import validate_layout
 
 
 def _layout(m):
+    validate_layout(m)
     roots, joints, sites, segments = [], [], [], []
     for h, side in enumerate(("left", "right")):
         roots.append(int(m.joint(side + "_base_free").qposadr[0]))
@@ -84,17 +75,10 @@ def make_reference(m, c, active):
     )
     d = mj.MjData(m)
     correction = Rotation.from_euler("x", 90, degrees=True)
-    for h, side in enumerate(("left", "right")):
-        names = (
-            f501_cyberhand.names(side)[2:] if m.nu == 46 else _source_joint_names(side)
-        )
-        order = [
-            names.index(m.joint(int(i)).name)
-            for i in m.actuator_trnid[21 * h : 21 * (h + 1), 0]
-        ]
+    for h in range(2):
         for frame in np.flatnonzero(valid[:, h]):
             raw = np.asarray(c["ik"][frame, 22 * h], float)
-            joints = np.asarray(c["joints"][frame, h], float)[order]
+            joints = np.asarray(c["joints"][frame, h], float)
             rotation = Rotation.from_quat(raw[3:][[1, 2, 3, 0]]) * correction
             wrist = np.r_[raw[:3], rotation.as_quat()[[3, 0, 1, 2]]]
             if not np.isfinite(wrist).all() or not np.isfinite(joints).all():

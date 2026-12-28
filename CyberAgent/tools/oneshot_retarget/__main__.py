@@ -57,9 +57,6 @@ def options(argv=None):
     for cmd in (serve, run):
         cmd.add_argument("--port", type=int, default=8046)
     run.add_argument(
-        "--hand-model", choices=("cyberhand", "cyberdex"), default="cyberhand"
-    )
-    run.add_argument(
         "--with-review", action="store_true", help="export the replay in OUTPUT/review"
     )
     run.add_argument(
@@ -97,13 +94,12 @@ def execute(opt):
     from .paths import PACKAGE, checked, module_hashes
 
     checked("evaluation/f501_observed_evaluation.json")
-    if opt.hand_model == "cyberhand":
-        checked("evaluation/f501_cyberhand_reference.json")
+    checked("evaluation/f501_cyberhand_reference.json")
     folder = opt.output / "experiment"
     opt.output.mkdir(parents=True, exist_ok=False)
     folder.mkdir()
     steps = [
-        ("source", ["raw", "--hand-model", opt.hand_model]),
+        ("source", ["raw"]),
         ("freeze", ["raw", "scenes"]),
         ("rounds", ["raw", "scenes", "run"]),
         ("verify", ["scenes", "run", "report.json"]),

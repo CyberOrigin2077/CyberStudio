@@ -102,22 +102,19 @@ def calibration(key, ref, info):
     on = joint["used"] & ref["valid"] & (joint["targetRelative"] >= 0.20)
     ref = dict(ref, glove_on=on)
     change = changes[a:b]
-    expected = lock["referenceSha256"]
-    if info.get("handModel") == native.MODEL:
-        # A different set of native fingertip sites changes the retargeted IK.
-        # Only the expected digest changes. All intervals, masks, pressure
-        # normalization, mechanisms and metric thresholds remain locked.
-        require(sha(NATIVE_REFERENCE) == NATIVE_DIGEST, "Different native reference")
-        pin = read(NATIVE_REFERENCE)
-        require(
-            pin["schema"] == "f501_cyberhand_reference_v1"
-            and pin["benchmarkSha256"] == DIGEST
-            and pin["robotSha256"] == native.XML_SHA
-            and pin["handMeshesSha256"] == native.MESH_SHA
-            and pin["referenceSha256"].keys() == windows.keys(),
-            "Different CyberHand protocol",
-        )
-        expected = pin["referenceSha256"][key]
+    require(info.get("handModel") == native.MODEL, "Expected an Apollo CyberHand scene")
+    # Always use the native hand fingerprint with the locked observation windows.
+    require(sha(NATIVE_REFERENCE) == NATIVE_DIGEST, "Different native reference")
+    pin = read(NATIVE_REFERENCE)
+    require(
+        pin["schema"] == "f501_cyberhand_reference_v1"
+        and pin["benchmarkSha256"] == DIGEST
+        and pin["robotSha256"] == native.XML_SHA
+        and pin["handMeshesSha256"] == native.MESH_SHA
+        and pin["referenceSha256"].keys() == windows.keys(),
+        "Different CyberHand protocol",
+    )
+    expected = pin["referenceSha256"][key]
     require(
         fingerprint(ref, joint, change) == expected,
         "Original hand or glove observations differ",

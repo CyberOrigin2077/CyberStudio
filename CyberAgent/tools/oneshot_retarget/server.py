@@ -6,6 +6,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
+from .cyberhand import review_model
 from .paths import PACKAGE, checked
 
 
@@ -25,6 +26,14 @@ def replay_paths(folder):
     if hashlib.sha256(index_bytes).hexdigest() != ledger["index.json"]:
         raise ValueError("Changed review index")
     index = json.loads(index_bytes)
+    model = index.get("handModel") or {}
+    scenes = model.get("scenesSha256", "") if isinstance(model, dict) else ""
+    if (
+        not isinstance(scenes, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", scenes)
+        or model != review_model(scenes, model.get("robotSha256"))
+    ):
+        raise ValueError("Expected an Apollo CyberHand replay")
     tracks = {entry["track"] for entry in index["entries"]}
     if not (
         index["schema"] == "f501_observed_review_v1"

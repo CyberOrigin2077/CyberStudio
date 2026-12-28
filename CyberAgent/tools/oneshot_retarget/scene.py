@@ -16,10 +16,9 @@ from . import cyberhand as native
 from .aim import aim
 from .carry import carry, transfer_tilt
 from .common import DT, STRIDE, quat, rays, read, require, sha
-from .cyberdex import _hands, fmt
 from .events import detect_events
 from .interaction import assembly, press_feature, transport_phase
-from .objects import append_object
+from .objects import append_object, fmt
 from .paths import INPUTS as WORK
 from .rails import supported_motion
 from .rim import register as rim_support
@@ -324,7 +323,7 @@ def estimate(c):
     return target, contact, fits
 
 
-def scene(folder, names, c, target, fits, *, hand_model="cyberdex"):
+def scene(folder, names, c, target, fits):
     root = ET.Element("mujoco", model="observed")
     ET.SubElement(root, "compiler", angle="radian", autolimits="true")
     ET.SubElement(
@@ -397,18 +396,13 @@ def scene(folder, names, c, target, fits, *, hand_model="cyberdex"):
         friction=".85 .003 .0001",
         solref=".004 1",
     )
-    if hand_model == native.MODEL:
-        native.assemble(root, folder)
-    else:
-        require(hand_model == "cyberdex", "Unknown hand model")
-        _hands(root, folder, 20.0, 0.12)
+    native.assemble(root, folder)
     ET.indent(root)
     file = folder / "scene.xml"
     file.write_text(ET.tostring(root, encoding="unicode"))
     model = mj.MjModel.from_xml_path(str(file))
     require(
-        model.nu == (46 if hand_model == native.MODEL else 42)
-        and model.neq == model.nmocap == model.ntendon == 0,
+        model.neq == model.nmocap == model.ntendon == 0,
         "Non-passive model",
     )
     native.validate_layout(model)

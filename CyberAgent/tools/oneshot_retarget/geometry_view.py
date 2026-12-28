@@ -196,7 +196,7 @@ def geometry(model, states, targets, names, labels, scene_supports=None):
             radius=max(0.2, float(np.linalg.norm(hi - lo)) * 0.60),
         ),
         bytes=len(binary),
-        handModel="Articulated CyberDex",
+        handModel="Apollo CyberHand",
         handRootFrame="Native forearm",
     )
     if scene_supports is not None:

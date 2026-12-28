@@ -23,6 +23,11 @@ ROOT = INPUTS / "assets/Apollo_CyberHand"
 
 XML_SHA = "2cbd5e548c2076400850363b56140f8c231fbcbb1f876076b965c196022c80d1"
 
+# The second pinned export differs only in the MJCF root's display name.
+# Keep the vendor digest as the identity of the optical reference protocol.
+LABELED_XML_SHA = "41a2e60a6afb132c015a5a916ba952ec42af08066cf86105560df54787365899"
+ROBOT_EXPORTS = (XML_SHA, LABELED_XML_SHA)
+
 MESH_SHA = "82037900ac7057be310eeb3eb69e7f12ffa35ec3360a2b25fbdb79e3cb2c8edc"
 
 SIDES = ("left", "right")
@@ -43,13 +48,27 @@ CONTACT = dict(
 )
 
 
+def review_model(scenes_sha256, robot_sha256):
+    """Identify the robot and the sealed scenes used to export a replay."""
+    if robot_sha256 not in ROBOT_EXPORTS:
+        raise ValueError("Expected the pinned Apollo CyberHand model")
+    return dict(
+        name="Apollo CyberHand",
+        robotSha256=robot_sha256,
+        handMeshesSha256=MESH_SHA,
+        motorsPerHand=23,
+        fingerContacts=True,
+        scenesSha256=scenes_sha256,
+    )
+
+
 def files():
     robot = ROOT / "robot.xml"
     stl = sorted((ROOT / "hand_meshes").glob("P*.STL"))
     hashes = {p: sha256(p.read_bytes()).digest() for p in (robot, *stl)}
     if (
         len(stl) != 24
-        or hashes[robot].hex() != XML_SHA
+        or hashes[robot].hex() not in ROBOT_EXPORTS
         or sha256(b"".join(hashes[p] for p in stl)).hexdigest() != MESH_SHA
     ):
         raise ValueError("Changed Apollo CyberHand source")
@@ -80,8 +99,8 @@ def names(side):
 
 def validate_layout(m):
     """The final four motors drive both native wrists, after the 42 fingers."""
-    if m.nu == 42:
-        return
+    if m.nu != 46:
+        raise ValueError("Expected 46 Apollo CyberHand actuators")
     expected = [
         name
         for part in (slice(2, None), slice(2))
@@ -89,7 +108,7 @@ def validate_layout(m):
         for name in names(side)[part]
     ]
     actual = [m.joint(int(i)).name for i in m.actuator_trnid[:, 0]]
-    if m.nu != 46 or actual != expected:
+    if actual != expected:
         raise ValueError("Unexpected hand actuator order")
 
 
@@ -202,8 +221,6 @@ def assemble(root, folder):
 
 def complete(m, cmd):
     """Materialize the actual 46 targets for both prediction and sealed replay."""
-    if m.nu == 42:
-        return cmd
     validate_layout(m)
     full = dict(cmd)
     u = full.pop("wrist_ctrl", None)

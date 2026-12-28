@@ -221,7 +221,7 @@ def payload(layout, c, k):
 
 def candidates(layout, c, ref, sensors):
     """Look for a compatible pair when both hands carry a tall part alone."""
-    if layout.m.nu != 46 or "stage" in c or len(c["timeline"]) != 1:
+    if "stage" in c or len(c["timeline"]) != 1:
         return []
     k, other = gr.association(c, ref, sensors)
     if k < 0 or k != other or c["extent"][k, 2] <= max(c["extent"][k, :2]):

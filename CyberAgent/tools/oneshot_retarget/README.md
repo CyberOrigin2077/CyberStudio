@@ -4,7 +4,7 @@ This source tool turns existing human observations into articulated hand command
 simulates the passive objects in MuJoCo, and independently replays every saved
 command. A single `run` handles all 22 windows. It tries up to ten forecasts per
 window and uses the errors from that window to refine the grasp, approach,
-handoff, release and pressure. The default model is **Apollo CyberHand**, with
+handoff, release and pressure. The tool supports only **Apollo CyberHand**, with
 21 finger joints and two wrist joints per hand and finger collisions enabled.
 
 The tool targets the **F501 benchmark**. It needs the external inputs below,
@@ -42,7 +42,7 @@ and the local browser assets. It uses the Three.js bundle already in CyberAgent.
 Choose a new output directory outside the input root. A failed stage leaves
 diagnostic files there. Only a completed experiment has `experiment/ready.json`.
 The number of workers changes concurrency. It does not set the number of
-planning attempts. For the other hand model add `--hand-model cyberdex`.
+planning attempts.
 
 ## Input contract
 
@@ -60,13 +60,16 @@ right. Positions are in metres in a Z-up world.
 | `masks/<track>/semantic.json`, `observations.npz` | Supplied per-frame action and object edges, object identities, masks, observation flags, image centres and confidence. Stereo preparation also verifies the matching `ready.json`. |
 | `assets/F501_MuJoCo/scene.xml` and `meshes/` | Static MJCF templates, collisions, inertial and contact parameters. |
 | `assets/objects/` | Standalone tree-part GLBs, including `base.glb`, `green.glb` and `small.glb`. |
-| `assets/Apollo_CyberHand/robot.xml` and `hand_meshes/` | Native articulated CyberHand MJCF and its original hand meshes. Required for the default model. |
-| `assets/cyberdex_v1/mjcf/` and `meshes/` | Only for CyberDex. These directories are also available in [CyberMimic](../../../CyberMimic/src/dex_supermimic/assets/resources/cyberdex_v1/). |
+| `assets/Apollo_CyberHand/robot.xml` and `hand_meshes/` | Required articulated CyberHand MJCF and its original hand meshes. |
 | `evaluation/f501_observed_evaluation.json` | Original scoring windows, observation fingerprints, glove digest and applicable mechanism checks. |
 | `evaluation/f501_cyberhand_reference.json` | Native CyberHand reference fingerprints for the same scoring protocol. |
 | `review/fusion.npz` | Optional full SMPL-X fit for the paired body-and-hands overlay. The planner and scorer never read this file. |
 
-The reader verifies the original F501 input hashes. Preserve the bytes of the
+The reader verifies the F501 input hashes. It accepts the original CyberHand
+robot XML or the same XML with only the root model name set to
+`apollo_cyberhand`. Each has a pinned SHA-256 digest. The replay records
+the exact file supplied. The meshes, actuators and evaluation targets are
+identical for both files. Preserve the bytes of the
 source exports and receipts when arranging the files. The benchmark spans
 7,357 exposures at intervals of 33,216,000 ns, starting at front-camera frame
 129. The 22 windows cover 5,968 frames. A new dataset needs its own capture

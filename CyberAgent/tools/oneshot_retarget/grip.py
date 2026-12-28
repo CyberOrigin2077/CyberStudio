@@ -504,10 +504,8 @@ def grasp(layout, c, ref, sensors, k, h, paired, variant, *, fit=None):
     transformed = []
     J = []
     wrist_jac = []
-    wrist_bias = None
-    if m.nu == 46:
-        wrist_dof = m.jnt_dofadr[m.actuator_trnid[42 + h * 2 : 44 + h * 2, 0]]
-        wrist_bias = d.qfrc_bias[wrist_dof] - d.qfrc_passive[wrist_dof]
+    wrist_dof = m.jnt_dofadr[m.actuator_trnid[42 + h * 2 : 44 + h * 2, 0]]
+    wrist_bias = d.qfrc_bias[wrist_dof] - d.qfrc_passive[wrist_dof]
     normal_jac = []
     gaps = []
     for p in patches:
@@ -516,10 +514,9 @@ def grasp(layout, c, ref, sensors, k, h, paired, variant, *, fit=None):
         if np.linalg.norm(n) < 0.5:
             n = p.normal
         derivative = layout.derivative(g, handle)[:, 6:]
-        if wrist_bias is not None:
-            # Use the point on the material for the net load on the wrist.
-            mj.mj_jac(m, d, layout.jac, None, pt, m.geom_bodyid[g])
-            wrist_jac.append(inv.as_matrix() @ layout.jac[:, wrist_dof])
+        # Use the point on the material for the net load on the wrist.
+        mj.mj_jac(m, d, layout.jac, None, pt, m.geom_bodyid[g])
+        wrist_jac.append(inv.as_matrix() @ layout.jac[:, wrist_dof])
         normal_jac.append(n @ derivative)
         J.append(inv.as_matrix() @ derivative)
         gaps.append(float(gap * 1000))

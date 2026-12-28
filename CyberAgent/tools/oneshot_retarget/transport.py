@@ -466,8 +466,6 @@ def request(c, ref, sensors, grips, layout, *, gain=1.0, lift=0.0):
             opened += drive(layout, c, grip, sensors, contact)
             if "press" in c:
                 p += c["press"]
-        if "sag" in c and not c.get("balanceWrists"):
-            opened += np.outer(0.06 * ramp((t - b + 5) / 5), grip.opening)
         source = rotation(initial[:, h, 3:])
         delta = (source.inv() * orient).as_rotvec()
         wrist[:, h, 3:] = quat(source * Rotation.from_rotvec(delta * near[:, None]))

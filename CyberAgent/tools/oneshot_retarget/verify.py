@@ -15,6 +15,7 @@ import mujoco as mj
 import numpy as np
 
 from . import arm_limits as arm
+from . import cyberhand as native
 from . import motion_screen as motion
 from .calibration import (
     BENCHMARK,
@@ -136,7 +137,7 @@ def verify(job):
     target = obs["target"]
     require(
         m.neq == m.ntendon == m.nmocap == 0
-        and m.nu == (46 if info.get("handModel") == "cyberhand" else 42)
+        and info.get("handModel") == native.MODEL
         and int(cmd["stride"]) == STRIDE
         and m.opt.timestep * STRIDE == float(obs["dt"]),
         "Different model or clock",
@@ -237,7 +238,7 @@ def verify(job):
     return plain(
         dict(
             track=key,
-            handModel=info.get("handModel", "cyberdex"),
+            handModel=native.MODEL,
             sourceStartS=float(obs["first"] * obs["dt"]),
             steps=audit["steps"],
             hand=hand,
@@ -285,11 +286,6 @@ def main(scenes, runs, out, jobs):
     require(
         modules == code() and sha(BENCHMARK) == DIGEST, "Changed verification protocol"
     )
-    hand_types = {r["handModel"] for r in rows}
-    require(
-        len(hand_types) == 1 and hand_types <= {"cyberdex", "cyberhand"},
-        "Mixed hand models",
-    )
     tactile = [r["tactile"] for r in rows]
 
     def total(k):
@@ -322,9 +318,7 @@ def main(scenes, runs, out, jobs):
             dict(
                 run=sha(runs / "ready.json"),
                 benchmarkSha256=DIGEST,
-                handReferenceSha256=NATIVE_DIGEST
-                if "cyberhand" in hand_types
-                else DIGEST,
+                handReferenceSha256=NATIVE_DIGEST,
                 code=modules,
                 counts=counts,
                 rows=rows,

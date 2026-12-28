@@ -440,7 +440,7 @@ def switch_evidence(model, c, ctrl):
     joint = mj.mj_name2id(model, mj.mjtObj.mjOBJ_JOINT, "v115_power_press")
     geom = mj.mj_name2id(model, mj.mjtObj.mjOBJ_GEOM, "v115_power_button_contact")
     require(
-        joint >= 0 and geom >= 0 and model.nu in (42, 46),
+        joint >= 0 and geom >= 0 and model.nu == 46,
         "Missing passive switch mechanism",
     )
     require(

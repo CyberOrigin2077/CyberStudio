@@ -53,7 +53,7 @@
           <label><input id="arms" type="checkbox" checked />IK arms</label>
           <label
             ><input id="robot" type="checkbox" checked /><span id="robotLabel"
-              >Simulated hands</span
+              >Apollo CyberHand</span
             ></label
           >
           <label
@@ -283,7 +283,10 @@
           </details>
         </section>
         <footer>
-          <p id="appearanceNote" hidden></p>
+          <p id="appearanceNote">
+            Apollo CyberHand · 21 finger joints and 2 wrist joints per hand. Finger contact is enabled.
+            The arm solver drives the forearm, and MuJoCo integrates the wrists and fingers.
+          </p>
           <p id="fusionNote" hidden>
             The green body and hands share the same SMPL-X fit. The purple 3D hands guided planning and
             evaluation. They were estimated before body fitting, so their wrists can differ from the

@@ -76,8 +76,6 @@ def rollout(m, c, controls, disabled=False):
     limited = m.jnt_limited[actuator_joints].astype(bool)
     # The Apollo position actuators have no built-in control clipping.
     # Audit every requested position against the actual native hinge range.
-    ctrl_mask = limited if m.nu == 46 else m.actuator_ctrllimited.astype(bool)
-    ctrl_limits = limit if m.nu == 46 else m.actuator_ctrlrange
     object_geom = m.geom_contype == 1
     hand_geom = m.geom_contype == 4
     support_geom = m.geom_contype == 2
@@ -158,12 +156,12 @@ def rollout(m, c, controls, disabled=False):
                 max_joint, float(np.max(np.maximum(over[limited], 0), initial=0))
             )
             ctrl_over = np.maximum(
-                ctrl_limits[:, 0] - commands[i],
-                commands[i] - ctrl_limits[:, 1],
+                limit[:, 0] - commands[i],
+                commands[i] - limit[:, 1],
             )
             max_ctrl = max(
                 max_ctrl,
-                float(np.maximum(ctrl_over[ctrl_mask], 0).max(initial=0)),
+                float(np.maximum(ctrl_over[limited], 0).max(initial=0)),
             )
             torque = np.abs(data.actuator_force)
             peak_torque = np.maximum(peak_torque, torque)

@@ -1446,12 +1446,9 @@
     if (index.schema !== "f501_observed_review_v1" || index.counts.n !== index.entries.length)
       throw Error("Could not verify the clip list.");
     if (index.version) document.title = "F501 · " + index.version + " · Motion and physics replay";
-    if (index.handModel?.name === "Apollo CyberHand") {
-      $("robotLabel").textContent = "Apollo CyberHand";
-      $("appearanceNote").hidden = false;
-      $("appearanceNote").textContent =
-        "Apollo CyberHand · 21 finger joints and 2 wrist joints per hand. Finger contact is enabled. The arm solver drives the forearm, and MuJoCo integrates the wrists and fingers.";
-    }
+    if (index.handModel?.name !== "Apollo CyberHand" || index.handModel.motorsPerHand !== 23 ||
+        index.handModel.fingerContacts !== true)
+      throw Error("Expected an Apollo CyberHand replay.");
     const counts = index.counts;
     $("count").textContent = counts.n + " clips";
     $("both").textContent = counts.handAndCommon + " / " + counts.n;

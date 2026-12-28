@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .paths import INPUTS
-
-SOURCE = INPUTS / "assets/cyberdex_v1"
+from .cyberhand import ik_model
 
 BODY_NAMES = tuple(
     f"{side}_{part}"
@@ -34,15 +32,11 @@ def _rigid(source, target, weights):
 class HandIK:
     """Fit bounded joint angles to raw hand landmarks in a rigid palm frame."""
 
-    def __init__(self, side, model=None):
+    def __init__(self, side):
         import mujoco as mj
 
         self.side = side
-        self.m = (
-            model
-            if model is not None
-            else mj.MjModel.from_xml_path(str(SOURCE / "mjcf" / f"{side}.xml"))
-        )
+        self.m = ik_model(side)
         self.d = mj.MjData(self.m)
         mj.mj_fwdPosition(self.m, self.d)
         self.points = []

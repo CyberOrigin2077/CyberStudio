@@ -204,6 +204,8 @@ def test_parser_prevents_mixing_outputs_and_inputs(tmp_path):
         with pytest.raises(SystemExit):
             options(args + [str(out)])
     valid = args + [str(tmp_path / "run")]
-    assert options(valid).hand_model == "cyberhand"
+    assert "hand_model" not in vars(options(valid))
+    with pytest.raises(SystemExit):
+        options(valid + ["--hand-model", "other"])
     with pytest.raises(SystemExit):
         options(valid + ["--jobs", "0"])

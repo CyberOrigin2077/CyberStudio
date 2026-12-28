@@ -7,6 +7,7 @@ import mujoco as mj
 import numpy as np
 import pytest
 
+from oneshot_retarget import cyberhand
 from oneshot_retarget.motion_screen import measure
 
 
@@ -14,14 +15,18 @@ from oneshot_retarget.motion_screen import measure
 def case():
     bodies = []
     act = []
+    wrists = []
     for h, side in enumerate(("left", "right")):
         fingers = []
+        names = cyberhand.names(side)
+        act.extend(f'<motor joint="{j}"/>' for j in names[2:])
+        wrists.extend(f'<motor joint="{j}"/>' for j in names[:2])
+        offset = 2
         for f in range(1, 6):
             count = 5 if f == 1 else 4
             chain = ""
             for k in range(count, 0, -1):
-                name = f"{side}_finger{f}_joint{k}"
-                act.append(f'<motor joint="{name}"/>')
+                name = names[offset + k - 1]
                 tip = (
                     f'<site name="{side}_finger{f}_tip" pos=".018 0 0"/>'
                     if k == count
@@ -30,11 +35,12 @@ def case():
                 pos = f".03 {(f - 3) * 0.017} 0" if k == 1 else ".018 0 0"
                 chain = f'<body name="{side}_finger{f}_link{k}" pos="{pos}"><joint name="{name}" axis="0 1 0" range="-170 170"/><geom type="sphere" size=".004" mass=".01"/>{tip}{chain}</body>'
             fingers.append(chain)
+            offset += count
         bodies.append(
-            f'<body pos="{-0.2 + 0.4 * h} 0 1"><freejoint name="{side}_base_free"/><geom type="sphere" size=".02" mass=".1"/>{"".join(fingers)}</body>'
+            f'<body pos="{-0.2 + 0.4 * h} 0 1"><freejoint name="{side}_base_free"/><geom type="sphere" size=".02" mass=".1"/><body><joint name="{names[0]}" axis="1 0 0"/><joint name="{names[1]}" axis="0 1 0"/><geom type="sphere" size=".01" mass=".02"/>{"".join(fingers)}</body></body>'
         )
     m = mj.MjModel.from_xml_string(
-        f'<mujoco><option timestep=".0020833333333333333"/><worldbody>{"".join(bodies)}</worldbody><actuator>{"".join(act)}</actuator></mujoco>'
+        f'<mujoco><option timestep=".0020833333333333333"/><worldbody>{"".join(bodies)}</worldbody><actuator>{"".join(act + wrists)}</actuator></mujoco>'
     )
     n = 90
     s = 16
@@ -44,7 +50,7 @@ def case():
     mj.mj_forward(m, d)
     roots = [int(m.joint(side + "_base_free").qposadr[0]) for side in ("left", "right")]
     wrist = np.stack([pos[:, a : a + 7] for a in roots], axis=1)
-    qa = m.jnt_qposadr[m.actuator_trnid[:, 0]].reshape(2, 21)
+    qa = m.jnt_qposadr[m.actuator_trnid[:42, 0]].reshape(2, 21)
     tips = np.array(
         [
             [d.site(f"{side}_finger{f}_tip").xpos for f in range(1, 6)]
@@ -233,3 +239,27 @@ def test_screen_does_not_trust_stale_site_xpos(case, monkeypatch):
     out = run(case)
     assert out["passed"]
     assert max(h["medianLocalTipMm"] for h in out["hands"]) < 1e-9
+
+
+def test_finger_targets_include_both_wrist_pairs(case):
+    model = case[0]
+    cmd = dict(ctrl=np.zeros((3, 42)), initial=np.zeros(42))
+    targets = cyberhand.complete(model, cmd)
+    assert targets["ctrl"].shape == (3, 46)
+    assert targets["initial"].shape == (46,)
+    np.testing.assert_array_equal(targets["ctrl"][:, 42:], 0)
+    wrist = np.arange(12).reshape(3, 4) * 0.01
+    targets = cyberhand.complete(model, dict(cmd, wrist_ctrl=wrist))
+    np.testing.assert_array_equal(targets["ctrl"][:, 42:], wrist)
+    assert "wrist_ctrl" not in targets
+
+
+def test_missing_or_misordered_wrist_actuators_fail(case):
+    from types import SimpleNamespace
+
+    with pytest.raises(ValueError, match="46"):
+        cyberhand.validate_layout(SimpleNamespace(nu=42))
+    model = case[0]
+    model.actuator_trnid[[-1, -2], 0] = model.actuator_trnid[[-2, -1], 0]
+    with pytest.raises(ValueError, match="actuator order"):
+        run(case)

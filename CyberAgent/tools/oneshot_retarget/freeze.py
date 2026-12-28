@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import cyberhand as native
 from .common import read, require, save, sha
 from .paths import INPUTS as WORK
 from .paths import module_hashes as code
@@ -59,14 +60,14 @@ def guard(allowed):
 
 
 def prepare(job):
-    raw, output, row, hand_model = job
+    raw, output, row = job
     folder = output / row["track"]
     folder.mkdir()
     names, c = read_window(raw, row)
     target, contact, fits = estimate(c)
     target, fits = expand(names, c, target, contact, fits)
     unconstrained = target.copy()
-    m = scene(folder, names, c, target, fits, hand_model=hand_model)
+    m = scene(folder, names, c, target, fits)
     ref = make_reference(m, c, (True, True))
     ref["glove_on"] = contact["on"]
     contact.update(changes=c["changes"], sustained=c["sustained"])
@@ -110,7 +111,7 @@ def prepare(job):
             ),
         },
     )
-    info = dict(names=names, frames=c["n"], fits=fits, handModel=hand_model)
+    info = dict(names=names, frames=c["n"], fits=fits, handModel=native.MODEL)
     if "phases" in c:
         info["stackRegistration"] = dict(
             schema="christmas_four_body_stack_v1",
@@ -134,8 +135,8 @@ def freeze(raw, dest, jobs):
         and ready["body"] == hashes(raw / "footing"),
         "Source changed",
     )
-    hand_model = ledger.get("handModel", "cyberdex")
-    require(inputs(hand_model) == ledger["inputs"], "Input hashes changed")
+    require(ledger.get("handModel") == native.MODEL, "Expected Apollo CyberHand inputs")
+    require(inputs() == ledger["inputs"], "Input hashes changed")
     modules = code()
     require(
         modules == ledger["code"],
@@ -146,7 +147,7 @@ def freeze(raw, dest, jobs):
     # the source measurements, and native static asset files.
     guard([raw, out] + [WORK / k for k in ledger["inputs"]])
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        frozen = list(pool.map(prepare, ((raw, out, r, hand_model) for r in clips)))
+        frozen = list(pool.map(prepare, ((raw, out, r) for r in clips)))
     require(modules == code(), "Code changed during preparation")
     # Share identical mesh bytes only inside the new snapshot before sealing.
     # Distinct source recordings, controllers and previous releases are never linked.

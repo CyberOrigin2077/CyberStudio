@@ -384,8 +384,7 @@ def solve(m, c, ref, sensors):
         # A missed wrist target can push an otherwise good grasp into the
         # support. Recover the reach with the same grip before replacing it.
         recover = (
-            m.nu == 46
-            and best
+            best
             and not transfers
             and best["reason"] == "collision"
             and best["maxArmErrorMm"] > 1.5
@@ -420,17 +419,14 @@ def solve(m, c, ref, sensors):
                         for t in history[1]["unsupportedFrames"]
                     ):
                         sag[k] += 0.016 * (lift - 0.05)
-            if m.nu == 46:
-                # Once the wrists carry their share, sag measured during a
-                # drop is misleading. Start level, then measure it under load.
-                if len(history) == 1:
-                    gain = 0.55
-                    sag = dict.fromkeys(sag, 0.0)
-                elif history[1]["sagM"]:
-                    sag = {int(k): v for k, v in history[1]["sagM"].items()}
-                plan = dict(plan, sag=sag, balanceWrists=True)
-            else:
-                plan = dict(plan, sag=sag)
+            # Once the wrists carry their share, sag measured during a
+            # drop is misleading. Start level, then measure it under load.
+            if len(history) == 1:
+                gain = 0.55
+                sag = dict.fromkeys(sag, 0.0)
+            elif history[1]["sagM"]:
+                sag = {int(k): v for k, v in history[1]["sagM"].items()}
+            plan = dict(plan, sag=sag, balanceWrists=True)
         if depth:
             from .lever import press_path
 

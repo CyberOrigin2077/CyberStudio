@@ -73,7 +73,10 @@ def cohort(folder):
         == hashes(raw / "hands")
         and capture["rawCaptureVerified"] is True
         and [r["track"] for r in capture["clips"]] == keys
-        and inputs(capture.get("handModel", "cyberdex")) == capture["inputs"],
+        and capture.get("handModel") == native.MODEL
+        and report.get("handReferenceSha256") == NATIVE_DIGEST
+        and all(r.get("handModel") == native.MODEL for r in report["rows"])
+        and inputs() == capture["inputs"],
         "Changed capture",
     )
     for key in keys:
@@ -217,13 +220,8 @@ def export_track(job):
     model.geom_group[model.geom_type == mj.mjtGeom.mjGEOM_PLANE] = 5
     names = info["names"]
     desc, binary, objects = geometry(model, result["qpos"], obs["target"], names, names)
-    if info.get("handModel") == native.MODEL:
-        native.validate_layout(model)
-        require(
-            model.nu == 46 and row["handModel"] == native.MODEL,
-            "Mixed CyberHand scene",
-        )
-        desc["handModel"] = "Apollo CyberHand"
+    native.validate_layout(model)
+    require(info.get("handModel") == native.MODEL, "Expected an Apollo CyberHand scene")
     np.testing.assert_allclose(
         objects[..., :3], result["object_pose"][..., :3], rtol=0, atol=1e-9
     )
@@ -441,20 +439,9 @@ def export(folder, out, jobs, repeat=None, fusion=None):
         index["fusionSha256"] = body_observations.LINEAGE["fusion"]
     index["contacts"] = "glove_and_contact_forces_v1"
     index["forceVectors"] = "hand_to_object_world_n_v1"
-    if ledger.get("assets/Apollo_CyberHand/robot.xml") == native.XML_SHA:
-        require(
-            report.get("handReferenceSha256") == NATIVE_DIGEST
-            and all(r.get("handModel") == native.MODEL for r in report["rows"]),
-            "Mixed CyberHand review",
-        )
-        index["handModel"] = dict(
-            name="Apollo CyberHand",
-            robotSha256=native.XML_SHA,
-            handMeshesSha256=native.MESH_SHA,
-            motorsPerHand=23,
-            fingerContacts=True,
-            scenesSha256=sha(folder / "scenes/ready.json"),
-        )
+    index["handModel"] = native.review_model(
+        sha(folder / "scenes/ready.json"), ledger["assets/Apollo_CyberHand/robot.xml"]
+    )
 
     save(out / "index.json", index)
     save(out / "ready.json", dict(files=hashes(out), receipt=receipt))

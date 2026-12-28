@@ -120,7 +120,7 @@ Everything else is in the **[manual](https://cyberorigin2077.github.io/CyberStud
 | Understand one module | [Modules](https://cyberorigin2077.github.io/CyberStudio/manual/modules/): CyberData, CyberScribe, CyberPhysics, CyberMimic, CyberMemory, CyberAgent |
 | Look something up | [Reference](https://cyberorigin2077.github.io/CyberStudio/manual/reference/): the command line, the MCP tools, the HTTP routes, Python, file formats, [evidence levels](https://cyberorigin2077.github.io/CyberStudio/manual/reference/evidence/) |
 | Know what works today and what does not | [Status](https://cyberorigin2077.github.io/CyberStudio/manual/project/status/) · [Milestones](https://cyberorigin2077.github.io/CyberStudio/manual/project/milestones/) · [Questions people ask](https://cyberorigin2077.github.io/CyberStudio/manual/project/faq/) |
-| Retarget the F501 recording and verify it in MuJoCo | [One-shot retargeting](CyberAgent/tools/oneshot_retarget/README.md) with existing external observations and robot assets |
+| Retarget F501 to Apollo CyberHand and verify in MuJoCo | [One-shot retargeting](CyberAgent/tools/oneshot_retarget/README.md) with external observations and CyberHand assets |
 | Change the code | [Architecture](https://cyberorigin2077.github.io/CyberStudio/manual/project/architecture/) · [Tests](https://cyberorigin2077.github.io/CyberStudio/manual/project/tests/) |
 
 In the repository, the same text is [`docs/IN_DEPTH.md`](docs/IN_DEPTH.md): the manual is built from it. [`CyberAgent/README.md`](CyberAgent/README.md) covers the laptop package, and [`CyberMimic/README.md`](CyberMimic/README.md) the training code, which needs Linux and an NVIDIA GPU.

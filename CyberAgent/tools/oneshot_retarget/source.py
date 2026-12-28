@@ -32,22 +32,16 @@ SOURCE_NAMES = (
     "body/estimates/ready.json",
     "assets/F501_MuJoCo/scene.xml",
     "assets/F501_MuJoCo/meshes",
-    "assets/cyberdex_v1/mjcf",
-    "assets/cyberdex_v1/meshes",
     "assets/objects",
 )
 
 
-def inputs(hand_model=native.MODEL):
-    """Pin only the files used for synthesis and the static model libraries."""
-    out = {}
-    require(hand_model in ("cyberdex", native.MODEL), "Unknown hand model")
+def inputs():
+    """Pin only the measurements, static objects and native CyberHand model."""
+    out = native.files()
+    for name in out:
+        checked(name)
     names = list(SOURCE_NAMES)
-    if hand_model == native.MODEL:
-        for name, digest in native.files().items():
-            checked(name)
-            out[name] = digest
-        names = [k for k in names if "/cyberdex_v1/" not in k]
     for row in rows():
         key = row["track"]
         require(
@@ -76,10 +70,9 @@ def inputs(hand_model=native.MODEL):
 
 
 def fit(job):
-    dest, row, hand_model = job
+    dest, row = job
     start, stop = int(row["source_first"]), int(row["source_end_exclusive"])
-    factory = native.ik_model if hand_model == native.MODEL else None
-    arrays = load_ik(start, stop, model_factory=factory)
+    arrays = load_ik(start, stop)
     path = dest / (row["track"] + ".npz")
     with path.open("xb") as stream:
         np.savez_compressed(stream, **arrays)
@@ -93,11 +86,11 @@ def fit(job):
     return info
 
 
-def freeze(dest, jobs, hand_model=native.MODEL):
+def freeze(dest, jobs):
     dest.mkdir(exist_ok=False)
     clips = rows()
     require(len(clips) == len({r["track"] for r in clips}) == 22, "Invalid cohort")
-    ledger = inputs(hand_model)
+    ledger = inputs()
     code = module_hashes()
 
     raw, _, camera = optical.prepare()
@@ -121,7 +114,7 @@ def freeze(dest, jobs, hand_model=native.MODEL):
         dest / "inputs.json",
         dict(
             clips=clips,
-            handModel=hand_model,
+            handModel=native.MODEL,
             inputs=ledger,
             code=code,
             observedHandSource=optical.PINS,
@@ -130,10 +123,8 @@ def freeze(dest, jobs, hand_model=native.MODEL):
     )
     (dest / "hands").mkdir()
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        hands = list(
-            pool.map(fit, ((dest / "hands", row, hand_model) for row in clips))
-        )
-    require(ledger == inputs(hand_model), "Input files changed during fitting")
+        hands = list(pool.map(fit, ((dest / "hands", row) for row in clips)))
+    require(ledger == inputs(), "Input files changed during fitting")
     require(
         code == module_hashes(),
         "IK exporter changed during fitting",
@@ -153,8 +144,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--jobs", type=int, default=2)
-    parser.add_argument(
-        "--hand-model", choices=("cyberdex", native.MODEL), default=native.MODEL
-    )
     args = parser.parse_args()
-    freeze(args.dest.resolve(), args.jobs, args.hand_model)
+    freeze(args.dest.resolve(), args.jobs)

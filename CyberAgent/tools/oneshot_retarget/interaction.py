@@ -12,7 +12,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .common import require
-from .cyberdex import fmt
+from .objects import fmt
 from .support import material
 
 

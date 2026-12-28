@@ -15,7 +15,7 @@ SOURCE = INPUTS / "derived/optical/hands.npz"
 SOURCE_FRAMES = 7357
 
 
-def load_ik(first, end, *, model_factory=None):
+def load_ik(first, end):
     """Return ik[N,44,7], joints[N,2,21], tips[N,2,5,3], ik_valid[N,2].
 
     Link poses use metres, world XYZ and WXYZ quaternions in the source world
@@ -53,9 +53,7 @@ def load_ik(first, end, *, model_factory=None):
         ik_valid=mask,
     )
     for side, name in enumerate(("left", "right")):
-        solver = (
-            HandIK(name) if model_factory is None else HandIK(name, model_factory(name))
-        )
+        solver = HandIK(name)
         accepted = 0
         for index in np.flatnonzero(mask[:, side]):
             pose, _, tips = solver.fit(
