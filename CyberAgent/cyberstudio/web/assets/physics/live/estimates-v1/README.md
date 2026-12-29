@@ -19,3 +19,5 @@ For the two wine bottles, the visible arrival of liquid and an assumed delay con
 The initial total uses the archived shell and the new fill. For cooking wine the alternative glass and PET shells are mutually exclusive. Replace the archived shell only when testing an alternative. Add liquid mass once. When a fluid solver supplies the liquid, assign only dry mass to the container.
 
 For the flask, dispenser and ladle, onset angles summarize a visible event window and depend on outlet, pose and fill. They do not specify a universal threshold.
+
+[Download all 25 parameter files](https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/61f162ba25ca3797ff64c7f1235a620ffecc5a05/releases/object-estimates-v1/object-estimates-v1.zip?download=true)
