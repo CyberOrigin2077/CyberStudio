@@ -39,7 +39,14 @@
  #motionSeek {margin:0 5px}
  #motionDuration {display:none}
 }
-#trajectory canvas {filter:saturate(.79)}
+
 #motion .motion-hint {padding:5px 10px;border-radius:7px;background:#11131582}
 .exhibit[data-view=ref] #telemetry {display:none}
-#motion #gripReplay {width:45px;font-size:12px}
+#motion #gripReplay {width:auto;padding:0 10px;font:500 12px var(--sans)}
+#motion #replayFrame {font:450 10px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.015em;color:#e5e9ebbc;padding-left:10px;border-left:1px solid #ffffff42}
+#trajectory .motion-label {top:18px;left:18px;line-height:20px}
+#trajectory .camera-tools {background:#13191dd9;border:1px solid #ffffff26}
+#trajectory .motion-hint {font-size:10.5px;letter-spacing:.01em;color:#f0f4f6c9;background:#11161a85;backdrop-filter:blur(9px)}
+#motion #motionSeek {accent-color:var(--ac-hi,#32d87f)}
+@media(max-width:1130px){#motion #replayFrame{display:none}}
+@media(max-width:660px){#trajectory .motion-label{left:11px;top:15px}#trajectory .camera-tools{top:7px;right:7px}}

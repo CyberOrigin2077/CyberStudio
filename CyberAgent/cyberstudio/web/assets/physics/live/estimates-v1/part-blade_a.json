@@ -1,0 +1,49 @@
+{
+  "object": "part-blade_a",
+  "scenes": [
+    "key"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.01095484796,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "steel",
+        "solid_volume_cm3": 1.404467687,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.01095484796
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      64.29192733,
+      21.6,
+      2.0
+    ],
+    "center_of_mass_m": [
+      0.01863628271,
+      -8.573211454e-05,
+      0.0
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        2.652102797e-07,
+        2.077559773e-08,
+        0.0
+      ],
+      [
+        2.077559773e-08,
+        3.481861581e-06,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        3.740003831e-06
+      ]
+    ]
+  }
+}

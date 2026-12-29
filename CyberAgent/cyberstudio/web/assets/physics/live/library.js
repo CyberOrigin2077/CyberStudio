@@ -138,8 +138,8 @@ window.ObjectLibrary = async () => {
       const cells=$('fluidRows').querySelectorAll('dd');
       cells[0].id='fluidVolume';cells[1].id='fluidMass';
       if(!filmed&&reading)paintMass(...reading);
-      if(filmed)historyData.then(data=>{
-        const series=data?.[item.key]?.[take];
+      if(filmed)Promise.all([historyData,window.MotionReplay?.inventory(item.key,take)]).then(([data,volume])=>{
+        const series=volume??data?.[item.key]?.[take];
         if(!series?.length||!filmed||selected!==item||take!==choices.value)return;
         trace={series,shell:o.shell_mass_kg,density:o.density_kg_m3};
         replayMass(video.currentTime);watchFrame();
@@ -170,12 +170,17 @@ window.ObjectLibrary = async () => {
       ['COM · mm',com.map(n=>fixed(n*1000,2)).join(' / ')]];
     if(o.fluid?.solver)extra.push(['Fluid solver',o.fluid.solver]);
     if(o.fluid?.particle_count!=null)extra.push(['Particles',o.fluid.particle_count.toLocaleString('en-US')]);
+    if(filmed){
+      extra.push(['3D replay','Capture + contact fit']);
+      if(fluid)extra.push(['Volume trace','Simulated inventory']);
+    }
     rows('solverData',extra);
     $('solverNote').textContent=item.kitchen?
       'Dimensions are estimates from imagery and matched objects. Mass and friction are model priors. The scene ZIP includes the pose evidence and solver diagnostics.' :item.part?
       'Mass uses the model prior'+(fluid?' and the initial water inventory':'')+'. Sliding friction is '+(/fit/i.test(o.friction_source)?'fitted from the recording.':'a model prior.')+' Coordinates use the displayed model frame.':
       'Mass and friction are model values. The center of mass uses the first body’s local axes. The JSON includes the inertia tensor.'+
       (fluid?' Density, viscosity and surface tension use material priors.':' Moments of inertia use the same axes through the center of mass.');
+    if(filmed)$('solverNote').textContent+=' The viewer applies contact corrections to the captured motion. Scene downloads retain the archived tracks.';
   }
   function show(key){
     clear();

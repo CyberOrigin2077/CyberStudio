@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0e">
+<title>The Pour · CyberStudio Physics</title>
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:Jet;font-weight:100 800;font-display:swap;src:url('/assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2')}
+:root{color-scheme:dark;--g:#29d972;--fg:#f1f2ed;--dim:#a1a5a6;--line:#2e3132;--panel:#151718;--gap:clamp(16px,1.9vw,34px);--rim:clamp(20px,4vw,78px)}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d0e;color:var(--fg);font:14px Inter,Arial,sans-serif;letter-spacing:-.014em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main,header{width:min(calc(100% - 2 * var(--rim)),1712px);margin:auto}
+button,a,select{color:inherit;background:none;font:inherit;border:none;padding:0;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button,a,select,label{transition:color .16s,background .16s,border-color .16s}
+button:hover,a:hover,select:hover{color:var(--g)}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+header,.between,.row,.btn,.modes,.cams,.metric,.timebar,.readout,.touch{display:flex;align-items:center}
+header,.between,.metric,.readout{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line)}
+.row{gap:14px}.home{font-weight:510;font-size:16px;gap:17px;letter-spacing:-.035em}
+.home img{width:129px;display:block}.home span{border-left:1px solid #44484a;padding-left:17px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.link,.btn{gap:8px;font-weight:480;font-size:13px}.link{display:inline-flex;align-items:center;color:#c5c8c6}.link svg{width:16px}
+.btn{padding:10px 16px;border:1px solid #404344;border-radius:9px;white-space:nowrap;justify-content:center}
+.btn:hover{background:#202323}.btn svg{color:var(--g)}
+.btn.main{background:var(--fg);border-color:var(--fg);color:#0c100f}.btn.main svg{color:inherit}.btn.main:hover{background:white}
+.hero{margin:clamp(22px,3.2vh,46px) 0 clamp(19px,2.9vh,38px);align-items:flex-end}
+h1{margin:7px 0 -3px;font-size:clamp(43px,4.2vw,75px);font-weight:535;letter-spacing:-.064em;line-height:1.04}
+.eyebrow,.cap,.tag,.clock,.frame,.key,summary,.micro,.pill{font:500 11px/1.4 Jet,monospace;letter-spacing:.065em;text-transform:uppercase}
+.eyebrow,.value.hot,.green{color:var(--g)}
+.eyebrow{display:flex;gap:10px;align-items:center}.eyebrow:before{content:"";background:currentColor;width:17px;height:2px}.eyebrow span{color:#65696a}
+.hero .row{gap:10px}
+.stage{display:grid;grid-template-columns:minmax(0,2.23fr) minmax(312px,1fr);gap:var(--gap)}
+.topbar{min-height:36px;margin-bottom:12px}.cap{color:var(--dim);font-size:11px;display:flex;gap:9px;align-items:center}.cap svg{width:17px;height:17px;color:var(--g)}
+.modes,.cams{gap:2px}.modes{background:#17191a;border:1px solid #292c2e;border-radius:9px;padding:3px}
+.modes button,.cams button{border-radius:6px;color:#b5b8bb;padding:6px 12px;font-size:12px;letter-spacing:-.015em;white-space:nowrap}
+.modes button:hover,.cams button:hover{color:#fff}.modes [aria-pressed=true],.cams [aria-pressed=true]{background:#333637;color:#fff;box-shadow:0 1px 3px #0003}
+.cams button{padding:6px 9px;font-size:12px}.cams{margin-right:-3px}
+.figure,.real{position:relative;isolation:isolate;border-radius:13px;overflow:hidden;background:#191b1c;aspect-ratio:16/9}
+.figure{--div:36%;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.figure canvas,.figure img,.figure input{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.figure input{opacity:0;margin:0;cursor:ew-resize;z-index:4;touch-action:pan-y}
+.figure:focus-within{outline:2px solid var(--g);outline-offset:3px}
+.tag,.pill{position:absolute;top:16px;padding:6px 10px;color:white;font-size:10px;letter-spacing:.085em;background:#0c0e10ba;backdrop-filter:blur(10px);border-radius:6px;pointer-events:none}
+#leftLabel{left:16px}#rightLabel{right:16px}
+.line{position:absolute;left:var(--div);top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 6px #0004;pointer-events:none}
+.grip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f7f8f5;color:#101214;box-shadow:0 2px 12px #0003}
+.grip svg{width:22px;height:22px;stroke-width:1.95}
+.pill{left:12px;top:auto;bottom:12px;display:flex;align-items:center;gap:7px}.pill:before{content:"";width:6px;height:6px;background:var(--g);border-radius:50%}
+.telemetry{margin-top:clamp(12px,1.48vw,26px);display:flex;flex-direction:column;flex:1}
+aside{display:flex;flex-direction:column;min-width:0}
+.readout{margin-bottom:4px}.frame,.clock{letter-spacing:.015em}.frame{color:#c6c9c9}
+.metric{flex:1;gap:10px;border-bottom:1px solid var(--line);min-height:41px;font-size:clamp(12px,1vw,16px);color:#cbcdce}
+.metric canvas{width:31%;height:30px}.metric .name{width:29%}
+.value{color:#f1f2f1;font-size:clamp(23px,1.9vw,35px);letter-spacing:-.055em;line-height:1.15;min-width:29%;text-align:right;font-weight:490}
+small{font-size:.56em;letter-spacing:-.035em;font-weight:450;margin-left:5px;color:#a9acad}
+.touch{gap:14px;justify-content:space-between;margin-top:clamp(10px,1.1vw,20px);color:#bec2c1}
+.touch .key{font-size:10px;color:var(--dim)}
+.touch label{flex:1;display:flex;align-items:center;gap:8px;font:11px Jet,monospace}
+meter{flex:1;height:6px;min-width:0;width:100%;border:0;display:block;appearance:none;background:#303436;border-radius:3px;overflow:hidden}
+meter::-webkit-meter-bar{border:0;background:#303436;height:6px}meter::-webkit-meter-optimum-value{background:var(--g);border-radius:3px}meter::-moz-meter-bar{background:var(--g)}
+.timebar{gap:15px;margin-top:16px;min-height:38px}
+.icon{width:30px;min-width:26px;height:34px;display:inline-grid;place-items:center}
+.icon svg{width:19px;height:19px}.clock{color:#dcdfdf;font-size:12px;white-space:nowrap}.clock span{color:#969a9b}
+#seek{cursor:pointer;margin:0;flex:1;height:4px;min-width:40px;accent-color:var(--g);appearance:none;border-radius:20px;background:linear-gradient(to right,var(--g) var(--p,0%),#36393b 0%)}
+#seek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#f6f7f6;box-shadow:0 1px 4px #0005}
+#seek::-moz-range-thumb{border:none;width:13px;height:13px;background:#f6f7f6;border-radius:50%}
+select{border-radius:6px;background:#232526;font:12px Jet,monospace;padding:6px 7px}
+.notes{border-top:1px solid var(--line);margin-top:clamp(21px,3.5vh,44px);padding:20px 0 38px;display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+details{max-width:940px;flex:1}summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;color:#c2c7c7}summary::-webkit-details-marker{display:none}summary:before{content:'+';color:var(--g);font:20px/1 Inter}details[open] summary:before{content:'−'}
+p{line-height:1.65;color:#acb1b1;font-size:14px;max-width:82ch}
+.notes .row{gap:25px}.notes a{font-size:12px;white-space:nowrap}p a{color:var(--fg);text-decoration:underline}
+dialog{background:#111415;color:#fff;border:1px solid #343738;border-radius:14px;padding:0;width:min(1450px,92vw);max-width:96vw;overflow:hidden}
+dialog::backdrop{background:#060708ec}dialog video{display:block;width:100%;max-height:78vh;background:#000}dialog .between{padding:11px 19px}
+#load{position:absolute;bottom:16px;left:16px;z-index:5;background:#121415db;padding:9px 13px;border-radius:6px;font:11px Jet,monospace;pointer-events:none}
+#load a{pointer-events:auto;text-decoration:underline}
+[hidden]{display:none!important}
+#viewer:fullscreen{background:#0b0d0e;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px}
+#viewer:fullscreen>*{width:min(100%,calc((100vh - 140px) * 16 / 9))}
+#viewer:fullscreen .figure{flex-shrink:0}
+@media(min-width:1000px) and (max-height:820px){header{height:55px}.hero{margin:20px 0}h1{font-size:46px}.notes{margin-top:16px;padding-top:14px}.timebar{margin-top:9px}.topbar{margin-bottom:9px}}
+@media(max-width:1120px){.cap{font-size:10px;gap:6px}.cams button,.modes button{padding:6px 8px;font-size:11px}.timebar{gap:9px}.hero .btn{padding:10px 13px}.touch{gap:9px}.metric canvas{width:28%;height:24px}.metric .name{width:33%}}
+@media(max-width:940px){.stage{grid-template-columns:minmax(0,1fr);gap:22px}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:stretch}aside .topbar{grid-column:1;grid-row:1}aside .real{grid-row:2}.telemetry{grid-column:2;grid-row:1/span 2;margin:0}.readout{min-height:36px}.notes{flex-wrap:wrap}.metric{min-height:42px}.notes .row{gap:18px}.timebar{margin-top:10px}}
+@media(max-width:700px){:root{--rim:16px}.home{gap:11px;font-size:14px}.home img{width:102px}.home span{padding-left:11px}header{height:56px}header .link{font-size:12px;gap:3px}.hero{margin:23px 0 20px;align-items:flex-end}.hero .row{gap:7px}.hero .btn{font-size:12px;padding:9px 10px;gap:5px}.hero .btn svg{width:14px;height:14px}.extra{display:none}.eyebrow{font-size:9px;gap:6px}.eyebrow:before{width:10px}h1{font-size:38px}.topbar{margin-bottom:8px}.modes .divmark{font-size:0}.modes .divmark:after{content:'/';font-size:11px;display:inline;margin:0 2px}.cap{font-size:10px}.figure,.real{border-radius:9px}.tag{font-size:9px;padding:5px 7px;top:10px}#leftLabel{left:10px}#rightLabel{right:10px}.grip{width:30px;height:30px}.timebar{gap:7px}.timebar .icon{width:24px;min-width:22px}.clock{font-size:11px}.timebar select{padding:5px 1px;font-size:11px}aside{display:flex}.telemetry{margin-top:15px}.metric{min-height:54px}.metric canvas{width:33%}.value{font-size:26px}.touch{margin-top:18px}.notes{flex-direction:column;gap:20px}.notes .row{justify-content:space-between;width:100%}.stage{gap:17px}.cams button{font-size:12px;padding:6px 10px}.notes a{font-size:12px}}
+@media(max-width:490px){#viewer>.topbar>.cap{display:none}.modes{width:100%}.modes button{flex:1;font-size:11px}.clock span,.hero .btn .extra{display:none}.hero .row{gap:6px}.hero .btn{padding:9px}.home span{font-size:13px}.home img{width:96px}.hero .btn.main{font-size:12px}.hero .btn svg{width:14px}.hero .btn:first-child{padding-inline:8px}.frame{font-size:10px}}
+@media(max-width:380px){.modes button{font-size:10px;min-width:0;padding:6px 2px;letter-spacing:-.035em}.modes .divmark:after{margin:0;font-size:10px}.cams button{font-size:11px}.notes .row{gap:6px}.metric .name{width:30%}.metric canvas{width:26%}.value{font-size:23px}.hero{align-items:start;flex-direction:column;gap:17px}.hero .row,.hero .btn{flex:1;width:100%}.cams button{padding-inline:5px}.home span{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <a class="row home" href="/physics/recordings"><img alt="CyberOrigin" src="/assets/cyberorigin-logo.svg"><span>CyberStudio</span></a>
+ <a class="link" href="/physics/recordings"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>Recordings</a>
+</header>
+<main>
+ <div class="hero between">
+  <div><div class="eyebrow">Physics <span>/</span> Take 173849</div><h1>The Pour</h1></div>
+  <div class="row"><button id="watch" class="btn"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor" stroke="none"/></svg>Film<span class="extra">· 30 s</span></button>
+  <a id="blend" class="btn main" download="The-Pour-Blender.zip" aria-label="Download Blender projects"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Blender<span class="extra">· 173 MB</span></a></div>
+ </div>
+ <div class="stage">
+ <section id="viewer" aria-label="Interactive lighting comparison">
+  <div class="topbar between"><div class="cap"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m9-5-9 5-9-5"/></svg>Replay</div>
+  <div class="modes" role="group" aria-label="Compare renders"><button aria-pressed="true">Mesh <span class="divmark"> / </span> Morning</button><button aria-pressed="false">Mesh <span class="divmark"> / </span> Dusk</button><button aria-pressed="false">Morning <span class="divmark"> / </span> Dusk</button></div></div>
+  <div class="figure" id="compare">
+   <img id="poster" alt="Cooking wine pouring into the pan, mesh and finished render">
+   <canvas width="1280" height="720" id="render" aria-label="Split view of the same Blender frame"></canvas>
+   <span class="tag" id="leftLabel">Mesh</span><span class="tag" id="rightLabel">Morning</span>
+   <div class="line"><div class="grip"><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg></div></div>
+   <input id="wipe" aria-label="Drag to compare renders" type="range" min="0" max="1000" value="363">
+   <span id="load" role="status">Loading synchronized views…</span>
+  </div>
+  <div class="timebar">
+   <button id="toggle" class="icon" aria-label="Play"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l15-9Z"/></svg></button>
+   <span class="clock" id="clock">00.00 <span>/ 09.96 s</span></span>
+   <input type="range" min="0" max="299" value="146" step="1" id="seek" aria-label="Capture frame">
+   <select id="speed" aria-label="Speed relative to the recording"><option value=".4">0.4×</option><option value=".8" selected>0.8×</option><option value="1">1.0×</option></select>
+   <button class="icon" id="sound" aria-label="Unmute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path id="wave" d="m17 10 5 5m0-5-5 5"/></svg></button>
+   <button class="icon" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </div>
+  <video id="atlas" preload="auto" playsinline muted loop aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0"></video>
+ </section>
+ <aside>
+  <div class="between topbar"><div class="cap">Capture</div><div class="cams" role="group" aria-label="Recording camera"><button aria-pressed="true">L eye</button><button aria-pressed="false">R eye</button><button aria-pressed="false">L wrist</button><button aria-pressed="false">R wrist</button></div></div>
+  <div class="real"><canvas width="640" height="360" id="camera" aria-label="Recording synchronized to the replay"></canvas><span class="pill" id="camname">Left eye</span></div>
+  <div class="telemetry">
+   <div class="readout"><span class="cap">Simulation</span><span class="frame" id="fr">Frame 0640</span></div>
+   <div class="metric"><span class="name">Bottle tilt</span><canvas width="340" height="64" id="a0"></canvas><span class="value"><span id="v0"></span><small>°</small></span></div>
+   <div class="metric"><span class="name">In bottle</span><canvas width="340" height="64" id="a1"></canvas><span class="value"><span id="v1"></span><small>mL</small></span></div>
+   <div class="metric"><span class="name">Bottle mass</span><canvas width="340" height="64" id="a3"></canvas><span class="value"><span id="v3"></span><small>g</small></span></div>
+   <div class="metric"><span class="name">In pan</span><canvas width="340" height="64" id="a2"></canvas><span class="value hot"><span id="v2"></span><small>mL</small></span></div>
+   <div class="touch"><span class="key">Touch</span><label>L <meter id="tl" aria-label="Left relative touch" max="1"></meter></label><label>R <meter id="tr" aria-label="Right relative touch" max="1"></meter></label></div>
+  </div>
+ </aside>
+ </div>
+ <div class="notes">
+  <details><summary>About this replay</summary>
+  <p>The left hand lifts the lid as the right hand tips the cooking wine. Drag the divider to reveal the same motion in a different light. Switch cameras to compare the two eyes and both wrists. Pause and use the arrow keys on the timeline to inspect a single sample.</p>
+  <p>Recorded hand motion drives the reconstruction. The bottle follows its fitted rigid trajectory. STRING World Warp MPM tracks 2,832 particles. We extended their flight below the collection plane under gravity and reconstructed the free surface and ripples. The pour uses one-way coupling.</p>
+  <p>The 175 mL initial fill is an estimate. Volumes are simulated. Bottle mass includes the 57.95 g empty container and the remaining liquid at an assumed density of 1.018 g/mL. <span class="green" id="flight"></span> is currently in flight. Touch bars show relative sensor levels. The clock follows capture time across 300 samples at 30.106 Hz. The sound is synthesized from the motion and flow.</p>
+  <p>Inspired by the editable scene and split view in <a href="https://nanolize.github.io/nanolize-rally/" target="_blank" rel="noopener">Nanolize Rally</a>.</p></details>
+  <div class="row"><a class="link" id="data" download="evidence.json">Frame data ↓</a><a class="link" id="film" download="The-Pour.mp4">Film ↓</a><a class="link" href="https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/tree/main/releases/pour-173849-v1" target="_blank" rel="noopener">All assets ↗</a></div>
+ </div>
+</main>
+<dialog id="cinema"><div class="between"><span class="cap">The Pour &nbsp; / &nbsp; 30 s</span><button class="icon" id="close" aria-label="Close film"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><video id="movie" playsinline controls preload="none"></video></dialog>
+<script>
+'use strict';
+// All passes use one video clock. A single decoded frame holds the three
+// Cycles passes and the four camera views, including during seeking.
+const $=id=>document.getElementById(id);
+const root='https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/63f97aca35090edf42912b46a8ce60d0b1eed2a7/releases/pour-173849-v1/';
+const intranet=['192.168.1.25','192.168.10.149'].includes(location.hostname);
+const asset=(name,download=false)=>intranet?'/assets/physics/live/pour-study/'+name:root+name+(download?'?download=true':'');
+const samples=[[59.81,60.13,60.57,61.01,61.4,61.76,62.11,62.47,62.84,63.23,63.63,64.04,64.44,64.81,65.17,65.51,65.84,66.17,66.52,66.9,67.31,67.74,68.19,68.63,69.07,69.53,69.97,70.39,70.77,71.12,71.43,71.71,71.96,72.2,72.44,72.68,72.94,73.21,73.49,73.78,74.04,74.28,74.51,74.74,74.98,75.22,75.48,75.73,75.95,76.15,76.33,76.52,76.72,76.94,77.2,77.48,77.78,78.09,78.4,78.72,79.05,79.4,79.77,80.15,80.54,80.93,81.3,81.64,81.94,82.21,82.44,82.64,82.83,83.05,83.28,83.55,83.84,84.14,84.46,84.75,85.01,85.23,85.41,85.58,85.73,85.88,86.02,86.17,86.34,86.54,86.79,87.06,87.34,87.59,87.8,88.0,88.18,88.38,88.59,88.8,89.02,89.22,89.4,89.54,89.67,89.82,89.98,90.16,90.34,90.5,90.64,90.76,90.9,91.05,91.21,91.38,91.55,91.7,91.84,91.96,92.07,92.16,92.27,92.38,92.52,92.68,92.85,93.03,93.21,93.36,93.47,93.56,93.59,93.59,93.57,93.55,93.54,93.55,93.56,93.57,93.58,93.6,93.64,93.67,93.72,93.77,93.81,93.86,93.89,93.93,93.97,94.01,94.06,94.11,94.15,94.17,94.19,94.2,94.22,94.24,94.26,94.29,94.32,94.33,94.34,94.35,94.35,94.33,94.28,94.2,94.07,93.9,93.71,93.53,93.36,93.23,93.13,93.04,92.93,92.77,92.57,92.32,92.05,91.78,91.55,91.38,91.29,91.27,91.31,91.39,91.49,91.6,91.72,91.87,92.05,92.27,92.51,92.74,92.94,93.09,93.18,93.25,93.3,93.34,93.36,93.36,93.33,93.29,93.29,93.33,93.42,93.54,93.67,93.78,93.88,93.97,94.05,94.16,94.29,94.44,94.6,94.77,94.94,95.09,95.22,95.33,95.44,95.57,95.72,95.89,96.07,96.25,96.44,96.6,96.72,96.81,96.87,96.9,96.88,96.85,96.81,96.79,96.79,96.8,96.82,96.84,96.86,96.86,96.84,96.78,96.66,96.48,96.27,96.03,95.77,95.48,95.15,94.77,94.34,93.84,93.23,92.53,91.69,90.69,89.55,88.28,86.94,85.56,84.16,82.74,81.25,79.71,78.13,76.56,75.04,73.6,72.23,70.88,69.48,67.96,66.28,64.44,62.49,60.48,58.48,56.51,54.59,52.72,50.91,49.19,47.57,46.08,44.73,43.51,42.4,41.38,40.4,39.44,38.55,37.93],[175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,175.0,174.94,174.88,174.57,174.57,174.38,174.13,174.01,173.76,173.46,173.08,172.53,172.03,171.29,170.74,170.24,170.06,169.01,168.02,167.15,166.23,165.3,164.43,163.2,162.46,161.1,160.29,159.49,158.62,157.82,157.33,156.4,155.53,154.79,153.68,153.25,152.45,151.58,151.15,150.28,149.05,148.31,147.38,146.45,145.71,144.91,143.61,142.62,141.88,141.2,140.09,139.47,138.73,138.29,137.31,136.63,135.76,135.08,134.46,133.41,133.04,131.81,131.0,130.63,130.2,129.83,129.21,128.84,128.53,128.28,127.97,127.79,127.48,127.3,126.99,126.55,126.49,126.06,125.63,125.56,125.44,125.32,125.19,125.01,124.95,124.58,124.33,124.08,123.77,123.59,123.4,122.97,122.66,121.98,121.8,121.05,120.62,120.25,119.69,118.89,118.4,117.78,117.16,115.93,115.43,114.26,113.21,112.22,111.11,109.75,108.51,107.71,106.78,105.85,105.11,103.81,102.58,101.77,101.59,100.91,99.74,99.3,99.06,98.62,98.19,97.45,97.02,96.58,96.27,95.9,95.78,95.47,95.22,95.1,94.98,94.85,94.85,94.67,94.48,94.3,93.86,93.49,93.06,92.75,91.64,90.9,89.91,89.11,88.37,87.56,87.19,86.45,85.52,85.28,84.6,84.1,84.1,83.73,83.42,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36,83.36],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.25,0.43,0.43,0.62,0.8,0.99,1.11,1.48,2.04,2.6,3.4,4.02,4.33,4.82,5.62,6.67,7.54,8.71,9.52,10.5,11.37,12.42,13.47,14.52,15.32,16.13,16.99,17.3,18.35,19.4,20.21,20.95,21.5,22.18,23.05,23.61,24.53,25.4,26.51,27.5,28.36,29.04,29.91,31.02,32.07,32.75,33.62,34.73,35.28,36.03,36.58,37.57,38.25,39.05,39.67,40.66,41.34,41.96,42.88,43.69,44.12,44.49,44.99,45.67,45.91,46.35,46.47,46.72,47.03,47.27,47.52,47.77,48.14,48.45,49.0,49.37,49.37,49.5,49.56,49.81,49.93,49.99,50.42,50.42,50.86,50.92,51.29,51.6,51.84,52.03,52.83,53.2,53.82,54.25,54.63,55.43,55.99,56.42,56.97,58.27,59.01,59.69,60.87,61.92,62.91,64.27,65.5,66.61,67.48,68.41,69.15,70.44,71.62,72.73,73.16,73.72,74.34,75.2,75.45,75.76,76.44,77.06,77.55,77.98,78.42,78.79,79.1,79.28,79.59,79.78,79.9,80.02,80.15,80.21,80.33,80.46,80.76,81.14,81.51,81.94,82.74,83.61,84.22,85.03,86.02,86.63,87.19,87.69,88.49,88.86,89.54,89.97,90.4,90.65,90.9,90.96,91.27,91.39,91.45,91.52,91.58,91.58,91.58,91.58,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64,91.64],[0.5979,0.5981,0.5964,0.5955,0.5961,0.5982,0.6013,0.6038,0.6047,0.6043,0.6034,0.6024,0.6016,0.6019,0.6037,0.6055,0.6045,0.6012,0.5996,0.6018,0.6054,0.6064,0.6044,0.6029,0.6042,0.6064,0.6058,0.6026,0.6001,0.5981,0.5941,0.588,0.5826,0.5795,0.578,0.577,0.5765,0.5763,0.5765,0.5772,0.5787,0.5796,0.579,0.5779,0.5781,0.5794,0.581,0.5823,0.5832,0.5835,0.5833,0.5828,0.5824,0.5822,0.5821,0.5823,0.5827,0.5831,0.5836,0.5846,0.586,0.5866,0.5857,0.5849,0.5851,0.5848,0.5826,0.5797,0.5792,0.5828,0.5864,0.5851,0.579,0.5722,0.5688,0.5695,0.5722,0.5761,0.5798,0.5806,0.5799,0.5791,0.5768,0.5764,0.5788,0.5764,0.5605,0.5276,0.4865,0.4537,0.4349,0.4263,0.4249,0.4286,0.4354,0.4418,0.4467,0.4551,0.4706,0.4811,0.4799,0.4863,0.5074,0.5248,0.5326,0.5395,0.5465,0.55,0.5498,0.5474,0.5449,0.5433,0.5417,0.5389,0.5326,0.5259,0.524,0.5223,0.5152,0.5098,0.5147,0.5246,0.5317,0.5359,0.5387,0.5396,0.5361,0.5326,0.5371,0.546,0.5511,0.5512,0.5501,0.5492,0.5474,0.5444,0.5427,0.5431,0.5427,0.542,0.5449,0.5497,0.5522,0.5522,0.5517,0.5517,0.5519,0.552,0.5518,0.5507,0.5481,0.545,0.5434,0.5428,0.5415,0.5379,0.5308,0.522,0.5158,0.5133,0.514,0.5163,0.5189,0.524,0.535,0.5488,0.5556,0.5505,0.5394,0.5322,0.5291,0.5249,0.5221,0.5254,0.5335,0.5424,0.5505,0.556,0.5548,0.5472,0.5404,0.5395,0.5391,0.5302,0.518,0.5162,0.5202,0.5153,0.5062,0.5071,0.5135,0.5156,0.5143,0.5135,0.5123,0.507,0.4988,0.4948,0.4984,0.5032,0.5037,0.5014,0.4995,0.5,0.5019,0.5018,0.4999,0.4992,0.4999,0.4986,0.4926,0.4799,0.4572,0.4321,0.4184,0.4184,0.4325,0.4528,0.4556,0.444,0.4484,0.471,0.4888,0.4973,0.5051,0.5166,0.5333,0.548,0.5521,0.5515,0.5521,0.5531,0.5612,0.5814,0.6015,0.6097,0.6061,0.5935,0.576,0.5622,0.559,0.5634,0.5669,0.5641,0.555,0.5507,0.5581,0.5619,0.5536,0.5408,0.5323,0.5428,0.5713,0.5943,0.5976,0.5855,0.5691,0.5534,0.5407,0.5426,0.5531,0.5527,0.5492,0.5581,0.5673,0.5613,0.547,0.5401,0.5438,0.5502,0.5558,0.5602,0.5573,0.5433,0.5234,0.5083,0.5045,0.5094,0.5176,0.5227,0.5199,0.512,0.5133,0.5363,0.5709,0.5955,0.6024,0.5989,0.5951,0.5962,0.6,0.5983,0.5851,0.5663,0.5544,0.5514,0.5511,0.5493,0.5456,0.542],[0.964,0.9595,0.9523,0.9422,0.9333,0.9301,0.9314,0.934,0.9352,0.9343,0.9329,0.9328,0.935,0.9381,0.9376,0.9315,0.9243,0.9209,0.9204,0.9219,0.9266,0.9334,0.9394,0.9442,0.9485,0.952,0.9524,0.9482,0.942,0.9371,0.9325,0.9259,0.918,0.9118,0.9089,0.9088,0.9111,0.9152,0.92,0.9262,0.9345,0.9445,0.9543,0.9611,0.965,0.9675,0.9691,0.9688,0.9648,0.9553,0.9427,0.9328,0.9275,0.9248,0.9242,0.9251,0.9265,0.9276,0.9269,0.924,0.9221,0.9242,0.9283,0.931,0.9326,0.9341,0.9353,0.9357,0.9338,0.9284,0.9188,0.9088,0.905,0.906,0.9063,0.9064,0.9053,0.9013,0.8965,0.8915,0.8848,0.8778,0.8725,0.8676,0.8625,0.8597,0.8602,0.863,0.867,0.8711,0.8753,0.8824,0.8921,0.8984,0.8991,0.9006,0.9072,0.9142,0.9175,0.9186,0.9186,0.9164,0.9135,0.913,0.9146,0.916,0.9171,0.9182,0.9178,0.9152,0.9122,0.9101,0.9089,0.9095,0.9122,0.9163,0.9199,0.9231,0.9271,0.931,0.9332,0.9337,0.9338,0.9344,0.9351,0.9356,0.9354,0.9347,0.9338,0.9326,0.9311,0.9291,0.9258,0.9211,0.9164,0.9133,0.9121,0.9118,0.9111,0.9091,0.907,0.9058,0.9052,0.9051,0.9068,0.9094,0.9104,0.9094,0.9088,0.9099,0.9114,0.9118,0.9121,0.913,0.9139,0.9149,0.9159,0.9165,0.9167,0.9168,0.9168,0.9165,0.9159,0.9151,0.9144,0.9141,0.914,0.9138,0.9132,0.9124,0.9108,0.9087,0.9072,0.9065,0.9063,0.9059,0.9058,0.9069,0.9087,0.9097,0.9101,0.912,0.917,0.9237,0.9303,0.9361,0.941,0.9443,0.946,0.9468,0.9473,0.9475,0.9474,0.9469,0.9466,0.9471,0.9485,0.9496,0.9499,0.9502,0.9506,0.9504,0.9494,0.948,0.9466,0.9455,0.9446,0.9439,0.9433,0.943,0.9428,0.942,0.9405,0.9386,0.9363,0.9339,0.9319,0.9308,0.9302,0.9293,0.928,0.9269,0.9253,0.9219,0.9163,0.9099,0.9054,0.9041,0.9045,0.9049,0.9059,0.9071,0.9081,0.9092,0.9107,0.9124,0.9139,0.9158,0.9185,0.9213,0.9238,0.9272,0.9346,0.9459,0.9555,0.9607,0.9638,0.966,0.9667,0.9659,0.9647,0.9634,0.9606,0.9563,0.9526,0.9511,0.9511,0.9509,0.9495,0.9475,0.9455,0.9434,0.9419,0.9412,0.9408,0.9405,0.9403,0.9409,0.9433,0.9473,0.9519,0.9553,0.9556,0.9513,0.9442,0.9391,0.9361,0.9268,0.8989,0.8487,0.7919,0.7478,0.7174,0.6941,0.6753,0.6586,0.642,0.6213,0.5939,0.5646,0.5406,0.525,0.5146,0.5034,0.4921,0.485,0.4818,0.4818,0.4872,0.4969],[236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0965,236.0336,235.9707,235.6562,235.6562,235.4675,235.2158,235.09,234.8384,234.5239,234.1464,233.5803,233.077,232.3222,231.756,231.2527,231.064,229.9946,228.9881,228.1074,227.1639,226.2203,225.3396,224.0815,223.3266,221.9427,221.1249,220.3071,219.4264,218.6086,218.1054,217.1618,216.2811,215.5262,214.3939,213.9536,213.1358,212.2551,211.8148,210.9341,209.676,208.9211,207.9775,207.0339,206.279,205.4613,204.1402,203.1337,202.3789,201.6869,200.5546,199.9255,199.1707,198.7303,197.7238,197.0318,196.1512,195.4592,194.8301,193.7607,193.3833,192.1252,191.3074,190.93,190.4896,190.1122,189.4831,189.1057,188.7912,188.5395,188.225,188.0363,187.7217,187.533,187.2185,186.7782,186.7152,186.2749,185.8346,185.7717,185.6458,185.52,185.3942,185.2055,185.1426,184.7652,184.5135,184.2619,183.9474,183.7587,183.5699,183.1296,182.8151,182.1231,181.9344,181.1795,180.7392,180.3617,179.7956,178.9778,178.4746,177.8455,177.2164,175.9583,175.4551,174.2598,173.1904,172.1839,171.0516,169.6677,168.4096,167.5918,166.6482,165.7046,164.9497,163.6287,162.3706,161.5528,161.3641,160.6721,159.4769,159.0366,158.785,158.3446,157.9043,157.1494,156.7091,156.2687,155.9542,155.5767,155.4509,155.1364,154.8848,154.759,154.6332,154.5073,154.5073,154.3186,154.1299,153.9412,153.5008,153.1234,152.6831,152.3685,151.2362,150.4814,149.4749,148.6571,147.9022,147.0844,146.707,145.9521,145.0085,144.7569,144.0649,143.5617,143.5617,143.1842,142.8697,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068,142.8068],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0618,0.1236,0.4326,0.4326,0.6179,0.8651,0.9887,1.1741,1.2977,1.4831,2.0392,2.3482,2.9043,3.2751,3.6458,3.4605,3.9548,4.3874,4.4492,4.7581,5.3761,5.7468,6.1794,5.8704,6.3648,5.994,5.994,5.8704,5.8086,5.2525,5.1289,4.9435,4.8817,5.1907,4.7581,5.2525,5.0671,4.4492,4.5109,5.0053,5.1907,5.4379,5.4996,5.685,5.5614,5.994,5.8704,5.6232,5.4379,5.8704,5.6232,5.2525,4.6345,4.9435,4.7581,4.5109,4.6345,4.5109,5.0053,4.3874,4.9435,4.9435,4.6963,4.1402,3.8312,3.8312,3.2751,2.7807,2.5953,2.5335,2.2246,1.8538,1.792,1.6684,1.9774,1.792,1.9156,2.101,1.9156,1.792,1.5448,1.3595,0.9887,0.6797,1.0505,1.1741,1.3595,1.4213,1.4831,1.6066,1.6066,1.9156,2.1628,2.2864,2.6571,2.7807,2.9043,3.2751,3.2751,3.3987,3.3987,3.584,4.4492,4.1402,4.7581,5.3761,5.8086,5.6232,6.2412,6.7973,6.4266,6.303,6.2412,5.6232,5.685,5.8086,5.7468,5.0053,4.9435,4.8199,4.0784,3.2133,3.2133,3.0897,3.2133,2.7807,2.9661,2.9661,2.6571,2.1628,1.9774,1.792,1.4831,1.2359,1.0505,0.8651,0.7415,0.7415,0.8033,1.1123,1.3595,1.7302,1.9156,2.9043,3.3369,3.9548,4.3874,4.6963,4.6963,4.202,4.3256,4.4492,3.7076,3.7694,3.7076,3.2133,2.7807,2.7189,2.101,1.6684,1.2359,0.9887,0.7415,0.6797,0.3708,0.2472,0.1854,0.1236,0.0618,0.0618,0.0618,0.0618,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]];
+const rate=15625/519;
+const vid=$('atlas'),scrub=$('seek'),wipe=$('wipe'),movie=$('movie'),dialog=$('cinema');
+const view=$('render').getContext('2d'),eye=$('camera').getContext('2d');
+const pairings=[[2,0],[2,1],[0,1]],labels=['Morning','Dusk','Mesh'],cameras=['Left eye','Right eye','Left wrist','Right wrist'];
+let pair=0,cam=0,k=146,loaded=false,dragging=false,resume=false,returnToReplay=false;
+$('blend').href=asset('The-Pour-Blender.zip',true);
+$('film').href=asset('The-Pour.mp4',true);
+$('data').href=asset('evidence.json',true);
+$('poster').src=asset('poster.jpg');
+const graph=[...samples.slice(0,3),samples[5]].map((a,j)=>{
+  const ctx=$('a'+j).getContext('2d'), lo=Math.min(...a),hi=Math.max(...a);
+  const pts=a.map((v,i)=>[8+324*i/299,53-42*(v-lo)/(hi-lo)]);
+  const path=new Path2D();
+  pts.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));
+  return i=>{
+    const [x,y]=pts[i],ink=j===2?'#29d972':'#dbdfdf';
+    ctx.clearRect(0,0,340,64);
+    ctx.lineWidth=3.1;ctx.strokeStyle='#464a4d';ctx.stroke(path);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,x,64);ctx.clip();
+    ctx.strokeStyle=ink;ctx.stroke(path);ctx.restore();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,6.4,0,Math.PI*2);ctx.fill();
+    $('v'+j).textContent=a[i].toFixed(1);
+  };
+});
+function readings(i){
+  k=i;graph.forEach(fn=>fn(i));
+  $('flight').textContent=samples[6][i].toFixed(1)+' mL';
+  $('fr').textContent='Frame '+String(494+i).padStart(4,'0');
+  $('tl').value=samples[3][i];$('tr').value=samples[4][i];
+  $('clock').innerHTML=(i/rate).toFixed(2).padStart(5,'0')+' <span>/ 09.96 s</span>';
+  if(!dragging)scrub.value=i;
+  scrub.style.setProperty('--p',scrub.value*100/299+'%');
+  scrub.setAttribute('aria-valuetext','Frame '+(494+i));
+}
+function paint(){
+  if(vid.readyState<2)return;
+  const cut=Number(wipe.value)/1000, [left,right]=pairings[pair];
+  const tile=n=>view.drawImage(vid,n===1?1280:0,n===2?720:0,1280,720,0,0,1280,720);
+  tile(right);
+  view.save();view.beginPath();view.rect(0,0,Math.round(cut*1280),720);view.clip();tile(left);view.restore();
+  eye.drawImage(vid,1280+640*(cam%2),720+360*Math.floor(cam/2),640,360,0,0,640,360);
+}
+function split(){
+  const percent=Number(wipe.value)/10;
+  $('compare').style.setProperty('--div',percent+'%');
+  $('leftLabel').hidden=percent<17;$('rightLabel').hidden=percent>83;
+  wipe.setAttribute('aria-valuetext',Math.round(percent)+'% '+labels[pairings[pair][0]]);
+  paint();
+}
+wipe.oninput=split;
+function buttons(selector,fn){
+  const list=Array.from(document.querySelectorAll(selector+' button'));
+  list.forEach((b,i)=>b.onclick=()=>{
+    list.forEach((q,n)=>q.setAttribute('aria-pressed',String(n===i)));
+    fn(i);paint();
+  });
+}
+buttons('.modes',i=>{
+  pair=i;
+  $('leftLabel').textContent=labels[pairings[i][0]];$('rightLabel').textContent=labels[pairings[i][1]];
+  if(+wipe.value<30||+wipe.value>970)wipe.value=500;
+  split();
+});
+buttons('.cams',i=>{cam=i;$('camname').textContent=cameras[i]});
+function tick(t){
+  if(!loaded||vid.seeking||vid.readyState<2)return;
+  const i=Math.max(0,Math.min(299,Math.floor(t*24+.0001)));
+  paint();if(i!==k)readings(i);
+}
+function onframe(now,info){tick(info.mediaTime);vid.requestVideoFrameCallback(onframe)}
+if(vid.requestVideoFrameCallback)vid.requestVideoFrameCallback(onframe);
+else requestAnimationFrame(function refresh(){if(!vid.paused)tick(vid.currentTime);requestAnimationFrame(refresh)});
+function play(){vid.play().catch(()=>state())}
+function state(){
+  $('toggle').setAttribute('aria-label',vid.paused?'Play':'Pause');
+  $('toggle').querySelector('path').setAttribute('d',vid.paused?'M5 3v18l15-9Z':'M5 4h5v16H5zm9 0h5v16h-5z');
+}
+vid.onpause=vid.onplay=state;
+vid.onloadedmetadata=()=>{
+  $('speed').onchange();
+  if(!loaded)vid.currentTime=(146+.1)/24;
+};
+vid.onseeked=()=>{
+  const first=!loaded;
+  loaded=true;
+  $('load').hidden=$('poster').hidden=true;
+  tick(vid.currentTime);
+  if(first&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!dialog.open)play();
+};
+vid.onerror=()=>{
+  $('load').hidden=false;$('load').innerHTML='Replay unavailable · <a href="'+asset('The-Pour.mp4')+'">Watch the film ↗</a>';
+};
+$('toggle').onclick=()=>vid.paused?play():vid.pause();
+$('sound').onclick=()=>{
+  vid.muted=!vid.muted;
+  $('sound').setAttribute('aria-label',vid.muted?'Unmute':'Mute');
+  $('wave').setAttribute('d',vid.muted?'m17 10 5 5m0-5-5 5':'M16 8q4 4 0 8m3-11q6 7 0 14');
+};
+$('speed').onchange=()=>{vid.playbackRate=+$('speed').value*rate/24};
+scrub.onpointerdown=()=>{dragging=true;resume=!vid.paused;vid.pause()};
+scrub.oninput=()=>{
+  if(!dragging)vid.pause();
+  scrub.style.setProperty('--p',scrub.value*100/299+'%');
+  if(vid.readyState>=1)vid.currentTime=(+scrub.value+.1)/24;
+};
+function endSeek(){if(!dragging)return;dragging=false;if(resume)play()}
+window.addEventListener('pointerup',endSeek);window.addEventListener('pointercancel',endSeek);
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('viewer').requestFullscreen();
+$('watch').onclick=()=>{
+  returnToReplay=!vid.paused;vid.pause();dialog.showModal();
+  if(!movie.src)movie.src=asset('The-Pour.mp4');
+  if(movie.ended)movie.currentTime=0;
+  movie.play().catch(()=>{});
+};
+$('close').onclick=()=>dialog.close();
+dialog.onclose=()=>{movie.pause();if(returnToReplay)play()};
+let resumeOnReturn=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){resumeOnReturn=!vid.paused;vid.pause()}
+  else if(resumeOnReturn&&!dialog.open){resumeOnReturn=false;play()}
+});
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,button,a,summary'))return;
+  if(e.code==='Space'){e.preventDefault();$('toggle').click()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();vid.pause();
+    scrub.value=Math.min(299,Math.max(0,k+(e.key==='ArrowRight'?1:-1)));scrub.oninput();
+  }
+});
+readings(146);split();state();
+vid.muted=true;vid.src=asset('views.mp4');
+$('speed').onchange();
+</script>
+</body>
+</html>

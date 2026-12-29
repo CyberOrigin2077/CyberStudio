@@ -1,0 +1,15 @@
+{
+  "object": "part-flask",
+  "scenes": [
+    "onset"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "fluid": {
+    "basis": "visible_event",
+    "onset_tilt_deg_by_outlet": {
+      "spout": 102.0148151,
+      "open neck": 89.75185143
+    }
+  }
+}

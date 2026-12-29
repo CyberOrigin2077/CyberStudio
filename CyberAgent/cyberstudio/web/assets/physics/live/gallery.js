@@ -46,6 +46,7 @@
     link(stages,stage.href,stage.name.replace(/^Cyber/,''),stage.id==='physics','rail-'+stage.id);
     if(stage.id==='physics') for(const v of stage.views) if(!v.under) link($('views'),v.href,v.name,v.id==='recordings',null,v.id);
   }
+  link($('views'),'/physics/pour-study','The Pour',false);
   const menu=on=>{$('directory').hidden=!on;$('switcher').setAttribute('aria-expanded',on);};
   $('switcher').onclick=()=>menu($('directory').hidden);
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.navigation'))menu(false);});

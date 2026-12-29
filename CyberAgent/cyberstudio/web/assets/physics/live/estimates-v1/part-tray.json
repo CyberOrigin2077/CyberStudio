@@ -1,0 +1,50 @@
+{
+  "object": "part-tray",
+  "scenes": [
+    "pour",
+    "scoop"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.1740828997,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 192.3567953,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.1740828997
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      196.0,
+      112.0,
+      72.0
+    ],
+    "center_of_mass_m": [
+      0.0,
+      0.0,
+      -0.04638767234
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0003579274278,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0007714918769,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0009436943029
+      ]
+    ]
+  }
+}

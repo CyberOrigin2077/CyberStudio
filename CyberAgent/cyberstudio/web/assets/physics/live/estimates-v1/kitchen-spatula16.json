@@ -1,0 +1,57 @@
+{
+  "object": "kitchen-spatula16",
+  "scenes": [
+    "175447",
+    "175802"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.2342688776,
+    "components": [
+      {
+        "part": "handle",
+        "assumed_material": "solid polypropylene",
+        "solid_volume_cm3": 51.94421176,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.04700951164
+      },
+      {
+        "part": "blade and shaft",
+        "assumed_material": "solid stainless steel",
+        "solid_volume_cm3": 24.00761102,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.1872593659
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      353.9999695,
+      164.2399902,
+      103.0
+    ],
+    "center_of_mass_m": [
+      -0.04896022416,
+      -0.03866411609,
+      6.372070686e-05
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0005906657433,
+        -0.001075611807,
+        1.426072405e-06
+      ],
+      [
+        -0.001075611807,
+        0.002394045875,
+        5.611458853e-07
+      ],
+      [
+        1.426072405e-06,
+        5.611458853e-07,
+        0.002829326376
+      ]
+    ]
+  }
+}

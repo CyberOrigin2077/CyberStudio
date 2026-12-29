@@ -1,0 +1,50 @@
+{
+  "object": "part-lid",
+  "scenes": [
+    "box",
+    "spatula"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.03905850215,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 43.15856591,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.03905850215
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      192.5,
+      121.5,
+      10.2
+    ],
+    "center_of_mass_m": [
+      0.0,
+      0.0,
+      0.005033817115
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        5.13812961e-05,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0001214108255,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0001723657164
+      ]
+    ]
+  }
+}

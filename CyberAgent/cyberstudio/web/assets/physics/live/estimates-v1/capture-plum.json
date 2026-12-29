@@ -1,0 +1,28 @@
+{
+  "object": "capture-plum",
+  "scenes": [
+    "plum"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "fluid": {
+    "basis": "stereo_onset",
+    "initial_volume_ml": 173.1594965,
+    "sensitivity_range_ml": [
+      165.8604498,
+      179.2503852
+    ],
+    "onset_tilt_deg": 85.49576531,
+    "assumed_delay_frames": 4,
+    "delay_range_frames": [
+      2,
+      6
+    ],
+    "assumed_density_kg_m3": 1032.0,
+    "initial_liquid_mass_kg": 0.1787006004,
+    "archived_shell_mass_kg": 0.2001362769,
+    "initial_total_with_archived_shell_kg": 0.3788368773,
+    "event_timing_iou": 0.5697674419,
+    "assumed_discharge_coefficient": 0.61
+  }
+}

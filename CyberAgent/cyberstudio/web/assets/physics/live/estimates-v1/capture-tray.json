@@ -1,0 +1,49 @@
+{
+  "object": "capture-tray",
+  "scenes": [
+    "phones"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.0891983703,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 98.56173514,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.0891983703
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      192.5,
+      121.5,
+      51.5
+    ],
+    "center_of_mass_m": [
+      0.0,
+      0.0,
+      -0.03049941264
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0001575096968,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.000326542947,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0004253112438
+      ]
+    ]
+  }
+}

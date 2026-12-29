@@ -1,0 +1,49 @@
+{
+  "object": "part-wire_ring",
+  "scenes": [
+    "key"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.0009943234097,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "steel",
+        "solid_volume_cm3": 0.1274773602,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.0009943234097
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      20.88,
+      1.68,
+      20.88
+    ],
+    "center_of_mass_m": [
+      0.0096,
+      0.0,
+      0.0
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        4.616339069e-08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        9.199165006e-08,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        4.616339069e-08
+      ]
+    ]
+  }
+}

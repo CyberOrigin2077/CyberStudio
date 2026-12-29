@@ -1,0 +1,348 @@
+{
+  "version": 2,
+  "takes": {
+    "entries/bottle": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-bottle-contact.bin",
+        "bytes": 148867,
+        "sha256": "13bea3eea6f8e4a1ba1b6812be374309adbfa3cc1ce9fe1f7dd1062ab82ad6c8",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-bottle-contact.bin?download=true"
+      },
+      "source": "dd3510b44635e7fceb27d31658b9b3041d16648ad2e150f7c96cfbf269165dd0",
+      "originalBytes": 10163288
+    },
+    "entries/box": {
+      "frames": 300
+    },
+    "entries/bread": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-bread-contact.bin",
+        "bytes": 684321,
+        "sha256": "7b2b6985b33612181abf6aa13abb7fb340b3f0d60fe61efe83091ce3bb59285b",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-bread-contact.bin?download=true"
+      },
+      "source": "76a0097667eb95413140a2ef8e689ef48bc7596877a66295bb4ed05076ca1ff5",
+      "originalBytes": 7360270
+    },
+    "entries/eggplant": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-eggplant-contact.bin",
+        "bytes": 141722,
+        "sha256": "9c4d196df395825c8b40c0d0d18015205f1f282625bca92b9288f080a2a8dce2",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-eggplant-contact.bin?download=true"
+      },
+      "source": "9d453b3ea54ce7626ad9d68edb9f47fe86e5be41fd63b628d7af75e1457179c7",
+      "originalBytes": 28664424
+    },
+    "entries/key": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-key-contact.bin",
+        "bytes": 310,
+        "sha256": "39786eaf8fef744b46f21f057190b9b9b7c6a9a7a0830a05b453503ff6b3a9f5",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-key-contact.bin?download=true"
+      },
+      "source": "9cfbfc9659b140f990e84dc3d987254f049c5f419b5e4ea56c624d05117aea7d",
+      "originalBytes": 15164626
+    },
+    "entries/onset": {
+      "frames": 300
+    },
+    "entries/plate": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-plate-contact.bin",
+        "bytes": 538,
+        "sha256": "a5d9057b11c65ff2b8c3c07859812034b7eba99717a931220f7e30fa87b9bbda",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-plate-contact.bin?download=true"
+      },
+      "source": "1f159e115b45097b6b3b51698fa681be036d4edc703d2989c0810d28b88cc99d",
+      "originalBytes": 15149847
+    },
+    "entries/pour": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-pour-contact.bin",
+        "bytes": 474,
+        "sha256": "39f49745caaa70a8de88ba4f885f9c0503127a4f07797affa0fccb1c2307eb93",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-pour-contact.bin?download=true"
+      },
+      "source": "ca9c9179c89cb0b3b75dcf22334c76955c6c90c3775f872d8732d10570c0e933",
+      "originalBytes": 18270570
+    },
+    "entries/scoop": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-scoop-contact.bin",
+        "bytes": 1208,
+        "sha256": "9f82d51eb5fa468aac342620051bbfc7489a7e3f1160e4892ae199d72eaf11a0",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-scoop-contact.bin?download=true"
+      },
+      "source": "712db0836dbada4601d5f7ada9219142c3dae253087ac51d509587ed3a7c91f0",
+      "originalBytes": 19356413
+    },
+    "entries/spatula": {
+      "frames": 300,
+      "contact": {
+        "file": "entries-spatula-contact.bin",
+        "bytes": 247,
+        "sha256": "3f32a78780f6ee860042124d4a1db00af5bec482c885500f64ebe9ce12c953f9",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/entries-spatula-contact.bin?download=true"
+      },
+      "source": "43917c8dd3a9dcd70d035c756ed880460356733fd8d725f4ddc84d1655785708",
+      "originalBytes": 15197831
+    },
+    "kitchen/164442": {
+      "frames": 300,
+      "motion": {
+        "file": "kitchen-164442.bin",
+        "bytes": 13134065,
+        "sha256": "6dd833297daaada77ffade855eb5e53a82f75a96b0477f7411c4f28c27a39a1d",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-164442.bin?download=true"
+      },
+      "inventory": {
+        "file": "kitchen-pouring-inventory.bin",
+        "bytes": 2188,
+        "sha256": "b666bc7dab8af2965f5297ca6c2b41bed1feaff2ae1a9281dcf998cdf8257c0a",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-pouring-inventory.bin?download=true"
+      },
+      "contact": {
+        "file": "kitchen-164442-contact.bin",
+        "bytes": 4242,
+        "sha256": "3cda51eb0f9d1deb863fd20c5ddcaacfc3a225764eb92358779a2c5afc2dc74f",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-164442-contact.bin?download=true"
+      },
+      "source": "6dd833297daaada77ffade855eb5e53a82f75a96b0477f7411c4f28c27a39a1d",
+      "originalBytes": 13134065,
+      "width": 0.433
+    },
+    "kitchen/164907": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-164907-contact.bin",
+        "bytes": 604888,
+        "sha256": "4008045e530b99f502164d7d9b06344c331815d2bb4ef06ffcb7cc1b056c25fa",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-164907-contact.bin?download=true"
+      },
+      "source": "f6e7ff59a87751d58deaaab458514f9bef1d90fd08d9c2db47bce6eb73103fad",
+      "originalBytes": 10266330,
+      "eye": [
+        0.23,
+        1.2,
+        -1
+      ],
+      "width": 0.475
+    },
+    "kitchen/165837": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-165837-contact.bin",
+        "bytes": 314644,
+        "sha256": "65cdf81b570bd939e22cf3b2788bf312e48635f017f6da09cc6e0bf4c717aca7",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-165837-contact.bin?download=true"
+      },
+      "source": "c5739e0fef536c67e7e70380a823e969b746c7639a2c0f667d3a1a69f21eb6bf",
+      "originalBytes": 3445602,
+      "eye": [
+        0.22,
+        0.93,
+        -1
+      ],
+      "width": 0.675
+    },
+    "kitchen/170055": {
+      "frames": 300,
+      "liquid": {
+        "file": "kitchen-170055-liquid.bin",
+        "bytes": 731487,
+        "sha256": "5a59df4ff65071f3c7206ba38b0a700eb1ab3792b4414a637ac6d0089f2c5158",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-170055-liquid.bin?download=true"
+      },
+      "source": "d8a2a70bd69168ffe3f331fba9f20dfe75c937946c34d780cafcf7e815f2d484",
+      "originalBytes": 6185872,
+      "contact": {
+        "file": "kitchen-170055-contact.bin",
+        "bytes": 239318,
+        "sha256": "573908c6629faa4465b94b3f804086758e5fcba3e18149fe9d3a2c8b95080fc8",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-170055-contact.bin?download=true"
+      },
+      "eye": [
+        0.06,
+        1.13,
+        -1
+      ],
+      "width": 0.634
+    },
+    "kitchen/173300": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-173300-contact.bin",
+        "bytes": 453104,
+        "sha256": "8953fb7ac5c2d11d9eeb728cc2f7e03465cc5759893977efa9e0eab50ddae487",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-173300-contact.bin?download=true"
+      },
+      "source": "f01481798455f25b0f2c60cd62689b160b12350290b8c7785ba61da339c709a9",
+      "originalBytes": 3402860
+    },
+    "kitchen/173849": {
+      "frames": 300,
+      "motion": {
+        "file": "kitchen-173849.bin",
+        "bytes": 9685554,
+        "sha256": "bcbadf52caefe622239bcfed897b2b3328550ee81591974895ca5d8ae3fdc2ae",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-173849.bin?download=true"
+      },
+      "inventory": {
+        "file": "kitchen-pouring-inventory.bin",
+        "bytes": 2188,
+        "sha256": "b666bc7dab8af2965f5297ca6c2b41bed1feaff2ae1a9281dcf998cdf8257c0a",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-pouring-inventory.bin?download=true"
+      },
+      "width": 0.548,
+      "eye": [
+        0.245,
+        0.396,
+        -0.905
+      ]
+    },
+    "kitchen/174226": {
+      "frames": 300,
+      "liquid": {
+        "file": "kitchen-174226-liquid.bin",
+        "bytes": 1824123,
+        "sha256": "47f9a8bb76b56f4f27796664b9af6d9d11cf93cb3ea1d7c84e4fb464d326a5d9",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-174226-liquid.bin?download=true"
+      },
+      "source": "5aaf2167b190a4c56928ad8452d102e3068d15c8e872b6dec609c3ed32a27cb7",
+      "originalBytes": 5146233,
+      "contact": {
+        "file": "kitchen-174226-contact.bin",
+        "bytes": 609156,
+        "sha256": "929a9adc6591c29bcc261f6b70cffad19358063222b2223ebe55c37ebc9d5a30",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-174226-contact.bin?download=true"
+      }
+    },
+    "kitchen/174901": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-174901-contact.bin",
+        "bytes": 328057,
+        "sha256": "62a8f0e4ed49f5726849e904caf0224ac2f8422a0f3332df1eb26d436ed295e5",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-174901-contact.bin?download=true"
+      },
+      "source": "38493da558bca3059c0101eeccc6797437bb9d3261cd46c5b159b191487c7aa6",
+      "originalBytes": 3477475,
+      "interpolateHand": {
+        "part": 0,
+        "frame": 287
+      }
+    },
+    "kitchen/175447": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-175447-contact.bin",
+        "bytes": 1120849,
+        "sha256": "f54b5cfee73e36acca131773857ef3d8c31bff12d96de11b8656e742ab358c72",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-175447-contact.bin?download=true"
+      },
+      "source": "475ea9e1463a954d9e5409cb5638f29800f97c12b38c09612f59adeff2c47357",
+      "originalBytes": 3436296,
+      "eye": [
+        -0.08,
+        1.12,
+        -1
+      ],
+      "width": 0.726
+    },
+    "kitchen/175802": {
+      "frames": 300,
+      "contact": {
+        "file": "kitchen-175802-contact.bin",
+        "bytes": 1474190,
+        "sha256": "a2e34afd71d9872b8144f6322ca9c350f2e743e14c0fb2521bfb5097dd8150c1",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/kitchen-175802-contact.bin?download=true"
+      },
+      "source": "e3b523e9e8adfc6ec7cbdebad95c23ec2ddf81765e06ca5eef48ee5dfb5a51c2",
+      "originalBytes": 3443671,
+      "eye": [
+        0.1,
+        1.2,
+        -1
+      ],
+      "width": 0.728
+    },
+    "library/board": {
+      "frames": 61
+    },
+    "library/bottle": {
+      "frames": 97
+    },
+    "library/bottle_r": {
+      "frames": 129,
+      "contact": {
+        "file": "library-bottle_r-contact.bin",
+        "bytes": 332,
+        "sha256": "2f1422279fc5053bb1c4d79d1f2964abed0e2a4928352004830ce3500eceb41d",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/library-bottle_r-contact.bin?download=true"
+      },
+      "source": "b8e34c1c286c818cd69e76e8ce0fe04aec5de030c9b14a9dd2ba8bbf1ed22cc3",
+      "originalBytes": 8513382
+    },
+    "library/bowl": {
+      "frames": 61
+    },
+    "library/box": {
+      "frames": 17,
+      "contact": {
+        "file": "library-box-contact.bin",
+        "bytes": 305,
+        "sha256": "41c7ee3a2142f424773432d81203da50c138d0184da92c319dae9edae46b077f",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/library-box-contact.bin?download=true"
+      },
+      "source": "1fdf987c64fac9f889a1ac7de572be91dd085969f2012537a6149b9709e2298f",
+      "originalBytes": 744920
+    },
+    "library/cooking": {
+      "frames": 231,
+      "liquid": {
+        "file": "library-cooking-liquid.bin",
+        "bytes": 8205519,
+        "sha256": "8443e8e06c1ed0a0e37754b39e3d202c0e1f8359ba96fa83d8cf372b9e30b2e0",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/library-cooking-liquid.bin?download=true"
+      },
+      "source": "e173542501bcfc92b3fc42b08f2adaecba8ec0e735a1cbebb3cadcc6c52980e5",
+      "originalBytes": 15362859
+    },
+    "library/phones": {
+      "frames": 41
+    },
+    "library/plum": {
+      "frames": 307,
+      "liquid": {
+        "file": "library-plum-liquid.bin",
+        "bytes": 11496504,
+        "sha256": "e4fea6598f7eb8bc8375124122b32db4c29b80fcc062bf00887ab8c7160650bd",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/library-plum-liquid.bin?download=true"
+      },
+      "source": "0cae9be3a1334de0049c91b6f2ae0b51e31cdc2df82b4f6722681e1031e02bd6",
+      "originalBytes": 20364395
+    },
+    "library/push": {
+      "frames": 14,
+      "contact": {
+        "file": "library-push-contact.bin",
+        "bytes": 285,
+        "sha256": "4647f73e2a9063d792821cc34d8ed19065700088fd4c2cc59016eea50e51cc6a",
+        "url": "https://huggingface.co/datasets/cyberorigin/Real2Sim_Physics/resolve/83f344da6e23524a63f8c8d8c9c3dd741fa2e449/releases/recording-motion-v2/library-push-contact.bin?download=true"
+      },
+      "source": "bd98676fa099bb5fe3ff9527ed3bdf4cff2c8b21cf08bbd34885366d1941a127",
+      "originalBytes": 624378
+    },
+    "library/sticks": {
+      "frames": 32
+    }
+  }
+}
