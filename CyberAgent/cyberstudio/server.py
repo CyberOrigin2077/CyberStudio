@@ -851,6 +851,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     return self._send_json({"error":"Use the local challenge page."}, status=403)
                 if not isinstance(payload,dict):
                     raise ValueError("Expected JSON object.")
+            if path.startswith("/api/handbench/") and payload is None:
+                from cyberstudio import handboard
+                if path == "/api/handbench/board":
+                    return self._send_json(handboard.board(qs.get("task", ["A1"])[0]))
+                if path == "/api/handbench/report":
+                    return self._send_json(handboard.report(qs.get("run", [""])[0]),
+                                           headers={"Content-Disposition": "attachment; filename=handbench.json"})
+                return self._send_json({"error": "Unknown endpoint"}, status=404)
             if path == "/api/experiments" and payload is None:
                 if "name" in qs:
                     return self._send_json(experiment_records.get_experiment(qs["name"][0]))
@@ -925,7 +933,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return self._physics_download(parsed.query, objects=parsed.path == "/api/physics/objects")
 
         qs = parse_qs(parsed.query)
-        if parsed.path in ("/api/codex-play","/api/object-trial","/api/experiments"):
+        if parsed.path in ("/api/codex-play","/api/object-trial","/api/experiments","/api/handbench/board","/api/handbench/report"):
             return self._challenge_api(parsed.path,qs)
         if parsed.path.startswith("/api/play/"):
             return self._play(parsed.path, qs)
@@ -1077,6 +1085,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/handbench/"):
+            return self._send_json({"error": "The local leaderboard is read-only. Submit through the evaluator."},
+                                   status=405, headers={"Allow": "GET"})
         if parsed.path == "/mcp":
             return self._mcp("POST")
         if parsed.path == "/api/clip":   # raw video bytes, not JSON

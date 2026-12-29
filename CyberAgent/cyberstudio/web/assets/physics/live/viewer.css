@@ -1,3 +1,9 @@
+/* The object library exposes two views. Keep materials and all file downloads. */
+.exhibit[data-preview-recording] :is(#simulate,#par,#openPar,#ledger,#legend,.sim-help),
+.exhibit[data-preview-recording]:not(.closeup) :is(#tools,#reset,#telemetry,#method,#sceneRef,#guide .bench) {
+  display:none!important;
+}
+
 /* Size the embedded viewer against its own viewport (below the Physics tabs).
    Tall and short desktop windows share the same controls and scene. */
 html[data-phys-pane="recordings"] body.exhibit {

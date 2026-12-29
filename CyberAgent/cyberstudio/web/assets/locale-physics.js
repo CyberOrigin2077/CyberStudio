@@ -281,6 +281,8 @@ const enToZh = {
   "Spray": "喷洒",
   "dispenses one pulse. Use the reset arrow to refill. Live movement and outflow use a reduced fluid model.": "每次喷洒一剂。点击重置箭头重新装满。实时运动与流出效果使用简化流体模型。",
   "Recording shows camera footage beside the saved 3D motion. Drag to orbit, Shift-drag to pan and scroll to zoom. Pause and step through the motion one frame at a time. Where available, Simulation opens the interactive task with the other objects.": "实录与三维回放同步显示。拖动可旋转，Shift 加拖动可平移，滚轮可缩放。暂停后可逐帧查看。支持仿真的物体还可打开含其他物体的交互场景。",
+  "Recording shows camera footage beside the saved 3D motion. Drag to orbit, Shift-drag to pan and scroll to zoom. Pause and step through the motion one frame at a time.": "实录与三维回放同步显示。拖动可旋转，Shift 加拖动可平移，滚轮可缩放。暂停后可逐帧查看。",
+  "Where available, Simulation opens the interactive task with the other objects.": "支持仿真的物体还可打开含其他物体的交互场景。",
   "Camera · ¼× repeat": "实录 · ¼ 倍速重播",
   "3D replay unavailable. Showing the recorded video.": "三维回放不可用，正在显示原视频。",
   "Could not load this recording.": "无法加载这段录制。",

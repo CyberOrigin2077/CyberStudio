@@ -23,7 +23,8 @@
 <link rel="stylesheet" href="/assets/physics-pane.css">
 <link rel="stylesheet" href="/assets/physics/live/viewer.css">
 </head>
-<body class="exhibit">
+<!-- Remove data-preview-recording to restore the task simulation and parameter tabs. -->
+<body class="exhibit" data-preview-recording>
 <header class="mast">
   <div class="signature">
     <a class="wordmark" href="/" aria-label="CyberStudio home"><i></i>CyberStudio</a>
@@ -296,7 +297,7 @@
   <div class="shortcut"><span>Previous / Next</span><kbd>←</kbd><kbd>→</kbd></div>
   <div class="shortcut"><span>Toggle properties</span><kbd>P</kbd></div>
   <p class="captured" id="flowHelp" hidden>Hold and move the vessel sideways to slosh the liquid. Stop to let it settle. Drag <b>Tilt</b> to turn your wrist. <b>Pour</b> starts a pour and <b>Upright</b> stops it. Sealed vessels let you <b>Slosh</b> the contents. <b>Spray</b> dispenses one pulse. Use the reset arrow to refill. Live movement and outflow use a reduced fluid model.</p>
-  <p class="captured">Recording shows camera footage beside the saved 3D motion. Drag to orbit, Shift-drag to pan and scroll to zoom. Pause and step through the motion one frame at a time. Where available, Simulation opens the interactive task with the other objects.</p>
+  <p class="captured">Recording shows camera footage beside the saved 3D motion. Drag to orbit, Shift-drag to pan and scroll to zoom. Pause and step through the motion one frame at a time. <span class="sim-help">Where available, Simulation opens the interactive task with the other objects.</span></p>
 </dialog>
 <script src="/assets/flow.js"></script>
 <script src="/assets/physics/study-details.js"></script>

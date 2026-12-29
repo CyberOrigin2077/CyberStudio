@@ -58,6 +58,7 @@ body.demo .go{background:#c0a5fd}
 @media(max-width:920px){main{width:97%}#choices.mimic{grid-template-columns:repeat(5,minmax(158px,1fr));overflow-x:auto}#choices{gap:9px}.opt{padding:11px}.opt h3{font-size:14px}.topline{gap:12px;margin-bottom:15px}.learn img{display:none}}
 @media(max-width:680px){#chosen{grid-template-columns:1fr}#scorebox{border-left:0;border-top:1px solid var(--hair-2);padding:18px 0 0}#choices{grid-template-columns:repeat(3,minmax(124px,1fr));overflow-x:auto}.opt{padding:10px}.opt small{font-size:10px}.pick{width:100%}.pick a{flex:1;text-align:center;padding-inline:8px}.learn div{flex-basis:100%}#choices img{aspect-ratio:1.3}.learn{padding:16px}.learn img{display:none}.learn a:last-child{margin-left:auto}}
 </style><link rel="stylesheet" href="/assets/locale.css">
+<link rel="stylesheet" href="/assets/handboard.css">
 <script src="/assets/locale.js"></script>
 <script src="/assets/locale-common.js"></script>
 <script src="/assets/locale-home.js"></script>
@@ -68,13 +69,27 @@ body.demo .go{background:#c0a5fd}
 <nav class="pick" aria-label="Collection"><a href="#objects" id="objects-tab">Objects</a><a href="#mimic" id="mimic-tab">CyberHand-Bench</a></nav></div>
 <div id="choices" role="group" aria-label="Select a task"></div>
 <section id="chosen" aria-live="polite"><div><div id="status" class="kicker"></div><h2 id="goal"></h2><p id="brief"></p>
-<div id="main-actions"><a class="btn go" id="open"></a><a id="source"></a></div></div>
-<div id="scorebox"><h3 id="measure"></h3><ul id="rules"></ul><details><summary id="extra"></summary><p id="note"></p></details></div></section>
+<div id="main-actions"><a class="btn go" id="open"></a><a id="source"></a><button id="jump-board" type="button">Compete & view scores ↓</button></div></div>
+<div id="scorebox"><h3 id="measure"></h3><ul id="rules"></ul><details><summary id="extra"></summary><p id="note"></p>
+<div id="bench-links" hidden><a id="protocol" target="_blank" rel="noopener">Full rules ↗</a></div></details></div></section>
+<section id="handboard" aria-labelledby="board-title" data-no-i18n hidden>
+  <div class="hb-header">
+    <div class="hb-bar"><h3 id="board-title"></h3>
+      <div class="hb-tabs" role="group" id="board-tabs"><button id="board-one"></button><button id="board-all"></button></div>
+    </div>
+    <button class="btn go" id="board-copy" disabled></button>
+  </div>
+  <div class="hb-bar hb-help"><p id="board-criteria"></p><p id="board-hint" role="status"></p></div>
+  <textarea id="board-manual" rows="4" hidden readonly></textarea>
+  <p id="board-worker" role="status" hidden></p>
+  <div id="board-content"></div>
+</section>
 <div class="learn"><img src="/assets/play/frames/pinch-2-1-random-search-06.jpg" alt=""><div><h3>New here? Start with Pinch</h3>
 <p>Compare two grips, let Codex improve one, and enter a local leaderboard.</p></div>
 <a id="last" hidden></a><a id="pinch" href="/try?c=pinch-2-1&amp;run=reference">Try Pinch →</a></div>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/handboard.js"></script>
 <script>
 const $=id=>document.getElementById(id),{el}=Flow;
 Flow.header('home');$('flow-next').remove();document.querySelector('.stages .home').classList.remove('on')
@@ -84,11 +99,11 @@ const objects=[
  ['spatula','Spatula','spatula-pinch5','Balance the spatula','Pick up the handle and keep the long end from swinging as you lift.']
 ];
 const tasks=[
- ['A1','Light three candles','Pick up the lighter, light all three candles in order, then put it back.',['Pick up from the table, then adjust the grip.','Light 3 → 2 → 1. Check sustained flame.','Return within 14 mm and 12°, then release.'],'Requires the original contact and flame models, a layout reset and an executable judge.'],
- ['A2','Pull out a chair','Support both armrests, lift the chair and set it down at the target.',['Support both sides throughout the lift.','Pull to the target without tipping.','Set down and release.'],'Target and tilt thresholds are pending. The distances in these examples describe successful demonstrations.'],
- ['A3','Carry and open boxes','Move the stack onto the table, separate the red box, sit, move the glue gun and open the lid.',['Carry three empty boxes together.','Separate the red box and clear the lid.','Avoid moving nearby objects.'],'The evaluator needs clearance and disturbance limits plus the original collision models.'],
- ['A4','Pour two glasses','Pass the bottle between hands and fill glass B, then glass A.',['Left hand pours B, then right hand pours A.','Target one third of each glass, within ±10%.','Spill at most 5 mL and put the bottle down.'],'Volume is estimated in simulation. New runs require the same volume observer and a scene reset.'],
- ['A5','Light the cake candle','Stay seated. Hold the lighter, press and release its trigger, then pull back.',['Use the index finger on the trigger.','Still holding the tool, withdraw at least 50 mm.','Check for 2 seconds of independent burning.'],'Requires the full trigger, hand contact and candle state checks.']
+ ['A1','Light three candles','Pick up the lighter, light all three candles in order, then put it back.',['Pick up the lighter with the left hand and press with the index finger.','Light 3 → 2 → 1 once each. Each must burn on its own for 2 s.','Return the lighter within 14 mm and 12°, then let go.']],
+ ['A2','Pull out a chair','Support both armrests, lift the chair and set it down at the target.',['Support both armrests and lift 8–78 mm.','Move 310–395 mm and finish less than 30 mm from the target.','Keep tilt below 6° and landing force below 200 N. Release the chair.']],
+ ['A3','Carry and open boxes','Move the stack onto the table, separate the red box, sit, move the glue gun and open the lid.',['Lift the stack over 200 mm. Remove the red box and sit down.','Move the glue gun over 50 mm and set the red box on the plate.','Separate the lid and box centres by more than 90 mm. Keep other objects in place.']],
+ ['A4','Pour two glasses','Pass the bottle between hands and fill glass B, then glass A.',['Pass right to left for B, then back to the right for A.','Pour 150.43 mL into B and 91.63 mL into A, each within ±10%.','Spill at most 5 mL and put the bottle down.']],
+ ['A5','Light the cake candle','Stay seated. Hold the lighter, press and release its trigger, then pull back.',['Pick up with the left hand. Press with the index finger.','Release the trigger and keep the tip at least 50 mm from the wick.','Check for 2 seconds of independent burning.']]
 ];
 const selected={objects:0,mimic:0};
 StudioLocale.register({enToZh:{'Set up demonstrations →':'查看示范加载方式 →'}});
@@ -109,6 +124,13 @@ if(!document.documentElement.dataset.static)fetch('/bench-files/status.json',{ca
    hasDemos=true;
    if(location.hash==='#mimic')render();
  }).catch(()=>{ /* An offline copy still includes every task description. */ });
+function centerTask(){
+ const scroller=$('choices'),focus=scroller.querySelector('[aria-pressed="true"]');
+ if(focus&&scroller.scrollWidth>scroller.offsetWidth)scroller.scrollLeft+=focus.getBoundingClientRect().left-scroller.getBoundingClientRect().left-(scroller.clientWidth-focus.offsetWidth)/2;
+}
+addEventListener('resize',()=>{if(location.hash==='#mimic')centerTask()});
+$('jump-board').onclick=()=>$('handboard').scrollIntoView({block:'start'});
+
 function render(){
  const mimic=location.hash==='#mimic',key=mimic?'mimic':'objects',q=new URLSearchParams(location.search),rows=mimic?tasks:objects;
  const chosen=rows.findIndex(x=>x[0]===q.get(mimic?'task':'object'));
@@ -116,31 +138,33 @@ function render(){
  const i=selected[key],a=rows[i];
  document.body.classList.toggle('demo',mimic);
  for(const k of ['objects','mimic']){const t=$(k+'-tab');if(k===key)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}
- $('description').textContent=mimic?'Five whole-body tasks · 300 selected simulation demonstrations':'Choose an object and test a grip against 20 simulated conditions.';
+ $('description').textContent=mimic?'Choose a task and test your policy on 60 known layouts in simulation.':'Choose an object and test a grip against 20 simulated conditions.';
  $('choices').classList.toggle('mimic',mimic);
  $('choices').replaceChildren(...rows.map(([id,title,pic],n)=>{
   const img=mimic?'/assets/hand-bench/'+id+'.jpg':'/assets/attributes/cell-'+pic+'.top.narrow.centre.jpg';
   return el('button',{type:'button','aria-pressed':String(n===i),'data-id':id,onclick:()=>{
-    selected[key]=n;const x=new URL(location.href);x.searchParams.set(mimic?'task':'object',id);
+    selected[key]=n;const x=new URL(location.href);if(mimic)x.searchParams.delete('board');x.searchParams.set(mimic?'task':'object',id);
     history.replaceState(null,'',x.pathname+x.search+'#'+key);render();$('choices').children[n].focus({preventScroll:true});
-  }},[mimic&&!hasDemos?taskIcon(id):el('img',{src:img,alt:'',onerror:e=>{if(mimic)e.target.replaceWith(taskIcon(id))}}),el('div',{class:'opt'},[el('div',{},[el('small',{text:mimic?id+' · 60 demos':'20 TESTS'}),el('h3',{text:title})]),el('i')])])
+  }},[mimic&&!hasDemos?taskIcon(id):el('img',{src:img,alt:'',onerror:e=>{if(mimic)e.target.replaceWith(taskIcon(id))}}),el('div',{class:'opt'},[el('div',{},[el('small',{text:mimic?id+' · 60 layouts':'20 TESTS'}),el('h3',{text:title})]),el('i')])])
  }));
- const scroller=$('choices'), focus=scroller.children[i];
- if(scroller.scrollWidth>scroller.offsetWidth)scroller.scrollLeft+=focus.getBoundingClientRect().left-scroller.getBoundingClientRect().left-(scroller.clientWidth-focus.offsetWidth)/2;
- $('status').textContent=mimic?'Demonstrations · Ranking pending':'Physics simulation · Local board';
+ centerTask();
+ $('status').textContent=mimic?'CyberHand-Bench · '+a[0]:'Physics simulation · Local board';
  $('goal').textContent=mimic?a[1]:a[3];
  $('brief').textContent=mimic?a[2]:a[4];
- $('measure').textContent=mimic?'What the task checks':'How to score';
+ $('measure').textContent=mimic?'Key checks':'How to score';
  const rules=mimic?a[3]:['Lift at least 96 mm and clear the table.','Hold for 1 second with less than 10 mm drift.','Finish with relative speed below 20 mm/s.'];
  $('rules').replaceChildren(...rules.map((x,i)=>el('li',{},[el('i',{text:'0'+(i+1)}),x])));
- $('extra').textContent=mimic?'What is needed for a leaderboard?':'How are grips ranked?';
- $('note').textContent=mimic?a[4]+' These are selected successes. A future board should measure complete success on unseen layouts per task.':'Each object has a separate board. Scores count stable holds over 4 frictions × 5 starts. Rotation ≤30° is a second metric. These trials isolate pickup and holding from the original recording.';
+ $('extra').textContent=mimic?'Scoring and sources':'How are grips ranked?';
+ $('note').textContent=mimic?'Each layout must pass every check, including timing. Exact replays of demonstration controls earn no credit. Timeouts and invalid controls count as failures. The overall score averages all five tasks equally.':'Each object has a separate board. Scores count stable holds over 4 frictions × 5 starts. Rotation ≤30° is a second metric. These trials isolate pickup and holding from the original recording.';
  $('scorebox').querySelector('details').open=false;
  $('open').textContent=mimic?(hasDemos?'Watch demonstration →':'Set up demonstrations →'):'Test this grip →';
  $('open').href=mimic?'/mimic/bench?task='+a[0]:'/objects/challenge?object='+a[0];
+ $('bench-links').hidden=!mimic;
+ $(mimic?'bench-links':'main-actions').append($('source'));
  $('source').textContent=mimic?'Dataset ↗':'Object library →';
- $('source').href=mimic?'https://huggingface.co/datasets/4agi/CyberHand-Bench':'/physics/recordings?object='+a[0]+'&view=recording';
+ $('source').href=mimic?HandBoard.dataset:'/physics/recordings?object='+a[0]+'&view=recording';
  $('source').target=mimic?'_blank':'_self';
+ HandBoard.select(mimic?a[0]:null);
 }
 render();addEventListener('hashchange',render);
 fetch('/api/codex-play').then(r=>r.json()).then(({job})=>{if(job?.best){$('last').hidden=false;$('last').textContent='Last Codex run →';$('last').href='/try?tool=codex&job='+job.id+'&run='+job.best+'&c='+job.challenge}}).catch(()=>{});

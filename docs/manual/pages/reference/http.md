@@ -90,6 +90,8 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 | Address | Arguments | What it answers |
 |---|---|---|
 | `GET /api/experiments` | `task`, `q`, `limit` or an exact `name` | Lists saved local results or reads a single record. No model or simulation runs. |
+| `GET /api/handbench/board` | `task` from A1 to A5 or `all` | Reads the local known-layout board, evaluator readiness and instructions to paste into Codex. Starts no job. |
+| `GET /api/handbench/report` | `run` from a board row | Downloads the local submission summary and evaluator receipts as JSON. Only the local evaluation runner creates entries. |
 | `GET /api/object-trial` | `object`, optionally `experiment` | Available grasps and previously saved trials for one supported object. |
 | `POST /api/object-trial` | Local object trial form | Tests the chosen settings or searches the allowed settings on this machine. |
 | `GET /api/codex-play` | `id` or `check=1` | Shows session status or checks local Codex availability. |

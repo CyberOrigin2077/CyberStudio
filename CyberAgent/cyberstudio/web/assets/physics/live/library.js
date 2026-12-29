@@ -4,6 +4,7 @@ window.ObjectLibrary = async () => {
   'use strict';
   const $=id=>document.getElementById(id);
   const index=await objectIndex(), list=index.items;
+  const previewRecording=document.body.hasAttribute('data-preview-recording');
   const video=$('video'),choices=$('take'), reports=new Map();
   let selected,api,filmed=false,fallback=false,reading=null,trace=null,frameHandle=0;
   // Keep engineering diagnostics available, outside the everyday property list.
@@ -229,12 +230,12 @@ window.ObjectLibrary = async () => {
     for(const el of $('glyph').querySelectorAll('.on'))el.classList.remove('on');
     $('scope').textContent=item.volume_ml>0?
       'Tilt the vessel to move the free surface. Live interaction uses a reduced model. The report describes the archived simulation.':
-      item.part?'Simulation opens a guided right-hand grasp in the full scene.':'The object ZIP includes collision geometry and model parameters.';
+      item.part&&!previewRecording?'Simulation opens a guided right-hand grasp in the full scene.':'The object ZIP includes collision geometry and model parameters.';
     choices.replaceChildren(...item.routes.map(r=>new Option(r.title,r.id)));
     const url=new URL(location.href),wanted=url.searchParams.get('take');
     choices.value=item.scenes.includes(wanted)?wanted:item.scene;
     choices.disabled=item.routes.length===1;
-    $('simulate').hidden=!item.part||document.body.classList.contains('noWebGL');
+    $('simulate').hidden=previewRecording||!item.part||document.body.classList.contains('noWebGL');
     $('still').src=item.thumb;$('still').alt=item.name;$('still').hidden=false;
     $('details').open=false;$('solverData').replaceChildren();$('solverNote').textContent='';
     view(url.searchParams.get('view')==='recording');
@@ -276,6 +277,6 @@ window.ObjectLibrary = async () => {
     $('tools').hidden=$('home').hidden=true;
     document.body.dataset.ready='preview';
   }
-  return {...index,show,clear,spec,offline,liveMass,get:key=>list.get(key),get filmed(){return filmed;},
+  return {...index,previewRecording,show,clear,spec,offline,liveMass,get:key=>list.get(key),get filmed(){return filmed;},
     bind(scene){api=scene;if(filmed)scene.pause();}};
 };

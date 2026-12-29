@@ -2,6 +2,8 @@
 
 The five task descriptions and scoring criteria are available under **Challenges → Mimic**. Videos, synchronized signals and downloads are optional. CyberStudio only reads these files locally. The source link opens Hugging Face when selected.
 
+For new policies and local scores, see [Set up the known-layout leaderboard](handboard.md). The evaluation 1.0.0 snapshot retains the demonstration index, previews and trajectories used by this viewer.
+
 ## Prepare a local snapshot
 
 1. Obtain the [4agi/CyberHand-Bench v0.3-rc snapshot](https://huggingface.co/datasets/4agi/CyberHand-Bench/tree/4c51c9c4fc1139f383765889ee359e95254c2f6f) as a complete local dataset. Keep the original `metadata/`, `schema/`, `videos/` and `data/` folders. This release contains 300 selected simulation demonstrations and one video per task.

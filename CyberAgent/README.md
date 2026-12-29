@@ -600,7 +600,7 @@ The browser supports Chinese and English. The user interface keeps its language 
 
 - Open `/challenges` to browse tasks, `/try` to run a Pinch policy and `/play` to inspect results. The optional Codex policy session uses the signed-in model provider after explicit approval. The server checks numeric changes and evaluates each round in local MuJoCo. Entry on the local board is separate.
 - In Objects, compare the recording and 3D replay, open the material details for available estimates, or select cooking wine to open The Pour. Contact corrections are for visualization. Estimates appear alongside the original model values and do not override simulation parameters.
-- See [CyberHand-Bench setup](docs/handbench.md) for the optional demonstration data. The five tasks use selected simulated examples. New policies require a matching environment and evaluator.
+- CyberHand-Bench has a [demonstration viewer](docs/handbench.md) and a [local known-layout leaderboard](docs/handboard.md). After installing the evaluator, copy the instructions into your own Codex chat to develop and submit a Python policy. A task covers 60 layouts. The overall board covers all 300.
 
 ### Optional offline Objects media
 

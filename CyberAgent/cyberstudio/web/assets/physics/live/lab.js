@@ -9,6 +9,7 @@ let lab,hand,ref=false,view='live',pending=0,drag=null,dirty=true,awake=1;
 function error(e){console.error(e);$('readout').hidden=false;$('readout').textContent='Could not open the 3D scene. '+e.message+' • Reference video is available.';document.body.dataset.ready='error';}
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);return r.json();};
 const library=await ObjectLibrary();
+const {previewRecording}=library;
 let current=library.requested();
 const selectedTake=()=>new URLSearchParams(location.search).get('take');
 const requested=()=>current.scenes.includes(selectedTake())?selectedTake():current.scene;
@@ -33,7 +34,11 @@ function open(){
   }
   if(take!==item.scene)query.set('take',take);
   else if(query.has('take')&&query.get('take')!==take)query.set('take',take);
-  if(item.scenes.includes(query.get('scene'))&&!query.has('view')&&item.part)query.set('view','simulation');
+  // A bookmarked task should still open the same object and take.
+  if(previewRecording){
+    if(['simulation','parameters'].includes(query.get('view')))query.delete('view');
+    if(query.get('context')==='simulation')query.delete('context');
+  }else if(item.scenes.includes(query.get('scene'))&&!query.has('view')&&item.part)query.set('view','simulation');
   const mode=query.get('view');
   if(!item.part&&['simulation','parameters'].includes(mode)&&$('routeNotice').hidden){
     $('routeNotice').hidden=false;
@@ -152,7 +157,7 @@ function resize(){
 }
 if(renderer){new ResizeObserver(resize).observe(stage);resize();}
 $('home').onclick=()=>closeup.active?closeup.view():home();
-const handReady=renderer&&loadDexHand(scene,root).then(h=>hand=h);
+const handReady=renderer&&!previewRecording&&loadDexHand(scene,root).then(h=>hand=h);
 function modelGroup(l){
   const alpha={bottle:[.16,.21],dispenser:[.46,.14],flask:[.34,.23],tray:[.34],basin:[.31]};
   for(const o of l.model.objects){
@@ -198,7 +203,8 @@ function show(mode){
 function saveView(mode){
   const url=new URL(location.href),q=url.searchParams;
   q.set('object',current.slug);
-  q.set('view',({live:'simulation',ref:'recording',par:'parameters'})[mode]);
+  if(previewRecording&&mode==='live')q.delete('view');
+  else q.set('view',({live:'simulation',ref:'recording',par:'parameters'})[mode]);
   if(mode==='ref'&&!current.soft)q.set('context','simulation');else q.delete('context');
   if(lab)q.set('take',lab.id);
   history.replaceState(history.state,'',url);
@@ -342,7 +348,7 @@ function fields(){
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
   if(renderer)$('hint').textContent='Drag an object to lift and carry. Drag the table or empty space to orbit. Scroll to '+(l.held?'adjust height.':'zoom.');
-  known();if(renderer)stats();dirty=true;
+  known();if(renderer&&!previewRecording)stats();dirty=true;
 }
 function sliders(){
   $('raise').value=0;$('height').textContent='0 mm';$('tilt').value=0;$('angle').textContent=lab.soft?'0%':'0°';
@@ -381,7 +387,7 @@ async function load(id,item,mode){
   if(lab){dispose(lab);lab=null;}
   library.mark(item);
   $('single').hidden=item.soft;
-  $('live').lastChild.textContent=!renderer?'Still':item.soft?'Deformation':'Simulation';
+  $('live').lastChild.textContent=!renderer?'Still':previewRecording?'3D view':item.soft?'Deformation':'Simulation';
   $('live').querySelector('i').hidden=!item.soft;
   $('status').textContent='Preparing';
   if(!renderer){$('still').src=item.thumb;$('still').alt=item.name;$('still').hidden=false;}
@@ -402,7 +408,11 @@ async function load(id,item,mode){
     l.params=await params;if(ticket!==pending){dispose(l);return;}
     lab=l;
     if(renderer){
-      scene.add(l.group);reset();home();
+      scene.add(l.group);
+      // Bread and eggplant have no rigid grasp preset. Keep their existing
+      // rest meshes and orbit camera, without starting the guided task.
+      if(previewRecording)fields();else reset();
+      home();
       if(l.active!==item.id)focus(item.id);
     }
     else fields();
@@ -474,7 +484,7 @@ function point(e){
   const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(mouse,cam);
 }
 function pick(e){
-  if(!lab||ref)return null;point(e);
+  if(previewRecording||!lab||ref)return null;point(e);
   const b=lab.bodies,entries=Object.entries(b);
   for(const hit of ray.intersectObjects(Object.values(b),true)){
     let o=hit.object;while(o){const pair=entries.find(([n,obj])=>obj===o);if(pair)return pair[0];o=o.parent;}
@@ -503,7 +513,7 @@ canvas.addEventListener('wheel',e=>{
   $('raise').value=+$('raise').value-Math.sign(e.deltaY)*10;adjust();
 },{passive:false,capture:true});
 addEventListener('keydown',e=>{
-  if(!renderer||!lab||ref||document.querySelector('dialog[open]')||/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(previewRecording||!renderer||!lab||ref||document.querySelector('dialog[open]')||/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
   const fn={g:grab,l:lift,r:reset,Escape:release,' ':action}[e.key];if(fn){e.preventDefault();fn();}
 });
 function step(dt){
@@ -552,12 +562,12 @@ function frame(t){
   let dt=Math.min(.075,Math.max(.0001,(t-last)/1000));last=t;
   if(lab&&!ref&&!document.hidden){
     try{
-      if(awake>0||lab.held||lab.auto!==null||lab.soft?.diagnostics.active){
+      if(!previewRecording&&(awake>0||lab.held||lab.auto!==null||lab.soft?.diagnostics.active)){
         awake-=dt;
         const steps=Math.ceil(dt/.023);for(let i=0;i<steps;i++)step(dt/steps);dirty=true;
       }
       if(dirty)paint();
-      if(t-read>90){stats();read=t;}
+      if(!previewRecording&&t-read>90){stats();read=t;}
     }catch(e){error(e);dispose(lab);lab=null;}
   }
   requestAnimationFrame(frame);

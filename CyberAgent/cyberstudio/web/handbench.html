@@ -43,7 +43,10 @@ select{max-width:100%;width:100%;height:36px;border-radius:8px}label{display:blo
 #select { width:auto; min-width: min(100%, 168px); flex:1; font-size:12px; text-overflow:ellipsis }
 .sample { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap }
 .sample label { margin:0; color:var(--ink-2) }
-.sample .btn { min-height:32px; padding:6px 12px }
+.moment-link { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:12px }
+#copy { font-size:12px; padding:6px 10px; color:var(--ink-2) }
+#copy-status { color:var(--ac-hi); font-size:12px }
+#copy-address { width:100%; min-width:0; font-size:12px }
 aside h3 { font-size:14px; font-weight:600 }
 #check { margin-top:6px; color:var(--ink-2); font-size:13px }
 #id { white-space:nowrap }
@@ -66,7 +69,6 @@ aside h3 { font-size:14px; font-weight:600 }
 @media (max-width:920px) {
   .layout { display:flex; flex-direction:column; gap:12px }
   .layout>section, .layout>aside { width:100%; box-sizing:border-box }
-  .sample .btn { max-width:45% }
   #tasks { margin:10px 0 }
   .sample #select { min-width:122px; max-width:100%; flex:1 }
   #clip { max-height:none }
@@ -111,14 +113,14 @@ html:lang(en) #actions .btn { font-size:12px; padding-inline:6px; white-space:no
 </head>
 <body class="app"><main>
 <div class="flex title"><div><h1>CyberHand-Bench</h1><p class="dim">Apollo × CyberDex · 5 个仿真任务，每题 60 条示范</p></div>
-<div class="hbrow"><a id="download-index" hidden class="btn" download>下载示范索引 ↓</a><a href="https://huggingface.co/datasets/4agi/CyberHand-Bench/tree/4c51c9c4fc1139f383765889ee359e95254c2f6f" target="_blank" rel="noopener noreferrer" class="btn">数据源 v0.3-rc ↗</a></div></div>
+<div class="hbrow"><a id="download-index" hidden class="btn" download>下载示范索引 ↓</a><a href="https://huggingface.co/datasets/4agi/CyberHand-Bench/tree/47c1979e608a9a4300ca574c08d28585fc659b06" target="_blank" rel="noopener noreferrer" class="btn">数据集与评测包 ↗</a></div></div>
 <nav id="tasks" aria-label="选择任务"></nav>
 <section id="setup" hidden aria-labelledby="setup-title">
 <h2 id="setup-title">本机尚未载入示范</h2>
 <p>可先查看五项任务的目标与验收条件。视频、曲线和下载需要本地数据集。</p>
 <div class="hbrow"><a class="btn" id="setup-rules" href="/challenges#mimic">查看任务规则 →</a><button type="button" id="retry">重新检查</button></div>
 <details><summary>如何载入数据</summary>
-<p>从上方数据源获取完整的 v0.3-rc 快照。安装 NumPy、PyArrow 和 FFmpeg，在仓库根目录运行以下命令。</p>
+<p>从上方数据源获取示范文件。安装 NumPy、PyArrow 和 FFmpeg，在仓库根目录运行以下命令。</p>
 <pre>export CYBERSTUDIO_BENCH_DIR="/path/to/CyberHand-Bench"
 python3 CyberAgent/tools/prepare_handbench.py</pre>
 <p>在同一终端启动 CyberStudio，再打开此页。生成工具只读取本地文件。</p>
@@ -126,7 +128,7 @@ python3 CyberAgent/tools/prepare_handbench.py</pre>
 </section>
 <div class="layout" hidden>
 <section>
-<div class="sample"><label for="select">当前示范</label><select id="select"></select><button id="copy">复制链接</button></div>
+<div class="sample"><label for="select">当前示范</label><select id="select"></select></div>
 <video id="clip" muted playsinline controls preload="auto"></video>
 <div id="offline" class="hint flex" hidden><p>这条示范只有轨迹。拖动时间条查看仿真数据。</p><button id="toVideo">查看同题视频</button></div>
 <div id="marks" class="hbrow"></div>
@@ -140,9 +142,14 @@ python3 CyberAgent/tools/prepare_handbench.py</pre>
 <div class="box"><h3>成功条件</h3><p id="check"></p>
 <div id="results" aria-label="本条示范结果"></div>
 <small id="data-note">数值来自这条成功示范。新策略的成功率需要另行测试。</small></div>
-<a id="challenge" href="/challenges?task=A1#mimic" class="btn">查看挑战规则与榜单 →</a>
+<a id="challenge" href="/challenges?task=A1#mimic" class="btn">参加 A1 挑战与查看榜单 →</a>
 <div class="flex" id="actions"><a id="download" class="btn" download>下载当前轨迹 ↓</a><a id="schema" class="btn" download>关节与控制顺序 ↓</a></div>
 <details class="box" id="technical"><summary>技术详情与示范编号</summary>
+<div class="moment-link">
+  <button type="button" id="copy" disabled>复制当前时刻链接</button>
+  <span id="copy-status" role="status"></span>
+  <input id="copy-address" type="text" readonly hidden aria-label="当前时刻链接">
+</div>
 <dl id="engine">
   <dt>原始示范编号</dt><dd><code id="source-id"></code></dd>
   <dt>仿真器</dt><dd id="source-version"></dd>
