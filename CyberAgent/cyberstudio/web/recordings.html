@@ -73,9 +73,9 @@
           <canvas id="observation" aria-label="Stereo, wrist cameras and tactile signals"></canvas>
         </div>
         <div id="trajectory">
-          <div class="motion-label">3D replay</div>
+          <div class="motion-label">3D replay <span id="replayFrame"></span></div>
           <div class="camera-tools">
-            <button id="gripReplay" hidden aria-label="Follow the grip" aria-pressed="false" title="Follow the grip">Grip</button>
+            <button id="gripReplay" hidden aria-label="Follow the hand" aria-pressed="false" title="Follow the hand">Follow</button>
             <button id="panReplay" aria-label="Pan with primary drag" aria-pressed="false" title="Pan · Shift + drag">
               <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M6 9l-3 3 3 3m12-6 3 3-3 3m-9 9 3 3 3-3"/></svg>
             </button>
@@ -275,6 +275,8 @@
 <script src="/assets/physics/live/drawings.js"></script>
 <script src="/assets/physics/live/gallery.js"></script>
 <script src="/assets/three.bundle.js"></script>
+<script src="/assets/physics/live/replay-stage.js"></script>
+<script src="/assets/physics/live/replay-contact.js"></script>
 <script src="/assets/physics/live/replay.js"></script>
 <script src="/assets/studio.js"></script>
 <script src="/assets/physics/live/glove.js"></script>
