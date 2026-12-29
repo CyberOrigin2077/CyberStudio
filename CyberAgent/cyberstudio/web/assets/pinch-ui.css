@@ -1,0 +1,151 @@
+/* Shared task controls inside the existing CyberStudio frame. */
+body.pinch-mode{font-size:14px;min-width:0}
+.pinch-mode [hidden]{display:none!important}
+.pinch-mode .viewbar .views a[data-view="try"],.pinch-mode .viewbar .views a[data-view="play"]{font-weight:600}
+.pinch-mode .viewbar .views a.on{color:var(--ac-hi)}
+.pinch-mode .viewbar .vb-stage span{color:var(--ink-2)}
+.pinch-mode .mode-tabs{display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--hair-2);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pinch-mode .mode-tabs button{white-space:nowrap;background:none;border:0;border-radius:0;height:38px;box-shadow:none;font-size:13px;font-weight:550;color:var(--ink-3);position:relative;flex:0 0 auto;padding:0 3px}
+.pinch-mode .mode-tabs button:hover{color:var(--ink)}
+.pinch-mode .mode-tabs button[aria-pressed=true]{color:var(--ac-hi);box-shadow:inset 0 -2px var(--ac)}
+.pinch-mode .mode-tabs button:focus-visible{outline-offset:-2px}
+.pinch-mode .tool-slot{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pinch-mode .tool-slot>*{flex:none}
+.pinch-mode .tool-slot .fine,.pinch-mode .tool-slot .cap{font-size:12.5px;color:var(--ink-3);line-height:1.55}
+.pinch-mode :is(button,a,summary,input,select):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pinch-mode .btn{text-align:center}
+.pinch-mode .support{font-size:13px;color:var(--ink-3);line-height:1.6}
+.pinch-mode details summary{cursor:pointer;font-size:12.5px;font-weight:510;color:var(--ink-2)}
+.pinch-mode summary:hover{color:var(--ac-hi)}
+.pinch-mode #page-badge{color:var(--ink-2);letter-spacing:.045em}
+body.try-mode{grid-template-rows:auto auto minmax(0,1fr);padding:8px;gap:8px;}
+.try-mode main.try{padding:0;gap:0 14px;grid-template-columns:minmax(0,1fr) clamp(394px,32vw,475px);min-width:0}
+.try-mode #stage{min-height:0;box-shadow:none;border-radius:14px}
+.try-mode #lead,.try-mode #panel{background:linear-gradient(113deg,#101c17,#0b100e);border:1px solid var(--hair-2);min-width:0}
+.try-mode #lead{border-radius:14px 14px 0 0;border-bottom:0;padding:17px 17px 0}
+.try-mode #panel{border-radius:0 0 14px 14px;border-top:0;margin:0;padding:14px 16px 16px;scrollbar-width:thin}
+.try-mode #panel>.tool-slot{flex-shrink:0}
+.trial-title{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.try-mode #lead h1{font-size:24px;line-height:1.25;font-weight:650}
+.try-mode #task{font-size:13px;color:var(--ink-3)}
+#run-field{margin:12px 0 6px;display:flex;align-items:center;gap:16px;color:var(--ink-3);font-size:13px}
+#trial-run{width:0;flex:1;background:var(--well);padding:7px 10px;color:var(--ink);font-size:13px;border:1px solid var(--hair-3);border-radius:8px}
+.try-mode .card{padding:13px 15px;border-radius:11px}
+.try-mode .quick-actions{display:flex;gap:8px;align-items:stretch}
+.try-mode .quick-actions :is(a,#another){flex:1;display:grid;place-items:center;height:40px;padding:0 8px;font-weight:590;letter-spacing:0;font-size:13px;border-radius:8px}
+.try-mode #word{font-size:25px;letter-spacing:-.6px}
+.try-mode #under{margin-left:auto;font-size:10px;color:var(--ink-2)}
+.try-mode #why{font-size:14px;margin-top:8px}
+.try-mode #run-now{display:none}
+.try-mode #where{font-size:13px;margin-top:5px}
+.try-mode #where .moment-detail{display:none}
+.try-mode #checks{gap:3px;margin-top:11px}
+.try-mode #checks li{padding-left:13px}
+.try-mode #checks li :is(em,small){font-size:10.8px;color:var(--ink-3);white-space:normal}
+.try-mode #explain{margin-top:10px}
+.try-mode #explain summary{font-size:12px}
+.try-mode #criteria{padding:0 0 0 18px}
+.try-mode #circle .crow{margin:0}
+.try-mode #circle-val{font-size:14px}
+.try-mode #circle .btns{margin:2px 0}
+.try-mode :is(#circle,#versus) button{padding:5px 10px;font-size:12px;min-height:30px}
+.try-mode #versus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.try-mode #versus .btns{margin:0!important}
+.try-mode #versus .crow{margin:0}
+.try-mode #versus #compare-note{margin:0;flex-basis:100%}
+.try-mode #here{padding:0;border:0;background:none}
+.try-mode #again{width:100%;font-size:13px;padding:9px}
+.try-mode #again-note:empty{display:none}
+.try-mode #agent-body button{white-space:normal}
+.try-mode #agent .crow{margin-bottom:10px}
+.try-mode #agent-how{margin:7px 0}
+.try-mode #agent-start{font-size:13.5px;width:100%}
+.try-mode #agent-plan{margin:8px 0}
+.try-mode #agent .support{margin:10px 0}
+.try-mode #agent-modes,#agent-budgets{display:flex;gap:6px}
+.try-mode :is(#agent-modes,#agent-budgets) button{flex:1;padding:9px 5px}
+.try-mode #agent-target{color:var(--ink-2)}
+.try-mode #to-workspace{padding:11px}
+.try-mode #send .btns button,.try-mode #agent-modes button{min-height:36px}
+#refused{overflow:auto}
+@media(max-width:1080px),(max-height:600px){
+ body.pinch-mode{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:none;display:flex;flex-direction:column}
+ .try-mode main.try{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"stage" "lead" "panel";gap:0}
+ .try-mode #stage{height:clamp(278px,45dvh,530px);margin-bottom:9px}
+ .try-mode #panel{overflow:visible}
+ .try-mode #lead, .try-mode #panel{padding-inline:13px}
+ .try-mode #lead{padding-top:11px}
+ .try-mode .quick-actions :is(a,#another){font-size:12.5px}
+ .try-mode #trial-run{height:36px}
+ .try-mode .trial-title{gap:8px}
+}
+@media(max-width:480px){
+ .try-mode #lead h1{font-size:21px}.try-mode #task{font-size:12px}
+ .try-mode .quick-actions :is(a,#another){height:44px;white-space:normal;line-height:1.25}
+ .try-mode #word{font-size:21px}
+ .try-mode #stage .tagline{flex-wrap:wrap;right:9px}
+ .try-mode #stage .tagline .chip{font-size:9px}
+ .try-mode #checks li :is(em,small){font-size:10px}
+ .pinch-mode #page-badge{font-size:9px}
+ .pinch-mode .mode-tabs{gap:12px}
+}
+
+/* The grid, replay and editor stay in the same frame, with one current run. */
+.play-mode #side .mode-tabs{position:sticky;top:0;z-index:3;background:#0c1613;gap:15px;margin-bottom:15px}
+.play-mode #side h4{font-size:11.5px;letter-spacing:.045em;color:var(--ink-3);font-weight:550;text-transform:uppercase;margin:0 0 6px}
+.play-mode :is(#edit-run,#board-run,#cell-name){font-size:17px;line-height:1.38;font-weight:610;overflow-wrap:anywhere}
+.play-mode #side .score-card{border-radius:12px;border:1px solid var(--hair-2);padding:15px;background:rgba(180,240,208,.023);display:flex;flex-direction:column;gap:8px}
+.play-mode #side .score-card h4{margin:0}
+.play-mode .tool-slot>.btns{margin:0}
+.play-mode #side .btns button{flex:1;white-space:normal;border-radius:8px;padding:8px 9px;font-size:13px}
+.play-mode #side :is(.cap,.btns){margin:0;line-height:1.55;overflow-wrap:anywhere}
+.play-mode .tool-slot .fold{margin:0}
+.play-mode #side .msg:empty{display:none}
+.play-mode #checks{margin-top:4px}
+.play-mode #checks li{display:grid;grid-template-columns:12px 1fr;gap:2px 6px;line-height:1.5}
+.play-mode #checks li em{grid-column:2;max-width:none;margin:0;white-space:normal;font-family:var(--sans);font-size:13px}
+.play-mode #view[data-loading]:not([data-loading="0"]) canvas{visibility:hidden}
+.play-mode #cell-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.play-mode #cell-links a.btn{display:block;width:100%;font-weight:590;text-decoration:none;font-size:13px;padding:9px 5px}
+.play-mode #cell-links a:not(.btn){font-size:12px;color:var(--ink-2);text-decoration:none}
+.play-mode .grid-key{display:flex;gap:16px;color:var(--ink-3);font-size:12px;margin:14px 0 8px}
+.grid-key span{display:inline-flex;align-items:center;gap:6px}
+.grid-key span:before{content:"";height:9px;width:9px;border-radius:3px;background:#283831}
+.grid-key .pass:before{background:var(--ac)}.grid-key .current:before{background:transparent;box-shadow:inset 0 0 0 1.5px white}
+.play-mode #policy{min-height:148px;width:100%;margin:0;padding:10px;font-size:12px}
+.play-mode #side :is(#personal,#draft-status.changed,#draft-warning){color:var(--amber);font-size:13px}
+.play-mode #side .score-card :is(button,input){width:100%;max-width:100%;white-space:normal}
+.play-mode .tool-slot .score-card #author{flex:auto;width:100%}
+.play-mode #scope .pane-h{gap:8px}
+.play-mode #scope .legend{gap:9px}
+.play-mode #view .tagline{flex-wrap:wrap;right:8px}
+.play-mode .verdict .big{font-size:46px}
+.play-mode #run-id{overflow:hidden;text-overflow:ellipsis}
+.play-mode .pane-b{scrollbar-width:thin}
+.play-mode #views a[aria-disabled]{opacity:.55}
+@media(max-width:1190px){.play-mode .legend{display:none}.play-mode .desk{grid-template-columns:290px minmax(0,1fr) 310px}}
+@media(max-width:1080px),(max-height:600px){
+ .play-mode main.desk{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,1.45fr);grid-template-rows:360px auto auto;grid-template-areas:"score view" "score scope" "insp insp"}
+ .play-mode #view{min-height:330px}.play-mode #scope{min-height:240px}.play-mode #scope canvas{height:225px}
+ .play-mode #insp{min-height:320px}
+ .play-mode #side .mode-tabs{background:transparent;position:static}
+}
+@media(max-width:780px){
+ .play-mode main.desk{display:flex;flex-direction:column}
+ .play-mode #view{order:-2;flex:none;height:clamp(280px,42dvh,460px)}
+ .play-mode #scope{order:-1;flex:none}
+ .play-mode #scope .pane-b{overflow-x:auto;padding-inline:12px}
+ .play-mode #scope canvas{min-width:485px;height:205px}
+ .play-mode #scope #clock{min-width:unset}
+ .play-mode #scope .pane-h{padding:8px 10px;gap:5px}
+ .play-mode #grid{max-width:375px}
+ .play-mode #side .btns button{font-size:12px}
+}
+
+.try-mode #checks li.uncertain:before {background:var(--amber);box-shadow:none}
+.try-mode :is(#agent-modes,#agent-budgets) button{height:auto;line-height:1.4;min-height:35px;padding:6px 8px}
+.play-mode #checks li em{text-align:left;justify-self:start;line-height:1.45}
+.play-mode #side #personal{padding:9px 10px;border-radius:7px;background:#e1af4010;border:1px solid #c9952222}
+.play-mode #score-b .row{min-width:0}
+.play-mode #score-b .t1,.play-mode #score-b .t2{overflow-wrap:anywhere}
+.play-mode #side .score-card #author{height:36px}

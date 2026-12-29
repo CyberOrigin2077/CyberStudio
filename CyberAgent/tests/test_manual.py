@@ -146,7 +146,7 @@ class ServedTests(unittest.TestCase):
     def test_the_app_serves_the_manual_of_its_checkout_and_its_pages_open_the_screens(self):
         status, address, html = fetch(self.base + "/manual")
         self.assertEqual((status, address), (200, self.base + "/manual/"))
-        self.assertIn("<h1>CyberStudio Manual</h1>", html)
+        self.assertIn('<h1 id="manual-title" data-no-i18n>CyberStudio Manual</h1>', html)
         self.assertIn('id="to-app" href="./../"', html)
         status, address, html = fetch(self.base + "/manual/tutorials/first-screen")
         self.assertEqual((status, address), (200, self.base + "/manual/tutorials/first-screen/"))
@@ -170,8 +170,13 @@ class ServedTests(unittest.TestCase):
         for path in ("/try", "/try/"):
             status, _, html = fetch(self.base + path)
             self.assertEqual(status, 200, path)
-            self.assertIn('<a href="/manual/" id="nav-docs">Docs</a>', html)
-            self.assertIn('<a href="/manual/start/install/" id="nav-install">Install</a>', html)
+            self.assertIn('src="/assets/physics-desk.js"', html)
+            self.assertIn('src="/assets/flow.js"', html)
+            code, _, shell = fetch(self.base + "/assets/physics-desk.js")
+            self.assertEqual(code, 200)
+            self.assertIn("docs.href='/manual/'", shell)
+            self.assertIn("try:'tutorials/first-screen/'", shell)
+            self.assertIn('<a href="/manual/start/install/" id="nav-install">Install locally</a>', html)
 
     def test_an_install_without_a_manual_says_so_and_points_at_the_readme(self):
         for path in ("/manual", "/manual/", "/manual/start/install/"):

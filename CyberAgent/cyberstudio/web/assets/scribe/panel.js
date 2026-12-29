@@ -3,6 +3,8 @@
    compared pad by pad, the simulated CyberDex contact drawn in the same six rows as the glove contact. */
 (function () {
   const { el } = Flow;
+  // Canvas glyphs are outside the DOM translation observer.
+  const localize = text => window.StudioLocale?.t(text) ?? text;
   const STEP = 0.033216, FRAMES = 7357, LAST = FRAMES - 1, DURATION = FRAMES * STEP, FPS = 30;
   const A = '/assets/scribe/';
   const HANDS = ['left', 'right'];
@@ -84,7 +86,7 @@
       if (t >= DURATION - 2 * STEP) seek(0, true);
       playing = true;
       if (hasVideo) roll();
-      $('[data-play]').textContent = 'Pause';
+      StudioMedia.playback($('[data-play]'), playing, t >= DURATION - 2 * STEP);
     }
     function roll() {
       video.playbackRate = rate;
@@ -97,7 +99,7 @@
     function pause() {
       playing = false;
       if (hasVideo) video.pause();
-      $('[data-play]').textContent = 'Play';
+      StudioMedia.playback($('[data-play]'), playing, t >= DURATION - 2 * STEP);
     }
     function tick(now) {
       if (playing) {
@@ -188,7 +190,7 @@
         b.setAttribute('aria-label', (i < 11 ? 'Left' : 'Right') + ' · ' + Flow.siteName(i % 11));
       });
       const read = $('[data-reading]');
-      if (selected < 0) { read.textContent = '22 channels · click a pad to follow it on the timeline'; read.style.color = ''; return; }
+      if (selected < 0) { read.textContent = 'Raw readings, not newtons. Select a pad to track it.'; read.style.color = ''; return; }
       const side = Math.floor(selected / 11), state = stateOf(side, selected % 11, t);
       read.textContent = `${side ? 'Right' : 'Left'} · ${Flow.siteName(selected % 11)}  ${touch[o + 2 + selected].toFixed(4)}  ${state || 'free'}`;
       read.style.color = `rgb(${HAND[side].rgb})`;
@@ -254,10 +256,10 @@
             if (b - a > 34) {
               ctx.save(); ctx.beginPath(); ctx.rect(a, y, b - a - 4, h); ctx.clip();
               ctx.fillStyle = on ? '#f3f2ec' : '#a9b3ad';
-              ctx.fillText(r.verb && lane.id !== 'steps' ? r.verb.replace(/_/g, ' ') + ' · ' + r.label : r.label, Math.max(a, GUTTER) + 6, y + h / 2 + .5);
+              ctx.fillText((r.verb && lane.id !== 'steps' ? localize(r.verb.replace(/_/g, ' ')) + ' · ' : '') + localize(r.label), Math.max(a, GUTTER) + 6, y + h / 2 + .5);
               ctx.restore();
             } else if (r.id && x((words[lane.id][i + 1] || { start: Infinity }).start) - b > 48) {   // too short for its name: written behind it
-              ctx.fillStyle = on ? '#f3f2ec' : '#a9b3ad'; ctx.fillText(r.id, b + 4, y + h / 2 + .5);
+              ctx.fillStyle = on ? '#f3f2ec' : '#a9b3ad'; ctx.fillText(Flow.clock(r.start), b + 4, y + h / 2 + .5);
             }
           }
         } else if (lane.kind === 'contact' && contacts) {
@@ -289,25 +291,25 @@
           });
           if (x(a) > W || x(b) < GUTTER) {
             ctx.font = '10.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94';
-            ctx.fillText(`Contact compared pad by pad for ${sim.episode} only: ${a.toFixed(1)} to ${b.toFixed(1)} s`, GUTTER + 10, y + h / 2);
+            ctx.fillText(localize(`Contact compared pad by pad for Pinch only: ${a.toFixed(1)} to ${b.toFixed(1)} s`), GUTTER + 10, y + h / 2);
           }
         }
         ctx.restore();
         // Lane names, and the six row letters of a contact lane.
         ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = '#a9b3ad'; ctx.textAlign = 'left';
-        ctx.fillText(lane.name, 2, lane.kind === 'contact' || lane.kind === 'sim' ? y + 8 : y + h / 2);
+        ctx.fillText(localize(lane.name), 2, lane.kind === 'contact' || lane.kind === 'sim' ? y + 8 : y + h / 2);
         if (lane.kind === 'contact' || lane.kind === 'sim') {
           const rh = lane.kind === 'sim' ? ROW + 3 : ROW;
           ctx.font = '7.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'right';
-          'TIMRLP'.split('').forEach((c, i) => ctx.fillText(c, GUTTER - 5, y + 1 + i * rh + (rh - 2) / 2));
+          (window.StudioLocale?.lang === 'zh' ? '拇食中环小掌' : 'TIMRLP').split('').forEach((c, i) => ctx.fillText(c, GUTTER - 5, y + 1 + i * rh + (rh - 2) / 2));
           ctx.textAlign = 'left';
           if (lane.kind === 'sim') {
             ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.fillStyle = `rgb(${SIM_RGB})`; ctx.fillText('agreement ' + sim.agreement.toFixed(2), 2, y + 24);
-            ctx.fillStyle = '#8f9b94'; ctx.fillText(sim.episode, 2, y + 38);
+            ctx.fillStyle = `rgb(${SIM_RGB})`; ctx.fillText(localize('agreement ' + sim.agreement.toFixed(2)), 2, y + 24);
+            ctx.fillStyle = '#8f9b94'; ctx.fillText('Pinch', 2, y + 38);
           } else {
             ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94';
-            ctx.fillText('touch·stable·release', 2, y + 21);
+            ctx.fillText(localize('touch·stable·release'), 2, y + 21);
           }
         }
       }
@@ -422,12 +424,14 @@
     }
     function relabel() {
       layout(); cardKey = '';
-      $('[data-play]').textContent = playing ? 'Pause' : 'Play';
+      StudioMedia.playback($('[data-play]'), playing, t >= DURATION - 2 * STEP);
       $('[data-overlay]').textContent = 'Pose overlay';
       if (stats.ratio) $('[data-gain]').textContent = `Touch adds: ${stats.ratio.toFixed(1)}× the actions, ${stats.finer.toFixed(1)}× finer timing`;
       $('[data-novideo]').textContent = 'HEAD-CAMERA VIDEO NOT INSTALLED · DATA TRACKS ONLY';
       dirty = true;
     }
+
+    addEventListener('studio-language', () => { dirty = true; });
 
     // ---- controls -------------------------------------------------------------------------------------------
     $('[data-play]').onclick = () => (playing ? pause() : play());
@@ -472,7 +476,7 @@
       return { words, contacts, sim };
     }
     function setClips(rows) {
-      HANDS.forEach((hand, side) => { words['clips' + side] = rows.filter(r => r.hand === hand).map(r => ({ id: r.id, start: r.start, end: r.end, label: r.id + (r.action ? ' · ' + r.action : '') })); });
+      HANDS.forEach((hand, side) => { words['clips' + side] = rows.filter(r => r.hand === hand).map(r => ({ id: r.id, start: r.start, end: r.end, label: r.action || 'Contact' })); });
       clips = true; layout(); dirty = true;
     }
     return { load, seek, play, pause, setClips, setSpan(s) { const b = root.querySelector(`[data-span="${s}"]`); if (b) b.click(); }, onFrame(f) { listeners.push(f); }, get time() { return t; } };

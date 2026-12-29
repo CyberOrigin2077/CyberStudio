@@ -64,12 +64,21 @@ class StageTests(unittest.TestCase):
 
     def test_the_screens_that_show_the_stage_take_it_from_the_shared_words(self):
         shown = [page.name for page in sorted(WEB_ROOT.glob("*.html")) if "{ kind: 'stage' }" in page.read_text(encoding="utf-8")]
-        self.assertEqual(shown, ["eval.html", "home.html", "memory.html", "mimic.html"])
-        for name in shown:
+        self.assertEqual(shown, ["eval.html", "home.html", "mimic.html"])
+        # The memory view shows research notes, not a stage verdict.
+        memory = (WEB_ROOT / "memory.html").read_text(encoding="utf-8")
+        self.assertIn("Flow.header('memory', { kind:'none', text:'RESEARCH NOTES' })", memory)
+        for name in [*shown, "memory.html"]:
             self.assertIn('<script src="/assets/vocab.js"></script>', (WEB_ROOT / name).read_text(encoding="utf-8"), name)
         flow = (WEB_ROOT / "assets" / "flow.js").read_text(encoding="utf-8")
-        self.assertIn("Vocab.stage.now", flow)
-        self.assertIn("Vocab.stage.next", flow)
+        # The compact badge shows the current stage. Its tooltip still
+        # explains both the current stage and the next real-robot step.
+        self.assertIn("badge.kind === 'stage'", flow)
+        self.assertIn("title: Vocab.stage.say", flow)
+        self.assertIn("text: 'SIMULATION'", flow)
+        words = (WEB_ROOT / "assets" / "vocab.js").read_text(encoding="utf-8")
+        for field in ("now", "next", "say"):
+            self.assertIn(f'"{field}": "{vocab.STAGE[field]}"', words)
 
     def test_a_sentence_of_a_level_file_is_shown_in_todays_words(self):
         doc = load_level(None).doc

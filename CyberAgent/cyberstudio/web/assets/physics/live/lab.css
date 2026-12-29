@@ -90,7 +90,8 @@ h1 {font-size:clamp(17px,1.6vw,25px);font-weight:560;letter-spacing:-.035em;marg
 .lg-row[aria-expanded=true] .lg-why {display:block;color:#c3d0d0}
 .lg-more {display:none;font:11px/1.6 var(--mono);color:#7b8b8c}
 .lg-more span {display:block}
-.lg-row[aria-expanded=true] .lg-more {display:block}
+.lg-row[aria-expanded=true] .lg-more {display:block;overflow-wrap:anywhere;user-select:text}
+.lg-more .lg-why {margin:0 0 5px;font-family:var(--sans)}
 .lg-none {margin:26px 0;font-size:13px;color:var(--muted)}
 .lg-tag {margin-left:8px;padding:1px 6px;border:1px solid #8cdeed40;border-radius:4px;font:500 10px var(--mono);font-style:normal;letter-spacing:.04em;color:#8cdeed}
 #lgStudy {padding:9px 22px 11px;border-bottom:1px solid var(--rule);background:linear-gradient(90deg,#8cdeed12,#8cdeed00 70%)}

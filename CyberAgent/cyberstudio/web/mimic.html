@@ -54,10 +54,71 @@
   [hidden] { display: none !important; }
   @media (max-width: 1360px) { .proc .p { padding: 14px 9px 12px; } .proc .p b { gap: 6px; } }
   @media (max-width: 1080px), (max-height: 600px) { #main { min-height: 420px; } .proc { flex-direction: column; gap: 10px; } .proc .p + .p { margin-left: 0; } .proc .p + .p::before { display: none; } }
+  #dock .pane-h { align-items:baseline; flex-wrap:wrap; gap:4px 12px; padding:13px 18px }
+  #dock .pane-h h3 { white-space:normal }
+  #dock details > summary { display:flex; list-style:none; cursor:pointer }
+  #dock summary::-webkit-details-marker { display:none }
+  #dock summary::after { content:'Run details  +'; font:500 12px var(--sans); color:var(--ink-3) }
+  #dock details[open] summary::after { content:'Run details  −' }
+  html:lang(zh) #dock summary::after { content:'运行详情  +' }
+  html:lang(zh) #dock details[open] summary::after { content:'运行详情  −' }
+  #dock summary:hover::after { color:var(--ac-hi) }
+  #dock .proc { flex-wrap:wrap; gap:8px; max-height:25vh; overflow:auto; padding:4px 14px 14px }
+  #dock .proc .p { flex:1 1 108px; margin:0; padding:10px 12px }
+  #dock .proc .p+.p::before { display:none }
+  #dock .proc .p span { color:var(--ink-3) }
+  #inspb .big { font-size:clamp(30px,3vw,46px); letter-spacing:-.035em; margin-top:12px }
+  #inspb .metric-caption { margin:4px 0 12px; font-size:13px; line-height:1.5; color:var(--ink-3) }
+  #inspb .result-note b { display:block; margin-bottom:4px; color:var(--ink) }
+  #inspb .result-note.warn b { color:var(--amber) }
+  #inspb .bench-link { display:block; margin:18px 0 14px; padding:14px; border:1px solid var(--hair-2); border-radius:12px; color:var(--ink-2); background:rgb(183 152 240/.04) }
+  #inspb .bench-link:hover { border-color:rgb(183 152 240/.45); text-decoration:none }
+  #inspb .bench-link b { display:block; margin-bottom:4px; font-size:13px; font-weight:550; color:#d2bcfa }
+  #inspb .bench-link span { display:block; font-size:12px; line-height:1.5; color:var(--ink-3) }
+  @media(max-width:1080px),(max-height:600px) {
+    .desk #main { order:-2; min-height:330px; height:clamp(330px,54vw,560px) }
+    .desk #dock { order:-1; min-height:0 }
+    #dock .proc { flex-direction:row; max-height:none }
+    #runview .ego { width:32% }
+  }
+  @media(max-width:520px) {
+    #dock .pane-h h3 { max-width:66% }
+    #main .tagline { max-width:65% }
+    .track button { padding-inline:1px; font-size:9px }
+    #main [data-wait]::before { white-space:normal; width:max-content; max-width:85%; text-align:center }
+  }
+  #runview .host { background:center / cover no-repeat }
+  #runview.flat .host::before { display:none }
+  #runview.flat #s-robot { background-size:contain }
+  #runview.flat.body .ego { inset:0; width:100%; height:100%; aspect-ratio:auto; border:none; border-radius:0; z-index:1 }
+  #runview.flat.body .ego video { object-fit:contain }
+  #runview.flat.body .ego .chip { display:none }
+  #main .tagline { z-index:3 }
+  #mobile-task { display:none }
+  @media(max-width:760px) {
+    .desk #list { display:none }
+    #mobile-task { display:block; width:100%; margin:0; min-height:38px; padding-inline:12px; order:-3; font-size:13px; text-overflow:ellipsis }
+    .desk #main { height:clamp(250px,67vw,400px); min-height:250px }
+    .desk #dock .pane-h { padding-block:10px; min-height:38px }
+    .desk #inspb .big { margin-top:2px }
+    .desk #inspb .metric-caption { margin-bottom:4px }
+    .desk #insp .pane-h { min-height:34px; padding-block:10px 2px }
+    #dock-title { display:none }
+    #dock #dock-note { display:inline; white-space:normal; margin-right:auto }
+    #dock .sp { display:none }
+  }
 </style>
+<link rel="stylesheet" href="/assets/recording-pages.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
+<link rel="stylesheet" href="/assets/media-controls.css">
+<script src="/assets/media-controls.js"></script>
 </head>
 <body class="app">
 <main class="desk">
+  <select id="mobile-task" aria-label="Choose a replay"></select>
   <nav class="pane glass lit" id="list" aria-label="References">
     <div class="pane-h"><h3>References</h3><span class="sp"></span><span class="count" id="list-note"></span></div>
     <div class="pane-b" style="padding-inline:10px"><div class="rows" id="rows"></div></div>
@@ -68,11 +129,12 @@
       <div class="screen" id="s-dex"><video id="replay" muted loop playsinline preload="auto"></video></div>
       <div class="track" id="track"></div>
     </div>
-    <div id="runview" hidden><div class="host ofsteps" id="s-robot"></div><div class="host ofbody" id="s-body"></div><button type="button" class="reset sm" id="reset" hidden>Reset view</button><button type="button" class="hold sm" id="hold"></button><div class="ego"><div class="ofsteps" id="ego-step"></div><div class="ofbody" id="ego-body"></div><span class="chip real">RECORDED</span></div><div class="bar"><i id="run-bar"></i></div></div>
+    <div id="runview" hidden><div class="host ofsteps" id="s-robot"></div><div class="host ofbody" id="s-body"></div><button type="button" class="reset sm" id="reset" hidden data-media-action="view" aria-label="Reset view"></button><button type="button" class="hold sm" id="hold" data-media-action="play" aria-label="Play"></button><div class="ego"><div class="ofsteps" id="ego-step"></div><div class="ofbody" id="ego-body"></div><span class="chip real">RECORDED</span></div><div class="bar"><i id="run-bar"></i></div></div>
   </section>
   <section class="pane glass lit" id="dock" aria-label="Steps">
-    <div class="pane-h"><h3 id="dock-title"></h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
-    <div class="proc" id="proc"></div>
+    <details><summary class="pane-h"><h3 id="dock-title"></h3><span class="sp"></span><span class="count" id="dock-note"></span></summary>
+      <div class="proc" id="proc"></div>
+    </details>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Inspector">
     <div class="pane-h"><h3 id="insp-title"></h3></div>
@@ -100,18 +162,50 @@ const reels = {}, making = {}, rooms = {};
 let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function route() {
   const h = location.hash.slice(1), n = /^step-(\d+)$/.exec(h), t = /^body(?:-(\w+))?$/.exec(h);
-  if (h === 'chain') return location.replace('/measure');
-  unit = t ? 'body' : 'hand';
+  if (h === 'chain') return location.replace('/measure' + location.search);
+  const q = new URLSearchParams(location.search);
+  hands = q.get('hands') === 'wuji2' ? 'wuji2' : 'cyberdex';
+  runId = q.get('fit') === '1' && fit?.replay ? 'fit' : 'model';
+  unit = t && f501?.body?.length ? 'body' : 'hand';
   picked = h === 'pinch' || !f501 ? 'pinch' : n && f501.steps[n[1] - 1] ? Number(n[1]) : typeof picked === 'number' ? picked : 4;
   if (f501) task = (t && f501.body.find(b => b.id === t[1])) || task || f501.body[1];
 }
 const isPinch = () => unit === 'hand' && picked === 'pinch', isRun = () => unit === 'body' || (unit === 'hand' && !isPinch());
-const setHash = h => { history.replaceState(null, '', '#' + h); route(); draw(); };
+const setHash = h => { history.replaceState(history.state, '', '#' + h); route(); draw(); };
+function saveOptions() {
+  const u = new URL(location.href);
+  if (hands === 'wuji2') u.searchParams.set('hands', hands); else u.searchParams.delete('hands');
+  if (runId === 'fit') u.searchParams.set('fit', '1'); else u.searchParams.delete('fit');
+  history.replaceState(history.state, '', u);
+  draw();
+}
 const video = document.getElementById('replay');
 // The legend in the bar at the bottom: the dots of the list in Hands, the kinds of result elsewhere.
-const DOTS = [['real', 'PASSED'], ['sim', 'PASSED BY A PERSON · AGENT REVIEWED'], ['none', 'NO POLICY YET']], KINDS = [['real', 'RECORDED'], ['calc', 'COMPUTED HERE'], ['sim', 'SIMULATION'], ['none', 'NOT RUN']];
+const DOTS = [['real', 'AUTOMATIC PASS'], ['sim', 'HUMAN ACCEPTANCE'], ['none', 'NO POLICY']];
 
 function draw() {
+  document.body.dataset.run = runId;
+  pick.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.run === runId));
+  pickHands.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.hands === hands));
+  if (isPinch() && !twin && ref) {
+    const src = '/assets/scribe/sim-' + ref.episode + (runId === 'fit' ? '-fit' : '') + '.mp4';
+    if (video.getAttribute('src') !== src) video.src = src;
+    video.play().catch(() => {});
+  } else video.pause();
+  if (twin) twin.invalidate();
+  // Chain compares the two-hand step from the same time window, never a whole-body or Pinch result.
+  const view = key => document.querySelector('#views [data-view="' + key + '"]');
+  const covers = (range, s) => s && range && s.window_s[0] >= range[0] && s.window_s[0] < range[1];
+  const range = unit === 'body' ? task.window_s : isPinch() ? ref?.window_s : null;
+  const current = f501?.steps[picked - 1];
+  const step = range && !covers(range, current) ? f501?.steps.find(s => covers(range, s))?.n : current?.n;
+  const bodyTask = unit === 'body' ? task : f501?.body.find(b => covers(b.window_s, current)) || task;
+  view('chain').href = step ? '/measure?step=' + step : '/measure';
+  view('chain').title = step ? 'Compare two-hand step ' + step + ' with the recording' : 'Compare steps with the recording';
+  view('hands').href = '/mimic' + location.search + (isPinch() ? '#pinch' : step ? '#step-' + step : '#hand');
+  view('body').href = '/mimic' + location.search + (bodyTask ? '#body-' + bodyTask.id : '#body');
+  if (bodyTask) view('body').title = 'Whole-body replay · ' + bodyTask.name;
+  document.querySelector('#list h3').textContent = unit === 'body' ? 'Tasks' : 'Hands';
   document.querySelectorAll('#views a').forEach(a => a.classList.toggle('on', a.dataset.view === (unit === 'body' ? 'body' : 'hands')));
   document.getElementById('handview').hidden = !isPinch();
   pick.hidden = !isPinch() || !(fit && fit.replay);
@@ -121,8 +215,24 @@ function draw() {
   document.getElementById('runview').classList.toggle('body', unit === 'body');
   document.body.dataset.unit = isPinch() ? 'pinch' : unit;
   document.getElementById('list-note').textContent = !f501 ? '' : unit === 'body' ? `${f501.body.length} tasks` : 'training time';
-  status.keys(f501 && unit === 'hand' && !isPinch() ? DOTS : KINDS);
+  status.keys(f501 && unit === 'hand' && !isPinch() ? DOTS : []);
+  status.set(unit === 'body' ? 'Simulated whole-body plans' : isPinch() ? 'Single-hand reference replay' : 'Simulated two-hand steps');
   unit === 'body' ? drawBody() : isPinch() ? drawHand() : drawStep();
+  const chooser = at('mobile-task');
+  const choices = [...at('rows').querySelectorAll('button.row')];
+  chooser.hidden = choices.length < 2;
+  chooser.replaceChildren(...choices.map((b, i) => {
+    const title = b.querySelector('.t1').textContent;
+    const label = b.dataset.step ? b.dataset.step + ' · ' + title + ' · ' + b.querySelector('.n').textContent : title;
+    return new Option(label, i, false, b.classList.contains('on'));
+  }));
+  chooser.onchange = () => choices[chooser.selectedIndex]?.click();
+  const selected = document.querySelector('#rows .on'), pane = at('rows').parentElement;
+  if (selected) {
+    const a = selected.getBoundingClientRect(), b = pane.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) pane.scrollTop += a.top - b.top - 30;
+  }
+  at('inspb').scrollTop = 0;
   play();
 }
 // A step or a whole-body task: the room in 3D and the person in the corner on one clock.
@@ -140,6 +250,12 @@ async function play() {
   if (!kind) { reel = null; return; }
   if (!reels[kind]) { reel = null; const made = await (making[kind] = making[kind] || makeReel(kind)); reels[kind] = made; if (showing !== kind) return; return play(); }
   reel = reels[kind];
+  at('runview').classList.toggle('flat', !rooms[kind]);
+  if (!rooms[kind]) {
+    // The package has stills for hand steps and head-camera video for both views.
+    if (kind === 'step') at('s-robot').style.backgroundImage = 'url(' + F501.still('robot', key) + ')';
+    at('tagline').replaceChildren(chip('none', kind === 'body' ? 'RECORDING · 3D UNAVAILABLE' : 'SIMULATION STILL · 3D UNAVAILABLE'));
+  }
   if (reel.asked === key) { reel.play(moving); return; }
   reel.asked = key;
   const own = reel, shown = await own.show(key);
@@ -151,11 +267,11 @@ async function play() {
 function stepRows() {
   const row = s => el('button', { class: 'row' + (s.n === picked ? ' on' : ''), type: 'button', 'data-step': s.n, onclick: () => setHash('step-' + s.n) }, [
     el('span', { class: 'num', text: s.n }), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name })]),
-    el('span', { class: 'n', text: s.policy ? F501.minutes(s.minutes_total) : 'none yet' }), el('i', { class: 'led2 ' + F501.tone(s) })]);
+    el('span', { class: 'n', text: s.policy ? F501.minutes(s.minutes_total) : 'plan' }), el('i', { class: 'led2 ' + F501.tone(s) })]);
   return [el('div', { class: 'group', text: `Steps · ${f501.totals.trained} of ${f501.totals.steps} trained` }), ...f501.steps.map(row),
-    ref ? el('div', { class: 'group', text: 'Replayed, no policy' }) : null,
+    ref ? el('div', { class: 'group', text: 'Single-hand reference' }) : null,
     ref ? el('button', { class: 'row' + (picked === 'pinch' ? ' on' : ''), type: 'button', id: 'row-pinch', onclick: () => setHash('pinch') }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: 'Three-finger pinch' }),
-      el('span', { class: 't2', text: `${ref.episode} · followed touch by touch` })]), el('span', { class: 'n', text: '→' })]) : null].filter(Boolean);
+      el('span', { class: 't2', text: 'Left hand · ' + Flow.clock(ref.window_s[0]) })]), el('span', { class: 'n', text: '→' })]) : null].filter(Boolean);
 }
 function curve(s) {
   const W = 314, H = 132, L = 30, B = 20, end = s.curve[s.curve.length - 1][0], x = m => L + m / end * (W - L - 4), y = v => 8 + (1 - v) * (H - B - 8);
@@ -168,38 +284,49 @@ function curve(s) {
     <text x="${L}" y="${H - 3}">0</text><text x="${W - 4}" y="${H - 3}" text-anchor="end">${F501.minutes(end)}</text></svg>`;
   return box;
 }
+const direct = (href, text) => el('a', { class: 'btn btn-lg btn-primary action-link', href, text });
+const relatedLink = (href, text) => el('a', { class: 'sub-link', href, text });
+const fold = (text, content, id) => el('details', { class: 'fold', id }, [el('summary', { text }), ...content]);
 const procStep = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
 const grams = kg => kg >= 1 ? kg.toFixed(2) + ' kg' : Math.round(kg * 1000) + ' g';
 function drawStep() {
   const s = f501.steps[picked - 1], tone = F501.tone(s);
   document.getElementById('tagline').replaceChildren(s.policy ? chip('sim', 'SIMULATION · TRAINED POLICY') : chip('none', 'PLANNED MOTION · NO POLICY YET'));
   document.getElementById('rows').replaceChildren(...stepRows());
-  document.querySelector('#rows .on').scrollIntoView({ block: 'nearest' });
   document.getElementById('dock-title').textContent = `${s.n} · ${s.name}`;
-  document.getElementById('dock-note').textContent = `${f501.totals.trained} of ${f501.totals.steps} steps have a policy`;
+  document.getElementById('dock-note').textContent = Flow.clock(s.window_s[0]) + ' – ' + Flow.clock(s.window_s[1]);
   document.getElementById('proc').replaceChildren(
-    procStep('', 'Reference', `${s.frames} frames of the person, moved onto two CyberDex hands`),
-    procStep(s.policy ? '' : 'bad', 'Train', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
-    procStep(s.policy ? tone : 'bad', 'Check', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'passed the automatic check' : 'passed by a person, reviewed by an agent'),
-    procStep(s.policy ? '' : 'off', 'Policy', s.policy ? `${s.object} within ${F501.mm(s.error_peak_mm)} mm of its path` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
-    procStep('off', 'Real hand', 'the next step'));
-  document.getElementById('insp-title').textContent = 'Training';
-  const span = F501.minutes(s.minutes_total).split(' ');
+    procStep('', 'Reference', `${s.frames} frames · two CyberDex hands`),
+    procStep(s.policy ? '' : 'bad', 'Training', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
+    procStep(s.policy ? tone : 'bad', 'Review', !s.policy ? 'No policy retained' : s.passed === 'automatic' ? 'Automatic pass' : 'Accepted by a person'),
+    procStep(s.policy ? '' : 'off', 'Peak error', s.policy ? `${s.object} ${F501.mm(s.error_peak_mm)} mm` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
+    procStep('off', 'Hardware', 'Not tested'));
+  document.getElementById('insp-title').textContent = 'Step ' + s.n + ' · Two hands';
+  const under = s.policy && s.error_peak_mm < f501.limit_mm;
+  const reason = s.policy
+    ? under ? 'The ' + s.object + ' stayed within ' + f501.limit_mm + ' mm of its target path.'
+      : 'The ' + s.object + ' exceeded the ' + f501.limit_mm + ' mm target. See the review below.'
+    : 'Training has no passing result. The viewer shows the planned motion.';
   document.getElementById('inspb').replaceChildren(...[
-    el('div', { class: 'big' + (s.policy ? tone ? ' warn' : ' good' : ''), style: s.policy ? null : 'color:var(--ink-3)' }, [span[0], el('small', { text: span[1] })]),
-    el('div', { class: 'cap', text: s.policy ? (s.resumed_at ? `of training on one GPU, over several runs. The curve is the last one, taken up at round ${s.resumed_at.toLocaleString('en')}` : 'from nothing to the policy that is kept, on one GPU') : 'in the last run, on one GPU, and still not good enough' }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Episodes that reach the end, %' }), curve(s)]),
-    el('div', { class: 'cap', text: 'Recorded while it trained. ' + (Math.max(...s.curve.map(c => c[1])) < .5 ? 'Almost no episode reached the end.' : s.policy ? 'Reaching the end comes first; getting close enough takes the rest of the time.' : 'Most episodes reach the end, but not close enough.') }),
-    s.note ? el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('p', { class: 'say', text: s.note })]) : null,
-    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
-    // What a training agent starts from: the reference to follow, the thing to move and the check to pass.
-    el('div', { class: 'sec', id: 'agent' }, [el('h4', { text: 'What the agent works with' }), el('div', { class: 'kvs' }, [
+    el('h2', { class:'task-title', text:s.name }),
+    s.policy ? el('div', { class:'big ' + (under ? 'good' : 'warn') }, [s.error_peak_mm.toFixed(2), el('small', { text:'mm' })]) : null,
+    s.policy ? el('p', { class:'metric-caption', text:'Peak tracking error · ' + s.object }) : null,
+    el('div', { class:'result-note' + (under ? '' : ' warn') }, [
+      el('b', { text: !s.policy ? 'Plan only' : s.passed === 'automatic' ? 'Automatic pass' : 'Manual acceptance' }), reason]),
+    direct('/measure?step=' + s.n, 'Compare with recording →'),
+    relatedLink('/scribe?t=' + s.window_s[0], 'See the original labels in Scribe'),
+    s.n === 8 && ref ? relatedLink('/mimic#pinch', 'View the single-hand Pinch replay') : null,
+    s.note ? fold('Run notes', [el('p', {class:'say', text:s.note})]) : null,
+    s.review ? fold('Agent review', [el('p', { class:'say', text:s.review })], 'review') : null,
+    fold('Training history · ' + F501.minutes(s.minutes_total), [
+      el('p', { class:'say', text:s.resumed_at ? 'Total GPU time across runs. The final run resumed at round ' + s.resumed_at.toLocaleString('en') + '.' : s.policy ? 'Training time on one GPU.' : 'Time on one GPU in the last run.' }),
+      el('div', { class: 'sec' }, [el('h4', { text: 'Episodes reaching the end (%)' }), curve(s)]),
+      el('p', { class: 'cap', text: 'This curve measures completion. The tracking check uses the peak object error.' })]),
+    el('details', { class: 'fold', id: 'agent' }, [el('summary', { text: 'Training inputs' }), el('div', { class: 'kvs' }, [
       el('span', { text: 'Reference' }), el('span', { text: `${s.frames} frames · two hands` }),
       el('span', { text: 'Object' }), el('span', { text: `${s.object} · ${grams(s.mass_kg)} · friction\u00a0${s.friction}` }),
-      el('span', { text: 'Passes when' }), el('span', { style: 'text-wrap:balance', text: `${s.object} within ${f501.limit_mm}\u00a0mm, to the end` }),
-      el('span', { text: s.policy ? 'Spent so far' : 'Last run' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds · ${F501.minutes(s.minutes_total)}` })]),
-      el('p', { class: 'cap', text: 'Mass and friction are assumed. The scene files of these steps are not in this package yet; until they are, the command line and the MCP tools drive the practice model.' })]),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/measure?step=' + s.n, text: 'Verify the trajectory in Chain →' }),
+      el('span', { text: 'Training rounds' }), el('span', { text: s.rounds.toLocaleString('en') })]),
+      el('p', { class: 'cap', text: 'Mass and friction are assumed. These scene files and weights are unavailable. The CLI and MCP tools use the practice model.' })]),
     Flow.exchange('mimic'),
     el('details', { class: 'fold' }, [el('summary', { text: 'How a step is trained' }), el('ul', { class: 'plain' }, [
       el('li', { text: `Of the ${f501.totals.trained} steps with a policy, the fastest took ${F501.minutes(f501.totals.minutes_fastest)}, half were done in ${F501.minutes(f501.totals.minutes_median)} and the longest took ${F501.minutes(f501.totals.minutes_longest)}.` }),
@@ -224,79 +351,94 @@ function movedMaps(r) {
 }
 function drawBody() {
   const h = task.hands[hands], name = hands === 'cyberdex' ? 'CyberDex' : 'Wuji2', r = hands === 'cyberdex' ? task.moved : null, recipe = hands === 'cyberdex' ? task.recipe : null;
-  document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · PLANNED CONTROL · NO POLICY'));
-  document.getElementById('rows').replaceChildren(el('div', { class: 'group', text: 'Whole body · planned control' }), ...f501.body.map(b => el('button', { class: 'row' + (b === task ? ' on' : ''), type: 'button', 'data-task': b.id, onclick: () => setHash('body-' + b.id) }, [
+  document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · PLANNED REPLAY'));
+  document.getElementById('rows').replaceChildren(el('div', { class: 'group', text: 'Apollo · no policy' }), ...f501.body.map(b => el('button', { class: 'row' + (b === task ? ' on' : ''), type: 'button', 'data-task': b.id, onclick: () => setHash('body-' + b.id) }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: b.name }), el('span', { class: 't2', text: `${Flow.clock(b.window_s[0])} – ${Flow.clock(b.window_s[1])}` })]), el('span', { class: 'n', text: b.hands[hands].figure })])));
   document.getElementById('dock-title').textContent = task.name;
   document.getElementById('dock-note').textContent = `Apollo body with ${name} hands`;
   document.getElementById('proc').replaceChildren(
     procStep('', 'Reference', 'the person, whole body'),
-    procStep('', 'Plan the control', 'searched in simulation'),
-    procStep('', 'Replay', 'the same control, played back in physics'),
-    r ? procStep(r.all.work === r.all.of ? '' : 'warn', 'Move things', `${r.all.work} of ${r.all.of} tries work`) : procStep(...(h.moved ? [h.moved[0], 'Move things', h.moved[1]] : ['off', 'Move things', 'not tested'])),
+    procStep('', 'Planning', 'Optimized in simulation'),
+    procStep('', 'Replay', 'Fixed controls in simulation'),
+    r ? procStep(r.all.work === r.all.of ? '' : 'warn', 'Object shifts', `${r.all.work} of ${r.all.of} tries work`) : procStep(...(h.moved ? [h.moved[0], 'Object shifts', h.moved[1]] : ['off', 'Object shifts', 'not tested'])),
     recipe ? procStep('off', 'Policy', 'training code is there, no result yet') : procStep(...(h.policy ? [h.policy[0], 'Policy', h.policy[1]] : ['off', 'Policy', 'no result yet'])));
-  document.getElementById('insp-title').textContent = 'Result';
+  document.getElementById('insp-title').textContent = 'Apollo · ' + name;
+  const challenge = { ignite: 'A1', chair: 'A2', boxes: 'A3', wine: 'A4' }[task.id];
   document.getElementById('inspb').replaceChildren(...[
-    el('div', { class: 'big', text: h.figure }), el('div', { class: 'cap', text: h.what }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'What it does' }), el('p', { class: 'say', text: task.steps + '.' })]),
-    r ? el('div', { class: 'sec', id: 'moved' }, [el('h4', { text: `${r.things.length > 1 ? 'Glasses' : r.things[0]} moved, up to ${r.range_mm / 10} cm` }), movedMaps(r),
-      el('div', { class: 'cap', text: (r.turned.of ? `Not drawn: ${r.turned.of} tries with a turn, ${r.turned.work} work. ` : '') + `Of all ${r.all.of} tries, ` + (r.how.start_moved ? `${r.how.kept} work with the robot starting where it did, ${r.how.start_moved} only with its start moved along with the chair, by up to 3 cm and 2°.`
-        : `${r.how.kept} work with the control as it was, ${r.how.planned} after planning it again.`) })]) : null,
-    recipe ? el('div', { class: 'sec', id: 'recipe' }, [el('h4', { text: 'Training for a moved chair' }), el('p', { class: 'say', text: `Learn from at least ${recipe.runs_needed} replanned runs, improve with PPO, test on ${recipe.unseen} unseen places. The chair varies by up to ±${recipe.place_mm} mm, its mass and friction by up to ±${recipe.mass_friction_pct}%.` }),
+    el('h2', { class:'task-title', text:task.name }),
+    el('p', { class:'task-text', text:task.steps + '.' }),
+    el('div', { class:'big', text:h.figure }), el('p', { class:'metric-caption', text:h.what }),
+    el('p', { class:'result-note', text:'This replay uses precomputed controls. Switch hands above to compare outcomes.' }),
+    direct('/scribe?t=' + task.window_s[0], 'Watch the recording →'),
+    challenge ? el('a', { id:'body-challenge', class:'bench-link', href:'/challenges?task=' + challenge + '#mimic' }, [
+      el('b', { text:'Related challenge · ' + challenge + ' →' }),
+      el('span', { text:'CyberHand-Bench has separate demonstrations and scoring rules.' })]) : null,
+    r ? fold('Shifted objects · ' + r.all.work + ' of ' + r.all.of + ' trials worked', [
+      el('p', { class:'say', text:'Positions varied by up to ' + r.range_mm / 10 + ' cm.' }), movedMaps(r),
+      el('div', { class:'cap', text:(r.turned.of ? r.turned.work + ' of ' + r.turned.of + ' trials with rotations also worked. ' : '') + (r.how.start_moved ? r.how.kept + ' worked from the original start. ' + r.how.start_moved + ' required a start shift up to 3 cm and 2°.'
+        : r.how.kept + ' worked with the original controls. ' + r.how.planned + ' needed replanning.') })], 'moved') : null,
+    recipe ? el('details', { class: 'fold', id: 'recipe' }, [el('summary', { text: 'Planned training · shifted chair' }), el('p', { class: 'say', text: `Learn from at least ${recipe.runs_needed} replanned runs, improve with PPO, test on ${recipe.unseen} unseen places. The chair varies by up to ±${recipe.place_mm} mm, its mass and friction by up to ±${recipe.mass_friction_pct}%.` }),
       el('p', { class: 'cap', text: 'The training code is there. There is no trained result yet.' })]) : null,
-    el('div', { class: 'sec' }, [el('h4', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back in simulation. No policy decides anything here yet.' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Simulation details' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back in simulation. No policy decides anything here yet.' }),
       el('li', { text: 'The robot plays at its own speed. The person took another time for it, so the recording is stretched to match.' }),
-      el('li', { text: 'The room is scenery. Only the robot and the things it handles are simulated.' })])]),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe?t=' + task.window_s[0], text: 'See the recording in CyberScribe' })].filter(Boolean));
+      el('li', { text: 'Only the robot and handled objects are simulated.' })])])].filter(Boolean));
 }
 
 // ---- the pinch: one hand, one object ------------------------------------------------------------------------
 function drawHand() {
   const rows = document.getElementById('rows'), insp = document.getElementById('inspb');
   document.getElementById('tagline').replaceChildren(chip('sim', 'SIMULATION · REFERENCE REPLAY · NO POLICY'));
-  document.getElementById('insp-title').textContent = 'Reference';
-  document.getElementById('dock-title').textContent = 'One hand, one object';
-  if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'Retarget a sub-clip in CyberScribe first.' })])); return; }
+  document.getElementById('insp-title').textContent = 'Left hand · Pinch';
+  document.getElementById('dock-title').textContent = 'Three-finger pinch';
+  if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'The Pinch reference is missing from this package.' })])); return; }
   const fitted = runId === 'fit' && fit && fit.replay, shown = fitted ? fit.replay : sim || ref.replay, mu = fitted ? fit.replay.assumed.fingertip_friction : 0.3;
   const lost = !shown.outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
   if (f501) rows.replaceChildren(...stepRows()); else rows.replaceChildren(
     el('div', { class: 'group', text: 'References' }),
     el('button', { class: 'row on', type: 'button' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: 'Three-finger pinch' }),
-      el('span', { class: 't2', text: `${ref.episode} · ${ref.hand === 'left' ? 'left hand' : 'right hand'} · ${ref.steps} steps` })]), el('span', { class: 'n', text: lost ? '✕' : '✓', style: `color:var(--${lost ? 'red' : 'ac-hi'})` })]),
+      el('span', { class: 't2', text: `${ref.hand === 'left' ? 'left hand' : 'right hand'} · ${ref.steps} steps` })]), el('span', { class: 'n', text: lost ? '✕' : '✓', style: `color:var(--${lost ? 'red' : 'ac-hi'})` })]),
     el('div', { class: 'group', text: 'Not retargeted' }),
     el('a', { class: 'row', href: '/scribe#clips' }, [el('span', { class: 'grow' }, [el('span', { class: 't1', text: `${others} other sub-clips` }), el('span', { class: 't2', text: 'pick one in CyberScribe' })]), el('span', { class: 'n', text: '→' })]));
   const head = el('i', { id: 'head' });
   document.getElementById('track').replaceChildren(...ref.phases.map((p, i) => el('button', { type: 'button', style: `flex:${p.steps[1] - p.steps[0]} 1 0;--k:${i}`, text: p.name,
     onclick: () => { clock = p.steps[0] / ref.steps * span; if (twin) twin.invalidate(); if (video.duration) video.currentTime = p.steps[0] / ref.steps * video.duration; } })), head);
-  document.getElementById('dock-note').textContent = 'physics-engine level · CPU MuJoCo here';
+  document.getElementById('dock-note').textContent = 'MuJoCo · CPU replay';
   const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
   document.getElementById('proc').replaceChildren(
     step('', 'Reference', `${ref.steps} steps, from touch`),
     step(lost ? 'bad' : '', 'Replay, no policy', `friction ${mu}: ` + (lost ? 'pads touch on time, piece not lifted' : 'lifted, carried and placed')),
     step('off', 'Train residual policy', 'not run'),
     step('off', 'Evaluate the policy', 'not run'),
-    step('off', 'Deposit', 'not kept yet'));
-  const r = ref.report.reference, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
-  insp.replaceChildren(
-    el('div', { class: 'big warn', text: '0' }), el('div', { class: 'cap', text: 'policies trained. What plays here is the reference itself, followed by the joint servos.' }),
-    el('div', { class: 'sec kvs' }, [
-      el('span', { text: 'Hand' }), el('span', { text: `CyberDex v1 · ${ref.embodiment.dof}-DoF` }),
-      el('span', { text: 'Object' }), el('span', { text: `${ref.object.size_mm.join(' × ')} mm` }),
-      el('span', { text: 'Steps' }), el('span', { text: `${r.steps} × ${ref.step_s * 1000} ms of the recording` }),
-      el('span', { text: 'Speed' }), el('span', { text: `simulated at ${r.slow === 2 ? 'half' : '1/' + r.slow} speed` }),
-      el('span', { text: 'Press depth' }), el('span', { text: r.press_mm + ' mm' }),
-      el('span', { text: 'Tip error in replay' }), el('span', { text: ref.replay.tip_error_mm + ' mm' }),
-    ]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Why training has not run' }), el('p', { class: 'say', text: why() })]),
+    step('off', 'Policy saved', 'none'));
+  const r = ref.report.reference;
+  insp.replaceChildren(...[
+    el('h2', { class:'task-title', text:'Lift, carry and place' }),
+    el('p', { class:'task-text', text:'The left hand follows recorded contact timing. No policy controls this replay.' }),
+    el('div', { class:'result-note' + (lost ? ' warn' : '') }, [
+      el('b', { text:lost ? 'Lift failed' : 'Object placed' }),
+      (fitted ? 'Fitted friction ' : 'Model friction ') + mu + (lost ? ' · The fingers touch but lose their grip.' : ' · The grip holds throughout the move.')]),
+    direct(fitted ? '/pinch?fit=1' : '/pinch', 'Inspect contacts in Physics →'),
+    relatedLink('/scribe#reference', 'See the human reference in Scribe'),
+    f501 ? relatedLink('/mimic#step-8', 'View the two-hand policy · step 8') : null,
+    fold('How friction changes the result', [el('p', { class:'say', text:why() })]),
+    fold('Replay settings', [el('div', { class:'kvs' }, [
+      el('span', { text:'Hand' }), el('span', { text:'CyberDex v1 · ' + ref.embodiment.dof + ' DoF' }),
+      el('span', { text:'Object size' }), el('span', { text:ref.object.size_mm.join(' × ') + ' mm' }),
+      el('span', { text:'Reference frames' }), el('span', { text:r.steps }),
+      el('span', { text:'Recording interval' }), el('span', { text:ref.step_s * 1000 + ' ms' }),
+      el('span', { text:'Replay interval' }), el('span', { text:r.dt * 1000 + ' ms' }),
+      el('span', { text:'Playback speed' }), el('span', { text:'1/' + r.slow + ' speed' }),
+      el('span', { text:'Press depth' }), el('span', { text:r.press_mm + ' mm' }),
+      el('span', { text:'Fingertip error' }), el('span', { text:shown.tip_error_mm + ' mm' })
+    ])]),
     Flow.exchange('mimic'),
-    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', title: 'No policy was trained for this run', text: 'Train residual policy · not run' }),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: 'Measure in CyberPhysics →' }));
+    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', title: 'No policy was trained for this run', text: 'Train residual policy · unavailable' })].filter(Boolean));
 }
 function why() {
-  const base = 'At the hand model\'s fingertip friction the reference drops the piece once the hand moves. A policy trained on it would learn to repair the reference, so the hold comes first.';
-  if (!(fit && fit.fitted)) return base + ' No policy was trained.';
-  const n = fit.grid.starts, ok = Math.round(fit.fitted.carried_share * n), each = fit.seconds / fit.rollouts;
-  return `${base} CyberPhysics fitted the friction this recording needs: with ${fit.fitted.pad_friction} the same reference carries the piece from ${ok} of ${n} starts. A residual policy for the other ${n - ok} was not trained. One replay takes about ${each.toFixed(2)} s on a CPU, so a small search can run here.`;
+  const base = 'The model friction is too low to carry the piece.';
+  if (!(fit && fit.fitted)) return base;
+  const n = fit.grid.starts, ok = Math.round(fit.fitted.carried_share * n);
+  return `${base} At fitted friction ${fit.fitted.pad_friction}, the reference carried it from ${ok} of ${n} starts. No residual policy was trained for the others.`;
 }
 function head(now) {
   const h = document.getElementById('head');
@@ -311,26 +453,25 @@ function head(now) {
 
 addEventListener('hashchange', () => { route(); draw(); });
 document.getElementById('reset').onclick = () => rooms[showing].reset();
-const hold = document.getElementById('hold'), word = () => { hold.textContent = moving ? 'Pause' : 'Play'; };
-hold.onclick = () => { moving = !moving; word(); if (reel) reel.play(moving); };
-word();
+const hold = document.getElementById('hold'), syncHold = () => StudioMedia.playback(hold, moving);
+hold.onclick = () => { moving = !moving; syncHold(); if (reel) reel.play(moving); };
+syncHold();
 const pickHands = el('div', { class: 'seg', id: 'hands', title: 'The hands on the robot', hidden: '' }, [
   el('button', { type: 'button', 'data-hands': 'cyberdex', class: 'on', text: 'CyberDex' }), el('button', { type: 'button', 'data-hands': 'wuji2', text: 'Wuji2' })]);
-pickHands.querySelectorAll('button').forEach(b => b.onclick = () => { hands = b.dataset.hands; pickHands.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); draw(); });
-const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameters of the replay. The fitted value comes from CyberPhysics.', hidden: '' }, [
-  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Hand model', el('b', { text: '0.3' })]),
-  el('button', { type: 'button', 'data-run': 'fit' }, ['From CyberPhysics', el('b', { id: 'run-fit-mu', text: '' })])]);
-pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; document.body.dataset.run = runId; pick.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); if (twin) twin.invalidate(); draw(); });
+pickHands.querySelectorAll('button').forEach(b => b.onclick = () => { hands = b.dataset.hands; saveOptions(); });
+const pick = el('div', { class: 'seg', id: 'runs', title: 'Fingertip friction coefficient. Compare the hand model with the value fitted in CyberPhysics.', hidden: '' }, [
+  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Default friction', el('b', { text: '0.3' })]),
+  el('button', { type: 'button', 'data-run': 'fit' }, ['Fitted friction', el('b', { id: 'run-fit-mu', text: '' })])]);
+pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; saveOptions(); });
 Flow.header('mimic', { kind: 'stage' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
 const status = Flow.status('CyberMimic');
 (async () => {
   const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'),
     Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-fit.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
   f501 = await F501.load();
-  if (f501) status.set(`CyberMimic · hands: ${f501.totals.steps} steps of one recording, ${f501.totals.trained} with a policy of their own · whole body: planned control`);
-  route();
   let twinDoc = null;
   [ref, seg, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  route();
   if (fit && fit.replay) document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction);
   if (ref && twinDoc) {
     try {
@@ -340,7 +481,6 @@ const status = Flow.status('CyberMimic');
     } catch (e) { console.warn('3D scene is not available:', e); twin = null; }
   }
   document.body.dataset.twin = twin ? '3d' : 'video';
-  if (ref && !twin) { video.src = '/assets/scribe/sim-' + ref.episode + '.mp4'; video.play().catch(() => {}); }
   draw();
   requestAnimationFrame(head);
   document.body.dataset.ready = 'mimic';

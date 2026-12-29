@@ -13,7 +13,7 @@
   .scene-h h2 { margin: 0; font-size: 24px; font-weight: 620; letter-spacing: -0.025em; }
   .scene-h p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.55; max-width: 560px; }
   #browser { padding: 18px 26px 26px; display: flex; flex-direction: column; gap: 26px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 380px)); gap: 18px; }
+  .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .tile { position: relative; display: block; text-align: left; padding: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair-2); background: rgb(11 19 16 / .8); color: inherit; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, border-color .2s ease; }
   .tile:hover { transform: translateY(-4px); border-color: var(--ac-line); box-shadow: 0 18px 40px -16px rgb(0 0 0 / .8), 0 0 30px rgb(var(--ac-rgb) / .14); background: rgb(11 19 16 / .8); }
   .tile.on { border-color: var(--ac-line); box-shadow: var(--glow); }
@@ -48,12 +48,39 @@
   .streams li span b { display: block; font-size: 13px; font-weight: 560; color: var(--ink); }
   .streams li span small { display: block; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); margin-top: 2px; }
   .streams li.touch span b { color: var(--ac-hi); }
+  .tile .shot { max-height:42vh; width:100%; aspect-ratio:16 / 9 }
+  .tile .shot img { object-position:50% 50% }
+  .scene-h { align-items:flex-start; gap:12px }
+  #scene-chip { padding-top:4px }
+  .tile .meta { padding:12px 16px }
+  .tile .meta .dots { margin-top:6px }
+  .defs { grid-template-columns:64px 1fr; gap:10px }
+  #browser { gap:15px }
+  .quad { margin:16px 0 22px }
+  .quad b { font-size:26px }
+  .quad span { color:var(--ink-3) }
+  @media(max-width:1080px),(max-height:600px) {
+    .desk > nav.pane { order:1 }
+    .scene-h { padding:16px 16px 4px }
+    #browser { padding:12px 16px 20px }
+  }
+  @media(max-width:560px) {
+    .scene-h { flex-wrap:wrap; gap:3px }
+    .scene-h h2 { font-size:21px }
+    .scene-h .sp { display:none }
+    .defs { display:flex; flex-direction:column; gap:6px }
+  }
 </style>
+<link rel="stylesheet" href="/assets/recording-pages.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
 </head>
 <body class="app">
 <main class="desk">
   <nav class="pane glass lit" aria-label="Scenes">
-    <div class="pane-h"><h3>Scene types</h3><span class="sp"></span><span class="count" id="scene-count"></span></div>
+    <div class="pane-h"><h3>Scenes</h3><span class="sp"></span><span class="count" id="scene-count"></span></div>
     <div class="pane-b" style="padding-inline:10px"><div class="rows" id="scenes"></div></div>
   </nav>
   <section class="pane glass lit stagepane" aria-label="Recordings">
@@ -79,75 +106,90 @@ const ICON = {
 const svg = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls || 'ico'); s.innerHTML = ICON[id] || ''; return s; };
 let doc = null, seg = null, picked = (location.hash || '').slice(1);
 
-function choose(id) { picked = id; history.replaceState(null, '', '#' + id); draw(); }
+function choose(id) { picked = id; history.replaceState(history.state, '', '#' + id); draw(); }
 function draw() {
   if (!doc) return;
   const scene = doc.scenes.find(s => s.id === picked) || doc.scenes.find(s => s.recordings) || doc.scenes[0];
   picked = scene.id;
   document.getElementById('scene-count').textContent = `${doc.scenes.filter(s => s.recordings).length} of ${doc.scenes.length} with data`;
   document.getElementById('scenes').replaceChildren(...doc.scenes.map(s => el('button', { class: 'row' + (s.id === picked ? ' on' : ''), type: 'button', 'data-scene': s.id, onclick: () => choose(s.id) }, [
-    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? `${s.recordings} recording` : 'Coming soon' })]),
-    el('span', { class: 'n', text: s.recordings || '·' }),
+    svg(s.id), el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.name }), el('span', { class: 't2', text: s.recordings ? 'Recording available' : 'Preview only' })]),
+
   ])));
   document.getElementById('scene-name').textContent = scene.name;
-  document.getElementById('scene-sum').textContent = scene.summary;
-  document.getElementById('scene-chip').replaceChildren(scene.recordings ? chip('real', 'REAL DATA HERE') : chip('none', 'COMING SOON'));
+  const sceneLink = document.querySelector('#views [data-view="scene"]');
+  if (sceneLink) sceneLink.textContent = scene.recordings ? 'Scene' : 'Assembly scene';
+  const next = document.getElementById('flow-next');
+  if (next) next.textContent = scene.recordings ? 'Scribe →' : 'Assembly labels →';
+  document.getElementById('scene-sum').textContent = scene.recordings ? 'Watch one person unpack and assemble a miniature tree.' : scene.summary;
+  document.getElementById('scene-chip').replaceChildren(...(scene.recordings ? [chip('real', 'RECORDING')] : []));
   const tags = list => el('span', { class: 'tags' }, list.map(x => el('i', { text: x })));
   const defs = el('div', { class: 'defs' }, [el('b', { text: 'Tasks' }), tags(scene.tasks), el('b', { text: 'Objects' }), tags(scene.objects)]);
   const t = seg && seg.totals, browser = document.getElementById('browser'), insp = document.getElementById('insp');
   if (scene.recordings && seg) {
     const tile = el('a', { class: 'tile on', id: 'tile-' + scene.recording, href: '/scribe' }, [
-      el('span', { class: 'shot' }, [el('img', { src: '/assets/scribe/words-start.jpg', alt: '' }), el('span', { class: 'open', text: 'Open in CyberScribe →' }), el('span', { class: 'dur', text: Flow.clock(seg.duration_s) })]),
-      el('span', { class: 'meta' }, [el('b', { text: scene.recording }), el('span', { text: 'One person, both hands gloved' }),
+      el('span', { class: 'shot' }, [el('img', { src: '/assets/scribe/words-start.jpg', alt: '' }), el('span', { class: 'open', text: 'Watch in Scribe →' }), el('span', { class: 'dur', text: Flow.clock(seg.duration_s) })]),
+      el('span', { class: 'meta' }, [el('b', { text: scene.id === 'craft' ? 'Christmas tree assembly' : scene.name }), el('span', { text: 'Head camera and two touch-sensitive gloves' }),
         el('span', { class: 'dots' }, doc.episode.streams.map(s => el('i', { class: s.id, text: s.name })))]),
     ]);
     browser.replaceChildren(el('div', { class: 'tiles' }, [tile]), defs);
-    document.getElementById('insp-title').textContent = 'Recording · ' + scene.recording;
-    const quad = [[t.subtasks, 'subtasks'], [t.actions, 'actions, with touch'], [t.episodes, 'sub-clips, cut by touch'], [t.contact_events.left + t.contact_events.right, 'contact events']];
+    document.getElementById('insp-title').textContent = 'Recording details';
+    const quad = [[t.subtasks, 'subtasks'], [t.actions, 'actions with touch'], [t.episodes, 'contact clips'], [t.contact_events.left + t.contact_events.right, 'contact events']];
     insp.replaceChildren(
-      el('a', { class: 'preview', href: '/scribe', id: 'preview', 'aria-label': 'Open in CyberScribe' }, [el('div', { class: 'tagline' }, [chip('real', 'RECORDED')]), el('img', { src: '/assets/scribe/words-start.jpg', alt: '' })]),
-      el('div', { class: 'go' }, [el('a', { class: 'btn btn-primary btn-lg', id: 'to-scribe', href: '/scribe', text: 'CyberScribe →' }), el('a', { class: 'btn btn-line btn-lg', id: 'to-scene', href: '/scene', text: 'Room in 3D →' })]),
-      el('div', { class: 'insp-name', text: scene.name + ' · ' + scene.recording }),
-      el('p', { class: 'cap', style: 'margin-top:0', text: `${Flow.clock(seg.duration_s)} · ${seg.frames} samples on one clock` }),
-      el('div', { class: 'sec quad' }, quad.map(([n, label]) => el('div', {}, [el('b', { text: n }), el('span', { text: label })]))),
-      el('div', { class: 'sec' }, [el('h4', { text: 'Streams' }), el('ul', { class: 'checks streams' }, doc.episode.streams.map(s =>
-        el('li', { class: s.id }, [el('span', {}, [el('b', { text: s.name }), el('small', { text: s.detail })])])))]),
+      el('h2', { class: 'task-title', text: 'Follow the hands' }),
+      el('p', { class: 'task-text', text: 'Choose a subtask in Scribe to see what each hand touched. Open the 3D room to follow the objects.' }),
+      el('div', { class: 'go' }, [
+        el('a', { class: 'btn btn-primary btn-lg', id: 'to-scribe', href: '/scribe', text: 'Open Scribe →' }),
+        el('a', { class: 'btn btn-line btn-lg', id: 'to-scene', href: '/scene', text: 'View 3D room' })]),
+      el('div', { class: 'quad' }, quad.map(([n, label]) => el('div', {}, [el('b', { text: n }), el('span', { text: label })]))),
+      el('details', { class: 'fold' }, [
+        el('summary', { text: 'Video, pose and glove data' }),
+        el('a', { class: 'preview', id: 'preview', href: '/scribe', 'aria-label': 'View labels' }, [el('img', { src: '/assets/scribe/words-start.jpg', alt: '' })]),
+        el('p', { class: 'cap', text: seg.frames.toLocaleString('en') + ' synchronized samples' }),
+        el('p', { class: 'say', text: scene.touch }),
+        el('ul', { class: 'checks streams' }, doc.episode.streams.map(s => el('li', { class: s.id }, [
+          el('span', {}, [el('b', { text: s.name }), el('small', { text: s.detail })])])))]),
       notes());
   } else {
-    const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'Coming soon' }),
-      el('p', { text: 'This is the definition of the scene type. No recording is filed under it yet; recordings taken in it will be listed here.' }),
+    const empty = el('div', { class: 'empty' }, [svg(scene.id, ''), el('b', { text: 'Preview only' }),
+      el('p', { text: 'No video or glove data is available for this scene.' }),
       scene.sim_href ? el('a', { class: 'btn btn-line btn-lg', href: scene.sim_href, text: 'Open the simulated scene' }) : null]);
     browser.replaceChildren(empty, defs);
-    document.getElementById('insp-title').textContent = 'Scene type';
+    document.getElementById('insp-title').textContent = 'Planned recording';
+    const recorded = doc.scenes.find(s => s.recordings);
     insp.replaceChildren(
-      el('div', { class: 'insp-name', style: 'margin-top:4px', text: scene.name }),
-      el('div', { class: 'sec' }, [el('h4', { text: 'What touch adds here' }), el('p', { class: 'say', text: scene.touch })]),
-      el('div', { class: 'sec' }, [el('h4', { text: 'Simulated scene' }), el('p', { class: 'say', text: scene.sim || 'None yet.' })]),
+      el('h2', { class: 'task-title', text: 'What touch could reveal' }),
+      el('p', { class: 'task-text', text: scene.touch }),
+      el('div', { class: 'result-note', text: scene.sim || 'No simulation available.' }),
+      ...(recorded ? [el('button', { class: 'primary btn-lg', style:'width:100%', type:'button', onclick: () => choose(recorded.id), text: 'View the available recording' })] : []),
       notes());
   }
-  if (scene.recordings) insp.querySelector('.insp-name').after(el('p', { class: 'say', style: 'margin-top:10px', text: scene.touch }));
+  insp.scrollTop = 0;
+  browser.scrollTop = 0;
 }
 function notes() {
   const li = x => el('li', { text: x });
-  return el('div', { class: 'sec' }, [
-    el('details', { class: 'fold' }, [el('summary', { text: 'Before a recording enters CyberData' }), el('ul', { class: 'plain' }, [
+  return el('div', {}, [
+    el('details', { class: 'fold' }, [el('summary', { text: 'Recording requirements' }), el('ul', { class: 'plain' }, [
       li('All streams share one clock. A recording whose gloves and video cannot be aligned is not accepted.'),
       li('Touch is kept as raw contact readings per site. It is never relabelled as force.'),
       li('Each recording says which scene type it belongs to, who may use it and for what.'),
     ])]),
-    el('details', { class: 'fold', style: 'margin-top:2px' }, [el('summary', { text: 'Not in this workspace' }), el('ul', { class: 'plain warn' }, [
-      li('The permission check and de-duplication described in the paper are not implemented here. This workspace follows one bundled recording, F501. The short recordings behind the ten bench objects of CyberPhysics are not filed here.'),
-      li('Five scene types are coming soon. No recording is filed under them yet.'),
-      li('The full head-camera video comes with the repository and not with the installers. It plays from media/ in the Studio home.'),
+    el('details', { class: 'fold', style: 'margin-top:2px' }, [el('summary', { text: 'Library coverage' }), el('ul', { class: 'plain warn' }, [
+      li('The assembly task has the only complete recording. Explore object studies in CyberPhysics.'),
+      el('li', {}, [el('a', { href: '/physics/recordings', text: 'Browse object studies →' })]),
+      li('Permission checks and deduplication are unavailable.'),
+      li('The repository includes the full video. Installers need media/ego_full.mp4 in the Studio home.'),
     ])]),
   ]);
 }
-Flow.header('data', { kind: 'ok', text: '1 RECORDING FOLLOWED · 6 SCENE TYPES' });
-Flow.status('CyberData · recordings are filed by the scene people work in');
+Flow.header('data');
+Flow.status('Select a scene to see its tasks and available recordings.', []);
 (async () => {
   try {
     [doc, seg] = await Promise.all([Flow.json('/assets/cyberdata.json'), Flow.json('/assets/scribe/scribe-segments.json')]);
     draw();
+    addEventListener('hashchange', () => { picked = location.hash.slice(1); draw(); });
   } catch (e) { document.getElementById('insp').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
   document.body.dataset.ready = 'data';
 })();

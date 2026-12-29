@@ -83,7 +83,11 @@ window.objectIndex = async () => {
   const first=items.values().next().value;
   function requested(){
     const q=new URLSearchParams(location.search),id=q.get('object'),scene=q.get('scene');
-    return bySlug.get(id)||byBody.get(id)||byBody.get(q.get('body'))||bySlug.get(old[scene])||first;
+    const found=bySlug.get(id)||byBody.get(id)||byBody.get(q.get('body'))||bySlug.get(old[scene]);
+    const notice=$('routeNotice');
+    notice.hidden=!!found||(!id&&!scene&&!q.has('body'));
+    if(!notice.hidden)notice.textContent='Object unavailable. Showing '+first.name+'. Choose another in Objects.';
+    return found||first;
   }
   const dialog=$('catalog'),input=$('filter'),rail=$('objects'),grid=$('gallery');
   const normal=s=>s.toLowerCase().replace(/[-_]/g,' ');
@@ -130,14 +134,18 @@ window.objectIndex = async () => {
         wrap.append(image);title.textContent=box===rail?entry.short:entry.name;text.append(title);
         if(box===grid){
           const kind=document.createElement('small');kind.textContent=entry.kind;text.append(kind);
-          link.dataset.search=normal([entry.name,entry.short,entry.material,entry.kind,entry.slug,entry.label].join(' '));
+          const keywords=[entry.name,entry.short,entry.material,entry.kind,entry.slug,entry.label].filter(Boolean);
+          link.dataset.search=normal([...keywords,...keywords.map(word=>window.StudioLocale?.t(word,'zh')||word)].join(' '));
         }
         link.append(wrap,text);
         link.onclick=e=>{
           if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
           e.preventDefault();if(dialog.open)dialog.close();
-          if(location.search===link.search && document.body.dataset.ready!=='error'&&!document.body.classList.contains('watching'))return;
-          history.pushState({},'',link.href);open();
+          if(document.body.dataset.ready!=='error' && document.body.dataset.object===entry.slug)return;
+          const target=new URL(link.href);
+          // Browsing objects should not silently exit the recording that was being watched.
+          if(new URLSearchParams(location.search).get('view')==='recording')target.searchParams.set('view','recording');
+          history.pushState({},'',target.href);open();
         };
         box.append(link);
       }
@@ -158,6 +166,11 @@ window.objectIndex = async () => {
     $('category').textContent=item.kind;
     document.title=item.name+' · Objects · CyberStudio';
     document.body.dataset.object=item.slug;
+    const available=['bottle-cap','pet-bottle','spatula'].includes(item.slug);
+    const challenge=$('objectChallenges');
+    challenge.href=available?'/challenges?object='+item.slug+'#objects':'/challenges#objects';
+    challenge.title=available?'Find the lift and hold test for '+item.name:'Explore three local lift and hold tests';
+    challenge.dataset.available=String(available);
   }
   function downloads(o,simulation=false){
     const zip=$(simulation?'object':'bundle'),all=$(simulation?'all':'wholeLibrary');

@@ -16,7 +16,34 @@ window.Materials=(()=>{
     }));
     return records.get(item.key);
   }
+  // The same vessel can contain different liquids in different recordings.
+  // Resolve both views from the take, leaving the archived model untouched.
   const liquid=item=>item.liquid||({'capture-plum':'Plum wine','capture-cooking':'Cooking wine'})[item.key]||'Water';
+  function forTake(model,incoming) {
+    if(!incoming)return model;
+    const receiver=model.fluid?.role==='receiver';
+    const shell=model.shell_mass_kg??model.mass_kg;
+    return {...model,
+      shell_mass_kg:shell,mass_kg:shell,volume_ml:0,liquid_mass_kg:0,
+      liquid:(receiver&&model.liquid)||liquid(incoming),
+      density_kg_m3:(receiver?model.density_kg_m3:null)??incoming.density_kg_m3,
+      viscosity_pa_s:(receiver?model.viscosity_pa_s:null)??incoming.viscosity_pa_s,
+      surface_tension_n_m:(receiver?model.surface_tension_n_m:null)??incoming.surface_tension_n_m,
+      fluid:receiver?model.fluid:{role:'receiver',volume_source:'Empty receiver prior'},
+    };
+  }
+  function liquidName(item,v) {
+    const name=v.liquid||liquid(item);
+    return name==='Seasoning'?'Seasoning (assumed)':name;
+  }
+  function shapeCounts(v) {
+    const shapes=v.contact_geometry;
+    if(!shapes?.length||shapes.length!==v.collision_parts)return [];
+    const counts=new Map();
+    for(const g of shapes)counts.set(g.type,(counts.get(g.type)||0)+1);
+    return [...counts];
+  }
+  const shapeName=type=>({cylinder:'Cylinders',box:'Box shapes',mesh:'Meshes',capsule:'Capsules'})[type]||type;
   const node=(tag,text,cls)=>Object.assign(document.createElement(tag),{className:cls||'',textContent:text??''});
   const number=(v,n=3)=>Number(v.toFixed(n)).toLocaleString('en-US',{maximumFractionDigits:n});
   const g=v=>number(v*1000,2)+' g', mm=v=>number(v*1000,3)+' mm', ms=v=>number(v*1000,4)+' ms';
@@ -54,20 +81,23 @@ window.Materials=(()=>{
   function rigid(item,v,wet){
     const parts=v.parts??[],multiple=parts.length>1;
     const info=multiple?'The component masses are evaluated at the initial pose. The simulation tracks their contacts separately.':
-      wet&&v.liquid_mass_kg>0?'The liquid accounts for '+number(100*v.liquid_mass_kg/v.mass_kg,1)+'% of the filled mass. The remaining '+g(v.shell_mass_kg)+' comes from the empty vessel.':
+      wet?'These are the initial model values. The total changes as liquid enters or leaves.':
       'The solid keeps its shape. The collision geometry determines where the hand or the table can apply a contact force.';
-    const el=section(multiple?'Rigid assembly':'Rigid body',item.material,info);
+    const el=section(multiple?'Rigid assembly':'Rigid body',v.material||item.material,info);
     add(el,'Dimensions',length(v.dimensions_mm),'derived');
-    add(el,wet?'Empty mass':'Model mass',g(v.shell_mass_kg),src(v.mass_source));
-    if(wet)add(el,'Filled mass',g(v.mass_kg),'derived');
+    add(el,wet?'Empty container':'Model mass',g(v.shell_mass_kg??v.mass_kg),src(v.mass_source));
+    if(wet){
+      const initialLiquid=v.liquid_mass_kg??(v.volume_ml*v.density_kg_m3*1e-6);
+      if(Number.isFinite(initialLiquid))add(el,'Initial liquid mass',g(initialLiquid),'derived');
+      add(el,'Initial total mass',g(v.mass_kg),'derived');
+    }
     if(multiple)for(const part of parts)add(el,part.id.replaceAll('_',' ')+' mass',g(part.mass_kg));
     const com=v.display_com_m??v.com_m;
     if(com)add(el,'Mass center · mm',com.map(n=>number(n*1000,2)).join(' / '),v.display_com_m?'derived':'model');
     add(el,'Collision shapes',v.collision_parts,'model');
-    if(v.contact_geometry){
-      const types=[...new Set(v.contact_geometry.map(c=>c.type))];
-      add(el,'Shape types',types.join(', '));
-    }
+    const counts=shapeCounts(v);
+    if(counts.length)for(const [type,n] of counts)add(el,shapeName(type),n);
+    else if(v.contact_geometry?.length)add(el,'Shape types',[...new Set(v.contact_geometry.map(c=>c.type))].join(', '));
     const tensor=v.display_shell_inertia_kg_m2??v.inertia_kg_m2;
     if(!wet&&tensor){
       sub(el,'Axial inertia · kg·mm²');
@@ -113,17 +143,17 @@ window.Materials=(()=>{
   function fluid(item,v){
     const f=v.fluid||{},p=f.particle_solver||{},cfg=f.settings||{},full=v.volume_ml>0;
     const source=f.volume_source??v.volume_source??item.volume_source;
-    const provenance=/computed from/i.test(source)?'derived':src(source);
-    const note=item.kitchen&&item.id==='sprayer16'&&full?
+    const provenance=/computed from/i.test(source)?'derived':/estimated from flow/i.test(source)?'fit':src(source);
+    const note=!full?'The container starts empty. Its contents come from the pouring or scooping action.':
+      item.kitchen&&item.id==='sprayer16'?
       'The wrist view shows amber liquid. Its identity and volume are uncertain. Pulses follow tactile peaks. Droplet size and dose are assumptions.' :
       item.kitchen&&full?'Initial fill is an estimate from the pouring sequence. The rigid trajectory drives the offline solver. Density, viscosity and surface tension are priors.':
-      !full?'This vessel starts empty. Liquid enters through the original interaction.':
       provenance==='fit'?'The fill was fitted to visible flow timing and retention. Density, viscosity and surface tension are material priors.':
       provenance==='derived'?'Initial volume comes from the fitted fill fraction and cavity volume. The model uses an assumed water density.':
       'The solver starts with an assumed inventory. Liquid mass follows from the initial volume and density.';
-    const el=section('Fluid',liquid(item),note);
+    const el=section('Fluid',liquidName(item,v),note);
     add(el,'Initial volume',number(v.volume_ml,2)+' mL',provenance);
-    if(full)add(el,'Liquid mass',g(v.liquid_mass_kg),'derived');
+    if(full&&v.mass_kg>0&&Number.isFinite(v.liquid_mass_kg))add(el,'Liquid share',number(100*v.liquid_mass_kg/v.mass_kg,1)+'%','derived');
     if(v.density_kg_m3!=null)add(el,'Density',number(v.density_kg_m3)+' kg/m³','prior');
     if(v.viscosity_pa_s!=null)add(el,'Dynamic viscosity',number(v.viscosity_pa_s*1000)+' mPa·s','prior');
     if(v.surface_tension_n_m!=null)add(el,'Surface tension',number(v.surface_tension_n_m*1000)+' mN/m','prior');
@@ -137,7 +167,7 @@ window.Materials=(()=>{
     if(f.pulse_ml!=null){
       add(el,'Dose per press',number(f.pulse_ml,2)+' mL','prior');
       add(el,'Nozzle speed',number(f.emitter_speed_m_s,2)+' m/s','prior');
-      add(el,'Trigger candidates',String(f.pulse_frames.length),'derived');
+      add(el,'Estimated presses',String(f.pulse_frames.length),'derived');
     }
     if(f.particle_count!=null)add(el,'Particles',number(f.particle_count,0),'solver');
     if(f.cell_size_m!=null||p.grid_mm!=null)add(el,'Grid spacing',f.cell_size_m?mm(f.cell_size_m):number(p.grid_mm)+' mm','solver');
@@ -222,6 +252,7 @@ window.Materials=(()=>{
         if(v.surface_tension_n_m!=null)add('Surface tension.', 'The liquid surface tends to contract. This influences the shape of the stream at the rim and how it breaks into drops.');
       }
     }
+    if(v.collision_parts)add('Collision shapes.', 'Simple shapes approximate the surface for contact tests. The count describes the model, not the number of collisions.');
     add('Reading the labels.', 'Fitted values come from matching observations. Priors are assumptions. Derived values come from calculations. Model and Solver identify asset properties and numerical settings.');
     add('Surface finishes.', 'Roughness spreads reflected light. Transmission controls how much light passes through a material. Changing these visual properties leaves contact friction unchanged.');
   }
@@ -233,7 +264,7 @@ window.Materials=(()=>{
     group.replaceChildren(...list.map(mat=>{
       const button=node('button'),swatch=node('i');
       swatch.style.backgroundColor=mat.hex;
-      button.append(swatch,node('span',mat.name));button.title=mat.source_name;
+      button.append(swatch,node('span',mat.name));button.dataset.source=mat.source_name;
       button.onclick=()=>{
         for(const b of group.children)b.setAttribute('aria-pressed',b===button);
         const fields=[[mat.texture?'Texture color':'Base color',mat.hex.toUpperCase()],['Roughness',mat.roughness],['Metalness',mat.metalness],['Opacity',mat.opacity]];
@@ -275,7 +306,11 @@ window.Materials=(()=>{
     if(event)text.push('The fill range varies detection and arrival delay from two to six frames. Timing overlap evaluates later flow in this take.');
     if(event&&fill.event_timing_iou<0.6)text.push('The later flow matched poorly. Treat this fill as exploratory.');
     if(fill?.basis==='visible_event')text.push('Tilt describes the visible start of flow for this fill and motion.');
-    const box=section('Parameter estimates','Comparison · v1',text.filter(Boolean).join(' '));
+    const box=section('Parameter estimates','Comparison · v1','');
+    // Keep each note separate so live language switches preserve qualifiers.
+    const notes=box.querySelector('p');
+    notes.append(node('span','For comparison only. These estimates do not change the simulation.'));
+    for(const sentence of text.filter(Boolean))notes.append(' ',node('span',sentence));
     box.className='parameter-update';
     const row=(name,value,kind='derived')=>add(box,name,value,kind);
     const ml=x=>number(x,2)+' mL',degrees=x=>number(x,2)+'°';
@@ -302,7 +337,7 @@ window.Materials=(()=>{
       }
       if(solid.components?.length>1){
         sub(box,alt?'Glass assembly · estimated parts':'Estimated parts');
-        for(const c of solid.components)row(c.part,g(c.mass_kg));
+        for(const c of solid.components)row(c.part==='ring'?'Key ring':c.part,g(c.mass_kg));
       }
     }
     if(pair)row('Plate on table · μₖ',number(pair.effective_kinetic_friction),'fit');
@@ -312,11 +347,11 @@ window.Materials=(()=>{
     box.append(download);
     return box;
   }
-  let item,take,sequence=0;
-  function select(model,scene){item=model;take=scene;}
+  let item,take,inlet,sequence=0;
+  function select(model,scene,incoming=null){item=model;take=scene;inlet=incoming;}
   async function open(){
     if(!item||sheet.open)return;
-    const active=item,variant=take,ticket=++sequence;
+    const active=item,variant=take,source=inlet,ticket=++sequence;
     const box=$('physicsSheet');
     $('sheetName').textContent=active.name;
     $('sheetKind').textContent='Materials · '+(active.routes.find(r=>r.id===variant)?.title??active.kind);
@@ -329,7 +364,8 @@ window.Materials=(()=>{
     try{
       const [data,swatches]=await Promise.all([report(active),finishes]);
       if(ticket!==sequence)return;
-      const v=data.variants.find(o=>o.scene===variant)??data.variants[0];
+      const raw=data.variants.find(o=>o.scene===variant)??data.variants[0];
+      const v=forTake(raw,source);
       if(active.soft)box.replaceChildren(...soft(active,v));
       else{
         const hasLiquid=v.volume_ml!=null&&v.fluid!=null;
@@ -338,7 +374,7 @@ window.Materials=(()=>{
         else box.replaceChildren(body,contact(active,v));
       }
       comparison(active.key,variant??v.scene).then(extra=>{
-        if(extra&&sheet.open&&ticket===sequence&&item===active&&take===variant)box.append(extra);
+        if(extra&&sheet.open&&ticket===sequence&&item===active&&take===variant&&source===inlet)box.append(extra);
       }).catch(()=>{}); // Missing supplements must leave archived downloads available.
       palette(swatches?.[active.key]);
       guide(active,v);
@@ -357,9 +393,12 @@ window.Materials=(()=>{
   sheet.onclose=()=>{
     const url=new URL(location.href);
     if(url.searchParams.get('view')==='materials'){
+      // A direct report link may specify a different recording from the 3D preview.
+      // Once dismissed, the materials button describes the preview again.
+      if(item?.scene&&take!==item.scene)select(item,item.scene);
       url.searchParams.delete('view');
       history.replaceState({},'',url);
     }
   };
-  return {select,open,liquid,report};
+  return {select,open,liquid,report,forTake,liquidName,shapeCounts,shapeName};
 })();

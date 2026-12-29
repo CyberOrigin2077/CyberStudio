@@ -148,7 +148,23 @@ def board(level_id: Optional[str] = None) -> Dict[str, Any]:
         seen[entry_id] = path.name
         stated = doc.get("score") if isinstance(doc.get("score"), dict) else {}
         author = doc.get("author")
+        # A direct entry might have no grid certificate. A replay link must resolve
+        # to the exact submitted policy and the same version of the judge.
+        from . import run as runner
+        digest=policies.sha256(policy)
+        key=digest[:12]
+        replay=None
+        if source=="local":
+            try:
+                cert=json.loads((runner.runs_dir(level.id)/(key+".json")).read_text())
+                if cert["policy"]["sha256"]==digest and cert["level_sha256"]==level.fingerprint():
+                    replay=key
+            except (OSError,ValueError,KeyError,TypeError):
+                pass
+        elif source=="bundled":
+            replay=path.stem
         rows.append({
+            "run": replay,
             "entry_id": entry_id, "level": level.id, "evidence": EVIDENCE, "policy_kind": policy["kind"],
             "author": _text(author.get("name") if isinstance(author, dict) else author) or "anonymous",
             "agent": agent_block(doc.get("agent") if isinstance(doc.get("agent"), dict) else None, via=""),
@@ -189,6 +205,8 @@ def add_entry(doc: Dict[str, Any]) -> Dict[str, Any]:
     path = folder / f"{entry_id}.json"
     path.write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
     rows = board(level.id)["rows"]
+    from .. import experiment_records
+    experiment_records.refresh()
     row = next(r for r in rows if r["entry_id"] == entry_id)
     return {
         "entry_id": entry_id, "level": level.id, "evidence": EVIDENCE, "rank": row["rank"], "of": len(rows),

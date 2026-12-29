@@ -399,8 +399,20 @@ class VocabTests(unittest.TestCase):
 
     def test_the_pages_load_the_words_this_module_holds(self):
         self.assertEqual((WEB_ROOT / "assets" / "vocab.js").read_text(encoding="utf-8"), vocab.javascript(), "run `python -m cyberstudio.vocab`")
-        for page in ("index.html", "try.html", "play.html"):
+        for page in ("index.html", "play.html"):
             self.assertIn("assets/vocab.js", (WEB_ROOT / page).read_text(encoding="utf-8"), page)
+        # Try loads its dependencies in order when the user opens the tab.
+        trial = (WEB_ROOT / "try.html").read_text(encoding="utf-8")
+        self.assertIn('src="/assets/physics-desk.js"', trial)
+        desk = (WEB_ROOT / "assets" / "physics-desk.js").read_text(encoding="utf-8")
+        dependencies = re.search(r"for\s*\(const file of \[([^]]+)\]", desk)
+        self.assertIsNotNone(dependencies)
+        scripts = re.findall(r"'([^']+)'", dependencies.group(1))
+        self.assertIn("vocab", scripts)
+        self.assertIn("physics-try", scripts)
+        self.assertLess(scripts.index("vocab"), scripts.index("physics-try"))
+        self.assertIn("script.src='/assets/'+file+'.js'", desk)
+        self.assertIn("Vocab.label(", (WEB_ROOT / "assets" / "physics-try.js").read_text(encoding="utf-8"))
 
     def test_five_kinds_of_evidence_and_every_level_is_filed_under_one(self):
         self.assertEqual(list(vocab.EVIDENCE), ["keyframes", "practice", "recorded", "computed", "real"])

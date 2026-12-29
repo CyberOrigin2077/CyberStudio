@@ -80,24 +80,59 @@ window.MotionReplay=(()=>{
     return {info,read,adjust,take};
   }
 
-  // Rectangles are in original 1920 x 1080 composite coordinates. Crop out
-  // the baked render, retaining the separate tactile strip in earlier editions.
-  function observation(group,id){
-    const fluid=['bottle','onset','pour','scoop'].includes(id);
-    const crop=group==='kitchen'?[[24,141,755,917]]:
-      group==='library'?[[90,90,860,962],[968,827,431,226]]:
-      fluid?[[36,136,717,515],[36,702,1118,356]]:[[36,111,952,684],[36,821,1118,237]];
-    const w=image.width=crop[0][2];
-    image.height=crop.reduce((h,r)=>h+Math.round(r[3]*w/r[2]),0);
-    return ()=>{
-      const sx=video.videoWidth/1920,sy=video.videoHeight/1080;
+  // Source rectangles [x,y,w,h] in the 1920 × 1080 composite, before any
+  // scaling. The library places its right eye below the main left-eye view.
+  // Keep the original multi-view crops (including the tactile strip) intact.
+  const cameraLayouts={
+    kitchen:{
+      left:[36,181,360,328],right:[410,181,360,328],
+      wristL:[36,567,360,225],wristR:[410,567,360,225],
+      all:[[24,141,755,917]]
+    },
+    library:{
+      left:[96,132,848,680],right:[96,862,224,180],
+      wristL:[344,862,288,180],wristR:[656,862,288,180],
+      all:[[90,90,860,962],[968,827,431,226]]
+    },
+    fluid:{
+      left:[36,138,352,282],right:[400,138,352,282],
+      wristL:[36,432,352,220],wristR:[400,432,352,220],
+      all:[[36,136,717,515],[36,702,1118,356]]
+    },
+    entries:{
+      left:[36,112,470,376],right:[518,112,470,376],
+      wristL:[36,501,470,294],wristR:[518,501,470,294],
+      all:[[36,111,952,684],[36,821,1118,237]]
+    }
+  };
+  function observation(group,id,on){
+    const fluid=group==='entries'&&['bottle','onset','pour','scoop'].includes(id);
+    const layout=cameraLayouts[fluid?'fluid':group]||cameraLayouts.entries;
+    const picker=$('cameraView');
+    let crop;
+    function select(value){
+      const key=Object.prototype.hasOwnProperty.call(layout,value)?value:'left';
+      panel.dataset.camera=key;
+      if(picker)picker.value=key;
+      crop=key==='all'?layout.all:[layout[key]];
+      const w=image.width=crop[0][2];
+      image.height=crop.reduce((h,r)=>h+Math.round(r[3]*w/r[2]),0);
+    }
+    function draw(){
+      if(video.readyState<2||video.seeking||!video.videoWidth||!video.videoHeight)return;
+      const sx=video.videoWidth/1920,sy=video.videoHeight/1080,w=image.width;
       let y=0;
       for(const [x0,y0,cw,ch] of crop){
         const h=Math.round(ch*w/cw);
         ctx.drawImage(video,x0*sx,y0*sy,cw*sx,ch*sy,0,y,w,h);
         y+=h;
       }
-    };
+    }
+    select('left');
+    // Redraw the decoded frame even when paused. The existing video remains
+    // the sole playback clock, and its seeked handler covers in-flight seeks.
+    if(picker)on(picker,'change',()=>{select(picker.value);draw();});
+    return draw;
   }
 
   function buildScene(session,{info,read,adjust,take}){
@@ -157,6 +192,9 @@ window.MotionReplay=(()=>{
     function focus(on){
       tracking=on;
       gripButton.setAttribute('aria-pressed',on);
+      gripButton.textContent=on?'Following':'Follow';
+      gripButton.title=on?'Stop following the hand':'Follow the hand';
+      gripButton.setAttribute('aria-label',gripButton.title);
     }
     function home(){
       focus(false);
@@ -386,6 +424,8 @@ window.MotionReplay=(()=>{
   }
 
   function close(){
+    $('replayNotice').hidden=true;
+    $('captureLabel').hidden=true;
     video.pause();
     if(!active)return;
     active.abort.abort();
@@ -393,6 +433,8 @@ window.MotionReplay=(()=>{
     active.release?.();active=null;
     panel.hidden=true;stage.classList.remove('replaying');video.controls=true;
     delete panel.dataset.edition;delete panel.dataset.ready;delete panel.dataset.frame;delete panel.dataset.take;
+    delete panel.dataset.camera;
+    if($('cameraView'))$('cameraView').value='left';
     video.removeAttribute('src');video.load();
   }
 
@@ -405,7 +447,9 @@ window.MotionReplay=(()=>{
     slider.value=0;$('motionTime').textContent='0.00 s';$('motionDuration').textContent='';
     play.setAttribute('aria-label','Play');play.removeAttribute('data-playing');$('motionRate').value='1';
     video.hidden=false;video.muted=true;video.controls=false;video.preload='auto';video.removeAttribute('poster');
-    const draw=observation(group,id);
+    const captureLabel=$('captureLabel');
+    captureLabel.textContent='¼× repeat';
+    const draw=observation(group,id,on);
     const first=new Promise((resolve,reject)=>{
       signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
       on(video,'loadeddata',()=>{draw();resolve();});
@@ -426,8 +470,10 @@ window.MotionReplay=(()=>{
         if(signal.aborted||video.readyState<2||video.seeking)return;
         const j=Math.min(max,Math.max(0,Math.floor(t*fps+.0001)));
         const i=Math.min(n-1,slow&&j>=n?Math.floor((j-n)/4):j);
+        const repeat=slow&&j>=n;
+        if(captureLabel.hidden===repeat)captureLabel.hidden=!repeat;
         draw();update(i);panel.dataset.frame=i;
-        $('replayFrame').textContent='F '+String(i+1).padStart(3,'0')+' / '+String(n).padStart(3,'0');
+        $('replayFrame').textContent=(i+1)+' / '+n;
         slider.value=j;$('motionTime').textContent=seconds(t);
       }
       function follow(){
@@ -461,7 +507,10 @@ window.MotionReplay=(()=>{
     }catch(error){
       if(signal.aborted)return;
       console.warn('3D replay unavailable, using the composite recording.',error);
-      close();video.src=url;video.play().catch(()=>{});
+      close();video.src=url;
+      $('replayNotice').hidden=false;
+      $('replayNotice').textContent='3D replay unavailable. Showing the recorded video.';
+      video.play().catch(()=>{if(video.error)$('replayNotice').textContent='Could not load this recording.';});
     }
   }
   // Both measured cameras and the mass panel use the same presentation time.

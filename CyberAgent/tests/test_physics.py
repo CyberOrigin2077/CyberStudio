@@ -261,19 +261,28 @@ class PhysicsPageTests(unittest.TestCase):
         cls.proc.terminate()
         cls.proc.wait(timeout=10)
 
+    def physics_pane(self, route, name):
+        """A public Physics URL opens the desk. Its embedded pane contains the controls."""
+        with urllib.request.urlopen(self.base + route, timeout=20) as res:
+            self.assertEqual((res.status, res.headers.get_content_type()), (200, "text/html"))
+            self.assertIn(b'src="/assets/physics-desk.js"', res.read())
+        with urllib.request.urlopen(self.base + "/_physics" + route, timeout=20) as res:
+            self.assertEqual((res.status, res.headers.get_content_type()), (200, "text/html"))
+            page = res.read()
+        self.assertEqual(page, (PHYSICS.parents[1] / name).read_bytes())
+        self.assertIn(b'src="/assets/physics-pane.js"', page)
+        return page.decode("utf-8")
+
     def test_page_is_served_with_its_labels(self):
-        with urllib.request.urlopen(self.base + "/physics", timeout=20) as res:
-            page = res.read().decode("utf-8")
-        for phrase in ("RECORDED PHYSICS SIMULATION", "SCRIPTED PROBE", "Good to know", "They were not simulated",
+        page = self.physics_pane("/physics", "physics.html")
+        for phrase in ("SCRIPTED SIMULATION", "Loading the recording...", "Material test", "Model limits",
+                       "Only the probe is simulated. The surrounding scene is rendered for context.",
                        "/assets/physics/soft.json.gz"):
             self.assertIn(phrase, page)
 
     def test_recordings_page_is_served(self):
-        with urllib.request.urlopen(self.base + "/physics/recordings", timeout=20) as res:
-            self.assertEqual((res.status, res.headers.get_content_type()), (200, "text/html"))
-            page = res.read()
-        self.assertEqual(page, (PHYSICS.parents[1] / "recordings.html").read_bytes())
-        self.assertIn(b"<html", page.lower())
+        page = self.physics_pane("/physics/recordings", "recordings.html")
+        self.assertIn("<html", page.lower())
 
     def test_replay_and_recording_ranges_match_disk(self):
         for name in ("motion/kitchen/164907.bin", "kitchen/video/164907.mp4"):
@@ -292,9 +301,19 @@ class PhysicsPageTests(unittest.TestCase):
                     self.assertEqual(res.read(), f.read(599985))
 
     def test_pinch_counts_the_masses_of_every_object_scene(self):
-        page = (PHYSICS.parents[1] / "measure.html").read_text(encoding="utf-8")
-        listed = re.search(r"const SCENES = \[([^\]]*)\]", page).group(1)
-        self.assertEqual(sorted(re.findall(r"'(\w+)'", listed)), sorted(RECORDINGS))
+        pinch = self.physics_pane("/pinch", "measure.html")
+        self.assertIn("href: '/physics/recordings?object=plate&view=parameters'", pinch)
+        self.assertIn("sim.assumed.object_mass_kg", pinch)
+        # The ten scene links now live in Diagnostics. Each scene's mass count
+        # is computed by the Objects inspector, rather than on the Pinch page.
+        diag = self.physics_pane("/physics", "physics.html")
+        listed = re.findall(r'href="/physics/recordings\?scene=(\w+)&amp;view=simulation"', diag)
+        self.assertEqual(sorted(listed), sorted(RECORDINGS))
+        lab = (PHYSICS / "live" / "lab.js").read_text(encoding="utf-8")
+        self.assertIn("lab.params.records.filter(r=>r.name==='mass')", lab)
+        self.assertIn("mass.filter(massOpen)", lab)
+        self.assertIn("open.length+' of '+mass.length", lab)
+        self.assertIn("No assumed mass values in this scene.", lab)
 
     def test_recording_videos_are_seekable_and_posters_are_jpeg(self):
         for scene in RECORDINGS:

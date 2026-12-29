@@ -17,6 +17,9 @@
   #segs .row .dx { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); opacity: .85; }
   #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--well); }
   #stage canvas { display: block; }
+  #stage.flat #pip { inset: 0; width: 100%; z-index: 0; }
+  #stage.flat #pip video { width: 100%; height: 100%; object-fit: contain; }
+  #stage.flat #pip span { display: none; }
   #pip { position: absolute; right: 14px; top: 14px; z-index: 2; width: min(34%, 340px); border-radius: 10px; overflow: hidden; border: 1px solid var(--hair-3); background: #000; box-shadow: 0 14px 34px -12px rgb(0 0 0 / .8); display: none; }
   #pip video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
   #pip span { position: absolute; left: 8px; bottom: 7px; }
@@ -25,7 +28,6 @@
   #now i { font: 500 10.5px var(--mono); font-style: normal; color: var(--ac-hi); margin-right: 8px; }
   #now b { font-size: 13.5px; font-weight: 560; }
   .transport { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex: none; border-top: 1px solid var(--hair); background: rgb(8 14 11 / .9); }
-  .transport #play { min-width: 68px; border-radius: 99px; }
   .transport .mono { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; min-width: 104px; text-align: right; }
   #line { position: relative; flex: 1; min-width: 80px; height: 26px; border-radius: 7px; overflow: hidden; background: var(--fill); cursor: pointer; touch-action: none; }
   #line .band { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgb(5 9 7 / .9); background: rgb(var(--cr) / .05); transition: background .15s ease; }
@@ -36,7 +38,28 @@
   .insp-name { font-size: 17px; font-weight: 620; margin: 4px 0 4px; letter-spacing: -0.015em; line-height: 1.35; }
   .none-yet { font-size: 12.5px; color: var(--ink-4); }
   .checks li a { color: inherit; } .checks li a:hover { color: var(--ac-hi); }
+  .desk #dex-body .sub-link { margin:5px 0 }
+  .desk #dex-hands .checks li { align-items:baseline }
+  .desk #dex-hands .checks em { white-space:nowrap }
+  @media(max-width:1080px),(max-height:600px){
+    .desk .stagepane { order:-1; height:clamp(345px,61vw,560px); flex-basis:auto }
+    .transport { flex-wrap:wrap; padding-inline:12px; gap:9px }
+  }
+  @media(max-width:540px){
+    .transport #line { min-width:80px }
+    .transport #clock { font-size:10px; min-width:auto }
+    #now b { font-size:12px }
+    #now { max-width:90%; left:8px; bottom:8px }
+    #stage .tagline { top:10px; left:10px; max-width:60%; flex-wrap:wrap }
+  }
 </style>
+<link rel="stylesheet" href="/assets/recording-pages.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
+<link rel="stylesheet" href="/assets/media-controls.css">
+<script src="/assets/media-controls.js"></script>
 </head>
 <body class="app" data-video="off">
 <main class="desk">
@@ -46,12 +69,12 @@
   </nav>
   <section class="pane glass lit stagepane" aria-label="Scene">
     <div id="stage">
-      <div class="tagline"><span class="chip real">RECORDED · BODY AND HANDS</span><span class="chip sim">TWIN · ROOM AND OBJECTS</span></div>
+      <div class="tagline"><span class="chip real">RECORDED MOTION</span><span class="chip sim">3D RECONSTRUCTION</span></div>
       <div id="pip"><video muted playsinline preload="auto"></video><span class="chip real">HEAD CAMERA</span></div>
       <div id="now"><i id="now-id"></i><b id="now-label"></b></div>
     </div>
     <div class="transport">
-      <button type="button" class="btn btn-primary" id="play">Play</button>
+      <button type="button" class="btn btn-primary" id="play" data-media-action="play" aria-label="Play"></button>
       <div id="line" aria-label="Position"><div id="bands"></div><div id="head"></div></div>
       <span class="mono" id="clock"></span>
       <div class="seg" id="opts"><button type="button" id="follow" class="on" title="Keep the person in the middle of the view">Follow</button></div>
@@ -65,37 +88,48 @@
 </main>
 <script src="/assets/flow.js"></script>
 <script src="/assets/three.bundle.js"></script>
+<script src="/assets/data-room.js"></script>
 <script>
 const { el, chip } = Flow;
 const $ = id => document.getElementById(id);
-const FREEZE = Flow.query.has('t') ? Number(Flow.query.get('t')) : null;   // hold one moment, for previews and tests
+const FREEZE = Flow.query.has('t') && Number.isFinite(+Flow.query.get('t')) ? +Flow.query.get('t') : null;   // hold one moment, for previews and tests
 let room = null, seg = null, f501 = null, buf = null, tracks = null, joints = null, duration = 0, T = 0, at = -1;
 let playing = false, speed = 2, follow = true;
 
-Flow.header('data', { kind: 'ok', text: 'RECORDING F501 · THE ROOM AS A TWIN' }, { view: 'scene' });
-const status = Flow.status('CyberData · Scene · loading the room');
+Flow.header('data', { kind: 'ok', text: '3D ROOM' }, { view: 'scene' });
+const status = Flow.status('Loading the room…', []);
 
 /* ---------- picture ---------- */
 const stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-stage.insertBefore(renderer.domElement, stage.firstChild);
+let renderer = null, salon = null;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+} catch {
+  renderer = null;
+  stage.classList.add('flat');
+  $('opts').style.display = 'none';
+  stage.querySelector('.tagline').replaceChildren(chip('none', '3D UNAVAILABLE · WEBGL REQUIRED'));
+}
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x060b09);
 scene.fog = new THREE.Fog(0x060b09, 9, 22);
 const cam = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
-const controls = new THREE.OrbitControls(cam, renderer.domElement);
+const controls = new THREE.OrbitControls(cam, renderer ? renderer.domElement : document.createElement('canvas'));
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 0.6; controls.maxDistance = 12;
 cam.position.set(2.5, 2.7, 2.2);
 controls.target.set(-0.4, 0.9, 1.2);
 const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
-scene.add(new THREE.HemisphereLight(0xdfeee6, 0x1a211d, 0.9));
+const ambient = new THREE.HemisphereLight(0xdfeee6, 0x1a211d, 0.9);
+scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
 sun.position.set(2.2, 6, 3.5); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
@@ -109,6 +143,7 @@ grid.position.y = 0.002; grid.material.transparent = true; grid.material.opacity
 const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
 
 function resize() {
+  if (!renderer) return;
   const w = stage.clientWidth || 640, h = stage.clientHeight || 480;
   cam.aspect = w / h; cam.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -205,71 +240,98 @@ function apply() {
   if ((k < 0 ? seg.subtasks.length - 1 : k) !== at) pick(k < 0 ? seg.subtasks.length - 1 : k);
   $('head').style.left = (100 * T / duration).toFixed(3) + '%';
   $('clock').textContent = Flow.clock(T) + ' / ' + Flow.clock(duration);
+  syncTime();
   if (video.dataset.on) {
     const vt = T / seg.step_s / 30;   // the video file runs at 30 frames a second, one frame per sample
-    if (!playing || Math.abs(video.currentTime - vt) > 0.3) video.currentTime = vt;
+    if (Math.abs(video.currentTime - vt) > (playing ? 0.3 : 0.01)) video.currentTime = vt;
   }
 }
+// Carry the same recording time to Scribe from either link.
+let lastMark = null, lastWrite = 0;
+function syncTime(exact = false) {
+  if (!room || at < 0) return;
+  const mark = Math.floor(T * 2);
+  if (!exact && mark === lastMark) return;
+  for (const a of document.querySelectorAll('#to-scribe, #flow-next')) a.href = '/scribe?t=' + T.toFixed(3);
+  if (!exact && lastMark != null && performance.now() - lastWrite < 480) return;
+  lastWrite = performance.now();
+  lastMark = mark;
+  const target = new URL(location.href);
+  target.searchParams.set('t', T.toFixed(3));
+  target.searchParams.set('seg', seg.subtasks[at].id);
+  if (location.href !== target.href) history.replaceState(history.state, '', target);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#to-scribe, #flow-next, #flow-back, #insp a')) syncTime(true);
+}, true);
 const video = document.querySelector('#pip video');
 function setPlaying(on) {
-  playing = on; $('play').textContent = on ? 'Pause' : 'Play';
+  playing = on; if (!on) syncTime(true); StudioMedia.playback($('play'), on, T >= duration - .05);
   if (video.dataset.on) { video.playbackRate = speed; if (on) video.play().catch(() => {}); else video.pause(); }
 }
-function seek(t) { T = Math.max(0, Math.min(duration, t)); if (room) apply(); }
+function seek(t) { T = Math.max(0, Math.min(duration, t)); if (room) apply(); if (!playing) StudioMedia.playback($('play'), false, T >= duration - .05); }
 
 /* ---------- lists ---------- */
 const TASK = { S06: ['ignite', 'Candles'], S07: ['chair', 'Chair'], S11: ['boxes', 'Boxes'], S20: ['wine', 'Wine'] };   // the task of CyberMimic, Whole body, that ends with this subtask
 const covers = (x, id) => x.from <= id && id <= x.to;   // subtask ids sort as text: S01 … S23
 const inside = (x, s) => Math.min(x.window_s[1], s.end) - Math.max(x.window_s[0], s.start) >= 1;   // a step of the hands that only touches the subtask at its edge is not listed
 const onDex = s => room.executions.some(x => covers(x, s.id)) || (f501 ? f501.steps.some(x => inside(x, s)) : false);
+function subtaskRange(x) {
+  const order = id => seg.subtasks.findIndex(s => s.id === id) + 1;
+  return x.from === x.to ? 'subtask ' + order(x.from) : 'subtasks ' + order(x.from) + '–' + order(x.to);
+}
 function pick(k) {
   at = k;
+  lastMark = null;
   const s = seg.subtasks[k], moves = room.moves[s.id] || [], lit = new Set(moves.flatMap(id => room.objects.find(o => o.id === id).bodies));
   for (const b of room.bodies) for (const m of bodies[b.id].userData.parts) m.material.emissiveIntensity = lit.has(b.id) ? 0.35 : 0;
-  document.querySelectorAll('#segs .row').forEach((r, i) => { r.classList.toggle('on', i === k); if (i === k) r.scrollIntoView({ block: 'nearest' }); });
+  document.querySelectorAll('#segs .row').forEach((r, i) => { r.classList.toggle('on', i === k); if (i === k) {
+    const pane = r.closest('.pane-b'), a = r.getBoundingClientRect(), b = pane.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) pane.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+  } });
   document.querySelectorAll('#bands .band').forEach((b, i) => b.classList.toggle('on', i === k));
-  $('now-id').textContent = s.id; $('now-label').textContent = s.label;
+  $('now-id').textContent = 'Subtask ' + (k + 1); $('now-label').textContent = s.label;
   const dex = room.executions.filter(x => covers(x, s.id)), steps = f501 ? f501.steps.filter(x => inside(x, s)) : [];
   const kv = (a, b) => [el('span', { text: a }), el('span', { text: b })];
-  $('insp-title').textContent = 'Subtask · ' + s.id;
+  $('insp-title').textContent = 'Subtask ' + (k + 1);
+  $('insp').scrollTop = 0;
   $('insp').replaceChildren(...[
-    el('div', { class: 'insp-name', text: s.label }),
-    el('div', { class: 'chips', style: 'margin-top:10px' }, [chip('real', 'RECORDED'), chip('calc', 'LABELLED AND CUT HERE')]),
-    el('div', { class: 'sec kvs' }, [
-      ...kv('Time', Flow.clock(s.start) + ' – ' + Flow.clock(s.end)), ...kv('Length', (s.end - s.start).toFixed(1) + ' s'),
-      ...kv('Actions, with touch', String(s.actions)), ...kv('From vision alone', String(s.actions_vision_only)),
-      ...kv('Hand actions', `left ${s.atomic.left} · right ${s.atomic.right}`),
-      ...kv('Sub-clips in this span', `left ${s.episodes.left} · right ${s.episodes.right}`),
-      ...kv('In contact', `left\u00a0${Number(s.contact_s.left).toFixed(1)}\u00a0s · right\u00a0${Number(s.contact_s.right).toFixed(1)}\u00a0s`),
-    ]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Moves in the twin' }),
+    el('h2', { class: 'task-title', text: s.label }),
+    el('p', { class: 'task-text', text: Flow.clock(s.start) + ' – ' + Flow.clock(s.end) + ' · ' + s.actions + ' labelled actions' }),
+    el('a', { class: 'btn btn-primary btn-lg action-link', id: 'to-scribe', href: '/scribe?t=' + T.toFixed(3), text: 'Inspect this moment in Scribe →' }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Moving objects' }),
       moves.length ? el('span', { class: 'tags' }, moves.map(id => el('i', { text: room.objects.find(o => o.id === id).name })))
-        : el('span', { class: 'none-yet', text: 'None of the objects in the twin moves here. The small parts are not in it.' })]),
-    steps.length ? el('div', { class: 'sec', id: 'dex-hands' }, [el('h4', { text: 'On CyberDex · hands' }),
-      el('ul', { class: 'checks' }, steps.map(x => el('li', { class: x.policy ? 'warn' : 'off' }, [el('a', { href: '/mimic#step-' + x.n, text: `${x.n} · ${x.name}` }), el('em', { text: x.policy ? 'trained policy' : 'no policy yet' })])))]) : null,
-    dex.length ? el('div', { class: 'sec', id: 'dex-body' }, [el('h4', { text: 'On CyberDex · whole body' }),
-      el('ul', { class: 'checks' }, dex.map(x => el('li', { class: 'warn' }, [x.what, el('em', { text: x.from === x.to ? x.from : x.from + '–' + x.to })]))),
-      el('p', { class: 'cap' }, ['CyberMimic plays this whole-body task with CyberDex hands: a planned control in simulation, no policy. ', ...dex.map(x => TASK[x.to]).filter(Boolean).map(([id, name]) => el('a', { href: '/mimic#body-' + id, text: name + ' → ' }))])]) : null,
-    steps.length || dex.length ? null : el('div', { class: 'sec' }, [el('h4', { text: 'On CyberDex' }),
-      el('span', { class: 'none-yet', text: f501 ? 'No CyberDex motion covers this subtask.' : 'No whole-body task covers this subtask.' })]),
-    el('a', { class: 'btn btn-line btn-lg', href: '/scribe?t=' + s.start, style: 'margin-top:20px;display:block;text-align:center', text: 'Labels and touch in CyberScribe →' }),
-    el('div', { class: 'sec' }, [el('details', { class: 'fold' }, [el('summary', { text: 'What is recorded and what is built' }), el('ul', { class: 'plain' }, [
-      el('li', { text: 'The person is the recording: ' + room.what.person.replace(/^recorded: /, '') + '. The head is drawn as a ball; no body surface is drawn.' }),
+        : el('span', { class: 'none-yet', text: 'No movement tracked. Small parts are excluded.' })]),
+    steps.length ? el('div', { class: 'sec', id: 'dex-hands' }, [el('h4', { text: 'Hand replays in Mimic' }),
+      el('ul', { class: 'checks' }, steps.map(x => el('li', { class: !x.policy ? 'off' : x.passed === 'automatic' ? '' : 'warn' }, [
+        el('a', { href: '/mimic#step-' + x.n, text: x.n + ' · ' + x.name }), el('em', { text: x.policy ? 'policy' : 'plan only' })])))]) : null,
+    dex.length ? el('div', { class: 'sec', id: 'dex-body' }, [el('h4', { text: 'Whole-body plans in Mimic' }),
+      ...dex.map(x => TASK[x.to] ? el('a', { class: 'sub-link', href: '/mimic#body-' + TASK[x.to][0], text: TASK[x.to][1] + ' · ' + subtaskRange(x) + ' →', title: x.what }) : el('p', { class: 'say', text:x.what }))]) : null,
+    steps.length || dex.length ? null : el('p', { class: 'cap', text: 'No robot replay matches this subtask.' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Hand and contact labels' }), el('div', {class:'kvs'}, [
+      ...kv('Duration', (s.end - s.start).toFixed(1) + ' s'),
+      ...kv('With touch', s.actions + ' actions'), ...kv('Vision only', s.actions_vision_only + ' actions'),
+      ...kv('Hand actions', 'Left ' + s.atomic.left + ' · Right ' + s.atomic.right),
+      ...kv('Contact clips', 'Left ' + s.episodes.left + ' · Right ' + s.episodes.right),
+      ...kv('Touch time', 'Left ' + Number(s.contact_s.left).toFixed(1) + ' s · Right ' + Number(s.contact_s.right).toFixed(1) + ' s')
+    ])]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'How the 3D room was built' }), el('ul', { class: 'plain' }, [
+      el('li', { text: 'Motion source · ' + room.what.person.replace(/^recorded: /, '') + '. The head is drawn as a ball; no body surface is drawn.' }),
       el('li', { text: 'The room and its furniture are ' + room.what.room + '.' }),
       el('li', { text: 'The objects follow ' + room.what.objects + '.' }),
       el('li', { text: `Shown at ${Math.round(room.fps)} samples a second, every ${room.stride}rd sample of the capture. Glue, flames and liquid of the showcase are left out.` }),
-    ])])]),
+    ])]),
   ].filter(Boolean));
-  status.set(`CyberData · Scene · ${s.id} of ${seg.subtasks.length} · the person as recorded, the room and its objects as a twin`);
+  status.set('Select a subtask to seek. Hand replays overlap it by at least one second.');
 }
 function buildLists() {
   $('seg-count').textContent = `${seg.subtasks.length} · ${Flow.clock(duration)}`;
   $('segs').replaceChildren(...seg.subtasks.map((s, i) => el('button', { class: 'row', type: 'button', 'data-seg': s.id, onclick: () => seek(s.start + 0.01) }, [
-    el('span', { class: 'id', text: s.id }),
+    el('span', { class: 'id', text: i + 1 }),
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label, title: s.label }), el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${(s.end - s.start).toFixed(1)} s · ${s.actions} actions` })]),
     onDex(s) ? el('span', { class: 'dx', title: 'CyberMimic plays this subtask with CyberDex hands' }) : null,
   ])));
-  $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (onDex(s) ? ' dx' : ''), title: s.id + ' · ' + s.label,
+  $('bands').replaceChildren(...seg.subtasks.map(s => el('div', { class: 'band' + (onDex(s) ? ' dx' : ''), title: s.label,
     style: `left:${(100 * s.start / duration).toFixed(3)}%;width:${(100 * (s.end - s.start) / duration).toFixed(3)}%` })));
 }
 
@@ -279,7 +341,8 @@ $('speed').onchange = () => { speed = Number($('speed').value); if (video.datase
 $('follow').onclick = () => { follow = !follow; $('follow').classList.toggle('on', follow); };
 const line = $('line');
 const scrub = e => { const r = line.getBoundingClientRect(); seek(duration * (e.clientX - r.left) / r.width); };
-line.addEventListener('pointerdown', e => { line.setPointerCapture(e.pointerId); scrub(e); });
+line.addEventListener('pointerdown', e => { setPlaying(false); line.setPointerCapture(e.pointerId); scrub(e); });
+line.addEventListener('pointerup', () => syncTime(true));
 line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) scrub(e); });
 addEventListener('keydown', e => {
   if (!room || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
@@ -297,7 +360,8 @@ function frame(now) {
     apply();
   }
   controls.update();
-  renderer.render(scene, cam);
+  if (salon) salon.update();
+  if (renderer) renderer.render(scene, cam);
 }
 
 (async () => {
@@ -311,12 +375,30 @@ function frame(now) {
     buildRoom(); buildPerson(); buildLists(); resize();
     const want = seg.subtasks.find(s => s.id === Flow.query.get('seg'));
     seek(FREEZE !== null ? FREEZE : want ? want.start + 0.01 : 0);
+    // Replace only the static surroundings. Keep the recording's original
+    // body, props, timeline and controls, including the lightweight fallback.
+    if (renderer && window.DataRoom) {
+      try {
+        salon = await DataRoom.load({ THREE, scene, renderer, room, camera: cam, target: controls.target });
+        bodies[0].visible = floor.visible = grid.visible = sun.visible = ambient.visible = false;
+        cam.fov = 40;
+        cam.updateProjectionMatrix();
+        controls.target.set(jp[0], Math.max(0.85, jp[2]), -jp[1]);
+        cam.position.copy(controls.target).add(new THREE.Vector3(-2.5, 1.2, -0.45));
+        controls.update();
+      } catch (error) {
+        console.warn('Falling back to the original room', error);
+      }
+    }
     Flow.json('/api/media').then(m => {
-      if (!m.files.includes('ego_full.mp4')) return;
+      if (!m.files.includes('ego_full.mp4')) {
+        $('stage').querySelector('.tagline').append(chip('none', 'HEAD VIDEO UNAVAILABLE'));
+        return;
+      }
       video.addEventListener('loadedmetadata', () => { video.dataset.on = '1'; document.body.dataset.video = 'on'; video.playbackRate = speed; if (playing) video.play().catch(() => {}); }, { once: true });
       video.src = '/media/ego_full.mp4';
     }).catch(() => {});
-    if (FREEZE === null && !matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+    if (FREEZE === null && !want && !matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
   } catch (e) {
     $('insp').replaceChildren(el('div', { class: 'err', text: String(e.message || e) }));
     status.set('CyberData · Scene · the room could not be loaded');

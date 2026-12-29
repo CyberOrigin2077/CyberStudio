@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cyberstudio import __version__, arena, cybermemory
+from cyberstudio import __version__, arena, cybermemory, experiment_names, experiment_records
 from cyberstudio.backends import list_backends
 from cyberstudio.connect import cli_name, mcp_config
 from cyberstudio.engine import (
@@ -411,10 +411,11 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "",
 
 # Pages and the file each one serves. `/` is the overview of the whole flow; the body workspace is at `/workspace`.
 PAGES = {
+    "/challenges": "challenges.html", "/objects/challenge": "assets/object-trial.html",
     "/": "home.html", "/home": "home.html",
     "/workspace": "index.html", "/index.html": "index.html",
     "/data": "data.html", "/scene": "scene.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
-    "/mimic": "mimic.html", "/measure": "eval.html", "/cyberphysics": "measure.html", "/pinch": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
+    "/mimic/bench": "handbench.html", "/mimic": "mimic.html", "/measure": "eval.html", "/cyberphysics": "measure.html", "/pinch": "measure.html", "/fit": "fit.html", "/memory": "memory.html",
     "/replay": "replay.html", "/replay.html": "replay.html",
     "/arena": "arena.html", "/arena.html": "arena.html",
     "/physics": "physics.html", "/physics.html": "physics.html",
@@ -624,7 +625,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             level = load_level((payload or {}).get("level") or one("level"))
             if payload is None:
                 if path == "/api/play/level":
-                    return self._send_json({**play_run.overview(level), "cli": cli_name()})
+                    return self._send_json({**experiment_names.decorate_level(play_run.overview(level)), "cli": cli_name()})
                 if path == "/api/play/challenge":
                     from cyberstudio.play import challenge
                     if one("c") is None:
@@ -750,6 +751,10 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     from cyberstudio.play import public
                     out = public.enter(level, policy, author=str(payload.get("author") or ""), agent=agent, post=False)
                     return self._send_json({"ok": True, "entry": {k: out[k] for k in ("entry_id", "repository", "title", "link", "file", "say", "note")}})
+                if isinstance(payload.get("run"),str) and re.fullmatch(r"[0-9a-f]{12}",payload["run"]) and "policy" not in payload:
+                    cert=json.loads((play_run.runs_dir(level.id)/(payload["run"]+".json")).read_text())
+                    if cert["level_sha256"]!=level.fingerprint(): raise PlayError("Score this strategy on the current level first.")
+                    agent=cert.get("agent") or agent
                 return self._send_json({"ok": True, "placement": play_board.submit(level.id, policy, author=str(payload.get("author") or ""), agent=agent)})
             return self._send_json({"error": f"Unknown endpoint {path}"}, status=404)
         except PhysicsUnavailable as exc:
@@ -834,12 +839,94 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             return
         self._serve_file(found)
 
+    def _challenge_api(self, path, qs, payload=None):
+        from cyberstudio.agent_bridge import web as guard
+        from cyberstudio import codex_play, object_trial
+        from cyberstudio.play.level import PlayError
+        try:
+            guard.reader(self.client_address[0], self.headers)
+            if payload is not None:
+                origin = urlparse(self.headers.get("Origin",""))
+                if origin.scheme not in ("http","https") or origin.netloc != self.headers.get("Host") or self.headers.get_content_type() != "application/json":
+                    return self._send_json({"error":"Use the local challenge page."}, status=403)
+                if not isinstance(payload,dict):
+                    raise ValueError("Expected JSON object.")
+            if path == "/api/experiments" and payload is None:
+                if "name" in qs:
+                    return self._send_json(experiment_records.get_experiment(qs["name"][0]))
+                return self._send_json(experiment_records.list_experiments(
+                    task=qs.get("task",[None])[0],q=qs.get("q",[None])[0],limit=int(qs.get("limit",["20"])[0])))
+            if path == "/api/object-trial":
+                if payload is None and "experiment" in qs:
+                    record=experiment_records.get_experiment(qs.pop("experiment")[0])
+                    if record["kind"]!="object_trial" or record["inputs"]["object"]!=qs.get("object",["bottle-cap"])[0]:
+                        raise ValueError("This experiment belongs to a different object.")
+                    if "run" in qs and qs["run"]!=[record["run_id"]]:
+                        raise ValueError("The selected run does not match the experiment.")
+                    qs["run"]=[record["run_id"]]
+                return self._send_json(experiment_names.decorate_objects(object_trial.handle(qs,payload)))
+            if payload is None:
+                if qs.get("check")==["1"]:
+                    info=codex_play.probe()
+                    who=guard.mark_of(self.headers.get("Cookie"))
+                    new=None
+                    if not who:
+                        new=guard.new_mark()
+                        who=new["mark"]
+                    return self._send_json({**info,"header":guard.HEADER,"token":guard.token(who)},headers={"Set-Cookie":new["header"]} if new else None)
+                return self._send_json({"job":experiment_names.job_name(codex_play.get((qs.get("id") or [None])[0]))})
+            guard.writer(self.client_address[0], self.headers)
+            if set(payload)=={"action","id"} and payload["action"]=="stop":
+                return self._send_json(codex_play.stop(payload["id"]))
+            if set(payload)!={"action","rounds","seed","challenge","model","consent"} or payload["action"]!="start" or payload["consent"]!="one-session" or not isinstance(payload["model"],str) or not payload["model"] or len(payload["model"])>100:
+                raise ValueError("Review the plan and grant one session.")
+            out=codex_play.start(payload["seed"],payload["rounds"],payload["challenge"],payload["model"])
+            return self._send_json(out)
+        except guard.Denied as exc:
+            return self._send_json({"error":exc.say},status=exc.status)
+        except (ValueError,PlayError,TypeError) as exc:
+            return self._send_json({"error":str(exc)},status=400)
+
+    def _hand_bench(self, path: str) -> None:
+        """Expose only viewer assets and the selected snapshot's public data files."""
+        configured = os.environ.get("CYBERSTUDIO_BENCH_DIR")
+        root = Path(configured).expanduser() if configured else PACKAGE_ROOT.parents[2] / "bench"
+        assets = root / "web" / "assets" / "hand-bench"
+        if not configured and not (assets / "tasks.json").is_file():
+            # Older local previews stored generated files alongside the application.
+            assets = WEB_ROOT / "assets" / "hand-bench"
+        if path == "/bench-files/status.json":
+            ready = (root / "metadata/index.parquet").is_file() and (assets / "tasks.json").is_file()
+            if ready:
+                ready = all(
+                    (root / f"videos/A{i}.mp4").is_file() and (root / f"schema/A{i}.json").is_file()
+                    and (root / f"data/A{i}").is_dir() and (assets / f"A{i}.jpg").is_file()
+                    for i in range(1, 6)
+                )
+            return self._send_json({"ready": ready})
+        if path.startswith("/assets/hand-bench/"):
+            name = path[len("/assets/hand-bench/"):]
+            if not re.fullmatch(r"tasks\.json|A[1-5]\.jpg|A[1-5]_[a-z0-9_]+\.json", name):
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            return self._serve_file(assets / name)
+        name = path[len("/bench-files/"):]
+        if not re.fullmatch(r"data/(A[1-5])/\1_[a-z0-9_]+\.parquet|videos/A[1-5]\.mp4|"
+                            r"schema/A[1-5]\.json|metadata/index\.parquet", name):
+            return self.send_error(HTTPStatus.NOT_FOUND)
+        return self._serve_file(root / name, download=name.endswith((".json", ".parquet")))
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path.startswith("/assets/physics/live/"):
+            from cyberstudio.physics_media import serve_cached
+            if serve_cached(self, parsed.path):
+                return
         if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
             return self._physics_download(parsed.query, objects=parsed.path == "/api/physics/objects")
 
         qs = parse_qs(parsed.query)
+        if parsed.path in ("/api/codex-play","/api/object-trial","/api/experiments"):
+            return self._challenge_api(parsed.path,qs)
         if parsed.path.startswith("/api/play/"):
             return self._play(parsed.path, qs)
         if parsed.path.startswith("/api/attributes/"):
@@ -851,6 +938,19 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if parsed.path == "/mcp":
             return self._mcp("GET")
         screen = parsed.path.rstrip("/") or "/"   # the static copy serves a screen as a folder: the same address works here
+        if parsed.path.startswith(("/bench-files/", "/assets/hand-bench/")):
+            return self._hand_bench(parsed.path)
+        # These views share the Pinch workspace. The top-level document owns
+        # authorization and keeps try.html's existing DENY / frame-ancestors policy.
+        parts = {"/pinch", "/cyberphysics", "/play", "/fit", "/attributes", "/physics",
+                 "/physics/recordings", "/objects/challenge", "/slide"}
+        if screen.startswith("/_physics/"):
+            inside = screen[len("/_physics"):]
+            if inside in parts:
+                return self._serve_file(WEB_ROOT / PAGES[inside])
+            return self.send_error(HTTPStatus.NOT_FOUND)
+        if screen in parts:
+            return self._serve_file(WEB_ROOT / "try.html")
         if screen in PAGES:
             return self._serve_file(WEB_ROOT / PAGES[screen])
         if screen == "/manual" or parsed.path.startswith("/manual/"):
@@ -994,6 +1094,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
         except Exception as exc:
             return self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
+        if parsed.path in ("/api/codex-play","/api/object-trial"):
+            if not isinstance(payload,dict):return self._send_json({"error":"Expected object."},status=400)
+            return self._challenge_api(parsed.path,parse_qs(parsed.query),payload)
         if parsed.path == "/api/events":   # before a body is made: an event belongs to no body
             from cyberstudio import events
             try:
@@ -1088,6 +1191,7 @@ class StudioServer(ThreadingHTTPServer):
 
 def run_server(host: str = "127.0.0.1", port: int = 8791) -> None:
     PhysicalWorkspace("Adam").ensure_initialized()
+    experiment_records.refresh()
     srv = StudioServer((host, port), CyberStudioHandler)
     sys.stderr.write(f"\n[CyberStudio] Live at http://{host}:{port} (pipeline); Adam's workspace at http://{host}:{port}/workspace\n")
     sys.stderr.write(f"[CyberStudio] Workspaces dir: {WORKSPACES_ROOT}\n\n")

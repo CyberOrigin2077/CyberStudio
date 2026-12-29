@@ -200,7 +200,10 @@ class ScreenTests(unittest.TestCase):
 
     def test_the_screen_the_matrix_and_its_pictures_are_served(self):
         with urllib.request.urlopen(self.base + "/attributes", timeout=20) as res:
+            self.assertIn(b'src="/assets/physics-desk.js"', res.read())
+        with urllib.request.urlopen(self.base + "/_physics/attributes", timeout=20) as res:
             page = res.read().decode("utf-8")
+        self.assertIn('src="/assets/physics-pane.js"', page)
         self.assertIn("CyberStudio · CyberPhysics · Attributes", page)
         self.assertIn("Flow.header('physics'", page)
         self.assertIn("view: 'attributes'", page)

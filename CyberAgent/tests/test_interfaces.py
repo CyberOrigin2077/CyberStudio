@@ -138,7 +138,8 @@ class McpStdioTests(unittest.TestCase):
              "open_workspace", "get_arena", "submit_to_arena",
              "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip",
              "start_physics_task", "get_physics_task", "stop_physics_task",
-             "explain_physics_run", "keep_physics_version", "pack_physics_challenge", "check_physics_challenge"}
+             "explain_physics_run", "keep_physics_version", "pack_physics_challenge", "check_physics_challenge",
+             "list_experiments", "get_experiment"}
 
     @classmethod
     def setUpClass(cls):
@@ -252,12 +253,15 @@ class OpenWorkspaceTests(unittest.TestCase):
             first = json.loads(text)
             self.assertEqual((first["url"], first["pipeline_url"], first["started"]), (f"http://127.0.0.1:{port}/workspace", f"http://127.0.0.1:{port}/", True))
             with urllib.request.urlopen(first["url"], timeout=20) as res:
-                self.assertIn(b"Connect your AI", res.read())
+                workspace = res.read()
+                self.assertIn(b'id="btn-mcp"', workspace)
+                self.assertIn(b"Connect your AI", workspace)
             status, meta = _env.http_json(first["pipeline_url"] + "api/meta")
             self.assertEqual(status, 200)
             self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
+            self.assertEqual(first["arena_url"], first["pipeline_url"] + "arena")
             with urllib.request.urlopen(first["arena_url"], timeout=20) as res:
-                self.assertIn(b"CyberStudio \xc2\xb7 CyberMimic \xc2\xb7 Arena", res.read())
+                self.assertIn("Practice scores · CyberStudio", res.read().decode("utf-8"))
             again = json.loads(call(port=port)[1])
             self.assertEqual((again["url"], again["started"]), (first["url"], False))
         finally:
@@ -299,12 +303,17 @@ class HttpTests(unittest.TestCase):
         self.assertRegex(meta["home_id"], r"^[0-9a-f]{12}$")
 
     def test_pages_and_assets_are_served(self):
-        for path, marker in (("/workspace", b"Connect your AI"), ("/index.html", b"Connect your AI"), ("/replay", b"TEACHER REPLAY"), ("/", b"CyberStudio \xc2\xb7 Pipeline"),
+        for path, marker in (("/workspace", b'id="btn-mcp"'), ("/index.html", b'id="btn-mcp"'), ("/replay", b"Reference replay"), ("/", b"CyberStudio \xc2\xb7 Pipeline"),
                              ("/data", b"CyberStudio \xc2\xb7 CyberData"), ("/scene", b"CyberStudio \xc2\xb7 CyberData \xc2\xb7 Scene"), ("/scribe", b"CyberStudio \xc2\xb7 CyberScribe"), ("/mimic", b"CyberStudio \xc2\xb7 CyberMimic"),
                              ("/measure", b"CyberStudio \xc2\xb7 CyberMimic \xc2\xb7 Chain"), ("/pinch", b"CyberStudio \xc2\xb7 CyberPhysics"), ("/memory", b"CyberStudio \xc2\xb7 CyberMemory")):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 self.assertEqual(res.status, 200)
-                self.assertIn(marker, res.read())
+                page = res.read()
+                self.assertIn(marker, page, path)
+                if path in ("/workspace", "/index.html"):
+                    self.assertIn(b"Connect your AI", page, path)
+                if path == "/replay":
+                    self.assertIn(b"Recorded simulation", page, path)
         with urllib.request.urlopen(self.base + "/assets/CyberDex.glb", timeout=20) as res:
             self.assertEqual(res.read(4), b"glTF")
         with urllib.request.urlopen(self.base + "/assets/studio.js", timeout=20) as res:
@@ -321,13 +330,20 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertIn("src: '/assets/cyberorigin-logo.svg'", flow)   # the screens of the flow get their title bar, logo included, from this file
-        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic", "/measure", "/pinch", "/fit", "/slide", "/attributes", "/memory"):
+        with urllib.request.urlopen(self.base + "/assets/physics-desk.js", timeout=20) as res:
+            desk = res.read().decode("utf-8")
+        for path in ("/workspace", "/replay", "/arena", "/physics", "/", "/data", "/scene", "/scribe", "/mimic",
+                     "/measure", "/pinch", "/fit", "/slide", "/attributes", "/memory", "/try", "/play",
+                     "/physics/recordings", "/objects/challenge", "/mimic/bench", "/challenges"):
             with urllib.request.urlopen(self.base + path, timeout=20) as res:
                 page = res.read().decode("utf-8")
             self.assertIn('href="/assets/cyber.css"', page, path)
             if 'src="/assets/flow.js"' in page:
                 self.assertTrue('href="/assets/flow.css"' in page or 'href="/assets/shell.css"' in page, path)   # flow.css brings shell.css with it
-                self.assertIn("Flow.header(", page, path)
+                if 'src="/assets/physics-desk.js"' in page:
+                    self.assertIn("Flow.header('physics'", desk, path)
+                else:
+                    self.assertIn("Flow.header(", page, path)
             else:
                 self.assertIn('src="/assets/cyberorigin-logo.svg"', page, path)
             for old in ("#00d4ff", "0,212,255", "#7c6cff", "#a78bfa"):   # the colours of the look this one replaced
@@ -373,20 +389,52 @@ class HttpTests(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/assets/flow.js", timeout=20) as res:
             flow = res.read().decode("utf-8")
         self.assertLess(flow.index("id: 'physics'"), flow.index("id: 'mimic'"))   # the parameters are checked first, then the trajectories
-        for stage, view, href in (("physics", "pinch", "/pinch"), ("physics", "fit", "/fit"), ("physics", "slide", "/slide"), ("physics", "diag", "/physics"),
-                                  ("physics", "recordings", "/physics/recordings"), ("physics", "attributes", "/attributes"), ("mimic", "chain", "/measure")):
+        # Public Physics routes share one top-level shell. The actual child
+        # views still have their own HTML and must match the registered tab.
+        with urllib.request.urlopen(self.base + "/assets/physics-desk.js", timeout=20) as res:
+            desk = res.read().decode("utf-8")
+        self.assertIn("Flow.header('physics'", desk)
+        self.assertIn("/_physics", desk)
+        with urllib.request.urlopen(self.base + "/try", timeout=20) as res:
+            shell = res.read().decode("utf-8")
+            self.assertEqual(res.headers["X-Frame-Options"], "DENY")
+            self.assertIn("frame-ancestors 'none'", res.headers["Content-Security-Policy"])
+        self.assertIn('<script src="/assets/physics-desk.js"></script>', shell)
+        self.assertIn('<template id="trial-template">', shell)
+        self.assertIn("id: 'try'", flow)
+        self.assertIn("href: '/try'", flow)
+        self.assertEqual(_env.http_json(self.base + "/_physics/try")[0], 404)
+        for view, href in (("pinch", "/pinch"), ("fit", "/fit"), ("slide", "/slide"), ("diag", "/physics"),
+                           ("recordings", "/physics/recordings"), ("attributes", "/attributes"), ("play", "/play")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
+            self.assertRegex(desk, rf"'{re.escape(href)}'\s*:\s*'{view}'")
             with urllib.request.urlopen(self.base + href, timeout=20) as res:
+                self.assertEqual(res.read().decode("utf-8"), shell, href)
+            with urllib.request.urlopen(self.base + "/_physics" + href, timeout=20) as res:
                 page = res.read().decode("utf-8")
-            if view == "recordings":   # Objects draws its own masthead, from the same list of stages and views
-                for part in ('<script src="/assets/flow.js"></script>', '<nav class="stages"', '<nav id="views"', '<script src="/assets/physics/live/gallery.js"></script>'):
+            self.assertIn('href="/assets/cyber.css"', page, href)
+            self.assertIn('<script src="/assets/flow.js"></script>', page, href)
+            self.assertIn('<script src="/assets/physics-pane.js"></script>', page, href)
+            for old in ("#00d4ff", "0,212,255", "#7c6cff", "#a78bfa"):
+                self.assertNotIn(old, page.lower(), href)
+            if view == "recordings":   # Objects also has a stand-alone masthead.
+                for part in ('<nav class="stages"', '<nav id="views"', '<script src="/assets/physics/live/gallery.js"></script>'):
                     self.assertIn(part, page, href)
                 with urllib.request.urlopen(self.base + "/assets/physics/live/gallery.js", timeout=20) as res:
                     self.assertIn("Flow.STAGES", res.read().decode("utf-8"))
-                continue
-            self.assertIn(f"Flow.header('{stage}'", page, href)
-            self.assertIn(f"view: '{view}'", page, href)
+            elif view == "play":
+                self.assertIn("Play · Pinch | CyberStudio", page)
+                self.assertIn("PinchUI.tabs(", page)
+            else:
+                self.assertIn("Flow.header('physics'", page, href)
+                self.assertIn(f"view: '{view}'", page, href)
+        self.assertIn("id: 'chain'", flow)
+        self.assertIn("href: '/measure'", flow)
+        with urllib.request.urlopen(self.base + "/measure", timeout=20) as res:
+            chain = res.read().decode("utf-8")
+        self.assertIn("Flow.header('mimic'", chain)
+        self.assertIn("view: 'chain'", chain)
         for href in ("/workspace", "/replay", "/arena"):   # the practice model: in the shell, but no screen of the flow leads to it
             self.assertNotIn(f"href: '{href}'", flow)
             with urllib.request.urlopen(self.base + href, timeout=20) as res:
@@ -523,7 +571,10 @@ class HttpTests(unittest.TestCase):
 
     def test_arena_page_and_api(self):
         with urllib.request.urlopen(self.base + "/arena", timeout=20) as res:
-            self.assertIn(b"NO RANKING WEIGHT", res.read())
+            page = res.read()
+            self.assertIn(b"Unranked practice", page)
+            self.assertIn(b'id="board-surrogate"', page)
+            self.assertIn(b'id="board-policy_evaluation"', page)
         status, board = _env.http_json(self.base + "/api/arena")
         self.assertEqual(status, 200)
         self.assertEqual(len(board["units"]), 8)
@@ -619,12 +670,20 @@ class McpMessageTests(unittest.TestCase):
     def test_tools_say_what_they_change_and_read_only_ones_write_nothing(self):
         from cyberstudio.mcp_server import TOOLS_SCHEMA
         notes = {t["name"]: t["annotations"] for t in TOOLS_SCHEMA}
-        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["explain_physics_run", "get_arena", "get_physics_level", "list_cyberhub_skills", "plan_physics_training"])
+        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["explain_physics_run", "get_arena", "get_experiment", "get_physics_level",
+                                                                 "list_cyberhub_skills", "list_experiments", "plan_physics_training"])
         self.assertEqual([n for n, a in notes.items() if a["openWorldHint"]], ["send_morning_report"])
         self.assertFalse(any(a["destructiveHint"] for a in notes.values()))
         home = Path(tempfile.mkdtemp(prefix="cyberstudio-readonly-"))
         code = ("from cyberstudio import mcp_server as m\n"
-                "for n in m.READ_ONLY_TOOLS: m.execute_tool(n, {'skill_id': 'assembling-christmas', 'challenge': 'pinch-2-1'})")
+                "for n in m.READ_ONLY_TOOLS:\n"
+                "    if n == 'get_experiment':\n"
+                "        try: m.execute_tool(n, {'name': '20261229_1441_Pinch_Codex_R01'})\n"
+                "        except ValueError: pass  # empty home has no record\n"
+                "        else: raise AssertionError('Missing experiment was not rejected')\n"
+                "    elif n == 'list_experiments':\n"
+                "        assert m.execute_tool(n, {})['items'] == []\n"
+                "    else: m.execute_tool(n, {'skill_id': 'assembling-christmas', 'challenge': 'pinch-2-1'})")
         run = subprocess.run([sys.executable, "-c", code], cwd=_env.ROOT, env=_env.child_env(home), capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual([str(p.relative_to(home)) for p in home.rglob("*")], [])

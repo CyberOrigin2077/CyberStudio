@@ -29,6 +29,9 @@ source: CyberAgent/cyberstudio/server.py
 | `/try` | The first screen: one grasp and its verdict |
 | `/play` | The physics level |
 | `/attributes` | The hand attributes |
+| `/challenges`, `/objects/challenge` | Task catalogue and local object trials |
+| `/physics/pour-study` | The Pour, a synchronized camera and render comparison |
+| `/mimic/bench` | CyberHand-Bench demonstration browser |
 | `/workspace` | The workspace of a body |
 | `/data`, `/scene` | CyberData: the library and the room |
 | `/scribe` | CyberScribe |
@@ -81,6 +84,16 @@ A task is a search inside a grant, on one challenge. One runs at a time on a mac
 |---|---|---|
 | `GET /api/attributes/pick` | | The matrix that ships, with its sums and the reason for every cell that could not be tried |
 | `POST /api/attributes/cell` | `object`, `attribute`, `search` | One cell run again on this machine, next to the counts that ship. Needs `numpy` and `mujoco` |
+
+## Local challenges and experiments
+
+| Address | Arguments | What it answers |
+|---|---|---|
+| `GET /api/experiments` | `task`, `q`, `limit` or an exact `name` | Lists saved local results or reads a single record. No model or simulation runs. |
+| `GET /api/object-trial` | `object`, optionally `experiment` | Available grasps and previously saved trials for one supported object. |
+| `POST /api/object-trial` | Local object trial form | Tests the chosen settings or searches the allowed settings on this machine. |
+| `GET /api/codex-play` | `id` or `check=1` | Shows session status or checks local Codex availability. |
+| `POST /api/codex-play` | One-session consent and the selected challenge, seed, model and rounds, or a stop request | Starts or stops a local Pinch policy session. Uses the signed-in model service. Board entry is separate. |
 
 ## The flow and its data
 

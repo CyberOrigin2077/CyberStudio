@@ -46,7 +46,6 @@
   .tip.on { background: var(--contact); color: #1b0d02; font-weight: 700; box-shadow: 0 0 10px rgb(255 122 26 / .45); }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
   footer { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 10px; height: 52px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
-  #btn-play { min-width: 68px; }
   .track { position: relative; flex: 1 1 auto; height: 22px; }
   .track input { position: absolute; inset: 0; width: 100%; margin: 0; }
   .tick { position: absolute; top: -3px; width: 2px; height: 7px; background: var(--ink-2); border-radius: 1px; pointer-events: none; }
@@ -60,7 +59,36 @@
   @media (max-width: 1000px) { .brand .badge { display: none; } }
   @media (max-width: 760px) { aside { display: none; } }
   @media (max-width: 640px) { .brand-sep, .brand-title { display: none; } }
+  .viewbar .vb-tools {flex-wrap:wrap;max-width:100%;}
+  #skill-select {max-width:min(320px,70vw);min-width:0;}
+  .embedded .head-tools {min-width:0;max-width:100%;}
+  .embedded #back-workspace {display:none;}
+  .card summary {cursor:pointer;font-size:12px;color:var(--ink-2);}
+  .card details summary {color:var(--ink-3);}
+  .legend[open] summary {margin-bottom:9px;}
+  .embedded .brand-home {display:none;}
+  [hidden] {display:none!important;}
+  .app #wm {overflow-wrap:anywhere;max-width:calc(100% - 32px);}
+  #err {background:var(--face);color:var(--ink-2);}
+  #replay-info {display:none;}
+  @media(max-width:760px) {
+    #replay-info {display:inline-grid;}
+    aside.open {display:block;max-width:calc(100% - 24px);background:var(--face);}
+    footer {left:5px;right:5px;gap:5px;padding:0 6px;}
+    #time {min-width:0;font-size:10px;}
+    #speed {padding:6px;font-size:11px;}
+    .embedded header.own {gap:4px;padding-inline:8px;}
+    .embedded #skill-select {max-width:59vw;}
+    .embedded .wm {max-width:calc(100% - 30px);}
+  }
 </style>
+<link rel="stylesheet" href="/assets/workspace-task.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-workspace.js"></script>
+<link rel="stylesheet" href="/assets/media-controls.css">
+<script src="/assets/media-controls.js"></script>
 </head>
 <body>
 <script src="/assets/flow.js"></script>
@@ -74,13 +102,14 @@
       </a>
       <span class="brand-sep"></span>
       <span class="brand-page" id="title">Reference</span>
-      <span class="badge warn">TEACHER REPLAY · NOT A TRAINED POLICY</span>
+      <span class="badge warn">Recorded simulation</span>
     </div>
     <div class="head-tools">
       <span class="scene-switch" id="scene-switch" role="group" aria-label="Backdrop" title="Backdrop of the 3D view. Changing it reloads the page.">
         <button data-scene="lab">Lab</button><button data-scene="xmas">Christmas</button>
       </span>
-      <select id="skill-select" title="Skills that carry a reference"></select>
+      <select id="skill-select" aria-label="Reference skill"></select>
+      <a id="back-workspace" class="btn btn-line" href="/workspace">Back to workspace</a>
     </div>
   </header>
   <script>
@@ -95,45 +124,47 @@
   </script>
   <main>
     <div id="stage">
-      <div class="wm" id="wm">SIMULATION · TEACHER REPLAY</div>
+      <div class="wm" id="wm">Recorded simulation</div>
       <div id="phase">Loading the recorded reference...</div>
       <div id="err"></div>
     </div>
     <aside class="glass">
       <div class="card">
-        <h4>What you are looking at</h4>
+        <h4>Reference motion</h4>
         <div class="fine" id="meaning"></div>
-        <div class="fine" id="note" style="margin-top:6px;"></div>
-        <div class="kv" id="facts"></div>
+        <details class="fine" style="margin-top:6px;"><summary>Recording details</summary>
+        <div id="note"></div>
+        <div class="kv" id="facts"></div><div id="reference-hash"></div></details>
       </div>
       <div class="card" id="state-card">
-        <h4>Object state (recorded)</h4>
+        <h4>Object state</h4>
         <div id="state-bars"></div>
       </div>
       <div class="card">
-        <h4 id="tips-title">Fingertip contact flags (recorded)</h4>
+        <h4 id="tips-title">Recorded fingertip contacts</h4>
         <div class="tips" id="tips-l"></div>
         <div class="tips" id="tips-r"></div>
       </div>
-      <div class="card legend">
-        <h4>Legend</h4>
+      <details class="card legend">
+        <summary>Legend &amp; drawing details</summary>
         <div class="fine">
           <div id="leg-l"><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
           <div id="leg-r"><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--contact)"></i>Fingertip touching the object</div>
-          <div style="margin-top:6px;color:var(--ink-4);" id="leg-note"></div>
+          <details style="margin-top:6px;color:var(--ink-4);"><summary>Drawing limits</summary><div id="leg-note"></div></details>
         </div>
-      </div>
+      </details>
     </aside>
   </main>
   <footer class="glass">
-    <button id="btn-play" class="btn-line">Pause</button>
-    <div class="track"><input type="range" id="scrub" min="0" max="1000" value="0" /><div id="ticks"></div></div>
+    <button id="btn-play" class="btn-line" data-media-action="play" aria-label="Play"></button>
+    <div class="track"><input type="range" id="scrub" aria-label="Playback position" min="0" max="1000" value="0" /><div id="ticks"></div></div>
     <span id="time">0.0 / 0.0 s</span>
-    <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+    <button id="replay-info" aria-expanded="false" data-media-action="info" aria-label="Show replay details"></button><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
   </footer>
 </div>
 
+<script src="/assets/workspace-task.js"></script>
 <script src="/assets/three.bundle.js"></script>
 <script src="/assets/studio.js"></script>
 <script>
@@ -142,16 +173,21 @@ const params = new URLSearchParams(location.search);
 const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
 let data = null, F = null, duration = 0, T = 0;
 let playing = FREEZE_T === null;
-let speed = Number(params.get('speed') || 2);
+let speed = [1,2,4].includes(Number(params.get('speed'))) ? Number(params.get('speed')) : 2;
+$('replay-info').onclick=()=>{
+  const visible = document.querySelector('aside').classList.toggle('open');
+  $('replay-info').setAttribute('aria-expanded',String(visible));
+  StudioMedia.set($('replay-info'), visible ? 'close' : 'info');
+};
 
 /* ---------- scene ---------- */
 const stage = $('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
-stage.insertBefore(renderer.domElement, stage.firstChild);
+const view=workspaceView(stage),renderer=view.renderer;
+if (renderer) renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+else $('scene-switch').style.display='none';
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
-const controls = new THREE.OrbitControls(cam, renderer.domElement);
+const controls = new THREE.OrbitControls(cam, view.canvas);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
 const HOME = { pos: new THREE.Vector3(0.0, 0.62, -0.86), target: new THREE.Vector3(0, 0.13, 0) };
@@ -167,9 +203,9 @@ function setHome(view) {
 }
 
 // Same studio as the workspace page: lights, post chain and the printed mat.
-CyberStage.setup(renderer, scene, [0, 0, 0]);
-const post = CyberStage.post(renderer, scene, cam);
-CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 });
+if (renderer) CyberStage.setup(renderer, scene, [0, 0, 0]);
+const post = renderer && CyberStage.post(renderer, scene, cam);
+if (renderer) CyberStage.bench(renderer, scene, { cx: 0, cz: 0, w: 0.84, d: 0.68, r: 0.012, t: 0.003 });
 
 // The part of the view that the header of the panel, the side panel and the transport bar leave free, in CSS pixels.
 function freeRegion() {
@@ -186,6 +222,7 @@ function resizeStage() {
   cam.aspect = w / h;
   cam.fov = 2 * Math.atan(Math.max(HALF_FOV, 0.5 * free.h / free.w) * h / free.h) * 180 / Math.PI;
   cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
+  if (!renderer) return view.resize(w,h);
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
   renderer.setSize(w, h);
   const s = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -196,8 +233,8 @@ addEventListener('resize', resizeStage);
 resizeStage();
 
 // The camera settles in from further out when the page opens; steering it ends the move.
-let intro = FREEZE_T === null && !matchMedia('(prefers-reduced-motion: reduce)').matches ? { t0: performance.now(), ms: 2600 } : null;
-for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, () => { intro = null; }, { passive: true });
+let intro = renderer && FREEZE_T === null && !matchMedia('(prefers-reduced-motion: reduce)').matches ? { t0: performance.now(), ms: 2600 } : null;
+for (const ev of ['pointerdown', 'wheel']) view.canvas.addEventListener(ev, () => { intro = null; }, { passive: true });
 function playIntro(now) {
   const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
   const dir = new THREE.Vector3().subVectors(HOME.pos, HOME.target), dist = dir.length();
@@ -383,21 +420,59 @@ function apply(T) {
   const step = T / data.source_dt;
   let label = 'start';
   for (const e of data.events) if (e.step <= step) label = e.label;
-  $('phase').textContent = `t = ${T.toFixed(1)} s · ${label.replace(/_/g, ' ')}`;
+  if ($('phase').dataset.event!==label) {
+    $('phase').dataset.event=label;
+    $('phase').textContent=label.replace(/_/g,' ').replace(/^./,v=>v.toUpperCase());
+  }
   $('time').textContent = `${T.toFixed(1)} / ${duration.toFixed(1)} s`;
   if (document.activeElement !== $('scrub')) $('scrub').value = String(Math.round(1000 * T / duration));
 }
 
+// If the browser cannot draw 3D meshes, keep playback on the same recorded frames.
+function drawPoints() {
+  if (!F) return;
+  view.start(cam);
+  world.updateMatrixWorld(true);
+  const xyz = node => new THREE.Vector3().setFromMatrixPosition(node.matrixWorld);
+  const focus=xyz(object);
+  const name=carton?'Carton':data.scene.bottle?'Spray bottle':'Object';
+  const hue='#e3c46a';
+  if (carton) {
+    const [w,d,h]=data.scene.carton.size_m;
+    const corners=z=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector3(x*w/2,y*d/2,z).applyMatrix4(object.matrixWorld));
+    const base=corners(0),top=corners(h);
+    for (let i=0;i<4;i++) {
+      view.segment(top[i],top[(i+1)%4],hue,2);
+      view.segment(base[i],base[(i+1)%4],'#907c42');
+      view.segment(base[i],top[i],'#907c42');
+    }
+  } else if (data.scene.bottle) {
+    const top = new THREE.Vector3(0,0,data.scene.bottle.body_height_m).applyMatrix4(object.matrixWorld);
+    view.segment(focus,top,hue,5);
+  }
+  view.point(focus,hue,5,name);
+  if (F.tool_pts) view.segment(xyz(knifePts[0]),xyz(knifePts[1]),'#cfd8dc',4);
+  for (const c of present) {
+    const h=hands[c],w=xyz(h.wrist),color=c==='l'?'#69edac':'#9fc6e8';
+    view.point(w,color,6,c==='l'?'Left wrist':'Right wrist');
+    for (const tip of h.tips) {
+      const p=xyz(tip);
+      view.segment(w,p,color,1.6);
+      view.point(p,tip.material===contactMat?'#ff7a1a':color,4);
+    }
+  }
+}
 let lastMs = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
   const dtMs = Math.min(100, now - lastMs); lastMs = now;
   if (F) {
-    if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; $('btn-play').textContent = 'Replay'; } }
+    if (playing) { T += speed * dtMs / 1000; if (T >= duration) { T = duration; playing = false; StudioMedia.playback($('btn-play'), false, true); } }
     apply(T);
   }
   if (intro) playIntro(now);
   controls.update();
+  if (!renderer) return drawPoints();
   post.focus = cam.position.distanceTo(controls.target);
   post.aperture = 1.6 * Math.min(1, Math.pow(HOME.pos.distanceTo(HOME.target) / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
   post.render();
@@ -407,47 +482,80 @@ requestAnimationFrame(animate);
 /* ---------- data ---------- */
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'];
 let stateNames = [];
-const BACKDROP = 'The mat, the bench or table under it, the room and everything else in it, the lighting, and the reflections and soft shadows are a backdrop: they are drawn by this page and are not part of the reference.';
+const BACKDROP = 'The room, table, lighting and shadows are illustrative.';
 // What each kind of reference is, in the badge, on the picture and in the legend.
 const KINDS = {
   teacher_replay: {
-    badge: 'TEACHER REPLAY · NOT A TRAINED POLICY', wm: 'SIMULATION · TEACHER REPLAY', tips: 'Fingertip contact flags (recorded)',
+    badge: 'Recorded simulation', wm: 'Recorded simulation', tips: 'Recorded fingertip contacts',
     note: 'Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. ',
   },
   kinematic_reference: {
-    badge: 'KINEMATIC REFERENCE · NO PHYSICS', wm: 'KINEMATIC REFERENCE · NO PHYSICS', tips: 'Fingertip contact flags (from the glove)',
+    badge: 'Fitted motion · no physics', wm: 'Fitted motion · no physics', tips: 'Glove contacts',
     note: 'Only what the reference holds is drawn: the wrist pose and the fingertip positions of the robot hand fitted to the person\'s hand, the contact flags of the glove, and the object pose. No simulator ran, so nothing here shows that the hand can hold the object. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The bottle is drawn from an estimated size: a cylinder for the body, a box for the head. ',
   },
 };
+let loading=0;
+const standaloneSkills=new Set();
+function loadError(text) {
+  $('err').style.display='flex';
+  $('err').textContent=text;
+  $('phase').textContent=''; delete $('phase').dataset.event;
+  $('btn-play').disabled=$('scrub').disabled=true;
+  document.querySelector('aside').hidden=true;
+  document.querySelectorAll('#page-badge,#own-head .badge').forEach(b=>{b.textContent='No reference';});
+}
+function updateUrl(skill) {
+  const url=new URL(location.href);
+  url.searchParams.set('skill',skill);
+  url.searchParams.set('speed',String(speed));
+  history.replaceState(null,'',url);
+  const back=new URLSearchParams({body:params.get('body')||'Adam'});
+  if (!standaloneSkills.has(skill)) back.set('skill',skill);
+  else back.set('tab','hub');
+  if (params.has('scene')) back.set('scene',params.get('scene'));
+  $('back-workspace').href='/workspace?'+back;
+}
 async function load(skillId) {
-  $('err').style.display = 'none';
-  const res = await fetch(`/api/reference?skill=${encodeURIComponent(skillId)}&stride=4`);
-  const d = await res.json();
-  if (!res.ok) { $('err').style.display = 'flex'; $('err').textContent = d.error || 'Could not load the reference'; return; }
+  const token=++loading;
+  delete document.body.dataset.ready;
+  F=null; playing=false;
+  loadError('Loading reference…');
+  let d;
+  try {
+    const res=await fetch('/api/reference?skill='+encodeURIComponent(skillId)+'&stride=4');
+    d=await res.json();
+    if (!res.ok || !d.frames) throw new Error(d.error || 'Could not load this reference.');
+  } catch(e) { if (token===loading) loadError(e.message);return; }
+  if (token!==loading) return;
+  $('err').style.display='none';
+  $('btn-play').disabled=$('scrub').disabled=false;
+  document.querySelector('aside').hidden=false;
+  updateUrl(skillId);
   data = d; F = d.frames; duration = (F.steps - 1) * F.dt;
   T = FREEZE_T !== null ? Math.min(duration, Math.max(0, FREEZE_T)) : 0;
-  playing = FREEZE_T === null; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+  playing = FREEZE_T === null; StudioMedia.playback($('btn-play'), playing, T >= duration);
   buildObject(d.scene);
   setHome(d.scene.view);
   present = d.summary.hands.map(h => h[0]);
   showHands();
   const kind = KINDS[d.evidence] || KINDS.teacher_replay;
   document.querySelectorAll('#page-badge, #own-head .badge').forEach(b => { b.textContent = kind.badge; });
-  $('wm').textContent = kind.wm;
+  $('wm').textContent = renderer ? 'Reference only' : 'Point view · WebGL unavailable';
   $('tips-title').textContent = kind.tips;
-  $('leg-note').textContent = kind.note + BACKDROP;
+  $('leg-note').textContent = renderer ? kind.note + BACKDROP : 'Dots mark the recorded positions. Lines connect each wrist to its fingertips. The outline marks the object.';
   document.title = `CyberStudio · Reference · ${d.name}`;
-  $('meaning').textContent = d.evidence_meaning;
-  $('note').textContent = d.note;
+  $('meaning').textContent=d.evidence==='kinematic_reference' ? 'Robot motion fitted to a human recording, with glove contacts.' : 'A recorded demonstration. Playback does not score a policy.';
+  $('note').textContent=[d.evidence_meaning,d.note].filter(Boolean).join(' ');
   const s = d.summary;
   $('facts').innerHTML = [
     ['Evidence', d.evidence], ['Covers', (d.covers_stages || []).join(', ') || 'none of the 12 stages'], ['Length', `${s.duration_s} s · ${s.steps} steps at ${Math.round(1 / s.dt)} Hz`],
-    ['Hands', s.hands.join(', ')], ['Object', s.object], ['Shown', `every ${d.stride}th step`], ['SHA-256', d.sha256.slice(0, 16) + '…'],
+    ['Hands used', s.hands.join(', ')], ['Object', s.object], ['Shown', `every ${d.stride}th step`],
   ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('');
+  $('reference-hash').replaceChildren(WorkspaceEvidence.field('Recording SHA-256',d.sha256));
   stateNames = (s.object_state || []).filter(n => n !== 'none');   // 'none' is how a rigid object says it has no state
   $('state-card').style.display = stateNames.length ? '' : 'none';
   $('state-bars').innerHTML = stateNames.map((n, i) =>
-    `<div class="bar-row"><span>${n}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
+    `<div class="bar-row"><span>${n.replaceAll('_',' ').replace(/open flap ([a-z]+) ([pn])([xy])/,(_,side,sign,axis)=>side+' flap '+(sign==='p'?'+':'−')+axis.toUpperCase())}</span><span id="sv-${i}" style="text-align:right;">0.00</span></div><div class="bar-bg"><div class="bar-fill" id="sb-${i}"></div></div>`).join('');
   for (const [c, name] of [['l', 'Left'], ['r', 'Right']].filter(([c]) => present.includes(c))) {
     $('tips-' + c).innerHTML = `<span style="color:var(--ink-4);">${name}</span>` + FINGERS.map(f => `<div class="tip">${f.slice(0, 3)}</div>`).join('');
   }
@@ -458,10 +566,13 @@ async function load(skillId) {
 $('btn-play').onclick = () => {
   if (!F) return;
   if (!playing && T >= duration) T = 0;
-  playing = !playing; $('btn-play').textContent = playing ? 'Pause' : 'Play';
+  playing = !playing; StudioMedia.playback($('btn-play'), playing, T >= duration);
 };
-$('scrub').oninput = () => { if (F) { T = duration * Number($('scrub').value) / 1000; } };
-$('speed').onchange = () => { speed = Number($('speed').value); };
+$('scrub').oninput = () => { if (!F) return;
+  T = duration * Number($('scrub').value) / 1000;
+  StudioMedia.playback($('btn-play'), playing, T >= duration);
+};
+$('speed').onchange = () => { speed=Number($('speed').value); if (F) updateUrl($('skill-select').value); };
 $('speed').value = String(speed);
 $('skill-select').onchange = () => load($('skill-select').value);
 // Inside the workspace the replay follows the workspace's backdrop, so the switch is offered on the standalone page only.
@@ -476,13 +587,19 @@ document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
 (async function init() {
   const meta = await (await fetch('/api/meta')).json();
   const withRef = Object.values(meta.cyberhub).filter(s => s.reference);
-  $('skill-select').innerHTML = withRef.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  withRef.filter(s=>s.standalone).forEach(s=>standaloneSkills.add(s.id));
+  $('skill-select').replaceChildren(...withRef.map(s=>new Option(s.name,s.id)));
   const want = params.get('skill');
-  const pick = withRef.find(s => s.id === want) || withRef[0];
-  if (!pick) { $('err').style.display = 'flex'; $('err').textContent = 'No skill in this hub carries a reference.'; return; }
-  $('skill-select').value = pick.id;
+  const pick = want ? withRef.find(s=>s.id===want) : withRef[0];
+  if (!pick) {
+    $('skill-select').prepend(new Option('Choose a reference…','',true,true));
+    $('skill-select').options[0].disabled=true;
+    loadError(withRef.length ? 'That skill has no reference here. Choose a recording above.' : 'No reference recordings are available.');
+    return;
+  }
+  $('skill-select').value=pick.id;
   await load(pick.id);
-})();
+})().catch(e=>loadError(e.message));
 </script>
 </body>
 </html>

@@ -21,7 +21,6 @@
   .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-2); margin-top: 3px; }
   .viewer .hop { position: absolute; left: 0; top: 50%; z-index: 3; transform: translate(-1px, -50%); width: 18px; height: 34px; display: grid; place-items: center;
     border-radius: 0 9px 9px 0; background: rgb(11 19 16 / .92); border: 1px solid var(--hair-2); border-left: 0; color: var(--ink-3); font: 500 11px var(--mono); pointer-events: none; }
-  .play { min-width: 68px; border-radius: 99px; }
   .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 0; background: var(--ac); }
   .legend i.warn { background: var(--amber); } .legend i.off { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-4); } .legend i.join { width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; }
@@ -48,7 +47,38 @@
   .checks li em { white-space: nowrap; }
   @media (max-width: 1320px) { .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 312px; } #strip { gap: 4px; } .legend .opt { display: none; } }
   @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 300px; } #scope { min-height: 0; } #strip { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); row-gap: 8px; } #scope .pane-h { flex-wrap: wrap; } #strip button.join::after { display: none; } .legend { flex-wrap: wrap; row-gap: 4px; } }
+  .desk #result .verdict { align-items:center; flex-wrap:wrap; gap:8px 14px; margin:18px 0 12px }
+  .desk #result .v2 { flex:1; min-width:110px; padding:0 }
+  .desk #result .v2 b { font-size:15px }
+  .desk #result .big { font-size:39px }
+  .desk #result .say { color:var(--ink-2) }
+  .desk #result .transition { margin:8px 0 18px }
+  .desk #result .transition b { display:block; font-size:14px; margin-bottom:5px; font-weight:560 }
+  #scope .pane-h { flex-wrap:wrap; gap:8px }
+  #scope .legend { gap:10px; font-size:11px }
+  @media(max-width:1080px),(max-height:600px) {
+    .desk #rec,.desk #dex { aspect-ratio:16/10; min-height:210px; max-height:min(50vh,420px) }
+    .desk #rec .name,.desk #dex .name { bottom:9px }
+    .desk #scope .pane-b { flex-basis:auto }
+    .desk #scope .legend { width:100%; white-space:normal }
+    #dex [data-wait]::before { white-space:normal; width:max-content; max-width:80%; text-align:center }
+  }
+  @media(max-width:900px) {
+    #strip { display:flex; overflow-x:auto; padding:3px 12px 8px; scroll-padding-inline:12px }
+    #strip button { width:52px; flex:none }
+    #scope .pane-h { padding-block:9px 6px }
+    #scope canvas { height:96px }
+    .desk #rec,.desk #dex { min-height:180px; aspect-ratio:1.9 }
+    .desk #scope .legend { font-size:10.5px }
+  }
 </style>
+<link rel="stylesheet" href="/assets/recording-pages.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
+<link rel="stylesheet" href="/assets/media-controls.css">
+<script src="/assets/media-controls.js"></script>
 </head>
 <body class="app">
 <main class="desk">
@@ -57,22 +87,22 @@
       <div class="name"><span id="rec-name"></span><small id="rec-sub"></small></div></div>
   </section>
   <section class="pane glass lit viewer" id="dex" aria-label="CyberDex in simulation">
-    <div class="screen" id="s-dex"><div class="tagline" id="dex-tag"></div><button type="button" class="turnhint sm" id="reset" hidden>Reset view</button><span class="hop">→</span>
+    <div class="screen" id="s-dex"><div class="tagline" id="dex-tag"></div><button type="button" class="turnhint sm" id="reset" hidden data-media-action="view" aria-label="Reset view"></button><span class="hop">→</span>
       <div class="name"><span>CyberDex</span><small id="dex-sub"></small></div></div>
   </section>
   <section class="pane glass lit" id="scope" aria-label="Steps of the recording">
     <div class="pane-h">
-      <button type="button" class="primary play" id="play">Play</button>
+      <button type="button" class="primary play" id="play" data-media-action="play" aria-label="Play"></button>
       <span class="count" id="clock"></span>
       <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i></i>passed</span><span><i class="warn"></i>passed by a person, agent reviewed</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>runs on without a reset</span></div>
+      <div class="legend"><span><i></i>automatic pass</span><span><i class="warn"></i>human acceptance</span><span><i class="off"></i>no policy yet</span><span class="opt"><i class="join"></i>no reset</span></div>
     </div>
     <div id="strip" role="group" aria-label="Steps"></div>
     <div class="pane-b"><canvas id="plot"></canvas></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Result">
-    <div class="pane-h"><h3>Trajectory check</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-h"><h3>Step result</h3><span class="sp"></span><span class="count" id="ep"></span></div>
     <div class="pane-b" id="result"></div>
   </aside>
 </main>
@@ -84,12 +114,13 @@ const { el } = Flow, $ = id => document.getElementById(id);
 const plot = $('plot'), ctx = plot.getContext('2d'), NARROW = 480;
 let GL = 118, GR = 104;   // room for the words left and right of the curve; on a phone they go above it
 const { mm } = F501;
-let doc = null, step = null, through = Flow.query.get('step') == null, drag = false;
+let doc = null, step = null, through = Flow.query.get('step') == null || Flow.query.get('sequence') === '1', drag = false;
 
 // The room in 3D follows the clock of the recording.
 let room = null, reel = null;
 async function open() {
   room = await F501.Room($('s-dex'), 'steps');
+  if (!room) delete $('s-dex').dataset.wait;
   reel = F501.Reel([{ host: $('s-rec'), src: n => F501.clip('person', n) }], {
     room, step: n => n,
     onend() { through ? go(reel.key % doc.steps.length + 1) : reel.seek(0); },
@@ -104,58 +135,78 @@ async function go(n) {
   if (await reel.show(n)) reel.prepare(doc.steps[n % doc.steps.length].n);
   draw();
 }
-function setPlaying(on) { reel.play(on); $('play').textContent = on ? 'Pause' : 'Play'; }
+function setPlaying(on) { reel.play(on); StudioMedia.playback($('play'), on); }
 function setThrough(on) { through = on; document.querySelectorAll('#reach button').forEach(b => b.classList.toggle('on', (b.dataset.reach === 'all') === on)); }
 
 function paint() {
   const s = step, tone = F501.tone(s), next = doc.steps[s.n];
   document.body.dataset.step = s.n;
-  history.replaceState(null, '', location.pathname + (through ? '' : '?step=' + s.n));
+  const u = new URL(location.href);
+  u.searchParams.set('step', s.n);
+  if (through) u.searchParams.set('sequence', '1'); else u.searchParams.delete('sequence');
+  if (u.href !== location.href) history.replaceState(history.state, '', u);
+  document.querySelector('#views [data-view="hands"]').href = '/mimic#step-' + s.n;
+  document.querySelector('#views [data-view="chain"]').href = u.href;
+  const bodyTask = doc.body.find(b => b.window_s[0] <= s.window_s[0] && s.window_s[0] < b.window_s[1]);
+  const whole = document.querySelector('#views [data-view="body"]');
+  whole.href = bodyTask ? '/mimic#body-' + bodyTask.id : '/mimic#body';
+  whole.title = bodyTask ? 'Whole-body replay · ' + bodyTask.name : 'Browse whole-body replays';
   document.querySelectorAll('#strip button').forEach(b => { const on = Number(b.dataset.step) === s.n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const strip = $('strip'), selected = strip.querySelector('button.on');
+  if (selected && strip.scrollWidth > strip.clientWidth) {
+    const row = strip.getBoundingClientRect(), box = selected.getBoundingClientRect();
+    if (box.left < row.left || box.right > row.right) strip.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+  }
   $('ep').textContent = `STEP ${s.n} / ${doc.steps.length}`;
   $('rec-name').textContent = `${s.n} · ${s.name}`;
-  $('rec-sub').textContent = `F501 · ${Flow.clock(s.window_s[0])} – ${Flow.clock(s.window_s[1])}`;
+  $('rec-sub').textContent = `${Flow.clock(s.window_s[0])} – ${Flow.clock(s.window_s[1])}`;
   $('dex-tag').replaceChildren(s.policy ? Flow.chip('sim', 'SIMULATION · TRAINED POLICY') : Flow.chip('none', 'PLANNED MOTION · NO POLICY YET'));
-  $('dex-sub').textContent = s.policy ? `the policy trained for this step, frame by frame with the person` : 'the motion the policy was meant to learn, played back';
-  const li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
-  const t = doc.totals, spent = F501.minutes(s.minutes_total), run = doc.joined.runs.find(r => s.n >= r.steps[0] && s.n <= r.steps[1]), under = s.policy && s.error_peak_mm < doc.limit_mm;
+  $('dex-sub').textContent = reel && !room ? 'Still image · 3D replay unavailable' : s.policy ? 'Synchronized replay' : 'Reference motion only';
+  const t = doc.totals, run = doc.joined.runs.find(r => s.n >= r.steps[0] && s.n <= r.steps[1]), under = s.policy && s.error_peak_mm < doc.limit_mm;
   const grams = kg => kg >= 1 ? kg.toFixed(2) + ' kg' : Math.round(kg * 1000) + ' g';
+  const fold = (text, content, id) => el('details', { class: 'fold', id }, [el('summary', { text }), ...content]);
+  const decision = !s.policy ? 'No policy' : s.passed === 'automatic' ? 'Automatic pass' : 'Manual acceptance';
+  const outcome = !s.policy ? 'Only the planned motion is available. No tracking error was measured.'
+    : (under ? 'Within target. ' : 'Over target. ') + 'The ' + s.object + ' should stay within ' + doc.limit_mm + ' mm of its path.'
+      + (under ? '' : ' A person accepted the run. An agent reviewed it later.');
+  const open = new Set([...$('result').querySelectorAll('details[open][id]')].map(d => d.id));
   $('result').replaceChildren(...[
-    el('div', { class: 'verdict' }, s.policy
-      ? [el('div', { class: 'big' }, [mm(s.error_peak_mm), el('small', { text: 'mm' })]), el('div', { class: 'v2' }, [el('b', { style: `color:var(--${tone ? 'amber' : 'ac-hi'})`, text: 'Followed to the end' }), el('span', { text: 'largest error of the ' + s.object })])]
-      : [el('div', { class: 'big', style: 'color:var(--ink-4)', text: '—' }), el('div', { class: 'v2' }, [el('b', { style: 'color:var(--ink-3)', text: 'No policy yet' }), el('span', { text: `${s.rounds.toLocaleString('en')} rounds in the last run, not passed` })])]),
-    s.note ? el('div', { class: 'fact', text: s.note }) : null,
-    s.review ? el('div', { class: 'sec', id: 'review' }, [el('h4', { text: 'Agent review' }), el('p', { class: 'say', text: s.review }), el('p', { class: 'cap', text: F501.PASSED })]) : null,
-    el('div', { class: 'sec' }, [el('h4', { text: 'Against the recording' }), el('ul', { class: 'checks' }, [
-      s.policy ? li(under ? '' : 'warn', under ? `The ${s.object} stays on its path` : `The ${s.object}, over the ${doc.limit_mm} mm limit`, under ? `under ${doc.limit_mm} mm` : mm(s.error_peak_mm) + ' mm') : li('off', `The ${s.object} on its path`, 'nothing to measure'),
-      s.second ? li(s.second.error_peak_mm < doc.limit_mm ? '' : 'warn', `The ${s.second.object}, moved too`, `${mm(s.second.error_peak_mm)} mm off`) : null,
-      next ? li(s.runs_on ? '' : 'off', 'Runs on into step ' + next.n, s.runs_on ? 'no reset' : 'needs a reset') : null,
-      li(s.policy ? tone : 'bad', 'Policy from CyberMimic', !s.policy ? 'not passed' : s.passed === 'automatic' ? 'automatic check' : 'a person, then agent review'),
-      li('off', 'On a real hand', 'the next step')])]),
-    s.break ? el('p', { class: 'cap', text: `The join to step ${next.n} does not hold without a reset: ${s.break}.` }) : null,
-    // Where this step sits in the chain, and the physical parameters its trajectory relies on.
-    el('div', { class: 'sec', id: 'chain' }, [el('h4', { text: 'The chain' }), el('div', { class: 'kvs' }, [
-      el('span', { text: 'Policies' }), el('span', { text: `${t.trained} of ${t.steps} steps` }),
-      el('span', { text: 'Joins that hold' }), el('span', { text: `${t.joins_ok} of ${t.joins}` }),
-      el('span', { text: 'This step' }), el('span', { text: run ? `in one run, steps ${run.steps[0]} – ${run.steps[1]}` : 'on its own' }),
-      el('span', { text: s.policy ? 'Trained' : 'Last training run' }), el('span', { text: spent })])]),
-    el('div', { class: 'sec', id: 'physics' }, [el('h4', { text: 'Physical parameters' }), el('div', { class: 'kvs' }, [
-      el('span', { text: 'Object' }), el('span', { text: s.object }),
-      el('span', { text: 'Mass' }), el('span', { text: grams(s.mass_kg) + ' · assumed' }),
-      el('span', { text: 'Friction' }), el('span', { text: s.friction + ' · assumed' })])]),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/mimic#step-' + s.n, text: s.policy ? 'See how it was trained →' : 'See the training so far →' }),
-    el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:8px', href: '/pinch', text: s.n === 8 ? 'Check the contact in CyberPhysics' : 'See one grasp checked in CyberPhysics' }),
-    Flow.exchange('mimic'),
-    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
-      el('li', { text: (s.policy ? 'Everything on the right is simulated: two CyberDex hands with no arms, one step at a time.' : 'What plays on the right is the planned motion of two CyberDex hands with no arms. No policy and no physics run is behind it.') + ` The ${s.object} weighs ${s.mass_kg * 1000 >= 1000 ? s.mass_kg.toFixed(2) + ' kg' : Math.round(s.mass_kg * 1000) + ' g'} and friction is ${s.friction}; both are assumed.` }),
+    el('h2', { class:'task-title', text:s.name }),
+    el('div', { class:'verdict' }, [
+      s.policy ? el('div', { class:'big' }, [s.error_peak_mm.toFixed(2), el('small', { text:'mm' })]) : null,
+      el('div', { class:'v2' }, [
+        el('b', { style:'color:var(--' + (!s.policy ? 'ink-3' : tone ? 'amber' : 'ac-hi') + ')', text:decision }),
+        el('span', { text:s.policy ? 'Peak error · ' + s.object : s.rounds.toLocaleString('en') + ' training rounds' })])]),
+    el('p', { class:'result-note' + (s.policy && !under ? ' warn' : ''), text:outcome }),
+    s.second ? el('p', { class:'cap', text:'Also tracked · ' + s.second.object + ' ' + mm(s.second.error_peak_mm) + ' mm, no threshold.' }) : null,
+    el('a', { class:'btn btn-primary btn-lg action-link', href:'/mimic#step-' + s.n, text:'View training record →' }),
+    el('div', { class:'transition' }, [
+      el('b', { text:next ? 'To step ' + next.n + ' · ' + (s.runs_on ? 'No reset' : 'Reset needed') : 'End of the recording' }),
+      el('p', { class:'say', text:s.break ? s.break.charAt(0).toUpperCase() + s.break.slice(1) + '.' : run ? 'Steps ' + run.steps[0] + '–' + run.steps[1] + ' ran continuously.' : 'This step ran separately.' })]),
+    s.note || s.review ? fold(s.review ? 'Run notes and agent review' : 'Run notes', [
+      s.note ? el('p', { class:'say', text:s.note }) : null,
+      s.review ? el('p', { class:'cap', text:'Agent review · ' + s.review }) : null], 'review') : null,
+    fold('Continuous runs · ' + t.joins_ok + ' of ' + t.joins + ' transitions', [
+      el('p', { class:'say', text:'The player shows separate clips in order. Continuous trials used a ' + doc.joined.limit_mm + ' mm stopping threshold.' }),
+      run ? el('p', { class:'cap', text:'Steps ' + run.steps.join('–') + ' ran without a reset from ' + run.starts[0] + ' of ' + run.starts[1] + ' starts. Peak error reached ' + run.peak_mm + ' mm from the reference start and ' + run.worst_mm + ' mm at worst.' }) : null], 'chain'),
+    fold('Simulation settings', [el('div', { class:'kvs' }, [
+      el('span', { text:'Object' }), el('span', { text:s.object }),
+      el('span', { text:'Mass' }), el('span', { text:grams(s.mass_kg) + ' · assumed' }),
+      el('span', { text:'Friction coefficient' }), el('span', { text:s.friction + ' · assumed' }),
+      el('span', { text:'Hardware' }), el('span', { text:'Not tested' })])], 'physics'),
+    el('details', { class: 'fold' }, [el('summary', { text: 'How to read the error' }), el('ul', { class: 'plain warn' }, [
+      el('li', { text:'The graph shows the mean distance across tracked points on the object at each frame. The peak is the largest of those values.' }),
+      el('li', { text:s.policy ? 'Two simulated CyberDex hands follow a target path.' : 'The right pane shows the planned reference, without a trained policy.' }),
       s.policy ? el('li', { text: 'The policies were trained on an earlier model of the hand, in which the last link of the thumb is reversed. The hand on show is the current model, with the thumb placed so that it touches the object where it did in the run. The numbers are from the original run.' }) : null,
       s.policy ? el('li', { text: `The simulation runs at ${s.slow === 2 ? 'half' : '1/' + s.slow} the person's speed. It is shown here at the person's speed.` }) : null,
-      el('li', { text: 'The error is the distance between the object and the path the policy was trained to follow, averaged over its key points.' + (s.n === 3 || s.n === 15 ? ' In this step that path differs from the recording.' : '') }),
+      s.n === 3 || s.n === 15 ? el('li', { text:'This target path differs from the recording.' }) : null,
       s.policy ? el('li', { text: 'One run from the start of that path.' + (s.passed === 'automatic' ? ' Early steps passed an earlier, less strict version of the automatic check.' : '') }) : null,
       s.second ? el('li', { text: `The limit is for the ${s.object}. The ${s.second.object} has a path too, and its error is shown without a limit.` }) : null,
-      run ? el('li', { text: `Steps ${run.steps[0]} to ${run.steps[1]} also ran in one go, from ${run.starts[0]} of ${run.starts[1]} starts, and were stopped only above ${doc.joined.limit_mm} mm. Begun at the start of the path, the object was up to ${run.peak_mm} mm off it${run.worst_mm > run.peak_mm ? `; begun at the other starts, up to ${run.worst_mm} mm` : ''}. The number above is from this step alone.` }) : null,
       el('li', { text: 'Things the step does not move are set where the recording has them. They are not simulated. The recording has the glue gun 3 to 5 cm above the table, so it seems to float.' }),
-    ].filter(Boolean))])].filter(Boolean));
+    ].filter(Boolean))]),
+    Flow.exchange('mimic'),
+    el('a', { class:'sub-link', href:'/pinch', text:'View the single-hand Pinch example →' })].filter(Boolean));
+  for (const id of open) if ($(id)) $(id).open = true;
 }
 
 /* ---------- how far the object is from its path, against the limit ---------- */
@@ -166,13 +217,14 @@ function draw() {
   const top = small ? 38 : 16, floor = H - 6, mid = (top + floor) / 2, max = Math.max(14, e ? step.error_peak_mm * 1.15 : 0), x = k => GL + k * (W - GL - GR), y = v => floor - v / max * (floor - top);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, top, W - GL - GR, floor - top);
-  ctx.textAlign = 'left'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#f3f2ec'; ctx.fillText('Object error', 2, small ? 12 : mid - 8);
+  const label = s => window.StudioLocale?.t(s) ?? s;
+  ctx.textAlign = 'left'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#f3f2ec'; ctx.fillText(label('Object error'), 2, small ? 12 : mid - 8);
   ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#8f9b94'; ctx.fillText('0 – ' + Math.round(max) + ' mm', small ? 84 : 2, small ? 12 : mid + 9);
   if (e) {
     const ly = y(doc.limit_mm);
     ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(GL, ly); ctx.lineTo(W - GR, ly); ctx.stroke(); ctx.setLineDash([]);
     // The label stands above the line, at the first place where the curve stays under it.
-    const word = `limit ${doc.limit_mm} mm`, w = ctx.measureText(word).width, gap = 4 + (W - GL - GR) / (e.length - 1), free = k => !e.some((v, i) => v >= doc.limit_mm && x(i / (e.length - 1)) > k - gap && x(i / (e.length - 1)) < k + w + gap);
+    const word = label(`limit ${doc.limit_mm} mm`), w = ctx.measureText(word).width, gap = 4 + (W - GL - GR) / (e.length - 1), free = k => !e.some((v, i) => v >= doc.limit_mm && x(i / (e.length - 1)) > k - gap && x(i / (e.length - 1)) < k + w + gap);
     let lx = GL + 8; while (lx + w < W - GR && !free(lx)) lx += 4;
     ctx.fillStyle = '#f0c35a'; ctx.fillText(word, lx + w < W - GR ? lx : GL + 8, ly - 9);
     const line = () => { ctx.beginPath(); e.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](x(i / (e.length - 1)), y(v))); };
@@ -182,20 +234,21 @@ function draw() {
     ctx.beginPath(); ctx.arc(x(f), y(now), 4, 0, 7); ctx.fillStyle = 'rgb(64 208 232)'; ctx.fill();
     ctx.textAlign = 'right'; ctx.font = '500 15px "JetBrains Mono", monospace'; ctx.fillStyle = now < doc.limit_mm ? '#f3f2ec' : '#f0c35a'; ctx.fillText(mm(now) + ' mm', W - 2, small ? 12 : mid);
   } else {
-    ctx.textAlign = 'center'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.fillText('No policy yet, so there is no error to measure', (GL + W - GR) / 2, mid);
+    ctx.textAlign = 'center'; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.fillText(label('No policy · error unavailable'), (GL + W - GR) / 2, mid);
   }
   ctx.fillStyle = '#f3f2ec'; ctx.fillRect(x(f) - .75, top - 6, 1.5, floor - top + 6); ctx.beginPath(); ctx.arc(x(f), top - 7, 3.5, 0, 7); ctx.fill();
   $('clock').textContent = Flow.clock(step.window_s[0] + f * (step.window_s[1] - step.window_s[0]));
 }
+addEventListener('studio-language', draw);
 function tick() { reel.tick(); if (room) $('reset').hidden = !room.turned; if (reel.playing) draw(); requestAnimationFrame(tick); }
 
 $('reset').onclick = () => room.reset();
 $('play').onclick = () => { if (reel) setPlaying(!reel.playing); };
 // Space plays and pauses. A button that was clicked would keep the focus and take the key for itself.
 addEventListener('click', e => { const b = e.detail && e.target.closest && e.target.closest('button'); if (b) b.blur(); });
-document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { reel.rate(Number(b.dataset.rate)); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); });
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { if (!reel) return; reel.rate(Number(b.dataset.rate)); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); });
 const at = e => { const box = plot.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - box.left - GL) / (box.width - GL - GR))); };
-plot.addEventListener('pointerdown', e => { plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); reel.seek(at(e)); draw(); });
+plot.addEventListener('pointerdown', e => { if (!reel) return; plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); reel.seek(at(e)); draw(); });
 plot.addEventListener('pointermove', e => { if (drag) { reel.seek(at(e)); draw(); } });
 plot.addEventListener('pointerup', () => { drag = false; });
 $('s-rec').addEventListener('seeked', () => draw(), true);
@@ -206,11 +259,11 @@ addEventListener('keydown', e => {
 });
 new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
 
-const reach = el('div', { class: 'seg', id: 'reach', title: 'Repeat the step on show, or play the recording from step to step' }, [
-  el('button', { type: 'button', 'data-reach': 'all', text: 'All steps' }), el('button', { type: 'button', 'data-reach': 'one', text: 'This step' })]);
+const reach = el('div', { class: 'seg', id: 'reach', title: 'Play clips in order or loop the current step' }, [
+  el('button', { type: 'button', 'data-reach': 'all', text: 'Play in order' }), el('button', { type: 'button', 'data-reach': 'one', text: 'Loop step' })]);
 reach.querySelectorAll('button').forEach(b => b.onclick = () => { setThrough(b.dataset.reach === 'all'); if (step) paint(); });
 Flow.header('mimic', { kind: 'stage' }, { view: 'chain', tools: [reach] });
-const status = Flow.status('CyberMimic · Chain');
+const status = Flow.status('Loading hand replays…', []);
 (async () => {
   doc = await F501.load();
   if (!doc) $('result').replaceChildren(el('div', { class: 'err', text: 'The steps of the recording are not in this package.' }));
@@ -218,7 +271,7 @@ const status = Flow.status('CyberMimic · Chain');
     const t = doc.totals;
     $('strip').replaceChildren(...doc.steps.map(s => el('button', { type: 'button', 'data-step': s.n, class: F501.tone(s) + (s.runs_on ? ' join' : ''), title: `${s.n} · ${s.name}`, 'aria-label': `Step ${s.n}: ${s.name}`,
       onclick: () => { setThrough(false); go(s.n).then(() => { if (reel && !reel.playing) setPlaying(true); }); } }, [el('span', { class: 'th', style: `background-image:url(${F501.still('robot', s.n)})` }), el('small', { text: s.n })])));
-    status.set(`${t.steps} steps of one recording · ${t.trained} with a trained policy · ${t.joins_ok} of ${t.joins} joins run on without a reset`);
+    status.set(`${t.trained} policies in ${t.steps} steps · Select a thumbnail to loop a step.`);
     setThrough(through);
     const n = Number(Flow.query.get('step'));
     go(doc.steps[n - 1] ? n : 1);

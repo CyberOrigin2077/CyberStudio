@@ -330,12 +330,12 @@ class Site:
             side.append(f'<p class="group">{e(s["title"])}</p><ul>')
             for p in (q for q in self.pages if q.section == s["title"] and not q.parent):
                 here = p is page or page.parent is p
-                side.append(f'<li><a href="{page.to(p)}"{CURRENT_PAGE if p is page else ""}>{e(p.nav)}</a>')
+                side.append(f'<li><a data-guide-key="{e(p.out[:-len("index.html")].rstrip("/"))}" data-label="{e(p.nav)}" data-no-i18n href="{page.to(p)}"{CURRENT_PAGE if p is page else ""}>{e(p.nav)}</a>')
                 if p.children and here:
                     # The modules of a folder sit under it, one step in, with the name they have inside it.
                     names = {c.nav for c in p.children}
                     above = lambda c: [u for u in (c.nav.rsplit(".", k)[0] for k in range(1, c.nav.count(".") + 1)) if u in names]
-                    side.append('<ul class="sub">' + "".join(
+                    side.append('<ul class="sub" data-no-i18n>' + "".join(
                         f'<li style="--d:{len(above(c))}"><a href="{page.to(c)}"{CURRENT_PAGE if c is page else ""}>{e(c.nav[len(above(c)[0]) + 1:] if above(c) else c.nav)}</a></li>'
                         for c in p.children) + "</ul>")
                 side.append("</li>")
@@ -344,7 +344,7 @@ class Site:
         chips = "".join(f'<span class="chip"><b>{label}</b> {Renderer.plain(page.meta[key])}</span>'
                         for key, label in (("time", "Time"), ("needs", "Needs"), ("evidence", "Evidence")) if page.meta.get(key))
         crumb = e(page.section) + (f' <span>/</span> <a href="{page.to(page.parent)}">{e(page.parent.nav)}</a>' if page.parent else "")
-        pager = "".join(f'<a class="{cls}" href="{page.to(p)}"><span>{word}</span><b>{e(p.nav)}</b></a>' if p else "<i></i>"
+        pager = "".join(f'<a class="{cls}" href="{page.to(p)}"><span>{word}</span><b data-guide-key="{e(p.out[:-len("index.html")].rstrip("/"))}" data-no-i18n data-label="{e(p.nav)}">{e(p.nav)}</b></a>' if p else "<i></i>"
                         for p, cls, word in ((before, "prev", "Previous"), (after, "next", "Next")))
         source = page.meta.get("source") or page.src
         shown = f'<a href="{self.repo}/blob/{self.branch}/{source}">{e(source)}</a>' if (REPO / source).is_file() else e(page.meta.get("made", "written from the code when the manual is built"))
@@ -360,17 +360,23 @@ class Site:
             opener = f'<p class="go"><span>The screen <code>{e(route)}</code> opens in the local app only.</span></p>'
         else:
             opener = ""
+        # Only the local application supplies the shared language switcher.
+        locale_assets = """<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-manual.js"></script>""" if self.app == "../" and not self.static else ""
         return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(strip_tags(Renderer.plain(page.title)))} · {e(self.config["title"])}</title>
+<title data-no-i18n>{e(strip_tags(Renderer.plain(page.title)))} · {e(self.config["title"])}</title>
 <meta name="description" content="{e(strip_tags(Renderer.plain(summary)), quote=True)}">
 <link rel="icon" href="{root}assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="{root}assets/manual.css">
+{locale_assets}
 </head>
-<body data-root="{root}">
+<body data-root="{root}" data-manual-path="{e(page.out[:-len('index.html')].rstrip('/'))}">
 <a class="skip" href="#content">Skip to the page</a>
 <header class="top">
   <button type="button" id="menu" aria-label="Contents" aria-expanded="false" aria-controls="side"><span></span></button>
@@ -385,17 +391,21 @@ class Site:
   <main id="content">
     <article class="{e(page.meta.get("kind", "page"))}">
       <p class="crumb">{crumb}</p>
-      <h1>{Renderer.plain(page.title)}</h1>
+      <h1 id="manual-title" data-no-i18n>{Renderer.plain(page.title)}</h1>
+      <section id="manual-guide" lang="zh-CN" data-no-i18n hidden></section>
+      <button type="button" id="manual-toggle" aria-controls="manual-original" aria-expanded="false" hidden data-no-i18n>展开英文原文</button>
+      <div id="manual-original" lang="en" data-no-i18n>
       {f'<p class="lede">{Renderer.plain(summary)}</p>' if summary else ""}
       {f'<div class="chips">{chips}</div>' if chips else ""}
       {opener}
       {page.html}
+      </div>
       <nav class="pager" aria-label="Previous and next page">{pager}</nav>
       <footer><p>From a real recording, through simulation, to a real hand. Today the robot side of CyberStudio runs in simulation.</p>
       <p>Source of this page: {shown} · CyberStudio {e(self.stats.get("version", ""))}</p></footer>
     </article>
   </main>
-  <aside class="toc" aria-label="On this page">{f'<p>On this page</p><ul>{toc}</ul>' if len(page.toc) > 1 else ""}</aside>
+  <aside class="toc" aria-label="On this page">{f'<p>On this page</p><ul data-no-i18n>{toc}</ul>' if len(page.toc) > 1 else ""}</aside>
 </div>
 <div id="search" hidden><div class="box" role="dialog" aria-label="Search the manual"><input type="search" id="q" placeholder="Search tools, commands, functions, pages" autocomplete="off" spellcheck="false"><ol id="hits"></ol><p class="hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p></div></div>
 <div id="zoom" hidden></div>

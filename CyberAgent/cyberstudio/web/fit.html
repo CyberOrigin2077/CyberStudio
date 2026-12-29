@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="/assets/physics-pane.js"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
@@ -49,16 +50,24 @@
   .param .v em { font-style: normal; font-size: 13px; color: var(--ink-4); }
   .param p { margin: 7px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-4); }
   @media (max-width: 1080px), (max-height: 600px) { #mappane { min-height: 520px; } .delta { grid-template-columns: 1fr; } }
+  #cells button { padding: 0; cursor: pointer; }
+  #mappane .pane-h { height:auto; flex-wrap:wrap; gap:10px; }
+  @media(max-width:720px){#mappane { overflow:auto; } #map{ min-width:570px; } #layers button {font-size:11px; padding-inline:6px;} .legend{gap:9px;font-size:11px;}}
 </style>
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-physics.js"></script>
+<link rel="stylesheet" href="/assets/physics-pane.css">
 </head>
 <body class="app">
 <main class="desk">
   <section class="pane glass lit stagepane" id="mappane" aria-label="Parameter map">
     <div class="pane-h">
-      <h3>Parameter map</h3>
-      <div class="seg" id="layers"><button type="button" data-layer="carried_share" class="on">Carried</button><button type="button" data-layer="agreement">Contact agreement</button><button type="button" data-layer="object_error_mm">Object error</button></div>
+      <h3>Mass and friction</h3>
+      <div class="seg" id="layers"><button type="button" data-layer="carried_share" class="on">Passes</button><button type="button" data-layer="agreement">Contact agreement</button><button type="button" data-layer="object_error_mm">Object error</button></div>
       <span class="sp"></span>
-      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>hand model</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span title="The lowest friction from which most starts are carried, there and at every higher value. No bar where the grid has no such value."><i class="bar"></i>friction needed at this mass</span></div>
+      <div class="legend"><span><i style="box-shadow:inset 0 0 0 2px var(--red)"></i>default</span><span><i style="box-shadow:inset 0 0 0 2px var(--ac-hi)"></i>fitted</span><span title="The lowest friction where most replays pass, there and at every higher value. No bar where the grid has no such value."><i class="bar"></i>friction needed at this mass</span></div>
     </div>
     <div id="map">
       <div class="ax-y" id="ax-y"></div><div id="cells"></div>
@@ -66,20 +75,21 @@
     </div>
   </section>
   <section class="pane glass lit" id="dock" aria-label="Before and after">
-    <div class="pane-h"><h3>Hand model against fit</h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
+    <div class="pane-h"><h3>Default → Fitted</h3><span class="sp"></span><span class="count" id="dock-note"></span></div>
     <div class="delta" id="delta"></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Fit">
-    <div class="pane-h"><h3 id="insp-title">Fitted to the recording</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-h"><h3 id="insp-title">One grasp · 9 starts</h3><span class="sp"></span><span class="count" id="ep"></span></div>
     <div class="pane-b" id="inspb"></div>
   </aside>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/physics/study-details.js"></script>
 <script>
-const { el, chip } = Flow;
-let fit = null, layer = 'carried_share', held = null;
+const { el } = Flow;
+let fit = null, layer = 'carried_share', held = null, locked = null;
 const LAYER = {
-  carried_share: { tone: '--ac-rgb', v: x => x, text: (x, n) => Math.round(x * n) + '/' + n, what: n => `starts out of ${n} in which the piece is still in the hand at the recorded release` },
+  carried_share: { tone: '--ac-rgb', v: x => x, text: (x, n) => Math.round(x * n) + '/' + n, what: n => `passes out of ${n} starts. Select a cell to keep its values` },
   agreement: { tone: '159 198 232', v: x => Math.max(0, (x - .78) / .2), text: x => x.toFixed(2), what: () => 'share of the time the simulated pads agree with the glove, mean over the starts' },
   object_error_mm: { tone: '--red-rgb', v: x => Math.min(1, x / 110), text: x => x > 999 ? '>1 m' : Math.round(x), what: () => 'distance in mm between the piece and where the recording has it while held, mean over the starts' },
 };
@@ -93,7 +103,7 @@ function drawMap() {
     const x = g[layer][r][c], need = fit.needed_pad_friction[String(masses[r])];
     const cls = ['cell', mu === fit.baseline.pad_friction && masses[r] === fit.baseline.mass_kg ? 'model' : '', mu === fit.fitted.pad_friction && masses[r] === fit.fitted.mass_kg ? 'fitted' : '',
       need === mu ? 'need' : '', L.v(x) < .12 ? 'dim' : '', held && held[0] === r && held[1] === c ? 'on' : ''].join(' ');
-    return el('div', { class: cls, style: `--tone:${tone};--v:${L.v(x).toFixed(3)}`, text: L.text(x, g.starts), onmouseenter: () => pick(r, c), onclick: () => pick(r, c) });
+    return el('button', { type: 'button', class: cls, 'aria-label': grams(masses[r]) + ', friction ' + mu + ', ' + L.text(x, g.starts), style: `--tone:${tone};--v:${L.v(x).toFixed(3)}`, text: L.text(x, g.starts), onmouseenter: () => pick(r, c), onclick: () => { locked = [r, c]; pick(r, c); saveSelection(); } });
   })));
   const ay = document.getElementById('ax-y'), ax = document.getElementById('ax-x');
   ay.style.gridTemplateRows = cells.style.gridTemplateRows; ax.style.gridTemplateColumns = cells.style.gridTemplateColumns;
@@ -102,17 +112,32 @@ function drawMap() {
   document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('on', b.dataset.layer === layer));
   bar.set(`${fit.rollouts} replays in ${fit.seconds} s on CPU · each cell: ${L.what(g.starts)}`);
 }
-function pick(r, c) { held = [r, c]; drawMap(); drawCell(); }
+function saveSelection() {
+  const url = new URL(location.href);
+  if (locked) {
+    url.searchParams.set('mass', fit.grid.mass_kg[locked[0]]);
+    url.searchParams.set('mu', fit.grid.pad_friction[locked[1]]);
+  }
+  url.searchParams.set('layer', layer);
+  history.replaceState(history.state, '', url);
+}
+function pick(r, c) {
+  held = r == null ? null : [r, c];
+  const y = fit.grid.mass_kg.length - 1 - r, cols = fit.grid.pad_friction.length;
+  for (const [selector, active] of [['#cells button', y * cols + c], ['#ax-y span', y], ['#ax-x span', c]])
+    document.querySelectorAll(selector).forEach((node, i) => node.classList.toggle('on', !!held && i === active));
+  drawCell();
+}
 
 function drawCell() {
   const g = fit.grid, [r, c] = held || [g.mass_kg.indexOf(fit.fitted.mass_kg), g.pad_friction.indexOf(fit.fitted.pad_friction)], n = g.starts;
   const box = document.getElementById('cell');
   if (!box) return;
   const isModel = g.pad_friction[c] === fit.baseline.pad_friction && g.mass_kg[r] === fit.baseline.mass_kg, isFit = g.pad_friction[c] === fit.fitted.pad_friction && g.mass_kg[r] === fit.fitted.mass_kg;
-  box.replaceChildren(el('h4', { text: 'This cell' + (isModel ? ' · hand model' : isFit ? ' · fitted' : '') }), el('div', { class: 'kvs' }, [
+  box.replaceChildren(el('h4', { text: (locked && r === locked[0] && c === locked[1] ? 'Selected' : held ? 'Preview' : 'Reference') + (isModel ? ' · hand model' : isFit ? ' · fitted' : '') }), el('div', { class: 'kvs' }, [
     el('span', { text: 'Fingertip friction' }), el('span', { text: g.pad_friction[c].toFixed(1) }),
     el('span', { text: 'Object mass' }), el('span', { text: grams(g.mass_kg[r]) }),
-    el('span', { text: 'Carried' }), el('span', { text: `${Math.round(g.carried_share[r][c] * n)} of ${n} starts` }),
+    el('span', { text: 'Passed' }), el('span', { text: `${Math.round(g.carried_share[r][c] * n)} of ${n} starts` }),
     el('span', { text: 'Lifted' }), el('span', { text: `${Math.round(g.lifted_share[r][c] * n)} of ${n} starts` }),
     el('span', { text: 'Contact agreement' }), el('span', { text: g.agreement[r][c].toFixed(3) }),
     el('span', { text: 'Object error' }), el('span', { text: g.object_error_mm[r][c] > 999 ? 'over 1 m, thrown clear' : g.object_error_mm[r][c].toFixed(1) + ' mm' }),
@@ -121,35 +146,40 @@ function drawCell() {
 
 function drawSide() {
   const b = fit.baseline, f = fit.fitted, n = fit.grid.starts, rep = fit.replay;
-  document.getElementById('ep').textContent = fit.episode;
-  document.getElementById('dock-note').textContent = `same reference, same ${n} starts, object mass ${grams(f.mass_kg)}`;
+  document.getElementById('ep').textContent = 'Pinch';
+  document.getElementById('dock-note').textContent = `Mean over ${n} starts · ${grams(f.mass_kg)}`;
   const d = (title, before, after, unit, note) => el('div', { class: 'd' }, [el('h5', { text: title }), el('div', {}, [el('s', { text: before }), el('em', { text: '→' }), el('b', { text: after }), unit ? el('em', { text: unit }) : null]), el('p', { text: note })]);
   document.getElementById('delta').replaceChildren(
-    d('Carried', Math.round(b.carried_share * n) + '/' + n, Math.round(f.carried_share * n) + '/' + n, 'starts', `friction ${b.pad_friction} → ${f.pad_friction}. The ${n - Math.round(f.carried_share * n)} starts still lost are left for a policy.`),
-    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `mean over the starts. From the start of its path alone it is ${rep.agreement.toFixed(2)}.`),
-    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `mean over the starts while held. From the start of its path alone it is ${rep.object_error_mm.mean_while_held} mm.`));
+    d('Replay pass', Math.round(b.carried_share * n) + '/' + n, Math.round(f.carried_share * n) + '/' + n, 'starts', `Fingertip friction ${b.pad_friction} → ${f.pad_friction}`),
+    d('Contact agreement', b.agreement.toFixed(2), f.agreement.toFixed(2), '', `Original start · ${rep.agreement.toFixed(2)}`),
+    d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `Original start · ${rep.object_error_mm.mean_while_held} mm while held`));
   const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
   document.getElementById('inspb').replaceChildren(
-    el('div', { class: 'chips' }, [chip('sim', 'FIT IN SIMULATION'), chip('real', 'TO 1 RECORDING'), chip('none', 'REAL PADS: TO BE MEASURED')]),
-    el('p', { class: 'say', style: 'margin-top:14px', text: 'The reference is replayed over a grid of fingertip friction and object mass. What the recording can check is kept as the score: the piece is carried, and the pads touch when the glove says.' }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Parameters' }), el('div', { class: 'params' }, fit.parameters.map(p => el('div', { class: 'param' + (p.fitted != null ? ' hit' : '') }, [
+    el('p', { class: 'say', text: `At the assumed ${grams(f.mass_kg)}, raising friction from ${b.pad_friction} to ${f.pad_friction} increased passes from ${Math.round(b.carried_share*n)} to ${Math.round(f.carried_share*n)} of ${n}. This estimates a lower bound for one grasp.` }),
+    el('p', { class: 'cap', text: 'Rows show mass. Columns show fingertip friction. Higher friction resists slipping. Select a cell to inspect the results.' }),
+    el('div', { class: 'sec', id: 'cell' }),
+    el('a', { class: 'btn btn-primary', style: 'display:block;text-align:center;margin-top:14px', href: '/pinch?fit=1', text: 'Watch fitted replay · ' + grams(f.mass_kg) + ' · friction ' + f.pad_friction }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What counts as a pass?' }),el('p',{class:'cap',text:'The hand repeats the transferred motion without policy corrections. Lift at least half the recorded height, miss by at most 30 mm at release and finish within 40 mm in XY. These checks differ from the policy tests.'})]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Model parameters and sources' }), el('div', { class: 'params' }, fit.parameters.map(p => el('div', { class: 'param' + (p.fitted != null ? ' hit' : '') }, [
       el('div', { class: 'h' }, [el('b', { text: p.name }), el('span', { text: p.identified })]),
       el('div', { class: 'v' }, p.fitted != null ? [el('s', { text: unit(p)(p.model_value) }), el('em', { text: '→' }), '≥ ' + unit(p)(p.fitted)] : [unit(p)(p.model_value), el('em', { text: 'kept' })]),
       el('p', { text: `${p.model_source[0].toUpperCase() + p.model_source.slice(1)}. ${p.note[0].toUpperCase() + p.note.slice(1)}.` })])))]),
-    el('div', { class: 'sec', id: 'cell' }),
-    Flow.exchange('physics'),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: '/pinch?fit=1', text: 'Watch the replay at the fitted friction →' }),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Good to know' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
+    PhysicsDetails('Recording details',[['Replay count',fit.rollouts]]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Related tools' }), Flow.exchange('physics')]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Fit limitations' }), el('ul', { class: 'plain warn' }, fit.limits.map(t => el('li', { text: t })))]));
   drawCell();
 }
 
-document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { layer = b.dataset.layer; drawMap(); });
-document.getElementById('cells').addEventListener('mouseleave', () => { held = null; drawMap(); drawCell(); });
-Flow.header('physics', { kind: 'warn', text: 'FIT IN SIMULATION · TO ONE RECORDING' }, { view: 'fit' });
-const bar = Flow.status('CyberPhysics · Fit');
+document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { if (!fit) return; layer = b.dataset.layer; drawMap(); saveSelection(); });
+document.getElementById('cells').addEventListener('mouseleave', () => { if (fit) pick(...(locked || [])); });
+Flow.header('physics', { kind: 'warn', text: 'SIMULATED REPLAY' }, { view: 'fit' });
+const bar = Flow.status('CyberPhysics · Fit',[]);
 (async () => {
   try {
     fit = await Flow.json('/assets/scribe/scribe-fit.json');
+    if (Object.hasOwn(LAYER, Flow.query.get('layer'))) layer = Flow.query.get('layer');
+    const r = fit.grid.mass_kg.indexOf(parseFloat(Flow.query.get('mass'))), c = fit.grid.pad_friction.indexOf(parseFloat(Flow.query.get('mu')));
+    if (r >= 0 && c >= 0) held = locked = [r, c];
     drawSide(); drawMap();
   } catch (e) {
     document.getElementById('map').replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;grid-row:1/-1' }, [el('b', { text: 'No fit yet' }), el('p', { text: 'The friction of this grasp has not been fitted yet. ' + String(e.message || e) })]));

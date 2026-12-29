@@ -137,7 +137,16 @@ class ScreenTests(unittest.TestCase):
 
     def test_the_screen_and_the_level_are_served(self):
         with urllib.request.urlopen(self.base + "/play", timeout=20) as res:
-            self.assertIn(b"CyberStudio \xc2\xb7 CyberPhysics \xc2\xb7 Play", res.read())
+            self.assertIn(b'src="/assets/physics-desk.js"', res.read())
+        with urllib.request.urlopen(self.base + "/_physics/play", timeout=20) as res:
+            page = res.read().decode("utf-8")
+        self.assertIn("<title>Play · Pinch | CyberStudio</title>", page)
+        self.assertIn('src="/assets/physics-pane.js"', page)
+        self.assertIn("PinchUI.mount('play')", page)
+        # Play names the successful verdict by its standard placement radius.
+        self.assertIn("c.ok ? 'PASSED · 40 mm'", page)
+        for words in ("NOT LIFTED", "NOT CARRIED", "TURNED IN THE FINGERS", "NOT AT REST AT THE END", "NOT SET DOWN IN PLACE"):
+            self.assertIn(f"'{words}'", page)
         status, level = _env.http_json(self.base + "/api/play/level")
         self.assertEqual((status, level["id"], level["physics_available"], level["runs"]), (200, "pinch", PHYSICS, []))
         self.assertEqual([e["id"] for e in level["examples"]], ["random-search"])
@@ -286,7 +295,15 @@ class RolloutTests(unittest.TestCase):
         self.assertEqual((out["points"], out["of"], out["evidence"], out["reference_alone_points"]), (self.starter["points"], 63, "physics_rollout", self.level.doc["baseline"]["points"]))
         self.assertEqual(([len(row) for row in out["grid"]], out["cells"]), ([9] * 7, 63))
         self.assertIn(f"/play?run={self.got['run']}", out["watch"])
-        self.assertEqual([p.name for p in home.iterdir()], ["play"])
+        # Scoring now indexes the certificate too. Neither action creates a body.
+        self.assertEqual(sorted(p.name for p in home.iterdir()), ["experiments", "play"])
+        self.assertFalse((home / "workspaces").exists())
+        records = list((home / "experiments" / "records").glob("*.json"))
+        self.assertEqual(len(records), 1)
+        record = json.loads(records[0].read_text(encoding="utf-8"))
+        self.assertEqual(record["run_id"], self.got["run"])
+        self.assertEqual(["".join("#" if ok else "." for ok in row) for row in record["score"]["grid"]], out["grid"])
+        self.assertEqual(record["agent"]["model"], "model-x")
 
 
 @unittest.skipUnless(PHYSICS, NEEDS)
@@ -376,11 +393,6 @@ class ClipTests(unittest.TestCase):
         self.assertIn("turns 48 degrees in the fingers (the limit is 30)", turned[1])
         self.assertEqual(self.clip._words({**cell, "lifted": False}, checks)[0], "NOT LIFTED")
         self.assertEqual(self.clip._words({**cell, "ok": True}, checks)[0], "CARRIED AND SET DOWN")
-        # the same words as the replay page
-        page = (WEB_ROOT / "play.html").read_text(encoding="utf-8")
-        for words in ("CARRIED AND SET DOWN", "NOT LIFTED", "NOT CARRIED", "TURNED IN THE FINGERS", "NOT AT REST AT THE END", "NOT SET DOWN IN PLACE"):
-            self.assertIn(f"'{words}'", page)
-
     def test_the_command_line_and_the_agent_record_into_the_home_folder(self):
         home = Path(tempfile.mkdtemp(prefix="cyberstudio-clip-cli-"))
         policy = home / "policy.json"

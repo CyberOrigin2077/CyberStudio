@@ -242,7 +242,7 @@ The whole plan, with what makes each item done and how a number is allowed to mo
 
 ## What you can do today
 
-The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 28 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
+The repository holds three things: the flow as screens, the agent side (a command line, an MCP server with 30 tools, a practice loop, an arena, a physics level and the hand attributes), and CyberMimic, the training code. The first two run on a laptop with Python 3.9 or newer. The third needs Linux and an NVIDIA GPU.
 
 | You want to | Start here | It needs |
 |---|---|---|
@@ -1033,7 +1033,7 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 ### Tools and commands
 
 <details>
-<summary><b>The 28 MCP tools</b></summary>
+<summary><b>The 30 MCP tools</b></summary>
 
 | Tool | What it does |
 |---|---|
@@ -1065,6 +1065,8 @@ For an agent that has a shell and its own chat, memory and schedule, [`skills/cy
 | `keep_physics_version` | Keep the version a task found, or go back one, when the person says so. A version that is no better is refused |
 | `pack_physics_challenge` | Export one result as a challenge package, a file on this machine. Nothing is sent |
 | `check_physics_challenge` | Check a package someone handed over: read it, and play it again here when asked. Nothing in it is executed |
+| `list_experiments` | Find saved local experiments by task or search text. Returns up to 20 records by default |
+| `get_experiment` | Read one experiment by its exact name from the list without calling a model or running a simulation |
 
 The thirteen physics tools do not use a body. The ones that simulate need `numpy` and `mujoco` in the Python that runs the server, and say so when they are missing.
 
@@ -1121,7 +1123,7 @@ Slash commands run the same things as the command line (`/status`, `/skills`, `/
 
 | Address | What it answers |
 |---|---|
-| `/mcp` | The 28 tools over HTTP, one JSON reply per request |
+| `/mcp` | The 30 tools over HTTP, one JSON reply per request |
 | `GET /api/flow` | How the run stands at each module, and what CyberPhysics and CyberMimic exchange |
 | `GET /api/memory` | The deposits of CyberMemory that validate, and the problems of those that do not |
 | `GET /api/physics/parameters`, `/api/physics/objects` | The ledger and the scene downloads |

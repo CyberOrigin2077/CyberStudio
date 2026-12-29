@@ -64,19 +64,7 @@
   }
   .msg.user { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hair); align-self: flex-end; max-width: 88%; border-top-right-radius: 4px; }
   .msg-head { font: 500 10px var(--mono); color: var(--ink-4); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
-  /* A challenge of the physics level that a link carried here. It is another task than the one this bench drives. */
-  .carried { flex: none; margin: 10px 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgb(var(--amber-rgb) / .36); background: rgb(var(--amber-rgb) / .07); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
-  .carried[hidden] { display: none; }
-  .carried h5 { margin: 0 0 4px; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
-  .carried b { font: 500 11px var(--mono); color: var(--ink); }
-  .carried p { margin: 4px 0 0; }
-  .carried a { color: var(--ac-hi); text-decoration: underline; text-underline-offset: 3px; margin-right: 12px; white-space: nowrap; }
   .chat-hint { padding: 8px 12px 0; font-size: 11px; color: var(--ink-4); border-top: 1px solid var(--hair); }
-  .carried-next { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--amber-rgb) / .22); }
-  .carried-next:empty { display: none; }
-  .carried-next p { margin: 0 0 6px; }
-  .carried-next .row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .carried-next button { font-size: 11.5px; padding: 4px 10px; border-radius: 7px; }
   .connect-check { margin: 0 0 10px; padding: 9px 10px; border: 1px solid var(--hair); border-radius: 9px; background: var(--well); font-size: 12px; line-height: 1.5; color: var(--ink-3); }
   .connect-check .top { display: flex; align-items: center; gap: 10px; }
   .connect-check .top b { color: var(--ink); font-weight: 600; }
@@ -347,18 +335,61 @@
   .lr-switch { display: flex; gap: 3px; }
   .lr-switch button { padding: 1px 7px; font: 500 10px var(--mono); border-radius: 5px; }
   @media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } .stage-now { transition: none; } }
+  /* On compact screens place the two panels below the preview. */
+  #file-state { margin:3px 12px 6px; font-size:12px; color:var(--ink-3); }
+  #file-state[data-dirty="true"] {color:var(--amber);}
+  #bench-links { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; padding:9px 11px; }
+  #report-preview {white-space:pre-wrap;overflow:auto;max-height:46vh;line-height:1.55;margin:14px 0;}
+  .viewbar .vb-tools { flex-wrap:wrap; }
+  .viewbar .hdr-actions { flex-wrap:wrap; max-width:100%; }
+  .viewbar #btn-real-eval,.viewbar #btn-guide { display:inline-flex; }
+  .dock-group { flex-wrap:wrap; justify-content:center; }
+  .bench-secondary {border-top:1px solid var(--hair-2);padding-top:9px;flex:none;}
+  .bench-secondary summary {cursor:pointer;color:var(--ink-2);font-size:13px;padding:5px 2px;}
+  .bench-secondary summary:hover {color:var(--ac-hi);}
+  .bench-secondary .card {margin-top:8px;}
+  #bench-links {justify-content:space-evenly;}
+  #bench-links a {font-size:12px;}
+  #chat-list details > summary {cursor:pointer;color:var(--ac-hi);margin-top:5px;}
+  .guide .guide-foot {display:none;}
+  @media(max-width:1000px) {
+    body.shell:not(.pinch-workspace) > .app {overflow:auto;}
+    .app main {position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .app .stage-wrap {position:relative;order:-1;grid-column:1/-1;min-height:540px;}
+    .app .col,.app .col:last-child {position:relative;inset:auto;width:auto;height:560px;min-width:0;}
+    .app .stage-bottom,.app .stage-hud-top {left:8px;right:8px;}
+    .app .hud-title {flex-wrap:wrap;}
+  }
+  @media(max-width:650px) {
+    .app main {grid-template-columns:100%;}
+    .app .stage-hud-top .hud-pill:last-child {display:none;}
+    .app .stage-wrap {min-height:600px;}
+    .app .stage-dock {gap:6px;}
+    .app .dock-btn {font-size:11px;padding:5px 7px;}
+    .app .stage-strip {overflow-x:auto;}
+  }
 </style>
+<link rel="stylesheet" href="/assets/workspace-task.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-workspace.js"></script>
+<script src="/assets/experiments.js"></script>
 </head>
 <body class="shell">
+<script>
+const isPinchWorkspace = ['c','experiment'].some(k=>new URLSearchParams(location.search).has(k));
+if (isPinchWorkspace) document.body.classList.add('pinch-workspace');
+</script>
 <div id="bench-tools">
-  <div class="body-switcher" data-i18n-title="body.tip" title="The body you are working with: a pair of virtual robot hands with its own memory and skills.">
+  <div class="body-switcher" data-i18n-title="body.tip" title="Virtual hands with saved memory and skills.">
     <span class="status-dot"></span>
-    <span class="body-meta"><strong id="hdr-body-name">Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
+    <span class="body-meta"><strong id="hdr-body-name" data-no-i18n>Adam</strong><span class="body-detail" data-i18n="body.detail"> · 2 × Virtual CyberDex v1 (23-DoF per hand)</span></span>
     <button id="btn-adopt" style="padding:3px 8px;font-size:11px;" data-i18n="body.adopt" data-i18n-title="body.adoptTip" title="Create another pair of hands with its own memory">+ New body</button>
   </div>
   <div class="hdr-actions">
     <button class="hdr-quiet" id="btn-guide" data-i18n="hdr.guide" data-i18n-title="hdr.guideTip" title="Show the three first steps">Guide</button>
-    <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Send report</button>
+    <button id="btn-feishu" data-i18n="hdr.feishu" data-i18n-title="hdr.feishuTip" title="Send the last practice report to Feishu">Preview report</button>
     <button id="btn-real-eval" data-i18n="hdr.real" data-i18n-title="hdr.realTip" title="Writes a test package on this computer. A real-robot lab is not connected yet, so nothing is sent.">Export real-robot test package</button>
     <button class="btn-line" id="btn-mcp" data-i18n="hdr.connect" data-i18n-title="hdr.connectTip" title="Let Claude, ChatGPT, Codex or another AI assistant drive these hands">Connect your AI</button>
   </div>
@@ -368,7 +399,7 @@
 <script src="/assets/challenge.js"></script>
 <script>
 // The bench belongs to CyberMimic: the shell draws the flow and takes these tools.
-(function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
+if (!isPinchWorkspace) (function () { const tools = document.getElementById('bench-tools'); Flow.header('mimic', null, { view: 'bench', tools: [...tools.children] }); tools.remove(); })();
 </script>
 <div class="app">
   <main>
@@ -380,13 +411,14 @@
         <button class="tab" data-tab="files" data-i18n="tab.files" data-i18n-title="tab.filesTip" title="The body's own files: what it is, what it remembers">Files</button>
       </div>
 
+      <nav id="bench-links" aria-label="Practice tools"><a id="bench-arena" href="/arena">Practice scores</a><a id="bench-pinch" href="/try">Pinch</a><a href="/challenges" id="bench-challenges">Challenges</a></nav>
       <div class="pane active" id="pane-chat">
-        <div class="carried" id="carried" hidden></div>
+
         <div class="chat-list" id="chat-list"></div>
-        <div class="chat-hint" data-i18n="chat.hint">Tell the hands what to do, or tap a suggestion.</div>
-        <div class="quick-chips" id="quick-chips"></div>
+        <details class="bench-secondary"><summary style="padding-left:12px;">Command shortcuts</summary>
+        <div class="quick-chips" id="quick-chips"></div></details>
         <div class="chat-input-row">
-          <input id="chat-input" data-i18n-ph="chat.ph" placeholder="Can two hands unbox, glue and assemble a Christmas tree?" />
+          <input id="chat-input" data-i18n-ph="chat.ph" placeholder="e.g. Replay the 12 stages" />
           <button class="btn-primary" id="chat-send" data-i18n="chat.send">Send</button>
         </div>
       </div>
@@ -396,15 +428,16 @@
       </div>
 
       <div class="pane" id="pane-files">
-        <div class="file-hint" data-i18n="files.hint">These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.</div>
+        <div class="file-hint" data-i18n="files.hint">Edit this body’s settings, memory or skills. Save writes to this computer.</div>
         <div class="file-bar">
-          <select id="file-select"></select>
+          <select id="file-select" data-no-i18n></select>
           <div style="display:flex;gap:6px;">
             <button id="file-reload" style="padding:4px 8px;font-size:11px;" data-i18n="files.reload">Reload</button>
             <button class="btn-primary" id="file-save" style="padding:4px 9px;font-size:11px;" data-i18n="files.save">Save</button>
           </div>
         </div>
-        <textarea class="editor" id="file-editor" spellcheck="false"></textarea>
+        <div id="file-state" role="status">Opening file…</div>
+        <textarea class="editor" id="file-editor" aria-label="Edit body file" spellcheck="false" disabled></textarea>
       </div>
     </section>
 
@@ -416,7 +449,7 @@
         <div class="hud-pill glass">
           <div class="hud-title">
             <span id="stage-agent-title">Adam · Assembling Christmas</span>
-            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="This view runs in simulation today. The real robot is the step it is built for.">SIMULATION · 2 × 23-DoF</span>
+            <span class="badge warn" data-i18n="hud.sim" data-i18n-title="hud.simTip" title="Pre-recorded poses illustrate the assembly. The practice model estimates success separately.">KEYFRAME PREVIEW</span>
           </div>
           <div class="hud-sub" id="stage-status">Loading two articulated CyberDex hands...</div>
         </div>
@@ -431,15 +464,15 @@
         <span class="sn-idx" id="sn-idx">01</span>
         <div>
           <div class="sn-label" id="sn-label"></div>
-          <div class="sn-sub"><b id="sn-group"></b> · <span data-i18n="now.sub">keyframe preview · not a policy rollout</span></div>
+          <div class="sn-sub"><b id="sn-group"></b> · <span data-i18n="now.sub">keyframe preview</span></div>
         </div>
       </div>
       <div class="stage-strip glass" id="stage-strip"></div>
       <div class="stage-dock glass">
         <span class="dock-group">
-          <button class="dock-btn btn-line" id="btn-full-run" data-i18n="dock.play" data-i18n-title="dock.playTip" title="Play all 12 stages of the task from the start">▶ Play the task</button>
+          <button class="dock-btn btn-line" id="btn-full-run" data-i18n="dock.play" data-i18n-title="dock.playTip" title="Play all 12 stages of the task from the start">▶ Preview task</button>
           <button class="dock-btn" id="btn-replay" data-i18n="dock.replay" data-i18n-title="dock.replayTip" title="Play the last motion again">Again</button>
-          <button class="dock-btn btn-amber" id="btn-teacher" data-i18n="dock.teacher" data-i18n-title="dock.teacherTip" title="Recorded physics-simulation reference: cut, knife down, four flaps">Teacher replay</button>
+          <button class="dock-btn btn-amber" id="btn-teacher" data-i18n="dock.teacher" data-i18n-title="dock.teacherTip" title="Watch a reference for the selected skill">Reference replay</button>
           <button class="dock-btn" id="btn-clip" data-i18n="dock.clip" data-i18n-title="dock.clipTip" title="Record the full run as a video with the result and a PRACTICE MODEL watermark">Record clip</button>
         </span>
         <span class="dock-group">
@@ -468,30 +501,30 @@
             <span data-i18n="g.title">Start here · 3 steps</span>
             <button class="guide-x" id="guide-close" data-i18n="g.hide">Hide</button>
           </div>
-          <p class="guide-intro" data-i18n="g.intro">This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. It all runs in simulation today, on the way to the real robot.</p>
+          <p class="guide-intro" data-i18n="g.intro">A local exercise with two virtual hands.</p>
           <ol class="steps">
             <li class="step" id="g-step-1">
               <span class="step-n">1</span>
-              <div><b data-i18n="g.s1">Watch the task</b><small data-i18n="g.s1d">Two hands unbox, glue and assemble a small Christmas tree in 12 stages.</small></div>
+              <div><b data-i18n="g.s1">Watch the task</b><small data-i18n="g.s1d">Preview unboxing, gluing and assembly.</small></div>
               <button id="g-btn-1" data-i18n="g.s1b">Play</button>
             </li>
             <li class="step" id="g-step-2">
               <span class="step-n">2</span>
-              <div><b data-i18n="g.s2">Let them practice</b><small data-i18n="g.s2d">They try the whole task many times in a simplified practice model. It takes a few seconds.</small></div>
+              <div><b data-i18n="g.s2">Let them practice</b><small data-i18n="g.s2d">Estimate success across all 12 stages.</small></div>
               <button id="g-btn-2" data-i18n="g.s2b">Practice</button>
             </li>
             <li class="step" id="g-step-3">
               <span class="step-n">3</span>
-              <div><b data-i18n="g.s3">Read the result</b><small data-i18n="g.s3d">How often they finished, and the stage where they fail most.</small></div>
+              <div><b data-i18n="g.s3">Read the result</b><small data-i18n="g.s3d">Find the stage with the most failures.</small></div>
               <button id="g-btn-3" data-i18n="g.s3b">Show</button>
             </li>
           </ol>
-          <div class="guide-foot" data-i18n="g.foot">You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.</div>
+          <div class="guide-foot" data-i18n="g.foot">Use “Connect your AI” for external control.</div>
         </div>
 
         <div class="card" id="practice-card">
           <div class="card-title">
-            <span data-i18n="prac.title">Practice · simulation</span>
+            <span data-i18n="prac.title">Practice model</span>
             <span class="badge ok" id="budget-badge" data-i18n-title="prac.budgetTip" title="Practice budget of this body: used / limit">$0.00 / $30</span>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
@@ -500,11 +533,12 @@
           </div>
           <label class="opt-row">
             <input type="checkbox" id="prac-demo" />
-            <span data-i18n="prac.demo">Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.</span>
+            <span data-i18n="prac.demo">Simulate recovery demos. No glove data is recorded.</span>
           </label>
           <button class="btn-primary" id="btn-practice" style="width:100%;padding:8px;" data-i18n="prac.start">Start practice</button>
 
           <div id="report-panel" style="margin-top:10px;display:none;">
+            <div id="practice-name" data-no-i18n></div>
             <div class="plain" id="plain-result"></div>
             <div class="kpi-row">
               <div class="kpi">
@@ -521,6 +555,7 @@
                 <div class="kpi-val" id="kpi-trials">0</div>
               </div>
             </div>
+            <details class="bench-secondary" id="round-details"><summary>Rounds &amp; checks</summary>
             <div class="chart-box" id="prac-chart"></div>
             <div id="round-list"></div>
             <div id="break-box" style="display:none;margin-top:9px;">
@@ -533,31 +568,25 @@
             </div>
             <div class="gate-row">
               <span id="fast-gate-badge" class="badge ok">PASS</span>
-              <span class="mono-fine" style="text-align:right;" id="cert-sha" data-i18n-title="cert.tip" title="Fingerprint of this practice run, so the same run can be checked and repeated">cert: --</span>
             </div>
+            </details>
+            <div id="cert-sha"></div>
             <div style="font-size:11px;margin-top:6px;display:none;" id="clip-row"><span data-i18n="clip.last">Last clip:</span> <a id="clip-link" href="#" data-i18n="clip.dl">download</a> <span id="clip-info" class="mono-fine"></span></div>
             <div class="diag-box" id="diag-box"></div>
           </div>
           <div class="fine-note" id="surrogate-note"></div>
         </div>
 
+        <details class="bench-secondary">
+          <summary>Touch &amp; joint data</summary>
         <div class="card">
           <div class="card-title">
             <span data-i18n="tac.title">Touch signals</span>
-            <span class="badge warn" data-i18n-title="tac.badgeTip" title="These are raw sensor counts. They are not forces.">calibrated_force: false</span>
+            <span class="badge warn" data-i18n-title="tac.badgeTip" title="These are raw sensor counts. They are not forces.">Raw counts</span>
           </div>
-          <div class="card-sub" data-i18n="tac.sub">11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.</div>
+          <div class="card-sub" data-i18n="tac.sub">11 simulated channels per hand · 200 Hz · uncalibrated.</div>
           <div class="t-row t-head"><span></span><span data-i18n="tac.left">Left hand</span><span data-i18n="tac.right">Right hand</span></div>
           <div class="tactile-grid" id="tactile-grid"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span data-i18n="tk.title">Real-robot test packages</span>
-            <span class="badge" id="queue-count">0</span>
-          </div>
-          <div class="card-sub" data-i18n="tk.sub">Saved on this computer only. A real-robot lab is not connected yet, so nothing is sent or scheduled.</div>
-          <div id="queue-list" style="font-size:11.5px;color:var(--ink-4);"></div>
         </div>
 
         <div class="card">
@@ -571,6 +600,19 @@
           <div class="card-sub" data-i18n="jt.sub">The 23 joints of one hand (J0–J22), in degrees.</div>
           <div class="joint-grid" id="joint-grid"></div>
         </div>
+        </details>
+        <details class="bench-secondary">
+          <summary>Local test packages</summary>
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="tk.title">Local test packages</span>
+            <span class="badge" id="queue-count">0</span>
+          </div>
+          <div class="card-sub" data-i18n="tk.sub">Saved locally. No robot is connected or scheduled.</div>
+          <div id="queue-list" style="font-size:11.5px;color:var(--ink-4);"></div>
+        </div>
+
+        </details>
       </div>
     </section>
   </main>
@@ -627,13 +669,21 @@
   </div>
 </div>
 
+<div class="modal-bg" id="modal-report" role="dialog" aria-modal="true" aria-labelledby="send-title">
+  <div class="modal">
+    <div class="modal-head"><h3 id="send-title">Send report to Feishu?</h3><button id="cancel-report">Cancel</button></div>
+    <p>The configured Feishu recipient will receive this text. No files will be sent.</p>
+    <pre id="report-preview" data-no-i18n></pre>
+    <div class="modal-foot"><span id="report-status" role="status"></span><button class="btn-primary" id="confirm-report">Send to Feishu</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="modal-replay">
   <div class="modal" style="width:min(1240px,95vw);max-width:none;height:88vh;padding:0;overflow:hidden;display:flex;flex-direction:column;">
     <div class="modal-head" style="padding:8px 12px;border-bottom:1px solid var(--hair-2);">
-      <span style="font-weight:600;"><span data-i18n="rp.title">Teacher reference replay</span> <span style="color:var(--ink-4);font-weight:400;" data-i18n="rp.sub">· recorded in physics simulation, not a trained policy</span></span>
+      <span style="font-weight:600;"><span data-i18n="rp.title">Reference replay</span> <span style="color:var(--ink-4);font-weight:400;" data-i18n="rp.sub">· recorded motion</span></span>
       <button id="close-replay" data-i18n="close">Close</button>
     </div>
-    <iframe id="replay-frame" title="Teacher reference replay" style="flex:1 1 auto;width:100%;border:0;background:#070c0a;"></iframe>
+    <iframe id="replay-frame" title="Reference replay" style="flex:1 1 auto;width:100%;border:0;background:#070c0a;"></iframe>
   </div>
 </div>
 
@@ -653,13 +703,24 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="/assets/workspace-task.js"></script>
 <script src="/assets/three.bundle.js"></script>
 <script src="/assets/studio.js"></script>
 <script>
+if (isPinchWorkspace) {
+  openPinchWorkspace();
+} else {
 const $ = id => document.getElementById(id);
 const urlParams = new URLSearchParams(location.search);
 const FREEZE_T = urlParams.has('t') ? Number(urlParams.get('t')) : null;  // hold the scene at one stage time, for previews
-let currentBody = "Adam";
+let currentBody = urlParams.get('body') || 'Adam';
+if (urlParams.has('fromPinch')) {
+  const backParams=new URLSearchParams({c:urlParams.get('fromPinch'),circle:urlParams.get('fromCircle')||'40'});
+  if(urlParams.get('fromExperiment'))backParams.set('experiment',urlParams.get('fromExperiment'));
+  else if(urlParams.get('fromRun'))backParams.set('run',urlParams.get('fromRun'));
+  $('bench-pinch').href='/workspace?'+backParams;
+  $('bench-pinch').textContent='Return to Pinch';
+}
 let meta = null;
 let lastState = null;
 let lastTrajectoryId = 0;
@@ -673,57 +734,57 @@ const store = {
 };
 const TEXT = {
   'title': 'CyberStudio · Assembling Christmas', 'task.name': 'Assembling Christmas',
-  'body.tip': 'The body you are working with: a pair of virtual robot hands with its own memory and skills.',
+  'body.tip': 'Virtual hands with saved memory and skills.',
   'body.detail': ' · 2 × Virtual CyberDex v1 (23-DoF per hand)', 'body.adopt': '+ New body', 'body.adoptTip': 'Create another pair of hands with its own memory',
   'hdr.guide': 'Guide', 'hdr.guideTip': 'Show the three first steps',
-  'hdr.feishu': 'Send report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
-  'hdr.real': Vocab.real_test.label, 'hdr.realTip': 'Writes a test package on this computer. A real-robot lab is not connected yet, so nothing is sent.',
+  'hdr.feishu': 'Preview report', 'hdr.feishuTip': 'Send the last practice report to Feishu', 'feishu.sending': 'Sending...',
+  'hdr.real': 'Export local test package', 'hdr.realTip': 'Writes a test package on this computer. A real-robot lab is not connected yet, so nothing is sent.',
   'hdr.connect': 'Connect your AI', 'hdr.connectTip': 'Let Claude, ChatGPT, Codex or another AI assistant drive these hands',
   'tab.chat': 'Chat', 'tab.hub': 'Skills', 'tab.hubTip': 'CyberHub: skills these hands can install and practice', 'tab.files': 'Files', 'tab.filesTip': "The body's own files: what it is, what it remembers",
-  'chat.hint': 'Tell the hands what to do, or tap a suggestion.', 'chat.ph': 'Can two hands unbox, glue and assemble a Christmas tree?', 'chat.send': 'Send', 'chat.you': 'You',
+  'chat.hint': 'Choose a shortcut or enter a command.', 'chat.ph': 'e.g. Replay the 12 stages', 'chat.send': 'Send', 'chat.you': 'You',
   'chips': [
-    ['Practice the whole task', 'practice assembling the christmas tree overnight'],
+    ['Practice all stages · 5 rounds', 'practice assembling the christmas tree overnight'],
     ['Where does it break?', 'where does it break?'],
     ['Replay the 12 stages', 'replay the 12 stages'],
-    ['Export a real-robot test package', 'export a real robot test package'],
+    ['Export a local test package', 'export a real robot test package'],
   ],
-  'files.hint': 'These plain-text files are the body: what it is (BODY.yaml), what it has learned (MEMORY.md) and its skills. You can read and edit them.', 'files.reload': 'Reload', 'files.save': 'Save',
-  'hud.sim': 'SIMULATION · 2 × 23-DoF', 'hud.simTip': 'This view runs in simulation today. The real robot is the step it is built for.',
+  'files.hint': 'Edit this body’s settings, memory or skills. Save writes to this computer.', 'files.reload': 'Reload', 'files.save': 'Save',
+  'hud.sim': 'KEYFRAME PREVIEW', 'hud.simTip': 'Pre-recorded poses illustrate the assembly. The practice model estimates success separately.',
   'hud.link': 'Live sync', 'hud.linkOn': 'On · checks every 1.2 s', 'hud.linkTip': 'When an AI assistant connected over MCP moves the hands, this view follows within about a second.',
   'st.loading': 'Loading two articulated CyberDex hands...', 'st.second': 'Loading the second hand...',
-  'st.ready': 'Two hands · 2 × 23 articulated joints (J0–J22) · box, knife, glue gun, base, tree · Ready', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
-  'now.sub': 'keyframe preview · not a policy rollout',
-  'dock.play': '▶ Play the task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
-  'dock.teacher': 'Teacher replay', 'dock.teacherTip': 'Recorded physics-simulation reference: cut, knife down, four flaps',
+  'st.ready': '12 stages · Ready', 'st.points':'Point view · WebGL unavailable', 'st.fail': (err) => 'Failed to load CyberDex.glb: ' + err,
+  'now.sub': 'keyframe preview',
+  'dock.play': '▶ Preview task', 'dock.playTip': 'Play all 12 stages of the task from the start', 'dock.replay': 'Again', 'dock.replayTip': 'Play the last motion again',
+  'dock.teacher': 'Reference replay', 'dock.teacherTip': 'Watch a reference for the selected skill',
   'dock.clip': 'Record clip', 'dock.clipTip': 'Record the full run as a video with the result and a PRACTICE MODEL watermark', 'clip.recording': 'Recording...',
   'dock.pose': 'Pose', 'pose.open': 'Open', 'pose.grasp': 'Grasp', 'pose.pinch': 'Pinch', 'pose.trigger': 'Trigger',
   'dock.view': 'View', 'glove.hide': 'Hide glove', 'glove.show': 'Show glove', 'dock.reset': 'Reset view',
   'dock.sceneTip': 'Backdrop of the 3D view. Changing it reloads the page.', 'scene.lab': 'Lab', 'scene.xmas': 'Christmas',
   'strip.groupTip': (name) => `Replay ${name}`,
   'g.title': 'Start here · 3 steps', 'g.hide': 'Hide',
-  'g.intro': 'This is a pair of virtual CyberDex robot hands. You give them a task, they practice it in simulation, and you see how far they got. It all runs in simulation today, on the way to the real robot.',
-  'g.s1': 'Watch the task', 'g.s1d': 'Two hands unbox, glue and assemble a small Christmas tree in 12 stages.', 'g.s1b': 'Play',
-  'g.s2': 'Let them practice', 'g.s2d': 'They try the whole task many times in a simplified practice model. It takes a few seconds.', 'g.s2b': 'Practice',
-  'g.s3': 'Read the result', 'g.s3d': 'How often they finished, and the stage where they fail most.', 'g.s3b': 'Show',
-  'g.foot': 'You can also just type what you want in the chat on the left. To let Claude, ChatGPT or Codex drive the hands, press “Connect your AI”.',
-  'prac.title': 'Practice · simulation', 'prac.budgetTip': 'Practice budget of this body: used / limit',
+  'g.intro': 'A local exercise with two virtual hands.',
+  'g.s1': 'Watch the task', 'g.s1d': 'Preview unboxing, gluing and assembly.', 'g.s1b': 'Play',
+  'g.s2': 'Let them practice', 'g.s2d': 'Estimate success across all 12 stages.', 'g.s2b': 'Practice',
+  'g.s3': 'Read the result', 'g.s3d': 'Find the stage with the most failures.', 'g.s3b': 'Show',
+  'g.foot': 'Use “Connect your AI” for external control.',
+  'prac.title': 'Practice model', 'prac.budgetTip': 'Practice budget of this body: used / limit',
   'prac.skillTip': 'What to practice: the whole task, or one skill', 'prac.roundsTip': 'More rounds: more attempts and more adjustment',
   'prac.optTask': 'Whole task · 12 stages', 'prac.optSkill': (name) => `Skill · ${name}`, 'prac.rounds': (n) => `${n} rounds`,
-  'prac.demo': 'Model the effect of human recovery demos from a CyberGlove. No demo is recorded here.',
+  'prac.demo': 'Simulate recovery demos. No glove data is recorded.',
   'prac.start': 'Start practice', 'prac.running': 'Practising...',
   'plain.chain': (n, p, ok, runs, p1, no, label) => `After ${n} rounds of practice, the two hands finished the whole 12-stage task in <b>${p}%</b> of attempts (${ok} of ${runs}). In round 1 it was ${p1}%.` + (no ? ` They still fail most at stage ${no}, “${label}”.` : ''),
   'plain.one': (name, n, p0, p1) => `After ${n} rounds of practice, the hands did “${name}” in <b>${p1}%</b> of attempts. They started at ${p0}%. One skill passing alone does not mean the whole task works.`,
-  'plain.note': 'This number comes from the practice model, the first step. Physics simulation and the real robot come after it.',
+  'plain.note': 'Practice estimate only.',
   'kpi.full': 'Whole task, 12 stages', 'kpi.one': 'Success in practice', 'kpi.tag': 'practice model', 'kpi.tagTip': 'This number comes from the practice model. Physics simulation and the real robot are the steps after it.',
   'kpi.gain': 'Gain since round 1', 'kpi.trials': 'Practice attempts',
   'break.title': 'Runs that finish each stage', 'break.of': 'of', 'rand': 'Randomized start',
   'gate.pass': 'PRACTICE GATE: PASS', 'gate.hold': 'PRACTICE GATE: HOLD',
   'cert.tip': 'Fingerprint of this practice run, so the same run can be checked and repeated', 'clip.last': 'Last clip:', 'clip.dl': 'download',
   'diag.main': 'Main failure:', 'diag.open': 'Still open:', 'diag.demo': 'Suggested human demo:',
-  'note': (a, b, c) => `What the number means: practice here runs on a small practice model (surrogate), not a physics simulator, and the hands in the middle play a keyframe preview. Skills marked “teacher replay” also carry a recorded physics-simulation reference. For comparison, the Assembling Christmas demo (in simulation) went ${a} → ${b} → ${c}.`,
+  'note': 'Synthetic estimates only. This exercise has no official score.',
   'tac.title': 'Touch signals', 'tac.badgeTip': 'These are raw sensor counts. They are not forces.',
-  'tac.sub': '11 channels per hand at 200 Hz, the CyberGlove channel layout. Raw ADC counts from the simulation, not forces.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
-  'tk.title': 'Real-robot test packages', 'tk.sub': 'Saved on this computer only. A real-robot lab is not connected yet, so nothing is sent or scheduled.',
+  'tac.sub': '11 simulated channels per hand · 200 Hz · uncalibrated.', 'tac.left': 'Left hand', 'tac.right': 'Right hand',
+  'tk.title': 'Local test packages', 'tk.sub': 'Saved locally. No robot is connected or scheduled.',
   'tk.count': (n) => `${n} saved`, 'tk.empty': 'No packages yet.', 'tk.local': 'LOCAL',
   'jt.title': 'Joint angles', 'jt.sub': 'The 23 joints of one hand (J0–J22), in degrees.',
   'hub.tagTask': '12 stages · no reset', 'hub.install': 'Install', 'hub.installed': 'Installed', 'hub.preview': 'Preview', 'hub.reference': 'Reference replay', 'hub.previewTip': 'Keyframe motion preview', 'hub.practice': 'Practice',
@@ -735,7 +796,7 @@ const TEXT = {
   'mcp.other': 'Any other MCP client: the config block', 'mcp.otherNote': 'A local (stdio) server. Plugins for Claude Code, Codex and Gemini CLI are in the README.',
   'mcp.foot': 'Try: “Adopt a body called Eve, practice the Christmas assembly and tell me where it breaks.” What the assistant reports from here is a simulation result; practice numbers are evidence <code>surrogate</code>.',
   'mcp.copy': 'Copy config', 'mcp.copyLine': 'Copy',
-  'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Teacher reference replay', 'rp.sub': '· recorded in physics simulation, not a trained policy',
+  'close': 'Close', 'cancel': 'Cancel', 'rp.title': 'Reference replay', 'rp.sub': '· recorded motion',
   'ad.title': 'Create a new body', 'ad.body': 'Each body is two Virtual CyberDex hands with its own <code>BODY.yaml</code>, persistent <code>MEMORY.md</code>, and <code>skills/</code> folder.', 'ad.ph': 'A name, e.g. Eve, Nova', 'ad.ok': 'Create',
   'clip.sub': '2 × Virtual CyberDex v1 · 23-DoF per hand · keyframe motion preview', 'clip.stage': (no, n, label) => `Stage ${no} / ${n} · ${label}`,
   'clip.full': 'Full run, 12 stages, no reset', 'clip.seed': (seed) => `practice model (surrogate) · seed ${seed}`, 'clip.note': 'Keyframe motion with practice-model numbers.',
@@ -743,7 +804,7 @@ const TEXT = {
   'toast.installed': (id) => `Installed the skill: ${id}`, 'toast.replayFail': (m) => 'Replay failed: ' + m,
   'toast.pracDone': (a, b, id) => `Practice done: ${a}% → ${b}% (${id})`, 'toast.pracFail': (m) => 'Practice failed: ' + m,
   'toast.budget': "Practice did not start: this body's practice budget is used up. Create another body with “+ New body”, or raise budget_limit_usd in its state.json.",
-  'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Play the task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
+  'toast.chatErr': (m) => 'Chat error: ' + m, 'toast.nothing': 'Nothing to play again yet. Press “Preview task” first.', 'toast.noResult': 'No result yet. Press “Practice” first.',
   'toast.saved': (path) => `Saved ${path}`, 'toast.ticket': (id) => `Exported test package ${id} on this computer. A real-robot lab is not connected yet, so nothing was sent.`,
   'toast.feishuOk': (id) => `Report sent to Feishu (${id})`, 'toast.feishuErr': (m) => 'Feishu error: ' + m, 'toast.copied': 'Copied the MCP config', 'toast.copiedLine': 'Copied', 'toast.adopted': (name) => `New body created: ${name}`,
 };
@@ -759,14 +820,28 @@ function showGloveButton() {
   $('btn-glove').textContent = tr(!g || g.visible ? 'glove.hide' : 'glove.show');
 }
 function fillSkillSelect() {
-  const sel = $('prac-skill'), keep = sel.value || meta.task.id;
+  const sel = $('prac-skill'), keep = sel.value || (meta.cyberhub[urlParams.get('skill')] && !meta.cyberhub[urlParams.get('skill')].standalone ? urlParams.get('skill') : meta.task.id);
   sel.innerHTML = Object.values(meta.cyberhub || {}).filter(s => !s.standalone).map(s =>
     `<option value="${s.id}">${s.kind === 'task' ? tr('prac.optTask') : tr('prac.optSkill', s.name)}</option>`).join('');
   sel.value = keep;
+  syncSkillLinks();
 }
+function syncSkillLinks() {
+  if (!meta) return;
+  const skill = $('prac-skill').value || meta.task.id;
+  const url = new URL(location.href);
+  url.searchParams.set('skill',skill);
+  url.searchParams.set('body',currentBody);
+  history.replaceState(null,'',url);
+  const arena=new URLSearchParams({body:currentBody,unit:skill===meta.task.id?'chain':skill});
+  for (const k of ['fromPinch','fromRun','fromExperiment','fromCircle','scene']) if (urlParams.has(k)) arena.set(k,urlParams.get(k));
+  $('bench-arena').href='/arena?'+arena;
+  $('btn-teacher').disabled = !meta.cyberhub[skill]?.reference;
+  $('btn-teacher').title = $('btn-teacher').disabled ? 'No reference recorded for this skill. See Skills for other replays.' : tr('dock.teacherTip');
+}
+$('prac-skill').onchange=syncSkillLinks;
 function renderNote() {
-  const ref = meta.task.demo_reference, first = (s) => s.split(' ')[0];
-  $('surrogate-note').textContent = tr('note', first(ref.end_to_end_original_starts), first(ref.actual_handoffs_realigned_motion), first(ref.fixed_start_after_more_training));
+  $('surrogate-note').textContent = tr('note');
 }
 // The result of a practice run in one sentence, for someone who does not read the numbers below it.
 function plainResult(rep) {
@@ -788,7 +863,7 @@ function plainResult(rep) {
 
 // Three first steps. What has been done is remembered in this browser.
 function renderGuide() {
-  $('guide').style.display = store.get('cs.guide.hidden') === '1' ? 'none' : '';
+  $('guide').style.display = store.get('cs.guide.hidden') === '0' ? '' : 'none';
   const done = [store.get('cs.guide.watched') === '1', !!(lastState && lastState.last_report), store.get('cs.guide.read') === '1'];
   const next = done.indexOf(false);
   done.forEach((d, i) => {
@@ -849,11 +924,10 @@ const { lin, prng, MONO, roundedRect } = CyberStage;
 const stage = $('stage');
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-stage.appendChild(renderer.domElement);
-const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+const view = workspaceView(stage), renderer = view.renderer;
+const MAX_ANISO = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
 
-const controls = new THREE.OrbitControls(cam, renderer.domElement);
+const controls = new THREE.OrbitControls(cam, view.canvas);
 controls.minDistance = 0.5;
 controls.maxDistance = 3.2;
 controls.maxPolarAngle = Math.PI * 0.47;   // stay above the bench
@@ -863,10 +937,25 @@ const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastSteer = -1e9;
 controls.addEventListener('start', () => { lastSteer = performance.now(); });
 
-CyberStage.setup(renderer, scene, [0.03, 0, 0.05]);
-const post = CyberStage.post(renderer, scene, cam);
+if (renderer) CyberStage.setup(renderer, scene, [0.03, 0, 0.05]);
+const post = renderer && CyberStage.post(renderer, scene, cam);
 // Every frame on screen goes through here, so recorded clips and screenshots match what is shown.
 function renderFrame() {
+  if (!renderer) {
+    view.start(cam);
+    for (const [node,label] of [[boxGroup,'Carton'],[knife,'Knife'],[gun,'Glue gun'],[baseObj,'Base'],[treeObj,'Tree']]) {
+      if (node.visible) view.point(node.position,'#d8c4a6',4,label);
+    }
+    for (const side of ['left','right']) {
+      const grip=hands[side].grip;
+      if (!grip) continue;
+      const p=new THREE.Vector3((side==='left'?-1:1)*grip[0],grip[1],grip[2]);
+      const color=side==='left'?'#69edac':'#87beff';
+      view.segment(new THREE.Vector3(p.x,0,p.z),p,color);
+      view.point(p,color,7,side==='left'?'Left hand':'Right hand');
+    }
+    return;
+  }
   post.focus = cam.position.distanceTo(controls.target);
   post.aperture = 1.6 * Math.min(1, Math.pow(VIEW.dist / post.focus, 2));   // focused further away, a lens keeps more of the room sharp
   post.render();
@@ -877,6 +966,7 @@ const VIEW = { target: [0.04, 0.03, 0.05], dir: new THREE.Vector3(0.2, 1.0, -1.1
 const sidePanels = document.querySelectorAll('main > .col');
 function freeRegion() {
   const s = stage.getBoundingClientRect();
+  if (matchMedia('(max-width:1000px)').matches) return {x:0,y:0,w:s.width,h:s.height};
   const l = Math.max(0, sidePanels[0].getBoundingClientRect().right - s.left);
   const r = Math.max(0, s.right - sidePanels[1].getBoundingClientRect().left);
   const w = Math.max(240, s.width - l - r);
@@ -891,6 +981,7 @@ function resizeStage() {
   // Shift the picture so that the view axis runs through the middle of the free region, not of the window.
   cam.setViewOffset(w, h, w / 2 - (free.x + free.w / 2), h / 2 - (free.y + free.h / 2), w, h);
   // Full-window frames cost more than a column did, so the resolution is capped at about four megapixels.
+  if (!renderer) return view.resize(w,h);
   renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio), Math.max(1, Math.sqrt(4.2e6 / (w * h)))));
   renderer.setSize(w, h);
   const s = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -906,7 +997,7 @@ addEventListener('resize', resizeStage);
 resizeStage();
 resetCamera();
 // The camera pulls in from further out and to the side when the page opens.
-let intro = FREEZE_T === null && !REDUCED_MOTION ? { t0: performance.now(), ms: 3200 } : null;
+let intro = renderer && FREEZE_T === null && !REDUCED_MOTION ? { t0: performance.now(), ms: 3200 } : null;
 function playIntro(now) {
   const u = Math.min(1, (now - intro.t0) / intro.ms), rest = Math.pow(1 - u, 3);
   const dir = VIEW.dir.clone().applyAxisAngle(AXIS_Y, -0.7 * rest);
@@ -933,7 +1024,7 @@ function rbox(w, h, d, m, r) {
   geo.translate(0, 0, -(d - 2 * b) / 2);
   return shadowed(new THREE.Mesh(geo, m));
 }
-const canvasTexture = (w, h, draw) => CyberStage.canvasTexture(renderer, w, h, draw);
+const canvasTexture = (w, h, draw) => renderer ? CyberStage.canvasTexture(renderer, w, h, draw) : new THREE.Texture();
 
 const BOX = { w: 0.197, h: 0.111, d: 0.136, home: [-0.02, -0.06], aside: [-0.16, -0.16] };
 const kraft = canvasTexture(256, 256, (g, w, h) => {
@@ -1169,8 +1260,15 @@ function loadHand(h) {
     showStageStatus();
   });
 }
-loadHand(hands.right);
-loadHand(hands.left);
+if (renderer) {
+  loadHand(hands.right);
+  loadHand(hands.left);
+} else {
+  stageStatus=['st.points'];
+  $('btn-glove').disabled=true;
+  $('btn-glove').title='Hand meshes require WebGL.';
+  $('scene-switch').style.display='none';
+}
 
 /* ---- Stage choreography: everything on the bench is a pure function of stage time T in [0, 12] ---- */
 const BASE_TOP = [BASE_SPOT[0], BASE_H + 0.006, BASE_SPOT[1]];
@@ -1238,7 +1336,7 @@ const KNIFE_HOME = knifePose(KNIFE_PICK, KNIFE_PICK[3]);
 const GUN_HOME = gunPose(GUN_PICK, GUN_PICK[3], 0);
 const setPose = (obj, p) => { obj.position.set(...p.pos); obj.rotation.copy(p.rot); };
 
-const benchGroup = CyberStage.bench(renderer, scene, BENCH, [
+const benchGroup = !renderer ? new THREE.Group() : CyberStage.bench(renderer, scene, BENCH, [
   { x: BOX.home[0], z: BOX.home[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'CARTON' },
   { x: BOX.aside[0], z: BOX.aside[1], w: BOX.w + 0.024, d: BOX.d + 0.024, label: 'STOW', dashed: true },
   { x: BASE_SPOT[0], z: BASE_SPOT[1], r: 0.043, label: 'BASE' },
@@ -1434,7 +1532,7 @@ function animate() {
   updateMarkers(play.playing || FREEZE_T !== null);
   updateStageStrip();
   // A slow sway keeps depth readable while nobody is steering the camera.
-  controls.autoRotate = FREEZE_T === null && !REDUCED_MOTION && performance.now() - lastSteer > 6000;
+  controls.autoRotate = !!renderer && FREEZE_T === null && !REDUCED_MOTION && performance.now() - lastSteer > 6000;
   controls.autoRotateSpeed = 0.22 * Math.cos(performance.now() / 4200);
   if (intro) playIntro(performance.now());
   controls.update();
@@ -1452,7 +1550,7 @@ const clipLogo = new Image();
 clipLogo.src = '/assets/cyberorigin-logo.svg';
 
 function drawClipFrame() {
-  const W = 1280, H = 720, src = renderer.domElement, g = clipCtx;
+  const W = 1280, H = 720, src = view.canvas, g = clipCtx;
   g.fillStyle = '#070c0a'; g.fillRect(0, 0, W, H);
   // Only the part of the canvas that the panels leave free goes into the clip.
   const free = freeRegion(), q = src.width / stage.clientWidth;
@@ -1473,14 +1571,14 @@ function drawClipFrame() {
     x += lw + 14;
   }
   text('CYBERSTUDIO', x, 53.5, `600 12px ${MONO}`, '#69edac');
-  text(`${lastState ? lastState.name : currentBody} · ${tr('task.name')}`, 42, 90, `700 25px ${CLIP_FONT}`, '#f3f2ec');
-  text(tr('clip.sub'), 42, 116, `15px ${CLIP_FONT}`, '#8f9b94');
+  text(`${lastState ? lastState.name : currentBody} · ${StudioLocale.t(tr('task.name'))}`, 42, 90, `700 25px ${CLIP_FONT}`, '#f3f2ec');
+  text(StudioLocale.t(tr('clip.sub')), 42, 116, `15px ${CLIP_FONT}`, '#8f9b94');
 
   const stages = meta ? meta.task.stages : [];
   const idx = Math.max(0, Math.min(stages.length - 1, Math.floor(sceneT)));
   if (stages.length) {
     panel(24, H - 96, 420, 72);
-    text(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, stages[idx].label), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
+    text(StudioLocale.t(tr('clip.stage', String(idx + 1).padStart(2, '0'), stages.length, stages[idx].label)), 42, H - 62, `700 22px ${CLIP_FONT}`, '#f3f2ec');
     const bw = 384 / stages.length;
     stages.forEach((_, i) => { g.fillStyle = i < idx ? 'rgba(0,198,82,0.6)' : i === idx ? '#69edac' : 'rgba(243,242,236,0.16)'; g.fillRect(42 + i * bw, H - 46, bw - 3, 7); });
   }
@@ -1489,17 +1587,17 @@ function drawClipFrame() {
   if (rep && rep.chain) {
     const rows = rep.chain.rounds;
     panel(W - 404, 24, 380, 62 + rows.length * 30);
-    text(tr('clip.full'), W - 386, 52, `700 17px ${CLIP_FONT}`, '#f3f2ec');
+    text(StudioLocale.t(tr('clip.full')), W - 386, 52, `700 17px ${CLIP_FONT}`, '#f3f2ec');
     rows.forEach((r, i) => {
       text(`R${r.round_idx} ${r.label}`, W - 386, 84 + i * 30, `15px ${CLIP_FONT}`, '#c9cec8');
       text(`${pct(r.success_rate)}%`, W - 42, 84 + i * 30, `700 16px ${CLIP_FONT}`, r.success_rate >= 75 ? '#69edac' : r.success_rate >= 30 ? '#f0c35a' : '#ff6b5e', 'right');
     });
-    text(tr('clip.seed', rep.seed), W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8f9b94');
+    text(StudioLocale.t(tr('clip.seed', rep.seed)), W - 386, 78 + rows.length * 30, `12px ${CLIP_FONT}`, '#8f9b94');
   }
 
   panel(W - 524, H - 100, 508, 86);
   text(Vocab.label('practice'), W - 28, H - 52, `800 40px ${CLIP_FONT}`, 'rgba(240,195,90,0.9)', 'right');
-  text(tr('clip.note'), W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(243,242,236,0.82)', 'right');
+  text(StudioLocale.t(tr('clip.note')), W - 28, H - 26, `14px ${CLIP_FONT}`, 'rgba(243,242,236,0.82)', 'right');
 }
 
 async function recordClip() {
@@ -1522,7 +1620,7 @@ async function recordClip() {
       const out = await res.json();
       if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
       window.__lastClip = out;
-      toast(tr('toast.clipSaved', (blob.size / 1e6).toFixed(1), out.clip.path));
+      toast('Clip saved · '+(blob.size / 1e6).toFixed(1)+' MB');
       await refreshState();
     } catch (e) {
       toast(tr('toast.clipFail', e.message));
@@ -1565,6 +1663,8 @@ function buildStageStrip() {
 }
 
 function renderState(state, files) {
+  if (state.name !== currentBody && lastState) return;
+  if (state.name && currentBody!==state.name) { currentBody=state.name;syncSkillLinks(); }
   lastState = state;
   $('hdr-body-name').textContent = state.name;
   $('stage-agent-title').textContent = `${state.name} · ${tr('task.name')}`;
@@ -1587,11 +1687,13 @@ function renderState(state, files) {
   });
 
   const cl = $('chat-list');
-  const msgs = state.chat_log || [];
-  if (msgs.length !== cl.children.length) {
+  const msgs = (state.chat_log || []).map((m,i)=>i===0 && m.role==='agent' && m.text.startsWith("Hi, I'm ") && m.text.includes('Assembling Christmas') ?
+    {...m,text:'Assemble a Christmas tree in 12 stages. Preview the motion or start a practice run.'} : m);
+  if (cl.dataset.updated !== state.updated_at || msgs.length !== cl.children.length) {
+    cl.dataset.updated = state.updated_at;
     cl.innerHTML = msgs.map(m =>
       `<div class="msg ${m.role}"><div class="msg-head"><span>${m.role === 'agent' ? escapeHtml(state.name) + ' (2 × CyberDex)' : tr('chat.you')}</span><span>${m.ts || ''}</span></div>` +
-      `<div class="msg-body">${formatInlineMd(m.text)}</div></div>`).join('');
+      `<div class="msg-body" ${m.role==='user'?'data-no-i18n':''}>${formatChatMessage(m)}</div></div>`).join('');
     cl.scrollTop = cl.scrollHeight;
   }
 
@@ -1611,22 +1713,25 @@ function renderState(state, files) {
   if (state.last_clip) {
     $('clip-row').style.display = 'block';
     $('clip-link').href = `/api/clip?body=${encodeURIComponent(currentBody)}`;
-    $('clip-info').textContent = `${state.last_clip.path} · ${(state.last_clip.bytes / 1e6).toFixed(1)} MB`;
+    $('clip-info').textContent = (state.last_clip.bytes / 1e6).toFixed(1)+' MB';
   }
 
   const tickets = state.real_eval_tickets || [];
   $('queue-count').textContent = tr('tk.count', tickets.length);
-  $('queue-list').innerHTML = tickets.length ? tickets.slice(0, 4).map(t => `
-    <div class="ticket">
-      <div><b>${t.ticket_id} · ${t.skill_id}</b><small>SHA-256: ${t.bundle_sha256.slice(0, 14)}...</small></div>
-      <span class="badge warn">${tr('tk.local')}</span>
-    </div>`).join('') : tr('tk.empty');
+  const queue=$('queue-list');
+  if (!tickets.length) queue.textContent=tr('tk.empty');
+  else queue.replaceChildren(...tickets.slice(0,4).map(t=>{
+    const skill=meta?.cyberhub?.[t.skill_id]?.name || t.skill_id || 'Local test package';
+    const refs=WorkspaceEvidence.details('Package details',{'Package ID':t.ticket_id,'Package SHA-256':t.bundle_sha256,'Export time (UTC)':t.exported_utc});
+    return Flow.el('div',{class:'ticket'},[Flow.el('div',{},[Flow.el('b',{text:skill}),refs]),Flow.el('span',{class:'badge warn',text:tr('tk.local')})]);
+  }));
 
   if (files && files.length) {
+    if (editorDirty() && !files.includes(editor.path)) files = files.concat(editor.path);
     const sel = $('file-select');
     const cur = sel.value || 'MEMORY.md';
     if (Array.from(sel.options).map(o => o.value).join(',') !== files.join(',')) {
-      sel.innerHTML = files.map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.replaceChildren(...files.map(f=>new Option(f,f)));
       sel.value = files.includes(cur) ? cur : 'MEMORY.md';
     }
   }
@@ -1636,7 +1741,7 @@ function renderState(state, files) {
 }
 
 function renderReport(rep) {
-  if (!rep) return;
+  if (!rep) { $('report-panel').style.display='none'; return; }
   $('report-panel').style.display = 'block';
   const chain = rep.chain;
   $('plain-result').innerHTML = plainResult(rep);
@@ -1644,7 +1749,11 @@ function renderReport(rep) {
   $('kpi-sr').textContent = `${pct(rep.final_success_rate)}%`;
   $('kpi-gain').textContent = `${rep.improvement_pp >= 0 ? '+' : ''}${pct(rep.improvement_pp)} pp`;
   $('kpi-trials').textContent = Number(rep.total_sim_trials).toLocaleString();
-  $('cert-sha').textContent = `cert: ${rep.cert_sha256}${rep.seed !== undefined ? ' · seed ' + rep.seed : ''}`;
+  const experiment=WorkspaceEvidence.practiceName(rep);
+  $('practice-name').textContent=experiment;
+  const refs=WorkspaceEvidence.details('Certificate details',{'Experiment name':experiment,'Certificate ID':rep.cert_sha256,'Random seed':rep.seed,'Practice time (UTC)':rep.timestamp_utc});
+  refs.open=!!$('cert-sha').querySelector('details[open]');
+  $('cert-sha').replaceChildren(refs);
   const pass = (rep.cyberphysics_fast_gate || '').startsWith('PASS');
   $('fast-gate-badge').className = 'badge ' + (pass ? 'ok' : 'warn');
   $('fast-gate-badge').textContent = tr(pass ? 'gate.pass' : 'gate.hold');
@@ -1755,6 +1864,16 @@ const pct = (v) => Number(v).toFixed(1);
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
+function formatChatMessage(m) {
+  const text=String(m.text || '');
+  if (m.role==='agent' && /\b(?:[a-f0-9]{12,64}|CO-REAL-\d{5})\b/i.test(text)) {
+    const compact=text.split('\n')[0].replace(/\bCO-REAL-\d{5}\b/g,'').replace(/\b[a-f0-9]{12,64}\b/gi,'').trim();
+    return formatInlineMd(compact || 'Details')+'<details><summary>Original response</summary><span data-no-i18n>'+formatInlineMd(text)+'</span></details>';
+  }
+  const lines=text.split('\n');
+  if (m.role!=='agent' || text.length<360 || lines.length<3) return formatInlineMd(text);
+  return formatInlineMd(lines.shift())+'<details><summary>Details</summary>'+formatInlineMd(lines.join('\n'))+'</details>';
+}
 function formatInlineMd(str) {
   return escapeHtml(str)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -1767,10 +1886,38 @@ async function refreshState() {
   renderState(data.state, data.files);
 }
 
-async function loadSelectedFile() {
-  const p = $('file-select').value || 'MEMORY.md';
-  const data = await api(`/api/file?body=${encodeURIComponent(currentBody)}&path=${encodeURIComponent(p)}`);
-  $('file-editor').value = data.content || '';
+const editor = {path:'', body:'', saved:'', seq:0, saving:false};
+const editorDirty = () => !!editor.path && $('file-editor').value !== editor.saved;
+function showFileStatus(note) {
+  const dirty=editorDirty();
+  $('file-state').dataset.dirty=String(dirty);
+  $('file-state').textContent = note || (dirty ? 'Unsaved changes' : 'Up to date');
+  $('file-save').disabled=!dirty || editor.saving;
+}
+$('file-editor').oninput = () => showFileStatus();
+window.addEventListener('beforeunload',e=>{if (editorDirty()) { e.preventDefault(); e.returnValue=''; }});
+async function loadSelectedFile(force=false) {
+  const path=$('file-select').value || 'MEMORY.md', body=currentBody;
+  if (editor.saving) return;
+  if (editorDirty()) {
+    if (!force && editor.path===path && editor.body===body) return;
+    if (!confirm(StudioLocale.t('Discard the unsaved changes to '+editor.path+'?'))) { $('file-select').value=editor.path; return; }
+  }
+  const seq=++editor.seq;
+  $('file-editor').disabled=true;
+  showFileStatus('Opening file…');
+  $('file-save').disabled=true;
+  try {
+    const d=await api('/api/file?'+new URLSearchParams({body,path}));
+    if (seq!==editor.seq || body!==currentBody) return;
+    Object.assign(editor,{path,body,saved:d.content||''});
+    $('file-editor').value=editor.saved;
+    showFileStatus();
+  } catch (e) {
+    if (seq!==editor.seq) return;
+    if (editor.body===body) $('file-select').value=editor.path;
+    showFileStatus('Could not load file. '+e.message);
+  } finally { if (seq===editor.seq) $('file-editor').disabled=!editor.path || editor.body!==currentBody; }
 }
 
 window.installSkill = async (skillId) => {
@@ -1794,6 +1941,7 @@ window.quickPractice = async (skillId) => {
 };
 
 async function runPractice() {
+  syncSkillLinks();
   const btn = $('btn-practice');
   btn.disabled = true;
   btn.textContent = tr('prac.running');
@@ -1816,17 +1964,49 @@ async function runPractice() {
   }
 }
 
-async function sendChat(text, more) {
-  const msg = (text || $('chat-input').value).trim();
-  if (!msg) return;
+async function sendChat(text) {
+  const original=(text || $('chat-input').value).trim();
+  const zh=original.replace(/[！。？?!]+$/,'').replace(/\s+/g,'');
+  const shortcuts=tr('chips').find(([label])=>StudioLocale.t(label,'zh').replace(/\s+/g,'').replace(/[！。？?!]+$/,'')===zh);
+  const mapped = [
+    [/^(?:回放|重播|预览)(?:全部|完整)?(?:12步|十二步|任务|流程)?$/, 'replay the 12 stages'],
+    [/^(?:哪一步容易失败|哪里出错了|失败原因|哪里失败了)$/, 'where does it break?'],
+    [/^(?:练习全部步骤|练习完整流程|练习组装圣诞树)$/, 'practice assembling the christmas tree overnight'],
+    [/^(?:预览报告|查看报告)$/, 'report'],
+    [/^(?:捏取|打开捏取|打开捏取工作台)$/, 'pinch'],
+    [/^(?:提交|提交成绩)$/, 'submit'],
+    [/^(?:双手张开|张开双手)$/, 'open'],
+    [/^(?:握住|抓握)$/, 'grasp']
+  ].find(([pattern])=>pattern.test(zh));
+  const msg=shortcuts?.[1] || mapped?.[1] || original;
+  if (!msg || $('chat-send').disabled) return;
+  if (/[一-龥]/.test(msg)) {
+    const hint=Flow.el('div',{class:'msg agent',text:'Please choose a shortcut or enter an English command. Nothing was run.'});
+    $('chat-list').append(hint);hint.scrollIntoView({block:'nearest'});return;
+  }
+  if (/\bsubmit\b/i.test(msg) && !/real eval|real robot|real hardware|real-eval|real-hardware/i.test(msg)){
+    const item=Flow.el('div',{class:'msg agent'},['Choose where to submit. ',Flow.el('a',{href:'/play?panel=boards',text:'Pinch boards'}),' · ',Flow.el('a',{href:'/arena',text:'Practice scores'}),'. For hardware, use Export real-robot test package.']);
+    $('chat-list').append(item);item.scrollIntoView({block:'nearest'});return;
+  }
+  const named = msg.match(/\bpinch-\d+-\d+(?:@[a-f0-9]+)?\b/i);
+  if (named || /\bpinch\b/i.test(msg)) {
+    const route=named ? '/workspace?c='+encodeURIComponent(named[0].toLowerCase()) : '/try';
+    const item=Flow.el('div',{class:'msg agent'},['Pinch has a separate workspace. ',Flow.el('a',{href:route,text:'Open Pinch'})]);
+    $('chat-list').append(item); item.scrollIntoView({block:'nearest'}); return;
+  }
   $('chat-input').value = '';
   $('chat-send').disabled = true;
   try {
-    const res = await api('/api/chat', { body: currentBody, message: msg, challenge: carriedRef, carried: carriedGoal, ...(more || {}) });
+    const res = await api('/api/chat', { body: currentBody, message: msg });
+    if (original!==msg) {
+      const user=res.state.chat_log?.at(-2);
+      if (user?.role==='user' && user.text===msg) user.text=original;
+    }
     renderState(res.state);
-    physicsAction(res.action);
+
     await loadSelectedFile();
   } catch (e) {
+    if (!$('chat-input').value) $('chat-input').value=original;
     toast(tr('toast.chatErr', e.message));
   } finally {
     $('chat-send').disabled = false;
@@ -1886,41 +2066,75 @@ document.querySelectorAll('#scene-switch [data-scene]').forEach((b) => {
 });
 $('btn-clip').onclick = recordClip;
 window.openReplay = (skillId) => {
-  $('replay-frame').src = `/replay?skill=${encodeURIComponent(skillId)}&scene=${CyberStage.theme()}`;
+  $('replay-frame').src = '/replay?'+new URLSearchParams({skill:skillId,scene:CyberStage.theme(),body:currentBody});
   $('modal-replay').classList.add('open');
 };
-$('btn-teacher').onclick = () => openReplay(meta.task.id);
+$('btn-teacher').onclick = () => openReplay($('prac-skill').value || meta.task.id);
 $('close-replay').onclick = () => { $('modal-replay').classList.remove('open'); $('replay-frame').src = 'about:blank'; };
 $('btn-practice').onclick = runPractice;
 $('chat-send').onclick = () => sendChat();
 $('chat-input').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
 
-$('file-select').onchange = loadSelectedFile;
-$('file-reload').onclick = loadSelectedFile;
+$('file-select').onchange = () => loadSelectedFile();
+$('file-reload').onclick = () => loadSelectedFile(true);
 $('file-save').onclick = async () => {
-  const path = $('file-select').value;
-  await api('/api/file', { body: currentBody, path, content: $('file-editor').value });
-  toast(tr('toast.saved', path));
+  if (!editorDirty() || editor.saving || editor.body!==currentBody || editor.path!==$('file-select').value) return;
+  const {path,body}=editor, content=$('file-editor').value;
+  editor.saving=true;
+  const controls=['file-reload','file-select','file-save','btn-adopt'];
+  controls.forEach(id=>$(id).disabled=true);
+  try {
+    const d=await api('/api/file?'+new URLSearchParams({body,path}));
+    if ((d.content||'')!==editor.saved && !confirm(StudioLocale.t('This file changed on disk. Overwrite it with your draft?'))) return;
+    await api('/api/file',{body,path,content});
+    editor.saved=content;
+    toast(tr('toast.saved',path));
+  } catch(e) { toast('Save failed. '+e.message); }
+  finally { editor.saving=false; controls.forEach(id=>$(id).disabled=false); showFileStatus(); }
 };
 
 $('btn-real-eval').onclick = async () => {
   const sid = $('prac-skill').value || (lastState && lastState.active_skill) || meta.task.id;
   const res = await api('/api/real_eval', { body: currentBody, skill_id: sid });
+  $('queue-list').closest('details').open=true;
   renderState(res.state);
-  toast(tr('toast.ticket', res.ticket.ticket_id));
+  toast('Test package saved on this computer.');
 };
 
+let previewBody, previewText;
 $('btn-feishu').onclick = async () => {
-  const btn = $('btn-feishu');
-  btn.disabled = true;
-  btn.textContent = tr('feishu.sending');
+  $('btn-feishu').disabled=true;
   try {
-    const res = await api('/api/feishu_report', { body: currentBody });
-    toast(res.ok ? tr('toast.feishuOk', res.message_id || 'ok') : tr('toast.feishuErr', res.error));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = tr('hdr.feishu');
-  }
+    previewBody=currentBody;
+    previewText=(await api('/api/report?body='+encodeURIComponent(previewBody))).text;
+    $('report-preview').textContent=previewText;
+    $('report-status').textContent='From '+previewBody+' · configured Feishu bot';
+    $('modal-report').classList.add('open');
+    $('cancel-report').focus();
+  } catch(e) { toast('Report unavailable. '+e.message); }
+  finally { $('btn-feishu').disabled=false; }
+};
+$('cancel-report').onclick = () => { $('modal-report').classList.remove('open'); $('btn-feishu').focus(); };
+document.addEventListener('keydown',e=>{
+  if (e.key!=='Escape') return;
+  for (const id of ['report','replay','mcp','adopt']) if ($('modal-'+id).classList.contains('open')) $(id==='report'?'cancel-report':'close-'+id).click();
+});
+$('confirm-report').onclick = async () => {
+  const btn=$('confirm-report');
+  btn.disabled=$('cancel-report').disabled=true;
+  btn.textContent=tr('feishu.sending');
+  try {
+    const latest=(await api('/api/report?body='+encodeURIComponent(previewBody))).text;
+    if (latest!==previewText) {
+      $('report-preview').textContent=previewText=latest;
+      $('report-status').textContent='Report changed. Review the new text before sending.';
+      return;
+    }
+    const res=await api('/api/feishu_report',{body:previewBody});
+    if (res.ok) { $('modal-report').classList.remove('open'); toast('Report sent to Feishu.'); }
+    else $('report-status').textContent=tr('toast.feishuErr',res.error);
+  } catch(e) { $('report-status').textContent='Send failed. '+e.message; }
+  finally { btn.disabled=$('cancel-report').disabled=false; btn.textContent='Send to Feishu'; }
 };
 
 $('btn-mcp').onclick = () => $('modal-mcp').classList.add('open');
@@ -1953,74 +2167,26 @@ $('close-adopt').onclick = () => $('modal-adopt').classList.remove('open');
 $('confirm-adopt').onclick = async () => {
   const name = $('adopt-name-input').value.trim();
   if (!name) return;
+  if (editorDirty() && !confirm(StudioLocale.t('Discard unsaved file changes and switch bodies?'))) return;
   const res = await api('/api/adopt', { name });
+  Object.assign(editor,{path:'',body:'',saved:'',seq:editor.seq+1});
+  $('file-editor').value='';
+  $('file-editor').disabled=true;
+  lastTrajectoryId=0;
+  lastState=null;
+  $('chat-list').replaceChildren();
+  $('clip-row').style.display='none';
   currentBody = res.state.name;
+  syncSkillLinks();
   $('modal-adopt').classList.remove('open');
   await refreshState();
   await loadSelectedFile();
   toast(tr('toast.adopted', currentBody));
 };
 
-/* ==================== SEVEN THINGS ON A CARRIED CHALLENGE ==================== */
-// A button sends the same request as the sentence: the intent goes along, and the server reads no number from a label.
-const PRESETS = [['Reproduce it', 'reproduce it', 'reproduce'], ['Explain the failure', 'explain why it fails', 'explain'], ['Improve it', 'improve it', 'improve'],
-  ['Compare', 'compare the versions', 'compare'], ['Keep', 'keep the new version', 'keep'], ['Undo', 'undo', 'undo'], ['Stop', 'stop', 'stop']];
-let carriedOk = false, chatWait = 0;
 function drawChips() {
-  const list = carriedOk ? PRESETS : tr('chips');
-  $('quick-chips').innerHTML = list.map(([label, msg, intent]) => `<button class="chip" data-msg="${msg}"${intent ? ` data-intent="${intent}"` : ''}>${label}</button>`).join('');
-  $('quick-chips').dataset.kind = carriedOk ? 'challenge' : 'task';
-  document.querySelectorAll('#quick-chips .chip').forEach(c => { c.onclick = () => sendChat(c.dataset.msg, c.dataset.intent ? { intent: c.dataset.intent } : null); });
-}
-// What the chat answered about the challenge, turned into the one thing to press next: a budget, or Stop.
-function physicsAction(a) {
-  const box = $('carried-next'), { el } = Flow;
-  if (!box || !a || a.type !== 'physics') return;
-  if (a.needs === 'grant' && a.plan) {
-    clearTimeout(chatWait);
-    const key = 'chat-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');   // two clicks on one proposal are one request
-    Object.assign(box.dataset, { state: 'grant', task: '' });
-    box.replaceChildren(el('p', { id: 'carried-grant', text: 'The budget is yours to give. Nothing runs before you pick one.' }),
-      el('div', { class: 'row' }, a.plan.offered.map(o => el('button', { type: 'button', 'data-rollouts': o.rollouts, text: `Allow ${o.rollouts} simulations and start`,
-        onclick: () => { box.querySelectorAll('button').forEach(b => { b.disabled = true; }); sendChat(`Allow ${o.rollouts} simulations and start`, { intent: 'improve', grant: { rollouts: o.rollouts }, key }); } }))));
-  } else if (a.offers) {   // a comparison, or a version kept or taken back: what can be done next, and the way to the same trial
-    clearTimeout(chatWait);
-    Object.assign(box.dataset, { state: 'offers', task: a.task || '' });
-    offer(a.offers, a.open);
-  } else if (a.task) watchTask(a.task, a.challenge);
-}
-// What can be done with the two versions of a finished task, as buttons. Each sends the sentence and the intent the
-// chat reads, so a click and a typed line are one request.
-function offer(list, open, say) {
-  const box = $('carried-next'), { el } = Flow;
-  box.replaceChildren(...[say && el('p', { id: 'carried-progress', text: say }),
-    el('div', { class: 'row', id: 'carried-offers' }, [...(list || []).map(o => el('button', { type: 'button', 'data-intent': o.intent, title: o.what || '', text: o.label,
-      onclick: () => { box.querySelectorAll('button').forEach(b => { b.disabled = true; }); sendChat(o.say, { intent: o.intent }); } })),
-      open && el('a', { id: 'carried-watch', href: open, text: 'The same trial on the first screen' })].filter(Boolean))].filter(Boolean));
-}
-async function watchTask(id, ref) {
-  clearTimeout(chatWait);
-  const box = $('carried-next'), { el } = Flow;
-  let t = null, doc = null;
-  try { doc = await (await fetch('/api/play/task?id=' + encodeURIComponent(id) + (ref ? '&c=' + encodeURIComponent(ref) : ''))).json(); t = doc.task; } catch (e) {}
-  if (!t) return;
-  const running = t.state === 'running';
-  if (box.dataset.task !== t.id || box.dataset.state !== t.state) {
-    Object.assign(box.dataset, { state: t.state, task: t.id });
-    if (running) box.replaceChildren(el('p', { id: 'carried-progress' }), el('div', { class: 'row' }, [
-      el('button', { type: 'button', id: 'carried-stop', text: 'Stop', onclick: e => { e.target.disabled = true; sendChat('stop', { intent: 'stop' }); } }),
-      el('a', { id: 'carried-watch', href: t.open, text: 'Watch it on the first screen' })]));
-    else {
-      // The comparison comes back here, where the task was asked for: before, after, and what can be done with it.
-      const b = t.baseline, best = t.best, better = !!(t.result && t.result.improved);
-      const versus = b && best ? ` Before: ${b.points} of ${b.of} on the grid. After: ${best.points} of ${best.of}.` + (better ? '' : ' No better version was found, so nothing was overwritten.') : '';
-      offer(doc.offers, t.open, `Task ${t.id} ended. ${(t.exit_say || t.error || '').trim()}` + versus);
-    }
-  }
-  if (running) {
-    $('carried-progress').textContent = `Task ${t.id} is running: ${t.progress.rollouts} of ${t.progress.of} simulations used, ${t.progress.candidates} ${t.progress.candidates === 1 ? 'candidate' : 'candidates'} tried. It goes on if this page is closed.`;
-    chatWait = setTimeout(() => watchTask(id, ref), 800);
-  }
+  $('quick-chips').dataset.kind='task';
+  $('quick-chips').replaceChildren(...tr('chips').map(([label,msg])=>Flow.el('button',{class:'chip',text:label,'data-msg':msg,onclick:()=>sendChat(msg)})));
 }
 $('mcp-check-run').onclick = async () => {
   const { el } = Flow, box = $('mcp-check'), btn = $('mcp-check-run');
@@ -2037,43 +2203,10 @@ $('mcp-check-run').onclick = async () => {
   } catch (e) { $('mcp-check-state').textContent = 'The check did not run: ' + e.message; }
   btn.disabled = false;
 };
-/* ==================== A CHALLENGE CARRIED HERE ==================== */
-// A link from the first screen or the level screen names one cell of the physics level. This bench drives another
-// task, so the challenge is shown as what it is, with the way back, and nothing is started in its place. The chat
-// does seven things on it; a task that is running is found again after a refresh.
-const carriedRef = new URLSearchParams(location.search).get('c') || '';
-let carriedGoal = null;   // the grip and the circle that came with the challenge: what a task asked for here aims at
-async function showCarried() {
-  if (!carriedRef) return;
-  const box = $('carried'), q = new URLSearchParams(location.search), { el } = Flow;
-  let found;
-  try { found = Challenge.resolve(await Challenge.list(), carriedRef); } catch (e) { found = { error: String(e.message || e), reason: 'load' }; }
-  box.hidden = false;
-  if (found.error) {
-    box.dataset.state = 'refused';
-    box.replaceChildren(el('h5', { text: 'A link that cannot be opened here' }), el('p', { id: 'carried-why', text: found.error }),
-      el('p', {}, ['Nothing was carried here, and no other task was started in its place. ', el('a', { id: 'carried-play', href: '/play', text: 'Open the level of this copy' })]));
-    return;
-  }
-  const cond = found.condition, a = found.adjustable[0], run = found.runs.find(r => r.id === q.get('run')), ring = Number(q.get('circle'));
-  const circle = q.get('circle') && Number.isFinite(ring) && ring >= a.min && ring <= a.max ? Math.round(ring) : a.official;
-  const tail = `?c=${found.ref}` + (run ? `&run=${encodeURIComponent(run.id)}` : '') + (circle !== a.official ? `&circle=${circle}` : '');
-  carriedGoal = { ...(run ? { run: run.id } : {}), ...(circle !== a.official ? { circle_mm: circle } : {}) };
-  box.dataset.state = 'carried'; box.dataset.c = found.id;
-  box.replaceChildren(el('h5', { text: 'Carried here from the physics level' }),
-    el('div', { id: 'carried-what' }, [el('b', { text: found.id }), ` · fingertip friction ${cond.pad_friction.toFixed(2)}, start ${cond.start + 1}` + (run ? ` · ${run.label.toLowerCase()}` : '')
-      + ` · ${circle === a.official ? `the ${a.official} mm circle of the level` : `your ${circle} mm circle`}`]),
-    el('p', { id: 'carried-say', text: 'This bench drives another task, Assembling Christmas, and did not start it in place of this challenge. Here the chat does seven things on it: reproduce, explain, improve, compare, keep, undo, stop.' }),
-    el('p', {}, [el('a', { id: 'carried-play', href: '/play' + tail, text: 'Back to the level' }), el('a', { id: 'carried-try', href: '/try' + tail, text: 'Back to the first screen' })]),
-    el('div', { class: 'carried-next', id: 'carried-next' }));
-  carriedOk = true; drawChips();
-  try { const now = await (await fetch('/api/play/task?c=' + found.ref)).json(); if (now.task && now.task.state === 'running') watchTask(now.task.id, found.ref); } catch (e) {}
-}
-
 /* ==================== BOOTSTRAP ==================== */
 (async function init() {
   applyText();
-  showCarried();
+
   meta = await api('/api/meta');
   $('mcp-json-code').textContent = JSON.stringify(meta.mcp_config, null, 2);
   for (const app of ['claude', 'chatgpt', 'claude-code']) $('cmd-' + app).textContent = `${meta.cli} connect ${app}`;
@@ -2082,15 +2215,16 @@ async function showCarried() {
 
   await refreshState();
   await loadSelectedFile();
-
+  if (urlParams.get('tab')==='hub') document.querySelector('[data-tab="hub"]').click();
   // Live poll so MCP tool calls from an external agent update the scene
   setInterval(async () => {
     try {
       const data = await api(`/api/state?body=${encodeURIComponent(currentBody)}`);
-      if (!lastState || data.state.updated_at !== lastState.updated_at) renderState(data.state, data.files);
+      if (data.state.name===currentBody && (!lastState || data.state.updated_at !== lastState.updated_at)) renderState(data.state, data.files);
     } catch (_) {}
   }, 1200);
 })();
+}
 </script>
 </body>
 </html>

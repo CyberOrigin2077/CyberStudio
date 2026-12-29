@@ -117,29 +117,46 @@
   @media (max-width: 780px) { .title { flex-direction: column; align-items: stretch; } .try { justify-content: flex-start; padding-block: 9px; } .try em { margin-left: auto; } #graph { padding-top: 150px; } }
   @media (max-width: 560px) { #graph { padding-top: 186px; } }
   @media (prefers-reduced-motion: reduce) { #wire .flow, #wire .back, .node, .loop, .try { animation: none; } }
+#review-step{display:inline-block;color:var(--ac-hi);font-size:12px;margin:4px 0 5px}
+  .ports span:focus-visible{outline:2px solid var(--ac-hi)}
+  @media(max-width:1080px){.loop .ports{display:flex}}
+.challenge-actions{display:flex;align-items:center;gap:12px;pointer-events:auto}
+#to-try{color:var(--ink-2);border:1px solid var(--hair-2);padding:9px 13px;border-radius:9px;font-size:13px;white-space:nowrap}
+#to-try:hover{border-color:var(--ac-line);color:var(--ac-hi);text-decoration:none}
+#run-sub{margin-bottom:18px}#review-step{margin-block:10px}
+.title .try{animation:none}.title .try small{letter-spacing:0;text-transform:none;font-size:11px}
+@media(max-width:780px){.challenge-actions{gap:8px}#to-try{padding:10px;font-size:12px}.title .try{flex:1;gap:7px;padding:9px}.title .try em{margin-left:auto}}
+@media(max-width:410px){.title .try small{display:none}.title .what h1{font-size:18px}}
+#clip.video-only .ego{inset:0;width:100%;height:100%;border:0;aspect-ratio:auto}
+#clip.video-only .ego video{width:100%;height:100%;object-fit:cover}
+#clip.video-only .tagline{display:none}
 </style>
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-home.js"></script>
 </head>
 <body class="app">
 <main class="desk">
   <section class="pane glass lit stagepane" aria-label="Pipeline">
     <div id="canvas">
-      <div class="title"><div class="what"><small>Pipeline</small><h1>From a person's hands to a CyberDex hand</h1></div><a class="try" id="to-try" href="/try" title="One hand, one piece, one circle: watch two grips and change the standard"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></i><span><b>Try one task yourself</b><small>One hand, one piece, one circle</small></span><em aria-hidden="true">→</em></a></div>
+      <div class="title"><div class="what"><small>Pipeline</small><h1>From human motion to robot skills</h1></div><div class="challenge-actions"><a id="to-try" href="/try?c=pinch-2-1&amp;run=reference">Try Pinch</a><a class="try" id="to-challenges" href="/challenges" title="Object challenges and whole-body demonstrations"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></i><span><b>Challenges</b><small>Objects &amp; CyberHand-Bench</small></span><em aria-hidden="true">→</em></a></div></div>
       <svg id="wire" aria-hidden="true"></svg>
       <div id="graph"></div>
-      <div class="back-note" id="back-note">what is kept comes back to the next annotation</div>
+      <div class="back-note" id="back-note">Use reviewed rules in Scribe</div>
     </div>
   </section>
   <aside class="pane glass lit" aria-label="Run">
-    <div class="pane-h"><h3>This run</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
+    <div class="pane-h"><h3>Recording review</h3></div>
     <div class="pane-b">
       <a class="clipbox" id="clip" href="/measure" aria-label="Open this step in the chain"><div class="tagline" id="clip-tag"></div><div class="ego" id="clip-ego"><span class="chip real">RECORDED</span></div></a>
       <div id="run-bar" role="group" aria-label="Steps"></div>
-      <div class="runname" id="run-name"></div>
+      <div class="runname" id="run-name">Opening recording…</div><a id="review-step" href="/measure">Compare with recording →</a>
       <p class="cap" id="run-sub" style="margin-top:2px"></p>
-      <ul class="checks" id="run-steps"></ul>
-      <details class="fold"><summary>What this run holds</summary><ul class="plain" id="real"></ul></details>
-      <details class="fold" style="margin-top:2px"><summary>Not done yet</summary><ul class="plain warn" id="notdone"></ul></details>
-      <details class="fold" style="margin-top:2px"><summary>Names in the paper</summary><div class="kvs" id="paper" style="margin-top:8px"></div></details>
+      <details class="fold"><summary>Pipeline progress</summary><ul class="checks" id="run-steps"></ul></details>
+      <details class="fold"><summary>Recording & training details</summary><ul class="plain" id="real"></ul></details>
+      <details class="fold" style="margin-top:2px"><summary>Limitations</summary><ul class="plain warn" id="notdone"></ul></details>
+      <details class="fold" style="margin-top:2px"><summary>Terminology</summary><div class="kvs" id="paper" style="margin-top:8px"></div></details>
       <div class="err" id="err"></div>
     </div>
   </aside>
@@ -164,19 +181,19 @@ const carried = () => fit ? `${Math.round(fit.fitted.carried_share * fit.grid.st
 function nodes() {
   const t = seg && seg.totals, all = f501 && f501.totals, left = all && all.steps - all.trained, chain = mem && (mem.chains.find(c => c.id === 'f501-steps') || mem.chains[0]), sops = mem ? mem.chains.filter(c => c.kind === 'sop') : [], learned = sops.reduce((n, c) => n + c.rules.length, 0), lost = sim && !sim.outcome.success, tone = id => flow && flow.stages[id] ? flow.stages[id].tone : '';
   return {
-    data: { tone: tone('data'), state: 'recorded', fig: '1', what: 'recording followed through the flow, of 6 scene types', ports: [] },
-    scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `sub-clips cut by touch, ${all.steps} steps moved onto CyberDex` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
+    data: { tone: tone('data'), state: 'recorded', fig: '1', what: 'human recording', ports: [] },
+    scribe: { tone: tone('scribe'), state: 'annotated', fig: t ? t.episodes : '—', what: all ? `contact clips · ${all.steps} robot steps` : 'sub-clips cut by touch, 1 moved onto CyberDex', ports: [] },
     mimic: { tone: tone('mimic') || 'warn', state: all ? (left ? `${left} still open` : 'trained') : 'no policy yet', fig: all ? [String(all.trained), el('small', { text: ' of ' + all.steps, style: 'margin-left:5px' })] : '0',
-      what: all ? `steps have a trained policy. Half of them took under ${Math.ceil(all.minutes_median)} min.` : 'policies trained. The reference is replayed as it is.',
-      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/measure', 'Chain']] },
+      what: all ? `steps with trained policies` : 'policies trained. The reference is replayed as it is.',
+      ports: [['/mimic#hand', 'Hands'], ['/mimic#body', 'Whole body'], ['/measure', 'Chain'], ['/mimic/bench', 'CyberHand-Bench']] },
     physics: fit
       ? { tone: tone('physics') || 'warn', state: 'fitted in simulation', fig: [el('small', { text: fit.baseline.pad_friction + ' →' }), String(fit.fitted.pad_friction)],
-          what: 'fingertip friction, fitted so that the replay carries the piece.', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/attributes', 'Attributes'], ['/physics', 'Diag']] }
+          what: 'fitted fingertip friction', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/attributes', 'Attributes'], ['/physics', 'Diag']] }
       : { tone: tone('physics') || (lost ? 'bad' : ''), state: lost ? 'not lifted' : 'measured', fig: sim ? sim.agreement.toFixed(2) : '—',
           what: lost ? 'contact agreement. The piece is not lifted yet' : 'contact agreement', ports: [['/pinch', 'Pinch'], ['/physics/recordings', 'Objects'], ['/attributes', 'Attributes'], ['/physics', 'Diag']] },
-    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'rules the agent found and keeps', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Chain']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
+    memory: learned ? { tone: tone('memory'), state: 'steps still open', fig: learned, what: 'reviewed rules', ports: [['/memory#experience', 'Experience'], ['/memory#chains', 'Decisions']] } : { tone: tone('memory'), state: !chain || chain.outcome === 'success' ? 'kept' : chain.outcome === 'partial' ? 'steps still open' : 'kept as a ' + chain.outcome, fig: chain ? chain.rules.length : '—',
       what: 'rules kept from one run' + (chain && chain.outcome === 'failure' ? ', filed as a failure' : ''), ports: [] },
-    deploy: { tone: 'off', state: 'not built', fig: '—', what: 'Where the whole flow leads: a real CyberDex hand. Not built yet.', ports: [] },
+    deploy: { tone: 'off', state: 'not built', fig: '—', what: 'Hardware testing planned', ports: [] },
   };
 }
 
@@ -187,13 +204,13 @@ function card(s, d, i) {
     el('span', { class: 'hd' }, [icon, el('i', { text: s.n }), el('span', { class: 'st' }, [el('i', { class: 'led ' + (d.tone === 'ok' ? '' : d.tone || 'off') }), el('span', { text: d.state })])]),
     el('b', { class: 'name', text: s.name }), el('span', { class: 'role', text: s.role }),
     el('span', { class: 'fig' }, d.fig), el('span', { class: 'what', text: d.what }),
-    d.ports.length ? el('span', { class: 'ports' }, d.ports.map(([href, text]) => el('span', { text, 'data-href': href, onclick: e => { e.preventDefault(); location.href = href; } }))) : null,
+    d.ports.length ? el('span', { class: 'ports' }, d.ports.map(([href, text]) => el('span', { text, 'data-href': href, role: 'link', tabindex: '0', onkeydown: e => { if(e.key==='Enter') e.currentTarget.click(); }, onclick: e => { e.preventDefault(); location.href = href; } }))) : null,
   ]);
 }
 
 function draw() {
   const N = nodes(), S = id => Flow.STAGES.find(s => s.id === id), loop = flow && flow.loop || {};
-  const swap = (id, arrow, x, href, fallback, from) => el('a', { id, href, style: '--c:' + S(from).rgb, title: x ? x.note : '' }, [el('i', { text: arrow }), x ? x.short : fallback]);
+  const swap = (id, arrow, x, href, fallback, from) => el('a', { id, href, style: '--c:' + S(from).rgb, title: x ? Flow.note(x.note, flow) : '' }, [el('i', { text: arrow }), x ? x.short : fallback]);
   document.getElementById('graph').replaceChildren(
     card(S('data'), N.data, 0), card(S('scribe'), N.scribe, 1),
     el('div', { class: 'loop', id: 'loop', style: `--m:${S('mimic').rgb};--p:${S('physics').rgb}` }, [
@@ -205,7 +222,6 @@ function draw() {
     card(S('memory'), N.memory, 4), card(Flow.DEPLOY, N.deploy, 5));
 
   const lost = sim && !sim.outcome.success, li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]), all = f501 && f501.totals, t = seg && seg.totals, rules = mem ? mem.chains.filter(c => c.kind === 'sop').reduce((n, c) => n + c.rules.length, 0) : 0;
-  document.getElementById('run-id').textContent = seg ? seg.recording : '';
   document.getElementById('run-steps').replaceChildren(...[
     li('', 'Recorded', seg ? Flow.clock(seg.duration_s) : ''), li('', 'Annotated and cut', t ? t.episodes + ' sub-clips' : ''), li('', 'Moved onto CyberDex', all ? all.steps + ' steps' : ''),
     all ? li(all.trained < all.steps ? 'warn' : '', 'Policy trained', `${all.trained} of ${all.steps}`) : li('off', 'Policy trained', 'not run'),
@@ -241,21 +257,26 @@ async function playSteps() {
   playSteps.on = true;
   const steps = f501.steps, at = id => document.getElementById(id), ego = { host: at('clip-ego'), src: n => F501.clip('person', n) };
   room = await F501.Room(at('clip'), 'steps');
+  const useVideo=()=>{at('clip').classList.add('video-only');delete at('clip').dataset.wait;};
+  if(!room)useVideo();else if(room.loaded)room.loaded.then(ok=>{if(!ok)useVideo()});
+
   reel = F501.Reel([ego], { room, step: n => n, onend: () => go(reel.key % steps.length + 1) });
   const go = async n => {
     const s = steps[n - 1];
     if (!await reel.show(n)) return;
-    at('clip').href = '/measure?step=' + n;
+    at('review-step').href = at('clip').href = '/measure?step=' + n;
+    at('review-step').textContent = 'Compare step ' + n + ' →';
     at('clip-tag').replaceChildren(s.policy ? Flow.chip('sim', 'TRAINED POLICY') : Flow.chip('none', 'PLANNED MOTION'));
     at('run-name').textContent = `${n} · ${s.name}`;
-    at('run-sub').textContent = s.policy ? `Trained in ${F501.minutes(s.minutes_total)}. ` + (F501.tone(s) === 'warn' ? `The ${s.object} is up to ${F501.mm(s.error_peak_mm)} mm off its path, over the ${f501.limit_mm} mm limit. Passed by a person, reviewed by an agent.` : `The ${s.object} stays within ${F501.mm(s.error_peak_mm)} mm of its path.`) : 'No policy yet. ' + s.note;
+    at('run-sub').textContent=s.policy ? (F501.tone(s)==='warn'?'Manually accepted':'Automatic pass') + ' · Peak error ' + F501.mm(s.error_peak_mm) + ' mm' : 'Planned motion · No trained policy';
     document.querySelectorAll('#run-bar button').forEach((b, i) => b.classList.toggle('on', i === n - 1));
     reel.prepare(n % steps.length + 1);
   };
   const said = s => s.name + (F501.tone(s) === 'warn' ? ' · passed by a person, agent reviewed' : '');
-  at('run-bar').replaceChildren(...steps.map(s => el('button', { type: 'button', class: F501.tone(s), title: `${s.n} · ${said(s)}`, 'aria-label': `Step ${s.n}: ${said(s)}`, onclick: () => go(s.n) })));
+  at('run-bar').replaceChildren(...steps.map(s => el('button', { type: 'button', class: F501.tone(s), title: `${s.n} · ${said(s)}`, 'aria-label': `Step ${s.n}: ${said(s)}`, onclick: () => { history.replaceState(null,'','/?step='+s.n); go(s.n); } })));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  go(4).then(() => reel.play(!still));
+  const initialStep = Number(new URLSearchParams(location.search).get('step'));
+  go(Number.isInteger(initialStep) && steps[initialStep-1] ? initialStep : 4).then(() => reel.play(!still));
   (function tick() { reel.tick(); requestAnimationFrame(tick); })();
 }
 
@@ -288,7 +309,7 @@ function wire() {
 }
 
 Flow.header('home', { kind: 'stage' });
-const bar = Flow.status('1 recording followed · in simulation today · next: the real hand', [['real', 'DONE'], ['sim', 'DONE, WITH A CAVEAT'], ['fail', 'FAILED'], ['none', 'NO RESULT YET']]);   // what the dot on a card means
+const bar = Flow.status('Simulation', [['real', 'DONE'], ['sim', 'REVIEW'], ['fail', 'FAILED'], ['none', 'PENDING']]);   // what the dot on a card means
 addEventListener('resize', wire);
 (async () => {
   draw();
@@ -298,9 +319,9 @@ addEventListener('resize', wire);
   const failed = got.slice(0, 3).filter(g => g.status === 'rejected').map(g => String(g.reason.message || g.reason));
   if (failed.length) document.getElementById('err').textContent = 'Some numbers are missing: ' + failed.join('; ');
   draw();
-  if (f501) bar.set(`1 recording followed · ${f501.totals.steps} steps, ${f501.totals.trained} with a trained policy · in simulation today · next: the real hand`);
+  if (f501) bar.set(`${f501.totals.steps} steps · ${f501.totals.trained} policies · Simulation`);
   else document.getElementById('clip').hidden = true;
-  playSteps();
+  playSteps().catch(()=>{document.getElementById('run-name').textContent='Recording preview unavailable';document.getElementById('review-step').textContent='Inspect recorded steps →';});
   document.fonts.ready.then(wire);
   setTimeout(wire, 700);
   document.body.dataset.ready = 'home';

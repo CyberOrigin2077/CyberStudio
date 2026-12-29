@@ -5,6 +5,7 @@ import json
 import re
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 import _env
@@ -16,6 +17,22 @@ pages = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pages)
 
 BASE = "/CyberStudio"
+
+
+class PageReferences(HTMLParser):
+    """Read HTML attributes, including templates, without treating JS string fragments as filenames."""
+
+    def __init__(self):
+        super().__init__()
+        self.addresses = []
+        self.scripts = []
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key in ("href", "src", "poster") and value and value.startswith("/"):
+                self.addresses.append(value)
+                if tag == "script" and key == "src":
+                    self.scripts.append(value)
 
 
 class RewriteTests(unittest.TestCase):
@@ -66,7 +83,7 @@ class CopyTests(unittest.TestCase):
     def test_every_screen_of_the_flow_is_a_folder_and_the_practice_screens_are_left_out(self):
         routes = pages.routes()
         self.assertEqual(self.count["screens"], len(routes))
-        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/measure", "/memory", "/play", "/try"):
+        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/mimic/bench", "/measure", "/memory", "/play", "/try", "/challenges", "/objects/challenge"):
             self.assertIn(route, routes)
             html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count("const BASE = '/CyberStudio', EVENTS = '';"), 1, route)
@@ -75,6 +92,46 @@ class CopyTests(unittest.TestCase):
             self.assertNotIn(route, routes)
             self.assertFalse((self.out / route.strip("/")).exists(), route)
         self.assertIn('href="/CyberStudio/"', (self.out / "404.html").read_text(encoding="utf-8"))
+
+    def test_physics_routes_share_the_shell_and_load_a_real_nested_page(self):
+        # Public deep links always get the workspace. The same-origin frame
+        # address must resolve to its own page, never recursively to the shell.
+        shell = self.file_of(BASE + "/try/").read_text(encoding="utf-8")
+        self.assertIn(f'src="{BASE}/assets/physics-desk.js"', shell)
+        self.assertIn('<template id="trial-template">', shell)
+        self.assertFalse((self.out / "_physics" / "try").exists())
+        desk = self.file_of(BASE + "/assets/physics-desk.js").read_text(encoding="utf-8")
+        self.assertIn("base+'/_physics'", desk)
+        self.assertIn("keyPath(u.pathname)", desk)
+        for route in ("/pinch", "/cyberphysics", "/fit", "/slide", "/play", "/physics",
+                      "/physics/recordings", "/attributes", "/objects/challenge"):
+            with self.subTest(route=route):
+                self.assertIn("'" + BASE + route + "/':", desk)
+                self.assertEqual(self.file_of(BASE + route + "/").read_text(encoding="utf-8"), shell)
+                pane = self.file_of(BASE + "/_physics" + route + "/").read_text(encoding="utf-8")
+                self.assertIn(f'src="{BASE}/assets/physics-pane.js"', pane)
+                self.assertIn(f'href="{BASE}/assets/physics-pane.css"', pane)
+                self.assertEqual(pane.count("const BASE = '/CyberStudio', EVENTS = '';"), 1)
+                self.assertNotIn("physics-desk.js", pane)
+        for name in ("three.bundle", "studio", "vocab", "twin", "challenge", "events", "pinch-ui",
+                     "codex-journey", "physics-try"):
+            self.assertIn("'" + name + "'", desk)
+            self.assertTrue(self.file_of(f"{BASE}/assets/{name}.js").is_file(), name)
+
+    def test_object_examples_are_read_only_and_contain_no_local_results(self):
+        bundle = json.loads(self.file_of(BASE + "/api/object-trial").read_text(encoding="utf-8"))
+        self.assertEqual(set(bundle), {"bottle-cap", "pet-bottle", "spatula"})
+        for slug, item in bundle.items():
+            self.assertEqual(item["object"], slug)
+            self.assertEqual(item["rules"]["trials"], 20)
+            self.assertEqual(set(item), {"object", "model", "name", "objects", "example", "rules"})
+            for prefix, suffix in (("cell", "jpg"), ("clip", "mp4")):
+                example = f"{prefix}-{item['model']}-{item['example']['attribute']}.{suffix}"
+                self.assertTrue(self.file_of(f"{BASE}/assets/attributes/{example}").is_file(), example)
+        self.assertEqual(json.loads(self.file_of(BASE + "/api/codex-play").read_text(encoding="utf-8")), {"job": None})
+        self.assertFalse((self.out / "bench-files").exists())
+        page = self.file_of(BASE + "/mimic/bench/").read_text(encoding="utf-8")
+        self.assertNotIn('href="/bench-files/', page)
 
     def test_no_address_is_left_at_the_root_of_the_host(self):
         names = "|".join(sorted((re.escape(r.strip("/")) for r in pages.routes() if r != "/"), key=len, reverse=True))
@@ -93,7 +150,17 @@ class CopyTests(unittest.TestCase):
         self.assertIn("id: 'flow-repo', href: REPO", flow)   # the title bar that most screens share
         for route in pages.routes():
             html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
-            self.assertTrue("Flow.header(" in html or f'href="{repo}"' in html, route)   # the bar, or a link of its own
+            if f'href="{repo}"' in html:
+                continue
+            # The workbench creates its header in the script actually loaded
+            # by the page. An unrelated file elsewhere in assets is not enough.
+            references = PageReferences()
+            references.feed(html)
+            scripts = references.scripts
+            self.assertIn(f"{BASE}/assets/flow.js", scripts, route)
+            external = (self.file_of(src).read_text(encoding="utf-8") for src in scripts
+                        if src.startswith(BASE + "/assets/") and src.endswith(".js"))
+            self.assertTrue("Flow.header(" in html or any("Flow.header(" in js for js in external), route)
 
     def test_third_party_code_is_copied_untouched(self):
         for path in (WEB_ROOT / "assets").rglob("vendor/*.js"):
@@ -102,7 +169,9 @@ class CopyTests(unittest.TestCase):
     def test_what_a_screen_names_is_in_the_copy(self):
         seen = 0
         for page in self.out.rglob("index.html"):
-            for address in re.findall(r"""(?:src|href|poster)=["'](/[^"']*)["']""", page.read_text(encoding="utf-8")):
+            references = PageReferences()
+            references.feed(page.read_text(encoding="utf-8"))
+            for address in references.addresses:
                 self.assertTrue(self.file_of(address).is_file(), f"{page.relative_to(self.out)} names {address}")
                 seen += 1
         self.assertGreater(seen, 60)
@@ -133,7 +202,13 @@ class CopyTests(unittest.TestCase):
             for address in (c["links"]["try"], c["links"]["play"], *(r["replay"] for r in c["runs"])):
                 self.assertTrue(self.file_of(address).is_file(), address)
         page = (self.out / "try" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Can you get this piece inside the circle?", page)
+        default = next(c for c in listed["challenges"] if c["id"] == listed["default"])
+        self.assertEqual(default["question"], "Can you get this piece inside the circle?")
+        trial = self.file_of(BASE + "/assets/physics-try.js").read_text(encoding="utf-8")
+        self.assertIn("Challenge.list()", trial)
+        self.assertIn("Lift the red piece, keep it steady and set it inside the circle.", trial)
+        self.assertIn('id="task"', page)
+        self.assertNotIn('href="/workspace"', page)
         self.assertIn(f'<a href="{BASE}/" id="nav-how">', page)
         self.assertTrue((self.out / "assets" / "challenge.js").is_file())
         self.assertTrue((self.out / "assets" / "events.js").is_file())
@@ -142,8 +217,17 @@ class CopyTests(unittest.TestCase):
     @unittest.skipUnless(pages.MANUAL.is_file(), "the manual is built from a checkout of the repository")
     def test_the_manual_is_in_the_copy_and_the_two_lead_to_each_other(self):
         self.assertGreater(self.count["manual"], 60)
-        self.assertIn(f'<a href="{BASE}/manual/" id="nav-docs">Docs</a>', (self.out / "try" / "index.html").read_text(encoding="utf-8"))
-        self.assertIn(f"href: '{BASE}/manual/' + doc", (self.out / "assets" / "flow.js").read_text(encoding="utf-8"))
+        page = self.file_of(BASE + "/try/").read_text(encoding="utf-8")
+        self.assertIn(f'src="{BASE}/assets/flow.js"', page)
+        self.assertIn(f'src="{BASE}/assets/physics-desk.js"', page)
+        flow = self.file_of(BASE + "/assets/flow.js").read_text(encoding="utf-8")
+        desk = self.file_of(BASE + "/assets/physics-desk.js").read_text(encoding="utf-8")
+        self.assertIn(f"id: 'flow-docs', href: '{BASE}/manual/' + doc", flow)
+        self.assertIn("text: 'Docs'", flow)
+        self.assertIn("by('flow-docs')", desk)
+        self.assertIn(f"docs.href='{BASE}/manual/'", desk)
+        self.assertIn("try:'tutorials/first-screen/'", desk)
+        self.assertTrue(self.file_of(BASE + "/manual/tutorials/first-screen/").is_file())
         for page in ("modules/cyberdata", "modules/cyberphysics", "tutorials/first-policy", "tutorials/attributes", "start/install"):   # what the screens of the copy name
             self.assertTrue((self.out / "manual" / page / "index.html").is_file(), page)
         tutorial = (self.out / "manual" / "tutorials" / "first-screen" / "index.html").read_text(encoding="utf-8")

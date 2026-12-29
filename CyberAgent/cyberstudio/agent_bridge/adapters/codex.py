@@ -222,6 +222,17 @@ class Session:
                 keep.append(m)
         raise AdapterError("timeout", f"Codex did not answer {method} in {timeout:.0f} s.", None)
 
+    # Session settings are fixed by the local integration, never supplied by the browser.
+    approval = "untrusted"
+    instructions = INSTRUCTIONS
+    schema = DECISION
+
+    def command(self, path):
+        return argv(path, servers())
+
+    def check_sources(self, sources):
+        return not sources
+
     # .. start ..
     def open(self) -> Dict[str, Any]:
         """Start the session and check, on what the program itself reports, that it is the one asked for: logged
@@ -232,7 +243,7 @@ class Session:
                 raise AdapterError("not_installed", "Codex is not installed on this machine.")
             self.work = tempfile.mkdtemp(prefix="cyberstudio-codex-")
             try:
-                self.pipe = Pipe(argv(path, servers()), self.work)
+                self.pipe = Pipe(self.command(path), self.work)
             except OSError as exc:
                 raise AdapterError("not_started", f"Codex could not be started ({type(exc).__name__}).") from None
         work = self.work or tempfile.gettempdir()
@@ -246,14 +257,17 @@ class Session:
         tools = sum(len(s.get("tools") or {}) for s in status.get("data") or [] if isinstance(s, dict))
         if tools:
             raise AdapterError("not_isolated", f"The session would hold {tools} tools of MCP servers, so it is not started.")
-        th = self._call("thread/start", {"cwd": work, "sandbox": "read-only", "approvalPolicy": "untrusted", "ephemeral": True,
-                                         "baseInstructions": INSTRUCTIONS, "developerInstructions": ""}, 40.0)
+        th = self._call("thread/start", {"cwd": work, "sandbox": "read-only", "approvalPolicy": self.approval, "ephemeral": True,
+                                         "baseInstructions": self.instructions, "developerInstructions": ""}, 40.0)
         thread = th.get("thread") if isinstance(th.get("thread"), dict) else {}
         box = th.get("sandbox") if isinstance(th.get("sandbox"), dict) else {}
         sources = th.get("instructionSources") or []
         held = {"read_only": box.get("type") == "readOnly", "no_network": box.get("networkAccess") is False, "no_instruction_files": not sources,
                 "own_folder": bool(self.work) and os.path.realpath(str(th.get("cwd") or "")) == os.path.realpath(work) or not self.work,
-                "asks_before_acting": th.get("approvalPolicy") == "untrusted", "not_kept": thread.get("ephemeral") is True, "no_mcp_tools": tools == 0}
+                "asks_before_acting": th.get("approvalPolicy") == self.approval, "not_kept": thread.get("ephemeral") is True, "no_mcp_tools": tools == 0}
+        if sources and self.check_sources(sources):
+            held.pop("no_instruction_files")
+            held["user_preferences_only"] = True
         failed = [k for k, ok in held.items() if not ok]
         if failed or not thread.get("id"):
             raise AdapterError("not_isolated", "The session Codex started is not the one asked for (" + ", ".join(failed or ["no thread"]) + "), so it is not used.")
@@ -273,7 +287,7 @@ class Session:
             raise AdapterError("not_started", "The session was not started.")
         t0, notes = time.monotonic(), []   # type: Tuple[float, List[Dict[str, Any]]]
         before = len(self.refused)
-        started = self._call("turn/start", {"threadId": self.thread, "input": [{"type": "text", "text": text}], "outputSchema": DECISION, "effort": "low"}, 30.0, keep=notes)
+        started = self._call("turn/start", {"threadId": self.thread, "input": [{"type": "text", "text": text}], "outputSchema": self.schema, "effort": "low"}, 30.0, keep=notes)
         turn = str((started.get("turn") or {}).get("id") or "")
         if not turn:
             raise AdapterError("turn_failed", "Codex started no turn.", None)

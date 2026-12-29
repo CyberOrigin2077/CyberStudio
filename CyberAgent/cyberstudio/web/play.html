@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="/assets/physics-pane.js"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/flow.css">
-<title>CyberStudio · CyberPhysics · Play</title>
+<title>Play · Pinch | CyberStudio</title>
 <style>
   :root { --simc: 64 208 232; }
   .desk { grid-template-columns: 338px minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "score view insp" "score scope insp"; }
@@ -27,7 +28,6 @@
     background: rgb(7 12 10 / .9); border: 1px solid var(--hair-3); color: var(--ink-2); font-size: 13px; line-height: 1.6; }
   #scope .pane-b { padding: 0 18px 12px; overflow: hidden; }
   #scope canvas { display: block; width: 100%; height: clamp(190px, 27vh, 256px); cursor: ew-resize; touch-action: none; }
-  .play { min-width: 68px; border-radius: 99px; }
   #clock { min-width: 122px; white-space: nowrap; }
   .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
   .legend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
@@ -77,11 +77,20 @@
 @media (max-width: 1320px) { .desk { grid-template-columns: 300px minmax(0, 1fr) 336px; } }
   @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 380px; } #scope { min-height: 300px; } }
 </style>
+<link rel="stylesheet" href="/assets/pinch-ui.css"><link rel="stylesheet" href="/assets/journey.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-pinch.js"></script>
+<script src="/assets/experiments.js"></script>
+<link rel="stylesheet" href="/assets/physics-pane.css">
+<link rel="stylesheet" href="/assets/media-controls.css">
+<script src="/assets/media-controls.js"></script>
 </head>
 <body class="app">
 <main class="desk">
   <section class="pane glass lit" id="score" aria-label="Score">
-    <div class="pane-h"><h3>Score</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
+    <div class="pane-h"><h3>Grid score</h3><span class="sp"></span><span class="count" id="run-id"></span></div>
     <div class="pane-b" id="score-b"></div>
   </section>
   <section class="pane glass lit viewer" id="view" aria-label="One rollout">
@@ -91,16 +100,17 @@
   </section>
   <section class="pane glass lit" id="scope" aria-label="The rollout over time">
     <div class="pane-h">
-      <button type="button" class="primary play" id="play">Play</button>
+      <button type="button" class="primary play" id="play" data-media-action="play" aria-label="Play"></button>
       <span class="count" id="clock"></span>
       <div class="seg" id="speed"><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
-      <span class="sp"></span>
-      <div class="legend"><span><i style="background:rgb(var(--simc))"></i><span>simulated</span></span><span><i class="dash"></i><span>the recording, on CyberDex</span></span><span class="opt dim">the simulation runs at half the person's speed</span></div>
+      <button id="toggle-trace" aria-controls="trace-body" aria-expanded="false" type="button">Charts</button>
+      <div class="legend"><span><i style="background:rgb(var(--simc))"></i><span>simulated</span></span><span><i class="dash"></i><span>reference</span></span><span class="opt dim">the simulation runs at half the person's speed</span></div>
     </div>
-    <div class="pane-b"><canvas id="plot"></canvas></div>
+    <input id="scrub-time" type="range" min="0" step="0.02" max="6.66" aria-label="Replay time">
+    <div class="pane-b" id="trace-body" hidden><canvas id="plot"></canvas></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Level and policy">
-    <div class="pane-h"><h3>Level</h3><span class="sp"></span><span class="count" id="lv-id"></span></div>
+    <div class="pane-h"><h3>Pinch</h3><span class="sp"></span><span class="count" id="lv-id"></span></div>
     <div class="pane-b" id="side"></div>
   </aside>
 </main>
@@ -110,6 +120,7 @@
 <script src="/assets/vocab.js"></script>
 <script src="/assets/twin.js"></script>
 <script src="/assets/challenge.js"></script>
+<script src="/assets/pinch-ui.js"></script>
 <script>
 const { el } = Flow;
 const $ = id => document.getElementById(id);
@@ -123,8 +134,10 @@ let s = 0, W = 1, playing = false, rate = 1, last = 0, drag = false;
 let dares = null, came = { c: null, circle: null };
 // The cell on show, when it is a challenge of its own: then it can be opened on the first screen and carried on.
 const dare = () => dares && dares.challenges.find(c => c.condition.rung === rung && c.condition.start === start) || null;
-const yours = d => d && came.circle != null && d.id === came.c ? came.circle : null;
-const carry = (to, d) => `${to}?c=${d.ref}` + (d.runs.some(r => r.id === cur.id) ? `&run=${encodeURIComponent(cur.id)}` : '') + (yours(d) != null ? `&circle=${yours(d)}` : '');
+const yours = () => came.circle;
+function canTry(d) {
+  return !!(d && (d.runs.some(r=>r.id===cur.id) || cur.src==='local' && cur.form!=='python' && cur.same_level));
+}
 const live = () => !STATIC && !!L.physics_available;
 const keptFor = (run, r, c) => kept.replays.find(k => k.run === run && k.rung === r && k.start === c);
 const watchable = (run, r, c) => live() ? run.form !== 'python' : !!keptFor(run.id, r, c);
@@ -143,24 +156,31 @@ function pretty(p) {
 }
 
 /* ---------- the runs: what ships with the level, then what this machine scored ---------- */
+let cxJob=null;
+const tagFor=id=>cxJob?.results.findIndex(x=>x.run===id)??-1;
 function listRuns() {
   const when = t => t ? t.slice(0, 16).replace('T', ' ') + ' UTC' : '';
-  const out = [{ ...L.baseline, id: 'reference', src: 'reference', title: 'The reference alone', sub: 'The recorded grasp on CyberDex, nothing added' }];
-  for (const ex of L.examples) out.push({ ...ex, src: 'example', sub: ex.command });
-  for (const r of L.runs) out.push({ ...r, id: r.run, src: 'local', title: r.note || (r.form === 'python' ? 'A policy written as code' : 'A ' + r.kind + ' policy'),
-    sub: [r.run, when(r.created_utc), r.agent && r.agent.model, r.same_level ? '' : 'made on another version of the level'].filter(Boolean).join(' · ') });
+  const out = [{ ...L.baseline, id: 'reference', src: 'reference', title: 'Copied motion', sub: 'No grip correction' }];
+  for (const ex of L.examples) out.push({ ...ex, src: 'example', title: ex.id==='random-search'?'Tuned grip':ex.title, sub: 'Built-in search · 1,500 simulations', what: ex.command });
+  for (const r of L.runs) {
+    const name=ExperimentLabels.title(r);
+    out.push({...r,id:r.run,src:'local',title:name,
+      sub:r.same_level?(ExperimentLabels.date(r)+(r.experiment_best?' · Best in session':' · Scored')):'Earlier level version',
+      what:[r.experiment_name,r.agent?.model,r.note].filter(Boolean).join(' · ')});
+  }
   return out;
 }
 function drawScore() {
-  const ladder = L.score.pad_friction, starts = L.score.starts_mm, gain = cur.points - L.baseline.points;
+  const ladder=L.score.pad_friction, starts=L.score.starts_mm;
+  const base=cur.experiment_base??L.baseline.points,gain=cur.points-base;
   const mm = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  const title = (r, c) => `Friction ${ladder[r]}, start ${c + 1} (${mm(starts[c][0])}, ${mm(starts[c][1])} mm): ${cur.grid[r][c] ? 'carried' : 'not carried'}` + (watchable(cur, r, c) ? '' : ' · no rollout to watch here');
+  const title = (r, c) => `Friction ${ladder[r]}, start ${c + 1} (${mm(starts[c][0])}, ${mm(starts[c][1])} mm): ${cur.grid[r][c] ? 'pass' : 'fail'}` + (watchable(cur, r, c) ? '' : ' · no rollout to watch here');
   const group = (label, list) => list.length ? [el('div', { class: 'group', text: label }), ...list.map(r => el('button', { type: 'button', class: 'row' + (r === cur ? ' on' : ''), 'data-run': r.id, title: r.what || r.sub, onclick: () => choose(r.id) }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: r.title }), el('span', { class: 't2', text: r.sub })]), el('span', { class: 'n', text: r.points + '/' + r.of })]))] : [];
-  $('run-id').textContent = cur.src === 'local' ? 'run ' + cur.id : cur.src === 'example' ? 'made with the level' : 'baseline';
+  $('run-id').textContent = cur.src === 'local' ? 'Local run' : cur.src === 'example' ? 'Example' : 'Baseline';
   $('score-b').replaceChildren(
     el('div', { class: 'verdict' }, [el('div', { class: 'big' + (gain > 0 ? ' good' : ''), id: 'points' }, [String(cur.points), el('small', { text: '/ ' + cur.of })]), el('div', { class: 'v2' }, [
-      el('b', { text: cur.title }), el('span', { text: cur.src === 'reference' ? 'what every policy starts from' : (gain >= 0 ? gain + ' more than' : -gain + ' fewer than') + ' the reference alone' })])]),
+      el('b', { text: cur.title }), el('span', { text: cur.src==='reference'?'Tests passed':(gain>=0?'+':'')+gain+' vs. '+(cur.experiment_base!=null?'starting grip':'copied motion') })])]),
     el('div', { class: 'grid', id: 'grid', style: `--n:${starts.length}` }, [
       el('span', { class: 'gh', text: 'friction' }), ...starts.map((_, c) => el('span', { class: 'gh', text: String(c + 1) })), el('span'),
       ...ladder.flatMap((mu, r) => [
@@ -168,34 +188,53 @@ function drawScore() {
         ...starts.map((_, c) => el('button', { type: 'button', 'data-cell': r + '-' + c, title: title(r, c), 'aria-label': title(r, c), disabled: watchable(cur, r, c) ? null : '', onclick: () => pick(r, c),
           class: 'c' + (cur.grid[r][c] ? ' ok' : '') + (r === rung && c === start ? ' on' : '') + (watchable(cur, r, c) ? '' : ' off') + (!live() && keptFor(cur.id, r, c) ? ' kept' : '') })),
         el('span', { class: 'gr', text: cur.by_friction[r] + '/' + starts.length })])]),
-    el('div', { class: 'cap', text: `Rows: fingertip friction, from grippy to slippery; ${L.model_pad_friction} is the hand model. Columns: ${starts.length} starts of the piece, 2 mm apart. A cell holds when the piece is lifted, carried and set down.`
-      + (live() ? ' Click a cell to watch it.' : ' The cells with a dot can be watched here.') }),
-    L.open_question ? el('div', { class: 'cap', id: 'open', style: 'color:var(--amber)', text: 'Open: ' + L.open_question }) : null,
+    el('div',{class:'grid-key'},[el('span',{class:'pass'},['Passed']),el('span',{class:'fail'},['Failed']),el('span',{class:'current'},['Selected'])]),
+    el('div',{class:'cap',text:live()?'Rows change grip friction. Columns change the starting position.':'Select a marked cell to replay it.'}),
     links(),
-    el('div', { class: 'rows', id: 'runs', style: 'margin:14px -12px 0' }, [...group('Shipped with the level', runs.filter(r => r.src !== 'local')), ...group('Scored on this machine', runs.filter(r => r.src === 'local'))]));
+    el('details',{id:'study-score',class:'study-panel',hidden:''}),
+    el('div', { class: 'rows', id: 'runs', style: 'margin:14px -12px 0' }, [...group('My runs',runs.filter(r=>r.src==='local').sort((a,b)=>b.points-a.points)),...group('Examples',runs.filter(r=>r.src!=='local'))]));
 }
 // A cell that is a challenge keeps its way back to the first screen, and in the local app its way on to the workspace.
 function links() {
-  const d = dare(), ring = yours(d);
-  if (!d) return '';
-  return el('div', { class: 'cap', id: 'cell-links', 'data-c': d.id }, ['This cell is a challenge of its own: ', el('b', { text: d.id }), '. ',
-    el('a', { id: 'to-try', href: carry('/try', d), text: 'Open it on the first screen' }),
-    ...(STATIC ? [] : [' · ', el('a', { id: 'to-workspace', href: carry('/workspace', d), text: 'Carry it to the workspace' })]),
-    ring != null ? ` Your ${ring} mm circle goes along. This screen judges with the ${d.adjustable[0].official} mm circle of the level.` : '']);
+  const at=dare(),d=canTry(at)?at:null;
+  const box=el('div',{id:'cell-links',class:'cap','data-c':d?.id||''});
+  if(!watchable(cur,rung,start))return el('div',{class:'cap',text:'This run has no browser replay.'});
+  box.append(el('a',{id:'to-try',class:'btn btn-line',href:'/try',text:'Inspect selected start →'}));
+  if(d&&!STATIC)box.append(el('a',{id:'to-workspace',href:'/workspace',text:'Workspace commands →'}));
+  return box;
 }
 // With no simulation here, only the rollouts made with the level can be shown: open one the run has.
 function settle() { const k = !live() && !keptFor(cur.id, rung, start) && kept.replays.find(k => k.run === cur.id); if (k) { rung = k.rung; start = k.start; } }
-function choose(id) { cur = runs.find(r => r.id === id) || runs[0]; settle(); show(); }
-function pick(r, c) { rung = r; start = c; show(); }
+function choose(id) {
+  if(pending||id===cur.id)return;
+  const next=runs.find(r=>r.id===id);
+  if(!next)return;
+  cur=next;settle();show();
+}
+function pick(r, c) { if(pending||r===rung&&c===start)return;rung = r; start = c; show(); }
 
 /* ---------- one rollout: fetched, written into the arrays the scene reads, and drawn ---------- */
 async function show() {
   const mine = ++shown;
   drawScore();
   // The address holds what is on show, so a refresh or a way back opens the same cell. A challenge is named with its version.
-  const d = dare();
-  history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ run: cur.id, rung, start }) + (d ? `&c=${d.ref}` + (yours(d) != null ? `&circle=${yours(d)}` : '') : ''));
-  document.body.dataset.challenge = d ? d.id : '';
+  const d = canTry(dare())?dare():null;
+  const q=PinchUI.links({c:d,rung,start,id:cur.id,mm:came.circle,v:L.level_sha256});
+  const single=document.querySelector('#views [data-view="try"]');
+  if(!watchable(cur,rung,start)){single.removeAttribute('href');single.setAttribute('aria-disabled','true');single.title='Only policies stored as data can be replayed.';}
+  else {single.removeAttribute('aria-disabled');single.title=d?'Try this start':'Inspect this start in a local simulation';}
+  q.set('rung',rung);q.set('start',start);
+  if(activePanel!=='trial')q.set('panel',activePanel);
+  history.replaceState(null, '',location.pathname+'?'+ExperimentLabels.locate(q,cur));
+  document.body.dataset.challenge=d?d.id:'';
+  updateSelection();
+  setPlaying(false);rep=null;
+  $('view').dataset.loading='1';$('notice').hidden=false;
+  $('notice').textContent=live()?'Simulating this start…':'Loading replay…';
+  $('cell-chip').textContent=`FRICTION ${L.score.pad_friction[rung].toFixed(2)} · START ${start+1}`;
+  $('verdict-chip').hidden=true;$('view-title').textContent=cur.title;$('view-sub').replaceChildren();
+  $('what-happened').textContent='';$('checks').replaceChildren();$('personal').hidden=true;$('play').disabled=true;
+  draw();
   let doc = null, note = '';
   try {
     const k = keptFor(cur.id, rung, start);
@@ -205,19 +244,28 @@ async function show() {
     else note = STATIC ? 'This copy of the screen cannot simulate. It holds the rollouts of the cells marked with a dot. On your own machine every cell can be watched.' : L.physics_missing;
   } catch (e) { note = String(e.message || e); }
   if (mine !== shown) return;
-  rep = doc;
+  rep=doc;
+  $('view').dataset.loading=doc?'0':'empty';$('play').disabled=!doc;
   if (doc) {
     W = doc.steps * doc.step_s;
+    $('scrub-time').max=W;$('scrub-time').step=doc.step_s;
     if (slots && Object.keys(slots).every(k => doc[k].length === slots[k].length)) {
       for (const k in slots) slots[k].set(doc[k]);
       if (!twin) try { twin = HandTwin(scene.head, scene.buf, { robot: $('s-dex') }, page); } catch (e) { console.warn('3D is not available:', e); slots = null; }
     } else slots = null;
-    if (!twin) note = '3D is not available in this browser. The traces below show the same rollout.';
-    seek(0); setPlaying(true);
+    if (!twin) PinchUI.projection(doc,0);
+    seek(0); setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   } else setPlaying(false);
   $('notice').hidden = !note; $('notice').textContent = note;
   document.body.dataset.twin = twin ? '3d' : 'none';
   drawChecks(); draw();
+  if(came.circle!=null && cValid(came.circle)){
+    $('personal').hidden=false;
+    const edge=rep&&rep.cell.final_xy_mm===came.circle;
+    const verdict=rep?Challenge.judge(rep.cell,L.score.checks,came.circle):null;
+    $('personal').textContent=`Personal target · ${came.circle} mm · ${!verdict?'unavailable':edge?'on the boundary':verdict.ok?'Pass':'Fail'}`;
+  }
+
 }
 // The scene of the Pinch screen, with room at the end of its arrays for the rollout on show.
 async function prepare() {
@@ -232,10 +280,18 @@ async function prepare() {
   slots = Object.fromEntries(Object.entries(at).map(([k, d]) => [k, new Float32Array(buf, d.offset, size(d.shape))]));
   scene = { head, buf };
 }
-const page = { get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {} };
+const page = { get lite(){return Flow.store.get('cyberstudio.lite')==='1'||innerWidth<=780;}, get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {} };
 
 // A piece that rolls off the table keeps falling: past a metre the distance is said in metres.
 const far = (mm, digits) => Math.abs(mm) >= 1000 ? (mm / 1000).toFixed(1) + ' m' : (digits == null ? mm : mm.toFixed(digits)) + ' mm';
+function nextFailure(){
+  const n=L.score.starts_mm.length,total=L.score.pad_friction.length*n;
+  for(let i=1;i<=total;i++){
+    const index=(rung*n+start+i)%total,r=Math.floor(index/n),k=index%n;
+    if(!cur.grid[r][k]&&watchable(cur,r,k)){pick(r,k);return}
+  }
+  $('run-overview').textContent='This run has no browser replay.';
+}
 function drawChecks() {
   const c = rep && rep.cell, ck = L.score.checks, mu = L.score.pad_friction[rung];
   $('cell-chip').textContent = `FRICTION ${mu.toFixed(2)} · START ${start + 1}`;
@@ -244,9 +300,11 @@ function drawChecks() {
   const moving = c && c.final_speed_mm_s > ck.placed.final_speed_max_m_s * 1000 && c.final_xy_mm <= ck.placed.final_xy_max_m * 1000;
   // A piece can stay with the hand and still fail the second check: it has to be held the way the recording holds it.
   const turned = c && c.error_max_mm <= ck.carried.error_max_m * 1000 && c.turn_max_deg > ck.carried.turn_max_deg;
-  if (c) { v.className = 'chip ' + (c.ok ? 'real' : 'fail'); v.textContent = c.ok ? 'CARRIED AND SET DOWN' : !c.lifted ? 'NOT LIFTED' : !c.carried ? (turned ? 'TURNED IN THE FINGERS' : 'NOT CARRIED') : moving ? 'NOT AT REST AT THE END' : 'NOT SET DOWN IN PLACE'; }
+  if (c) { v.className = 'chip ' + (c.ok ? 'real' : 'fail'); v.textContent = c.ok ? 'PASSED · 40 mm' : !c.lifted ? 'NOT LIFTED' : !c.carried ? (turned ? 'TURNED IN THE FINGERS' : 'NOT CARRIED') : moving ? 'NOT AT REST AT THE END' : 'NOT SET DOWN IN PLACE'; }
+  $('what-happened').textContent=!c?'':c.ok?'Passed at 40 mm':!c.lifted?'Grip too low':!c.carried?(turned?'Rotation exceeded the limit':'Carry off target'):moving?'Still moving after release':'Position outside the circle';
+  $('what-happened').dataset.ok=c?.ok?'yes':'no';
   $('view-title').textContent = cur.title;
-  $('view-sub').replaceChildren(...(c ? ['fingertip friction ', el('b', { text: String(mu) }), ' · peak contact force ', el('b', { text: c.peak_force_n + ' N' }), ' · contact agreement with the glove ', el('b', { text: c.contact_agreement.toFixed(2) })] : ['no rollout on show']));
+  $('view-sub').replaceChildren(...(c ? ['Peak force ', el('b', { text: c.peak_force_n + ' N' }), ' · contact agreement ', el('b', { text: Math.round(c.contact_agreement*100)+'%' })] : ['no rollout on show']));
   const need = c ? Math.max(...rep.object_z_mm.reference) * ck.lifted.lift_min_fraction : 0;
   const li = (name, ok, note, what) => el('li', { class: c ? (ok ? '' : 'bad') : 'off', title: what }, [name, el('em', { text: c ? note : '' })]);
   $('checks').replaceChildren(
@@ -256,10 +314,15 @@ function drawChecks() {
 }
 
 /* ---------- one clock, in seconds of simulation, drives the scene and the playhead ---------- */
-function seek(next) { s = Math.min(W, Math.max(0, next)); if (twin) twin.invalidate(); draw(); }
+function seek(next) {
+  s = Math.min(W, Math.max(0, next));
+  if (!playing) StudioMedia.playback(document.getElementById('play'), false, s >= W - .01);
+  if (twin) twin.invalidate();
+  draw();
+}
 function setPlaying(on) {
   playing = on && !!rep;
-  $('play').textContent = playing ? 'Pause' : 'Play';
+  StudioMedia.playback($('play'), playing, !!rep && s >= W - .01);
   if (playing && s >= W - .01) seek(0);
 }
 function tick(now) {
@@ -270,27 +333,32 @@ function tick(now) {
 }
 
 /* ---------- the rollout over time: contact force per pad, the height of the piece, how far it is from the recording ---------- */
+function labelOnPlot(text,x,y){ctx.fillText(StudioLocale.t(text),x,y)}
+addEventListener('studio-language',()=>{if(rep)draw()});
 function draw() {
-  if (!plot.width) return;
+  $('scrub-time').disabled=!rep;$('scrub-time').value=rep?s:0;
+  if(!twin&&rep)PinchUI.projection(rep,s);
+  if($('trace-body').hidden){$('clock').textContent=rep?s.toFixed(1)+' / '+W.toFixed(1)+' s':'';return}
+  if (!plot.width || !plot.clientWidth) return;
   const ratio = plot.width / plot.clientWidth, Wd = plot.clientWidth, H = plot.clientHeight;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, Wd, H); ctx.textBaseline = 'middle';
-  if (!rep) { $('clock').textContent = ''; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; ctx.fillText('No rollout on show', Wd / 2, H / 2); return; }
+  if (!rep) { $('clock').textContent = ''; ctx.font = '12.5px Inter, sans-serif'; ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; labelOnPlot('No rollout on show', Wd / 2, H / 2); return; }
   const n = rep.steps, k = Math.min(n - 1, Math.round(s / rep.step_s)), x = st => GL + st / n * (Wd - GL - GR), T = L.timeline, ck = L.score.checks, c = rep.cell, top = 22;
   const mono = '10.5px "JetBrains Mono", monospace', sans = '12.5px Inter, sans-serif';
   ctx.font = mono;
   [['reach', 0, T.first_touch_step], ['grasp', T.first_touch_step, T.unpin_step], ['carry', T.unpin_step, T.release_step], ['let go', T.release_step, T.reference_steps], ['hold', T.reference_steps, n]].forEach(([name, a, b], i) => {
     ctx.fillStyle = `rgb(243 242 236 / ${i % 2 ? .032 : .012})`; ctx.fillRect(x(a), top - 4, x(b) - x(a), H - top);
-    ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; ctx.fillText(name, (x(a) + x(b)) / 2, 9);
+    ctx.fillStyle = '#8f9b94'; ctx.textAlign = 'center'; labelOnPlot(name, (x(a) + x(b)) / 2, 9);
   });
-  ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 9);
-  const name = (text, sub, mid) => { ctx.textAlign = 'left'; ctx.font = sans; ctx.fillStyle = '#f3f2ec'; ctx.fillText(text, 2, sub ? mid - 8 : mid); if (sub) { ctx.font = mono; ctx.fillStyle = '#8f9b94'; ctx.fillText(sub, 2, mid + 9); } };
-  const now = (lines, mid) => { ctx.textAlign = 'left'; ctx.font = '11px "JetBrains Mono", monospace'; lines.forEach(([text, color], i) => { ctx.fillStyle = color; ctx.fillText(text, Wd - GR + 12, mid + (i - (lines.length - 1) / 2) * 16); }); };
+  ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'left'; labelOnPlot('now', Wd - GR + 12, 9);
+  const name = (text, sub, mid) => { ctx.textAlign = 'left'; ctx.font = sans; ctx.fillStyle = '#f3f2ec'; labelOnPlot(text, 2, sub ? mid - 8 : mid); if (sub) { ctx.font = mono; ctx.fillStyle = '#8f9b94'; labelOnPlot(sub, 2, mid + 9); } };
+  const now = (lines, mid) => { ctx.textAlign = 'left'; ctx.font = '11px "JetBrains Mono", monospace'; lines.forEach(([text, color], i) => { ctx.fillStyle = color; labelOnPlot(text, Wd - GR + 12, mid + (i - (lines.length - 1) / 2) * 16); }); };
   const trace = (arr, y, color, dash, width) => { ctx.beginPath(); arr.forEach((v, j) => j ? ctx.lineTo(x(j + .5), y(v)) : ctx.moveTo(x(j + .5), y(v))); ctx.setLineDash(dash); ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]); };
   // contact force, one row per pad that touches
   const pads = rep.force_n.map((f, i) => ({ i, f, peak: Math.max(...f) })).filter(p => p.peak > .05), peak = Math.max(1, ...pads.map(p => p.peak));
   const zH = 56, eH = 46, gap = 8, fH = Math.max(13, Math.min(30, (H - top - zH - eH - 2 * gap - 4) / Math.max(1, pads.length)));
   let y = top;
-  if (!pads.length) { name('Contact', '', y + fH / 2); ctx.textAlign = 'left'; ctx.font = mono; ctx.fillStyle = '#6f7a74'; ctx.fillText('no pad touches the piece', GL + 8, y + fH / 2); y += fH; }
+  if (!pads.length) { name('Contact', '', y + fH / 2); ctx.textAlign = 'left'; ctx.font = mono; ctx.fillStyle = '#6f7a74'; labelOnPlot('no pad touches the piece', GL + 8, y + fH / 2); y += fH; }
   pads.forEach(p => {
     const base = y + fH - 2, h = fH - 5;
     ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, y + 1, Wd - GL - GR, fH - 2);
@@ -316,14 +384,14 @@ function draw() {
   y += zH + gap;
   const er = rep.object_error_mm, lim = ck.carried.error_max_m * 1000, emax = Math.max(lim * 1.4, Math.min(160, Math.max(...er))), ey = v => y + eH - 3 - (eH - 8) * Math.min(1, v / emax);
   ctx.fillStyle = 'rgb(243 242 236 / .03)'; ctx.fillRect(GL, y, Wd - GL - GR, eH);
-  name('Off the recording', '0 – ' + Math.round(emax) + ' mm', y + eH / 2);
+  name('Path error', '0 – ' + Math.round(emax) + ' mm', y + eH / 2);
   ctx.strokeStyle = 'rgb(255 107 94 / .75)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x(T.first_touch_step), ey(lim)); ctx.lineTo(x(T.release_step), ey(lim)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.font = mono; ctx.fillStyle = bad; ctx.textAlign = 'left'; ctx.textAlign = 'right'; ctx.fillText('limit ' + lim + ' mm', x(T.release_step) - 6, ey(lim) - 8);
+  ctx.font = mono; ctx.fillStyle = bad; ctx.textAlign = 'left'; ctx.textAlign = 'right'; labelOnPlot('limit ' + lim + ' mm', x(T.release_step) - 6, ey(lim) - 8);
   trace(er, ey, c.carried ? good : bad, [], 2);
   now([[far(er[k], 1), c.carried ? good : bad]], y + eH / 2);
   const ux = x(T.unpin_step);
   ctx.strokeStyle = 'rgb(240 195 90 / .7)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ux, top - 2); ctx.lineTo(ux, H); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#f0c35a'; ctx.font = mono; ctx.textAlign = 'right'; ctx.fillText('pin released', ux - 6, pinY);
+  ctx.fillStyle = '#f0c35a'; ctx.font = mono; ctx.textAlign = 'right'; labelOnPlot('support off', ux - 6, pinY);
   const px = x(s / rep.step_s);
   ctx.fillStyle = '#f3f2ec'; ctx.fillRect(px - .75, top - 6, 1.5, H - top + 6);
   ctx.beginPath(); ctx.arc(px, top - 6, 3.5, 0, 7); ctx.fill();
@@ -332,53 +400,81 @@ function draw() {
 
 /* ---------- the level, a policy of your own, and the board ---------- */
 async function busy(msg, text, work) {
-  const buttons = [...document.querySelectorAll('#insp button')];
+  if(pending)return;
+  pending=true;
+  const buttons=[...document.querySelectorAll('#insp button:not(.mode-tabs button),#score button, #policy,#author')].filter(b=>!b.disabled);
   buttons.forEach(b => b.disabled = true);
   msg.dataset.state = ''; msg.textContent = text;
   try { msg.textContent = await work() || ''; msg.dataset.state = 'ok'; } catch (e) { msg.textContent = String(e.message || e); msg.dataset.state = 'error'; }
-  buttons.forEach(b => b.disabled = false);
+  pending=false;buttons.forEach(b=>b.disabled=false);syncDraftState();
 }
 // A new run was scored: read the runs again and put it on show, on the cell that was open.
-async function adopt(id) { Object.assign(L, await ask('/api/play/level')); runs = listRuns(); cur = runs.find(r => r.id === id) || runs[0]; await show(); }
+async function adopt(id) { Object.assign(L, await ask('/api/play/level')); runs = listRuns(); cur = runs.find(r => r.id === id);if(!cur)throw Error('The scored run could not be loaded.');await show(); }
 function scoreIt() {
   busy($('msg'), `Scoring: ${L.score.of} rollouts …`, async () => {
     let policy;
     try { policy = JSON.parse($('policy').value); } catch (e) { throw new Error('The policy is not valid JSON. ' + e.message); }
     const out = await ask('/api/play/run', { policy });
+    saveDraft(null);
     await adopt(out.run);
-    return `${out.score.points} of ${out.score.of} points in ${out.score.seconds} s; the reference alone has ${L.baseline.points}. Certificate: ${out.file}`;
+    return `Saved · ${out.score.points}/${out.score.of} passed in ${out.score.seconds} s`;
   });
 }
 function searchIt() {
+  if(!canReplace())return;
   const from = cur.src === 'example' || (cur.src === 'local' && cur.kind === 'schedule') ? cur.id : null, seed = Math.floor(Math.random() * 1e6);
   busy($('msg'), `Searching ${from ? 'on from ' + cur.title : 'from nothing'}: ${L.search.default_rollouts} rollouts, about half a minute on a recent laptop …`, async () => {
     const out = await ask('/api/play/search', { rollouts: L.search.default_rollouts, seed, run: from });
-    $('policy').value = pretty(out.policy);
+    saveDraft(null);
     await adopt(out.run);
-    return `Seed ${seed}: ${out.score.points} of ${out.score.of} points after ${out.search.rollouts} rollouts in ${out.search.seconds} s. The policy is in the box above.`;
+    return `Search complete · ${out.score.points}/${out.score.of} passed`;
   });
 }
 function loadIt() {
-  busy($('msg'), '', async () => { $('policy').value = pretty((await ask('/api/play/policy?run=' + encodeURIComponent(cur.id))).policy); return `Loaded: ${cur.title}. Change a number and score it.`; });
+  if(!canReplace())return;
+  saveDraft(null);loadEditor(true);
 }
 function submitIt() {
-  busy($('board-msg'), 'Scoring the entry on its own starts …', async () => {
+  if(pending||dirty||alreadyEntered()||cur.src!=='local')return;
+  busy($('board-msg'), 'Running 84 local tests…', async () => {
     const p = (await ask('/api/play/submit', { run: cur.id, author: $('author').value })).placement;
     await loadBoard();
-    return `Entry ${p.entry_id}: ${p.score.successes} of ${p.score.trials} cells carried (±${p.score.noise_pp} pp), place ${p.rank} of ${p.of}.`;
+    return 'Saved on the local board.';
   });
 }
-async function loadBoard() {
-  if (!live()) return;
-  try {
-    const b = await ask('/api/play/board'), box = $('board');
-    box.replaceChildren(el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Carried' }), el('th', { class: 'num', text: '95% noise' })]),
-      ...b.rows.map(r => el('tr', { 'data-entry': r.entry_id }, [el('td', { class: 'mono', text: String(r.rank) }),
-        el('td', {}, [r.author, r.baseline ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'baseline' }) : null, r.rank > 1 && r.tied_with_leader ? el('span', { class: 'badge ok', style: 'margin-left:6px', text: 'tied with the leader' }) : null,
-          el('span', { class: 'sub', text: r.label || (r.agent.model ? 'directed by ' + r.agent.model + ' (declared)' : r.entry_id) })]),
-        el('td', { class: 'num' }, [r.success_rate_pct.toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials })]), el('td', { class: 'num', text: '±' + r.noise_pp.toFixed(1) + ' pp' })]))]));
-    $('board-cap').textContent = b.scoring + ' ' + b.limits[1].text;
-  } catch (e) { $('board').textContent = String(e.message || e); }
+let boardData=null,activePanel='trial',reading=false;
+function alreadyEntered(){return boardData?.rows.find(r=>r.run===cur?.id)}
+function displayBoard(){
+  if(!cur||!live())return;
+  const row=alreadyEntered(),entry=cur.src==='local'&&!row;
+  $('author').hidden=!entry;$('btn-submit').hidden=!entry;
+  $('board-summary').textContent=row?`#${row.rank} of ${boardData.rows.length} · ${row.successes}/${row.trials} passed`:cur.src==='local'?'Ready for a local retest':'Built-in example';
+  $('board-target').textContent=row?cur.src==='local'?'On the local board. The retest uses 84 starts.':'This example is already ranked.':'Same grip, 84 different starts. Your rank stays on this machine.';
+  ExperimentLabels.mount($('study-board'),cur,L.level_sha256,row?.entry_id);
+
+  if(!boardData)return;
+  const cell=(txt,cls='')=>el('td',{text:txt,class:cls});
+  $('board').replaceChildren(el('table',{},[
+    el('tr',{},['#','Policy','Passed'].map(t=>el('th',{text:t}))),
+    ...boardData.rows.map(x=>{
+      const label=x.baseline?(x.run==='reference'?'Copied motion':'Tuned grip'):x.author;
+      const open=x.run?el('a',{href:'/play?panel=boards&run='+encodeURIComponent(x.run),text:label,title:'Review this policy',onclick:e=>{if(runs.some(r=>r.id===x.run)&&!e.metaKey&&!e.ctrlKey){e.preventDefault();choose(x.run)}}}):label;
+      return el('tr',{'data-entry':x.entry_id,class:x===row?'selected':''},[cell(String(x.rank)),
+        el('td',{},[open,el('span',{class:'sub',text:x.baseline?'Example':x.agent?.model||'Local entry'})]),
+        el('td',{class:'num'},[x.successes+'/'+x.trials,el('span',{class:'sub',text:x.success_rate_pct+'%'})])]);
+    })
+  ]));
+  $('board-cap').replaceChildren(el('p',{text:'Each policy gets 12 seeded starts at each of 7 friction levels. These are different from the 63 practice conditions.'}),
+   ...boardData.rows.map(x=>el('p',{text:'#'+x.rank+' · '+x.success_rate_pct+'% ± '+x.noise_pp+' pp'+(x.rank>1&&x.tied_with_leader?' · within the leader’s uncertainty':'')})),
+   el('p',{text:'95% intervals. Model and author names are declared. Local results do not establish a global rank.'}));
+  syncDraftState()
+}
+async function loadBoard(){
+  if(!live()||reading)return;
+  reading=true;$('read-local').disabled=true;
+  try{boardData=await ask('/api/play/board');displayBoard()}
+  catch(e){$('board').textContent=String(e.message||e)}
+  finally{reading=false;$('read-local').disabled=false}
 }
 // The public board is judged somewhere else. The local app reads it for the page; the static copy reads it itself.
 async function loadPublic() {
@@ -393,19 +489,20 @@ async function loadPublic() {
   box.dataset.open = open ? '1' : '0';
   if ($('btn-public')) $('btn-public').hidden = !open;
   if (!open) {
-    box.textContent = b && b.note && !STATIC ? b.note : 'The public board of this level is not open yet, or it cannot be reached from here.';
-    $('public-cap').textContent = 'Until it is, the board below is the one of this machine.';
+    box.textContent = !b?'Cannot reach the public board.':b.open?'Incompatible board version.':b.note?.includes('not open yet')?'Public entries are not open yet.':b.note||'Public board unavailable.';
+    $('public-cap').textContent = 'Local scores are independent.';
     return;
   }
   const repo = /^[\w.-]+\/[\w.-]+$/.test(b.repository || '') ? b.repository : '';
   const who = r => repo && Number.isInteger(r.issue) ? el('a', { href: `https://github.com/${repo}/issues/${r.issue}`, target: '_blank', rel: 'noopener', text: r.account }) : r.account;
-  box.replaceChildren(b.rows.length ? el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Carried' }), el('th', { class: 'num', text: 'Held back' })]),
+  box.replaceChildren(b.rows.length ? el('table', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Entry' }), el('th', { class: 'num', text: 'Passed' }), el('th', { class: 'num', text: 'Held back' })]),
     ...b.rows.map(r => el('tr', { 'data-entry': r.entry_id }, [el('td', { class: 'mono', text: String(r.rank) }),
       el('td', {}, [who(r), r.baseline ? el('span', { class: 'badge', style: 'margin-left:6px', text: 'baseline' }) : null, r.rank > 1 && r.tied_with_leader ? el('span', { class: 'badge ok', style: 'margin-left:6px', text: 'tied with the leader' }) : null,
         el('span', { class: 'sub', text: r.label || [r.author && r.author !== r.account ? 'for ' + r.author : '', r.agent && r.agent.model ? 'directed by ' + r.agent.model : ''].filter(Boolean).join(', ') + (r.author !== r.account || (r.agent && r.agent.model) ? ' (declared)' : r.entry_id) })]),
       el('td', { class: 'num' }, [Number(r.success_rate_pct).toFixed(1) + '%', el('span', { class: 'sub', text: r.successes + '/' + r.trials + ' · ±' + Number(r.noise_pp).toFixed(1) + ' pp' })]),
       el('td', { class: 'num', text: r.held_back.successes + '/' + r.held_back.trials })]))]) : 'No entries yet.');
   const stale = b.level_here && b.level_sha256 !== b.level_here ? ' The board judges another version of this level than the copy on this machine.' : '';
+  if($('btn-public')){$('btn-public').dataset.stale=stale?'1':'0';syncDraftState();}
   $('public-cap').textContent = `${b.scoring} One account enters at most ${b.daily_limit} times in 24 hours. Entries are public, policy included. Scores are simulation results.${stale} From a terminal: ${where.enter}`;
 }
 function enterPublic() {
@@ -415,64 +512,195 @@ function enterPublic() {
     return `Entry ${entry.entry_id} is ready and nothing was posted. ` + (entry.link ? 'Send it from your own GitHub account:' : entry.say + ' The text is in ' + entry.file) + (entry.note ? ' ' + entry.note : '');
   }).then(() => { if (entry && entry.link) $('public-msg').append(' ', el('a', { id: 'public-link', href: entry.link, target: '_blank', rel: 'noopener', text: 'open the entry on GitHub' })); });
 }
-function drawSide() {
-  // A copy that is not on the PATH is reached by a long command: the lines stay short and the command is named once.
-  const reach = STATIC ? 'python3 run.py' : L.cli || 'cyberstudio', cli = reach.length > 24 ? 'cyberstudio' : reach, cmd = lines => el('div', { class: 'cmd' }, lines.flatMap(([c, note]) => [el('code', { text: c }), note ? el('span', { text: note }) : null]));
-  const mine = live() ? el('div', { class: 'sec', id: 'yours' }, [el('h4', { text: 'Your policy' }),
-    el('div', { class: 'cap', style: 'margin:0 0 8px', text: `One number per joint, from −1 to 1, added to the joint target at each of the ${L.steps + L.settle_steps} control steps. Written as data, it is read and never executed. The box starts with a hand-written example that scores ${L.starter.points}.` }),
-    Object.assign(el('textarea', { id: 'policy', spellcheck: 'false', 'aria-label': 'Policy, as JSON' }), { value: pretty(L.starter.policy) }),
-    el('div', { class: 'btns' }, [el('button', { type: 'button', class: 'primary', id: 'btn-score', text: 'Score it', onclick: scoreIt }),
-      el('button', { type: 'button', id: 'btn-search', text: `Search ${L.search.default_rollouts} rollouts`, title: 'Random search over one joint offset. It goes on from the run on show when that is a schedule, and starts from nothing otherwise.', onclick: searchIt }),
-      el('button', { type: 'button', id: 'btn-load', text: 'Edit the run on show', onclick: loadIt })]),
-    el('div', { class: 'msg', id: 'msg' })])
-    : el('div', { class: 'sec', id: 'yours' }, [el('h4', { text: 'Play it on your machine' }),
-      el('div', { class: 'cap', style: 'margin:0 0 8px', text: STATIC ? 'This copy only shows rollouts that were made with the level. The level itself is a CPU simulation and needs no GPU.' : 'numpy and mujoco are not installed for the Python that runs this Studio. Install them and start the Studio again. Until then this screen shows the rollouts that were made with the level.' }),
-      cmd(STATIC ? [['git clone https://github.com/CyberOrigin2077/CyberStudio'], ['cd CyberStudio/CyberAgent'], ['pip install numpy mujoco'], [cli + ' play search', 'a first policy, by random search'], [cli + ' run', 'the Studio, with this screen at /play']] : [[L.physics_install || 'pip install numpy mujoco']])]);
-  $('lv-id').textContent = L.id + ' · evidence ' + L.evidence;
-  $('side').replaceChildren(
-    el('h2', { class: 'lv-title', text: L.title }), el('p', { class: 'say', text: L.task }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'The rollout on show' }), el('ul', { class: 'checks', id: 'checks' })]),
-    mine,
-    el('div', { class: 'sec' }, [el('h4', { text: 'From a terminal or an agent' }), cmd([[cli + ' play', 'the level and what a policy sees'], [cli + ' play search', 'a first policy, written to policy.json'], [cli + ' play run policy.json', 'score a policy; policy.py for one written as code'], [cli + ' verify <certificate>', 'play a score again, on any machine']]),
-      cli === reach ? null : el('div', { class: 'cap', id: 'reach' }, ['On this machine ', el('span', { class: 'mono', text: cli }), ' is ', el('span', { class: 'mono', style: 'overflow-wrap:anywhere', text: reach })]),
-      el('div', { class: 'cap', text: 'An agent connected over MCP has the same level as tools: get_physics_level, run_physics_policy, search_physics_policy, submit_physics_policy.' })]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Board · public' }),
-      el('div', { id: 'public', class: 'fine', text: 'Reading the public board …' }),
-      live() ? el('div', { class: 'btns' }, [el('button', { type: 'button', id: 'btn-public', hidden: '', text: 'Enter the run on show', title: 'Prepares the entry and gives you a link. You send it from your own GitHub account; nothing is posted from here.', onclick: enterPublic })]) : null,
-      el('div', { class: 'msg', id: 'public-msg' }), el('div', { class: 'cap', id: 'public-cap' })]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Board · this machine' }),
-      el('div', { id: 'board', class: 'fine', text: live() ? 'Scoring the entries on this machine …' : 'A board is scored by the machine it runs on: every entry is played again, on starts drawn from the policy itself.' }),
-      live() ? el('div', { class: 'btns' }, [el('input', { id: 'author', placeholder: 'Author (declared)', 'aria-label': 'Author' }), el('button', { type: 'button', id: 'btn-submit', text: 'Enter the run on show', onclick: submitIt })]) : null,
-      el('div', { class: 'msg', id: 'board-msg' }), el('div', { class: 'cap', id: 'board-cap' })]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, L.limits.map(text => el('li', { text: Vocab.said(text) })))]));
+let pending=false, editorRun='', generation=0, baseText='', dirty=false, loadedPolicy=false, panelTab;
+const titleOf=r=>r.title;
+const cValid=mm=>mm!=null && Number.isInteger(mm)&&mm>=5&&mm<40;
+const draftKey=id=>'pinch:draft:'+L.level_sha256+':'+id;
+function saveDraft(value){
+  try{if(value===null)sessionStorage.removeItem(draftKey(editorRun));else sessionStorage.setItem(draftKey(editorRun),value);}
+  catch{if($('draft-status'))$('draft-status').textContent='Browser storage unavailable. Copy edits before leaving.';}
+}
+function canReplace(){
+  return !dirty || window.confirm(StudioLocale.lang==='zh'?'要放弃“'+StudioLocale.t(titleOf(cur))+'”的未保存修改吗？':'Discard the unsaved changes to '+titleOf(cur)+'?');
+}
+function syncDraftState(){
+  if(!live())return;
+  const field=$('policy'),ready=loadedPolicy && editorRun===cur.id;
+  dirty=ready&&field.value!==baseText;
+  field.disabled=!ready||pending;
+  $('btn-score').disabled=!ready||pending;
+  $('btn-search').disabled=pending;
+  $('btn-load').disabled=pending||cur.form==='python';
+  $('btn-starter').disabled=pending;
+  $('draft-status').textContent=!ready ? (cur.form==='python'?'Code policy · load a starter to edit JSON.':'Policy unavailable. Reload or use a starter.') : dirty?'Draft · saved in this tab. Score to create a run.':'Matches '+titleOf(cur);
+  $('draft-status').classList.toggle('changed',dirty);
+  $('draft-warning').hidden=!dirty;
+  $('btn-submit').disabled=pending||dirty||cur.same_level===false||cur.form==='python'||cur.src!=='local'||!!alreadyEntered();
+  $('btn-public').disabled=pending||dirty||cur.same_level===false||cur.form==='python'||cur.src!=='local'||$('btn-public').dataset.stale==='1';
+}
+async function loadEditor(reset=false){
+  if(!live())return;
+  const id=cur.id,ticket=++generation;
+  editorRun=id;loadedPolicy=false;dirty=false;baseText='';
+  const field=$('policy');
+  field.value='';syncDraftState();$('draft-status').textContent='Loading policy…';
+  let text='';
+  if(cur.form!=='python'){
+    try { text=pretty((await ask('/api/play/policy?run='+encodeURIComponent(id))).policy); }
+    catch(e){if(ticket===generation)$('msg').textContent=e.message;}
+  }
+  if(ticket!==generation)return;
+  baseText=text;
+  let draft=null;
+  try{if(!reset)draft=sessionStorage.getItem(draftKey(id))}catch{}
+  loadedPolicy=!!text||draft!==null;
+  field.value=draft===null?text:draft;syncDraftState();
+}
+function useStarter(){
+  if(pending||!canReplace())return;
+  ++generation;loadedPolicy=true;
+  $('policy').value=pretty(L.starter.policy);
+  saveDraft($('policy').value);syncDraftState();$('policy').focus();
+}
+function updateSelection(){
+  const label=titleOf(cur),cell=`Friction ${L.score.pad_friction[rung].toFixed(2)} · Position ${start+1} of ${L.score.starts_mm.length}`;
+  ExperimentLabels.mount($('study-score'),cur,L.level_sha256);
+  const fails=cur.of-cur.points;
+  $('next-fail').hidden=fails===0||cur.form==='python';
+  $('run-overview').textContent=`${cur.points} passed, ${fails} failed`;
+  $('lv-id').textContent='Standard · 40 mm';
+  $('cell-name').textContent=cell;
+  $('board-run').textContent=label;
+  $('edit-run').textContent=label;
+  $('grid-explainer').textContent=cur.src==='reference'?'Replaying human motion can lose contact. Compare it with the tuned grip.':cur.src==='example'?'This grip was selected by built-in search. It is a benchmark for your own policy.':'These are the grid results for this policy. The local board runs a separate set of starts.';
+  if(cur.src==='local')$('grid-explainer').textContent='The board retests this grip on 84 other starts.';
+  $('cx-next').textContent=cur.src==='local'?'Run Codex again →':'Try with my Codex →';
+  $('cx-next').href=document.querySelector('#views [data-view=codex]').href+'&setup=1';
+  $('to-boards').textContent=cur.src==='local'?'View local board →':'Compare local scores →';
+  $('to-boards').classList.toggle('primary',cur.src==='local');
+  $('cx-next').classList.toggle('primary-forward',cur.src!=='local');
+  if(activePanel==='boards'){displayBoard();if(!boardData)loadBoard()}
+  if(live()){
+    if(editorRun!==cur.id){
+      for(const id of ['msg','public-msg','board-msg'])$(id).replaceChildren();
+      loadEditor();
+    }
+    $('btn-search').textContent='Search '+L.search.default_rollouts+' simulations';
+    $('search-mode').textContent=(cur.src==='example'||cur.kind==='schedule'?'Start from '+label+'.':'Start from the reference grip.')+' Saves a new grid result.';
+  }
+}
+function drawSide(){
+  const block=(id,...children)=>el('div',{id,class:'tool-slot'},children);
+  const h=text=>el('h4',{text});
+  const p=(id,text)=>el('p',{id,class:'cap',text});
+  const btn=(id,text,onclick,primary=false)=>el('button',{id,type:'button',text,onclick,class:primary?'primary':''});
+  const row=(...kids)=>el('div',{class:'btns'},kids);
+  const notice=id=>el('div',{id,role:'status',class:'msg'});
+  const fold=(title,...kids)=>el('details',{class:'fold'},[el('summary',{text:title}),...kids]);
+  const card=(...kids)=>el('div',{class:'score-card'},kids);
+  const reach=STATIC?'python3 run.py':L.cli||'cyberstudio',cli=reach.length>24?'cyberstudio':reach;
+  const commands=el('div',{class:'cmd'},[
+    ...[[' play','Inspect this level'],[' play search','Search for a policy'],[' play run policy.json','Score JSON or use a Python policy file'],[' verify <certificate>','Verify a result']].flatMap(([x,n])=>[el('span',{text:n}),el('code',{text:cli+x})]),
+    cli===reach?null:el('code',{style:'overflow-wrap:anywhere',text:cli+' = '+reach}),
+    p('mcp-methods','MCP · get_physics_level, run_physics_policy, search_physics_policy, submit_physics_policy')]);
+  const trial=block('trial-section',
+    card(h('One test'),el('div',{id:'cell-name'}),el('div',{id:'what-happened',role:'status'}),el('ul',{class:'checks',id:'checks'}),p('personal','')),
+    el('div',{class:'review-fail'},[p('run-overview',''),btn('next-fail','View a failed trial',nextFailure)]),
+    p('grid-explainer',''),btn('to-boards','View local board →',()=>panelTab('boards'),true),
+    el('a',{href:'/try?tool=codex',id:'cx-next',class:'btn',text:'Try with my Codex →'}),
+    fold('Scoring rules',el('ul',{class:'plain'},Object.values(L.score.checks).map(c=>el('li',{text:c.what}))),p('full-task',L.task)),
+    fold('Model assumptions',el('ul',{class:'plain warn'},L.limits.map(text=>el('li',{text:Vocab.said(text)})))),
+    L.open_question?fold('Open research question',p('open',L.open_question)):null);
+  const editor=live()?card(h('Policy JSON'),p('draft-status',''),
+    el('textarea',{id:'policy','aria-label':'Policy draft',spellcheck:'false',oninput:()=>{saveDraft($('policy').value===baseText?null:$('policy').value);syncDraftState();}}),
+    row(btn('btn-load','Reset to selected',loadIt),btn('btn-starter','Load starter · '+L.starter.points+'/63',useStarter)),
+    row(btn('btn-score','Score draft · 63 simulations',scoreIt,true)),notice('msg'))
+    :card(h('Simulation unavailable'),p('install-note',STATIC?'Install the local Studio to run new policies.':'Install the physics dependencies and restart.'),el('code',{text:L.physics_install||'pip install numpy mujoco'}),el('a',{href:'/manual/start/install/',text:'Install locally →'}));
+  const policy=block('policy-section',h('Selected policy'),el('div',{id:'edit-run'}),editor,
+    live()?card(h('Random search'),p('search-mode',''),btn('btn-search','Search',searchIt)):null,
+    fold('Policy format',p('format',`A joint offset from −1 to 1 per control step. ${L.steps+L.settle_steps} steps. The editor accepts data only.`)),
+    fold('CLI & agent tools',commands));
+  const local=card(h('Local board · 84 tests'),el('div',{class:'board-result',id:'board-summary'}),p('board-target',''),
+    live()?row(btn('read-local','Refresh table',async e=>{e.currentTarget.disabled=true;$('board').textContent='Checking entries…';try{await loadBoard()}finally{$('read-local').disabled=false;}})):null,
+    el('div',{id:'board',class:'fine',text:live()?'Refresh may rerun unverified entries.':'Open in the local Studio to score entries.'}),
+    live()?el('input',{id:'author',placeholder:'Author (optional)','aria-label':'Author'}):null,
+    live()?btn('btn-submit','Enter local board · 84 tests',submitIt,true):null,notice('board-msg'),fold('Local scoring details',p('board-cap','Refresh scores for details.')));
+  const remote=card(h('Public · 240 tests'),p('public-rule','168 common tests + 72 held back. Publish separately on GitHub.'),
+    row(btn('read-public','Check public board',async()=>{$('read-public').disabled=true;$('public').textContent='Checking…';try{await loadPublic()}finally{$('read-public').disabled=false;}})),
+    el('div',{id:'public',class:'fine'}),live()?el('button',{id:'btn-public',type:'button',hidden:'',text:'Prepare GitHub entry',onclick:enterPublic}):null,
+    notice('public-msg'),p('public-cap',''));
+  const boards=block('boards-section',el('div',{id:'board-run'}),el('p',{id:'draft-warning',hidden:'',text:'Score or reset the draft before entering.'}),local,el('details',{id:'study-board',class:'study-panel',hidden:''}),fold('Public board · Check availability',remote));
+  const container=$('side');
+  container.replaceChildren(trial,policy,boards);
+  panelTab=PinchUI.tabs(container,[['trial','Result',[trial]],['policy','Edit policy',[policy]],['boards','Local board',[boards]]],Flow.query.get('panel'),k=>{
+    activePanel=k;container.scrollTop=0;
+    document.body.dataset.panel=k;
+    PinchUI.mark(k==='boards'?'boards':'play');
+    if(cur&&$('checks')){
+      const u=new URL(location.href);
+      if(k!=='trial')u.searchParams.set('panel',k);else u.searchParams.delete('panel');
+      history.replaceState(null,'',u.pathname+u.search);
+      if(k==='boards'){displayBoard();if(!boardData)loadBoard()}
+    }
+  });
+  for(const [id,key]of [['play','trial'],['boards','boards']]){
+    const a=document.querySelector('#views [data-view="'+id+'"]');
+    a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();panelTab(key)}};
+  }
 }
 
+
 $('play').onclick = () => setPlaying(!playing);
+$('scrub-time').oninput=e=>{if(rep){setPlaying(false);seek(Number(e.target.value))}};
+$('toggle-trace').onclick=()=>{
+  const open=$('trace-body').hidden;
+  $('trace-body').hidden=!open;
+  $('toggle-trace').setAttribute('aria-expanded',String(open));$('toggle-trace').textContent=open?'Hide charts':'Charts';
+  $('scope').classList.toggle('expanded',open);requestAnimationFrame(draw);
+};
 document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = Number(b.dataset.rate); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); });
 const at = e => { const box = plot.getBoundingClientRect(); return (e.clientX - box.left - GL) / (box.width - GL - GR) * W; };
 plot.addEventListener('pointerdown', e => { if (!rep) return; plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); seek(at(e)); });
 plot.addEventListener('pointermove', e => { if (drag) seek(at(e)); });
 plot.addEventListener('pointerup', () => { drag = false; });
 addEventListener('keydown', e => {
-  if (/^(TEXTAREA|INPUT|BUTTON)$/.test(e.target.tagName) || !rep) return;
+  if (/^(TEXTAREA|INPUT|BUTTON|SELECT|A|SUMMARY)$/.test(e.target.tagName) || !rep) return;
   if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * rep.step_s * (e.shiftKey ? 10 : 1)); }
 });
 new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
 
-Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · YOUR POLICY · ONE RECORDED GRASP' }, { view: 'play' });
-const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['real', 'CARRIED'], ['fail', 'NOT CARRIED']]);
+PinchUI.mount('play');
+PinchUI.preserveTime(()=>!playing&&rep?s:null);
+window.restoreTrialTime=t=>{if(rep&&Number.isFinite(t)){setPlaying(false);seek(t)}};
+const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['real', 'PASSED'], ['fail', 'FAILED']]);
 (async () => {
   try {
     L = await ask('/api/play/level');
+    if(!STATIC)cxJob=await ask('/api/codex-play').then(d=>d.job).catch(()=>null);
     kept = await ask('/assets/play/' + L.id + '.json').catch(() => ({ replays: [] }));
     runs = listRuns();
     const q = Flow.query, ladder = L.score.pad_friction, int = (v, d, n) => { const i = parseInt(v, 10); return i >= 0 && i < n ? i : d; };
-    cur = runs.find(r => r.id === q.get('run')) || runs[0];
+    if(!ExperimentLabels.resolve(L,q)){
+      $('notice').hidden=false;
+      $('notice').replaceChildren('Experiment not found. Check the name and level version. ',el('a',{href:'/play',text:'Open the current grid'}));
+      Object.assign(document.body.dataset,{refused:'experiment',ready:'play'});return;
+    }
+    const firstLocal=(!q.has('c')&&!q.has('rung')&&!q.has('run'))?runs.find(r=>r.id===cxJob?.best):null;
+    cur = runs.find(r => r.id === q.get('run')) || firstLocal || runs[0];
+    if((q.has('run')&&cur.id!==q.get('run')) || (q.has('v')&&q.get('v')!==L.level_sha256)){
+      $('notice').hidden=false;
+      $('notice').replaceChildren('Requested run or version unavailable. ',el('a',{href:'/play',text:'Open the current grid'}));
+      Object.assign(document.body.dataset,{refused:'run',ready:'play'});return;
+    }
+    if(!q.has('c') && ['rung','start'].some((k,i)=>q.has(k)&&(!/^\d+$/.test(q.get(k))||Number(q.get(k))>=(i?L.score.starts_mm.length:ladder.length))))throw Error('This grid position does not exist.');
+
     rung = int(q.get('rung'), Math.max(0, ladder.indexOf(L.model_pad_friction)), ladder.length); start = int(q.get('start'), 0, L.score.starts_mm.length);
     // A link from the first screen names one cell, with the version of the level it was made with. A link this copy
     // cannot open is said as it is: another cell would not be the task the link was made for.
     dares = await Challenge.list().catch(() => null);
+    if(!q.has('c')&&!q.has('rung')&&!q.has('start')&&dares?.default)q.set('c',dares.default);
+    if(!q.has('c')&&q.has('circle')&&cValid(Number(q.get('circle'))))came.circle=Number(q.get('circle'));
     if (q.get('c')) {
       if (!dares) throw new Error('This copy could not list its challenges, so the link cannot be opened.');
       const found = Challenge.resolve(dares, q.get('c')), named = q.get('run');
@@ -495,10 +723,10 @@ const status = Flow.status('CyberPhysics · Play', [['sim', 'SIMULATION'], ['rea
     await prepare().catch(e => { console.warn('The 3D scene is not available:', e); slots = null; });
     await show();
     const t = Number(q.get('t'));
-    if (q.get('t') != null && isFinite(t)) { setPlaying(false); seek(t); }
-    status.set(`${L.score.of} cells · ${L.steps + L.settle_steps} control steps of ${L.step_s * 1000} ms · ` + (live() ? 'simulated on this machine' : 'rollouts made with the level') + ` · level ${L.level_sha256.slice(0, 12)}`);
+    if(rep&&q.has('t')&&isFinite(t)){setPlaying(false);seek(t);}
+    status.set('Practice · 63 tests');
     requestAnimationFrame(tick);
-    loadBoard(); loadPublic();
+    // Boards are read on demand. Opening a trial cannot rerun the leaderboard.
   } catch (e) { $('side').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
   document.body.dataset.ready = 'play';
 })();

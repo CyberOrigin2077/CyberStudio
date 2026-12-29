@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="/assets/physics-pane.js"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
@@ -46,7 +47,7 @@
   .legend code { font: 500 10.5px var(--mono); color: var(--ink-2); }
   .legend .dot { display: inline-block; width: 11px; height: 2px; border-radius: 1px; background: var(--ink-2); margin-right: 6px; vertical-align: 3px; }
 
-  /* What the numbers say: four columns under the matrix. */
+  /* Results: four columns under the matrix. */
   #find .pane-b { display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); gap: 0 26px; padding: 2px 18px 14px; overflow: hidden; }
   #find h4 { margin: 0 0 8px; font: 500 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #find .more h4 { margin-top: 10px; }
@@ -81,7 +82,7 @@
   .body { padding: 14px 18px 0; }
   .who { display: flex; align-items: baseline; gap: 10px; }
   .who b { font-size: 17px; font-weight: 620; letter-spacing: -0.01em; }
-  .who code { font: 500 11.5px var(--mono); color: var(--ac-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who .plan-label { font: 500 11.5px var(--mono); color: var(--ac-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .score { display: flex; align-items: flex-end; gap: 14px; margin-top: 12px; }
   .score .big { font-size: 44px; }
   .score .was { padding-bottom: 5px; font: 500 11.5px/1.5 var(--mono); color: var(--ink-4); }
@@ -109,34 +110,40 @@
     #find .more, .head .facts { display: none; } .head .big { font-size: 30px; } #find .pane-b { padding-bottom: 10px; } }
   @media (max-width: 1080px), (max-height: 600px) { #find .pane-b { overflow: visible; } }
 </style>
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-physics.js"></script>
+<link rel="stylesheet" href="/assets/physics-pane.css">
 </head>
 <body class="app">
 <main class="desk">
   <section class="pane glass lit" id="mx" aria-label="Objects by attributes">
     <div class="pane-h">
-      <h3>Held, of <span id="per"></span> trials per cell</h3>
-      <div class="seg" id="plan"><button type="button" data-plan="improved" class="on">After the search</button><button type="button" data-plan="baseline">Default settings</button></div>
+      <h3>Holds per <span id="per"></span> trials</h3>
+      <div class="seg" id="plan"><button type="button" data-plan="improved" class="on">After search</button><button type="button" data-plan="baseline">Default settings</button></div>
       <span class="sp"></span>
       <div class="legend" id="legend"></div>
     </div>
+    <div style="font-size:11px;color:var(--ink-3);padding:2px 16px 8px">Select a grasp · N narrow · W wide · C centre · E end · — unavailable</div>
     <div class="pane-b"><table class="m" id="matrix"></table></div>
   </section>
-  <section class="pane glass lit" id="find" aria-label="What the numbers say">
-    <div class="pane-h"><h3>What the numbers say</h3><span class="sp"></span><span class="count">bar: after the search · tick: default settings</span></div>
+  <section class="pane glass lit" id="find" aria-label="Results">
+    <div class="pane-h"><h3>Saved results</h3><span class="sp"></span><span class="count">Search bars · default ticks</span></div>
     <div class="pane-b" id="findings"></div>
   </section>
   <aside class="pane glass lit" id="insp" aria-label="Cell">
-    <div class="pane-h"><h3>Cell</h3><span class="sp"></span><span class="count" id="where"></span></div>
+    <div class="pane-h"><h3>Selected grasp</h3><span class="sp"></span><span class="count" id="where"></span></div>
     <div class="pane-b" id="cell"></div>
   </aside>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/physics/study-details.js"></script>
 <script>
 const { el } = Flow;
 // The static copy of the screens has no simulation behind it: it shows the matrix as it was made.
 const STATIC = !!document.documentElement.dataset.static;
 const ASSET = '/assets/attributes/';
-const KIND = { wide: 'W', table: 'T', flat: 'F', inside: 'B', other: '·' };
 const HINT = {
   wide: 'A pinch is the wrong tool here. Likely two hands, or a grasp with the palm.',
   table: 'Likely a slide to the edge of the table first, or a tilt.',
@@ -146,13 +153,16 @@ const HINT = {
 };
 const STAGE = { 'held': '--held', 'moves in the hand': '--moves', 'lost while lifting': '--lost', 'no grip after closing': '--nogrip', 'knocked on the way in': '--knocked' };
 const LABEL = { top: 'From the top', side: 'From the side', narrow: 'Narrow axis', wide: 'Wide axis', centre: 'Centre', end: 'End', 'top.centre': 'Top · centre', 'top.end': 'Top · end', 'side.centre': 'Side · centre', 'side.end': 'Side · end' };
-let D = null, T = null, A = [], O = [], sel = null, plan = 'improved';
+let D = null, T = null, A = [], O = [], sel = null, plan = Flow.query.get('plan') === 'baseline' ? 'baseline' : 'improved';
+const planLabel = () => plan === 'baseline' ? 'Default settings' : 'After the search';
+const compareLabel = () => plan === 'baseline' ? 'After the search' : 'Default settings';
 const local = {};   // cells run again on this machine, by "object/attribute"
 const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d) + '%' : '–';
 const heat = r => `rgb(var(--ac-rgb) / ${(0.10 + 0.80 * r).toFixed(3)})`;
 const stageColor = k => `rgb(var(${STAGE[k] || '--moves'}) / ${k === 'moves in the hand' ? .62 : 1})`;
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const sep = j => j === 0 ? '' : j % 8 === 0 ? 's8' : j % 4 === 0 ? 's4' : '';
+const namedGrasp = a => [D.shapes[a.shape].title,a.approach,a.axis,a.region].join(' · ');
 const clipOf = (o, a) => D.clips.find(c => c.object === o.id && c.attribute === a.id);
 
 /* ---------- the matrix ---------- */
@@ -162,7 +172,7 @@ function matrix() {
   const head = el('thead', {}, [
     el('tr', { class: 'g1' }, [th(''), ...shapes.map((s, k) => el('th', { colspan: per, class: k ? 's8' : '', title: D.shapes[s].what }, [D.shapes[s].title, el('small', { text: D.shapes[s].what })])), th('')]),
     el('tr', { class: 'g2' }, [th(''), ...A.filter((a, j) => j % half === 0).map((a, k) => el('th', { colspan: half, class: k === 0 ? '' : k % 2 === 0 ? 's8' : 's4', text: a.approach })), th('')]),
-    el('tr', { class: 'g3' }, [th(''), ...A.map((a, j) => el('th', { class: sep(j), title: a.id, text: a.axis[0].toUpperCase() + '·' + a.region[0].toUpperCase() })), th('held')]),
+    el('tr', { class: 'g3' }, [th(''), ...A.map((a, j) => el('th', { class: sep(j), title: namedGrasp(a), text: a.axis[0].toUpperCase() + '·' + a.region[0].toUpperCase() })), th('held')]),
   ]);
   const body = el('tbody', {}, O.map((o, i) => {
     const mine = T.by_object[o.id];
@@ -187,12 +197,12 @@ function paint() {
     td.className = 'c ' + sep(+td.dataset.a) + (sel && sel[0] === +td.dataset.o && sel[1] === +td.dataset.a ? ' sel' : '');
     td.removeAttribute('style');
     if (c.status !== 'run') {
-      td.classList.add('na'); td.textContent = KIND[c.kind] || '·'; td.title = `${o.name} · ${a.id}: not applicable, ${c.reason}`;
+      td.classList.add('na'); td.textContent = '—'; td.title = `${o.name} · ${namedGrasp(a)}: not applicable, ${c.reason}`;
       return;
     }
     const d = c[plan], r = d.held / d.trials, gain = c.improved.held - c.baseline.held;
     cols[+td.dataset.a][0] += d.held; cols[+td.dataset.a][1] += d.trials; all += d.held;
-    td.title = `${o.name} · ${a.id}: held ${c.improved.held} of ${c.improved.trials} after the search, ${c.baseline.held} with the default settings`;
+    td.title = `${o.name} · ${namedGrasp(a)}: held ${c.improved.held} of ${c.improved.trials} after the search, ${c.baseline.held} with the default settings`;
     td.replaceChildren(...[String(d.held), plan === 'improved' && gain ? el('i', { class: gain > 0 ? 'up' : 'dn', text: gain > 0 ? '▲' : '▼' }) : null, clipOf(o, a) ? el('u') : null].filter(Boolean));
     if (d.held) { td.style.backgroundColor = heat(r); td.style.color = r > .5 ? 'var(--ac-ink)' : 'var(--ink)'; } else td.classList.add('zero');
   });
@@ -210,7 +220,7 @@ function legend() {
     el('span', {}, ['1', ramp, String(T.trials / T.ran)]),
     el('span', {}, [el('code', { text: '▲' }), ' better than the default · ', el('code', { style: 'color:var(--amber)', text: '▼' }), ' worse']),
     el('span', { class: 'opt' }, [el('i', { class: 'dot' }), 'clip']),
-    el('span', { class: 'opt', title: 'Not applicable. ' + ['wide', 'table', 'flat', 'inside'].map(k => KIND[k] + ': ' + D.reasons[k].toLowerCase()).join(' · ') }, [el('code', { text: ['wide', 'table', 'flat', 'inside'].map(k => KIND[k]).join(' ') }), ' not applicable']));
+    el('span', { text: '— not applicable' }));
 }
 
 /* ---------- what the numbers say ---------- */
@@ -228,18 +238,18 @@ function findings() {
   const names = T.no_cell.map(id => (O.find(o => o.id === id) || {}).name);
   document.getElementById('findings').replaceChildren(
     el('div', { class: 'head' }, [
-      el('div', { class: 'big', id: 'held', text: pct(T.held.improved, T.trials) }),
-      el('div', { class: 'cap' }, ['of ', el('b', { text: T.trials.toLocaleString('en-US') }), ' trials held. ', el('b', { text: pct(T.held.baseline, T.trials) }), ' with the default settings.']),
+      el('div', { class: 'big', id: 'held', text: pct(T.held[plan], T.trials) }),
+      el('div', { class: 'cap' }, [planLabel(), ' · ', T.trials.toLocaleString('en-US'), ' trials. ', compareLabel(), ' · ', el('b', { text: pct(T.held[plan === 'baseline' ? 'improved' : 'baseline'], T.trials) })]),
       el('div', { class: 'facts' }, [
         'Cells tried', el('b', {}, [String(T.ran), el('em', { text: ' of ' + T.cells })]),
-        'Hold in at least half', el('b', {}, [el('em', { text: T.half.baseline + ' → ' }), String(T.half.improved)]),
-        'Never hold', el('b', {}, [el('em', { text: T.never.baseline + ' → ' }), String(T.never.improved)]),
+        'Held on ≥50% of trials', el('b', {}, [el('em', { text: T.half.baseline + ' → ' }), String(T.half.improved)]),
+        'Never held', el('b', {}, [el('em', { text: T.never.baseline + ' → ' }), String(T.never.improved)]),
         'Worse after the search', el('b', {}, [String(T.worse), el('em', { text: ' of ' + T.ran })]),
       ])]),
     el('div', {}, [el('h4', { text: 'By approach and region' }), ...bars(dim('approach_region')), el('div', { class: 'more' }, [el('h4', { text: 'By hand shape' }), ...bars(dim('shape'))])]),
-    el('div', {}, [el('h4', { title: 'The pad friction is swept, not measured.', text: 'By pad friction · swept' }), ...bars(D.pad_friction.map((mu, k) => ['μ ' + mu.toFixed(1), T.by_friction.baseline[k], T.by_friction.improved[k], T.trials / n])),
+    el('div', {}, [el('h4', { title: 'The pad friction is swept, not measured.', text: 'By simulated friction' }), ...bars(D.pad_friction.map((mu, k) => ['μ ' + mu.toFixed(1), T.by_friction.baseline[k], T.by_friction.improved[k], T.trials / n])),
       el('div', { class: 'more' }, [el('h4', { text: 'By closing axis' }), ...bars(dim('axis'))])]),
-    el('div', { class: 'col4' }, [el('h4', { text: 'Where the trials end' }),
+    el('div', { class: 'col4' }, [el('h4', { text: 'Outcomes · default → search' }),
       stack(T.stages.improved, T.trials),
       el('div', { class: 'ends' }, D.stages.flatMap(k => [el('span', {}, [el('i', { style: `background:${stageColor(k)}` }), cap1(k)]), el('b', {}, [el('em', { text: (T.stages.baseline[k] || 0) + ' → ' }), String(T.stages.improved[k] || 0)])])),
       el('div', { class: 'more' }, [el('h4', { text: `Why ${T.na} cells are not applicable` }),
@@ -252,29 +262,47 @@ function pips(arr, cls, of) {
 }
 function howTo(o, a) {
   const cli = D.cli || 'cyberstudio', one = `${cli} attributes cell ${o.id} ${a.id}`;
-  if (STATIC) return [el('p', { class: 'cap', id: 'local', text: 'This copy of the screen cannot simulate. On your own machine the cell runs again in a few seconds:' }),
+  if (STATIC) return [el('p', { class: 'cap', id: 'local', text: 'Rerun this grasp in your terminal.' }),
     el('div', { class: 'cmd' }, el('code', { text: ['git clone https://github.com/CyberOrigin2077/CyberStudio', 'cd CyberStudio/CyberAgent', 'pip install numpy mujoco', 'python run.py attributes cell ' + o.id + ' ' + a.id].join('\n') }))];
   if (!D.physics_available) return [el('p', { class: 'cap', id: 'local', text: D.physics_missing.split(' Install with: ')[0].replace('Physics levels need', 'Running a cell needs') + ' Install with:' }),
     el('div', { class: 'cmd' }, el('code', { text: D.physics_install }))];
   return [
     el('div', { class: 'again' }, [
-      el('button', { type: 'button', class: 'primary', id: 'again', onclick: () => rerun(false), text: 'Run it again here' }),
-      el('button', { type: 'button', id: 'search', onclick: () => rerun(true), title: `Tries ${D.settings.length} settings from ${D.search_starts_mm.length} starts, then scores the best one. About 20 s.`, text: 'Search again' })]),
+      el('button', { type: 'button', class: 'primary', id: 'again', onclick: () => rerun(false), text: 'Retest settings' }),
+      el('button', { type: 'button', id: 'search', onclick: () => rerun(true), title: `Tries ${D.settings.length} settings from ${D.search_starts_mm.length} starts, then scores the best one. About 20 s.`, text: 'Search ' + D.settings.length + ' settings' })]),
     el('div', { id: 'local' }),
-    el('div', { class: 'cmd' }, el('code', { text: one })),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Run in terminal' }), el('div', { class: 'cmd' }, el('code', { text: one }))]),
   ];
 }
 function showLocal() {
   const box = document.getElementById('local');
-  if (!box || !sel) return;
+  if (!box || !sel || STATIC || !D.physics_available) return;
   const got = local[O[sel[0]].id + '/' + A[sel[1]].id];
+  document.querySelectorAll('.again button').forEach(b => { b.disabled = !!got?.busy; });
   box.className = got && !got.busy && !got.error ? (got.same ? 'same' : 'differs') : '';
   if (!got) return box.replaceChildren();
   if (got.busy) return box.replaceChildren(got.busy);
   if (got.error) return box.replaceChildren(el('span', { class: 'err', text: got.error }));
-  const c = got.cell, mine = c.status === 'run' ? `${c.improved.held} of ${c.improved.trials} held, ${c.baseline.held} with the default settings` : 'not applicable';
-  box.replaceChildren('This machine: ', el('b', { text: mine }), `. ${got.same ? 'The same counts as the matrix that ships.' : 'That differs from the matrix that ships.'} `
-    + (got.searched && c.status === 'run' ? `The search kept depth ${c.setting.depth_mm} mm and squeeze ${c.setting.squeeze_mm} mm. ` : '') + `${got.seconds} s, MuJoCo ${got.engine.mujoco}.`);
+  const c = got.cell, saved = O[sel[0]].cells[A[sel[1]].id];
+  const mine = c.status === 'run' ? `Default ${c.baseline.held}/${c.baseline.trials} · search ${c.improved.held}/${c.improved.trials} held` : 'Not applicable';
+  const changes = [];
+  if (!got.same && c.status === 'run' && saved.status === 'run') {
+    for (const [key, name] of [['baseline','Default'],['improved','Search']]) {
+      const old = saved[key], now = c[key];
+      const diff = (field, from, to) => {
+        if (from !== to) changes.push(`${name} ${field} ${from} → ${to}`);
+      };
+      diff('held', old.held, now.held);
+      diff('held within 30°', old.clean, now.clean);
+      D.pad_friction.forEach((mu, k) => diff('μ ' + mu, old.by_friction[k], now.by_friction[k]));
+      D.stages.forEach(k => diff(k, old.stages[k] || 0, now.stages[k] || 0));
+    }
+    for (const key of ['depth_mm','squeeze_mm'])
+      if (saved.setting[key] !== c.setting[key]) changes.push(`${key.replace('_mm','')} ${saved.setting[key]} → ${c.setting[key]} mm`);
+  }
+  const comparison = got.same ? 'Matches the saved results.' : changes.length ? 'Saved → local. ' + changes.join(' · ') + '.' : 'Applicability differs from the saved results.';
+  box.replaceChildren(el('b', { text: mine }), ' · ' + comparison + ' '
+    + (got.searched && c.status === 'run' ? `Depth ${c.setting.depth_mm} mm, squeeze ${c.setting.squeeze_mm} mm. ` : '') + `${got.seconds} s, MuJoCo ${got.engine.mujoco}.`);
 }
 async function rerun(search) {
   const o = O[sel[0]], a = A[sel[1]], key = o.id + '/' + a.id;
@@ -292,29 +320,32 @@ async function rerun(search) {
 function select(i, j, keep) {
   const o = O[i], a = A[j], c = o.cells[a.id], sh = D.shapes[a.shape];
   sel = [i, j];
-  document.querySelectorAll('#matrix td.c.sel').forEach(td => td.classList.remove('sel'));
+  document.querySelectorAll('#matrix td.c.sel').forEach(td => { td.classList.remove('sel'); td.tabIndex = -1; });
   document.querySelectorAll('#matrix tr.on').forEach(tr => tr.classList.remove('on'));
   const td = document.querySelector(`#matrix td.c[data-o="${i}"][data-a="${j}"]`);
-  td.classList.add('sel'); td.parentNode.classList.add('on');
+  td.tabIndex = 0; td.classList.add('sel'); td.parentNode.classList.add('on');
   if (keep) history.replaceState(null, '', '#' + o.id + '/' + a.id);
   document.body.dataset.sel = o.id + '/' + a.id;
   document.getElementById('where').textContent = `row ${i + 1} · column ${j + 1}`;
-  const what = `${sh.title} (${sh.what}), ${a.approach === 'top' ? 'down from the top' : 'in from the side'}, closing across the ${a.axis} width, at the ${a.region === 'centre' ? 'centre of mass' : 'far end'}.`;
-  const who = el('div', { class: 'who' }, [el('b', { text: o.name }), el('code', { text: a.id })]);
-  const thing = el('div', { class: 'sec' }, [el('h4', { text: 'The object' }), el('dl', { class: 'kvs' }, [
+  const what = `${sh.title} (${sh.what}) · ${a.approach} approach · ${a.axis} axis · ${a.region}.`;
+  const who = el('div', { class: 'who' }, [el('b', { text: o.name }), el('span', { class: 'plan-label', text: planLabel(), title: namedGrasp(a) })]);
+  const challenge = ({'bottle-cap':'bottle-cap',bottle:'pet-bottle',spatula:'spatula'})[o.id];
+  const identifiers = PhysicsDetails('Grasp details',[['Object ID',o.id],['Grasp ID',a.id],['Scene ID',o.scene],['Simulation engine','MuJoCo '+D.engine.mujoco]]);
+  const thing = el('details', { class: 'fold' }, [el('summary', { text: 'Object properties' }), el('dl', { class: 'kvs' }, [
     el('dt', { text: 'Mass' }), el('dd', { text: o.mass_g + ' g' }), el('dt', { text: 'Height at rest' }), el('dd', { text: o.height_mm + ' mm' }),
     el('dt', { text: 'Narrow · wide width' }), el('dd', { text: `${o.narrow_mm} · ${o.wide_mm} mm` }), el('dt', { text: 'Surface friction' }), el('dd', { text: String(o.friction) }),
     el('dt', { text: 'Attributes that fit' }), el('dd', { text: `${T.by_object[o.id].run} of ${A.length}` })])]);
-  const limits = el('details', { class: 'fold', style: 'margin-top:14px' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, D.limits.map(l => el('li', {}, [el('b', { style: 'color:var(--ink-2);font-weight:560', text: l[0] + ' ' }), l[1]])))]);
+  const limits = el('details', { class: 'fold', style: 'margin-top:14px' }, [el('summary', { text: 'Model assumptions' }), el('ul', { class: 'plain warn' }, D.limits.map(l => el('li', {}, [el('b', { style: 'color:var(--ink-2);font-weight:560', text: l[0] + ' ' }), l[1]])))]);
   const box = document.getElementById('cell');
   if (c.status !== 'run') {
     box.replaceChildren(
       el('div', { class: 'shot' }, [el('div', { class: 'tagline' }, Flow.chip('none', 'NOT APPLICABLE · NO ROLLOUT')), el('img', { src: ASSET + 'obj-' + o.id + '.jpg', alt: o.name + ' at rest' })]),
       el('div', { class: 'body' }, [who, el('div', { class: 'score' }, el('div', { class: 'big', style: 'color:var(--ink-4)', text: 'n/a' })), el('p', { class: 'how', text: what }),
-        el('p', { class: 'reason', id: 'reason', text: cap1(c.reason) + '.' }), el('p', { class: 'cap', text: HINT[c.kind] || '' }), thing, limits]));
+        el('p', { class: 'reason', id: 'reason', text: cap1(c.reason) + '.' }), el('p', { class: 'cap', text: HINT[c.kind] || '' }), thing, limits, identifiers]));
     return;
   }
   const clip = clipOf(o, a), b = c.baseline, d = c.improved, seen = clip || c.shown, per = D.score_starts_mm.length;
+  const active = c[plan], other = plan === 'improved' ? b : d, setting = plan === 'baseline' ? D.default : c.setting;
   const media = clip
     ? el('video', { src: ASSET + clip.file, poster: ASSET + `cell-${o.id}-${a.id}.jpg`, autoplay: '', muted: '', loop: '', playsinline: '', preload: 'auto' })
     : el('img', { src: ASSET + `cell-${o.id}-${a.id}.jpg`, alt: 'The end of the hold' });
@@ -323,53 +354,71 @@ function select(i, j, keep) {
   const n = v => v == null ? '–' : v;
   box.replaceChildren(
     el('div', { class: 'shot' }, [
-      el('div', { class: 'tagline' }, Flow.chip('sim', clip ? 'SIMULATION · ONE ROLLOUT' : 'SIMULATION · END OF ONE ROLLOUT')), media,
+      el('div', { class: 'tagline' }, Flow.chip('sim', clip ? 'SEARCH · SAMPLE REPLAY' : 'SEARCH · SAMPLE FRAME')), media,
       seen ? el('div', { class: 'verdict', title: `Pad friction ${clip ? clip.pad_friction : D.shown.pad_friction}, start (${(clip ? clip.start_mm : D.shown.start_mm).join(', ')}) mm` }, Flow.chip(seen.stage === 'held' ? 'real' : 'fail', seen.stage.toUpperCase())) : null]),
     el('div', { class: 'body' }, [who,
-      el('div', { class: 'score' }, [el('div', { class: 'big' + (d.held * 2 >= d.trials ? ' good' : ''), id: 'n-held' }, [String(d.held), el('small', { text: '/ ' + d.trials + ' held' })]),
-        el('div', { class: 'was' }, [el('b', { text: `${b.held} / ${b.trials}` }), 'default settings'])]),
+      el('div', { class: 'score', 'aria-label': planLabel() }, [el('div', { class: 'big' + (active.held * 2 >= active.trials ? ' good' : ''), id: 'n-held' }, [String(active.held), el('small', { text: '/ ' + active.trials + ' held' })]),
+        el('div', { class: 'was' }, [el('b', { text: `${other.held} / ${other.trials}` }), compareLabel()])]),
       el('p', { class: 'how', text: what }),
-      ...howTo(o, a),
-      el('div', { class: 'sec' }, [el('h4', { text: `Held of ${per} starts, by pad friction` }), el('div', { class: 'fr' }, [
-        el('span', { class: 'hd', text: 'pad μ' }), el('span', { class: 'hd', text: 'default' }), el('span', { class: 'hd', text: 'after the search' }),
+      el('div', { class:'cap', text:active.clean+' clean holds · final turn ≤30°' }),
+      el('p',{class:'cap',text:plan==='baseline'?'Packaged results using default settings.':'Packaged results after searching nine settings.'}),
+      challenge&&!STATIC?el('a',{id:'practice-object',class:'btn btn-primary btn-lg',style:'display:block;text-align:center;margin-top:12px',href:'/objects/challenge?'+new URLSearchParams({object:challenge,attribute:a.id,depth_mm:setting.depth_mm,squeeze_mm:setting.squeeze_mm}),text:'Practice this grasp →'}):null,
+      ...(challenge&&!STATIC?[el('details',{class:'fold'},[el('summary',{text:'Retest and search locally'}),...howTo(o,a)])]:howTo(o, a)),
+      el('details',{class:'fold'},[el('summary',{text:'How to read the grasp'}),el('p',{class:'cap',text:'Top and side describe where the hand approaches. Narrow and wide describe the direction the fingers close. Centre and end indicate where the hand grips.'}),el('p',{class:'cap',text:'Each grasp is tested at four friction levels and five starting positions. A higher friction value makes slipping less likely.'})]),
+      el('details',{class:'fold'},[el('summary',{text:'What counts as a hold?'}),el('p',{class:'cap',text:'Lift 96 mm or more and finish off the table. During a 1 s hold, drift must stay under 10 mm and final relative speed below 20 mm/s. Clean holds also finish within 30° of the original orientation.'})]),
+      el('div', { class: 'sec' }, [el('h4', { text: `Holds by friction · ${per} starts` }), el('div', { class: 'fr' }, [
+        el('span', { class: 'hd', text: 'Friction' }), el('span', { class: 'hd', text: 'default' }), el('span', { class: 'hd', text: 'after the search' }),
         ...D.pad_friction.flatMap((mu, k) => [el('span', { text: mu.toFixed(1) }), pips(b.by_friction, 'base', per)[k], pips(d.by_friction, '', per)[k]])])]),
-      el('div', { class: 'sec' }, [el('h4', { text: `Where the ${d.trials} trials end` }),
+      el('details', { class: 'fold' }, [el('summary', { text: 'Trial outcomes' }),
         el('div', { class: 'stack-l' }, ['default settings']), stack(b.stages, b.trials), el('div', { class: 'stack-l' }, ['after the search']), stack(d.stages, d.trials),
         el('div', { class: 'keyrow' }, keys.map(k => el('span', {}, [el('i', { style: `background:${stageColor(k)}` }), k])))]),
-      el('div', { class: 'sec' }, [el('h4', { text: 'The grasp' }), el('dl', { class: 'kvs' }, [
+      el('details', { class: 'fold' }, [el('summary', { text: 'Grasp measurements' }), el('dl', { class: 'kvs' }, [
         el('dt', { text: 'Width the fingers close on' }), el('dd', { text: c.width_mm + ' mm' }),
-        el('dt', { text: 'Setting kept' }), el('dd', { text: `depth ${c.setting.depth_mm} · squeeze ${c.setting.squeeze_mm} mm` + (c.setting.is_default ? ' · default' : '') }),
-        el('dt', { text: 'Thumb force, median' }), el('dd', { text: n(d.grip_n) + (d.grip_n == null ? '' : ' N') }),
-        el('dt', { text: 'Turn in the hand, median' }), el('dd', { text: n(d.turn_deg) + (d.turn_deg == null ? '' : '°') }),
-        el('dt', { text: 'Held and turned under 30°' }), el('dd', { text: `${d.clean} / ${d.trials}` })])]),
-      thing, limits]));
+        el('dt', { text: 'Settings' }), el('dd', { text: `depth ${setting.depth_mm} · squeeze ${setting.squeeze_mm} mm` + (setting.is_default ? ' · default' : '') }),
+        el('dt', { text: 'Thumb force, median' }), el('dd', { text: n(active.grip_n) + (active.grip_n == null ? '' : ' N') }),
+        el('dt', { text: 'Turn in the hand, median' }), el('dd', { text: n(active.turn_deg) + (active.turn_deg == null ? '' : '°') }),
+        el('dt', { text: 'Held with turn ≤30°' }), el('dd', { text: `${active.clean} / ${active.trials}` })])]),
+      thing, limits, identifiers]));
   box.scrollTop = 0;
   showLocal();
 }
 
 document.getElementById('matrix').addEventListener('click', e => { const td = e.target.closest('td.c'); if (td) select(+td.dataset.o, +td.dataset.a, true); });
-document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { plan = b.dataset.plan; document.querySelectorAll('[data-plan]').forEach(o => o.classList.toggle('on', o === b)); document.body.dataset.plan = plan; paint(); });
+function markPlan() {
+  document.body.dataset.plan = plan;
+  document.querySelectorAll('[data-plan]').forEach(o => o.classList.toggle('on', o.dataset.plan === plan));
+}
+document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
+  if (!sel || b.dataset.plan === plan) return;
+  plan = b.dataset.plan;
+  const url = new URL(location.href);
+  if (plan === 'baseline') url.searchParams.set('plan', plan); else url.searchParams.delete('plan');
+  history.replaceState(history.state, '', url);
+  markPlan(); paint(); findings(); select(...sel, true);
+});
 addEventListener('keydown', e => {
   const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
   if (!d || !sel || (e.target.closest && e.target.closest('input, textarea, select, video'))) return;
   e.preventDefault();
+  const inMatrix = e.target.closest('#matrix');
   select((sel[0] + d[0] + O.length) % O.length, (sel[1] + d[1] + A.length) % A.length, true);
+  if (inMatrix) document.querySelector('#matrix .sel').focus();
 });
 
-Flow.header('physics', { kind: 'warn', text: 'CPU SIMULATION · ONE HAND · PLACEHOLDER GAINS' }, { view: 'attributes' });
+Flow.header('physics', { kind: 'warn', text: 'SIMULATION · PLACEHOLDER GAINS' }, { view: 'attributes' });
 const status = Flow.status('CyberPhysics · Attributes', [['real', 'HELD'], ['sim', 'SIMULATION'], ['fail', 'NEVER HELD'], ['none', 'NOT APPLICABLE']]);
 (async () => {
   try {
     D = await Flow.json('/api/attributes/pick');
     T = D.totals; A = D.attributes; O = D.objects;
     document.getElementById('per').textContent = T.trials / T.ran;
-    matrix(); legend(); findings();
+    markPlan(); matrix(); legend(); findings();
     const at = decodeURIComponent(location.hash.slice(1)).split('/'), first = D.clips[0];
     let i = O.findIndex(o => o.id === at[0]), j = A.findIndex(a => a.id === at[1]);
     if (i < 0 || j < 0) { i = Math.max(0, O.findIndex(o => first && o.id === first.object)); j = Math.max(0, A.findIndex(a => first && a.id === first.attribute)); }
     select(i, j, false);
     document.body.dataset.cells = T.ran; document.body.dataset.live = !STATIC && D.physics_available ? '1' : '0'; document.body.dataset.plan = plan;
-    status.set(`Layer 1 · pick · ${O.length} objects × ${A.length} attributes · close, lift ${D.lift_mm} mm, hold ${D.hold_s} s · ${D.pad_friction.length} pad frictions × ${D.score_starts_mm.length} starts the search never saw · MuJoCo ${D.engine.mujoco}`
+    status.set(`${T.ran} valid grasps out of ${T.cells} combinations · ${O.length} objects × ${A.length} grasps · MuJoCo ${D.engine.mujoco}`
       + (D.same_code === false ? ' · the code of this copy differs from the code that made the matrix' : ''));
   } catch (e) { document.getElementById('cell').replaceChildren(el('div', { class: 'err', style: 'padding:18px', text: String(e.message || e) })); }
   document.body.dataset.ready = 'attributes';

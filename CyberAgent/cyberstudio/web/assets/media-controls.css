@@ -1,0 +1,30 @@
+button[data-media-action] {
+  --key-size: 34px;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--key-size);
+  height: var(--key-size);
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+}
+button[data-media-action]:not([hidden]) { display: inline-grid; place-items: center; }
+button[data-media-action] svg { display: block; width: 19px; height: 19px; pointer-events: none; }
+button:is([data-media-action="play"],[data-media-action="pause"]) svg { stroke: none; }
+button[data-media-action]:focus-visible {
+  outline: 2px solid var(--ac-hi, #69edac);
+  outline-offset: 3px;
+}
+button[data-media-action][aria-expanded="true"] { color: var(--ac-hi); border-color: var(--ac-line); }
+.deck button[data-media-action] { --key-size: 36px; }
+body > .media-hint {
+  position: fixed; z-index: 10000; pointer-events: none;
+  padding: 5px 9px; font: 500 12px/1.4 var(--sans,sans-serif);
+  color: #f1f7f4; background: #14201b;
+  border: 1px solid #ffffff30; border-radius: 7px;
+  white-space: nowrap; box-shadow: 0 3px 10px #0005;
+}
+@media(pointer:coarse) {
+  button[data-media-action], .deck button[data-media-action] { --key-size: 42px; }
+}

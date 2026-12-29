@@ -17,12 +17,12 @@
   function resolve(doc, ref) {
     const text = String(ref || '').trim(), m = REF.exec(text);
     if (!text) return doc.challenges.find(c => c.id === doc.default) || { error: 'This copy holds no rollout to show a challenge with.', reason: 'cell' };
-    if (!m) return { error: `"${text.slice(0, 80)}" is not a challenge reference. One looks like ${doc.level}-2-1.`, reason: 'format', ref: text.slice(0, 80) };
-    if (m[1] !== doc.level) return { error: `This copy has no level named ${m[1]}. It has: ${doc.level}.`, reason: 'level', ref: text };
+    if (!m) return { error: 'This challenge link is incomplete or invalid.', reason: 'format', ref: text.slice(0, 80) };
+    if (m[1] !== doc.level) return { error: 'This challenge belongs to a different level.', reason: 'level', ref: text };
     if (m[4] && !doc.level_sha256.startsWith(m[4]))
-      return { error: `The link was made with version ${m[4].slice(0, 12)} of the level ${m[1]}. This copy has version ${doc.version}, so the conditions and the scores may differ.`, reason: 'version', ref: text };
+      return { error: 'This link uses a different version of the challenge. Test conditions and scores may differ.', reason: 'version', ref: text, requestedVersion:m[4], currentVersion:doc.version };
     const found = doc.challenges.find(c => c.id === `${m[1]}-${Number(m[2])}-${Number(m[3])}`);
-    return found || { error: `This copy holds no rollout of the cell ${m[1]}-${Number(m[2])}-${Number(m[3])}. On your own machine every cell can be played.`, reason: 'cell', ref: text };
+    return found || { error: 'No replay is available for this condition. Try a different starting position in Play.', reason: 'cell', ref: text };
   }
   function judge(cell, checks, circleMm) {
     const limit = circleMm == null ? checks.placed.final_xy_max_m * 1000 : Number(circleMm);

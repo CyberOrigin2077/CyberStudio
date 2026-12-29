@@ -224,4 +224,7 @@ def scored(level: Level, policy: Any = None, source: Optional[Dict[str, Any]] = 
     body_name(about.get("body"))
     got = play_run.play(level, policy, agent=source)
     got["attempt"] = record(level, got, source=source, **about)
+    if (source or {}).get('via')!='codex-app-server':
+        from .. import experiment_records
+        experiment_records.refresh()
     return got

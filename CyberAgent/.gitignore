@@ -15,3 +15,12 @@ tools/pipeline/out/
 MUJOCO_LOG.TXT
 media/*
 !media/ego_full.mp4
+# Local user state and optional recording cache. Keep raw evidence out of Git.
+/agent/
+/experiments/
+/pinch-codex/
+/object-trials/
+/events.jsonl
+/physics-media/
+/mcp/
+/cyberstudio/web/assets/hand-bench/

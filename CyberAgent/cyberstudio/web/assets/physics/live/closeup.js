@@ -60,17 +60,35 @@ window.CloseUp = page => {
     on: { state, progress: k => { if (active) $('readout').textContent = `Loading ${(lib.get(wanted).name).toLowerCase()}… ${Math.round(k * 100)}%`; }, lost: () => fail('The graphics card was reset. Reload the page to go on.') },
   })).catch(e => { making = null; throw e; });
 
+  // Recorded motion owns its own renderer. Start the interactive hand only
+  // when its tab is actually needed, especially on small or slow devices.
+  let deferred = null;
+  $('inspect').addEventListener('click', () => {
+    if (deferred && deferred === wanted && active && !lib.filmed) prepare(deferred);
+  });
   async function show(key) {
+    deferred = null;
     if (scene) { scene.cancel(); scene.pause(); }
     page.rest();
     liquid(null);
     active = true; wanted = key;
     document.body.classList.add('closeup');
     document.body.dataset.ready = 'loading';
-    const entry=lib.get(key);
     lib.show(key);
     if(page.stillOnly){lib.offline('WebGL unavailable');return;}
     $('press').disabled=true;
+    if (lib.filmed) {
+      deferred = key;
+      if (scene) scene.canvas.hidden = true;
+      document.body.dataset.ready = 'recording';
+      return;
+    }
+    return prepare(key);
+  }
+  async function prepare(key) {
+    deferred = null;
+    const entry=lib.get(key);
+    document.body.dataset.ready = 'loading';
     $('readout').hidden = false; $('readout').textContent = `Loading ${(entry.name).toLowerCase()}…`;
     try {
       const [ready, config] = await Promise.all([make(), lib.spec(key)]);

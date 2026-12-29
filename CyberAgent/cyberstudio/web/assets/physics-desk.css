@@ -1,0 +1,72 @@
+/* A single fixed shell, including on phones. Individual work areas scroll. */
+html,body.shell.physics-shell{height:100%;height:100dvh;max-height:100dvh;min-height:0;overflow:hidden}
+body.shell.physics-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);padding:8px;gap:8px}
+.physics-shell>header.top,.physics-shell>.physics-tabs{position:relative;z-index:10;min-width:0}
+.physics-shell>header.top{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+.physics-shell>.physics-tabs{display:flex;align-items:center;min-width:0;max-width:100%;gap:15px}
+.physics-tabs>.vb-stage{flex:none}
+.physics-tabs #views{display:flex;flex:0 1 auto;scrollbar-width:none;max-width:100%;width:auto;justify-content:flex-start;padding:3px;min-width:0}
+.physics-tabs #views a{flex-shrink:0;font-weight:520;height:30px;align-items:center;min-width:0;white-space:nowrap;color:var(--ink-2);text-decoration:none;padding:5px 15px;transition:background-color .12s,color .12s}
+.physics-tabs #views a.on{color:var(--ac-hi);background:var(--ac-soft);box-shadow:inset 0 0 0 1px var(--ac-line)}
+.physics-tabs #views a:focus-visible{outline:2px solid var(--ac-hi);outline-offset:-2px}
+.physics-shell #physics-content{min-width:0;min-height:0;overflow:hidden;position:relative;isolation:isolate}
+#physics-content>.physics-pane,#physics-content>.trial-surface{position:absolute;inset:0;display:block;border:0;margin:0;width:100%;height:100%;padding:0;box-sizing:border-box;min-width:0;background:transparent}
+#physics-content>[hidden]{display:none!important}
+#physics-content>.trial-surface{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:hidden;min-height:0}
+#physics-content .trial-surface>#trial-bar{padding:0 5px 0 3px;display:flex;align-items:center;column-gap:9px}
+#trial-bar .vb-stage{flex:none}
+#trial-bar .vb-stage a{color:var(--ink-3)}
+#trial-bar #trial-way{min-width:0;max-width:100%;overflow:auto;scrollbar-width:none}
+#trial-bar #trial-way a{flex:none}
+#trial-bar .more-physics>div{max-height:calc(100dvh - 190px);overflow:auto}
+#physics-content .trial-surface>main.try{min-height:0}
+.physics-shell #pane-loading{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;gap:12px;min-height:30px;color:var(--ink-3);font-size:14px;pointer-events:none;background:#08120d}
+.physics-shell #pane-loading button{pointer-events:auto}
+.physics-shell #pane-loading:not(:has(button)):before{content:"";display:inline-block;box-sizing:border-box;width:15px;height:15px;border-radius:50%;border:2px solid #346148;border-right-color:var(--ac-hi);animation:phys-spin 1s linear infinite}
+@keyframes phys-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.physics-shell #pane-loading:before{animation:none}}
+@media(max-width:1380px){.physics-shell>header.top{grid-template-columns:max-content minmax(0,1fr) max-content}}
+@media(max-width:1180px){.physics-shell>header.top{grid-template-columns:1fr auto;row-gap:5px}}
+@media(max-width:1080px),(max-height:600px){
+  #physics-content>.trial-surface{display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #physics-content .trial-surface>#trial-bar{padding:0 3px 8px;flex-wrap:wrap;row-gap:6px}
+  #trial-bar .vb-stage{display:none}
+}
+@media(max-width:950px){
+  .physics-shell>.physics-tabs .vb-sp,.physics-shell>.physics-tabs .vb-tools,.physics-shell>.physics-tabs .vb-stage i{display:none}
+  .physics-shell>.physics-tabs{gap:7px;flex-wrap:nowrap;padding-left:0}
+  .physics-tabs #views a{padding-inline:11px}
+}
+@media(max-width:790px){
+  .physics-shell>.physics-tabs .vb-stage{display:none}
+  .physics-shell>.physics-tabs #views{flex:1 1 auto}
+  .physics-shell>.physics-tabs #views a{padding-inline:11px}
+  .physics-shell #trial-bar .vb-sp,.physics-shell #trial-bar .vb-tools{display:none}
+  .physics-shell #trial-way{order:0;flex:1 1 190px;width:auto}
+  .physics-shell #trial-bar .more-physics{margin-left:auto}
+}
+@media(max-width:700px){
+  body.shell.physics-shell{gap:6px}
+  .physics-shell #trial-way a{font-size:12px;padding-inline:6px}
+  .physics-shell #trial-bar .badge{display:none}
+  .physics-shell #trial-bar .more-physics{font-size:11px}
+}
+@media(max-width:535px){
+  .physics-shell #trial-bar .views i{display:none}
+  .physics-shell #trial-bar .views a{gap:0}
+  .physics-shell>.physics-tabs #views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .physics-shell>.physics-tabs #views a{justify-content:center;height:27px;padding:4px 2px;font-size:12px;text-align:center}
+}
+
+/* The task tools live with the task rather than replacing the workspace tabs. */
+#physics-content>.trial-surface{grid-template-rows:minmax(0,1fr);gap:0}
+.trial-surface #trial-bar.viewbar{display:flex;align-items:center;gap:7px;padding:0!important;margin:-3px 0 14px;min-height:30px;flex-wrap:nowrap;z-index:12}
+.trial-surface #trial-bar #trial-way{display:flex;justify-content:flex-start;flex:0 1 auto;min-width:0;width:auto;order:initial;gap:4px}
+.trial-surface #trial-bar #trial-way a{padding:6px 10px;min-height:28px;font-size:12.5px;line-height:1.25}
+.trial-surface #trial-bar #page-badge{display:none}
+.trial-surface #trial-bar .more-physics{margin-left:auto;flex:none}
+.trial-surface #lead{position:relative;z-index:8;overflow:visible}
+.trial-surface #trial-bar .more-physics div{min-width:178px}
+.trial-surface #trial-bar .more-physics button,.trial-surface #trial-bar .more-physics a{text-align:left;height:auto;min-height:34px;font-weight:500;font-size:13px}
+#physics-content .trial-surface>#refused{align-self:start;grid-row:1}
+@media(max-width:470px){.trial-surface #trial-bar #trial-way a{padding-inline:6px;font-size:11.5px}}

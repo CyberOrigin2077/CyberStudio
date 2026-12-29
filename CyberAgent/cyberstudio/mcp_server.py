@@ -54,7 +54,9 @@ INSTRUCTIONS = (
     "comparison and its 'open' link; they decide whether to keep the new version, go back or try again, and "
     "keep_physics_version acts only on their say. explain_physics_run says which check fails first and where: its "
     "causes are guesses, so say them as guesses, and say 'not available' for what it lists as unavailable. "
-    "pack_physics_challenge and export_real_eval write a file on this machine: say exported, never sent."
+    "pack_physics_challenge and export_real_eval write a file on this machine: say exported, never sent. "
+    "For past results, use list_experiments and then get_experiment with an exact name from the list. "
+    "Summarize the task and recorded outcome for the person. Keep internal IDs for technical follow-up."
 )
 
 TOOLS_SCHEMA = [
@@ -418,12 +420,40 @@ TOOLS_SCHEMA = [
             },
         },
     },
+    {
+        "name": "list_experiments",
+        "description": "Find local experiment records by task or search text. Returns schema, count and items. "
+                       "Use the exact name in an item to call get_experiment. Reads saved data without starting a model or simulation.",
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "task": {"type": "string", "maxLength": 128, "description": "Filter by task, for example Pinch."},
+                "q": {"type": "string", "maxLength": 128, "description": "Search text for the experiment index."},
+                "limit": {"type": "integer", "default": 20, "minimum": 1, "maximum": 100, "description": "Maximum number of items to return."},
+            },
+        },
+    },
+    {
+        "name": "get_experiment",
+        "description": "Read one saved local experiment by its exact name from list_experiments. "
+                       "Returns the stored result and technical details without running the experiment again.",
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["name"],
+            "properties": {
+                "name": {"type": "string", "minLength": 1, "description": "Exact experiment name, for example 20261229_1441_Pinch_Codex_R01."},
+            },
+        },
+    },
 ]
 
 # What each tool does to the machine, for apps that ask their user before a tool that changes something.
 # Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
 # so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
-READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level", "explain_physics_run")
+EXPERIMENT_TOOLS = ("list_experiments", "get_experiment")
+READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level", "explain_physics_run") + EXPERIMENT_TOOLS
 OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
 for _tool in TOOLS_SCHEMA:
     _tool["annotations"] = {"readOnlyHint": _tool["name"] in READ_ONLY_TOOLS, "destructiveHint": False,
@@ -625,9 +655,26 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     return out
 
 
+def _experiment_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Query the local index only. An experiment name must never be treated as a workspace or a path."""
+    if not isinstance(args, dict):
+        raise ValueError("Expected an object of experiment arguments.")
+    # Use the same name validation, bounds and record filtering as GET /api/experiments.
+    from cyberstudio import experiment_records
+    if name == "get_experiment":
+        if set(args) != {"name"}:
+            raise ValueError("Pass the exact experiment name returned by list_experiments.")
+        return experiment_records.get_experiment(args["name"])
+    if set(args) - {"task", "q", "limit"}:
+        raise ValueError("list_experiments accepts only task, q and limit.")
+    return experiment_records.list_experiments(task=args.get("task"), q=args.get("q"), limit=args.get("limit", 20))
+
+
 def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, str]] = None, workspace_url: Optional[str] = None) -> Dict[str, Any]:
     """Run one tool. `client` is what the caller said about itself in its handshake. `workspace_url` is set when the
     workspace page itself is serving the call, so `open_workspace` has nothing to start."""
+    if name in EXPERIMENT_TOOLS:
+        return _experiment_tool(name, args)
     client = _CLIENT if client is None else client
     if name in PHYSICS_TOOLS:
         return _physics_tool(name, args, client, workspace_url)
@@ -804,7 +851,9 @@ def handle_message(req: Any, client: Dict[str, str], workspace_url: Optional[str
             result = {"content": [{"type": "text", "text": json.dumps(out, indent=2, ensure_ascii=False)}], "isError": False}
         except Exception as exc:   # a failed tool is an answer the model can read and act on, not a protocol error
             result = {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True}
-        connect.note_call(client, str(params.get("name") or ""), not result["isError"])
+        # Looking up previous experiments must not modify even the client activity file.
+        if params.get("name") not in EXPERIMENT_TOOLS:
+            connect.note_call(client, str(params.get("name") or ""), not result["isError"])
     else:
         return _rpc_error(req_id, -32601, f"Method not found: {method}")
     return {"jsonrpc": "2.0", "id": req_id, "result": result}

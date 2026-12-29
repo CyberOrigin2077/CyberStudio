@@ -1,0 +1,177 @@
+/* Keep one primary action in the current task. Advanced tools remain reversible. */
+.pinch-mode{--chip-bg:#0b1c14;--quiet:#9cafa4;--br:1px solid #ffffff19}
+.pinch-mode .viewbar{z-index:10;position:relative;overflow:visible}
+.pinch-mode .viewbar .vb-stage a{color:var(--ink-3);font-weight:550;font-size:13px}
+.pinch-mode .viewbar .vb-stage a:hover{color:var(--ac-hi)}
+.pinch-mode .viewbar .vb-stage b{font-weight:650;font-size:14px}
+.pinch-mode .viewbar .views{background:none;border:0;padding:0;gap:4px}
+.pinch-mode .viewbar .views a{padding:6px 13px;align-items:center;gap:7px}
+.pinch-mode .viewbar .views i{color:var(--ink-4);border:1px solid var(--hair-2);border-radius:50%;font:500 10px/17px var(--mono);display:inline-block;width:19px;height:19px;text-align:center}
+.pinch-mode .viewbar .views .on i{background:var(--ac);color:#001b0a}
+.pinch-mode .more-physics{position:relative;font-size:12px}
+.more-physics>div{position:absolute;top:32px;right:0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--hair-2);background:#12211a;padding:6px;box-shadow:0 12px 40px #0009;min-width:185px;border-radius:10px}
+.more-physics a,.more-physics button{text-decoration:none;display:block;padding:10px 13px;text-align:left;color:var(--ink-2);border:none;font-size:13px;background:none;border-radius:7px}
+.more-physics a:hover,.more-physics button:hover{color:var(--ac-hi);background:#ffffff0b}
+.try-mode #lead,.try-mode #panel{background:#0b1510}
+.try-mode #lead{padding:21px 21px 14px;border-bottom:var(--br)}
+.try-mode #panel{padding:18px 21px 20px}
+.try-mode .trial-title{gap:6px;flex-direction:column}
+.try-mode #lead h1 {font-size:25px;letter-spacing:-.65px;font-weight:610}
+.try-mode #task,.try-mode #motion-caption{font-size:14px;line-height:1.55;color:var(--ink-2);margin:0;text-wrap:pretty}
+.try-mode #motion-caption{font-size:13px;margin:10px 0 0;color:var(--quiet)}
+.try-mode .motion-switch {display:flex;gap:4px;padding:3px;background:#060c09;border-radius:10px;border:var(--br);margin:17px 0 0}
+.try-mode .motion-switch button{flex:1;border:none;border-radius:6px;padding:9px 6px;color:var(--quiet);font-size:13px;background:none}
+.try-mode .motion-switch button[aria-pressed=true]{color:var(--ink);background:#21372a;box-shadow:0 1px 4px #0003}
+.try-mode #tool-anchor,.try-mode[data-tool=codex] #motion-switch,.try-mode[data-tool=codex] #run-field,.try-mode[data-tool=codex] #motion-caption{display:none}
+.try-mode .quick-actions{display:flex;flex-direction:column-reverse;gap:6px;margin-top:3px}
+.try-mode .quick-actions #codex-start-link,.try-mode #cx-start,.primary-forward{height:auto;border-radius:9px;display:flex;align-items:center;justify-content:center;width:100%;padding:13px 9px;font-size:14px;font-weight:620;line-height:1.35}
+.try-mode .quick-actions #another{font-weight:550;background:transparent;border:var(--br);padding:10px 8px;flex:auto}
+.primary-forward{color:#031e0e!important;background:var(--ac)!important;border:none!important}
+.primary-forward:hover{background:var(--ac-hi)!important;text-decoration:none}
+.try-mode .latest-link,.try-mode .quiet-link{display:block;text-align:center;margin:0;padding:3px 6px;font-size:13px;font-weight:500;line-height:1.5;border:none;background:none;height:auto;color:var(--quiet)}
+.try-mode .latest-link{color:var(--ac-hi)}
+.try-mode .quiet-link:hover{color:var(--ac-hi)}
+.try-mode #word{font-weight:620;font-size:24px}
+.try-mode #checks{margin-top:14px;padding-top:13px}
+.try-mode .tools-fold{padding-top:15px;border-top:var(--br)}
+.try-mode .tools-fold>summary{font-weight:520;font-size:13px}
+.try-mode .tools-fold>.card{margin-top:10px}
+.try-mode .tools-fold ul{font-size:12.5px;color:var(--quiet)}
+.try-mode .tools-fold p{font-size:13px;line-height:1.55;margin:7px 0 12px}
+.try-mode #cx-session,.try-mode #cx-form,.try-mode #cx-setup{display:flex;flex-direction:column;gap:14px}
+.cx-heading{font-size:19px;font-weight:620;color:var(--ink);letter-spacing:-.35px}
+.cx-copy{color:var(--ink-2);line-height:1.55;font-size:14px;margin:0}
+.cx-meta,.cx-cost{font-size:13px;color:var(--quiet);line-height:1.5}
+.cx-cost{color:var(--ink-2);font-size:13px}
+.cx-meta.ready{color:var(--ac-hi)}
+.cx-meta.ready:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);margin-right:8px}
+.cx-meta.smallprint{font-size:12px}
+.cx-error{color:#ffac86;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.form-line{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--ink-2);font-size:13px}
+.form-line select{width:64%;max-width:260px;background:#08110e;color:var(--ink);font:500 13px var(--sans);padding:9px;border:var(--br);border-radius:8px;min-width:0}
+.check-cx{cursor:pointer;display:flex;align-items:flex-start;gap:9px;color:var(--ink-2);line-height:1.55;font-size:13px}
+.check-cx input{width:16px;height:16px;margin-top:2px;accent-color:var(--ac);flex:none}
+#cx-setup-cmd{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:#070d0a;border:var(--br);padding:7px 10px}
+#cx-session progress{appearance:none;border-radius:4px;width:100%;height:7px;accent-color:var(--ac)}
+#cx-session progress::-webkit-progress-bar{background:#26392d;border-radius:6px}
+#cx-session progress::-webkit-progress-value{background:var(--ac);border-radius:6px}
+.bigscore{display:flex;align-items:baseline;gap:6px;font-size:17px;color:var(--quiet)}
+.bigscore strong{font-size:48px;letter-spacing:-2px;color:var(--ac-hi);line-height:1.15}
+.cx-delta{font-size:13px;margin-left:auto;color:var(--ink-2)}
+.cx-rounds{border:var(--br);border-radius:10px;overflow:hidden}
+.cx-rounds a{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;color:var(--ink-2);font-size:13px}
+.cx-rounds a+a{border-top:var(--br)}
+.cx-rounds a:hover{background:var(--fill);text-decoration:none}
+.cx-rounds a.best{color:var(--ac-hi);background:#1dee7b0d}
+.cx-rounds b{font:500 13px var(--mono)}
+#cx-session .support p{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.pinch-mode #side .score-card #checks li{font-size:14px}
+.pinch-mode #side .score-card #checks li em{text-align:left;color:var(--ink-3);font-size:12.5px}
+.play-mode #side .score-card .board-result{font-size:17px;margin:0;line-height:1.4;color:var(--ac-hi);font-weight:630}
+.play-mode #side #board table th{font-size:10px}
+.play-mode #side #board td{padding:12px 3px;vertical-align:top}
+.play-mode #side #board a{color:var(--ink)}
+.play-mode #board tr.selected td{background:var(--ac-soft);color:var(--ac-hi)}
+.play-mode #board tr.selected a{color:var(--ac-hi)}
+.play-mode #board table .sub{font-size:10.5px;line-height:1.5}
+.play-mode #side .btns button{font-size:13px}
+.play-mode #side #board-run{font-size:15px}
+.play-mode #side #btn-submit{padding-block:10px;height:auto}
+.play-mode #public{overflow-wrap:anywhere}
+.play-mode #side .tool-slot{gap:13px}
+.play-mode #limit-details{color:var(--ink-3);font-size:12px}
+.play-mode #cell-links a{font-weight:510}
+.play-mode #score .t1{font-size:13px}
+.play-mode #side .score-card .cx-info{line-height:1.5;font-size:13px;color:var(--ink-3)}
+@media(max-width:1100px){
+ .pinch-mode .viewbar .views a{padding-inline:10px}
+ .pinch-mode .more-physics>div{z-index:15}
+}
+@media(max-width:920px){
+ .pinch-mode #page-badge{display:none}
+ .pinch-mode .viewbar .views a{padding-inline:7px}
+ .pinch-mode #viewbar .vb-stage{display:flex}
+}
+@media(max-width:700px){
+ .pinch-mode .viewbar .views{justify-content:space-between}
+ .pinch-mode .viewbar .views a{justify-content:center;padding:7px 6px;font-size:12px;gap:3px}
+ .pinch-mode .viewbar .views a i{display:none}
+ .pinch-mode .viewbar .views a.on{background:#102c1d}
+ .pinch-mode #lead{padding:13px}
+ .pinch-mode #panel{padding:14px 13px}
+ .try-mode .motion-switch{margin-top:11px}
+ .try-mode #task{font-size:13px}
+ .try-mode #stage{height:clamp(255px,37dvh,460px)}
+ .try-mode #lead h1{font-size:21px}
+ .try-mode #motion-caption{font-size:12.5px}
+ .try-mode .quick-actions #another {height:auto;flex:none}
+ .play-mode #view{height:300px;min-height:258px}
+}
+@media(max-width:355px){.pinch-mode .viewbar .views a{font-size:11px;padding-inline:3px}}
+.pinch-mode #views{flex-shrink:1;min-width:0}
+.pinch-mode .more-physics{flex:none}
+.play-mode #side #read-local{font-size:12px;padding:3px 6px;width:fit-content}
+.play-mode #side .score-card:has(#board){padding:12px 13px}
+.play-mode #side #board{order:0}
+.play-mode #side .score-card:has(#board)>.btns{order:4}
+.play-mode #board-target:empty{display:none}
+.play-mode #side .score-card .fold{order:6}
+.play-mode #side .tool-slot button{font-size:13px;min-height:34px;padding-block:7px}
+.play-mode #side .tool-slot #btn-submit,.play-mode #side .tool-slot #to-boards{height:auto;white-space:normal;padding-block:10px}
+.play-mode #side .tool-slot #cx-next{padding-block:9px}
+.play-mode #side .tool-slot #cx-next.primary-forward{order:1}
+.play-mode #side .tool-slot:has(#cx-next.primary-forward) #to-boards {order:2}
+.play-mode #side .tool-slot:has(#cx-next.primary-forward)>details{order:3}
+.play-mode #side .tool-slot .score-card+.cap{line-height:1.5}
+.play-mode #side .tool-slot #cx-next:not(.primary-forward){font-size:13px}
+.play-mode .pane-b .rows .row .grow .t2{line-height:1.4}
+.play-mode .viewbar #page-badge{display:none}
+.try-mode .quick-actions #another{border:none;color:var(--ink-3);font-size:13px}
+.try-mode #trial-tools summary{color:var(--ink-3)}
+.try-mode #trial-tools .card{display:block}
+.try-mode #tool-anchor{display:none!important}
+.try-mode :is(#copy-motion,#tuned-motion){white-space:nowrap}
+.try-mode .card #compare{padding-inline:8px}
+.pinch-mode canvas#pose-preview{width:100%;height:100%;object-fit:contain;cursor:default;pointer-events:none;inset:0;background:#0b1714}
+.try-mode #checks li em,.try-mode #checks li small{display:none}
+.try-mode #verdict:has(#explain[open]) #checks li :is(em,small){display:block}
+.try-mode #another {display:none}
+.try-mode #tool-anchor{display:none}
+.try-mode #versus #another:not([hidden]){display:inline-block;float:right}
+.try-mode #versus .crow{font-size:14px;min-height:30px}
+.play-mode #scope:not(.expanded) .legend{display:none}
+.play-mode #scope .pane-h{justify-content:flex-start;align-items:center;flex-wrap:wrap;padding:10px 14px}
+.play-mode #scope #toggle-trace{margin-left:auto;padding:6px 12px;white-space:nowrap;font-size:12px}
+.play-mode #scope #toggle-trace[aria-expanded="true"]{color:var(--ac-hi);border-color:var(--ac-line)}
+.play-mode #scrub-time{accent-color:var(--ac);margin:0 15px 13px;width:calc(100% - 30px);height:6px;cursor:pointer}
+.play-mode #scope.expanded .legend{order:5;width:100%;font-size:11.5px}
+.play-mode #scope:not(.expanded){min-height:0;align-self:start;width:100%}
+.play-mode #scope.expanded #plot{height:clamp(162px,23vh,235px)}
+.play-mode #scope.expanded + #insp{min-width:0}
+.play-mode #board-summary{font-variant-numeric:tabular-nums}
+.play-mode #board-run{line-height:1.3}
+.pinch-mode #views+.vb-sp{flex-shrink:1}
+@media (min-width:781px) and (max-width:1080px){
+ .play-mode main.desk{grid-template-rows:auto auto 1fr;grid-template-areas:"score view" "score scope" "insp insp"}
+ .play-mode #view{min-height:420px}
+ .play-mode[data-panel="boards"] main.desk,.play-mode[data-panel="policy"] main.desk{grid-template-areas:"insp view" "insp scope" "score score"}
+}
+@media(max-width:780px){
+ .play-mode #scope:not(.expanded){min-height:0}
+ .play-mode #view{height:clamp(255px,42dvh,375px)}
+ .play-mode #scope .pane-h{padding:9px 10px}
+ .play-mode #scope #toggle-trace{padding:5px 8px;font-size:11px}
+ .play-mode #scope #clock{font-size:10px;min-width:0}
+ .play-mode[data-panel="boards"] #insp,.play-mode[data-panel="policy"] #insp{order:-4}
+ .play-mode[data-panel="boards"] #view,.play-mode[data-panel="policy"] #view{order:-3}
+ .play-mode #side .mode-tabs{gap:13px}
+ .play-mode #score .pane-b .grid{margin-inline:auto}
+ .play-mode #side .mode-tabs button{font-size:12.5px}
+ .play-mode .mode-tabs {padding-top:0}
+ .try-mode #stage .tagline .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+
+.try-mode #stage.switching:before{content:'Loading selected grip…';position:absolute;inset:0;background:#07140f;display:grid;place-items:center;z-index:5;color:var(--ink-2)}
+.pinch-mode #viewbar{padding-right:13px}
+.pinch-mode .more-physics summary{display:list-item;padding-right:4px;white-space:nowrap}
+@media(max-width:700px){.pinch-mode #viewbar{padding-right:0}.pinch-mode .more-physics{margin-left:auto}}

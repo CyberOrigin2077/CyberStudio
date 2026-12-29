@@ -6,15 +6,28 @@ window.ObjectLibrary = async () => {
   const index=await objectIndex(), list=index.items;
   const video=$('video'),choices=$('take'), reports=new Map();
   let selected,api,filmed=false,fallback=false,reading=null,trace=null,frameHandle=0;
+  // Keep engineering diagnostics available, outside the everyday property list.
+  $('details').insertBefore($('inertia'),$('recordRef'));
+  const frictionLabel=$('muValue').parentElement.previousElementSibling;
+  frictionLabel.textContent='Sliding friction · μ';
+  $('muValue').nextElementSibling.hidden=true; // μ denotes a coefficient, not a unit.
+  const summary=document.createElement('p');
+  summary.id='propertyNote';
+  summary.style.cssText='margin:-7px 0 12px;color:var(--sub);font-size:12px;line-height:1.5';
+  $('keyValues').after(summary);
   const historyData=import('/assets/physics/live/closeup/src/fillTrace.js').then(m=>m.fillTrace).catch(()=>null);
+  let traceVersion=0;
   const put=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value;};
   function paintMass(kg,ml,liquidKg,kind){
-    put($('massTitle'),kind==='live'?'Current mass':'Replay mass');
+    // Avoid replacing localized headings on every animation frame.
+    if($('origin').dataset.source!==kind){
+      $('massTitle').textContent='Current total mass';
+      $('origin').textContent=kind==='live'?'Live estimate':'Replay estimate';
+      $('origin').dataset.source=kind;
+    }
     put($('massValue'),(kg*1000).toFixed(2));
     put($('fluidVolume'),ml.toFixed(2)+' mL');
     put($('fluidMass'),(liquidKg*1000).toFixed(2)+' g');
-    put($('origin'),kind==='live'?'Live':'Replay');
-    if($('origin').dataset.source!==kind)$('origin').dataset.source=kind;
   }
   function liveMass(key,q,mass){
     if(!selected||selected.key!==key||filmed||fallback)return;
@@ -29,6 +42,7 @@ window.ObjectLibrary = async () => {
     paintMass(shell+kg,ml,kg,'replay');
   }
   function stopTrace(){
+    traceVersion++;
     if(frameHandle)video.cancelVideoFrameCallback?.(frameHandle);
     frameHandle=0;trace=null;
   }
@@ -73,7 +87,7 @@ window.ObjectLibrary = async () => {
       MotionReplay.close();
       const url=new URL(location.href);
       if(url.searchParams.get('view')==='recording'){
-        url.searchParams.delete('view');url.searchParams.delete('take');history.replaceState({},'',url);
+        url.searchParams.delete('view');history.replaceState({},'',url);
       }
       if(document.body.dataset.ready===selected.key)api?.resume();
       displayTake();
@@ -104,43 +118,55 @@ window.ObjectLibrary = async () => {
     if(!selected)return;
     const item=selected,take=filmed?choices.value:item.scene;
     const model=reports.get(item.key)?.variants?.find(v=>v.scene===take)??item;
-    const incoming=filmed&&list.get(receivedFrom[item.key]?.[take]);
-    const o=incoming?{...model,volume_ml:0,shell_mass_kg:model.shell_mass_kg??model.mass_kg,
-      density_kg_m3:incoming.density_kg_m3,viscosity_pa_s:incoming.viscosity_pa_s,
-      surface_tension_n_m:incoming.surface_tension_n_m,
-      fluid:{...model.fluid,role:'receiver',volume_source:'Empty receiver prior'}}:model;
+    const incoming=filmed?list.get(receivedFrom[item.key]?.[take]):null;
+    const o=Materials.forTake(model,incoming);
+    $('recordRef').replaceChildren(PhysicsDetails('Technical references',[
+      ['Object ID',item.slug],['Recording ID',take],['Simulation engine',o.solver]
+    ]));
     stopTrace();
     const fluid=o.volume_ml>0||!!(filmed&&o.fluid?.role&&o.density_kg_m3);
     delete $('origin').dataset.source;
-    Materials.select(item,take);
+    const directSheet=new URLSearchParams(location.search).get('view')==='materials';
+    if(directSheet)Materials.select(item,choices.value,list.get(receivedFrom[item.key]?.[choices.value]));
+    else Materials.select(item,take,incoming);
     $('substanceKind').textContent=item.body_ids.length>1?'Assembly':'Rigid body';
-    $('solidName').textContent=item.material;
-    $('solidName').title=item.material;
-    $('fluidLabel').textContent='Fluid · '+Materials.liquid(incoming||item);
-    $('massTitle').textContent=fluid?'Filled mass':'Model mass';
+    $('solidName').textContent=o.material||item.material;
+    $('solidName').title=o.material||item.material;
+    $('fluidLabel').textContent=Materials.liquidName(item,o);
+    $('massTitle').textContent=fluid?'Initial total mass':'Model mass';
+    summary.replaceChildren();
+    if(fluid)summary.append(node('span','Total = empty container + liquid. '));
+    summary.append(node('span','Higher μ makes sliding harder.'));
+    const fitted=/fit/i.test(o.friction_source);
+    frictionLabel.title=fitted?'Fitted from the recording. Both surfaces affect sliding.':'Model coefficient. Both surfaces affect sliding.';
     $('massValue').textContent=fixed(o.mass_kg*1000,2);
     $('muValue').textContent=fixed(o.friction,3);
     if(item.part)window.drawPart($('drawing'),item.id);
     else window.drawObject($('drawing'),item.id,o.dimensions_mm);
     rows('dimensions',[
       ['Dimensions',o.dimensions_mm.map(mm=>fixed(mm)).join(' × ')+' mm'],
-      ...(fluid?[['Empty mass',fixed(o.shell_mass_kg*1000,2)+' g']]:[]),
-      ['Collision shapes',o.collision_parts],
+      ...(fluid?[['Empty container',fixed(o.shell_mass_kg*1000,2)+' g']]:[]),
     ]);
     $('liquidProps').hidden=!fluid;
+    const fluidDetails=[];
     if(fluid){
       const source=o.fluid?.volume_source??o.volume_source??item.volume_source;
-      $('origin').textContent=/estimated from flow/i.test(source)?'Onset estimate':/computed from/i.test(source)?'Derived volume':/prior/i.test(source)?'Assumed volume':'Fitted volume';
-      const liquid=[['Volume',fixed(o.volume_ml,2)+' mL'],['Liquid mass',fixed(o.volume_ml*o.density_kg_m3*.001,2)+' g'],['Density',fixed(o.density_kg_m3)+' kg/m³']];
-      if(o.viscosity_pa_s!=null)liquid.push(['Viscosity',fixed(o.viscosity_pa_s*1000,3)+' mPa·s']);
-      if(o.surface_tension_n_m!=null)liquid.push(['Surface tension',fixed(o.surface_tension_n_m*1000,2)+' mN/m']);
+      $('origin').textContent='Initial estimate';
+      const provenance=/estimated from flow/i.test(source)?'Onset estimate':/computed from/i.test(source)?'Derived volume':/prior|assum/i.test(source)?'Assumed volume':/fit/i.test(source)?'Fitted volume':'Model';
+      const liquid=[['Liquid volume',fixed(o.volume_ml,2)+' mL'],['Liquid mass',fixed(o.volume_ml*o.density_kg_m3*.001,2)+' g'],['Density',fixed(o.density_kg_m3)+' kg/m³']];
+      fluidDetails.push(['Initial fill source',provenance]);
+      if(o.viscosity_pa_s!=null)fluidDetails.push(['Viscosity',fixed(o.viscosity_pa_s*1000,3)+' mPa·s']);
+      if(o.surface_tension_n_m!=null)fluidDetails.push(['Surface tension',fixed(o.surface_tension_n_m*1000,2)+' mN/m']);
       rows('fluidRows',liquid);
       const cells=$('fluidRows').querySelectorAll('dd');
       cells[0].id='fluidVolume';cells[1].id='fluidMass';
       if(!filmed&&reading)paintMass(...reading);
-      if(filmed)Promise.all([historyData,window.MotionReplay?.inventory(item.key,take)]).then(([data,volume])=>{
+      // Use an updated inventory only for the matched model and take. A late
+      // response from a previous view must not replace the selected trace.
+      const version=traceVersion;
+      if(filmed)Promise.all([historyData,Promise.resolve(window.MotionReplay?.inventory?.(item.key,take)).catch(()=>null)]).then(([data,volume])=>{
         const series=volume??data?.[item.key]?.[take];
-        if(!series?.length||!filmed||selected!==item||take!==choices.value)return;
+        if(version!==traceVersion||!series?.length||!filmed||selected!==item||take!==choices.value)return;
         trace={series,shell:o.shell_mass_kg,density:o.density_kg_m3};
         replayMass(video.currentTime);watchFrame();
       });
@@ -156,31 +182,41 @@ window.ObjectLibrary = async () => {
         return line;
       }));
     }
+    const com=o.display_com_m??o.com_m;
+    const extra=[];
+    if(o.solver)extra.push(['Rigid solver',o.solver]);
+    extra.push(...fluidDetails);
+    if(o.collision_parts!=null){
+      extra.push(['Collision shapes',o.collision_parts]);
+      for(const [type,count] of Materials.shapeCounts(o))extra.push([Materials.shapeName(type),count]);
+    }
+    if(o.time_step_s!=null)extra.push(['Time step',fixed(o.time_step_s*1000,4)+' ms']);
+    if(o.gravity_m_s2)extra.push(['Gravity',fixed(Math.hypot(...o.gravity_m_s2),5)+' m/s²']);
+    if(com)extra.push(['COM · mm',com.map(n=>fixed(n*1000,2)).join(' / ')]);
+    if(o.fluid?.solver)extra.push(['Fluid solver',o.fluid.solver]);
+    if(o.fluid?.particle_count!=null)extra.push(['Particles',o.fluid.particle_count.toLocaleString('en-US')]);
+    if(filmed){
+      extra.push(['3D replay','Capture + contact fit where available']);
+      if(fluid)extra.push(['Volume trace','Simulated inventory']);
+    }
+    rows('solverData',extra);
+    $('solverNote').replaceChildren();
+    if(o.collision_parts!=null)$('solverNote').append(node('span','Shapes approximate the surface for contact tests. '));
     if(!reports.has(item.key)){
       if(!item.loading)item.loading=Materials.report(item).then(data=>{
         reports.set(item.key,data);
         if(selected===item)displayTake();
-      }).catch(()=>{if(selected===item)$('solverNote').textContent='The parameter report could not be read.';})
+      }).catch(()=>{if(selected===item)$('solverNote').append(node('span','The parameter report could not be read.'));})
         .finally(()=>{item.loading=null;});
       return;
     }
-    const com=o.display_com_m??o.com_m;
-    const extra=[['Rigid solver',o.solver],['Time step',fixed(o.time_step_s*1000,4)+' ms'],
-      ['Gravity',fixed(Math.hypot(...o.gravity_m_s2),5)+' m/s²'],
-      ['COM · mm',com.map(n=>fixed(n*1000,2)).join(' / ')]];
-    if(o.fluid?.solver)extra.push(['Fluid solver',o.fluid.solver]);
-    if(o.fluid?.particle_count!=null)extra.push(['Particles',o.fluid.particle_count.toLocaleString('en-US')]);
-    if(filmed){
-      extra.push(['3D replay','Capture + contact fit']);
-      if(fluid)extra.push(['Volume trace','Simulated inventory']);
-    }
-    rows('solverData',extra);
-    $('solverNote').textContent=item.kitchen?
+    const note=item.kitchen?
       'Dimensions are estimates from imagery and matched objects. Mass and friction are model priors. The scene ZIP includes the pose evidence and solver diagnostics.' :item.part?
       'Mass uses the model prior'+(fluid?' and the initial water inventory':'')+'. Sliding friction is '+(/fit/i.test(o.friction_source)?'fitted from the recording.':'a model prior.')+' Coordinates use the displayed model frame.':
       'Mass and friction are model values. The center of mass uses the first body’s local axes. The JSON includes the inertia tensor.'+
       (fluid?' Density, viscosity and surface tension use material priors.':' Moments of inertia use the same axes through the center of mass.');
-    if(filmed)$('solverNote').textContent+=' The viewer applies contact corrections to the captured motion. Scene downloads retain the archived tracks.';
+    $('solverNote').append(node('span',note));
+    if(filmed)$('solverNote').append(node('span',' Contact corrections apply to supported replays only. Scene downloads retain the archived tracks.'));
   }
   function show(key){
     clear();
@@ -193,7 +229,7 @@ window.ObjectLibrary = async () => {
     for(const el of $('glyph').querySelectorAll('.on'))el.classList.remove('on');
     $('scope').textContent=item.volume_ml>0?
       'Tilt the vessel to move the free surface. Live interaction uses a reduced model. The report describes the archived simulation.':
-      item.part?'Simulation opens the original interaction.':'The object ZIP includes collision geometry and model parameters.';
+      item.part?'Simulation opens a guided right-hand grasp in the full scene.':'The object ZIP includes collision geometry and model parameters.';
     choices.replaceChildren(...item.routes.map(r=>new Option(r.title,r.id)));
     const url=new URL(location.href),wanted=url.searchParams.get('take');
     choices.value=item.scenes.includes(wanted)?wanted:item.scene;

@@ -54,6 +54,11 @@ MANUAL = ROOT.parent / "docs" / "manual" / "build.py"
 
 # Screens that write to a body on disk. They need the local app.
 LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
+# The local server renders the persistent Physics shell at these addresses.
+# Only a private, same-origin pane route serves the underlying viewer.
+PHYSICS_PANES = ("/pinch", "/cyberphysics", "/play", "/fit", "/attributes",
+                 "/physics", "/physics/recordings", "/objects/challenge", "/slide")
+OBJECTS = ("bottle-cap", "pet-bottle", "spatula")
 # What the app answers with a program and a screen of the flow asks for.
 ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level", "/api/play/challenge", "/api/attributes/pick"]
 # What an answer says about the machine that built the copy. A reader of the copy has no use for it.
@@ -217,11 +222,21 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
         count["files"] += 1
         count["bytes"] += src.stat().st_size
 
-    for route, name in routes().items():
-        html, added = re.subn(r"<meta charset=[^>]*>", lambda m: m.group(0) + "\n" + lines, rewrite((WEB_ROOT / name).read_text(encoding="utf-8")), count=1)
+    def screen(route: str, name: str) -> None:
+        source = (WEB_ROOT / name).read_text(encoding="utf-8")
+        if name == "try.html":
+            # The template keeps the node for its script. The static copy has no workspace.
+            source = source.replace('href="/workspace" id="to-workspace"', 'hidden id="to-workspace"')
+        html, added = re.subn(r"<meta charset=[^>]*>", lambda m: m.group(0) + "\n" + lines, rewrite(source), count=1)
         if not added:
             raise SystemExit(f"{name} has no <meta charset> to put the static lines after.")
         put(out / route.strip("/") / "index.html", html)
+
+    for route, name in routes().items():
+        if route in PHYSICS_PANES:
+            screen("/_physics" + route, name)
+            name = PAGES["/try"]
+        screen(route, name)
         count["screens"] += 1
     for src in sorted((WEB_ROOT / "assets").rglob("*")):
         if src.is_file() and not src.name.startswith(".") and "/" + src.relative_to(WEB_ROOT).as_posix() not in apart:
@@ -230,8 +245,16 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
         for src in sorted((ROOT / "media").iterdir()):
             if src.is_file() and not src.name.startswith("."):
                 carry(src, out / "media" / src.name)
-    for path, text in answers(ANSWERS).items():
+    # A static host strips query parameters when resolving files. Export the
+    # public protocols in one file, indexed by object, never a local board.
+    protocols = {}
+    requests = ANSWERS + ["/api/object-trial?object=" + key for key in OBJECTS]
+    for path, text in answers(requests).items():
         doc = json.loads(text)
+        if path.startswith("/api/object-trial?"):
+            protocols[doc["object"]] = {key: doc[key] for key in
+                                        ("object", "model", "name", "objects", "rules", "example")}
+            continue
         if path in MACHINE:
             text = json.dumps({k: v for k, v in doc.items() if k not in MACHINE[path]})
         if path == "/api/play/challenge":   # the workspace is a screen of the local app: the copy has none to carry a challenge to
@@ -239,6 +262,9 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
                 item["links"].pop("workspace", None)
             text = json.dumps(doc)
         put(out / (path.strip("/") + ".json"), rewrite(text))
+    put(out / "api" / "object-trial.json", json.dumps(protocols, ensure_ascii=False))
+    # The challenge list asks for the last local job. Published pages have none.
+    put(out / "api" / "codex-play.json", '{"job":null}')
     if with_manual and MANUAL.is_file():
         manual(out, count)
     put(out / "404.html", NOT_FOUND.replace("__BASE__", base))

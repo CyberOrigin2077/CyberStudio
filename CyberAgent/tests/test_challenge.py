@@ -157,13 +157,35 @@ class ScreenTests(unittest.TestCase):
         cls.proc.wait(timeout=10)
 
     def test_the_first_screen_asks_one_question_and_keeps_the_pipeline_one_link_away(self):
-        with urllib.request.urlopen(self.base + "/try", timeout=20) as res:
-            page = res.read().decode("utf-8")
-        for text in ("Can you get this piece inside the circle?", "Give your AI a body.", "Try another grip", 'id="nav-how"', "/assets/twin.js", "/assets/challenge.js"):
-            self.assertIn(text, page)
-        self.assertNotIn("<form", page)
         with urllib.request.urlopen(self.base + "/", timeout=20) as res:
-            self.assertIn('id="to-try" href="/try"', res.read().decode("utf-8"))
+            home = res.read().decode("utf-8")
+        self.assertIn('id="to-try" href="/try?c=pinch-2-1&amp;run=reference"', home)
+        self.assertIn("From human motion to robot skills", home)
+        with urllib.request.urlopen(self.base + "/try?c=pinch-2-1&run=reference", timeout=20) as res:
+            page = res.read().decode("utf-8")
+        self.assertIn('id="trial-template"', page)
+        self.assertEqual(page.count('id="question"'), 1)
+        self.assertIn('id="task">Lift, carry and place the piece.', page)
+        self.assertIn('href="/" id="nav-how">Pipeline</a>', page)
+        self.assertIn('id="tuned-motion"', page)
+        self.assertIn('id="codex-start-link"', page)
+        self.assertIn('src="/assets/physics-desk.js"', page)
+        self.assertNotIn("<form", page)
+        with urllib.request.urlopen(self.base + "/assets/physics-desk.js", timeout=20) as res:
+            desk = res.read().decode("utf-8")
+        self.assertIn("window.startPhysicsTrial(visit)", desk)
+        for name in ("twin", "challenge", "physics-try"):
+            self.assertIn(f"'{name}'", desk)
+            with urllib.request.urlopen(self.base + f"/assets/{name}.js", timeout=20) as res:
+                script = res.read().decode("utf-8")
+            self.assertTrue(script, name)
+            if name == "challenge":
+                self.assertIn("Try another grip", script)
+            if name == "physics-try":
+                self.assertIn("Challenge.list()", script)
+                self.assertIn("Lift the red piece, keep it steady and set it inside the circle.", script)
+        status, trial = _env.http_json(self.base + "/api/play/challenge?c=pinch-2-1")
+        self.assertEqual((status, trial["question"]), (200, "Can you get this piece inside the circle?"))
 
     def test_the_app_answers_with_the_challenges_and_refuses_what_it_cannot_open(self):
         status, listed = _env.http_json(self.base + "/api/play/challenge")

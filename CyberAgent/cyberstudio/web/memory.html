@@ -79,12 +79,49 @@
   @media (max-width: 1360px) { .stepr .gain { margin-left: 0; } }
   @media (max-width: 600px) { #graph { padding: 8px 12px 20px; } .lanes { display: none; } .stepr { grid-template-columns: repeat(5, 28px) minmax(0, 1fr); } .stepr .txt { padding: 0 6px 0 12px; } #links { left: 12px; } }
   @media (prefers-reduced-motion: reduce) { #links path, .sig .lane i { animation: none; } }
+  #graph .stepr .txt { padding-left:10px }
+  #graph .stepr .txt b { line-height:1.4 }
+  #graph .stepr .txt small { color:var(--ink-3) }
+  #insp .task-text { margin-bottom:16px }
+  #insp .result-note { color:var(--ink-2) }
+  #insp .result-note b { display:block; margin-bottom:6px }
+  #insp .case .gain { grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr); margin-bottom:0; overflow-wrap:anywhere }
+  #insp .case .where { font:500 12px/1.4 var(--sans); color:var(--ink-3) }
+  #insp .case .saw { color:var(--ink-2) }
+  #insp .rule .sup button { padding:4px 8px; font-size:11px }
+  #insp .chips { flex-wrap:wrap }
+  #insp .sop b { text-transform:none; font:550 12px/1.4 var(--sans); letter-spacing:normal }
+  #insp .sop li { padding-bottom:10px }
+  #insp .sop li+li::after { display:none }
+  .head .chips { gap:6px; flex-wrap:wrap }
+  .head h2 { font-size:21px }
+  @media (min-width:1081px) and (max-width:1410px) {
+    .desk { grid-template-columns:242px minmax(0,1fr) 332px }
+  }
+  @media(max-width:1240px) {
+    #graph { padding-inline:12px }
+    .head { padding:16px 18px 8px }
+    .lanes,#links { display:none }
+    #graph .stepr { grid-template-columns:40px minmax(0,1fr) }
+    #graph .stepr .dot { grid-column:1!important }
+    #graph .stepr .txt { grid-column:2 }
+  }
+  @media(max-width:1080px),(max-height:600px){
+    .desk .stagepane { min-height:230px; max-height:48vh }
+    .desk .stagepane>.pane-b { min-height:0; flex:1 }
+    .desk #insp-h .seg button { padding-inline:10px }
+  }
 </style>
+<link rel="stylesheet" href="/assets/recording-pages.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
 </head>
 <body class="app">
 <main class="desk">
   <nav class="pane glass lit" aria-label="Memory">
-    <div class="pane-h"><h3>Memory</h3><span class="sp"></span><span class="count" id="count"></span></div>
+    <div class="pane-h"><h3>Saved work</h3><span class="sp"></span><span class="count" id="count"></span></div>
     <div class="pane-b" style="padding-inline:10px"><div class="rows" id="rows"></div></div>
   </nav>
   <section class="pane glass lit stagepane" aria-label="Entry">
@@ -111,10 +148,30 @@ function show(v) {
   return String(v);
 }
 
+function saveSelection() {
+  const u = new URL(location.href), skill = sel.kind === 'skill';
+  const record = skill ? mem.skills[sel.i] : mem.chains[sel.i];
+  if (!record) return;
+  u.hash = skill ? 'skills' : record.kind === 'sop' ? 'experience' : 'chains';
+  u.searchParams.set('entry', record.id || record.name);
+  if (skill) u.searchParams.delete('item'); else u.searchParams.set('item', stepN);
+  if (tab === 'step' || skill) u.searchParams.delete('panel'); else u.searchParams.set('panel', tab);
+  if (u.href !== location.href) history.replaceState(history.state, '', u);
+}
+function restoreSelection() {
+  if (!mem) return;
+  const q = new URLSearchParams(location.search), skill = location.hash === '#skills' && mem.skills.length || !mem.chains.length;
+  const records = skill ? mem.skills : mem.chains, eligible = c => skill || (c.kind !== 'sop') === (location.hash === '#chains');
+  const match = records.findIndex(c => eligible(c) && (c.id || c.name) === q.get('entry'));
+  sel = { kind: skill ? 'skill' : 'chain', i: match < 0 ? Math.max(0, records.findIndex(eligible)) : match };
+  stepN = match < 0 ? 1 : Number(q.get('item')) || 1;
+  tab = match >= 0 && ['rules','open'].includes(q.get('panel')) ? q.get('panel') : 'step';
+  draw();
+}
 function draw() {
   if (!mem) return;
   document.getElementById('count').textContent = mem.skills.length + mem.chains.length;
-  const row = (kind, i, name, sub, outcome) => el('button', { class: 'row' + (sel.kind === kind && sel.i === i ? ' on' : ''), type: 'button', 'data-kind': kind, onclick: () => { sel = { kind, i }; stepN = 1; tab = 'step'; history.replaceState(null, '', kind === 'skill' ? '#skills' : mem.chains[i].kind === 'sop' ? '#experience' : '#chains'); draw(); } }, [
+  const row = (kind, i, name, sub, outcome) => el('button', { class: 'row' + (sel.kind === kind && sel.i === i ? ' on' : ''), type: 'button', 'data-kind': kind, onclick: () => { sel = { kind, i }; stepN = 1; tab = 'step'; draw(); saveSelection(); } }, [
     el('span', { class: 'grow' }, [el('span', { class: 't1', text: name }), el('span', { class: 't2', text: sub })]),
     outcome ? el('span', { class: 'n', text: outcome === 'success' ? '✓' : outcome === 'partial' ? '◐' : '✕', style: `color:var(--${outcome === 'success' ? 'ac-hi' : outcome === 'partial' ? 'amber' : 'red'})` }) : null]);
   const tally = Object.fromEntries(mem.outcomes.map(o => [o, 0]));
@@ -122,14 +179,14 @@ function draw() {
   filed.forEach(d => { tally[d.outcome] = (tally[d.outcome] || 0) + 1; });
   const sop = c => c.kind === 'sop', chains = want => mem.chains.map((c, i) => [c, i]).filter(([c]) => sop(c) === want);
   document.getElementById('rows').replaceChildren(
-    ...(chains(true).length ? [el('div', { class: 'group', text: 'Experience' })] : []),
-    ...chains(true).map(([c, i]) => row('chain', i, c.title, `found by the agent · ${c.rules.length} rules`)),
-    el('div', { class: 'group', text: 'Chain of thought' }),
+    ...(chains(true).length ? [el('div', { class: 'group', text: 'Team procedures' })] : []),
+    ...chains(true).map(([c, i]) => row('chain', i, c.title, `${c.steps.length} cases · ${c.rules.length} rules`)),
+    ...(chains(false).length ? [el('div', { class: 'group', text: 'Experiment decisions' })] : []),
     ...chains(false).map(([c, i]) => row('chain', i, c.title, `${c.steps.length} decisions · ${c.rules.length} rules`, c.outcome)),
     ...(mem.skills.length ? [el('div', { class: 'group', text: 'Skills' })] : []),
     ...mem.skills.map((s, i) => row('skill', i, s.name, `${words(s.kind)} · ${s.embodiment.hand} hand`, s.outcome)),
-    ...(steps ? [el('div', { class: 'group', text: 'Policies' }), el('a', { class: 'row', href: '/mimic#hand', id: 'row-policies' }, [el('span', { class: 'grow' }, [
-      el('span', { class: 't1', text: `${steps.totals.trained} trained policies` }), el('span', { class: 't2', text: 'one per step · weights not in this package' })]), el('span', { class: 'n', text: '→' })])] : []),
+    ...(steps ? [el('div', { class: 'group', text: 'Training records' }), el('a', { class: 'row', href: '/mimic#hand', id: 'row-policies' }, [el('span', { class: 'grow' }, [
+      el('span', { class: 't1', text: `${steps.totals.trained} policy records in Mimic` }), el('span', { class: 't2', text: 'Weights unavailable' })]), el('span', { class: 'n', text: '→' })])] : []),
     ...(filed.length > 1 ? [el('div', { class: 'group', text: 'Filed by outcome' }),
       el('div', { class: 'kvs', style: 'padding:2px 12px' }, mem.outcomes.flatMap(o => [el('span', { text: OUT[o] ? OUT[o][1].toLowerCase() : o }), el('span', { text: tally[o] || 0 })]))] : []),
     ...(mem.problems.length ? [el('div', { class: 'err', style: 'padding:12px', text: mem.problems.map(p => typeof p === 'string' ? p : JSON.stringify(p)).join('\n') })] : []));
@@ -137,7 +194,7 @@ function draw() {
   if (isSkill) bar.keys([]);
   document.getElementById('sheet').hidden = !isSkill;
   document.getElementById('graph').hidden = isSkill;
-  isSkill ? drawSkill(mem.skills[sel.i]) : drawChain(mem.chains[sel.i]);
+  if (isSkill && mem.skills[sel.i]) drawSkill(mem.skills[sel.i]); else drawChain(mem.chains[sel.i]);
 }
 
 function drawSkill(s) {
@@ -164,15 +221,18 @@ function drawSkill(s) {
       fig(s.measured.contact_agreement.toFixed(2), '', 'contact agreement with the glove'),
     ])]));
   document.getElementById('insp-h').replaceChildren(el('h3', { text: 'How it is found again' }));
-  const r = s.retrieval, short = h => h.slice(0, 10) + '…';
+  const r = s.retrieval;
   document.getElementById('insp').replaceChildren(
     el('div', { class: 'tags' }, [...r.task.map(t => el('i', { text: t })), el('i', { text: r.contact }), el('i', { text: r.pads + ' pads' }), el('i', { text: r.object_class }), el('i', { text: r.hand + ' hand' })]),
     el('div', { class: 'sec' }, [el('h4', { text: 'Comes from' }), el('div', { class: 'kvs' }, [
-      el('span', { text: 'Recording' }), el('span', { text: s.source.recording }), el('span', { text: 'Sub-clip' }), el('span', { text: s.source.episode }),
+      el('span', { text: 'Recording' }), el('span', { text: 'Human demonstration', 'data-recording': s.source.recording }),
       el('span', { text: 'Window' }), el('span', { text: s.source.window_s.map(x => x.toFixed(2)).join(' – ') + ' s' }), el('span', { text: 'Hand' }), el('span', { text: `CyberDex v1 · ${s.embodiment.dof}-DoF` })])]),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Files' }),
+    el('details', { class: 'fold' }, [el('summary', { text: 'Source IDs and files' }),
+      el('div', { class:'file' }, [el('span',{ text:'Source clip ID'}),el('code',{ text:s.source.episode })]),
       el('div', { class: 'file' }, ['skill.json', el('span', { text: s.schema })]),
-      el('div', { class: 'file' }, [s.reference.path, el('span', { text: `${s.reference.steps} steps · sha ${short(s.reference.sha256)}` })]),
+      el('div', { class:'file', style:'overflow-wrap:anywhere' }, [s.reference.path, el('span', {text:s.reference.steps + ' steps'})]),
+      el('p', { class:'cap', text:'Reference checksum (SHA-256)' }),
+      el('code', { style:'overflow-wrap:anywhere;display:block;font-size:11px', text:s.reference.sha256 }),
       el('div', { class: 'file' }, ['weights', el('span', { text: s.weights ? show(s.weights) : 'none: this pinch has no policy' })])]),
     el('div', { class: 'sec' }, [el('h4', { text: 'Limits' }), el('ul', { class: 'plain warn' }, s.limits.map(x => el('li', { text: x })))]),
     el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/scribe?clip=' + s.source.episode, text: 'Open the sub-clip in CyberScribe' }));
@@ -181,56 +241,74 @@ function drawSkill(s) {
 function drawChain(c) {
   if (!c) return;
   document.getElementById('title').textContent = c.title;
-  const sop = c.kind === 'sop', entry = sop ? 'finding' : 'decision';   // not `step`: that is a step of the recording
-  document.getElementById('chips').replaceChildren(chip('', `${c.recording} · ${c.episode}`.toUpperCase()), sop ? chip('calc', 'FOUND AND REVISED BY THE AGENT') : chip(OUT[c.outcome][0], OUT[c.outcome][1]), chip('', `${c.steps.length} ${entry}s · ${c.rules.length} rules`.toUpperCase()));
+  const sop = c.kind === 'sop', entry = sop ? 'case' : 'decision';   // not `step`: that is a step of the recording
+  document.getElementById('chips').replaceChildren(chip('', c.episode), sop ? chip('calc', 'TEAM NOTES · AGENT SUMMARY') : chip(OUT[c.outcome][0], OUT[c.outcome][1]));
   const stages = Flow.STAGES.map(s => s.id);
   document.getElementById('lanes').replaceChildren(...Flow.STAGES.map(s => el('span', { text: s.name.replace('Cyber', '') })), el('span'));
   if (!c.steps.some(s => s.n === stepN)) stepN = c.steps[0].n;
   const status = sop ? { ok: 'worked', warn: 'worked in part', fail: 'did not work', not_run: 'not run' } : { ok: 'done', warn: 'done, with a caveat', fail: 'failed here', not_run: 'not run' };
   bar.keys([['real', 'ok'], ['sim', 'warn'], ['fail', 'fail']].map(([kind, k]) => [kind, status[k].toUpperCase()]));
   document.getElementById('steps').replaceChildren(...c.steps.map(s => {
-    const col = stages.indexOf(s.stage) + 1, rules = c.rules.filter(r => r.from_step === s.n);
-    return el('button', { class: `stepr ${s.status}` + (s.n === stepN ? ' on' : ''), type: 'button', 'data-n': s.n, onclick: () => { stepN = s.n; tab = 'step'; drawChain(c); } }, [
+    const col = stages.indexOf(s.stage) + 1;
+    return el('button', { class: `stepr ${s.status}` + (s.n === stepN ? ' on' : ''), type: 'button', 'data-n': s.n, onclick: () => { stepN = s.n; tab = 'step'; drawChain(c); saveSelection(); } }, [
       el('span', { class: 'dot', style: `grid-column:${col}`, text: s.n }),
-      el('span', { class: 'txt' }, [el('b', { text: s.what }), el('small', {}, sop ? [s.case.where, el('span', { class: 'gain' }, [el('span', { text: s.case.before }), el('span', { text: '→' }), el('b', { text: s.case.after })])] : [status[s.status] || s.status, ...rules.map(r => el('i', { text: r.id }))])])]);
+      el('span', { class:'txt' }, [
+        el('b', { text:s.what }), el('small', { text:sop ? s.case.where : words(s.stage) + ' · ' + (status[s.status] || s.status) })])]);
   }));
   requestAnimationFrame(() => {
     const box = document.getElementById('graph').getBoundingClientRect(), dots = [...document.querySelectorAll('#steps .dot')].map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left - 28, r.top + r.height / 2 - box.top]; });
     document.getElementById('links').innerHTML = dots.slice(1).map((b, i) => { const a = dots[i], my = (a[1] + b[1]) / 2; return `<path d="M${a[0]},${a[1] + 14} C${a[0]},${my} ${b[0]},${my} ${b[0]},${b[1] - 14}"/>`; }).join('');
   });
   const s = c.steps.find(x => x.n === stepN), mine = c.rules.filter(r => r.from_step === s.n);
-  const rule = r => el('div', { class: 'rule' }, [el('span', { class: 'id', text: r.id }),
+  const rule = r => el('div', { class: 'rule' }, [el('span', { class:'id', 'data-rule':r.id, text:'Rule ' + r.id.replace(/^R(?=\d+$)/,'') }),
     el('p', {}, [el('b', { text: 'When ' }), r.when]), el('p', {}, [el('b', { text: 'Then ' }), r.then]),
-    el('div', { class: 'sup', text: `from ${entry} ${r.from_step}` + (sop ? '' : ` · seen in ${r.support.episodes} recording${r.support.episodes === 1 ? '' : 's'}`) })]);
-  const seg = el('div', { class: 'seg' }, [['step', sop ? 'Finding' : 'Decision'], ['rules', 'Rules', c.rules.length], ['open', 'Open', c.open.length]].map(([id, text, n]) =>
-    el('button', { type: 'button', class: tab === id ? 'on' : '', onclick: () => { tab = id; drawChain(c); } }, [text, n != null ? el('b', { text: n }) : null])));
+    el('div', { class:'sup' }, [
+      el('button', { type:'button', text:'View ' + entry + ' ' + r.from_step + ' →', onclick:() => {
+        stepN = r.from_step; tab = 'step'; drawChain(c); saveSelection();
+        const row = document.querySelector('#steps .stepr.on');
+        if (row) row.closest('.pane-b').scrollTop += row.getBoundingClientRect().top - row.closest('.pane-b').getBoundingClientRect().top - 45;
+      }}),
+      sop ? null : ' · ' + r.support.episodes + ' recording' + (r.support.episodes === 1 ? '' : 's')])]);
+  const seg = el('div', { class: 'seg' }, [['step', sop ? 'Case' : 'Decision'], ['rules', 'Rules', c.rules.length], ['open', 'Issues', c.open.length]].map(([id, text, n]) =>
+    el('button', { type: 'button', class: tab === id ? 'on' : '', onclick: () => { tab = id; drawChain(c); saveSelection(); } }, [text, n != null ? el('b', { text: n }) : null])));
   document.getElementById('insp-h').replaceChildren(seg);
   const stage = Flow.STAGES.find(x => x.id === s.stage), tone = { ok: 'real', warn: 'sim', fail: 'fail', not_run: 'none' }[s.status] || 'none';
+  const fold = (text, content, id) => el('details', { class:'fold', id }, [el('summary', { text }), ...content]);
+  const destination = s.link?.startsWith('/measure') ? 'Compare in Chain' : s.link?.startsWith('/mimic') ? 'Open replay in Mimic' : s.link?.startsWith('/scribe') ? 'View labels in Scribe' : s.link?.startsWith('/data') ? 'Open recording in Data' : 'View source';
   const body = tab === 'rules' ? c.rules.map(rule)
-    : tab === 'open' ? [el('p', { class: 'say', text: sop ? 'What is not solved yet.' : 'What this run leaves for the next one.' }), el('ul', { class: 'plain warn', style: 'margin-top:14px' }, c.open.map(x => el('li', { text: x })))]
-    : [el('div', { class: 'chips' }, [chip('calc', `${s.n} / ${c.steps.length}`), chip('', stage ? stage.name : s.stage), chip(tone, (status[s.status] || s.status).toUpperCase())]),
-      el('div', { class: 'stepname', text: s.what }), sop ? el('ol', { class: 'sop' }, [['When', 'when'], ['Agent checks', 'check'], ['Agent changes', 'do'], ['Agent accepts', 'accept']].map(([name, k]) => el('li', {}, [el('b', { text: name }), s.sop[k]]))) : el('p', { class: 'say', text: s.decision }),
-      sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Found by the agent' }), el('div', { class: `case ${s.status}` }, [el('div', { class: 'where', text: s.case.where }), el('p', { class: 'saw', text: s.case.saw }),
-        el('div', { class: 'gain' }, [el('span', { text: s.case.before }), el('i', { text: '→' }), el('b', { text: s.case.after })]), el('p', { class: 'cap', text: s.case.note })])]) : null,
-      sop && c.source ? el('div', { class: 'sec', id: 'source' }, [el('h4', { text: 'Where this comes from' }), el('p', { class: 'cap', text: c.source })]) : null,
-      Object.keys(s.numbers || {}).length ? el('div', { class: 'sec' }, [el('h4', { text: 'Numbers' }), el('div', { class: 'kvs' }, Object.entries(s.numbers).flatMap(([k, v]) => [el('span', { text: words(k) }), el('span', { text: show(v), style: 'white-space:normal' })]))]) : null,
-      mine.length && !sop ? el('div', { class: 'sec' }, [el('h4', { text: 'Rule kept from this decision' }), ...mine.map(rule)]) : null,
-      s.link && !s.link.startsWith('/memory') ? el('a', { class: 'btn btn-lg', style: 'display:block;text-align:center;margin-top:18px', href: s.link, text: s.link.startsWith('/measure') ? 'Open in CyberMimic · Chain →' : sop ? 'See this step →' : 'Open where this happened →' }) : null];
+    : tab === 'open' ? [el('p', { class:'task-title', text:c.open.length ? 'Unresolved issues' : 'No issues listed' }),
+      el('ul', { class:'plain warn', style:'margin-top:12px' }, c.open.map(x => el('li', {text:x})))]
+    : [el('div', { class:'chips' }, [chip('', stage ? stage.name : s.stage), chip(tone, (status[s.status] || s.status).toUpperCase())]),
+      el('h2', { class:'task-title', text:s.what }),
+      el('p', { class:'task-text', text:sop ? s.sop.do : s.decision.replace(', ' + c.recording + ':', ':') }),
+      sop ? el('div', { class:'case ' + s.status }, [
+        el('div', { class:'where', text:s.case.where }),
+        el('p', { class:'saw', text:s.case.saw }),
+        el('div', { class:'gain' }, [el('span', { text:s.case.before }), el('i', { text:'→' }), el('b', { text:s.case.after })])]) : null,
+      s.link && !s.link.startsWith('/memory') ? el('a', { class:'btn btn-primary btn-lg action-link', href:s.link, text:destination + ' →' }) : null,
+      sop ? fold('When to apply this change', [
+        el('ol', { class:'sop' }, [['When','when'],['Check','check'],['Accept if','accept']].map(([name,k]) => el('li', {}, [el('b', {text:name}), s.sop[k]])))]) : null,
+      sop && s.case.note ? fold('Evidence for this case', [el('p', {class:'say', text:s.case.note})]) : null,
+      Object.keys(s.numbers || {}).length ? fold('Measurements', [el('div', { class:'kvs' }, Object.entries(s.numbers).flatMap(([k,v]) => [el('span', { text:words(k) }), el('span', { text:k === 'recording' ? 'Human demonstration' : show(v) })]))]) : null,
+      mine.length && !sop ? fold('Rules from this decision', mine.map(rule)) : null,
+      sop && c.source ? fold('Source and authorship', [el('p', { class:'cap', text:c.source })], 'source') : null];
   document.getElementById('insp').replaceChildren(...body.filter(Boolean));
-  document.querySelectorAll('.sop li + li').forEach(li => li.style.setProperty('--up', li.previousElementSibling.offsetHeight - 14 + 'px'));
+  document.getElementById('insp').scrollTop = 0;
 }
 
-Flow.header('memory', { kind: 'stage' });
-const bar = Flow.status('CyberMemory · experience and the chain of thought', []);
-addEventListener('resize', draw);
+Flow.header('memory', { kind:'none', text:'RESEARCH NOTES' });
+const bar = Flow.status('CyberMemory · team procedures and decisions', []);
+let width = innerWidth;
+addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; draw(); } });
+addEventListener('hashchange', restoreSelection);
 (async () => {
   try {
     [mem, steps] = await Promise.all([Flow.json('/api/memory'), Flow.json('/assets/f501/steps.json').catch(() => null)]);
-    if (!mem.skills.length) sel.kind = 'chain';
-    sel.i = sel.kind === 'chain' ? Math.max(0, mem.chains.findIndex(c => location.hash === '#chains' ? c.id === 'f501-steps' : c.kind === 'sop')) : 0;
-    draw();
+    restoreSelection();
+    const row = document.querySelector('#steps .stepr.on');
+    if (row) row.closest('.pane-b').scrollTop += row.getBoundingClientRect().top - row.closest('.pane-b').getBoundingClientRect().top - 45;
     const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-    bar.set(`${[[mem.chains.filter(c => c.kind === 'sop'), 'procedure'], [mem.chains.filter(c => c.kind !== 'sop'), 'chain'], [mem.skills, 'skill']].filter(([d]) => d.length).map(([d, w]) => many(d.length, w)).join(', ')} · every rule rests on one recording so far`);
+    bar.set(`${[[mem.chains.filter(c => c.kind === 'sop'), 'procedure'], [mem.chains.filter(c => c.kind !== 'sop'), 'chain'], [mem.skills, 'skill']].filter(([d]) => d.length).map(([d, w]) => many(d.length, w)).join(', ')} · one source recording`);
   } catch (e) { document.getElementById('insp').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
   document.body.dataset.ready = 'memory';
 })();

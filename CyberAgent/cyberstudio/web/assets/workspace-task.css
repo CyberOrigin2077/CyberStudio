@@ -1,0 +1,91 @@
+/* Pinch and the assembly bench share a route, but only the selected task mounts. */
+body.pinch-workspace > :is(.app,.modal-bg,#bench-tools,#toast) { display:none!important }
+body.pinch-workspace { min-width:0; }
+#pinch-workspace { position:relative; inset:auto; z-index:1; min-width:0; overflow:auto; padding:clamp(18px,4.5vh,54px) clamp(6px,3vw,40px) 36px; color:var(--ink); }
+#pinch-workspace .pw-wrap { margin:auto;max-width:1060px; }
+#pinch-workspace .pw-flex { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; }
+#pinch-workspace .pw-eyebrow { font:500 11px var(--mono); letter-spacing:.1em; text-transform:uppercase;color:var(--ac-hi); }
+#pinch-workspace h1 { font-size:clamp(25px,3vw,36px); letter-spacing:-.025em; line-height:1.22; margin:6px 0 12px; }
+#pinch-workspace h2 { font-size:17px; letter-spacing:-.015em; font-weight:600; margin:0 0 12px; }
+#pinch-workspace p, #pinch-workspace summary { font-size:13px; line-height:1.55; margin:6px 0; color:var(--ink-3); overflow-wrap:anywhere; }
+#pinch-workspace nav { display:flex; gap:8px; flex-wrap:wrap; }
+#pinch-workspace a { text-decoration:none; }
+#pinch-workspace .pw-grid { display:grid;grid-template-columns:1.04fr 1fr;gap:16px;margin-top:20px;align-items:start; }
+#pinch-workspace .pw-panel { border-radius:16px; min-width:0; padding:clamp(17px,2.2vw,28px); }
+#pinch-workspace .pw-check { border-bottom:1px solid var(--hair-2); }
+#pinch-workspace .pw-check small, #pinch-workspace .pw-score { display:block; margin-top:4px; font:12px/1.55 var(--mono); color:var(--ink-3); }
+#pinch-workspace [data-verdict="pass"] { color:var(--ac-hi); }
+#pinch-workspace [data-verdict="fail"] { color:var(--amber,#ffd081); }
+#pinch-workspace .pw-actions { display:flex; flex-wrap:wrap; gap:7px; padding-top:10px; }
+#pinch-workspace button { font:500 13px/1.4 var(--sans); letter-spacing:normal; text-transform:none; padding:8px 12px; cursor:pointer; white-space:normal; }
+#pinch-workspace button:disabled { cursor:default; opacity:.53; }
+#pinch-workspace #chat-input { width:100%; font-size:14px; min-width:0; padding:10px; }
+#pinch-workspace .pw-input { display:flex; gap:6px; margin-top:15px; }
+#pinch-workspace .pw-sep { margin:18px 0 14px; padding-top:16px; border-top:1px solid var(--hair-2); }
+#pinch-workspace #chat-list { margin-top:12px; max-height:290px; overflow:auto; }
+#pinch-workspace #chat-list:empty { display:none; }
+#pinch-workspace #chat-list > div { padding:9px 10px; border-left:2px solid var(--ac); margin-bottom:8px; background:var(--well); }
+#pinch-workspace summary { cursor:pointer; }
+#pinch-workspace details p { white-space:pre-line; font-size:12px; }
+#pinch-workspace progress { width:100%; accent-color:var(--ac); }
+#pinch-workspace .pw-footer { margin-top:16px; font-size:12px; color:var(--ink-4); }
+#pinch-workspace .pw-footer a { color:var(--ink-3); text-decoration:underline; }
+@media(max-width:820px) {
+  #pinch-workspace .pw-grid { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px; }
+  }
+#pinch-workspace #chat-input { background:var(--well);color:var(--ink);border:1px solid var(--hair-3);border-radius:8px;font-family:inherit;}
+#pinch-workspace #chat-input:focus {outline:1px solid var(--ac-line);}
+#pinch-workspace #quick-chips .btn-primary {background:var(--ac);color:var(--ac-ink);}
+#pinch-workspace #chat-input::placeholder {color:var(--ink-4);}
+
+/* Results stay visible next to the action that uses them. */
+#pinch-workspace .pw-caption {gap:4px 10px;margin-bottom:14px;overflow-wrap:anywhere;}
+#pinch-workspace .pw-caption h2 {margin:0;}
+#pinch-workspace .pw-caption span,#pinch-workspace .pw-score span {font-size:12px;color:var(--ink-3);}
+#pinch-workspace .pw-outcome {background:var(--fill);border-radius:10px;padding:14px 16px;margin:0 0 5px;}
+#pinch-workspace .pw-outcome .pw-flex {font-size:15px;font-weight:600;}
+#pinch-workspace .pw-outcome p {margin:6px 0 0;}
+#pinch-workspace .pw-check {display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;padding:13px 0;font-size:13px;}
+#pinch-workspace .pw-check small {margin:0;color:var(--ink-2);font-family:var(--mono);font-size:11.5px;}
+#pinch-workspace .pw-official {font-size:13px;margin-top:16px;}
+#pinch-workspace .pw-score {margin-top:18px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-family:inherit;}
+#pinch-workspace .pw-score b {display:block;font-size:18px;font-weight:600;color:var(--ink);}
+#pinch-workspace .pw-choice {background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--hair-2);width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 1px;color:var(--ink);}
+#pinch-workspace .pw-choice b {font-family:var(--sans);font-size:15px;font-weight:600;}
+#pinch-workspace .pw-choice small {display:block;color:var(--ink-3);font:400 13px/1.5 var(--sans);margin-top:4px;}
+#pinch-workspace .pw-choice>span:last-child {font-size:20px;color:var(--ac-hi);}
+#pinch-workspace #pw-codex {background:var(--ac-soft);border:1px solid var(--ac-line);border-radius:10px;padding:14px 16px;color:var(--ac-hi);}
+#pinch-workspace #pw-codex small {color:var(--ink-2);}
+#pinch-workspace .pw-choice:hover:not(:disabled) {color:var(--ac-hi);}
+#pinch-workspace #pw-codex:hover {border-color:var(--ac);}
+#pinch-workspace .pw-options {margin-top:17px;}
+#pinch-workspace .pw-options summary {font-size:13px;margin:0;}
+#pinch-workspace .pw-options summary:hover {color:var(--ac-hi);}
+#pinch-workspace #pw-commands[open] {padding-bottom:6px;}
+#pinch-workspace .pw-footer {display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;}
+#pinch-workspace #pw-challenges {order:-1;color:var(--ac-hi);}
+#pinch-workspace #carried-next h2 {font-size:15px;}
+#pinch-workspace #carried-next {border:0;margin:0;padding:18px 0 0;}
+#pinch-workspace #carried-next[hidden] {display:none;}
+#pinch-workspace #carried-next + #chat-list > div {overflow-wrap:anywhere;}
+@media (max-width:820px) {
+    #pinch-workspace {padding-top:18px;}
+  #pinch-workspace .pw-check { padding:9px 0;grid-template-columns:40px 1fr auto;gap:6px;}
+  #pinch-workspace .pw-check small {font-size:11px;}
+  #pinch-workspace .pw-panel {padding:16px;}
+  #pinch-workspace .pw-official,#pinch-workspace .pw-score,#pinch-workspace .pw-options {margin-top:10px;}
+  #pinch-workspace .pw-heading {gap:6px;}
+  #pinch-workspace .pw-heading h1 {margin-bottom:4px;}
+}
+
+/* Reference values can be copied without crowding score and result rows. */
+details.ws-ref,.dock .card details.ws-ref {margin:5px 0 0;padding:0;max-width:100%;min-width:0;}
+details.ws-ref summary,.dock .card details.ws-ref summary {font:500 12px/1.6 var(--sans);color:var(--ac-hi);cursor:pointer;margin:0;padding:2px 0;}
+.ws-ref-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:8px 0;min-width:0;border-top:1px solid var(--hair-2);text-align:left;color:var(--ink-3);font:400 12px/1.45 var(--sans);}
+.ws-ref-row code {user-select:all;white-space:normal;grid-column:1/-1;line-height:1.55;font-size:11px;color:var(--ink-2);overflow-wrap:anywhere;min-width:0;}
+.ws-ref-row button,#pinch-workspace .ws-ref-row button {padding:3px 7px;font:500 11px/1.4 var(--sans);}
+#pw-run-label,#practice-name {font:500 11.5px/1.6 var(--mono);color:var(--ink-3);overflow-wrap:anywhere;}
+#pw-run-label {margin:-6px 0 10px;}
+#practice-name {margin-bottom:7px;}
+#pw-experiment {overflow-wrap:anywhere;}
+#board-surrogate .ws-ref-row,#board-policy_evaluation .ws-ref-row {min-width:130px;}

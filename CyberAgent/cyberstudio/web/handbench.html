@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberHand-Bench · CyberMimic</title>
+<link rel="icon" href="/assets/cyberorigin-mark.svg"><link rel="stylesheet" href="/assets/cyber.css"><link rel="stylesheet" href="/assets/flow.css">
+<style>
+body.app{display:block;overflow:auto;height:auto;background-attachment:fixed;padding:8px 12px 30px}
+.viewbar{margin:8px 0;flex-wrap:wrap}.viewbar .vb-stage span,.viewbar .vb-sp,.viewbar .vb-tools{display:none}.viewbar .badge{margin-left:auto}
+main{width:min(1490px,98%);margin:12px auto 0}
+h1,h2,h3,p{margin:0}h1{font-size:26px;font-weight:640;letter-spacing:-.9px}h2{font-size:17px}p{font-size:13px;line-height:1.65}small,.dim{color:var(--ink-3);font-size:12px;line-height:1.6}
+.flex,.hbrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.flex{justify-content:space-between}.label{font:11px var(--mono);letter-spacing:.6px;color:#c9b5f5}.num{font-family:var(--mono)}
+#tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+#tasks a{display:flex;align-items:center;gap:12px;padding:7px;border:1px solid var(--hair-2);border-radius:10px;background:var(--fill);color:inherit;text-decoration:none}
+#tasks a:hover{background:var(--fill-2)}#tasks a[aria-current]{border-color:#ab8be9;background:rgb(170 140 225/.1)}
+#tasks img{width:37%;aspect-ratio:1.5;object-fit:cover;border-radius:6px}
+#tasks b{font-size:14px;display:block;line-height:1.8}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,396px);gap:16px;align-items:start}
+section,aside{min-width:0}aside{border:1px solid var(--hair-2);padding:18px;border-radius:14px;background:var(--face)}aside>*+*{margin-top:13px}
+video{width:100%;display:block;aspect-ratio:1440/884;max-height:46vh;background:#030706;border-radius:12px;object-fit:contain}
+button,.btn{font-size:12.5px;min-height:32px;padding:7px 12px}a.btn{text-decoration:none}
+#marks{margin:10px 0;gap:6px}#marks button{color:#e1d2ff}#marks button.active{border-color:#bc9cff;color:white;background:#332c46}
+select{max-width:100%;width:100%;height:36px;border-radius:8px}label{display:block;font-size:12px;color:var(--ink-3);margin:12px 0 5px}
+.box{border-top:1px solid var(--hair-2);padding-top:12px}.stat{display:flex;justify-content:space-between;gap:10px;align-items:center;line-height:2.1;color:var(--ink-3)}
+.stat b{color:var(--ink);font-size:13px;font-weight:500;font-family:var(--mono)}
+#signals{margin-top:12px;padding:13px 16px;border:1px solid var(--hair-2);border-radius:12px;background:#0d1513}
+#values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+#values b{display:block;font:500 18px var(--mono);line-height:1.65}.dataOnly #values b{font-size:24px}canvas{width:100%;height:51px;display:block;cursor:crosshair}.dataOnly canvas{height:165px}
+#track{width:100%;display:block;height:5px;margin:10px auto;cursor:pointer}details{color:var(--ink-3)}summary{cursor:pointer;color:var(--ink-2);font-size:12.5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 var(--mono);max-height:225px;overflow:auto}
+#challenge{display:block;background:#bfa6fb;color:#141022;border-color:transparent;font-weight:600;padding:10px;text-align:center}
+.hint{padding:14px;border:1px solid var(--hair-2);border-radius:10px;background:var(--fill);margin:8px 0}
+[hidden]{display:none!important}#status{margin-top:12px;font-size:12px;color:var(--amber)}#time{font-family:var(--mono);color:#d9cbff;font-size:13px}
+@media(max-width:1120px){#tasks img{width:30%}#tasks a{gap:7px}#tasks b{font-size:13px}.layout{grid-template-columns:minmax(0,1fr) 315px}.viewbar .vb-stage{display:none}}
+@media(max-width:920px){.layout{grid-template-columns:1fr}#tasks img{display:none}#tasks a{padding-left:12px}video{max-height:none}.viewbar .views{overflow:auto;max-width:100%}.viewbar .views a{flex:none}}
+@media(max-width:650px){h1{font-size:23px}.viewbar .badge,.title .btn:first-child{display:none}#tasks{display:flex;gap:6px;overflow:auto}#tasks a{flex:none;padding:6px 11px}#tasks small{font-size:10px}.viewbar{padding:0}.viewbar .views a{padding:6px 9px}.hbrow{gap:6px}#values b{font-size:14px!important}#signals{padding:10px}main{width:100%}#values small{font-size:10px}#values{gap:6px}body.app{padding-inline:8px}header.top .stages a:not(.on):not(.home) span{display:inline}header.top .stages{justify-content:flex-start}#tasks b{font-size:12px}}
+#challenge:hover { background:#d2bffb }
+.title p { margin-top:3px }
+#tasks b { line-height:1.5 }
+#tasks small { color:var(--ink-3) }
+#title { margin-top:5px; font-size:21px; letter-spacing:-.02em }
+#instruction { color:var(--ink-2); margin-top:6px }
+#results { margin-top:10px }
+#results .stat { font-size:13px; line-height:1.9; gap:12px }
+#results .stat b { color:#ede5ff; font:550 14px var(--mono) }
+#clip { max-height:52vh }
+#signals { margin-top:8px }
+#select { width:auto; min-width: min(100%, 168px); flex:1; font-size:12px; text-overflow:ellipsis }
+.sample { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap }
+.sample label { margin:0; color:var(--ink-2) }
+.sample .btn { min-height:32px; padding:6px 12px }
+aside h3 { font-size:14px; font-weight:600 }
+#check { margin-top:6px; color:var(--ink-2); font-size:13px }
+#id { white-space:nowrap }
+#shape { overflow-wrap:anywhere }
+#download { text-align:center }
+#data-note { display:block; margin-top:8px }
+#status:empty,#marks:empty { display:none }
+#signals[open]>summary { margin-bottom:9px }
+#signals summary { font-size:13px; color:var(--ink-2); line-height:1.7 }
+#time { float:right }
+#engine { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 12px; margin:12px 0; font-size:12px }
+#engine dd { margin:0; text-align:right; color:var(--ink-2); font:12px/1.5 var(--mono); overflow-wrap:anywhere }
+#engine dt { align-self:center }
+#source-data summary { font-size:12px }
+#actions { gap:8px; justify-content:flex-start }
+#actions>* { flex:auto }
+#actions button { color:var(--ink-2) }
+.stat b { text-align:right }
+#tasks a:focus-visible, #challenge:focus-visible { outline:2px solid #ceb6ff; outline-offset:2px }
+@media (max-width:920px) {
+  .layout { display:flex; flex-direction:column; gap:12px }
+  .layout>section, .layout>aside { width:100%; box-sizing:border-box }
+  .sample .btn { max-width:45% }
+  #tasks { margin:10px 0 }
+  .sample #select { min-width:122px; max-width:100%; flex:1 }
+  #clip { max-height:none }
+}
+@media (max-width:650px) {
+  .title .btn:first-child {display:inline-flex}
+  .title .btn { font-size:11px; min-height:28px; padding:4px 8px }
+  .title { gap:6px }
+  #time { font-size:11px }
+}
+@media(max-width:920px) {
+  aside { display:flex; flex-direction:column; align-items:stretch }
+  #challenge { order:-1; margin:0 0 6px }
+  #tasks { scroll-snap-type:x proximity }
+  #tasks a { scroll-snap-align:center }
+}
+@media(max-width:480px) {
+  #tasks { gap:4px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible }
+  #tasks a { padding:6px 1px; justify-content:center; text-align:center }
+  #tasks b { font-size:11px; white-space:normal; line-height:1.4 }
+  #tasks small { display:block; font-size:10px }
+  .sample { gap:6px }
+  .sample label { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #id { margin-top:10px }
+}
+html:lang(en) #tasks b { font-size:13px; line-height:1.35; overflow-wrap:anywhere; text-wrap:balance }
+html:lang(en) #actions .btn { font-size:12px; padding-inline:6px; white-space:normal }
+@media(max-width:590px){
+  html:lang(en) #tasks { display:flex; overflow-x:auto }
+  html:lang(en) #tasks a { width:106px; box-sizing:border-box; padding:6px 5px }
+  html:lang(en) #tasks b { font-size:11.5px }
+}
+#setup { max-width:690px;margin:28px auto;padding:clamp(18px,4vw,36px);border:1px solid var(--hair-2);border-radius:14px;background:var(--face) }
+#setup p { margin:10px 0 16px;color:var(--ink-2) }
+#setup details { margin-top:18px }
+#setup pre { padding:12px;border-radius:8px;background:var(--well);color:var(--ink-2) }
+#setup .btn { color:#d7c5ff }
+</style><link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-research.js"></script>
+</head>
+<body class="app"><main>
+<div class="flex title"><div><h1>CyberHand-Bench</h1><p class="dim">Apollo × CyberDex · 5 个仿真任务，每题 60 条示范</p></div>
+<div class="hbrow"><a id="download-index" hidden class="btn" download>下载示范索引 ↓</a><a href="https://huggingface.co/datasets/4agi/CyberHand-Bench/tree/4c51c9c4fc1139f383765889ee359e95254c2f6f" target="_blank" rel="noopener noreferrer" class="btn">数据源 v0.3-rc ↗</a></div></div>
+<nav id="tasks" aria-label="选择任务"></nav>
+<section id="setup" hidden aria-labelledby="setup-title">
+<h2 id="setup-title">本机尚未载入示范</h2>
+<p>可先查看五项任务的目标与验收条件。视频、曲线和下载需要本地数据集。</p>
+<div class="hbrow"><a class="btn" id="setup-rules" href="/challenges#mimic">查看任务规则 →</a><button type="button" id="retry">重新检查</button></div>
+<details><summary>如何载入数据</summary>
+<p>从上方数据源获取完整的 v0.3-rc 快照。安装 NumPy、PyArrow 和 FFmpeg，在仓库根目录运行以下命令。</p>
+<pre>export CYBERSTUDIO_BENCH_DIR="/path/to/CyberHand-Bench"
+python3 CyberAgent/tools/prepare_handbench.py</pre>
+<p>在同一终端启动 CyberStudio，再打开此页。生成工具只读取本地文件。</p>
+</details>
+</section>
+<div class="layout" hidden>
+<section>
+<div class="sample"><label for="select">当前示范</label><select id="select"></select><button id="copy">复制链接</button></div>
+<video id="clip" muted playsinline controls preload="auto"></video>
+<div id="offline" class="hint flex" hidden><p>这条示范只有轨迹。拖动时间条查看仿真数据。</p><button id="toVideo">查看同题视频</button></div>
+<div id="marks" class="hbrow"></div>
+<details id="signals"><summary>查看同步曲线<span id="time"></span></summary>
+<div id="values"></div><input id="track" type="range" min="0" value="0" step="1" aria-label="选择动作块">
+<small id="definition"></small></details><div id="status" role="status"></div>
+</section>
+<aside>
+<div class="flex"><span class="label" id="id"></span><small id="shape"></small></div>
+<h2 id="title"></h2><p id="instruction"></p>
+<div class="box"><h3>成功条件</h3><p id="check"></p>
+<div id="results" aria-label="本条示范结果"></div>
+<small id="data-note">数值来自这条成功示范。新策略的成功率需要另行测试。</small></div>
+<a id="challenge" href="/challenges?task=A1#mimic" class="btn">查看挑战规则与榜单 →</a>
+<div class="flex" id="actions"><a id="download" class="btn" download>下载当前轨迹 ↓</a><a id="schema" class="btn" download>关节与控制顺序 ↓</a></div>
+<details class="box" id="technical"><summary>技术详情与示范编号</summary>
+<dl id="engine">
+  <dt>原始示范编号</dt><dd><code id="source-id"></code></dd>
+  <dt>仿真器</dt><dd id="source-version"></dd>
+  <dt>控制频率</dt><dd id="source-rate"></dd>
+  <dt>每步控制量</dt><dd>74</dd>
+  <dt>控制指令总数</dt><dd id="source-count"></dd>
+</dl>
+<details id="source-data"><summary>查看原始参数与结果（JSON）</summary><pre id="params"></pre></details>
+</details>
+</aside></div>
+</main>
+<script src="/assets/vocab.js"></script><script src="/assets/flow.js"></script><script>Flow.header('mimic',{kind:'none',text:'仿真示范'},{view:'handbench'})</script>
+<script src="/assets/handbench.js"></script></body></html>

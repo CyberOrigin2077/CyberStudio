@@ -264,3 +264,31 @@ a.screen:hover code { background: var(--ac-soft); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media print { header.top, .side, .toc, .pager, .copy { display: none; } .shell { display: block; } body { background: #fff; color: #000; } }
+
+/* The reading guide is local to the bilingual app. Source blocks retain their original links and anchors. */
+#manual-guide[hidden],#manual-toggle[hidden],#manual-original[hidden],.toc[hidden] { display:none; }
+#manual-guide > p { font-size:17px;line-height:1.8;color:var(--ink-2); }
+#manual-guide ol {list-style:none;padding:0;margin:20px 0;counter-reset:guide;}
+#manual-guide li {counter-increment:guide;position:relative;line-height:1.78;margin:0;padding:13px 0 13px 40px;border-top:1px solid var(--hair-2);font-size:15px;overflow-wrap:anywhere;}
+#manual-guide li::before {content:counter(guide,decimal-leading-zero);position:absolute;top:17px;left:0;color:var(--ac-hi);font:500 12px var(--mono);}
+#manual-guide nav {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px;}
+#manual-guide nav a {display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;border:1px solid rgb(var(--ac-rgb) / .35);background:var(--ac-soft);color:var(--ac-hi);font-size:14px;}
+#manual-guide nav a:hover {text-decoration:none;border-color:var(--ac);}
+#manual-guide nav a:first-child {color:var(--ac-ink);background:var(--ac);font-weight:600;}
+#manual-guide nav a:first-child:hover {background:var(--ac-hi);}
+#manual-guide .manual-address {font-size:13px;margin:0;overflow-wrap:anywhere;}
+#manual-toggle {display:block;width:100%;border:0;border-top:1px solid var(--hair-2);padding:16px 0;background:transparent;color:var(--ink-3);font:500 14px var(--sans);text-align:left;cursor:pointer;}
+#manual-toggle::before {content:'▸';margin-right:9px;color:var(--ac-hi);}
+#manual-toggle[aria-expanded=true]::before {content:'▾';}
+#manual-toggle:hover {color:var(--ac-hi);}
+body.brief-only .pager {margin-top:20px;}
+body.brief-only .shell {grid-template-columns:var(--side) minmax(0,1fr);max-width:1320px;}
+html:lang(zh) #manual-title {font-size:clamp(25px,3vw,34px);line-height:1.35;overflow-wrap:anywhere;}
+html:lang(zh) .side .group,html:lang(zh) .crumb,html:lang(zh) .toc p {letter-spacing:.045em;font-size:12px;}
+html:lang(zh) .side a[aria-current=page] {font-weight:600;}
+#manual-original {overflow-wrap:anywhere;}
+@media(max-width:1140px){header.top:has(.studio-language) .tabs{display:none;}}
+@media(max-width:860px){html:lang(zh) .find span::before{content:'搜索';}body.brief-only .shell{display:block;}}
+@media(max-width:530px){header.top:has(.studio-language) .brand span{display:none;}header.top:has(.studio-language){gap:8px;padding-inline:11px;}header.top .find{padding-inline:9px;}}
+@media(max-width:375px){header.top:has(.studio-language) .brand b {display:none;}}
+@media print {#manual-toggle{display:none}#manual-original[hidden]{display:block}}

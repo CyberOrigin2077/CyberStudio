@@ -129,7 +129,13 @@ class AgreementTests(unittest.TestCase):
         self.assertEqual(self.names_in(WORKER), list(events.NAMES))
 
     def test_the_first_screen_sends_only_names_the_app_knows(self):
-        page = (WEB_ROOT / "try.html").read_text(encoding="utf-8")
+        shell = (WEB_ROOT / "try.html").read_text(encoding="utf-8")
+        self.assertIn('src="/assets/physics-desk.js"', shell)
+        desk = (WEB_ROOT / "assets" / "physics-desk.js").read_text(encoding="utf-8")
+        self.assertIn("'events'", desk)
+        self.assertIn("'physics-try'", desk)
+        self.assertIn("window.startPhysicsTrial(visit)", desk)
+        page = (WEB_ROOT / "assets" / "physics-try.js").read_text(encoding="utf-8")
         sent = set(re.findall(r"Events\.send\('([a-z_]+)'", page))
         self.assertTrue(sent)
         self.assertLessEqual(sent, set(events.NAMES))

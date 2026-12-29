@@ -50,3 +50,110 @@
 #motion #motionSeek {accent-color:var(--ac-hi,#32d87f)}
 @media(max-width:1130px){#motion #replayFrame{display:none}}
 @media(max-width:660px){#trajectory .motion-label{left:11px;top:15px}#trajectory .camera-tools{top:7px;right:7px}}
+
+/* Objects keeps its viewer toolbar and shares the study return link. */
+.exhibit #flow-back {display:inline-flex;align-items:center;min-height:32px;margin-left:16px;color:var(--ac-hi);font-size:13px;max-width:160px;white-space:nowrap;overflow:hidden}
+.exhibit #flow-back:hover {text-decoration:underline}
+.exhibit #directory {max-height:calc(100dvh - 86px);overflow:auto}
+.exhibit #lgStudy summary {cursor:pointer;font-size:12px;color:var(--ink-2)}
+.exhibit #lgStudy details[open] {max-height:35vh;overflow:auto}
+.exhibit #motion #gripReplay {width:auto;padding-inline:8px;white-space:nowrap}
+.exhibit #routeNotice,.exhibit #replayNotice {position:absolute;left:50%;transform:translateX(-50%);z-index:15;background:var(--face-2,#101813);border:1px solid var(--line);color:var(--ink);font-size:12px;border-radius:10px;padding:8px 12px;text-align:center;pointer-events:none}
+.exhibit #routeNotice {top:85px}
+.exhibit #replayNotice {top:10px}
+@media(max-width:1100px){
+  .exhibit #flow-back {font-size:0;min-width:28px;margin-left:10px;justify-content:center}
+  .exhibit #flow-back::before {content:"←";font-size:19px}
+  .exhibit .navigation {margin-left:9px;padding-left:9px}
+}
+@media(max-width:540px){
+  .exhibit #flow-back {margin-left:3px}
+  .exhibit #motion #gripReplay {font-size:10px}
+  .exhibit #routeNotice {top:95px;width:max-content;max-width:90%}
+}
+
+.exhibit #objectChallenges {display:inline-flex;align-items:center;justify-content:center;background:#91eaba;color:#082417;border:1px solid #b5ffda;font-size:13px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;padding:0 13px;min-height:35px;border-radius:9px;box-shadow:0 2px 16px #20bc681f;text-decoration:none}
+.exhibit #objectChallenges:hover,.exhibit #objectChallenges:focus-visible {background:#b3ffd9}
+.exhibit #repo-menu{display:none}
+.exhibit #directory {min-width:min(340px,95vw)}
+@media(max-width:1180px){
+ .exhibit #repo{display:none}
+ .exhibit #repo-menu{display:block}
+ .exhibit #objectChallenges{padding-inline:9px;font-size:12px}
+ .exhibit #help span{display:none}
+ .exhibit #help{padding-inline:5px}
+}
+@media(max-width:900px){
+ .exhibit .signature .wordmark{font-size:0;gap:0}
+ .exhibit .mast{display:flex;justify-content:space-between;gap:4px}
+}
+@media(max-width:600px){
+ .exhibit #objectChallenges{font-size:11px;min-height:31px;padding-inline:7px}
+ .exhibit .actions{gap:0}
+ .exhibit .mast {padding-inline:7px}
+ .exhibit .signature .navigation{margin-left:0;padding-left:0}
+ .exhibit #catalogButton{padding-left:4px;padding-right:4px;gap:4px}
+ .exhibit #catalogButton [data-icon=grid]{display:none}
+ .exhibit #catalogButton sup{display:none}
+ .exhibit #focusMode{width:27px}
+}
+@media(max-width:400px){
+ .exhibit .signature .wordmark{display:none}
+ .exhibit #flow-back{margin-left:0}
+ .exhibit #objectChallenges{font-size:10.5px;padding-inline:5px}
+}
+
+
+/* The embedded object viewer needs only its local tools. Keep the standalone mast unchanged. */
+html[data-phys-pane="recordings"] .exhibit {--head:46px}
+html[data-phys-pane="recordings"] .exhibit .mast {visibility:hidden}
+html[data-phys-pane="recordings"] .object-tools {
+  display:flex;align-items:center;gap:10px;min-width:0;height:var(--head);padding:0 14px;
+  border-bottom:1px solid var(--line);background:var(--bg);
+}
+html[data-phys-pane="recordings"] .object-tools .actions {display:flex;align-items:center;flex:1;min-width:0;gap:5px}
+html[data-phys-pane="recordings"] .object-tools #catalogButton {
+  flex:none;min-width:0;height:32px;gap:7px;padding:0 10px;font-size:13px;border:1px solid var(--line);
+  border-radius:8px;background:var(--fill);
+}
+html[data-phys-pane="recordings"] .object-tools #catalogButton:hover {border-color:var(--ac-hi)}
+html[data-phys-pane="recordings"] .object-tools #objectChallenges {
+  min-height:31px;padding:0 11px;border-radius:8px;font-size:12px;letter-spacing:normal;
+  background:var(--ac-soft);color:var(--ac-hi);border-color:var(--ac-line);box-shadow:none;
+}
+html[data-phys-pane="recordings"] .object-tools #objectChallenges:hover {border-color:var(--ac-hi)}
+html[data-phys-pane="recordings"] .object-tools #help {margin-left:auto;gap:6px}
+html[data-phys-pane="recordings"] .object-tools #focusMode {margin:0}
+html[data-phys-pane="recordings"] .object-tools #focusMode::before {display:none}
+html[data-phys-pane="recordings"] .object-tools .actions :is(#help,#focusMode,#fullscreen):not([hidden]) {display:inline-flex;height:32px;min-width:32px}
+html[data-phys-pane="recordings"] .object-tools .actions button:not(#help){width:32px}
+html[data-phys-pane="recordings"] .object-tools [data-icon] {width:16px;height:16px}
+@media (max-width:960px),(max-height:550px){
+  html[data-phys-pane="recordings"] .exhibit.wide .props {display:none!important}
+  html[data-phys-pane="recordings"] .exhibit.wide .desk {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  html[data-phys-pane="recordings"] .object-tools {gap:6px;padding:0 7px}
+  html[data-phys-pane="recordings"] .object-tools .actions {gap:1px}
+  html[data-phys-pane="recordings"] .object-tools #catalogButton {font-size:12px;gap:3px;padding-inline:6px}
+  html[data-phys-pane="recordings"] .object-tools #objectChallenges {font-size:11px;padding-inline:7px}
+  html[data-phys-pane="recordings"] .object-tools #help {padding:0;width:32px}
+  html[data-phys-pane="recordings"] .object-tools #help span {display:none}
+}
+@media (max-width:365px){
+  html[data-phys-pane="recordings"] .object-tools {gap:4px;padding:0 5px}
+  html[data-phys-pane="recordings"] .object-tools #objectChallenges {padding-inline:5px;font-size:10.5px}
+}
+
+#pourLink {display:none}
+body[data-object=cooking-wine] #pourLink,body[data-object=wok] #pourLink {
+  display:inline-flex;align-items:center;height:32px;padding:0 10px;
+  background:var(--ac-soft);color:var(--ac-hi);border:1px solid var(--ac-line);border-radius:8px;
+  font-size:12px;white-space:nowrap;
+}
+#pourLink:hover {border-color:var(--ac-hi)}
+#motion #replayFrame:empty {display:none}
+@media(max-width:500px) {
+  #motion #trajectory .motion-label:has(+ .camera-tools #gripReplay:not([hidden])) {display:none}
+  body[data-object=cooking-wine] #pourLink,body[data-object=wok] #pourLink {font-size:11px;padding:0 6px}
+}

@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/shell.css">
-<title>CyberStudio · CyberMimic · Arena</title>
+<title>Practice scores · CyberStudio</title>
 <style>
   /* Two docked panes under the shell: the boards, and what it takes to enter. Each scrolls on its own. */
   body.shell > main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 8px; min-height: 0; min-width: 0; }
@@ -44,67 +44,110 @@
   ul.limits { margin: 0; padding-left: 16px; }
   ul.limits li { margin-bottom: 7px; line-height: 1.5; font-size: 12px; color: var(--ink-3); }
   ul.limits li::marker { color: var(--amber); }
-  .row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .row { display: flex; align-items:center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
   .row input { flex: 1 1 110px; min-width: 0; }
   #msg { margin-top: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
   #msg[data-state="ok"] { color: var(--ac-hi); }
   #msg[data-state="error"] { color: var(--red); }
   @media (max-width: 1080px), (max-height: 600px) { body.shell { height: auto; min-height: 100vh; overflow: auto; grid-template-rows: none; } body.shell > main { grid-template-columns: 1fr; } .dock { overflow: visible; } }
   @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
+  #board-surrogate,#board-policy_evaluation,#models {overflow:auto;}
+  .dock details {margin-top:12px;}
+  .dock summary {cursor:pointer;font-size:13px;font-weight:600;margin:8px 0;}
+  .dock .fine {overflow-wrap:anywhere;}
+  .dock code {user-select:all;white-space:normal;}
+  #season-title {white-space:normal;}
+  .arena-head {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+  .arena-head h1 {font-size:21px;letter-spacing:-.02em;margin-right:auto;}
+  .arena-head a,#practice-link {font-size:12px;}
+  .arena-note {margin:-4px 0 16px;}
+  tr.current-entry td {background:var(--ac-soft);}
+  .dock .fine a {text-decoration:underline;}
+  .dock details > summary {color:var(--ink-2);}
+  .arena-label {display:block;font-size:11px;color:var(--ink-3);margin:12px 0 4px;}
+  .card > input {width:100%;font-size:13px;}
+  #btn-submit {margin:12px 0;}
+  .viewbar .vb-tools {flex-wrap:wrap;}
+  @media(max-width:700px){.dock{padding:12px}.unit{flex:1 0 120px}.unit small{font-size:10px}.viewbar .vb-tools{white-space:normal}.card{padding:12px 0}}
+  @media (max-width:670px) {
+    html:lang(zh) .card tr[data-entry] td:nth-child(3)::before {content:'模型 · ';}
+    .arena-head h1 {width:100%;margin:0;}
+    #board-surrogate table, #board-policy_evaluation table {display:block;}
+    .card table:has([data-entry]) tr:first-child {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+    .card tr[data-entry] {display:grid;grid-template-columns:22px minmax(0,1fr) minmax(84px,auto);border-top:1px solid var(--hair-2);padding:10px 0;}
+    .card tr[data-entry] td {border:0;padding:3px 4px;overflow-wrap:anywhere;}
+    .card tr[data-entry] td:nth-child(1) {grid-area:1/1;color:var(--ink-3);}
+    .card tr[data-entry] td:nth-child(2) {grid-area:1/2;}
+    .card tr[data-entry] td:nth-child(3) {grid-area:2/2;font-size:11px;color:var(--ink-3);}
+    .card tr[data-entry] td:nth-child(3)::before {content:'Model · ';}
+    .card tr[data-entry] td:nth-child(4) {grid-area:1/3;font-size:15px;}
+    .card tr[data-entry] td:nth-child(5) {grid-area:2/3;font-size:11px;}
+    .card tr[data-entry] td:nth-child(6) {grid-area:3/2/auto/4;color:var(--ink-4);font-size:11px;}
+    .card td .badge {white-space:normal;}
+  }
 </style>
+<link rel="stylesheet" href="/assets/workspace-task.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-workspace.js"></script>
 </head>
 <body class="shell">
 <div id="arena-tools">
   <span class="vb-title" id="season-title">Season</span>
-  <span class="badge warn" id="season-badge">SEASON 0 · SKELETON · PRACTICE MODEL · NO RANKING WEIGHT</span>
+  <span class="badge warn" id="season-badge">Unranked practice</span>
 </div>
 <script src="/assets/flow.js"></script>
+<script src="/assets/workspace-task.js"></script>
 <script>
 // The boards are a page under the Bench view of CyberMimic: the shell draws the flow and the views, and takes these labels.
 (function () { const tools = document.getElementById('arena-tools'); Flow.header('mimic', null, { view: 'arena', tools: [...tools.children] }); tools.remove(); })();
 </script>
 <main>
   <section class="dock glass lit" aria-label="Boards">
-    <div class="units" id="units"></div>
+    <div class="arena-head"><h1>Christmas practice</h1><a href="/workspace" id="back-bench">Back to workspace</a><a href="/challenges">Challenges</a></div>
+    <div class="fine arena-note">Practice estimates stay on this computer. <a href="/play?panel=boards">Open the Pinch local board</a> for scored policies.</div>
+    <div class="units" id="units" aria-label="Choose a skill"></div>
     <div class="card">
-      <h4 id="b1-title">Practice-model board · evidence: surrogate</h4>
+      <h4 id="b1-title">Practice results</h4>
       <div class="fine" id="b1-meaning"></div>
       <div id="board-surrogate"></div>
     </div>
     <div class="card">
-      <h4 id="b2-title">Physics board · evidence: policy_evaluation</h4>
+      <h4 id="b2-title">Imported simulation results</h4>
       <div class="fine" id="b2-meaning"></div>
       <div id="board-policy_evaluation"></div>
+      <details class="fine"><summary>How to import a simulation result</summary>Supply an evaluation log and checkpoint name for the selected skill.<br><code id="import-command"></code></details>
     </div>
-    <div class="card">
-      <h4 id="models-title">By directing model (declared, not checked)</h4>
+    <details class="card">
+      <summary id="models-title">Results by model · all skills</summary>
       <div class="fine" id="models-note"></div>
       <div id="models"></div>
-    </div>
+    </details>
   </section>
   <aside class="dock glass lit" aria-label="Enter and rules">
     <div class="card">
-      <h4 id="enter-title">Enter this unit</h4>
+      <h4 id="enter-title">Score a saved practice</h4>
       <div class="fine" id="enter-note"></div>
-      <div class="row">
-        <input id="in-body" value="Adam" aria-label="Body" />
-        <input id="in-author" placeholder="Author (declared)" aria-label="Author" />
-      </div>
-      <div class="row">
-        <input id="in-model" placeholder="Directing model (declared, optional)" aria-label="Directing model" />
-        <button class="primary" id="btn-submit">Submit</button>
-      </div>
-      <div id="msg" class="fine"></div>
+      <label class="arena-label" for="in-body">Workspace body</label>
+      <input id="in-body" value="Adam" required />
+      <label class="arena-label" for="in-author">Author · optional</label>
+      <input id="in-author" placeholder="Your name" />
+      <label class="arena-label" for="in-model">Directing model · optional</label>
+      <input id="in-model" placeholder="Model name" />
+      <div class="row"><button class="btn-primary" id="btn-submit">Score locally</button>
+        <a id="practice-link" href="/workspace">Practice first</a></div>
+      <div id="msg" class="fine" role="status"></div>
     </div>
-    <div class="card"><h4 id="rules-title">Rules</h4><ol class="rules" id="rules"></ol></div>
-    <div class="card"><h4 id="limits-title">Known limits</h4><ul class="limits" id="limits"></ul></div>
-    <div class="card"><h4>Environment</h4><div class="fine mono" id="env" style="word-break:break-all;"></div><div class="fine" id="rejected"></div></div>
+    <details class="card"><summary id="rules-title">Scoring rules</summary><ol class="rules" id="rules"></ol></details>
+    <details class="card"><summary id="limits-title">Limits and evidence</summary><ul class="limits" id="limits"></ul></details>
+    <details class="card"><summary>Environment</summary><div class="fine mono" id="env" style="word-break:break-all;"></div></details><div class="fine" id="rejected"></div>
   </aside>
 </main>
 <script>
 const T = {
-  enterNote: u => `Takes the settings ${u.kind === 'chain' ? 'of all seven policies' : 'of this policy'} from the body's last practice and lets the environment score them: ${u.trials} trials from ${u.starts_from}.`,
-  cols: ['#', 'Author', 'Directed by', 'Score', '95% noise', 'Entry'], noPhysics: 'No physics entries yet. A physics entry needs a policy trained and evaluated in physics simulation on a GPU machine, then `cyberstudio arena submit --unit <unit> --physics-log eval.log --checkpoint <name>`.',
+  enterNote: u => `${u.trials.toLocaleString('en-US')} trials from ${u.starts_from.replaceAll('`','')}. Saves an entry and a note in the body’s memory.`,
+  cols: ['#', 'Author', 'Directed by', 'Score', '95% margin', 'Entry'], noPhysics: 'No simulation results imported for this skill.',
   noRows: 'No entries.', tie: 'tied with the leader', base: 'baseline', notDeclared: 'not declared', differs: 'stated score differs, ignored', notRerun: 'parsed from a log, not re-run',
   fixed: 'fixed start', breaks: 'breaks most at', mcols: ['Model', 'Entries', 'Units', 'Top or tied'], rejected: n => `${n} entry file(s) refused. See \`cyberstudio arena board --json\`.`,
 };
@@ -125,7 +168,7 @@ function table(cols, rows) {
 function who(agent) {
   const model = agent.model || T.notDeclared;
   const client = [agent.client, agent.client_version].filter(Boolean).join(' ');
-  return [model, client ? el('span', { class: 'sub', text: client }) : null];
+  return [agent.model ? el('span',{'data-no-i18n':'',text:model}) : model, client ? el('span', { class: 'sub', text: client, 'data-no-i18n':'' }) : null];
 }
 function boardTable(rows, physics) {
   if (!rows.length) return el('div', { class: 'empty', text: physics ? T.noPhysics : T.noRows });
@@ -139,57 +182,115 @@ function boardTable(rows, physics) {
     if (r.fixed_start) detail.push(`${T.fixed} ${r.fixed_start.success_rate_pct}%`);
     if (r.top_break_stage) detail.push(`${T.breaks} ${r.top_break_stage}`);
     if (r.modes) detail.push(r.modes.map(m => `${m.mode} ${m.successes}/${m.n}`).join(' · '));
-    return el('tr', {}, [
+    const refs=WorkspaceEvidence.details('Entry details',{'Entry ID':r.entry_id,'Submission time (UTC)':r.submitted_utc,'Experiment name':r.experiment_name});
+    return el('tr', {'data-entry':r.entry_id}, [
       el('td', { class: 'mono', text: String(r.rank) }),
-      el('td', {}, [r.author, ' ', ...tags, r.label ? el('span', { class: 'sub', text: r.label }) : null]),
+      el('td', {}, [el('span',{'data-no-i18n':'',text:r.author}), ' ', ...tags, r.label ? el('span', { class: 'sub', text: r.label }) : null]),
       el('td', {}, who(r.agent)),
       el('td', { class: 'num' }, [`${r.success_rate_pct.toFixed(1)}%`, el('span', { class: 'sub', text: `${r.successes}/${r.trials}` }), el('div', { class: 'bar' }, el('i', { style: `width:${r.success_rate_pct}%` }))]),
       el('td', { class: 'num', text: `±${r.noise_pp.toFixed(1)} pp` }),
-      el('td', {}, [el('span', { class: 'mono', text: r.entry_id }), detail.length ? el('span', { class: 'sub', text: detail.join(' · ') }) : null]),
+      el('td', {}, [detail.length ? el('span', {class:'sub',text:detail.join(' · ')}) : null,refs]),
     ]);
   }));
 }
 function render() {
-  $('season-title').textContent = data.season.title;
+  $('season-title').textContent = 'Season 0 · Local arena';
   const current = data.units.find(u => u.id === unit) || data.units[0];
-  unit = current.id;
+  if (unit && unit!==current.id) {
+    $('msg').textContent='This skill is unavailable. Choose a skill above to continue.';
+    $('msg').dataset.state='error';
+    $('btn-submit').disabled=true;
+    unit='';
+  } else unit=current.id;
   $('units').replaceChildren(...data.units.map(u => {
-    const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id }, [u.name, el('small', { text: `${u.id} · ${u.stages.length} ${u.stages.length === 1 ? 'stage' : 'stages'}` })]);
-    b.onclick = () => { unit = u.id; const q = new URLSearchParams(location.search); q.set('unit', u.id); history.replaceState(null, '', '?' + q.toString()); render(); };
+    const b = el('button', { class: 'unit' + (u.id === unit ? ' on' : ''), 'data-unit': u.id, 'aria-pressed':String(u.id===unit) }, [u.name, el('small', { text: `${u.stages.length} ${u.stages.length === 1 ? 'stage' : 'stages'}` })]);
+    b.onclick = () => { if (submitting) return; $('msg').textContent=''; $('btn-submit').disabled=false; unit = u.id; const q = new URLSearchParams(location.search); q.set('unit', u.id); history.replaceState(null, '', '?' + q.toString()); render(); };
     return b;
   }));
-  $('b1-meaning').textContent = data.evidence_levels.surrogate + ' ' + data.limits[0].text;
-  $('b2-meaning').textContent = data.evidence_levels.policy_evaluation + ' ' + data.limits[3].text;
+  $('b1-title').textContent=unit ? current.name+' · practice results' : 'Choose a skill';
+  $('b1-meaning').textContent = 'A simplified model estimates how often each setup succeeds.';
+  $('import-command').textContent = 'cyberstudio arena submit --unit ' + (unit || '<skill>') + ' --physics-log eval.log --checkpoint <name>';
+  $('b2-meaning').textContent = 'These results come from logs. No physics runs on import.';
   $('board-surrogate').replaceChildren(boardTable(data.boards.surrogate[unit] || [], false));
   $('board-policy_evaluation').replaceChildren(boardTable(data.boards.policy_evaluation[unit] || [], true));
-  $('models-note').textContent = data.limits[4].text;
+  $('models-note').textContent = 'Authors and model names are self-reported.';
   $('models').replaceChildren(table(T.mcols, data.by_model.map(m => el('tr', {}, [
-    el('td', { text: m.name === '(not declared)' ? T.notDeclared : m.name }), el('td', { class: 'mono', text: String(m.entries) }),
+    el('td', m.name === '(not declared)' ? {text:T.notDeclared} : {text:m.name,'data-no-i18n':''}), el('td', { class: 'mono', text: String(m.entries) }),
     el('td', { class: 'mono', text: String(m.units.length) }), el('td', { class: 'num', text: String(m.top_or_tied) }),
   ]))));
-  $('enter-note').textContent = T.enterNote(current);
+  $('enter-title').textContent=unit ? 'Score ' + current.name : 'Choose a skill';
+  $('enter-note').textContent=unit ? T.enterNote(current) : '';
+  updateLinks();
   $('rules').replaceChildren(...data.rules.map(r => el('li', { text: r.text })));
   $('limits').replaceChildren(...data.limits.map(r => el('li', { text: r.text })));
-  $('env').textContent = 'env ' + data.env_sha256.slice(0, 16) + ' · ' + data.entries + ' entries';
+  $('env').replaceChildren(el('span',{text:data.entries+' entries'}),WorkspaceEvidence.field('Environment SHA-256',data.env_sha256));
   $('rejected').textContent = data.rejected.length ? T.rejected(data.rejected.length) : '';
 }
+let submitting = false;
+$('in-body').value=new URLSearchParams(location.search).get('body') || 'Adam';
+function updateLinks() {
+  const body=$('in-body').value.trim() || 'Adam';
+  const skill=unit==='chain'?'assembling-christmas':unit;
+  const target=new URLSearchParams({body,skill}), params=new URLSearchParams(location.search);
+  for(const k of ['fromPinch','fromRun','fromExperiment','fromCircle','scene']) if (params.has(k)) target.set(k,params.get(k));
+  $('practice-link').href=$('back-bench').href='/workspace?'+target;
+}
+$('in-body').oninput=updateLinks;
 async function load() {
-  data = await (await fetch('/api/arena')).json();
+  const response=await fetch('/api/arena');
+  data=await response.json();
+  if (!response.ok || data.error) throw new Error(data.error || 'Could not load the local arena.');
   render();
-  document.body.dataset.ready = 'arena';
+  document.body.dataset.ready='arena';
+}
+function showError(e) {
+  const value=e.message||String(e);
+  const id=value.match(/\bentry ([a-f0-9]{12,64})\b/i)?.[1];
+  if(id) {
+    $('msg').textContent='These settings are already listed.';
+    const row=Array.from(document.querySelectorAll('tr[data-entry]')).find(n=>n.dataset.entry===id);
+    if(row) {
+      row.classList.add('current-entry');
+      const reveal=el('button',{type:'button',text:'Show existing entry'});
+      reveal.onclick=()=>row.scrollIntoView({block:'center',inline:'nearest'});
+      $('msg').append(document.createElement('br'),reveal);
+    }
+    $('msg').append(WorkspaceEvidence.details('Entry details',{'Entry ID':id,'Original response':value}));
+  } else $('msg').textContent=value;
+  $('msg').dataset.state='error';
 }
 $('btn-submit').onclick = async () => {
-  $('msg').textContent = '...';
-  const res = await fetch('/api/arena/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ body: $('in-body').value || 'Adam', unit, author: $('in-author').value, agent_model: $('in-model').value }) });
-  const out = await res.json();
-  if (out.error) { $('msg').textContent = out.error; $('msg').dataset.state = 'error'; return; }
-  const p = out.placement;
-  $('msg').textContent = `${p.entry_id}: ${p.score.success_rate_pct}% (±${p.score.noise_pp} pp), place ${p.rank} of ${p.of}.\n${p.note}`;
-  $('msg').dataset.state = 'ok';
-  await load();
+  const body=$('in-body').value.trim();
+  if (!unit || submitting) return;
+  if (!body) { showError('Enter a workspace body name.'); $('in-body').focus(); return; }
+  submitting=true;
+  const controls=document.querySelectorAll('button.unit, #btn-submit, .card > input');
+  controls.forEach(n=>n.disabled=true);
+  $('msg').dataset.state='';
+  $('msg').textContent='Scoring saved settings…';
+  try {
+    const res=await fetch('/api/arena/submit',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({body,unit,author:$('in-author').value.trim(),agent_model:$('in-model').value.trim()})});
+    const out=await res.json();
+    if (!res.ok || out.error) throw new Error(out.error || 'Could not score this entry.');
+    const p=out.placement;
+    $('msg').textContent=`${body} · ${p.score.success_rate_pct}% (±${p.score.noise_pp} pp) · Local place ${p.rank} of ${p.of}.`;
+    $('msg').append(WorkspaceEvidence.details('Entry details',{'Entry ID':p.entry_id}));
+    $('msg').dataset.state='ok';
+    try {
+      await load();
+      const row=Array.from(document.querySelectorAll('#board-surrogate tr[data-entry]')).find(n=>n.dataset.entry===p.entry_id);
+      if (row) {
+        row.classList.add('current-entry');
+        const reveal=el('button',{type:'button',text:'Show my entry'});
+        reveal.onclick=()=>row.scrollIntoView({block:'center',inline:'nearest'});
+        $('msg').append(document.createElement('br'),reveal);
+      }
+    } catch(e) { $('msg').append(el('span',{text:'Entry saved. Reload to refresh the board.'})); }
+  } catch(e) {showError(e);}
+  finally { submitting=false; controls.forEach(n=>n.disabled=false); }
 };
-load().catch(e => { $('msg').textContent = String(e); });
+load().catch(e=>{ $('btn-submit').disabled=true; showError(e); });
 </script>
 </body>
 </html>

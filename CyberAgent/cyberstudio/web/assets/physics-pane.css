@@ -1,0 +1,208 @@
+/* Only embedded Physics views. The outer workbench owns global navigation,
+   language selection and the edge inset. Recordings and Try have their own layout. */
+html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body > header.top {
+  display: none !important;
+}
+
+/* Keep page-specific selectors, status badges, and Fit/Slide breadcrumbs.
+   Play reuses #views for a separate four-step task navigation. */
+html:is([data-phys-pane="pinch"], [data-phys-pane="fit"], [data-phys-pane="slide"],
+        [data-phys-pane="attributes"], [data-phys-pane="object-trial"], [data-phys-pane="diag"]) #viewbar {
+  min-height: 24px;
+  padding: 0 3px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+html:is([data-phys-pane="pinch"], [data-phys-pane="fit"], [data-phys-pane="slide"],
+        [data-phys-pane="attributes"], [data-phys-pane="object-trial"], [data-phys-pane="diag"])
+  #viewbar > :is(.vb-stage, #views, .vb-tools:empty),
+html:is([data-phys-pane="pinch"], [data-phys-pane="diag"]) #viewbar > .vb-sp,
+html:is([data-phys-pane="fit"], [data-phys-pane="slide"]) #viewbar .vb-crumb i {
+  display: none !important;
+}
+html:is([data-phys-pane="fit"], [data-phys-pane="slide"]) #viewbar .vb-crumb { margin: 0; }
+html:is([data-phys-pane="pinch"], [data-phys-pane="diag"]) #viewbar > .vb-tools { margin-right: auto; }
+html:is([data-phys-pane="pinch"], [data-phys-pane="diag"]) #viewbar > .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+html[data-phys-pane="diag"] body.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  height: 100%;
+  min-height: 0;
+}
+html[data-phys-pane="diag"] #scene-select { max-width: min(65vw, 275px); }
+html[data-phys-pane="play"] #viewbar { z-index: 12; overflow: visible; padding-inline: 3px; }
+html[data-phys-pane="play"] #viewbar .more-physics > div {
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 15;
+}
+html[data-phys-pane="play"] #views { overflow-x: auto; min-width: 0; }
+html[data-phys-pane="play"] #views a { flex-shrink: 0; }
+
+/* Short desktop frames are still desktops. flow.css otherwise changes the
+   entire desk to a phone stack when the iframe is 600px tall or less. */
+@media (min-width: 1081px) {
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body.app {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body.app > main.desk {
+    display: grid !important;
+    min-height: 0;
+  }
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"])
+    body.app > main.desk > .pane { min-height: 0; }
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) .statusbar {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  html[data-phys-pane="play"] body.app > main.desk {
+    grid-template-columns: clamp(290px,24vw,338px) minmax(0,1fr) clamp(310px,27vw,380px);
+    grid-template-rows: minmax(0,1fr) auto;
+    grid-template-areas: "score view insp" "score scope insp";
+  }
+  html[data-phys-pane="play"] #side .mode-tabs {
+    position: sticky;
+    top: 0;
+    background: var(--face);
+  }
+  html[data-phys-pane="play"] #scope.expanded #plot { height: clamp(132px,23vh,235px); }
+  html[data-phys-pane="object-trial"] main.desk { grid-template-rows: minmax(0,1fr); }
+  html[data-phys-pane="fit"] #mappane { min-height: 0; overflow: auto; }
+  html[data-phys-pane="fit"] #map { min-height: 210px; }
+  html[data-phys-pane="fit"] .delta { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  html[data-phys-pane="attributes"] #find .pane-b { overflow: auto; }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope {
+    min-height: 0;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .pane-h {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .legend { flex-wrap: wrap; }
+}
+@media (min-width: 1081px) and (max-height: 600px) {
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope canvas { height: clamp(146px,30vh,180px); }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .legend .opt { display:none; }
+  html[data-phys-pane="play"] #scope.expanded #plot { height: 126px; }
+  html[data-phys-pane="play"] #scope.expanded .pane-h { padding-block:6px; }
+  html[data-phys-pane="object-trial"] #example { max-height: 36vh; }
+}
+/* At extreme landscape heights keep the controls reachable by scrolling,
+   without breaking a wide comparison into a stack. */
+@media (min-width: 1081px) and (max-height: 475px) {
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body.app {
+    min-height: 475px;
+    overflow: visible;
+  }
+}
+@media (max-height: 440px) {
+  html[data-phys-pane="diag"] { overflow-y: auto; }
+  html[data-phys-pane="diag"] body.shell { min-height: 440px; }
+}
+
+/* Retain the narrow layouts, including Play's tablet grid and phone ordering. */
+@media (max-width: 1080px) {
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body.app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  html[data-phys-pane]:not([data-phys-pane="recordings"], [data-phys-pane="try"]) body.app > :is(.desk,.viewbar,.statusbar) {
+    flex: none;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope {
+    min-height: 0;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .pane-h {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .pane-b {
+    flex: none;
+    overflow-x: auto;
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope canvas {
+    min-width: 490px;
+    height: clamp(226px,32vh,280px);
+  }
+  html:is([data-phys-pane="pinch"], [data-phys-pane="slide"]) #scope .legend {
+    white-space: normal;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  html[data-phys-pane="attributes"] #find {
+    min-height: 0;
+  }
+  html[data-phys-pane="attributes"] #find .pane-b {
+    grid-template-columns: repeat(auto-fit,minmax(min(160px,100%),1fr));
+    gap: 12px;
+  }
+}
+@media (min-width: 781px) and (max-width: 1080px) {
+  html[data-phys-pane="play"] body.app > main.desk { display: grid !important; }
+  html[data-phys-pane="play"] #scope.expanded { min-height: 330px; }
+}
+@media (max-width: 700px) {
+  html[data-phys-pane="play"] #viewbar { flex-wrap: wrap; gap: 5px; }
+  html[data-phys-pane="play"] #views { max-width:100%; flex-basis:100%; }
+  html[data-phys-pane="pinch"] #runs { max-width:100%; flex-wrap:wrap; }
+  html[data-phys-pane="pinch"] #runs button { font-size:11px; padding-inline:8px; }
+  html[data-phys-pane="attributes"] #mx .pane-h {flex-wrap:wrap;min-height:0;padding:10px 12px;}
+}
+
+/* The three-column recording view drops the tracking panel in its video
+   fallback. An explicit rule wins over the pane's display:flex. */
+html[data-phys-pane="pinch"] #twin[hidden],
+html[data-phys-pane="pinch"] #v-sim[hidden] { display: none !important; }
+
+/* Preserve the object's row label while examining all 24 grasp variants.
+   Scrolling the matrix must not scroll the whole iframe sideways. */
+html[data-phys-pane="attributes"] #matrix {
+  min-width: 850px;
+  flex-shrink: 0;
+}
+html[data-phys-pane="attributes"] #mx .pane-b { overscroll-behavior-x: contain; }
+html[data-phys-pane="attributes"] #matrix :is(td.o,th:first-child) {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--face);
+}
+html[data-phys-pane="attributes"] #matrix thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--face);
+}
+html[data-phys-pane="attributes"] #matrix td.c { scroll-margin-left: 164px; }
+@media (max-width: 1080px) {
+  html[data-phys-pane="attributes"] #matrix td { height: 24px; }
+  html[data-phys-pane="attributes"] #matrix col.o { width: 118px; }
+  html[data-phys-pane="attributes"] #matrix td.c { scroll-margin-left: 124px; }
+  html[data-phys-pane="attributes"] #mx .pane-h { flex-wrap: wrap; }
+  html[data-phys-pane="attributes"] #mx .legend { flex-wrap:wrap; row-gap:4px; }
+  html[data-phys-pane="attributes"] #find .pane-b { grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); }
+}
+/* Results, policy and leaderboard are already in the right inspector.
+   Keep the backing links for keyboard/CTA actions, not a duplicate tab row. */
+html[data-phys-pane="play"] body.app > #viewbar {display:none!important}
+@media(min-width:1081px){
+  html[data-phys-pane="play"] body.app.play-mode {grid-template-rows:minmax(0,1fr) auto!important}
+}

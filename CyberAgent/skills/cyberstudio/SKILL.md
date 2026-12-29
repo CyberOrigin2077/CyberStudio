@@ -51,6 +51,8 @@ Each policy passes on its own. The chain breaks at the hand-offs, because a poli
 26. `keep_physics_version(challenge, action="keep", run=None, body=None, agent_model=None)`: keep the version the last finished task found, or with `action="undo"` go back one version. Call it only when the person said so. A version its task found to be no better is refused. Nothing is deleted and nothing is simulated. The answer has the link that opens the same trial.
 27. `pack_physics_challenge(challenge, run=None, circle_mm=None, agent_model=None)`: export one result as a challenge package, a `.challenge.zip` with five JSON documents and no code, written on this machine. Nothing is sent: say exported, and let the person hand the file on.
 28. `check_physics_challenge(file, rerun=True, agent_model=None)`: check a package someone handed over. It is read, its hashes are compared, and with `rerun` the policy is played again here (63 simulations). `state` is `reproduced`, `differs`, `not_checked` or `refused`, and `say` is the sentence to pass on. Nothing in a package is executed.
+29. `list_experiments(task=None, q=None, limit=20)` lists saved local experiments. Use `items[].name` for an exact lookup.
+30. `get_experiment(name)` reads a saved record. Report the task, progress and result, keeping the IDs available for technical follow-up. Neither lookup calls a model or runs a simulation.
 
 ## The physics level
 

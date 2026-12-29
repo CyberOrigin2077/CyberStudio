@@ -10,7 +10,8 @@ function error(e){console.error(e);$('readout').hidden=false;$('readout').textCo
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);return r.json();};
 const library=await ObjectLibrary();
 let current=library.requested();
-const requested=()=>current.scene;
+const selectedTake=()=>new URLSearchParams(location.search).get('take');
+const requested=()=>current.scenes.includes(selectedTake())?selectedTake():current.scene;
 const closeup=CloseUp({library,get stillOnly(){return !renderer;},rest(){
   ++pending;
   if(lab){dispose(lab);lab=null;}
@@ -23,15 +24,29 @@ function go(url){
 function open(){
   if($('materials').open)$('materials').close();
   const query=new URLSearchParams(location.search);
-  const item=current=library.requested(), mode=query.get('view');
-  const take=item.scenes.includes(query.get('take'))?query.get('take'):item.scene;
+  const item=current=library.requested();
+  const supplied=query.get('take')||query.get('scene');
+  const take=item.scenes.includes(supplied)?supplied:item.scene;
+  if(supplied&&take!==supplied&&$('routeNotice').hidden){
+    $('routeNotice').hidden=false;
+    $('routeNotice').textContent='Recording unavailable. Showing the default take for '+item.name+'.';
+  }
+  if(take!==item.scene)query.set('take',take);
+  else if(query.has('take')&&query.get('take')!==take)query.set('take',take);
+  if(item.scenes.includes(query.get('scene'))&&!query.has('view')&&item.part)query.set('view','simulation');
+  const mode=query.get('view');
+  if(!item.part&&['simulation','parameters'].includes(mode)&&$('routeNotice').hidden){
+    $('routeNotice').hidden=false;
+    $('routeNotice').textContent='This object has a preview and recorded actions only.';
+    query.delete('view');
+  }
   // Links to old tasks resolve to a model. History keeps the live, contextual
   // simulation separate so a return to 3D always shows just the selected object.
-  if(query.has('scene')||query.has('object')&&query.get('object')!==item.slug){
+  if(query.has('scene')||query.has('body')||query.get('object')!==item.slug||query.toString()!==location.search.slice(1)){
     query.delete('scene');query.delete('body');query.set('object',item.slug);
     history.replaceState({},'','?'+query);
   }
-  if(item.soft||item.part&&['simulation','parameters'].includes(mode)){
+  if(item.soft||item.part&&(['simulation','parameters'].includes(mode)||mode==='recording'&&query.get('context')==='simulation')){
     return load(take,item,mode==='parameters'?'par':mode==='recording'?'ref':'live');
   }
   const opened=closeup.show(item.key);
@@ -43,7 +58,7 @@ $('simulate').onclick=()=>{
   const take=$('take').value;
   go('?object='+current.slug+'&view=simulation'+(take!==current.scene?'&take='+take:''));
 };
-$('single').onclick=()=>go('?object='+current.slug);
+$('single').onclick=()=>go('?object='+current.slug+(lab&&lab.id!==current.scene?'&take='+lab.id:''));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.004,10);
 let renderer;
 try { renderer=new T.WebGLRenderer({antialias:true,alpha:false}); }
@@ -180,7 +195,16 @@ function show(mode){
   }else {MotionReplay.close();dirty=true;}
   if(par)ledger();
 }
-$('live').onclick=()=>show('live');$('ref').onclick=()=>show('ref');$('par').onclick=$('openPar').onclick=()=>show('par');
+function saveView(mode){
+  const url=new URL(location.href),q=url.searchParams;
+  q.set('object',current.slug);
+  q.set('view',({live:'simulation',ref:'recording',par:'parameters'})[mode]);
+  if(mode==='ref'&&!current.soft)q.set('context','simulation');else q.delete('context');
+  if(lab)q.set('take',lab.id);
+  history.replaceState(history.state,'',url);
+}
+function chooseView(mode){saveView(mode);show(mode);}
+$('live').onclick=()=>chooseView('live');$('ref').onclick=()=>chooseView('ref');$('par').onclick=$('openPar').onclick=()=>chooseView('par');
 const ORIGIN={fit:['Fit','Estimated so that the model reproduces the recording'],measured:['Measured','Read from the recording'],
   hand:['By hand','Picked by hand in the recorded frames, not measured'],
   derived:['Derived','Computed from other values'],prior:['Prior','Assumed, not taken from this recording'],numerical:['Numerical','A setting of the solver']};
@@ -209,15 +233,19 @@ function ledger(){
   const l=lab,list=$('lgList');
   if(!l||!l.params){list.replaceChildren(node('p',{class:'lg-none',text:l?.paramsError||'Loading the parameters…'}));return;}
   const all=l.params.records,n=k=>all.filter(r=>kindOf(r)===k).length,hits=all.filter(found).length;
-  $('lgLead').textContent=hits+' of '+all.length+' values come from recordings';
+  $('lgLead').textContent=hits+' of '+all.length+' values measured or fitted';
   $('lgSub').textContent='The other '+(all.length-hits)+' are '+rest(all)+'.';
   $('lgBar').replaceChildren(...ORDER.filter(n).map(k=>node('i',{class:'k-'+k,style:'flex-grow:'+n(k),title:ORIGIN[k][0]+' · '+n(k)})));
   $('lgBar').setAttribute('aria-label',ORDER.map(k=>ORIGIN[k][0]+' '+n(k)).join(', '));
-  const tabs=[['found','From a recording',hits,'Fit and measured values'],...ORDER.filter(k=>k!=='hand'||n(k)).map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
+  const tabs=[['found','Measured + fitted',hits,'Fit and measured values'],...ORDER.filter(k=>k!=='hand'||n(k)).map(k=>[k,ORIGIN[k][0],n(k),ORIGIN[k][1]]),['all','All',all.length,'Every value of the run']];
   $('lgKinds').replaceChildren(...tabs.map(([id,name,count,hint])=>{
     const b=node('button',{type:'button','data-origin':id,'aria-pressed':id===origin,title:hint,class:ORIGIN[id]?'k-'+id:''},[ORIGIN[id]?node('i'):null,name,node('small',{text:count})]);
     b.onclick=()=>{origin=id;ledger();};return b;}));
-  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):kindOf(r)===origin))&&(!needle||(r.name+' '+r.asset).replace(/_/g,' ').toLowerCase().includes(needle)));
+  const matches=r=>[r.name,r.asset].some(field=>{
+    const label=words(field);
+    return [field,label,window.StudioLocale?.t(label,'zh')].some(text=>String(text||'').toLowerCase().includes(needle));
+  });
+  const rows=all.filter(r=>(origin==='all'||(origin==='found'?found(r):kindOf(r)===origin))&&(!needle||matches(r)));
   const names=[...new Set(rows.map(r=>r.asset))],place=a=>{const i=Object.keys(l.bodies).indexOf(a);return i<0?99:i;};
   names.sort((a,b)=>place(a)-place(b)||a.localeCompare(b));
   list.replaceChildren(...names.map(a=>{
@@ -240,38 +268,39 @@ function pin(){
     const n=f.grid.starts,b=f.baseline,fit=f.fitted,mu=f.parameters.find(p=>p.id==='pad_friction');
     const rest=f.parameters.filter(p=>p!==mu).map(p=>node('span',{class:'k-prior'},[node('i'),p.name+' '+(p.unit==='kg'?p.model_value*1000+' g':p.model_value)+' · '+ORIGIN.prior[0]+' · '+p.identified+': '+p.note+'.']));
     const row=node('div',{class:'lg-row','data-kind':'fit','data-id':'pinch.pad_friction',role:'button',tabindex:0,'aria-expanded':false},[
-      node('span',{class:'lg-name'},[node('b',{text:mu.name+' of the CyberDex pads'}),node('small',{text:'Study 00 · Pinch · one grasp'})]),
+      node('span',{class:'lg-name'},[node('b',{text:mu.name+' of the CyberDex pads'}),node('small',{text:'One recorded Pinch grasp'})]),
       node('span',{class:'lg-val',title:'The hand model had '+b.pad_friction},[node('b',{text:b.pad_friction+' → ≥ '+fit.pad_friction})]),
       node('span',{class:'lg-kind k-fit',title:ORIGIN.fit[1]},[node('i'),ORIGIN.fit[0]]),
       node('span',{class:'lg-conf c-low',title:'Confidence: low'},[node('i'),node('i'),node('i')]),
-      node('p',{class:'lg-why',text:'The lowest friction that carries the piece from '+Math.round(fit.carried_share*n)+' of '+n+' starts instead of '+Math.round(b.carried_share*n)+', at an assumed '+fit.mass_kg*1000+' g. Fitted in simulation to one recorded grasp, not measured on the pads.'}),
-      node('p',{class:'lg-more'},[...rest,node('span',{text:'Not used on this page: an object here follows the hand by a target, not by friction.'}),
+      node('p',{class:'lg-why',text:'The fitted replay passes from '+Math.round(fit.carried_share*n)+' of '+n+' starts instead of '+Math.round(b.carried_share*n)+', at an assumed '+fit.mass_kg*1000+' g. Fitted in simulation to one recorded grasp, not measured on the pads.'}),
+      node('p',{class:'lg-more'},[...rest,node('span',{text:'This study is separate. The guided grasp here moves objects toward a target.'}),
         node('span',{},[node('a',{href:'/pinch',text:'Open the grasp'}),'  ·  ',node('a',{href:'/fit',text:'Friction against mass'})])]),
     ]);
     const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
     row.onclick=e=>{if(!e.target.closest('a'))flip();};row.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){e.preventDefault();flip();}};
-    box.append(row,node('p',{class:'lg-open',id:'lgOpen'}));
+    box.append(node('details',{},[node('summary',{text:'Related study · Pinch friction'}),row,node('p',{class:'lg-open',id:'lgOpen'})]));
   }
-  const mass=lab.params.records.filter(r=>r.name==='mass'),open=mass.filter(massOpen),show=node('button',{type:'button',id:'lgOpenShow',text:'Show '+(open.length===1?'it':'them')});
+  const mass=lab.params.records.filter(r=>r.name==='mass'),open=mass.filter(massOpen),show=node('button',{type:'button',id:'lgOpenShow',text:'Show assumed mass values'});
   show.onclick=()=>{origin='prior';needle='mass';$('lgFind').value='mass';ledger();};
-  $('lgOpen').replaceChildren(...(open.length?[node('span',{},[node('b',{text:open.length+' of '+mass.length}),' '+(mass.length===1?'mass':'masses')+' in this scene '+(open.length===1?'is':'are')+' assumed. A recorded lift would constrain each together with this friction.']),show]
-    :[node('span',{text:'This scene files no assumed mass.'})]));
+  $('lgOpen').replaceChildren(...(open.length?[node('span',{},[node('b',{text:open.length+' of '+mass.length}),' '+(mass.length===1?'mass':'masses')+' in this scene '+(open.length===1?'is':'are')+' assumed.']),show]
+    :[node('span',{text:'No assumed mass values in this scene.'})]));
   box.hidden=false;
 }
 function entry(r){
   const [v,u]=amount(r),same=r.bounds&&r.bounds[0]===r.bounds[1],kind=kindOf(r);
   const row=node('div',{class:'lg-row','data-kind':kind,'data-id':r.id,role:'button',tabindex:0,'aria-expanded':false},[
     node('span',{class:'lg-name'},[node('b',{text:words(r.name)}),node('small',{text:words(r.stage||'')}),
-      massOpen(r)?node('em',{class:'lg-tag',title:'A recorded lift constrains this mass together with fingertip friction, the way Pinch does. Not run for this object.',text:'open to Pinch'}):null,
-      studyOf(r)?node('em',{class:'lg-tag lg-study',title:'The recording this value was fitted to, on one clock, and the fit replayed in simulation.',text:'Study 01'}):null]),
+      massOpen(r)?node('em',{class:'lg-tag',title:'No mass measurement is available.',text:'unmeasured'}):null,
+      studyOf(r)?node('em',{class:'lg-tag lg-study',title:'See how friction was estimated from the plate recording.',text:'Plate slide'}):null]),
     node('span',{class:'lg-val',title:r.value+' '+(r.unit==='1'?'':r.unit)},[node('b',{text:v}),node('small',{text:u})]),
     node('span',{class:'lg-kind k-'+kind,title:ORIGIN[kind]?.[1]||''},[node('i'),ORIGIN[kind]?.[0]||words(kind)]),
     node('span',{class:'lg-conf c-'+r.confidence,title:'Confidence: '+r.confidence},[node('i'),node('i'),node('i')]),
-    node('p',{class:'lg-why',text:r.evidence||''}),
-    node('p',{class:'lg-more'},[node('span',{text:'Source · '+(r.source||'not stated')}),
+    node('div',{class:'lg-more'},[
+      r.evidence?node('p',{class:'lg-why',text:r.evidence}):null,
+      node('span',{text:'Source · '+(r.source||'not stated')}),
       node('span',{text:same||!r.bounds?(r.bounds_source||'No range was reported.'):'Range · '+r.bounds.map(x=>+Number(x).toPrecision(4)).join(' to ')+' '+(r.unit==='1'?'':r.unit)+(r.bounds_source?' · '+r.bounds_source:'')}),
-      massOpen(r)?node('span',{text:'Open to Pinch · A recorded lift of this object constrains its mass together with fingertip friction. It was not run for this object, and it does not give the mass alone: a scale does.'}):null,
-      studyOf(r)?node('span',{},[node('a',{href:studyOf(r),text:'See the frames it was fitted to'}),'  ·  the gloves and the plate on one clock, and the fit replayed in MuJoCo']):null]),
+      massOpen(r)?node('span',{text:'A lift depends on both mass and fingertip friction. Weigh the object for an independent mass measurement.'}):null,
+      studyOf(r)?node('span',{},[node('a',{href:studyOf(r),text:'Review the plate recording and friction fit'} )]):null]),
   ]);
   const flip=()=>row.setAttribute('aria-expanded',row.getAttribute('aria-expanded')!=='true');
   row.onclick=e=>{if(!e.target.closest('a'))flip();};row.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){e.preventDefault();flip();}};
@@ -285,10 +314,10 @@ function known(){
   const parts=PARTS[l.active]||[l.active],own=l.params.records.filter(r=>parts.includes(r.asset)),scope=own.length?own:l.params.records,hits=scope.filter(found);
   $('knownCount').textContent=hits.length+' of '+scope.length;
   const rows=hits.slice(0,6).map(r=>{const [v,u]=amount(r);
-    return node('div',{title:ORIGIN[r.kind][0]+', confidence '+r.confidence+'. '+(r.evidence||'')},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
-  box.replaceChildren(...rows,node('p',{text:!hits.length?'No value of this object was taken from the recording. Its '+scope.length+' values are '+rest(scope)+'.'
+    return node('div',{title:ORIGIN[kindOf(r)][0]+', confidence '+r.confidence},[node('span',{},[node('i',{class:'k-'+r.kind}),words(r.name)]),node('b',{text:v+(u?' '+u:'')})]);});
+  box.replaceChildren(...rows,node('p',{text:!hits.length?'No direct measurements or fits. These '+scope.length+' values are '+rest(scope)+'.'
     :own.length?(hits.length>6?'And '+(hits.length-6)+' more. ':'')+'The other '+(scope.length-hits.length)+' values of this object are '+rest(scope.filter(r=>!found(r)))+'.'
-    :'Values of the whole scene. This object has no entry of its own.'}));
+    :'Scene-wide values. No separate data for this part.'}));
 }
 function fields(){
   const l=lab,n=l.active,opts=Object.keys(l.bodies),choice=$('choice');
@@ -296,6 +325,7 @@ function fields(){
   $('count').textContent=fmt(opts.indexOf(n)+1)+' / '+fmt(opts.length);
   l.profile=library.byBody.get(l.soft?l.id:n);
   library.downloads(l.profile,true);
+  $('sceneRef').replaceChildren(PhysicsDetails('Simulation details',[['Object ID',l.profile.slug],['Scene ID',l.id],['Simulation engine',l.profile.solver]]));
   $('choice').closest('.part').hidden=opts.length<2;
   $('object').title=l.soft?'Complete deformable model and solver':'Selected model, collisions, material and physical parameters';
   $('object').querySelector('span').textContent='Download object';
@@ -307,7 +337,7 @@ function fields(){
   });
   updateBenchPanel(l,origins);
   $('method').textContent=(l.soft?(l.id==='bread'?'XPBD tetrahedral mesh.':'Deformable sections. This model can be cut in ten places; the recording has 19 cuts.'):
-    'MuJoCo WASM.'+(l.liquid?' Reduced liquid model with estimated volume.':''))+' Guided grasp. Downloads include fitted values and simulation settings.';
+    'MuJoCo WASM.'+(l.liquid?' Reduced liquid model with estimated volume.':''))+' Guided grasp · unscored.';
   $('action').querySelector('span').textContent=l.soft?.actionLabel||scenes[l.id][3];
   $('tiltLabel').querySelector('span').textContent=l.soft?'Squeeze':'Tilt';
   $('tilt').min=l.soft?0:-140;$('tilt').max=l.soft?100:140;
@@ -321,6 +351,13 @@ function focus(name){
   if(!lab||!lab.bodies[name])return;
   if(lab.held||lab.auto!==null)release();
   lab.active=name;fields();sliders();awake=.45;
+  syncSelection();
+}
+function syncSelection(){
+  if(!lab?.profile || lab.profile===current || !lab.profile.scenes.includes(lab.id))return;
+  current=lab.profile;
+  library.mark(current);
+  saveView(view);
 }
 function mass(l){
   if(!l.liquid)return;
@@ -335,13 +372,16 @@ function reset(){
   controls.enabled=true;drag=null;l.held=null;l.auto=null;l.twist=0;l.angle=0;l.wristYaw=0;l.regrasp=0;l.active=scenes[l.id][2];
   l.rigid?.setGuard?.(false);l.soft?.reset();l.rigid?.reset();D.assembly(l);l.liquid?.reset();mass(l);l.rigid?.update(0);
   fields();sliders();hand.move(D.grip(l,l.active),false,0,true);awake=1;dirty=true;
+  if(document.body.dataset.ready!=='loading')syncSelection();
 }
 async function load(id,item,mode){
   closeup.hide();canvas.hidden=false;
+  origin='found';needle='';$('lgFind').value='';$('lgStudy').hidden=true;
+  $('lgKinds').replaceChildren();$('lgBar').replaceChildren();$('lgLead').textContent='Scene parameters';$('lgSub').textContent='';
   if(lab){dispose(lab);lab=null;}
   library.mark(item);
   $('single').hidden=item.soft;
-  $('live').lastChild.textContent=!renderer?'Still':item.soft?'3D view':'Simulation';
+  $('live').lastChild.textContent=!renderer?'Still':item.soft?'Deformation':'Simulation';
   $('live').querySelector('i').hidden=!item.soft;
   $('status').textContent='Preparing';
   if(!renderer){$('still').src=item.thumb;$('still').alt=item.name;$('still').hidden=false;}

@@ -32,25 +32,101 @@
     el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[key]+'"/></svg>';
   }
   document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
-  const link=(parent,href,name,active,id,view)=>{
-    const a=document.createElement('a');
-    a.href=href; a.textContent=name;
-    if(id) a.id=id;
-    if(view) a.dataset.view=view;
-    if(active){a.classList.add('on');a.setAttribute('aria-current','page');}
-    parent.append(a);
-  };
-  const stages=document.querySelector('.stages');
-  link(stages,'/','Pipeline');
-  for (const stage of Flow.STAGES){
-    link(stages,stage.href,stage.name.replace(/^Cyber/,''),stage.id==='physics','rail-'+stage.id);
-    if(stage.id==='physics') for(const v of stage.views) if(!v.under) link($('views'),v.href,v.name,v.id==='recordings',null,v.id);
+  StudioLocale.register({enToZh:{
+    'Follow the hand':'跟随手部','Stop following the hand':'停止跟随手部','The Pour':'倒酒特写',
+    'Camera · Left eye':'实录 · 左眼','Camera · Right eye':'实录 · 右眼',
+    'Camera · Left wrist':'实录 · 左腕','Camera · Right wrist':'实录 · 右腕',
+    'All cameras + touch':'四路实录与触觉','Recording view':'实录视角','¼× repeat':'¼ 倍速回放',
+    'Download':'下载','Downloads':'下载文件','Recording files':'本段实录','Model files':'物体模型',
+    'Recorded action':'实录动作','Action file':'动作文件','Select object':'选择物体',
+    'Recorded scene':'实录场景','Action project':'动作工程', 'Scene ZIP':'场景 ZIP', 'Press the oil sprayer':'按压喷洒'
+  }});
+  const embedded=document.documentElement.dataset.physPane==='recordings';
+  if(embedded){
+    // The fixed Physics frame already owns navigation, history and language.
+    // Move the actual controls so the catalogue and viewer keep their handlers.
+    const mast=document.querySelector('header.mast');
+    const tools=document.createElement('div');
+    tools.className='object-tools';
+    tools.setAttribute('role','group');
+    tools.setAttribute('aria-labelledby','catalogButton');
+    const actions=document.createElement('div');
+    actions.className='actions';
+    // One row for choosing the object, mode and action. Keep the same nodes
+    // when the mode changes so neither the camera nor the video is remounted.
+    const title=document.querySelector('.workspace .title');
+    const picker=$('catalogButton'), heading=$('heading'), name=document.createElement('span');
+    name.textContent=heading.textContent;
+    heading.removeAttribute('id');name.id='heading';
+    picker.replaceChildren(picker.firstElementChild,name,$('total'),picker.lastElementChild);
+    $('total').hidden=true;
+    heading.replaceChildren(picker);
+    title.append($('take'));
+    const toggle=$('filesToggle'),files=$('objectFiles');
+    toggle.hidden=false;
+    const pour=document.createElement('a');
+    pour.id='pourLink';pour.href='/physics/pour-study';pour.textContent='The Pour';
+    actions.append($('objectChallenges'),pour,toggle,$('help'),$('focusMode'),$('fullscreen'));
+    tools.append(title,actions);
+    mast.replaceWith(tools);
+    const group=(label,...nodes)=>{
+      const section=document.createElement('section'),h=document.createElement('h3');
+      h.textContent=label;
+      section.append(h,...nodes);files.append(section);return section;
+    };
+    $('assetLinks').classList.add('product');
+    $('benchLinks').classList.add('bench');
+    $('caption').classList.add('bench');
+    group('Recording files',$('sources'),$('caption')).id='captureFiles';
+    group('Model files',$('assetLinks'),$('benchLinks'));
+    // Native popover handles outside click, Escape, and keyboard focus.
+    const place=()=>{
+      const r=toggle.getBoundingClientRect();
+      files.style.top=(r.bottom+6)+'px';
+      files.style.right=Math.max(6,Math.min(innerWidth-r.right,innerWidth-336))+'px';
+    };
+    files.addEventListener('beforetoggle',e=>{if(e.newState==='open')place()});
+    addEventListener('resize',()=>{if(files.matches(':popover-open'))place()});
+    files.addEventListener('click',e=>{if(e.target.closest('a[download]'))files.hidePopover()});
+    $('recordingFile').textContent='MP4';
+    $('actionBlend').textContent='Blender';
+    $('downloadScene').textContent='Scene ZIP';
+  }else{
+    const link=(parent,href,name,active,id,view)=>{
+      const a=document.createElement('a');
+      a.href=href; a.textContent=name;
+      if(id) a.id=id;
+      if(view) a.dataset.view=view;
+      if(active){a.classList.add('on');a.setAttribute('aria-current','page');}
+      parent.append(a);
+    };
+    const stages=document.querySelector('.stages');
+    link(stages,'/','Pipeline');
+    for (const stage of Flow.STAGES){
+      link(stages,stage.href,stage.name.replace(/^Cyber/,''),stage.id==='physics','rail-'+stage.id);
+      if(stage.id==='physics') for(const v of stage.views) if(!v.under) link($('views'),v.href,v.name,v.id==='recordings',null,v.id);
+    }
+    link(stages,'/manual/modules/cyberphysics/','Physics docs',false,'flow-docs');
+    link(stages,'https://github.com/CyberOrigin2077/CyberStudio','GitHub',false,'repo-menu');
+    const mast = document.querySelector('.mast');
+    if (Flow.wireNavigation) Flow.wireNavigation('physics','recordings',mast,mast);
+    else if (document.referrer) {
+      const source = new URL(document.referrer);
+      if (source.origin === location.origin && source.pathname !== location.pathname) {
+        const back = $('flow-back');
+        back.href = source.href;
+        back.textContent = '← Back';
+        back.title = 'Back to ' + source.pathname;
+        back.setAttribute('aria-label', back.title);
+      }
+    }
+    link($('views'),'/physics/pour-study','The Pour',false);
+    const menu=on=>{$('directory').hidden=!on;$('switcher').setAttribute('aria-expanded',on);};
+    $('switcher').onclick=()=>menu($('directory').hidden);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('.navigation'))menu(false);});
+    document.addEventListener('focusin',e=>{if(!e.target.closest('.navigation'))menu(false);});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
   }
-  link($('views'),'/physics/pour-study','The Pour',false);
-  const menu=on=>{$('directory').hidden=!on;$('switcher').setAttribute('aria-expanded',on);};
-  $('switcher').onclick=()=>menu($('directory').hidden);
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.navigation'))menu(false);});
-  document.addEventListener('focusin',e=>{if(!e.target.closest('.navigation'))menu(false);});
   const guide=$('guide');
   $('help').onclick=()=>guide.showModal();
   $('dismiss').onclick=()=>guide.close();
@@ -85,8 +161,7 @@
   new MutationObserver(goToItem).observe(document.querySelector('.collection'),{subtree:true,attributeFilter:['aria-current','hidden']});
   addEventListener('resize',goToItem);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape')menu(false);
-    if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('select,input,video,textarea,[contenteditable]'))return;
+    if(document.querySelector('dialog[open],#objectFiles:popover-open')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('select,input,video,textarea,[contenteditable]'))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();change(e.key==='ArrowLeft'?-1:1);}
     if(e.key.toLowerCase()==='p'&&!$('focusMode').matches(':disabled')&&$('focusMode').offsetWidth) $('focusMode').click();
     if(e.key==='?')guide.showModal();

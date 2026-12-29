@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Challenges · CyberStudio</title><link rel="icon" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css"><link rel="stylesheet" href="/assets/flow.css">
+<style>
+html,body{height:auto;min-height:100%}
+body.app{display:block;height:auto;overflow:auto;background-attachment:fixed;min-width:0;padding:8px}
+header.top{position:relative}
+#viewbar{display:none}
+main{margin:clamp(24px,4.5vh,62px) auto 55px;width:min(1220px,94%);color:var(--ink)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3vw,38px);font-weight:620;letter-spacing:-.04em;line-height:1.18}
+h2{font-size:clamp(22px,2vw,29px);letter-spacing:-.035em;font-weight:590;line-height:1.18}
+h3{font-size:16px;font-weight:580}
+p{font-size:14px;line-height:1.6;color:var(--ink-3);text-wrap:pretty}
+.kicker{font:500 11px/1.5 var(--mono);letter-spacing:.10em;text-transform:uppercase;color:var(--ac-hi)}
+.topline{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px;flex-wrap:wrap}
+.topline p{margin-top:8px}
+.pick{display:flex;padding:4px;border:1px solid var(--hair-2);gap:4px;background:#070e0b;border-radius:12px}
+.pick a{color:var(--ink-3);font-size:13px;font-weight:570;padding:9px 22px;border-radius:8px}
+.pick a:hover{color:white;text-decoration:none}
+.pick a[aria-current]{background:#163424;box-shadow:inset 0 0 0 1px #23a75b66;color:var(--ac-hi)}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+#choices.mimic{grid-template-columns:repeat(5,1fr)}
+#choices button{display:flex;align-items:stretch;gap:0;appearance:none;-webkit-appearance:none;flex-direction:column;min-width:0;height:auto;border-radius:15px;background:#101914;border:1px solid var(--hair-2);color:var(--ink);overflow:hidden;padding:0;white-space:normal;text-align:left;transition:border-color .2s}
+#choices button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 25px #00c95a0f}
+#choices.mimic button[aria-pressed=true]{border-color:#b494f3}
+#choices button:hover{border-color:#82a28f}
+#choices img{width:100%;display:block;object-fit:cover;aspect-ratio:2.08;background:#0b100e}
+#choices.mimic img,#choices .task-icon{aspect-ratio:1.53}
+#choices .task-icon{width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#30293c,#131319);color:#c6afea}
+.task-icon svg{width:32%;max-width:68px}
+.opt{padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:7px;flex:1}
+.opt small{font:11px var(--mono);color:var(--ink-3)}
+.opt i{border-radius:50%;width:9px;height:9px;border:1px solid #657669}
+button[aria-pressed=true] .opt i{border-color:var(--ac);background:var(--ac);box-shadow:0 0 10px #22ff9166}
+#choices.mimic button[aria-pressed=true] .opt i{background:#b494f3;border-color:#b494f3}
+.opt div{display:flex;gap:5px;flex-direction:column}
+#chosen{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,4vw,55px);align-items:center;border:1px solid var(--hair-2);border-radius:16px;background:linear-gradient(120deg,#14221b,#0a110f 82%);padding:clamp(20px,2vw,32px);margin-top:18px}
+#chosen h2{margin:9px 0}
+#main-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:19px}
+.btn.go{background:var(--ac);color:#04170d;font-size:14px;font-weight:630;border-radius:9px;padding:12px 19px}
+.btn.go:hover{background:var(--ac-hi)}
+#source{font-size:13px;color:var(--ink-2)}
+#scorebox{border-left:1px solid var(--hair-2);padding-left:clamp(14px,3vw,37px)}
+#scorebox ul{list-style:none;padding:0;margin:9px 0}
+#scorebox li{display:flex;align-items:baseline;gap:10px;padding:6px 0;color:var(--ink-2);font-size:14px;line-height:1.45}
+#scorebox li i{font:11px var(--mono);color:var(--ink-4)}
+#scorebox details summary{font-size:12.5px;color:var(--ink-3);cursor:pointer}
+#scorebox details p{font-size:13px;padding-top:8px}
+.learn{display:flex;margin-top:18px;gap:17px;align-items:center;border-radius:13px;padding:12px 18px 12px 12px;border:1px solid var(--hair-2);background:#0b120e;flex-wrap:wrap}
+.learn img{width:92px;height:60px;object-fit:cover;border-radius:7px}
+.learn p{font-size:13px}.learn a{font-size:13px;color:var(--ac-hi);white-space:nowrap}.learn a:last-child{border:1px solid var(--ac-line);border-radius:8px;padding:9px 15px}
+.learn div{flex:1;min-width:220px}.learn h3{margin-bottom:4px}
+body.demo #chosen{background:linear-gradient(125deg,#201a2d,#0c1310 85%)}
+body.demo .kicker{color:#caaeef}
+body.demo .go{background:#c0a5fd}
+@media(max-width:920px){main{width:97%}#choices.mimic{grid-template-columns:repeat(5,minmax(158px,1fr));overflow-x:auto}#choices{gap:9px}.opt{padding:11px}.opt h3{font-size:14px}.topline{gap:12px;margin-bottom:15px}.learn img{display:none}}
+@media(max-width:680px){#chosen{grid-template-columns:1fr}#scorebox{border-left:0;border-top:1px solid var(--hair-2);padding:18px 0 0}#choices{grid-template-columns:repeat(3,minmax(124px,1fr));overflow-x:auto}.opt{padding:10px}.opt small{font-size:10px}.pick{width:100%}.pick a{flex:1;text-align:center;padding-inline:8px}.learn div{flex-basis:100%}#choices img{aspect-ratio:1.3}.learn{padding:16px}.learn img{display:none}.learn a:last-child{margin-left:auto}}
+</style><link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-home.js"></script>
+</head>
+<body class="app">
+<main>
+<div class="topline"><div><h1>Challenges</h1><p id="description"></p></div>
+<nav class="pick" aria-label="Collection"><a href="#objects" id="objects-tab">Objects</a><a href="#mimic" id="mimic-tab">CyberHand-Bench</a></nav></div>
+<div id="choices" role="group" aria-label="Select a task"></div>
+<section id="chosen" aria-live="polite"><div><div id="status" class="kicker"></div><h2 id="goal"></h2><p id="brief"></p>
+<div id="main-actions"><a class="btn go" id="open"></a><a id="source"></a></div></div>
+<div id="scorebox"><h3 id="measure"></h3><ul id="rules"></ul><details><summary id="extra"></summary><p id="note"></p></details></div></section>
+<div class="learn"><img src="/assets/play/frames/pinch-2-1-random-search-06.jpg" alt=""><div><h3>New here? Start with Pinch</h3>
+<p>Compare two grips, let Codex improve one, and enter a local leaderboard.</p></div>
+<a id="last" hidden></a><a id="pinch" href="/try?c=pinch-2-1&amp;run=reference">Try Pinch →</a></div>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const $=id=>document.getElementById(id),{el}=Flow;
+Flow.header('home');$('flow-next').remove();document.querySelector('.stages .home').classList.remove('on')
+const objects=[
+ ['bottle-cap','Bottle cap','bottle-cap-tripod','Pick up the bottle cap','Find a stable grip on a small object. Select the fingers, reach and squeeze.'],
+ ['pet-bottle','PET bottle','bottle-tripod','Pick up the bottle','Test whether the bottle stays in the hand. Rotation is measured separately.'],
+ ['spatula','Spatula','spatula-pinch5','Balance the spatula','Pick up the handle and keep the long end from swinging as you lift.']
+];
+const tasks=[
+ ['A1','Light three candles','Pick up the lighter, light all three candles in order, then put it back.',['Pick up from the table, then adjust the grip.','Light 3 → 2 → 1. Check sustained flame.','Return within 14 mm and 12°, then release.'],'Requires the original contact and flame models, a layout reset and an executable judge.'],
+ ['A2','Pull out a chair','Support both armrests, lift the chair and set it down at the target.',['Support both sides throughout the lift.','Pull to the target without tipping.','Set down and release.'],'Target and tilt thresholds are pending. The distances in these examples describe successful demonstrations.'],
+ ['A3','Carry and open boxes','Move the stack onto the table, separate the red box, sit, move the glue gun and open the lid.',['Carry three empty boxes together.','Separate the red box and clear the lid.','Avoid moving nearby objects.'],'The evaluator needs clearance and disturbance limits plus the original collision models.'],
+ ['A4','Pour two glasses','Pass the bottle between hands and fill glass B, then glass A.',['Left hand pours B, then right hand pours A.','Target one third of each glass, within ±10%.','Spill at most 5 mL and put the bottle down.'],'Volume is estimated in simulation. New runs require the same volume observer and a scene reset.'],
+ ['A5','Light the cake candle','Stay seated. Hold the lighter, press and release its trigger, then pull back.',['Use the index finger on the trigger.','Still holding the tool, withdraw at least 50 mm.','Check for 2 seconds of independent burning.'],'Requires the full trigger, hand contact and candle state checks.']
+];
+const selected={objects:0,mimic:0};
+StudioLocale.register({enToZh:{'Set up demonstrations →':'查看示范加载方式 →'}});
+const symbols={
+ A1:'M4 19v-8h4v8m4 0V7h4v12m4 0V4h4v15M2 20h24M6 8V6M14 4V2M22 2V1',
+ A2:'M6 11V4q0-2 2-2h12q2 0 2 2v7M4 8v8h20V8M8 11h12v5H8zM6 17l-1 5m17-5 1 5',
+ A3:'M3 10l11-5 11 5-11 5zM4 11v7l10 5 10-5v-7M14 15v8M5 6l10-5 10 5',
+ A4:'M5 2h4v5q0 1 2 3v11H3V10q2-2 2-3zM3 13h8M16 8h9q0 8-4.5 8T16 8m4.5 8v5m-4 0h8M17 12h7',
+ A5:'M3 20h22V12q-11-5-22 0zM3 14q2 4 5.5 1t5.5 0 5.5 0 5.5-1M14 9V6m0-2q-2-1 0-4 2 3 0 4'
+};
+function taskIcon(id){
+ return el('span',{class:'task-icon','aria-hidden':'true',html:'<svg viewBox="0 -1 28 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"><path d="'+symbols[id]+'"/></svg>'});
+}
+let hasDemos=false;
+if(!document.documentElement.dataset.static)fetch('/bench-files/status.json',{cache:'no-store'})
+ .then(r=>r.ok?r.json():null).then(data=>{
+   if(!data?.ready)return;
+   hasDemos=true;
+   if(location.hash==='#mimic')render();
+ }).catch(()=>{ /* An offline copy still includes every task description. */ });
+function render(){
+ const mimic=location.hash==='#mimic',key=mimic?'mimic':'objects',q=new URLSearchParams(location.search),rows=mimic?tasks:objects;
+ const chosen=rows.findIndex(x=>x[0]===q.get(mimic?'task':'object'));
+ if(chosen>=0)selected[key]=chosen;
+ const i=selected[key],a=rows[i];
+ document.body.classList.toggle('demo',mimic);
+ for(const k of ['objects','mimic']){const t=$(k+'-tab');if(k===key)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}
+ $('description').textContent=mimic?'Five whole-body tasks · 300 selected simulation demonstrations':'Choose an object and test a grip against 20 simulated conditions.';
+ $('choices').classList.toggle('mimic',mimic);
+ $('choices').replaceChildren(...rows.map(([id,title,pic],n)=>{
+  const img=mimic?'/assets/hand-bench/'+id+'.jpg':'/assets/attributes/cell-'+pic+'.top.narrow.centre.jpg';
+  return el('button',{type:'button','aria-pressed':String(n===i),'data-id':id,onclick:()=>{
+    selected[key]=n;const x=new URL(location.href);x.searchParams.set(mimic?'task':'object',id);
+    history.replaceState(null,'',x.pathname+x.search+'#'+key);render();$('choices').children[n].focus({preventScroll:true});
+  }},[mimic&&!hasDemos?taskIcon(id):el('img',{src:img,alt:'',onerror:e=>{if(mimic)e.target.replaceWith(taskIcon(id))}}),el('div',{class:'opt'},[el('div',{},[el('small',{text:mimic?id+' · 60 demos':'20 TESTS'}),el('h3',{text:title})]),el('i')])])
+ }));
+ const scroller=$('choices'), focus=scroller.children[i];
+ if(scroller.scrollWidth>scroller.offsetWidth)scroller.scrollLeft+=focus.getBoundingClientRect().left-scroller.getBoundingClientRect().left-(scroller.clientWidth-focus.offsetWidth)/2;
+ $('status').textContent=mimic?'Demonstrations · Ranking pending':'Physics simulation · Local board';
+ $('goal').textContent=mimic?a[1]:a[3];
+ $('brief').textContent=mimic?a[2]:a[4];
+ $('measure').textContent=mimic?'What the task checks':'How to score';
+ const rules=mimic?a[3]:['Lift at least 96 mm and clear the table.','Hold for 1 second with less than 10 mm drift.','Finish with relative speed below 20 mm/s.'];
+ $('rules').replaceChildren(...rules.map((x,i)=>el('li',{},[el('i',{text:'0'+(i+1)}),x])));
+ $('extra').textContent=mimic?'What is needed for a leaderboard?':'How are grips ranked?';
+ $('note').textContent=mimic?a[4]+' These are selected successes. A future board should measure complete success on unseen layouts per task.':'Each object has a separate board. Scores count stable holds over 4 frictions × 5 starts. Rotation ≤30° is a second metric. These trials isolate pickup and holding from the original recording.';
+ $('scorebox').querySelector('details').open=false;
+ $('open').textContent=mimic?(hasDemos?'Watch demonstration →':'Set up demonstrations →'):'Test this grip →';
+ $('open').href=mimic?'/mimic/bench?task='+a[0]:'/objects/challenge?object='+a[0];
+ $('source').textContent=mimic?'Dataset ↗':'Object library →';
+ $('source').href=mimic?'https://huggingface.co/datasets/4agi/CyberHand-Bench':'/physics/recordings?object='+a[0]+'&view=recording';
+ $('source').target=mimic?'_blank':'_self';
+}
+render();addEventListener('hashchange',render);
+fetch('/api/codex-play').then(r=>r.json()).then(({job})=>{if(job?.best){$('last').hidden=false;$('last').textContent='Last Codex run →';$('last').href='/try?tool=codex&job='+job.id+'&run='+job.best+'&c='+job.challenge}}).catch(()=>{});
+</script></body></html>
