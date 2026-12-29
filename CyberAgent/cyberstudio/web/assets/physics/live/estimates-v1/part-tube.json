@@ -1,0 +1,49 @@
+{
+  "object": "part-tube",
+  "scenes": [
+    "onset"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.002607423061,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 2.881130454,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.002607423061
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      7.0,
+      7.0,
+      143.66
+    ],
+    "center_of_mass_m": [
+      0.0,
+      0.0,
+      -0.07217
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        4.495923986e-06,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        4.495923986e-06,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        2.309678286e-08
+      ]
+    ]
+  }
+}

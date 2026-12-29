@@ -1,0 +1,52 @@
+{
+  "object": "kitchen-bowl16",
+  "scenes": [
+    "165837",
+    "164907",
+    "170055",
+    "175802"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.0785065618,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 86.7475821,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.0785065618
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      190.9625702,
+      48.36935043,
+      114.7743301
+    ],
+    "center_of_mass_m": [
+      0.0,
+      -0.004460722425,
+      0.0
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0001234420974,
+        0.0,
+        5.377224155e-13
+      ],
+      [
+        0.0,
+        0.0003580296539,
+        0.0
+      ],
+      [
+        5.377224155e-13,
+        0.0,
+        0.0002801932888
+      ]
+    ]
+  }
+}

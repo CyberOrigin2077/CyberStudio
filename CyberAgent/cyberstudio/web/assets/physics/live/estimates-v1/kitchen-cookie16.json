@@ -1,0 +1,40 @@
+{
+  "object": "kitchen-cookie16",
+  "scenes": [
+    "174901",
+    "175447",
+    "175802"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "uniform_cylinder",
+    "dry_mass_kg": 0.0047,
+    "radius_mm": 13,
+    "height_mm": 11,
+    "implied_density_kg_m3": 804.7641017,
+    "frame": "centered cylinder, symmetry axis Y",
+    "center_of_mass_m": [
+      0,
+      0,
+      0
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        2.459666667e-07,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        3.9715e-07,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        2.459666667e-07
+      ]
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "object": "kitchen-board16",
+  "scenes": [
+    "173300"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.4661080072,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "bamboo",
+        "solid_volume_cm3": 717.0892418,
+        "assumed_density_kg_m3": 650.0,
+        "mass_kg": 0.4661080072
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      285.0,
+      11.90000057,
+      213.0
+    ],
+    "center_of_mass_m": [
+      -0.0006018912601,
+      -4.963906571e-14,
+      0.0004132472807
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.001755724215,
+        2.644495066e-15,
+        -2.253595842e-05
+      ],
+      [
+        2.644495066e-15,
+        0.004879803564,
+        -1.866277476e-15
+      ],
+      [
+        -2.253595842e-05,
+        -1.866277476e-15,
+        0.003135054834
+      ]
+    ]
+  }
+}

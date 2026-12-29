@@ -1,0 +1,49 @@
+{
+  "object": "kitchen-chopstick16",
+  "scenes": [
+    "164907"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.005769086947,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "bamboo",
+        "solid_volume_cm3": 8.875518381,
+        "assumed_density_kg_m3": 650.0,
+        "mass_kg": 0.005769086947
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      187.6616058,
+      7.497104645,
+      7.497104645
+    ],
+    "center_of_mass_m": [
+      0.00263891595,
+      2.460745311e-09,
+      2.031294124e-12
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        4.404863048e-08,
+        6.195218503e-15,
+        0.0
+      ],
+      [
+        6.195218503e-15,
+        1.696949076e-05,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.696949076e-05
+      ]
+    ]
+  }
+}

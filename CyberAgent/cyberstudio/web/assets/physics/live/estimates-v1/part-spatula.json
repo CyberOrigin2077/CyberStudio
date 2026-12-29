@@ -1,0 +1,56 @@
+{
+  "object": "part-spatula",
+  "scenes": [
+    "spatula"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.2342688734,
+    "components": [
+      {
+        "part": "handle",
+        "assumed_material": "solid polypropylene",
+        "solid_volume_cm3": 51.94422577,
+        "assumed_density_kg_m3": 905.0,
+        "mass_kg": 0.04700952432
+      },
+      {
+        "part": "blade and shaft",
+        "assumed_material": "solid stainless steel",
+        "solid_volume_cm3": 24.00760886,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.1872593491
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      354.0,
+      103.0,
+      164.24
+    ],
+    "center_of_mass_m": [
+      0.07603977859,
+      -6.372078369e-05,
+      0.04251588799
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0005906658001,
+        -1.426073467e-06,
+        -0.0010756119
+      ],
+      [
+        -1.426073467e-06,
+        0.002829326554,
+        -5.611465487e-07
+      ],
+      [
+        -0.0010756119,
+        -5.611465487e-07,
+        0.002394045991
+      ]
+    ]
+  }
+}

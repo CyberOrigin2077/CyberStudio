@@ -1,0 +1,98 @@
+{
+  "object": "capture-cooking",
+  "scenes": [
+    "cooking"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "fluid": {
+    "basis": "stereo_onset",
+    "initial_volume_ml": 323.8826102,
+    "sensitivity_range_ml": [
+      311.5779075,
+      341.7127256
+    ],
+    "onset_tilt_deg": 82.71230801,
+    "assumed_delay_frames": 4,
+    "delay_range_frames": [
+      2,
+      6
+    ],
+    "assumed_density_kg_m3": 1018.0,
+    "initial_liquid_mass_kg": 0.3297124972,
+    "archived_shell_mass_kg": 0.05794651765,
+    "initial_total_with_archived_shell_kg": 0.3876590148,
+    "event_timing_iou": 0.9627329193,
+    "assumed_discharge_coefficient": 0.61
+  },
+  "solid": {
+    "basis": "alternative_shell",
+    "dry_mass_kg": 0.2825183349,
+    "components": [
+      {
+        "part": "base",
+        "assumed_material": "glass",
+        "solid_volume_cm3": 16.0824792,
+        "assumed_density_kg_m3": 2500.0,
+        "mass_kg": 0.04020619799
+      },
+      {
+        "part": "wall",
+        "assumed_material": "glass",
+        "solid_volume_cm3": 67.06672398,
+        "assumed_density_kg_m3": 2500.0,
+        "mass_kg": 0.1676668099
+      },
+      {
+        "part": "shoulder",
+        "assumed_material": "glass",
+        "solid_volume_cm3": 16.38597171,
+        "assumed_density_kg_m3": 2500.0,
+        "mass_kg": 0.04096492927
+      },
+      {
+        "part": "neck",
+        "assumed_material": "glass",
+        "solid_volume_cm3": 11.76258437,
+        "assumed_density_kg_m3": 2500.0,
+        "mass_kg": 0.02940646092
+      },
+      {
+        "part": "spout",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 2.632441015,
+        "assumed_density_kg_m3": 900.0,
+        "mass_kg": 0.002369196914
+      },
+      {
+        "part": "lid",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 1.449836161,
+        "assumed_density_kg_m3": 900.0,
+        "mass_kg": 0.001304852545
+      },
+      {
+        "part": "neck band",
+        "assumed_material": "polypropylene",
+        "solid_volume_cm3": 0.2460998021,
+        "assumed_density_kg_m3": 900.0,
+        "mass_kg": 0.0002214898219
+      },
+      {
+        "part": "label",
+        "assumed_material": "paper",
+        "solid_volume_cm3": 0.4368770912,
+        "assumed_density_kg_m3": 708.6614173,
+        "mass_kg": 0.0003095979386
+      },
+      {
+        "part": "adhesive",
+        "assumed_material": "adhesive",
+        "solid_volume_cm3": 0.06879954192,
+        "assumed_density_kg_m3": 1000.0,
+        "mass_kg": 6.879954192e-05
+      }
+    ],
+    "alternative_pet_dry_mass_kg": 0.03324785198
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "object": "part-plate",
+  "scenes": [
+    "plate"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "thin_shell",
+    "dry_mass_kg": 0.007770708767,
+    "components": [
+      {
+        "part": "shell",
+        "assumed_material": "molded fiber",
+        "solid_volume_cm3": 15.54141753,
+        "assumed_density_kg_m3": 500.0,
+        "mass_kg": 0.007770708767
+      }
+    ],
+    "assumed_thickness_mm": 0.55,
+    "scenario_mass_range_kg": [
+      0.006088324099,
+      0.01210887238
+    ],
+    "frame": "refitted plate local XYZ, rim origin, +Z up",
+    "body_dimensions_mm": [
+      183.7905175,
+      183.7905175,
+      15.40628983
+    ],
+    "center_of_mass_m": [
+      0.0,
+      0.0,
+      -0.009874862551
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        1.700241195e-05,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.700241195e-05,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        3.354098546e-05
+      ]
+    ]
+  },
+  "contact_pair": {
+    "surfaces": [
+      "plate underside",
+      "recorded tabletop"
+    ],
+    "regime": "sliding after release",
+    "effective_kinetic_friction": 0.288
+  }
+}

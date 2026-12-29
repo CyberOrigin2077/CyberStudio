@@ -1,0 +1,49 @@
+{
+  "object": "capture-board",
+  "scenes": [
+    "board"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.4661080036,
+    "components": [
+      {
+        "part": "body",
+        "assumed_material": "bamboo",
+        "solid_volume_cm3": 717.0892364,
+        "assumed_density_kg_m3": 650.0,
+        "mass_kg": 0.4661080036
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      285.0,
+      213.0,
+      11.9
+    ],
+    "center_of_mass_m": [
+      -0.0006018911844,
+      -0.0004132472286,
+      0.0
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.001755724206,
+        2.253595547e-05,
+        0.0
+      ],
+      [
+        2.253595547e-05,
+        0.003135054895,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.004879803616
+      ]
+    ]
+  }
+}

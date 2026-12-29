@@ -247,6 +247,71 @@ window.Materials=(()=>{
     }));
     group.firstElementChild.click();
   }
+  // The archived replay and the comparison may use different bodies or fills.
+  // Never merge this data into the archived model passed to the simulation.
+  const estimateRoot='/assets/physics/live/estimates-v1/';
+  const estimateIndex=read(estimateRoot+'index.json').catch(()=>null);
+  const supplemental=new Map();
+  async function comparison(key,scene){
+    const entry=(await estimateIndex)?.objects?.[key];
+    if(!entry?.scenes.includes(scene)||entry.file!==key+'.json')return;
+    const url=estimateRoot+entry.file;
+    if(!supplemental.has(key))supplemental.set(key,read(url).catch(e=>{
+      supplemental.delete(key);throw e;
+    }));
+    const data=await supplemental.get(key);
+    if(data.version!==1||data.object!==key||!data.scenes.includes(scene)||data.use!=='comparison_only')return;
+    const {solid,fluid:fill,contact_pair:pair}=data;
+    const note={
+      material_volume:'Dry mass uses the volume of each solid part and its assumed density. The render finish can differ from the assumed material.',
+      articulated_parts:'The parts move separately. The assembly mass is the sum of their estimated masses.',
+      thin_shell:'The mass range compares three shell constructions. Friction applies only to free sliding on the recorded tabletop.',
+      uniform_cylinder:'The inertia uses a uniform cylinder and the original mass. The density follows from that shape.',
+      tissue_layers:'Skin, flesh and calyx have separate density assumptions. The download includes the mechanical assumptions for skin and flesh.',
+      alternative_shell:'The fill estimate uses the archived shell. Glass and PET are separate alternatives for the empty bottle.'
+    };
+    const event=fill?.basis==='stereo_onset';
+    const text=[note[solid?.basis]];
+    if(event)text.push('The fill range varies detection and arrival delay from two to six frames. Timing overlap evaluates later flow in this take.');
+    if(event&&fill.event_timing_iou<0.6)text.push('The later flow matched poorly. Treat this fill as exploratory.');
+    if(fill?.basis==='visible_event')text.push('Tilt describes the visible start of flow for this fill and motion.');
+    const box=section('Parameter estimates','Comparison · v1',text.filter(Boolean).join(' '));
+    box.className='parameter-update';
+    const row=(name,value,kind='derived')=>add(box,name,value,kind);
+    const ml=x=>number(x,2)+' mL',degrees=x=>number(x,2)+'°';
+    if(event){
+      row('Estimated fill',ml(fill.initial_volume_ml));
+      row('Sensitivity range',fill.sensitivity_range_ml.map(x=>number(x,2)).join(' – ')+' mL');
+      row('Onset tilt',degrees(fill.onset_tilt_deg));
+      row('Liquid mass',g(fill.initial_liquid_mass_kg));
+      row('With original shell',g(fill.initial_total_with_archived_shell_kg));
+      row('Timing overlap',number(100*fill.event_timing_iou,1)+'%');
+    }
+    if(solid){
+      const alt=solid.basis==='alternative_shell',cylinder=solid.basis==='uniform_cylinder';
+      row(alt?'Glass assembly':cylinder?'Assumed mass':'Estimated dry mass',g(solid.dry_mass_kg),cylinder?'prior':'derived');
+      if(alt)row('PET assembly',g(solid.alternative_pet_dry_mass_kg));
+      if(solid.scenario_mass_range_kg)row('Shell scenarios',solid.scenario_mass_range_kg.map(g).join(' – '));
+      if(solid.assumed_thickness_mm)row('Shell thickness',number(solid.assumed_thickness_mm)+' mm','prior');
+      if(solid.assumed_skin_thickness_mm)row('Skin thickness',number(solid.assumed_skin_thickness_mm)+' mm','prior');
+      if(cylinder)row('Implied density',number(solid.implied_density_kg_m3,1)+' kg/m³');
+      if(solid.components?.length===1){
+        const part=solid.components[0];
+        row('Material',part.assumed_material,'prior');
+        row('Density',number(part.assumed_density_kg_m3)+' kg/m³','prior');
+      }
+      if(solid.components?.length>1){
+        sub(box,alt?'Glass assembly · estimated parts':'Estimated parts');
+        for(const c of solid.components)row(c.part,g(c.mass_kg));
+      }
+    }
+    if(pair)row('Plate on table · μₖ',number(pair.effective_kinetic_friction),'fit');
+    for(const [outlet,value] of Object.entries(fill?.onset_tilt_deg_by_outlet??{}))row('Onset · '+outlet,degrees(value));
+    const download=node('a','Download estimates · JSON');
+    download.href=entry.download||url;download.download=entry.file;
+    box.append(download);
+    return box;
+  }
   let item,take,sequence=0;
   function select(model,scene){item=model;take=scene;}
   async function open(){
@@ -272,6 +337,9 @@ window.Materials=(()=>{
         if(hasLiquid){contact(active,v,body);box.replaceChildren(body,fluid(active,v));}
         else box.replaceChildren(body,contact(active,v));
       }
+      comparison(active.key,variant??v.scene).then(extra=>{
+        if(extra&&sheet.open&&ticket===sequence&&item===active&&take===variant)box.append(extra);
+      }).catch(()=>{}); // Missing supplements must leave archived downloads available.
       palette(swatches?.[active.key]);
       guide(active,v);
       $('readingGuide').hidden=false;

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "objects": {
+    "capture-board": {
+      "scenes": [
+        "board"
+      ],
+      "file": "capture-board.json",
+      "sha256": "ee7452d62fb9533c920628f01f575551b21032b8ed58cecf2a94ef6cfc0d76b9"
+    },
+    "capture-cooking": {
+      "scenes": [
+        "cooking"
+      ],
+      "file": "capture-cooking.json",
+      "sha256": "5e6811f4f1f9a44f88a335d2fad792cf7d9ae1c83e64c3d2382c862f7d50e9f7"
+    },
+    "capture-keys": {
+      "scenes": [
+        "sticks"
+      ],
+      "file": "capture-keys.json",
+      "sha256": "9bcd452d522010559eb0fd20f8b1b9adddf2746d20b9b089e73eb7a1c70a0f33"
+    },
+    "capture-plum": {
+      "scenes": [
+        "plum"
+      ],
+      "file": "capture-plum.json",
+      "sha256": "4a65d778a8576c6f85ce42c6f0fa16edca6298972855e4fb0fbbad3817e0c4c2"
+    },
+    "capture-tray": {
+      "scenes": [
+        "phones"
+      ],
+      "file": "capture-tray.json",
+      "sha256": "cb22c671385a06f2dcae1de4e9714e97f7fe37237d5ae2c69c570be6efa2f95b"
+    },
+    "kitchen-board16": {
+      "scenes": [
+        "173300"
+      ],
+      "file": "kitchen-board16.json",
+      "sha256": "36e95c15c6b8c5bc8289d531af32fbf33ccd2448a07430203f2d72e1a2dbeef3"
+    },
+    "kitchen-bowl16": {
+      "scenes": [
+        "165837",
+        "164907",
+        "170055",
+        "175802"
+      ],
+      "file": "kitchen-bowl16.json",
+      "sha256": "74064544ea5945e1e32406172973e9342de727d8723b05e964a025e22f1906f0"
+    },
+    "kitchen-chopstick16": {
+      "scenes": [
+        "164907"
+      ],
+      "file": "kitchen-chopstick16.json",
+      "sha256": "f054295cac1654854341e781f40a62119cd57f6a2bcfe32344b841c17b242fe1"
+    },
+    "kitchen-cookie16": {
+      "scenes": [
+        "174901",
+        "175447",
+        "175802"
+      ],
+      "file": "kitchen-cookie16.json",
+      "sha256": "c3c969aef22107398e137ffa5a219600c89859664486bda255b2e26e48f488e4"
+    },
+    "kitchen-spatula16": {
+      "scenes": [
+        "175447",
+        "175802"
+      ],
+      "file": "kitchen-spatula16.json",
+      "sha256": "4368a32cdbed91fe40f76b1dc76470e4394ff827d6671dcbf524272ff8680347"
+    },
+    "kitchen-waterbowl16": {
+      "scenes": [
+        "170055"
+      ],
+      "file": "kitchen-waterbowl16.json",
+      "sha256": "bfa150fdbb07e85b3950bd5059ed4b4e61601bcf61efaa55147876cc2dd608d0"
+    },
+    "part-blade_a": {
+      "scenes": [
+        "key"
+      ],
+      "file": "part-blade_a.json",
+      "sha256": "f101291d0bd98f00d566486f8921b94dce12945a0aa03454f772c9bd955bac07"
+    },
+    "part-blade_b": {
+      "scenes": [
+        "key"
+      ],
+      "file": "part-blade_b.json",
+      "sha256": "49647eb18253e81ed00f229f7761f925cf735616d8334cafab0a4349d18bd1e4"
+    },
+    "part-blade_c": {
+      "scenes": [
+        "key"
+      ],
+      "file": "part-blade_c.json",
+      "sha256": "69934f1fb6e5460cd8295f52ba4a6105a285911599a8a608be6f2b57ecc96ff5"
+    },
+    "part-container": {
+      "scenes": [
+        "box",
+        "spatula"
+      ],
+      "file": "part-container.json",
+      "sha256": "a9194a233f511855cb385077afc3be81d79bbe5139b9a8b220fc8703c9d36cea"
+    },
+    "part-dispenser": {
+      "scenes": [
+        "pour"
+      ],
+      "file": "part-dispenser.json",
+      "sha256": "a64c1369b621695116136217e071bd946f52d9ded7c0015e0b755d4805271da9"
+    },
+    "part-eggplant": {
+      "scenes": [
+        "eggplant"
+      ],
+      "file": "part-eggplant.json",
+      "sha256": "d2ead22d2fa12aeb5be656d3b89f6f643fdb620d24d6614d92848502084aae28"
+    },
+    "part-flask": {
+      "scenes": [
+        "onset"
+      ],
+      "file": "part-flask.json",
+      "sha256": "f64c38d9e7de2f4da2ad1a94c2e931ca1a7dc7b449ee8b0fa0628227a624b26c"
+    },
+    "part-ladle": {
+      "scenes": [
+        "scoop"
+      ],
+      "file": "part-ladle.json",
+      "sha256": "3d861bf8258f0ffe0c868d2def22b00788437c87fcee45f53e12e2f1bb0377aa"
+    },
+    "part-lid": {
+      "scenes": [
+        "box",
+        "spatula"
+      ],
+      "file": "part-lid.json",
+      "sha256": "b792fb59efd1c358d321213015bfadfb29cd337e9c101431e1584abf144a7ec1"
+    },
+    "part-plate": {
+      "scenes": [
+        "plate"
+      ],
+      "file": "part-plate.json",
+      "sha256": "9add56865ef689e71727f51e7ecff90bb302cbe1be400e6ed4b8b2b780bf211b"
+    },
+    "part-spatula": {
+      "scenes": [
+        "spatula"
+      ],
+      "file": "part-spatula.json",
+      "sha256": "5f59b0066ea1cedf39a59eacf713605a27a8d37c43f1ce888b3cb19d0ad85f41"
+    },
+    "part-tray": {
+      "scenes": [
+        "pour",
+        "scoop"
+      ],
+      "file": "part-tray.json",
+      "sha256": "192f9a83c5cd225f08dd13f229b06de95a744755e0d414b8a575d51359ac9f3e"
+    },
+    "part-tube": {
+      "scenes": [
+        "onset"
+      ],
+      "file": "part-tube.json",
+      "sha256": "e457c23b2eb22c6d816cb7e86cb7df4036e3490eb6596543a8c19f92bd1c20a4"
+    },
+    "part-wire_ring": {
+      "scenes": [
+        "key"
+      ],
+      "file": "part-wire_ring.json",
+      "sha256": "615ebd4259973f6cd1b555043eba2bb7f25624562f01051dc9761d3358d0a633"
+    }
+  }
+}

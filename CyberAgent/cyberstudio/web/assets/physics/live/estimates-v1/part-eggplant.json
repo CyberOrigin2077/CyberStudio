@@ -1,0 +1,50 @@
+{
+  "object": "part-eggplant",
+  "scenes": [
+    "eggplant"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "tissue_layers",
+    "dry_mass_kg": 0.4570067272,
+    "assumed_skin_thickness_mm": 0.45,
+    "components": [
+      {
+        "part": "skin",
+        "assumed_material": "skin",
+        "solid_volume_cm3": 22.37698389,
+        "assumed_density_kg_m3": 950.0,
+        "mass_kg": 0.0212581347,
+        "mechanical_priors": {
+          "young_modulus_pa": 6000000.0,
+          "poisson_ratio": 0.38,
+          "damping_ratio": 0.14,
+          "fracture_energy_j_m2": 230.0,
+          "peak_traction_pa": 1200000.0
+        }
+      },
+      {
+        "part": "calyx",
+        "assumed_material": "calyx",
+        "solid_volume_cm3": 0.9560151863,
+        "assumed_density_kg_m3": 950.0,
+        "mass_kg": 0.000908214427
+      },
+      {
+        "part": "flesh",
+        "assumed_material": "flesh",
+        "solid_volume_cm3": 621.2005401,
+        "assumed_density_kg_m3": 700.0,
+        "mass_kg": 0.4348403781,
+        "mechanical_priors": {
+          "young_modulus_pa": 600000.0,
+          "poisson_ratio": 0.35,
+          "damping_ratio": 0.25,
+          "fracture_energy_j_m2": 35.0,
+          "peak_traction_pa": 80000.0
+        }
+      }
+    ]
+  }
+}

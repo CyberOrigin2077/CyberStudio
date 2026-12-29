@@ -1,0 +1,62 @@
+{
+  "object": "part-ladle",
+  "scenes": [
+    "scoop"
+  ],
+  "version": 1,
+  "use": "comparison_only",
+  "solid": {
+    "basis": "material_volume",
+    "dry_mass_kg": 0.1446573344,
+    "components": [
+      {
+        "part": "scoop",
+        "assumed_material": "stainless steel",
+        "solid_volume_cm3": 9.411562278,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.07341018577
+      },
+      {
+        "part": "handle",
+        "assumed_material": "stainless steel",
+        "solid_volume_cm3": 9.134249827,
+        "assumed_density_kg_m3": 7800.0,
+        "mass_kg": 0.07124714865
+      }
+    ],
+    "frame": "simulation body local XYZ",
+    "body_dimensions_mm": [
+      255.977,
+      69.0,
+      171.4852159
+    ],
+    "center_of_mass_m": [
+      0.07168830733,
+      0.0,
+      0.03377057276
+    ],
+    "inertia_at_com_kg_m2": [
+      [
+        0.0004746629783,
+        0.0,
+        -0.0006515384835
+      ],
+      [
+        0.0,
+        0.001437991398,
+        0.0
+      ],
+      [
+        -0.0006515384835,
+        0.0,
+        0.001020270388
+      ]
+    ]
+  },
+  "fluid": {
+    "basis": "visible_event",
+    "onset_tilt_deg_by_outlet": {
+      "rim": 42.97704013
+    }
+  }
+}
