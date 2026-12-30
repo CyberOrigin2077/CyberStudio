@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<title>CyberStudio · CyberPhysics · In-hand moves</title>
+<style>
+  :root { --plus: 64 208 232; --minus: 255 138 60; }
+  .desk { grid-template-columns: 278px minmax(0, 1.08fr) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "moves film ctrl insp" "moves scope scope insp"; }
+  #moves { grid-area: moves; } #view { grid-area: film; } #ctrl { grid-area: ctrl; } #scope { grid-area: scope; } #insp { grid-area: insp; }
+  /* the moves of the library */
+  #moves .row { padding: 8px; gap: 11px; align-items: flex-start; }
+  #moves .row img { width: 62px; height: 47px; flex: none; border-radius: 7px; object-fit: cover; background: #000; border: 1px solid var(--hair-2); }
+  #moves .row .t1 { display: flex; align-items: baseline; gap: 8px; overflow: visible; }
+  #moves .row .t1 .n { margin-left: auto; color: var(--ink-2); white-space: nowrap; }
+  #moves .row .t1 .n small { font-size: 9.5px; color: var(--ink-4); margin-left: 4px; }
+  #moves .row .t1 .n.bad { color: var(--red); }
+  #moves .row .t2 { white-space: normal; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  /* the film of the run that is measured */
+  .viewer { background: var(--well); }
+  .viewer .screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
+  #film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .viewer .screen::after { content: ""; position: absolute; inset: auto 0 0 0; height: 110px; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .86)); z-index: 1; }
+  .viewer .name { position: absolute; left: 16px; right: 150px; bottom: 13px; z-index: 2; font-size: 13.5px; font-weight: 580; color: var(--ink); pointer-events: none; }
+  .viewer .name small { display: block; font: 450 11.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 3px; }
+  .viewer .meter { position: absolute; right: 16px; bottom: 11px; z-index: 2; text-align: right; pointer-events: none; }
+  .viewer .meter b { display: block; font: 560 34px/1 var(--sans); letter-spacing: -0.03em; color: var(--ink); }
+  .viewer .meter span { font: 500 10.5px var(--mono); color: var(--ink-4); }
+  /* the 63 bytes */
+  .formula { font: 500 clamp(10.5px, .83vw, 13px)/1.5 var(--mono); color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--fill); white-space: nowrap; overflow-x: auto; }
+  .formula i { font-style: normal; color: var(--ink-4); } .formula u { text-decoration: none; color: rgb(var(--plus)); }
+  #bytes { display: flex; gap: 7px; margin-top: 16px; }
+  #bytes .lab { flex: none; width: 40px; display: grid; grid-template-rows: 16px repeat(3, 22px) 34px; gap: 2px; font: 500 9.5px var(--mono); color: var(--ink-4); align-items: center; white-space: nowrap; }
+  #bytes .fing { min-width: 0; display: grid; grid-template-rows: 16px repeat(3, 22px) 34px; gap: 2px; }
+  #bytes .fing h6 { grid-column: 1 / -1; margin: 0; font: 500 9.5px var(--mono); letter-spacing: .04em; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bytes .fing b { display: grid; place-items: center; min-width: 0; border-radius: 4px; font: 500 9px var(--mono); color: var(--ink); cursor: default; overflow: hidden; }
+  #bytes .fing b.on { outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+  #bytes .fing s { position: relative; text-decoration: none; border-radius: 4px; background: rgb(var(--cr) / .05); overflow: hidden; }
+  #bytes .fing s i { position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: rgb(var(--plus)); box-shadow: 0 0 8px rgb(var(--plus) / .8); }
+  #pick { min-height: 34px; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+  #pick b { font: 500 11.5px var(--mono); color: var(--ink); }
+  pre.code { margin: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--hair-2); background: rgb(5 9 7 / .7); font: 450 11px/1.65 var(--mono); color: var(--ink-2); overflow-x: auto; white-space: pre; }
+  pre.code i { font-style: normal; color: var(--ink-4); } pre.code u { text-decoration: none; color: var(--ac-hi); }
+  /* the 20 s on one clock */
+  .legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  #scope .pane-b { padding: 0 18px 12px; overflow: hidden; }
+  #scope canvas { display: block; width: 100%; height: clamp(214px, 29vh, 292px); cursor: ew-resize; touch-action: none; }
+  .play { min-width: 68px; border-radius: 99px; }
+  #clock { white-space: nowrap; min-width: 50px; }
+  /* the result */
+  #entry li { white-space: nowrap; gap: 9px; padding: 8px 6px; }
+  #entry em { font-size: 10.5px; padding-left: 8px; }
+  .verdict { display: flex; gap: 18px; align-items: flex-end; }
+  .verdict .big { font-size: 54px; }
+  .verdict .v2 { padding-bottom: 5px; }
+  .verdict .v2 b { display: block; font-size: 17px; font-weight: 620; letter-spacing: -0.01em; }
+  .verdict .v2 span { font-size: 12px; color: var(--ac-hi); } .verdict .v2 span.bad { color: var(--red); }
+  .strip { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 5px; }
+  .strip > span { font-size: 11.5px; line-height: 1.3; color: var(--ink-4); }
+  .cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+  .cells i { font: 500 10.5px/1.35 var(--mono); font-style: normal; text-align: center; padding: 4px 0; border-radius: 6px; cursor: default; white-space: nowrap; overflow: hidden;
+    color: var(--ac-hi); background: rgb(var(--ac-rgb) / .1); border: 1px solid rgb(var(--ac-rgb) / .24); }
+  .cells i small { display: block; font-size: 9px; color: var(--ink-4); }
+  .cells i.warn { color: var(--amber); background: rgb(var(--amber-rgb) / .1); border-color: rgb(var(--amber-rgb) / .3); }
+  .cells i.bad { color: var(--red); background: rgb(var(--red-rgb) / .09); border-color: rgb(var(--red-rgb) / .34); }
+  .cells i.here { color: var(--ink); border-color: var(--hair-3); background: var(--fill-2); }
+  .keys { display: flex; gap: 12px; margin-top: 10px; font: 500 10px var(--mono); color: var(--ink-4); flex-wrap: wrap; }
+  .keys span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--ac); }
+  .keys .warn::before { background: var(--amber); } .keys .bad::before { background: var(--red); }
+  @media (max-width: 1640px) { .legend .opt { display: none; } }
+  @media (max-width: 1320px) { .desk { grid-template-columns: 236px minmax(0, 1fr) minmax(0, 1fr) 312px; } #bytes .fing b { font-size: 0; } #moves .row .t1 .n small, #ctrl-say { display: none; } }
+  @media (max-width: 1240px) { .formula { white-space: normal; } .viewer .name small, .viewer .chip.calc, .legend > span:nth-child(2) { display: none; } }
+  @media (max-width: 1080px), (max-height: 600px) { .viewer { min-height: 380px; } #scope { min-height: 380px; } }
+</style>
+</head>
+<body class="app">
+<main class="desk">
+  <section class="pane glass lit" id="moves" aria-label="Moves">
+    <div class="pane-h"><h3>Moves</h3><span class="sp"></span><span class="count" id="moves-n"></span></div>
+    <div class="pane-b"><div class="rows" id="list"></div><div id="rule"></div></div>
+  </section>
+  <section class="pane glass lit viewer" id="view" aria-label="The run that is measured">
+    <div class="screen"><div class="tagline"><span class="chip sim" id="sim-chip">SIMULATION</span><span class="chip calc">OPEN LOOP · NO NETWORK</span></div>
+      <video id="film" muted playsinline preload="auto"></video>
+      <div class="name"><span id="film-name"></span><small id="film-sub"></small></div>
+      <div class="meter"><b id="turns-now"></b><span>turns so far</span></div></div>
+  </section>
+  <section class="pane glass lit" id="ctrl" aria-label="The whole controller">
+    <div class="pane-h"><h3>The whole controller</h3><span class="sp"></span><span class="count" id="ctrl-n"></span></div>
+    <div class="pane-b">
+      <div class="formula">target<i>ⱼ</i> = <u>offset</u><i>ⱼ</i> + <u>a</u><i>ⱼ</i>·sin(ωt) + <u>b</u><i>ⱼ</i>·cos(ωt)</div>
+      <div class="cap" id="ctrl-say"></div>
+      <div id="bytes"></div>
+      <div id="pick"></div>
+      <details class="fold" id="py"><summary>Play it in Python</summary><pre class="code" id="code"></pre></details>
+    </div>
+  </section>
+  <section class="pane glass lit" id="scope" aria-label="The 20 seconds on one clock">
+    <div class="pane-h">
+      <button type="button" class="primary play" id="play"></button>
+      <span class="count" id="clock"></span>
+      <div class="seg" id="speed"><button type="button" data-rate="0.25">¼×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button></div>
+      <span class="sp"></span>
+      <div class="legend"><span><i style="background:rgb(var(--cr))"></i><span>the piece, simulated</span></span><span><i style="background:rgb(var(--plus))"></i><span>joint targets, as sent</span></span>
+        <span class="opt dim">each finger: its joints, each within its own range</span></div>
+    </div>
+    <div class="pane-b"><canvas id="plot"></canvas></div>
+  </section>
+  <aside class="pane glass lit" id="insp" aria-label="Result">
+    <div class="pane-h"><h3>Result</h3><span class="sp"></span><span class="count" id="ep"></span></div>
+    <div class="pane-b" id="result"></div>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>
+const { el } = Flow;
+const film = document.getElementById('film'), plot = document.getElementById('plot'), ctx = plot.getContext('2d');
+const PLUS = '64 208 232', MINUS = '255 138 60', INK = '243 242 236';
+const MONO = '"JetBrains Mono", monospace', SANS = 'Inter, sans-serif';
+const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Little'], ROWS = ['offset', 'a·sin', 'b·cos'];
+let doc = null, mv = null, s = 0, W = 1, playing = false, rate = 1, last = 0, drag = false, groups = [], gauges = [];
+const GL = 132, GR = 96;
+
+/* ---------- the controller: three numbers per joint, and what they send at a time ---------- */
+const fingerOf = name => Number(name.match(/finger(\d)/)[1]) - 1, jointOf = name => Number(name.match(/joint(\d)/)[1]);
+function target(j, t) {   // what the servo is sent, after it clips the target to the range of its joint
+  const w = mv.weights, v = w[0][j] + w[1][j] * Math.sin(doc.omega * t) + w[2][j] * Math.cos(doc.omega * t);
+  return Math.min(doc.hi[j], Math.max(doc.lo[j], v));
+}
+const share = (j, t) => (target(j, t) - doc.lo[j]) / (doc.hi[j] - doc.lo[j]);
+function tint(row, byte) {
+  if (row === 0) return `rgb(${INK} / ${(0.05 + 0.3 * byte / 255).toFixed(3)})`;
+  const v = (byte - 128) / 127;
+  return `rgb(${v >= 0 ? PLUS : MINUS} / ${(0.07 + 0.55 * Math.abs(v)).toFixed(3)})`;
+}
+function bytes() {
+  const data = mv.bytes.match(/../g).map(h => parseInt(h, 16)), n = doc.joints.length, box = document.getElementById('bytes');
+  gauges = [];
+  const say = (row, j) => {
+    const name = `${FINGERS[fingerOf(doc.joints[j])]} · joint ${jointOf(doc.joints[j])}`, v = mv.weights[row][j], hex = '0x' + mv.bytes.substr((row * n + j) * 2, 2).toUpperCase();
+    document.getElementById('pick').replaceChildren(el('b', { text: name }), ' · ', row ? (row === 1 ? 'sine' : 'cosine') + ' weight ' : 'offset ', el('b', { text: (v >= 0 && row ? '+' : '') + v.toFixed(3) + ' rad' }), ' · byte ', el('b', { text: hex }),
+      row ? '' : ` · the joint goes from ${doc.lo[j].toFixed(2)} to ${doc.hi[j].toFixed(2)} rad`);
+  };
+  const cols = groups.map((g, f) => el('div', { class: 'fing', style: `flex:${g.length};grid-template-columns:repeat(${g.length},minmax(0,1fr))` }, [el('h6', { text: FINGERS[f] }),
+    ...[0, 1, 2].flatMap(row => g.map(j => el('b', { style: 'background:' + tint(row, data[row * n + j]), 'data-cell': row + '-' + j, text: mv.bytes.substr((row * n + j) * 2, 2),
+      onpointerenter: e => { box.querySelectorAll('b.on').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); say(row, j); } }))),
+    ...g.map(j => { const dot = el('i'); gauges[j] = dot; return el('s', { title: `${FINGERS[f]} · joint ${jointOf(doc.joints[j])}: where its target is now, within the range of the joint` }, [dot]); })]));
+  box.replaceChildren(el('div', { class: 'lab' }, [el('span'), ...ROWS.map(r => el('span', { text: r })), el('span', { text: 'now' })]), ...cols);
+  document.getElementById('pick').textContent = 'Point at a byte to read it as a number.';
+  document.getElementById('ctrl-n').textContent = `${data.length} bytes`;
+}
+
+/* ---------- one clock, in seconds of the run, drives the film, the chart and the bytes ---------- */
+const row = () => Math.min(mv.media.frames - 1, Math.max(0, Math.round(s / doc.step_s)));
+function seek(next) {
+  s = Math.min(W, Math.max(0, next));
+  if (film.duration) film.currentTime = Math.min(film.duration - .001, s);
+  draw();
+}
+function setPlaying(on) {
+  playing = on;
+  document.getElementById('play').textContent = on ? 'Pause' : 'Play';
+  if (on && s >= W - .01) seek(0);
+  if (!film.duration) return;
+  film.playbackRate = rate; on ? film.play().catch(() => {}) : film.pause();
+}
+function tick(now) {
+  if (playing) {
+    s += Math.min(.1, (now - last) / 1000) * rate;
+    if (s >= W) { s = 0; seek(0); film.play().catch(() => {}); }
+    if (film.duration && Math.abs(film.currentTime - s) > .12) film.currentTime = s;
+    draw();
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+
+/* ---------- the piece and the joint targets over the 20 s ---------- */
+function draw() {
+  if (!mv || !plot.width) return;
+  const ratio = plot.width / plot.clientWidth, Wd = plot.clientWidth, H = plot.clientHeight, k = row(), tr = mv.tracks, n = mv.media.frames;
+  const x = t => GL + t / W * (Wd - GL - GR);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, Wd, H); ctx.textBaseline = 'middle';
+  const top = 20, peak = Math.max(doc.entry.min_turns * 1.5, ...tr.turns), limit = mv.lean_limit_deg;
+  const lanes = [{ name: 'Turns', sub: '0 – ' + peak.toFixed(peak < 10 ? 1 : 0), kind: 'turns', weight: 2.2 }];
+  if (limit != null) lanes.push({ name: 'Lean of its axis', sub: `limit ${limit}°`, kind: 'lean', weight: 1.2 });
+  groups.forEach((g, f) => lanes.push({ name: FINGERS[f], sub: g.length + ' joints', kind: 'finger', joints: g, weight: 1 }));
+  const unit = (H - top - 6) / lanes.reduce((a, t) => a + t.weight, 0);
+  ctx.font = '10.5px ' + MONO; ctx.fillStyle = '#6f7a74'; ctx.textAlign = 'center';
+  for (let sec = 0; sec <= W; sec += 5) { ctx.textAlign = sec ? sec >= W ? 'right' : 'center' : 'left'; ctx.fillText(sec + ' s', x(sec), 8); }
+  ctx.textAlign = 'left'; ctx.fillText('now', Wd - GR + 12, 8);
+  let y = top;
+  for (const t of lanes) {
+    const h = unit * t.weight, base = y + h - 4, span = h - 9;
+    ctx.fillStyle = `rgb(${INK} / .03)`; ctx.fillRect(GL, y + 2, Wd - GL - GR, h - 4);
+    ctx.textAlign = 'left'; ctx.font = '12.5px ' + SANS; ctx.fillStyle = '#f3f2ec'; ctx.fillText(t.name, 2, y + h / 2 - (h > 34 ? 8 : 0));
+    if (h > 34) { ctx.font = '10.5px ' + MONO; ctx.fillStyle = '#8f9b94'; ctx.fillText(t.sub, 2, y + h / 2 + 9); }
+    let now = '';
+    if (t.kind === 'finger') {
+      t.joints.forEach((j, i) => {
+        ctx.beginPath();
+        for (let px = GL; px <= Wd - GR; px += 1.5) { const v = base - span * share(j, (px - GL) / (Wd - GL - GR) * W); px === GL ? ctx.moveTo(px, v) : ctx.lineTo(px, v); }
+        ctx.strokeStyle = `rgb(${PLUS} / ${(.95 - .6 * i / Math.max(1, t.joints.length - 1)).toFixed(2)})`; ctx.lineWidth = 1; ctx.stroke();
+      });
+    } else {
+      const data = t.kind === 'turns' ? tr.turns : tr.lean_deg, max = t.kind === 'turns' ? peak : Math.max(limit * 1.15, ...data), py = v => base - span * Math.min(1, Math.max(0, v) / max);
+      const mark = (v, colour, label) => { ctx.strokeStyle = colour; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(GL, py(v)); ctx.lineTo(Wd - GR, py(v)); ctx.stroke(); ctx.setLineDash([]);
+        if (!label) return;
+        // above the line, the curve is in the way just after it crosses: the label goes before the crossing when there is room
+        ctx.fillStyle = colour; ctx.font = '10.5px ' + MONO; ctx.textAlign = 'right';
+        const cross = data.findIndex(d => d >= v), xc = cross < 0 ? Wd - GR : x(cross * doc.step_s);
+        const wide = ctx.measureText(label).width;
+        if (Wd - GL - GR > 2.4 * wide) ctx.fillText(label, xc - GL > wide + 24 ? xc - 12 : Wd - GR - 4, py(v) - 8); };
+      if (t.kind === 'turns') mark(doc.entry.min_turns, `rgb(${INK} / .45)`, `a move turns at least ${doc.entry.min_turns} times`); else mark(limit, '#f0c35a');
+      ctx.beginPath(); data.forEach((v, i) => i ? ctx.lineTo(x(i * doc.step_s), py(v)) : ctx.moveTo(x(0), py(v)));
+      if (t.kind === 'turns') { ctx.lineTo(x((n - 1) * doc.step_s), base); ctx.lineTo(x(0), base); ctx.closePath(); ctx.fillStyle = `rgb(${INK} / .07)`; ctx.fill();
+        ctx.beginPath(); data.forEach((v, i) => i ? ctx.lineTo(x(i * doc.step_s), py(v)) : ctx.moveTo(x(0), py(v))); }
+      ctx.strokeStyle = `rgb(${INK} / .92)`; ctx.lineWidth = 1.5; ctx.stroke();
+      now = t.kind === 'turns' ? data[k].toFixed(2) : `${data[k].toFixed(1)}° of ${limit}°`;
+    }
+    ctx.textAlign = 'left'; ctx.font = '11px ' + MONO; ctx.fillStyle = `rgb(${INK} / .85)`; ctx.fillText(now, Wd - GR + 12, y + h / 2);
+    y += h;
+  }
+  const px = x(s);
+  ctx.fillStyle = '#f3f2ec'; ctx.fillRect(px - .75, top - 4, 1.5, H - top + 4);
+  ctx.beginPath(); ctx.arc(px, top - 4, 3.5, 0, 7); ctx.fill();
+  document.getElementById('clock').textContent = s.toFixed(2) + ' s';
+  document.getElementById('turns-now').textContent = tr.turns[k].toFixed(2);
+  gauges.forEach((dot, j) => { dot.style.bottom = `calc(${(share(j, s) * 100).toFixed(1)}% - ${(share(j, s) * 3).toFixed(1)}px)`; });
+}
+
+/* ---------- what the measurements say ---------- */
+function result() {
+  const r = mv.report, n = r.nominal, st = r.random_starts, e = doc.entry, limit = mv.lean_limit_deg;
+  const li = (ok, text, note) => el('li', { class: ok ? '' : 'bad' }, [text, el('em', { text: note })]);
+  const fate = c => c.lost_at_s == null ? 'kept' : c.lost_at_s ? `lost at ${c.lost_at_s.toFixed(1)} s` : 'leaves the hand before the move starts';
+  const cell = (label, c, what, here) => el('i', { class: here ? 'here' : c.works ? '' : c.lost_at_s == null ? 'warn' : 'bad',
+    title: `${what}: ${c.turned.toFixed(2)} turns in 20 s, ${fate(c)}` + (c.works ? '' : c.lost_at_s == null ? (limit != null && c.lean_deg > limit ? `, but its axis leans ${c.lean_deg.toFixed(0)}°` : ', but it turns too little') : '') }, [label, el('small', { text: c.lost_at_s == null ? c.turned.toFixed(1).replace('-', '−') : 'lost' })]);
+  const strip = (name, cells) => el('div', { class: 'strip' }, [el('span', { text: name }), el('div', { class: 'cells' }, cells)]);
+  const tilt = deg => ['fingertips', 'wrist', 'thumb', 'little finger'].map(to => cell(to === 'little finger' ? 'little' : to === 'fingertips' ? 'tips' : to, r.tilt[`${deg} deg toward the ${to}`], `hand tilted ${deg}° toward the ${to}`));
+  const sweeps = [
+    strip('Friction', Object.entries(r.friction).map(([mu, c]) => cell(mu, c, 'friction ' + mu, false))),
+    strip('Size, mm', Object.entries(r.growth_mm).map(([g, c]) => cell(g.replace('-', '−'), c, `piece ${Math.abs(g)} mm ${g < 0 ? 'smaller' : 'larger'}`))),
+    strip('Servo gain', Object.entries(r.servo_gain).map(([g, c]) => cell(g.replace('x', '×'), c, 'servo gains ' + g.replace('x', '×')))),
+    ...(r.tilt ? [strip('Tilted 5°', tilt(5)), strip('Tilted 10°', tilt(10))] : []),
+  ];
+  const failing = Object.values(r).filter(v => v && typeof v === 'object').flatMap(v => Object.values(v)).filter(c => c && c.works === false).length;
+  document.getElementById('ep').textContent = doc.simulator;
+  document.getElementById('film-name').textContent = mv.title;
+  document.getElementById('film-sub').textContent = mv.about.charAt(0).toUpperCase() + mv.about.slice(1);
+  document.getElementById('result').replaceChildren(
+    el('div', { class: 'verdict' }, [el('div', { class: 'big', id: 'turns', text: n.turned.toFixed(2) }), el('div', { class: 'v2' }, [
+      el('b', { text: `turns in ${doc.seconds} s` }), el('span', { class: r.belongs ? '' : 'bad', id: 'belongs', text: r.belongs ? 'passes the entry checks' : 'fails the entry checks' })])]),
+    el('div', { class: 'cap', text: `The piece is ${mv.piece}. ${limit != null ? `A run counts while its axis stays within ${limit}° of where it started.` : mv.held_by_the_world ? 'It is held by the panel and cannot be lost.' : 'A ball has no face to keep, so its lean is not limited.'}` }),
+    el('div', { class: 'sec' }, [el('h4', { text: 'Entry checks' }), el('ul', { class: 'checks', id: 'entry' }, [
+      li(r.entry['from rest'], 'From the piece at rest', `${n.turned.toFixed(1)} · ${fate(n)}`),
+      li(r.entry['random starts'], `${st.count} starts within ${st.spread_mm} mm`, `${st.work} of ${st.count} · ≥ ${st.turns_min.toFixed(1)}`),
+      li(r.entry.friction, `Friction ${e.friction.join(', ')}`, e.friction.map(mu => r.friction[mu].turned.toFixed(1)).join(' · ')),
+      ...(limit != null ? [li(n.lean_deg <= limit, `Axis within ${limit}°`, `${n.lean_deg.toFixed(0)}° at most`)] : []),
+    ])]),
+    el('div', { class: 'sec', id: 'sweeps' }, [el('h4', { text: 'Where it stops working' }), ...sweeps,
+      el('div', { class: 'keys' }, [el('span', { text: 'works' }), el('span', { class: 'warn', text: 'kept, does not count' }), el('span', { class: 'bad', text: 'piece lost' })]),
+      el('div', { class: 'cap', id: 'sweeps-say', text: (failing ? `${failing} of the conditions here end the move.` : 'None of the conditions here ends the move.') + ' The number under each one is the turns in 20 s.'
+        + (r.tilt ? '' : ' A piece held by the panel does not feel which way is down, so no tilt is tried.') })]),
+    el('details', { class: 'fold' }, [el('summary', { text: 'What is assumed' }), el('ul', { class: 'plain warn' }, [
+      el('li', { text: 'This is a result about the simulator. Nothing here was run on a CyberDex hand.' }),
+      el('li', { text: 'The servo gains and the joint ranges of the hand model are placeholders, and the wrist is ideal.' }),
+      el('li', { text: 'The mass and the friction of every piece are assumed. Friction between the piece and the hand is 1.1 unless a row above says otherwise.' }),
+      el('li', { text: 'The controller reads nothing: no joint angle, no touch, no camera. It cannot bring back a piece that has moved away.' }),
+      el('li', { text: 'The 63 numbers were found by CMA-ES on this simulator and fit this scene. A new search gives a controller of the same kind, not the same bytes.' }),
+      el('li', {}, ['The sphere rotation, the form of the controller and the measures follow ', el('a', { href: 'https://github.com/DavidLXu/revo3-heuristic-learning', target: '_blank', rel: 'noopener', text: 'revo3-heuristic-learning' }), ' (MIT), which spins a ball on another hand. None of its code or models is used.']),
+    ])]));
+  document.getElementById('ctrl-say').textContent = `One frequency for the whole hand: ${doc.omega} rad/s, a cycle of ${(2 * Math.PI / doc.omega).toFixed(2)} s. Three numbers per joint, one byte each. Nothing is fed back.`;
+  document.getElementById('code').replaceChildren('from inhand import MOVES, Scene, load, rollout\n\nscene = Scene(MOVES[', el('u', { text: `"${mv.id}"` }), '])', el('i', { text: '          # the hand with the piece at rest' }),
+    '\nweights, omega = load(scene)', el('i', { text: '          # these 63 bytes' }), '\nrollout(scene, weights, omega=omega)', el('i', { text: '  # turns, lean, when the piece was lost' }));
+}
+
+function pick(id, at) {
+  mv = doc.moves.find(m => m.id === id) || doc.moves[0];
+  document.querySelectorAll('#list .row').forEach(b => b.classList.toggle('on', b.dataset.move === mv.id));
+  document.body.dataset.move = mv.id; delete document.body.dataset.film;
+  const url = new URL(location.href); url.searchParams.set('move', mv.id); url.searchParams.delete('t'); history.replaceState(null, '', url);
+  film.poster = '/assets/physics/' + mv.media.poster; film.src = '/assets/physics/' + mv.media.film;
+  bytes(); result();
+  status.set(`${mv.title} · ${mv.controller.split('/').pop()} · ${mv.media.frames} frames of ${Math.round(doc.step_s * 1000)} ms · the film is the run that is measured`);
+  film.onloadedmetadata = () => { if (at != null) seek(at); else { seek(0); setPlaying(true); } };
+  if (at != null) { setPlaying(false); seek(at); } else seek(0);
+}
+
+// set from the film itself, not from the frame clock: a tab in the background has no frame clock
+for (const name of ['loadeddata', 'seeked']) film.addEventListener(name, () => { if (film.readyState >= 2) document.body.dataset.film = 'shown'; });
+document.getElementById('play').onclick = () => setPlaying(!playing);
+document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { rate = Number(b.dataset.rate); document.querySelectorAll('[data-rate]').forEach(o => o.classList.toggle('on', o === b)); if (playing) setPlaying(true); });
+const at = e => { const box = plot.getBoundingClientRect(); return (e.clientX - box.left - GL) / (box.width - GL - GR) * W; };
+plot.addEventListener('pointerdown', e => { plot.setPointerCapture(e.pointerId); drag = true; setPlaying(false); seek(at(e)); });
+plot.addEventListener('pointermove', e => { if (drag) seek(at(e)); });
+plot.addEventListener('pointerup', () => { drag = false; });
+addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlaying(!playing); } if (doc && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { setPlaying(false); seek(s + (e.key === 'ArrowLeft' ? -1 : 1) * doc.step_s * (e.shiftKey ? 10 : 1)); } });
+new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
+
+Flow.header('physics', { kind: 'warn', text: 'SIMULATION ONLY · NOT RUN ON A HAND' }, { view: 'inhand' });
+const status = Flow.status('CyberPhysics · In-hand moves', [['sim', 'SIMULATION'], ['calc', 'SENT TO THE HAND, COMPUTED HERE']]);
+(async () => {
+  try {
+    doc = await Flow.json('/assets/physics/inhand.json');
+    W = doc.seconds;
+    groups = FINGERS.map((_, f) => doc.joints.map((name, j) => [name, j]).filter(([name]) => fingerOf(name) === f).map(([, j]) => j));
+    document.getElementById('sim-chip').textContent = 'SIMULATION · ' + doc.simulator.toUpperCase();
+    document.getElementById('moves-n').textContent = `${doc.moves.filter(m => m.report.belongs).length} of ${doc.moves.length} pass`;
+    document.getElementById('list').replaceChildren(...doc.moves.map(m => el('button', { type: 'button', class: 'row', 'data-move': m.id, title: m.about, onclick: () => pick(m.id) }, [
+      el('img', { src: '/assets/physics/' + m.media.poster, alt: '' }), el('span', { class: 'grow' }, [
+        el('span', { class: 't1' }, [m.title, el('span', { class: 'n' + (m.report.belongs ? '' : ' bad'), title: `turns in ${doc.seconds} s` }, [m.report.nominal.turned.toFixed(1), el('small', { text: 'turns' })])]),
+        el('span', { class: 't2', text: m.piece.replace(/^an? /, '') })])])));
+    const e = doc.entry;
+    document.getElementById('rule').replaceChildren(el('div', { class: 'sec' }, [el('h4', { text: 'How a move gets in' }),
+      el('p', { class: 'say', text: `From the piece at rest, from ${e.starts} random starts within ${e.spread_mm} mm, and at friction ${e.friction.join(', ')}, a run of ${doc.seconds} s must keep the piece and turn it at least ${e.min_turns} times.` })]),
+      el('div', { class: 'sec' }, [el('h4', { text: 'A new move' }), el('p', { class: 'say', text: 'One entry in the list of moves, a few lines that describe its piece, and a search. The player, the search and the checks are shared.' })]));
+    const t = Number(Flow.query.get('t'));
+    pick(Flow.query.get('move'), Flow.query.get('t') != null && isFinite(t) ? t : null);
+    requestAnimationFrame(tick);
+  } catch (e) { document.getElementById('result').replaceChildren(el('div', { class: 'err', text: String(e.message || e) })); }
+  document.body.dataset.ready = 'inhand';
+})();
+</script>
+</body>
+</html>

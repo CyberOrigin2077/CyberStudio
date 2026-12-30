@@ -43,6 +43,7 @@ const SCREENS = [
   ['Objects', '/physics/recordings/?object=plate&view=simulation', `document.body.dataset.ready === 'simulation-plate'`],
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
   ['Attributes', '/attributes/', `document.body.dataset.ready === 'attributes'`],
+  ['In-hand', '/inhand/?move=roll&t=5', `document.body.dataset.ready === 'inhand' && document.body.dataset.move === 'roll'`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
   ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
   ['Play', '/play/', `document.body.dataset.ready === 'play'`],

@@ -1,5 +1,6 @@
 {
- "schema": "cyberstudio.spin_controller/v1",
+ "schema": "cyberstudio.inhand/v1",
+ "move": "spin",
  "hand": "cyberdex/right.xml",
  "joints": [
   "right_finger1_joint1",
