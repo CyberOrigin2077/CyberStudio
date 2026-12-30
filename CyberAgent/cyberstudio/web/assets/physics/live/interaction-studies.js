@@ -25,12 +25,12 @@
       // The read-only LAN viewer serves a fixed list of static files.
       data = JSON.parse($('studyData').textContent);
     } else {
-      let response = await fetch(file);
-      if (response.status === 404) response = await fetch('/assets/physics/live/interaction-studies-v1.json');
+      const response = await fetch(file);
       if (!response.ok) throw Error('HTTP ' + response.status);
       data = await response.json();
     }
-    if (!Array.isArray(data.items) || !data.items.length) throw Error('No studies');
+    if (!Array.isArray(data.items) || !data.items.length || data.items.some(item => !item.groups?.length))
+      throw Error('Incomplete study data');
   } catch (error) {
     // An unavailable supplement must not delay or break the original viewer.
     if (requested()) {
@@ -109,8 +109,7 @@
       if (!res.ok) throw Error('HTTP ' + res.status);
       const blob = new Blob([await res.arrayBuffer()], {type:'application/json'});
       const record = JSON.parse(await blob.text());
-      const schema = item.groups?.length ? 'cyberorigin.interaction-study.v2' : 'cyberorigin.interaction-study.v1';
-      if (record.schema !== schema || record.id !== item.id)
+      if (record.schema !== 'cyberorigin.interaction-study.v2' || record.id !== item.id || !record.groups?.length)
         throw Error('Unexpected study');
       if (pending !== request) return;
       const save = make('a');
@@ -140,8 +139,7 @@
       }
     }
   };
-  // The original four observations remain available independently of the
-  // simulation values. Older records only show the observation list.
+  // Keep capture observations separate from simulation parameters.
   const physics = make('section'), tabs = make('div'), physicalTab = make('button');
   const observationTab = make('button'), expand = make('button'), sources = make('dl');
   const basisNotes = {
