@@ -1,5 +1,4 @@
-// A study is a recorded interaction. Several studies can describe the same
-// object, so keep them separate from the model registry and its archive count.
+// The 26 interaction configurations may share an object type. Keep their download archive separate.
 (async () => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -67,7 +66,7 @@
     image.decoding = 'async';
     if (small) image.loading = 'lazy';
     image.onerror = () => { wrap.textContent = 'Preview unavailable'; };
-    const url = /^data:image\/jpeg;base64,/.test(item.preview) ? item.preview : resource(item.preview);
+    const url = small && item.thumb ? item.thumb : /^data:image\/jpeg;base64,/.test(item.preview) ? item.preview : resource(item.preview);
     if (url) { image.src = url; wrap.append(image); }
     else image.onerror();
     return wrap;
@@ -262,11 +261,39 @@
     grid.scrollTop = 0;
   }
   function mode(detail) {
+    if(!detail)studyPlayer.stop();
     resetDownload();
     $('studyBack').hidden = $('studyDetail').hidden = !detail;
     $('studiesTitle').hidden = $('studyFilters').hidden = grid.hidden = detail;
     dialog.setAttribute('aria-labelledby', detail ? 'studyName' : 'studiesTitle');
   }
+  const media=$('studyImage'), assetBar=make('div'), glbLink=make('a'),packLink=make('a');
+  assetBar.className='asset-downloads';packLink.className='asset-pack';packLink.textContent='Simulation kit ↓';
+  glbLink.textContent='Model · GLB';fileLink.textContent='Parameters · JSON';
+  fileLink.before(assetBar);assetBar.append(packLink,glbLink,fileLink);
+  const loadReading=make('div'),net=make('b');
+  net.dataset.liveMass='';loadReading.className='model-load';loadReading.hidden=true;
+  loadReading.append(make('span','Current mass'),net);assetBar.after(loadReading);
+  function liveModel(item){
+    studyPlayer.stop();
+    download(packLink,item.simulation);download(glbLink,item.glb);
+    const photo=picture(item,false),tabs=make('div'),model=make('button','3D model'),image=make('button','Capture'),label=make('small','Interactive');
+    tabs.className='sim-modes';tabs.append(model,image,label);
+    media.replaceChildren(tabs,photo);
+    function view(show){
+      model.setAttribute('aria-pressed',show);image.setAttribute('aria-pressed',!show);
+      photo.hidden=show;
+      loadReading.hidden=!show||!item.groups.some(g=>g.title==='Fluid');
+      if(show){
+        try{const a=studyPlayer.open(media,item);media.insertBefore(tabs,a.holderUI)}
+        catch(e){loadReading.hidden=true;console.error('3D view:',e);studyPlayer.stop();photo.hidden=false;model.setAttribute('aria-pressed',false);image.setAttribute('aria-pressed',true);label.textContent='WebGL required';}
+      }else studyPlayer.stop();
+    }
+    model.onclick=()=>{if(!studyPlayer.current)view(true)};
+    image.onclick=()=>view(false);
+    view(true);
+  }
+
   function show(item) {
     if (!selected) lastScroll = grid.scrollTop;
     const index = visible.indexOf(item);
@@ -277,7 +304,8 @@
     $('studyDescription').textContent = item.description;
     $('studyNotes').textContent = item.notes || '';
     showPhysics(item);
-    $('studyImage').replaceChildren(picture(item, false));
+    if (!dialog.open) dialog.showModal();
+    liveModel(item);
     download($('studyFile'), item.download);
     $('studyMetrics').replaceChildren(...item.metrics.map(m => {
       const row = make('div'), label = make('dt', m.label);
@@ -321,6 +349,7 @@
   $('studyPrev').onclick = () => step(-1);
   $('studyNext').onclick = () => step(1);
   dialog.addEventListener('keydown', event => {
+    if (event.target.type==='range')return;
     if (selected && !event.altKey && !event.metaKey && !event.ctrlKey &&
         ['ArrowLeft','ArrowRight'].includes(event.key)) {
       event.preventDefault();
@@ -335,6 +364,7 @@
   $('studyClose').onclick = () => dialog.close();
   dialog.onclose = () => {
     if (dialog.open) return;
+    studyPlayer.stop();
     resetDownload();
     if (requested()) setRoute(null);
   };
@@ -343,8 +373,11 @@
     const r = dialog.getBoundingClientRect();
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
   };
+  $('studyBundle').lastChild.textContent=' Download 26 models';
   download($('studyBundle'), data.download);
   ($('filesToggle') || $('help')).before(opener);
+  opener.querySelector('span').textContent='3D studies';
+  $('studiesTitle').textContent='Interactive models';
   opener.querySelector('sup').textContent = items.length;
   opener.hidden = false;
   opener.onclick = () => browse();
@@ -370,6 +403,51 @@
       $('catalogStudies').click();
     }
   });
+  // Mount the measured configurations alongside the existing scene models.
+  // The studio catalog is asynchronous and may finish after the study manifest.
+  function extendCatalog(){
+    const rail=$('objects'),gallery=$('gallery');
+    if(!gallery.querySelector('a[data-object]')||!rail.querySelector('a[data-object]'))return false;
+    for(const box of [rail,gallery])for(const [i,item] of items.entries()){
+      const a=make('a'),wrap=make('span'),img=new Image(96,96),text=make('div');
+      a.href=linkTo(item.id);a.dataset.study=item.id;a.dataset.search=keywords[i];a.title=item.title;
+      a.setAttribute('aria-label',item.title);img.src=item.thumb||item.preview;img.loading='lazy';img.alt='';
+      wrap.append(img);text.append(make('strong',item.title));
+      if(box===gallery)text.append(make('small',item.category+' · 3D'));
+      a.append(wrap,text);
+      a.onclick=e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();if(catalog.open)catalog.close();browse('',item.id);
+      };
+      box.append(a);
+    }
+    const count=gallery.children.length;
+    $('total').textContent=count;
+    const updateSequence=()=>{
+      const entry=gallery.querySelector('a[aria-current=true]');
+      const i=Array.from(gallery.children).indexOf(entry);
+      const seq=$('sequence');
+      if(i>=0)seq.textContent=String(i+1).padStart(2,'0')+' / '+count;
+      for(const id of ['wholeLibrary','all']){
+        const label=$(id)?.querySelector('span');
+        if(label&&label.textContent.startsWith('All '))label.textContent='Base collection · '+(count-items.length);
+      }
+    };
+    new MutationObserver(updateSequence).observe(gallery,{attributes:true,subtree:true,attributeFilter:['aria-current']});
+    updateSequence();
+    function tally(){
+      const n=Array.from(gallery.children).filter(a=>!a.hidden).length;
+      $('matches').textContent=n+' / '+count;
+    }
+    $('filter').addEventListener('input',tally);
+    catalog.addEventListener('toggle',tally);
+    $('catalogButton').addEventListener('click',()=>queueMicrotask(tally));tally();
+    return true;
+  }
+  if(!extendCatalog()){
+    const ready=new MutationObserver(()=>{if(extendCatalog())ready.disconnect()});
+    ready.observe($('gallery'),{childList:true});
+  }
   if (catalog.open) catalogCount();
   if (requested()) browse('', requested());
   addEventListener('popstate', () => {

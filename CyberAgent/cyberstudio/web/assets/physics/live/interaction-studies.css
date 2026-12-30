@@ -196,3 +196,64 @@ html[data-phys-pane="recordings"] .object-tools .actions button#studiesButton {
   #studies {--g:12px; --gap:9px}
   #studyGrid {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Interactive model inspector */
+#studies .study-media {min-width:0}
+#studies .study-spec {min-width:0}
+#studyImage {position:relative}
+#studyImage [hidden], #studyImage .sim-bench[hidden] {display:none!important}
+#studyImage .sim-bench, #studyImage .study-photo {min-width:0}
+#studyImage .sim-stage {position:relative; background:#21282d; overflow:hidden; border-radius:15px; isolation:isolate; height:clamp(235px,42dvh,421px); max-height:92vw; border:1px solid #ffffff12; color:#f6faf9}
+#studyImage .sim-webgl {display:block;position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab;outline-offset:-4px}
+#studyImage .sim-nav,#studyImage .sim-status,#studyImage .sim-readings {position:absolute;z-index:1;display:flex;align-items:center}
+#studyImage .sim-nav {right:12px;top:12px;gap:6px}
+#studyImage .sim-nav button {display:grid;place-items:center; color:#e8edee; width:30px;height:30px;font:19px/1 var(--sans);background:#10171990;border:1px solid #ffffff20}
+#studyImage .sim-nav button:hover {background:#1d332b}
+#studyImage .sim-status {top:15px;left:16px;gap:7px;font:500 11px/1.3 var(--mono);pointer-events:none;text-shadow:0 1px 5px #000}
+#studyImage .sim-status:before {content:'';width:6px;height:6px;border-radius:50%;background:#76efbd;box-shadow:0 0 10px #52da9490}
+#studyImage .sim-readings {bottom:0;left:0;right:0;padding:25px 16px 14px;background:linear-gradient(transparent,#080e11a1);gap:10px;justify-content:space-between;pointer-events:none;font:500 clamp(10px,1vw,12px)/1.4 var(--mono);font-variant-numeric:tabular-nums}
+#studyImage .sim-readings span {white-space:nowrap}
+#studyImage .sim-readings strong {font-weight:500;color:#a3f6ce;text-align:right}
+#studyImage .sim-tools,#studyImage .sim-modes {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#studyImage .sim-tools {margin:13px 0 8px}
+#studyImage .sim-tools button,#studyImage .sim-modes button {padding:0 14px;color:var(--ink);height:34px;background:var(--fill);font:530 13px/1 var(--sans);border:1px solid var(--hair-2);border-radius:9px;justify-content:center}
+#studyImage .sim-tools .sim-grip {background:var(--ac-hi);color:var(--ac-ink);min-width:72px}
+#studyImage .sim-tools input {min-width:58px;flex:1;cursor:pointer;accent-color:#59d89e;height:24px;margin:0 4px 0 6px}
+#studyImage .sim-tools button:hover,#studyImage .sim-modes button:hover {border-color:var(--ac-hi)}
+#studyImage .sim-tools .sim-action[aria-pressed=true]{color:var(--ac-hi);border-color:var(--ac-line)}
+#studyImage .sim-help {color:var(--ink-3);font:12px/1.45 var(--sans)}
+#studyImage .sim-modes {gap:3px;margin-bottom:12px}
+#studyImage .sim-modes button {height:28px;background:transparent;color:var(--sub);border:0;border-radius:7px;font-size:12px}
+#studyImage .sim-modes button[aria-pressed=true] {color:var(--ac-hi);background:var(--ac-soft)}
+#studyImage .sim-modes small {margin-left:auto;font:10px var(--mono);letter-spacing:.055em;text-transform:uppercase;color:var(--ink-3)}
+#studies .asset-downloads {display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+#studies .asset-downloads a#studyFile,#studies .asset-downloads a {font:520 12px/1 var(--sans);padding:0 12px;margin:0;min-height:36px;color:var(--ink);border:1px solid var(--hair-2);background:var(--fill);border-radius:9px}
+#studies .asset-downloads a.asset-pack {background:var(--ac-hi);color:var(--ac-ink);font-weight:600}
+#studies .asset-downloads a:hover {border-color:var(--ac-hi)}
+#studies .asset-downloads a#studyFile small {display:none}
+#studies .asset-downloads a#studyFile i {display:none}
+#studies.sim-expanded {width:96vw;height:96dvh;max-height:96dvh}
+#studies.sim-expanded #studyDetail {grid-template-columns:1fr}
+#studies.sim-expanded .study-spec,#studies.sim-expanded .study-controls,#studies.sim-expanded #studySources {display:none}
+#studies.sim-expanded #studyImage .sim-stage {height:calc(96dvh - 265px);max-height:none}
+#studies.sim-expanded .study-media {position:relative;top:auto}
+#studyGrid .study-photo {position:relative}
+#studyGrid .study-photo:after {position:absolute;left:11px;bottom:11px;content:'3D';background:#08120fd4;color:#96ebbf;border:1px solid #baffd833;font:500 10px/1 var(--mono);padding:5px 7px; border-radius:6px}
+#gallery a[data-study] img, #objects a[data-study] img {width:100%;max-width:100%;height:100%;object-fit:contain;background:#363c42;padding:0;border-radius:inherit}
+#gallery a[data-study]>span,#objects a[data-study]>span {overflow:hidden}
+@media(max-width:790px){
+  #studyImage .sim-stage {height:min(73vw,398px);min-height:213px}
+  #studyImage .sim-tools button{padding:0 10px}
+  #studyImage .sim-modes button{padding:0 9px}
+  #studyImage .sim-modes small{font-size:9px}
+  #studyImage .sim-help{font-size:11px}
+  #studyImage .sim-tools .sim-grip{min-width:57px}
+  #studyImage .sim-readings{padding:20px 10px 10px}
+}
+@media(max-height:790px) and (min-width:791px){#studyImage .sim-stage{height:clamp(175px,39dvh,330px)}}
+
+#studies .model-load:not([hidden]) {display:flex;justify-content:space-between;color:var(--ac-hi);padding:7px 0;font-size:13px}
+#studies .model-load b {font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+#studies .asset-downloads a[hidden] {display:none}
+#studies .study-card .study-photo img {object-fit:contain;background:#363c42}
+#gallery a[data-study] img,#objects a[data-study] img{object-fit:contain;background:#363c42;border-radius:8px}
