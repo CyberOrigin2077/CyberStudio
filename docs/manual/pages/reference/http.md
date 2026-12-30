@@ -32,7 +32,7 @@ source: CyberAgent/cyberstudio/server.py
 | `/workspace` | The workspace of a body |
 | `/data`, `/scene` | CyberData: the library and the room |
 | `/scribe` | CyberScribe |
-| `/pinch`, `/fit`, `/slide`, `/physics`, `/physics/recordings`, `/measure` | CyberPhysics |
+| `/pinch`, `/fit`, `/slide`, `/physics`, `/physics/recordings`, `/inhand`, `/measure` | CyberPhysics |
 | `/mimic` | CyberMimic |
 | `/memory` | CyberMemory |
 | `/arena`, `/replay` | The arena, and the teacher replay |

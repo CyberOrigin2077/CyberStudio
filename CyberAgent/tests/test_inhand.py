@@ -1,5 +1,6 @@
 """The in-hand moves of tools/physics/inhand.py: every committed controller is 63 bytes, turns its piece without
-losing it and passes the entry checks, and the pieces of the tool hold on their own."""
+losing it and passes the entry checks, the pieces of the tool hold on their own, and the screen at /inhand
+shows those controllers and the runs that were measured."""
 import json
 import sys
 import unittest
@@ -213,6 +214,106 @@ class ToolTests(unittest.TestCase):
         target = np.linspace(-1, 1, 8)
         x, f = inhand.cma_es(lambda xs: [-float(np.sum((x - target) ** 2)) for x in xs], np.zeros(8), 0.5, 120, 16, seed=1, log=None)
         self.assertLess(float(np.abs(x - target).max()), 1e-3)
+
+
+SCREEN = _env.ROOT / "cyberstudio" / "web" / "assets" / "physics"
+
+
+class ScreenTests(unittest.TestCase):
+    """The screen at /inhand: its file holds the committed controllers, and its films are the runs it reports."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((SCREEN / "inhand.json").read_text(encoding="utf-8"))
+        cls.moves = {m["id"]: m for m in cls.doc["moves"]}
+
+    def test_the_screen_shows_every_committed_controller_byte_for_byte(self):
+        doc = self.doc
+        self.assertEqual(sorted(self.moves), sorted(p.stem for p in (PHYSICS / "cyberdex" / "inhand").glob("*.json")))
+        for name, m in self.moves.items():
+            with self.subTest(move=name):
+                kept = json.loads((_env.ROOT / m["controller"]).read_text(encoding="utf-8"))
+                self.assertEqual((m["bytes"], doc["joints"], doc["omega"], doc["amplitude"]), (kept["bytes"], kept["joints"], kept["omega"], kept["amplitude"]))
+                data, n = bytes.fromhex(m["bytes"]), len(doc["joints"])
+                self.assertEqual(len(data), 3 * n)
+                # the numbers the screen reads out are the ones the bytes hold, by the encoding the controller file states
+                for j in range(n):
+                    self.assertAlmostEqual(m["weights"][0][j], doc["lo"][j] + data[j] / 255 * (doc["hi"][j] - doc["lo"][j]), places=4)
+                    for row in (1, 2):
+                        self.assertAlmostEqual(m["weights"][row][j], (data[row * n + j] - 128) / 127 * doc["amplitude"], places=4)
+
+    def test_every_move_on_the_screen_passed_the_entry_checks_when_the_file_was_written(self):
+        entry = self.doc["entry"]
+        for name, m in self.moves.items():
+            with self.subTest(move=name):
+                report = m["report"]
+                self.assertTrue(report["belongs"])
+                self.assertEqual(report["entry"], {"from rest": True, "random starts": True, "friction": True})
+                self.assertEqual((report["random_starts"]["count"], report["random_starts"]["work"]), (entry["starts"], entry["starts"]))
+                self.assertGreaterEqual(report["nominal"]["turned"], entry["min_turns"])
+                self.assertIsNone(report["nominal"]["lost_at_s"])
+                for mu in entry["friction"]:
+                    self.assertTrue(report["friction"][str(mu)]["works"], mu)
+                if m["lean_limit_deg"] is not None:
+                    self.assertLessEqual(report["nominal"]["lean_deg"], m["lean_limit_deg"])
+                self.assertEqual("tilt" in report, not m["held_by_the_world"])
+                # a condition that does not work is either a lost piece or a kept piece that does not count, and the file says which
+                for sweep in ("friction", "growth_mm", "servo_gain", "tilt"):
+                    for cond, cell in report.get(sweep, {}).items():
+                        self.assertEqual(set(cell) >= {"turned", "works", "lost_at_s", "lean_deg"}, True, cond)
+                        if cell["lost_at_s"] is not None:
+                            self.assertFalse(cell["works"], cond)
+
+    def test_the_tracks_are_on_the_clock_of_the_film(self):
+        doc = self.doc
+        for name, m in self.moves.items():
+            with self.subTest(move=name):
+                frames, tracks = m["media"]["frames"], m["tracks"]
+                self.assertEqual((len(tracks["turns"]), len(tracks["lean_deg"])), (frames, frames))
+                self.assertLess(abs(frames * doc["step_s"] - doc["seconds"]), 2 * doc["step_s"])
+                self.assertEqual(tracks["turns"][0], 0)
+                self.assertLess(abs(tracks["turns"][-1] - m["report"]["nominal"]["turned"]), 0.05)   # the last frame is a few steps before the end
+                self.assertLessEqual(max(tracks["lean_deg"]), m["report"]["nominal"]["lean_deg"] + 0.06)
+                film, poster = SCREEN / m["media"]["film"], SCREEN / m["media"]["poster"]
+                self.assertEqual(poster.read_bytes()[:3], b"\xff\xd8\xff")
+                data = film.read_bytes()
+                self.assertEqual(data[4:8], b"ftyp")
+                self.assertLess(data.find(b"moov"), data.find(b"mdat"), "the index comes first, so that a browser can seek before the film has arrived")
+                at = data.find(b"stsz")   # the sample table: one entry per frame
+                self.assertGreater(at, 0)
+                self.assertEqual(int.from_bytes(data[at + 12:at + 16], "big"), frames)
+
+    def test_the_page_reads_what_it_says_from_the_file(self):
+        page = (SCREEN.parents[1] / "inhand.html").read_text(encoding="utf-8")
+        for name in ("lean_limit_deg", "held_by_the_world", "random_starts", "growth_mm", "servo_gain", "min_turns", "step_s", "spread_mm", "turns_min", "lost_at_s", "simulator"):
+            self.assertIn(name, page)
+        self.assertIn("Flow.header('physics', { kind: 'warn', text: 'SIMULATION ONLY · NOT RUN ON A HAND' }, { view: 'inhand' })", page)
+        self.assertIn("Nothing here was run on a CyberDex hand", page)
+        self.assertNotIn("\u2014", page)
+
+    @unittest.skipIf(MISSING, MISSING)
+    def test_the_film_is_the_run_that_is_measured(self):
+        """Played again here, a controller gives the turns and the lean the file holds for every frame of its film."""
+        doc = self.doc
+        for name, m in self.moves.items():
+            with self.subTest(move=name):
+                scene = inhand.Scene(inhand.MOVES[name])
+                weights, omega = inhand.load(scene)
+                every, track = inhand.frame_steps(scene, 30), []
+                self.assertAlmostEqual(every * scene.m.opt.timestep, doc["step_s"], places=6)
+                run = inhand.rollout(scene, weights, doc["seconds"], omega=omega, on_step=lambda k, turns, lean: track.append((turns, lean)) if k % every == 0 else None)
+                sense = -1.0 if inhand.MOVES[name].either and run["turns"] < 0 else 1.0
+                self.assertEqual(len(track), m["media"]["frames"])
+                self.assertAlmostEqual(sense * run["turns"], m["report"]["nominal"]["turned"], places=2)
+                # a run repeats exactly on one machine; across processors a turn count may differ in the last digits
+                self.assertLess(max(abs(sense * t - kept) for (t, _), kept in zip(track, m["tracks"]["turns"])), 0.02)
+                self.assertLess(max(abs(a - kept) for (_, a), kept in zip(track, m["tracks"]["lean_deg"])), 0.5)
+                # what the page draws as the target of a joint is what the tool sends
+                at = 3.21
+                sent = np.clip(inhand.command(weights, at, omega), scene.lo, scene.hi)
+                w = np.array(m["weights"])
+                drawn = np.clip(w[0] + w[1] * np.sin(doc["omega"] * at) + w[2] * np.cos(doc["omega"] * at), doc["lo"], doc["hi"])
+                self.assertLess(float(np.abs(sent - drawn).max()), 1e-4)
 
 
 if __name__ == "__main__":

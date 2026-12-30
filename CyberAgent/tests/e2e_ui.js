@@ -151,7 +151,7 @@ function check(name, ok, detail = '') {
   check('physics lab lists its 4 probes and the 2 deformable-object probes', await ev(`[...document.querySelectorAll('#probes button')].slice(4).map(b => b.dataset.id).join(',') + ' ' + document.querySelectorAll('#probes button').length + ' ' + document.querySelector('#probes .group').textContent`) === 'bend-foam,pinch-foam 6 Deformable objects');
   check('hand forward kinematics matches the simulator', Number(await ev(`document.body.dataset.fkErrorMm`)) < 0.5, await ev(`document.body.dataset.fkErrorMm`) + ' mm');
   check('physics lab says what it is not', /SCRIPTED PROBE/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
-  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics pinch=/pinch recordings=/physics/recordings attributes=/attributes diag*=/physics');
+  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics pinch=/pinch recordings=/physics/recordings attributes=/attributes inhand=/inhand diag*=/physics');
   check('every recorded check is listed as passed', await ev(`document.querySelectorAll('#checks .check').length > 0 && document.querySelectorAll('#checks .bad').length === 0`));
   check('physics lab carries the logo', await ev(LOGO));
   await sleep(1500);
@@ -324,7 +324,7 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/pinch' });
   check('Pinch loads', await waitFor(`document.body.dataset.ready === 'measure' && /Pinch/.test(document.title)`, 30000));
   check('Pinch says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
-  check('Pinch is the first view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'rail-physics pinch*,recordings,attributes,diag');
+  check('Pinch is the first view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'rail-physics pinch*,recordings,attributes,inhand,diag');
   check('Pinch plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
   check('Pinch shows the recording, the hand twin and CyberDex side by side', await waitFor(`document.getElementById('v-rec').readyState >= 2`, 15000) && await ev(`document.body.dataset.twin`) === '3d'
         && await ev(`['gl-twin', 'gl-dex'].every(id => { const c = document.getElementById(id); return !!c && c.width > 200 && c.height > 200; })`));
@@ -345,7 +345,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/fit' });
   check('Fit loads', await waitFor(`document.body.dataset.ready === 'fit'`, 30000));
-  check('Fit stands under Pinch and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch*,recordings,attributes,diag fit true');
+  check('Fit stands under Pinch and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch*,recordings,attributes,inhand,diag fit true');
   const grid = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ cells: f.grid.pad_friction.length * f.grid.mass_kg.length, starts: f.grid.starts, base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Fit maps every cell of the grid', await ev(`document.querySelectorAll('#cells > *').length`) === grid.cells, JSON.stringify(grid));
   check('Fit states the before and after, and what is left for a policy', new RegExp(`friction ${grid.base} → ${grid.best}.*left for a policy`).test(await ev(`document.getElementById('delta').textContent`)), (await ev(`document.getElementById('delta').textContent`)).slice(0, 90));
@@ -353,7 +353,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/slide?t=3.42' });
   check('Plate slide loads', await waitFor(`document.body.dataset.ready === 'slide'`, 30000));
-  check('Plate slide stands under Objects and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch,recordings*,attributes,diag slide true');
+  check('Plate slide stands under Objects and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch,recordings*,attributes,inhand,diag slide true');
   const slide = JSON.parse(await ev(`fetch('/assets/physics/plate-slide.json').then(r => r.json()).then(d => JSON.stringify({ mu: d.fit.upstream.mu, n: d.samples.length, frames: d.clock.frames, step: d.clock.step_s, sim: d.fit.simulation, views: d.media.views,
     held: d.fit.upstream.held_out_mean_gap_m_s2, rows: d.samples.map(p => p.row) }))`));
   check('Plate slide shows the recording and the tracked plate from the same frame', await waitFor(`document.body.dataset.film === 'shown'`, 20000)
@@ -378,7 +378,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/physics/recordings?scene=eggplant' });
   check('Objects opens the requested soft body', await waitFor(`document.body.dataset.ready === 'part-eggplant' && document.body.dataset.hand === 'CyberDex' && document.querySelector('#stage canvas')`, 30000));
-  check('Objects is a view of CyberPhysics', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'pinch,recordings*,attributes,diag');
+  check('Objects is a view of CyberPhysics', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'pinch,recordings*,attributes,inhand,diag');
   check('The hand passes fingertip registration', await ev(`Number(document.body.dataset.fkErrorMm) < 0.5`));
   check('The object catalog and the active component download are present', await ev(`document.querySelectorAll('#objects a').length === 45 && document.getElementById('object').href.endsWith('/assets/physics/live/entries/objects/eggplant.zip')`));
   await ev(`document.getElementById('lift').click()`);
@@ -1244,7 +1244,7 @@ function check(name, ok, detail = '') {
   check('Attributes loads', await waitFor(`document.body.dataset.ready === 'attributes' && !!document.body.dataset.cells`, 30000), await ev(`document.getElementById('cell').textContent.slice(0, 120)`));
   const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r => r.json()).then(d => JSON.stringify({ o: d.objects.length, a: d.attributes.length, ran: d.totals.ran, held: d.totals.held, trials: d.totals.trials, live: !!d.physics_available,
     cell: d.objects.find(o => o.id === 'bottle-cap').cells['tripod.top.narrow.centre'], na: d.objects.flatMap(o => Object.keys(o.cells).filter(a => o.cells[a].status !== 'run').map(a => o.id + '/' + a))[0] }))`));
-  check('Attributes is a view of CyberPhysics and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-physics pinch,recordings,attributes*,diag true');
+  check('Attributes is a view of CyberPhysics and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-physics pinch,recordings,attributes*,inhand,diag true');
   check('Attributes draws one cell per object and attribute, with a count where a cell ran', await ev(`document.querySelectorAll('#matrix td.c').length + ' ' + document.querySelectorAll('#matrix td.c:not(.na)').length + ' ' + document.body.dataset.cells`) === `${att.o * att.a} ${att.ran} ${att.ran}`);
   check('Attributes sums the trials that held', await ev(`document.getElementById('held').textContent + ' ' + document.getElementById('all').textContent`) === `${(100 * att.held.improved / att.trials).toFixed(1)}% ${(100 * att.held.improved / att.trials).toFixed(0)}%`);
   check('Attributes opens the cell of the address with its counts and its rollout', await ev(`document.body.dataset.sel + ' ' + document.getElementById('n-held').firstChild.textContent + ' ' + document.querySelector('#matrix td.sel').textContent.replace(/[^0-9]/g, '')`) === `bottle-cap/tripod.top.narrow.centre ${att.cell.improved.held} ${att.cell.improved.held}`
@@ -1268,7 +1268,30 @@ function check(name, ok, detail = '') {
   check('Attributes shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_attributes');
-  await send('Page.navigate', { url: BASE + '/memory' });
+  await send('Page.navigate', { url: BASE + '/inhand?move=roll&t=5' });
+  check('In-hand loads', await waitFor(`document.body.dataset.ready === 'inhand' && document.body.dataset.film === 'shown'`, 30000), await ev(`(document.querySelector('.err') || { textContent: '' }).textContent.slice(0, 120)`));
+  const ih = JSON.parse(await ev(`fetch('/assets/physics/inhand.json').then(r => r.json()).then(d => JSON.stringify({ step: d.step_s, n: d.moves.length,
+    moves: d.moves.map(m => ({ id: m.id, turned: m.report.nominal.turned, bytes: m.bytes.length / 2, turns: m.tracks.turns })) }))`));
+  const rolled = ih.moves.find(m => m.id === 'roll');
+  check('In-hand is a view of CyberPhysics and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-physics pinch,recordings,attributes,inhand*,diag true');
+  check('In-hand lists every move of the file and opens the one of the address', await ev(`document.querySelectorAll('#list .row').length + ' ' + document.body.dataset.move + ' ' + document.querySelector('#list .row.on').dataset.move`) === `${ih.n} roll roll`);
+  check('In-hand states the turns of the run as the file has them', await ev(`document.getElementById('turns').textContent + ' ' + document.getElementById('belongs').textContent`) === `${rolled.turned.toFixed(2)} passes the entry checks`);
+  check('In-hand stops at the time of the address: the film, the clock and the turns so far', await ev(`(() => { const film = document.getElementById('film'); return film.paused && Math.abs(film.currentTime - 5) < 0.05 && document.getElementById('clock').textContent === '5.00 s'; })()`)
+        && await ev(`document.getElementById('turns-now').textContent`) === rolled.turns[Math.round(5 / ih.step)].toFixed(2), await ev(`document.getElementById('clock').textContent + ' ' + document.getElementById('turns-now').textContent`));
+  check('In-hand shows the whole controller: one cell per byte and one gauge per joint', await ev(`document.querySelectorAll('#bytes b').length + ' ' + document.querySelectorAll('#bytes s').length`) === `${rolled.bytes} ${rolled.bytes / 3}`);
+  await ev(`document.getElementById('play').click()`);
+  await sleep(1500);
+  check('In-hand plays the film and the chart on one clock', await ev(`(() => { const t = parseFloat(document.getElementById('clock').textContent), film = document.getElementById('film'); return t > 5.5 && !film.paused && Math.abs(film.currentTime - t) < 0.3; })()`),
+        await ev(`document.getElementById('clock').textContent + ' ' + document.getElementById('film').currentTime.toFixed(2)`));
+  await ev(`document.getElementById('play').click()`);
+  await ev(`document.querySelector('#list [data-move="knob"]').click()`);
+  check('In-hand opens another move with its own film and measurements', await waitFor(`document.body.dataset.move === 'knob' && document.body.dataset.film === 'shown' && document.getElementById('film').src.endsWith('/assets/physics/inhand-knob.mp4')`, 20000)
+        && await ev(`document.getElementById('turns').textContent + ' ' + document.querySelectorAll('#sweeps .strip').length + ' ' + new URL(location.href).searchParams.get('move')`) === `${ih.moves.find(m => m.id === 'knob').turned.toFixed(2)} 3 knob`);
+  check('In-hand says that it is a simulation and what is assumed', /^SIMULATION/.test(await ev(`document.querySelector('#view .tagline').textContent`)) && await ev(`document.querySelectorAll('#result details.fold li').length`) >= 5
+        && /Nothing here was run on a CyberDex hand/.test(await ev(`document.querySelector('#result details.fold li').textContent`)));
+  check('In-hand shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
+  await sleep(600);
+  await shot('flow_inhand');  await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
   const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));
   check('memory holds the procedures and the chain of the steps, with no broken deposit', mem.c === 4 && mem.p === 0, JSON.stringify(mem));

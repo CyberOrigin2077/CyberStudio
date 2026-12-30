@@ -5,6 +5,7 @@
     python tools/physics/inhand.py cube --search      # find its controller again (about two hours with 5 processes)
     python tools/physics/inhand.py cube --refine      # run the last stage of the search again, from the committed controller
     python tools/physics/inhand.py cube --film cube.mp4    # film it (needs ffmpeg)
+    python tools/physics/inhand.py --page             # write what the screen at /inhand shows (needs ffmpeg)
 
 A move is a piece, a hand pose and an axis to turn the piece about (`MOVES`). Every finger joint is sent
 
@@ -27,7 +28,8 @@ What this is not: the servo gains and joint ranges of the hand model are placeho
 is ideal, the mass and friction of every piece are assumed, and nothing here was run on a real hand. The 63 numbers
 of a move fit its scene.
 
-Needs mujoco (4.x) and numpy. Nothing in the `cyberstudio` package imports this.
+Needs mujoco (4.x) and numpy. Nothing in the `cyberstudio` package imports this: the screen at /inhand reads the
+files that `--page` writes.
 """
 from __future__ import annotations
 
@@ -48,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rig import HAND, PALM_DOWN, SIDE, Rig, quat_axis  # noqa: E402
 
 CONTROLLERS = HAND / "inhand"
+PAGE = Path(__file__).resolve().parents[2] / "cyberstudio" / "web" / "assets" / "physics"      # the files of the screen at /inhand
 SCHEMA = "cyberstudio.inhand/v1"
 PALM_UP = quat_axis([1, 0, 0], -np.pi / 2)        # hand model frame: fingers +x, palm -y
 HAND_POS = (0.0, 0.0, 0.2)
@@ -133,6 +136,8 @@ class Move:
     air: float = 20.0                             # what the search charges for a run spent entirely without contact
     frictions: tuple = (0.8, MU, 1.4)             # of the last stage of the search
     camera: tuple = ((0.076, -0.017, 0.231), 0.33, 152, -42)     # lookat, distance, azimuth, elevation
+    title: str = ""                               # the name of the move on the screen
+    what: str = ""                                # the piece, in words
 
     @property
     def controller(self):
@@ -140,12 +145,15 @@ class Move:
 
 
 MOVES = {m.name: m for m in (
-    Move("spin", "a ball resting on the open hand turns about the vertical", ball, frictions=(0.5, 0.8, MU)),
-    Move("cube", "a cube lying on the open hand turns about the vertical and stays on the same face", cube, lean=20.0),
+    Move("spin", "a ball resting on the open hand turns about the vertical", ball, frictions=(0.5, 0.8, MU),
+         title="Spin a ball", what="a ball 76 mm across, 63 g"),
+    Move("cube", "a cube lying on the open hand turns about the vertical and stays on the same face", cube, lean=20.0,
+         title="Turn a cube", what="a cube of 50 mm, 75 g"),
     Move("roll", "a rod lying across the curled fingers turns about its own length and keeps pointing the same way", rod,
-         frame="body", cradle=0.3, guess=0.3, either=True, lean=20.0),
+         frame="body", cradle=0.3, guess=0.3, either=True, lean=20.0, title="Roll a rod", what="a rod 28 mm thick and 110 mm long, 40 g"),
     Move("knob", "a knob on a panel under the hand turns against the friction of its bearing", knob, hand_quat=tuple(PALM_DOWN),
-         guess=0.4, air=0.0, camera=((0.1, 0.0, 0.16), 0.38, 150, -20)),
+         guess=0.4, air=0.0, camera=((0.1, 0.0, 0.16), 0.38, 150, -20), title="Turn a knob",
+         what=f"a knob 60 mm across on a bearing with {KNOB_DRAG} N m of dry friction"),
 )}
 
 
@@ -225,7 +233,8 @@ def command(weights, t, omega=OMEGA):
 
 
 def rollout(scene, weights, seconds=SECONDS, offset=(0.0, 0.0, 0.0), omega=OMEGA, on_step=None):
-    """Run the controller from the piece at rest. Returns what happened to the piece."""
+    """Run the controller from the piece at rest. Returns what happened to the piece. `on_step` is called after
+    every step with its number, the turns about the axis so far and the lean of the axis in degrees."""
     m, d = scene.m, scene.d
     scene.reset(offset)
     start = d.xpos[scene.piece].copy()
@@ -253,9 +262,10 @@ def rollout(scene, weights, seconds=SECONDS, offset=(0.0, 0.0, 0.0), omega=OMEGA
         touching += on_piece
         saturated += int(np.sum(np.abs(d.actuator_force) >= m.actuator_forcerange[:, 1] - 1e-9))
         far = max(far, float(np.linalg.norm(d.xpos[scene.piece] - start)))
-        straight = min(straight, float(upright @ (d.xmat[scene.piece].reshape(3, 3) @ scene.in_piece)))
+        cosine = float(upright @ (d.xmat[scene.piece].reshape(3, 3) @ scene.in_piece))
+        straight = min(straight, cosine)
         if on_step is not None:
-            on_step(k)
+            on_step(k, float(turn @ scene.axis) / (2 * np.pi), float(np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0)))))
         if far > OUT_OF_HAND or not np.isfinite(d.qpos).all():
             lost = d.time
             break
@@ -481,26 +491,75 @@ def search(move, generations=300, popsize=48, seed=0, workers=None, start=None, 
 
 
 # --------------------------------------------------------------------------------------------- film
-def film(move, weights, omega, path, seconds=10.0, fps=30, size=(960, 720), mu=MU):
+def frame_steps(scene, fps):
+    """Simulation steps between two frames of a film."""
+    return max(1, int(round(1 / (fps * scene.m.opt.timestep))))
+
+
+def film(move, weights, omega, path, seconds=10.0, fps=30, size=(960, 720), mu=MU, track=None, crf=20):
+    """Films a run. `track` is a list that gets the turns and the lean of the piece at every frame."""
     scene = Scene(move, mu)
     scene.m.vis.global_.offwidth, scene.m.vis.global_.offheight = size
     renderer = mj.Renderer(scene.m, size[1], size[0])
     cam = mj.MjvCamera()
     cam.lookat[:], cam.distance, cam.azimuth, cam.elevation = move.camera
+    every = frame_steps(scene, fps)
+    rate = 1 / (every * scene.m.opt.timestep)          # a frame is a whole number of steps: the film runs at the speed of the run
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
-                           "-r", str(fps), "-i", "-", "-pix_fmt", "yuv420p", "-crf", "20", str(path)], stdin=subprocess.PIPE)
-    every = int(round(1 / (fps * scene.m.opt.timestep)))
+                           "-r", f"{rate:.6f}", "-i", "-", "-pix_fmt", "yuv420p", "-crf", str(crf), "-g", "15", "-movflags", "+faststart", str(path)],
+                          stdin=subprocess.PIPE)       # a key frame every half second, so that a screen can seek
 
-    def frame(k):
+    def frame(k, turns, lean):
         if k % every == 0:
             renderer.update_scene(scene.d, cam)
             ff.stdin.write(renderer.render().tobytes())
+            if track is not None:
+                track.append((turns, lean))
 
     result = rollout(scene, weights, seconds, omega=omega, on_step=frame)
     ff.stdin.close()
     ff.wait()
     renderer.close()
     return result
+
+
+# --------------------------------------------------------------------------------------------- the screen at /inhand
+def page(out=PAGE, fps=30, size=(800, 600)):
+    """Writes what the screen at /inhand shows: for every move its bytes, its report, a film of the 20 s that are
+    measured, and the turn and the lean of the piece at every frame of that film."""
+    moves = []
+    for move in MOVES.values():
+        scene = Scene(move)
+        weights, omega = load(scene)
+        report = measure(move, weights, omega)
+        name = f"inhand-{move.name}"
+        track = []
+        run = film(move, weights, omega, out / f"{name}.mp4", SECONDS, fps, size, track=track, crf=26)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "6", "-i", str(out / f"{name}.mp4"), "-frames:v", "1", "-q:v", "5",
+                        str(out / f"{name}.jpg")], check=True)
+        assert abs(run["turns"] - report["nominal"]["turns"]) < 1e-9, "the film is not the run that was measured"
+        sense = -1.0 if move.either and run["turns"] < 0 else 1.0       # the screen counts turns in the sense the piece went
+        shown = lambda r: {**{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}, "turned": round(sense * r["turns"], 2)}
+        report = {**{k: v for k, v in report.items() if k not in ("move", "about")},
+                  "nominal": shown(report["nominal"]),
+                  "random_starts": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in report["random_starts"].items()},
+                  **{key: {cond: shown(r) for cond, r in report[key].items()} for key in ("friction", "growth_mm", "servo_gain", "tilt") if key in report}}
+        moves.append({"id": move.name, "title": move.title, "about": move.about, "piece": move.what, "lean_limit_deg": move.lean,
+                      "held_by_the_world": not scene.free, "controller": f"tools/physics/cyberdex/inhand/{move.name}.json",
+                      "bytes": to_bytes(scene, weights).hex(), "weights": [[round(float(v), 5) for v in row] for row in weights],
+                      "media": {"film": f"{name}.mp4", "poster": f"{name}.jpg", "width": size[0], "height": size[1], "frames": len(track)},
+                      "tracks": {"turns": [round(sense * t, 3) for t, _ in track], "lean_deg": [round(a, 1) for _, a in track]},
+                      "report": report})
+        print(f"{name}.mp4: {len(track)} frames, {moves[-1]['report']['nominal']['turned']} turns, {(out / (name + '.mp4')).stat().st_size / 1e6:.1f} MB")
+    scene = Scene(MOVES["spin"])
+    doc = {"version": 1, "seconds": SECONDS, "omega": OMEGA, "amplitude": AMPLITUDE, "simulator": f"MuJoCo {mj.__version__}",
+           "step_s": round(frame_steps(scene, fps) * scene.m.opt.timestep, 6),      # between two frames of a film, and two values of a track
+           "entry": {"min_turns": MIN_TURNS, "starts": ENTRY["starts"], "spread_mm": SPREAD * 1000, "friction": list(ENTRY["friction"])},
+           "joints": scene.names, "lo": [round(float(v), 5) for v in scene.lo], "hi": [round(float(v), 5) for v in scene.hi],
+           "moves": moves}
+    (out / "inhand.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"inhand.json: {len(moves)} moves, {sum(m['report']['belongs'] for m in moves)} pass the entry checks")
+    return doc
 
 
 def main(argv=None):
@@ -513,7 +572,10 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, help="processes of the search (default: every core)")
     ap.add_argument("--film", metavar="MP4", help="film the controller of the move")
     ap.add_argument("--json", action="store_true", help="print the measurements as JSON")
+    ap.add_argument("--page", action="store_true", help="write the files of the screen at /inhand: one film per move and inhand.json")
     a = ap.parse_args(argv)
+    if a.page:
+        return 0 if all(m["report"]["belongs"] for m in page()["moves"]) else 1
     if (a.search or a.refine or a.film) and not a.move:
         ap.error("--search, --refine and --film need a move")
     if a.search or a.refine:

@@ -12,7 +12,7 @@ A policy trained in simulation is only as good as the simulation's physics: it l
 
 | Takes in | Hands on | Screens | Today |
 |---|---|---|---|
-| The motion on CyberDex, the glove signal, and the scenes with their objects | Fitted parameters for CyberMimic, a ledger of every value with its origin, and a matrix of which grasps work | `/pinch`, `/fit`, `/slide`, `/physics`, `/attributes`, `/measure`, `/play` | Fingertip friction fitted from 0.3 to at least 0.7, in simulation |
+| The motion on CyberDex, the glove signal, and the scenes with their objects | Fitted parameters for CyberMimic, a ledger of every value with its origin, and a matrix of which grasps work | `/pinch`, `/fit`, `/slide`, `/physics`, `/attributes`, `/inhand`, `/measure`, `/play` | Fingertip friction fitted from 0.3 to at least 0.7, in simulation |
 
 > [!NOTE]
 > **Without it,** a policy can pass in a simulation whose numbers nobody has asked about.

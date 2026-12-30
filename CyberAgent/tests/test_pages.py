@@ -66,7 +66,7 @@ class CopyTests(unittest.TestCase):
     def test_every_screen_of_the_flow_is_a_folder_and_the_practice_screens_are_left_out(self):
         routes = pages.routes()
         self.assertEqual(self.count["screens"], len(routes))
-        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/mimic", "/measure", "/memory", "/play", "/try"):
+        for route in ("/", "/data", "/scene", "/scribe", "/pinch", "/fit", "/slide", "/physics", "/physics/recordings", "/attributes", "/inhand", "/mimic", "/measure", "/memory", "/play", "/try"):
             self.assertIn(route, routes)
             html = (self.out / route.strip("/") / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count("const BASE = '/CyberStudio', EVENTS = '';"), 1, route)

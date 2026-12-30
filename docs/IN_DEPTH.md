@@ -15,7 +15,7 @@ This is the long form of the [README](../README.md): every module, every screen 
 - [The modules in depth](#the-modules-in-depth)
   - [CyberData](#cyberdata-the-recording-and-its-room): the recording and its room
   - [CyberScribe](#cyberscribe-annotate-cut-by-touch-move-onto-cyberdex): annotate, cut by touch, move onto CyberDex
-  - [CyberPhysics](#cyberphysics-learn-the-physical-parameters): [Pinch](#pinch-the-measure-of-the-module) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Play](#play-the-physics-level) · [Plate slide](#plate-slide-the-same-method-on-an-object) · [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Attributes](#attributes-which-ways-of-taking-an-object-work) · [Diag](#diag-material-probes)
+  - [CyberPhysics](#cyberphysics-learn-the-physical-parameters): [Pinch](#pinch-the-measure-of-the-module) · [Friction fit](#friction-fit-one-parameter-from-one-recording) · [Play](#play-the-physics-level) · [Plate slide](#plate-slide-the-same-method-on-an-object) · [Objects](#objects-ten-interactive-scenes-and-a-ledger-of-every-value) · [Attributes](#attributes-which-ways-of-taking-an-object-work) · [In-hand](#in-hand-four-moves-from-63-bytes-each) · [Diag](#diag-material-probes)
   - [CyberMimic](#cybermimic-learn-a-policy-for-each-step): [Hands](#hands-22-steps-one-policy-each) · [Chain](#chain-the-person-and-the-hands-on-one-clock) · [Whole body](#whole-body-a-planned-control-not-a-policy) · [the training code](#the-training-code)
   - [CyberMemory](#cybermemory-keep-what-was-learned): what the runs left behind
   - [Deploy](#deploy-the-step-everything-is-built-for): the last step, not built yet
@@ -445,7 +445,7 @@ PYTHONPATH=. python run.py --ego <ego_full.mp4> --video   # load, annotate, reta
 
 ### CyberPhysics: learn the physical parameters
 
-A policy trained in simulation is only as good as the simulation's physics. CyberPhysics asks one question of every value the simulation uses: where does it come from? It answers it in four views. **Pinch** measures the simulation against one recorded grasp. **Objects** lets you handle ten scenes and lists every value behind them. **Attributes** tries named grasps on every object. **Diag** probes materials against numbers known before the run. Three more pages open from them: **Friction fit** and **Play** from Pinch, and **Plate slide** from Objects.
+A policy trained in simulation is only as good as the simulation's physics. CyberPhysics asks one question of every value the simulation uses: where does it come from? It answers it in four views. **Pinch** measures the simulation against one recorded grasp. **Objects** lets you handle ten scenes and lists every value behind them. **Attributes** tries named grasps on every object. **Diag** probes materials against numbers known before the run. A fifth view, **In-hand**, is about the hand and not about a value: four moves that turn a piece the hand already holds, with no feedback, in simulation. Three more pages open from the views: **Friction fit** and **Play** from Pinch, and **Plate slide** from Objects.
 
 #### Pinch: the measure of the module
 
@@ -713,6 +713,37 @@ The same over HTTP: `GET /api/attributes/pick`, and `POST /api/attributes/cell` 
 > - **One layer, one hand, sixteen objects.** Placing, object on object and two hands are not in yet, and no skill is deposited from a cell.
 > - The same cell gives the same counts every time on one machine. Whether another processor or MuJoCo version does has not been checked. The matrix carries a hash of the code and files that made it, and the command and the screen say when a copy differs from it.
 
+#### In-hand: four moves from 63 bytes each
+
+Four moves in which one CyberDex hand turns a piece it already holds: a ball and a cube on the open hand, a rod across the curled fingers, and a knob on a panel. Every finger joint is sent `offset + a·sin(ωt) + b·cos(ωt)` with one frequency for the whole hand. That is three numbers per joint, one byte each, 63 bytes per move, and nothing is fed back.
+
+![In-hand: the film of the run that is measured, the 63 bytes of its controller, the turns and the joint targets on one clock, and where the move stops working](readme/inhand.jpg)
+
+The screen plays the 20 s run that is measured. The film, the bytes with what each joint is sent at that moment, the turns of the piece and the lean of its axis run on one clock. The pane on the right lists the entry checks and the conditions under which the move stops working.
+
+| Move | What turns | Turns in 20 s | Where it stops working |
+|---|---|---|---|
+| Spin a ball | a 76 mm ball on the open hand, about the vertical | 13.95 | friction 0.4, a ball 3 mm smaller, the palm tilted 5 degrees toward the fingertips or 10 degrees toward the wrist |
+| Turn a cube | a 50 mm cube on the open hand, about the vertical, on the same face | 3.25 | friction 0.5 and below and a cube 2 mm smaller: the cube stays but hardly turns |
+| Roll a rod | a rod 28 mm thick across the curled fingers, about its own length | 22.00 | a rod 1 mm smaller, the palm tilted 5 degrees toward the wrist or toward the fingertips |
+| Turn a knob | a 60 mm knob on a panel, against 0.03 N m of friction in its bearing | 11.06 | nowhere in the conditions measured |
+
+A move gets in when, from the piece at rest, from 10 random starts within 3 mm, and at friction 0.9, 1.1 and 1.3, a run of 20 s keeps the piece and turns it at least twice. The cube and the rod must also keep their axis within 20 degrees of where it started.
+
+```bash
+cd CyberAgent/tools/physics
+python inhand.py                  # measure every committed controller, fail if one does not pass
+python inhand.py roll --search    # find the controller of a move again with CMA-ES, about two hours
+python inhand.py --page           # write the films and the file of the screen again (needs ffmpeg)
+```
+
+> **Limits**
+> - **In simulation.** Nothing here was run on a CyberDex hand.
+> - **The servo gains and the joint ranges of the hand model are placeholders**, and the wrist is ideal.
+> - **The mass and the friction of every piece are assumed.**
+> - **Open loop.** The controller reads no joint angle, no touch and no camera, so it cannot bring back a piece that has moved away.
+> - **The 63 numbers fit their scene.** They were found by CMA-ES on this simulator. A new search gives a controller of the same kind, not the same bytes.
+> - The sphere rotation, the form of the controller and the measures follow [revo3-heuristic-learning](https://github.com/DavidLXu/revo3-heuristic-learning) (MIT), which spins a ball on another hand. None of its code or models is used.
 #### Diag: material probes
 
 Ten recorded probes in which one CyberDex hand touches rigid and soft matter. The page draws the hand, the objects, every contact force as an arrow with its friction cone, how far each point of a soft body has moved, and the forces over time.
@@ -748,8 +779,8 @@ The tests fail if any check in the committed recordings did not pass.
 > - The material values are typical handbook values, not measurements on our objects. The foam slice is marked assumed.
 > - The probes are a fixed script, not a learned policy. The wrist is an ideal scripted rig, and the finger servo gains are placeholders.
 
-**Screens:** Pinch `/pinch` ([live](https://cyberorigin2077.github.io/CyberStudio/pinch/)) · Friction fit `/fit` ([live](https://cyberorigin2077.github.io/CyberStudio/fit/)) · Play `/play` ([live](https://cyberorigin2077.github.io/CyberStudio/play/)) · Plate slide `/slide` ([live](https://cyberorigin2077.github.io/CyberStudio/slide/)) · Objects `/physics/recordings` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/)) · Attributes `/attributes` ([live](https://cyberorigin2077.github.io/CyberStudio/attributes/)) · Diag `/physics` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/))<br>
-**Code:** [`tools/pipeline/simenv.py`](../CyberAgent/tools/pipeline/simenv.py), [`twin.py`](../CyberAgent/tools/pipeline/twin.py) and [`identify.py`](../CyberAgent/tools/pipeline/identify.py) for the pinch and its fit; [`cyberstudio/play/`](../CyberAgent/cyberstudio/play/) for the level; [`cyberstudio/attributes/`](../CyberAgent/cyberstudio/attributes/) and [`tools/attributes/build.py`](../CyberAgent/tools/attributes/build.py) for the matrix; [`tools/physics/`](../CyberAgent/tools/physics/) for the probes, the materials, the hand model and the plate study; [`cyberstudio/web/assets/physics/live/`](../CyberAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
+**Screens:** Pinch `/pinch` ([live](https://cyberorigin2077.github.io/CyberStudio/pinch/)) · Friction fit `/fit` ([live](https://cyberorigin2077.github.io/CyberStudio/fit/)) · Play `/play` ([live](https://cyberorigin2077.github.io/CyberStudio/play/)) · Plate slide `/slide` ([live](https://cyberorigin2077.github.io/CyberStudio/slide/)) · Objects `/physics/recordings` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/recordings/)) · Attributes `/attributes` ([live](https://cyberorigin2077.github.io/CyberStudio/attributes/)) · In-hand `/inhand` ([live](https://cyberorigin2077.github.io/CyberStudio/inhand/)) · Diag `/physics` ([live](https://cyberorigin2077.github.io/CyberStudio/physics/))<br>
+**Code:** [`tools/pipeline/simenv.py`](../CyberAgent/tools/pipeline/simenv.py), [`twin.py`](../CyberAgent/tools/pipeline/twin.py) and [`identify.py`](../CyberAgent/tools/pipeline/identify.py) for the pinch and its fit; [`cyberstudio/play/`](../CyberAgent/cyberstudio/play/) for the level; [`cyberstudio/attributes/`](../CyberAgent/cyberstudio/attributes/) and [`tools/attributes/build.py`](../CyberAgent/tools/attributes/build.py) for the matrix; [`tools/physics/`](../CyberAgent/tools/physics/) for the probes, the materials, the hand model, the plate study and the in-hand moves; [`cyberstudio/web/assets/physics/live/`](../CyberAgent/cyberstudio/web/assets/physics/live/) for the interactive scenes
 
 ### CyberMimic: learn a policy for each step
 

@@ -24,7 +24,7 @@ CyberStudio is a flow. A recording of a person comes in at one end, and what was
 [CyberPhysics](cyberphysics.md)  Physics before policy
   Takes in  The motion on CyberDex, the glove signal, and the scenes with their objects
   Hands on  Fitted parameters for CyberMimic, a ledger of every value with its origin, and a matrix of which grasps work
-  Screens  `/pinch`, `/fit`, `/slide`, `/physics`, `/attributes`, `/measure`
+  Screens  `/pinch`, `/fit`, `/slide`, `/physics`, `/attributes`, `/inhand`, `/measure`
   Today  Fingertip friction fitted from 0.3 to at least 0.7, in simulation
 [CyberMimic](cybermimic.md)  One step, one policy
   Takes in  The 22 steps as references, and the parameters CyberPhysics fitted
