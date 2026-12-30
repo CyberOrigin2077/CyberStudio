@@ -1,0 +1,136 @@
+/* Interaction studies use the same controls and palette as the Objects viewer. */
+.exhibit .actions #studiesButton,
+html[data-phys-pane="recordings"] .object-tools .actions button#studiesButton {
+  width:auto; height:32px; gap:7px; padding:0 10px; border:1px solid var(--ac-line);
+  border-radius:8px; color:var(--ac-hi); background:var(--ac-soft); font-size:12px;
+}
+#studiesButton sup {font:500 11px var(--mono); line-height:1}
+.exhibit #catalogStudies {
+  flex:none; margin:0 26px 17px; padding:0 13px; height:40px;
+  border:1px solid var(--line); border-radius:9px; color:var(--ac-hi);
+}
+#studySamples {margin-left:auto; display:flex; gap:4px}
+#studySamples .study-photo {width:42px; height:28px; border-radius:5px; font-size:0}
+#studyMatches {font:500 12px var(--mono); min-width:3ch}
+#catalogStudies:not([hidden])~#empty {display:none}
+@media(max-width:530px) {#studySamples .study-photo {display:none}}
+.exhibit #catalogStudies:hover, .exhibit .actions #studiesButton:hover {background:var(--fill-2); border-color:var(--ac-hi)}
+#studies {
+  --g:clamp(16px,2.2vw,30px); --gap:clamp(12px,1.2vw,19px);
+  width:min(1180px,95vw); max-width:100%; height:min(864px,91dvh); max-height:100%;
+  margin:auto; padding:0; border:1px solid var(--hair-2); border-radius:20px;
+  color:var(--ink); background:var(--face); box-shadow:0 35px 120px #0009;
+  overflow:hidden; overscroll-behavior:contain;
+}
+#studies[open] {display:flex; flex-direction:column}
+#studies::backdrop {background:#020604b8; backdrop-filter:blur(12px)}
+#studies :is(.study-head,#studyFilters,.study-controls) {display:flex; align-items:center; gap:12px; flex:none}
+#studies .study-head {padding:22px var(--g) 18px}
+#studiesTitle {font:560 clamp(21px,2vw,29px)/1.2 var(--sans); letter-spacing:-.045em}
+#studies :is(a,button) {display:inline-flex; align-items:center; gap:7px; border-radius:8px}
+#studies :is(button,#studyBundle) {height:34px; font-size:13px}
+#studies #studyClose, #studies .study-controls button {width:34px; flex:none; border:1px solid var(--line); border-radius:50%}
+#studies #studyBack {font-size:15px}
+#studies #studyBundle {margin-left:auto; color:var(--ac-hi); white-space:nowrap; padding:0 9px}
+#studies #studyBundle[hidden]+button {margin-left:auto}
+#studies :is(button:enabled,#studyBundle):hover {background:var(--fill-2)}
+#studies button:disabled {opacity:.35}
+#studyFilters {margin:0 var(--g) 20px}
+#studyFilters :is(label,select) {
+  display:flex; align-items:center; min-width:0; height:42px; padding:0 13px; gap:10px;
+  background:var(--well); color:var(--ink-2); border:1px solid var(--line); border-radius:9px; font-size:13px;
+}
+#studyFilters label {flex:1}
+#studyFilters select {max-width:min(32%,280px); text-overflow:ellipsis}
+#studyFilters :is(label,select):focus-within {border-color:var(--ac-line)}
+#studyQuery {width:100%; height:100%; padding:0; border:0; outline:0; background:transparent; color:var(--ink); font:450 14px var(--sans)}
+#studyQuery::placeholder {color:var(--ink-4)}
+#studies output {font:500 12px var(--mono); color:var(--ink-3); text-align:center; min-width:7ch}
+#studyGrid, #studyDetail {min-height:0; overflow:auto; overscroll-behavior:contain; padding:3px var(--g) var(--g); align-content:start}
+#studyGrid {display:grid; grid-auto-rows:max-content; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap)}
+#studies .study-card {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:start; gap:0;
+  min-width:0; overflow:hidden; border-radius:13px; border:1px solid var(--line); background:var(--face-2);
+}
+#studies .study-card:hover {border-color:var(--ac-line); background:var(--fill-2)}
+.study-photo {
+  overflow:hidden; background:var(--well); color:var(--sub); font:450 13px var(--sans);
+  display:grid; place-items:center; width:100%; flex:none; aspect-ratio:3/2;
+}
+.study-photo img {width:100%; height:100%; min-height:0; min-width:0; object-fit:cover}
+.study-card>div+div {padding:15px; display:flex; flex-direction:column; flex:1 0 auto; gap:7px; min-width:0}
+#studyKind, .study-card small {
+  color:var(--ac-hi); font:500 10px/1.4 var(--mono); text-transform:uppercase;
+  letter-spacing:.075em; overflow-wrap:anywhere;
+}
+.study-card strong {font:560 16px/1.27 var(--sans); letter-spacing:-.025em; padding-bottom:7px; overflow-wrap:anywhere}
+.study-card span {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px; margin-top:auto; padding-top:11px;
+  border-top:1px solid var(--line); color:var(--sub); font-size:12px; overflow-wrap:anywhere;
+}
+.study-card b {margin-left:auto; font:500 12px/1.4 var(--mono); color:var(--ink)}
+#studyEmpty {margin:auto; color:var(--sub); font-size:14px}
+#studyEmpty #studyClear {color:var(--ac-hi); padding-inline:8px}
+#studyDetail {
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+  gap:clamp(22px,3vw,50px); border-top:1px solid var(--line); padding-top:var(--g);
+}
+.study-media {align-self:start; position:sticky; top:0}
+#studyImage .study-photo {aspect-ratio:3/2; max-height:min(56dvh,514px); min-height:108px; border-radius:13px; border:1px solid var(--line)}
+#studyImage img {object-fit:contain}
+.study-controls {margin-top:16px; justify-content:center}
+#studyName {font:560 clamp(26px,2.5vw,38px)/1.12 var(--sans); letter-spacing:-.043em; margin:10px 0 12px; outline:0; overflow-wrap:anywhere}
+#studyDescription,#studyNotes {font-size:14px; color:var(--ink-2); line-height:1.6; overflow-wrap:anywhere}
+#studies #studyFile {margin:19px 0 12px; padding:0 16px; min-height:40px; font:600 13px var(--sans); background:var(--ac-hi); color:var(--ac-ink)}
+#studies #studyFile:hover {background:#9bf7c5}
+#studyFile small {margin-left:4px; font:500 11px var(--mono)}
+#studyMetrics>div {display:flex; justify-content:space-between; align-items:baseline; gap:14px; border-bottom:1px solid var(--line); padding:14px 0; overflow-wrap:anywhere}
+#studyMetrics dt {font-size:14px; line-height:1.4; color:var(--ink)}
+#studyMetrics small {display:block; font-size:12px; line-height:1.5; color:var(--sub); margin-top:4px}
+#studyMetrics dd {font:500 15px/1.4 var(--mono); text-align:right; flex:none; max-width:52%; color:var(--ink)}
+#studyNotes {margin-top:20px; color:var(--sub); font-size:13px; white-space:pre-line}
+@media(min-width:850px) and (prefers-reduced-motion:no-preference) {
+  .study-card img {transition:transform .25s ease-out}
+  .study-card:hover img {transform:scale(1.035)}
+}
+@media(max-width:1080px) {
+  #studyGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #studiesButton sup {display:none}
+}
+@media(max-width:960px) {
+  .exhibit .actions #studiesButton, html[data-phys-pane="recordings"] .object-tools .actions button#studiesButton {padding-inline:6px}
+  #studiesButton i {display:none}
+}
+@media(max-width:790px) {
+  #studyGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #studyDetail {grid-template-columns:minmax(0,1fr)}
+  .study-media {position:static}
+  #studyImage .study-photo {max-height:38dvh}
+  #studies .study-head {gap:6px; padding-block:16px}
+  #studies #studyBundle {font-size:12px; padding-inline:4px}
+  .exhibit #catalogStudies {margin-inline:18px}
+}
+@media(max-width:580px) {
+  #studies {width:100vw; height:100dvh; border-radius:0; border:0}
+  #studies #studyFilters {display:grid; grid-template-columns:1fr auto; gap:8px; margin-bottom:12px}
+  #studyFilters label {grid-column:1/-1}
+  #studyFilters select {max-width:100%; width:100%; height:36px}
+  #studyQuery {font-size:16px}
+  #studyQuery::placeholder {font-size:13px}
+  #studies #studyBundle i {display:none}
+  #studiesTitle {font-size:clamp(17px,5vw,20px)}
+  .study-card>div+div {padding:11px}
+  .study-card strong {font-size:14px}
+  .study-card small {font-size:9px}
+  .study-card span,.study-card b {font-size:11px}
+  .study-controls {margin-top:10px}
+  #studies #studyFile {width:100%; justify-content:center}
+  .exhibit .mast .actions #studiesButton {display:none}
+  html[data-phys-pane="recordings"] .object-tools .actions button#studiesButton {padding:0 8px; font-size:11px}
+  html[data-phys-pane="recordings"] .object-tools:has(#objectChallenges[data-available=true]) #studiesButton span {display:none}
+  html[data-phys-pane="recordings"] .object-tools:has(#objectChallenges[data-available=true]) #studiesButton i {display:inline-flex}
+}
+@media(max-width:365px) {
+  #studies {--g:12px; --gap:9px}
+  #studyGrid {grid-template-columns:minmax(0,1fr)}
+}

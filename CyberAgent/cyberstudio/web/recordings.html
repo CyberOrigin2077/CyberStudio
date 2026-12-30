@@ -22,6 +22,7 @@
 <script src="/assets/locale-estimates.js"></script>
 <link rel="stylesheet" href="/assets/physics-pane.css">
 <link rel="stylesheet" href="/assets/physics/live/viewer.css">
+<link rel="stylesheet" href="/assets/physics/live/interaction-studies.css">
 </head>
 <!-- Remove data-preview-recording to restore the task simulation and parameter tabs. -->
 <body class="exhibit" data-preview-recording>
@@ -280,8 +281,47 @@
 <dialog id="catalog" aria-labelledby="catalogTitle">
   <div class="guideTop"><h2 id="catalogTitle">Choose a model</h2><button id="closeCatalog" aria-label="Close object library"><i data-icon="x"></i></button></div>
   <div class="searchField"><i data-icon="search"></i><input id="filter" type="search" autocomplete="off" placeholder="Search by object or material" aria-label="Search objects"><output id="matches" for="filter"></output></div>
+  <button id="catalogStudies" hidden aria-haspopup="dialog" aria-controls="studies">
+    <i data-icon="motion"></i> <span>Interaction studies</span><span id="studySamples" aria-hidden="true"></span><output id="studyMatches" for="filter"></output><i data-icon="next"></i>
+  </button>
   <nav id="gallery" aria-label="All objects"></nav>
   <p id="empty" hidden>No matching objects. Try another name or material.</p>
+</dialog>
+<button id="studiesButton" hidden aria-haspopup="dialog" aria-controls="studies" title="Interaction studies" aria-label="Interaction studies">
+  <i data-icon="motion"></i><span>Studies</span><sup></sup>
+</button>
+<dialog id="studies" aria-labelledby="studiesTitle" lang="en" translate="no">
+  <div class="study-head">
+    <h2 id="studiesTitle">Interaction studies</h2>
+    <button id="studyBack" hidden><i data-icon="prev"></i>All studies</button>
+    <a id="studyBundle" download hidden><i data-icon="download"></i> Download all</a>
+    <button id="studyClose" aria-label="Close studies"><i data-icon="x"></i></button>
+  </div>
+  <div id="studyFilters">
+    <label><i data-icon="search"></i><input type="search" id="studyQuery" placeholder="Search objects, actions or parameters" aria-label="Search interaction studies" autocomplete="off"></label>
+    <select id="studyCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+    <output id="studyCount" for="studyQuery studyCategory"></output>
+  </div>
+  <div id="studyGrid"></div>
+  <p id="studyEmpty" hidden role="status">No matching studies. <button id="studyClear">Clear filters</button></p>
+  <article id="studyDetail" hidden aria-labelledby="studyName">
+    <div class="study-media">
+      <div id="studyImage"></div>
+      <div class="study-controls">
+        <button id="studyPrev" aria-label="Previous study"><i data-icon="prev"></i></button>
+        <output id="studyPosition"></output>
+        <button id="studyNext" aria-label="Next study"><i data-icon="next"></i></button>
+      </div>
+    </div>
+    <div class="study-spec">
+      <span id="studyKind"></span>
+      <h3 id="studyName" tabindex="-1"></h3>
+      <p id="studyDescription"></p>
+      <a id="studyFile" download><i data-icon="download"></i> Download parameters <small>JSON</small></a>
+      <dl id="studyMetrics"></dl>
+      <p id="studyNotes"></p>
+    </div>
+  </article>
 </dialog>
 <dialog id="guide">
   <div class="guideTop"><h2>Controls</h2><button id="dismiss" aria-label="Close controls"><i data-icon="x"></i></button></div>
@@ -321,5 +361,6 @@
 <script src="/assets/physics/live/benchdata.js"></script>
 <script src="/assets/physics/live/bench.js"></script>
 <script src="/assets/physics/live/lab.js"></script>
+<script src="/assets/physics/live/interaction-studies.js"></script>
 </body>
 </html>

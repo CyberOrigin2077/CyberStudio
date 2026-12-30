@@ -1,0 +1,221 @@
+// A study is a recorded interaction. Several studies can describe the same
+// object, so keep them separate from the model registry and its archive count.
+(async () => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const dialog = $('studies'), opener = $('studiesButton'), grid = $('studyGrid');
+  const query = $('studyQuery'), category = $('studyCategory'), catalog = $('catalog');
+  const requested = () => new URL(location.href).searchParams.get('study');
+  const file = '/assets/physics/live/interaction-studies-v1.json';
+  const make = (tag, text) => {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    return el;
+  };
+  const resource = value => {
+    if (!value) return '';
+    try {
+      const url = new URL(value, new URL(file, location.href));
+      return url.protocol === 'https:' || url.origin === location.origin ? url.href : '';
+    } catch { return ''; }
+  };
+  let data;
+  try {
+    if ($('studyData')) {
+      // The read-only LAN viewer serves a fixed list of static files.
+      data = JSON.parse($('studyData').textContent);
+    } else {
+      const response = await fetch(file);
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      data = await response.json();
+    }
+    if (!Array.isArray(data.items) || !data.items.length) throw Error('No studies');
+  } catch (error) {
+    // An unavailable supplement must not delay or break the original viewer.
+    if (requested()) {
+      $('routeNotice').hidden = false;
+      $('routeNotice').textContent = 'Interaction studies are unavailable. Please reload to try again.';
+    }
+    return;
+  }
+  const items = data.items;
+  const normalize = s => s.toLowerCase().replace(/[-_]/g, ' ');
+  const keywords = items.map(item => normalize([item.id, item.title, item.category,
+    item.description, ...item.metrics.map(m => m.label)].join(' ')));
+  const matches = (text, group = '') => {
+    const words = normalize(text.trim()).split(/\s+/);
+    return items.filter((item, i) => (!group || item.category === group) &&
+      words.every(word => keywords[i].includes(word)));
+  };
+  function linkTo(id) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('study', id);
+    else url.searchParams.delete('study');
+    return url;
+  }
+  // Changing a study should leave the user's model, take and camera untouched.
+  function setRoute(id) {
+    if (requested() !== id) history.replaceState(history.state, '', linkTo(id));
+  }
+  function picture(item, small) {
+    const wrap = make('div');
+    wrap.className = 'study-photo';
+    const image = new Image();
+    image.alt = small ? '' : item.title;
+    image.decoding = 'async';
+    if (small) image.loading = 'lazy';
+    image.onerror = () => { wrap.textContent = 'Preview unavailable'; };
+    const url = /^data:image\/jpeg;base64,/.test(item.preview) ? item.preview : resource(item.preview);
+    if (url) { image.src = url; wrap.append(image); }
+    else image.onerror();
+    return wrap;
+  }
+  function download(anchor, value) {
+    const url = resource(value);
+    anchor.hidden = !url;
+    if (url) anchor.href = url;
+    else anchor.removeAttribute('href');
+  }
+  const measure = m => [m.value, m.unit].filter(v => v != null && v !== '').join(' ');
+  let visible = [], selected = null, lastScroll = 0;
+  const cards = new Map();
+  for (const item of items) {
+    const card = make('a'), copy = make('div'), first = item.metrics[0];
+    card.href = linkTo(item.id);
+    card.className = 'study-card';
+    copy.append(make('small', item.category), make('strong', item.title));
+    if (first) {
+      const line = make('span', first.label);
+      line.append(make('b', measure(first)));
+      copy.append(line);
+    }
+    card.append(picture(item, true), copy);
+    card.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(item);
+    };
+    cards.set(item, card);
+    grid.append(card);
+  }
+  for (const group of [...new Set(items.map(item => item.category))].sort()) {
+    category.add(new Option(group, group));
+  }
+  function filter() {
+    visible = matches(query.value, category.value);
+    for (const [item, card] of cards) card.hidden = !visible.includes(item);
+    $('studyCount').textContent = visible.length + ' / ' + items.length;
+    $('studyEmpty').hidden = !!visible.length;
+    grid.scrollTop = 0;
+  }
+  function mode(detail) {
+    $('studyBack').hidden = $('studyDetail').hidden = !detail;
+    $('studiesTitle').hidden = $('studyFilters').hidden = grid.hidden = detail;
+    dialog.setAttribute('aria-labelledby', detail ? 'studyName' : 'studiesTitle');
+  }
+  function show(item) {
+    if (!selected) lastScroll = grid.scrollTop;
+    const index = visible.indexOf(item);
+    selected = item;
+    mode(true);
+    $('studyKind').textContent = item.category;
+    $('studyName').textContent = item.title;
+    $('studyDescription').textContent = item.description;
+    $('studyNotes').textContent = item.notes || '';
+    $('studyNotes').hidden = !item.notes;
+    $('studyImage').replaceChildren(picture(item, false));
+    download($('studyFile'), item.download);
+    $('studyMetrics').replaceChildren(...item.metrics.map(m => {
+      const row = make('div'), label = make('dt', m.label);
+      if (m.basis) label.append(make('small', m.basis));
+      row.append(label, make('dd', measure(m)));
+      return row;
+    }));
+    $('studyPosition').textContent = (index + 1) + ' / ' + visible.length;
+    $('studyPrev').disabled = index === 0;
+    $('studyNext').disabled = index === visible.length - 1;
+    $('studyDetail').scrollTop = 0;
+    if (!dialog.open) dialog.showModal();
+    $('studyName').focus({preventScroll: true});
+    setRoute(item.id);
+  }
+  function browse(text = '', id = '') {
+    query.value = text;
+    category.value = '';
+    selected = null;
+    mode(false);
+    filter();
+    const item = visible.find(row => row.id === id);
+    if (item) return show(item);
+    if (!dialog.open) dialog.showModal();
+    if (matchMedia('(pointer:fine)').matches) query.focus({preventScroll: true});
+    setRoute('all');
+  }
+  $('studyBack').onclick = () => {
+    mode(false);
+    grid.scrollTop = lastScroll;
+    const card = cards.get(selected);
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'nearest'});
+    selected = null;
+    setRoute('all');
+  };
+  function step(delta) {
+    const item = visible[visible.indexOf(selected) + delta];
+    if (item) show(item);
+  }
+  $('studyPrev').onclick = () => step(-1);
+  $('studyNext').onclick = () => step(1);
+  dialog.addEventListener('keydown', event => {
+    if (selected && !event.altKey && !event.metaKey && !event.ctrlKey &&
+        ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  $('studyClear').onclick = () => browse();
+  query.oninput = category.onchange = filter;
+  query.onkeydown = event => {
+    if (event.key === 'Enter' && visible.length && !event.isComposing) show(visible[0]);
+  };
+  $('studyClose').onclick = () => dialog.close();
+  dialog.onclose = () => { if (!dialog.open && requested()) setRoute(null); };
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  };
+  download($('studyBundle'), data.download);
+  ($('filesToggle') || $('help')).before(opener);
+  opener.querySelector('sup').textContent = items.length;
+  opener.hidden = false;
+  opener.onclick = () => browse();
+  function catalogCount() {
+    const hits = matches($('filter').value);
+    $('studyMatches').textContent = hits.length;
+    $('catalogStudies').hidden = !hits.length;
+    $('studySamples').replaceChildren(...hits.slice(0, 3).map(item => picture(item, true)));
+  }
+  // Listen on the parent so the original object picker resets its query first.
+  catalog.addEventListener('input', catalogCount);
+  $('catalogButton').parentElement.addEventListener('click', event => {
+    if (event.target.closest('#catalogButton')) catalogCount();
+  });
+  $('catalogStudies').onclick = () => {
+    catalog.close();
+    browse($('filter').value);
+  };
+  $('filter').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && !$('catalogStudies').hidden &&
+        !$('gallery').querySelector('a:not([hidden])')) {
+      event.preventDefault();
+      $('catalogStudies').click();
+    }
+  });
+  if (catalog.open) catalogCount();
+  if (requested()) browse('', requested());
+  addEventListener('popstate', () => {
+    if (requested()) browse('', requested());
+    else if (dialog.open) dialog.close();
+  });
+})();
