@@ -365,9 +365,28 @@ The material table is `tools/physics/materials.py`, the probes are `tools/physic
 
 The plate study (`/slide`) is written by `tools/physics/slide.py` (MuJoCo and numpy, about 20 s). Without arguments it replays the fit from the files of the package. `--source <checkout of the CyberPhysics assets>` re-reads the coasting samples and the glove signals, and `--film <cases/plate/Full.mp4>` cuts the film into the two pictures of the screen (needs ffmpeg).
 
-The sphere rotation is `tools/physics/spin.py` (MuJoCo and numpy). A ball rests on the open hand, and every finger joint is sent `offset + a*sin(w*t) + b*cos(w*t)` with one frequency for the whole hand and no feedback: 63 numbers, kept as one byte each in `tools/physics/cyberdex/spin.json`. Without arguments the tool measures the committed controller: 13.9 turns about the vertical in 20 s, and the ball stays in the hand from 10 of 10 random starts within 3 mm and at friction 0.5 to 1.5. `--search` finds a controller again with CMA-ES (about 25 minutes on 12 cores), and `--film <mp4>` films it (needs ffmpeg). The task, the form of the controller and the measures follow [revo3-heuristic-learning](https://github.com/DavidLXu/revo3-heuristic-learning) (MIT), which does this on another hand. None of its code or models is used.
+The in-hand moves are `tools/physics/inhand.py` (MuJoCo and numpy). A move is a piece, a hand pose and an axis to turn the piece about. Every finger joint is sent `offset + a*sin(w*t) + b*cos(w*t)` with one frequency for the whole hand and no feedback: 63 numbers per move, kept as one byte each in `tools/physics/cyberdex/inhand/<move>.json`. The player, the search and the checks are the same for every move, so a new move is one `Move(...)` entry in `MOVES`, a few lines that describe its piece, and a search.
 
-This is a result about the simulator, not about the hand. The servo gains of the hand model are placeholders and the wrist is ideal. The 63 numbers fit this scene: the ball is lost at friction 0.45 and below, with a ball 2 mm smaller, with the palm tilted 10 degrees toward the wrist, and with a softer contact or more spin friction in the contact model. Halving or doubling the servo gains keeps the ball.
+| Move | What turns | Turns in 20 s | Random starts | Friction it works at | Where it stops working |
+| --- | --- | --- | --- | --- | --- |
+| `spin` | a 76 mm ball on the open hand, about the vertical | 13.95 | 10 of 10 | 0.5 to 1.5 | friction 0.4, a ball 3 mm smaller, the palm tilted 5 degrees toward the fingertips or 10 degrees toward the wrist |
+| `cube` | a 50 mm cube flat on the open hand, about the vertical, on the same face | 3.25 | 10 of 10 | 0.7 to 1.5 | friction 0.5 and below and a cube 2 mm smaller: the cube stays but hardly turns |
+| `roll` | a rod 28 mm thick across the curled fingers, about its own length | 22.00 | 10 of 10 | 0.4 to 1.5, at half the speed below 0.9 | a rod 1 mm smaller (2 mm and 3 mm smaller work), the palm tilted 5 degrees toward the wrist or toward the fingertips |
+| `knob` | a 60 mm knob on a panel under the hand, against 0.03 N m of friction in its bearing | 11.06 | 10 of 10 | 0.4 to 1.5 | nowhere in the conditions measured |
+
+Without arguments the tool measures the committed controller of every move and fails if one does not pass the entry checks. From the piece at rest, from 10 random starts within 3 mm, and at friction 0.9, 1.1 and 1.3, a run must keep the piece, turn it at least twice in 20 s, and keep the axis of the cube and of the rod within 20 degrees of where it started. The same report lists the other conditions as they come out: friction 0.4 to 1.5, a piece up to 3 mm larger or smaller, half and double servo gains, and the hand tilted 5 and 10 degrees four ways. `inhand.py <move> --search` finds a controller again with CMA-ES (about two hours with 5 processes), `--refine` runs only the last stage of the search again, and `--film <mp4>` films a move (needs ffmpeg). A move is also three lines of Python, run from `tools/physics`:
+
+```python
+from inhand import MOVES, Scene, load, rollout
+
+scene = Scene(MOVES["roll"])                      # the hand with the rod at rest
+weights, omega = load(scene)                      # the committed 63 bytes
+print(rollout(scene, weights, omega=omega))       # turns, lean, time without contact, when the piece was lost
+```
+
+The sphere rotation, the form of the controller and the measures follow [revo3-heuristic-learning](https://github.com/DavidLXu/revo3-heuristic-learning) (MIT), which spins a ball on another hand. None of its code or models is used. The cube, the rod and the knob are ours.
+
+This is a result about the simulator, not about the hand. The servo gains of the hand model are placeholders, the wrist is ideal, and the mass and friction of every piece are assumed. The 63 numbers of a move fit its scene, and the last column of the table is where each one ends. The ball is also lost with a softer contact or more spin friction in the contact model. With half or double the servo gains every piece is kept and still turns.
 
 ## Physics level
 
