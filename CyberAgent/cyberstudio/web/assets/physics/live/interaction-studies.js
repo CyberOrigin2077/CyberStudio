@@ -78,6 +78,65 @@
   }
   const measure = m => [m.value, m.unit].filter(v => v != null && v !== '').join(' ');
   let visible = [], selected = null, lastScroll = 0;
+  // Hugging Face may serve a JSON file inline even with ?download=true.
+  // Keep the original href for copying and opening in a separate tab.
+  const fileLink = $('studyFile'), fileStatus = make('p');
+  fileStatus.setAttribute('role', 'status');
+  fileStatus.hidden = true;
+  fileLink.after(fileStatus);
+  let pending;
+  function resetDownload() {
+    pending?.abort();
+    pending = null;
+    fileLink.removeAttribute('aria-busy');
+    fileStatus.hidden = true;
+    fileStatus.replaceChildren();
+  }
+  fileLink.onclick = async event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !selected) return;
+    event.preventDefault();
+    if (pending) return;
+    const item = selected, href = fileLink.href, request = new AbortController();
+    pending = request;
+    fileLink.setAttribute('aria-busy', 'true');
+    fileStatus.textContent = 'Checking parameters…';
+    fileStatus.hidden = false;
+    const timer = setTimeout(() => request.abort(), 20000);
+    try {
+      const res = await fetch(href, {credentials:'omit', signal:request.signal});
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      const blob = new Blob([await res.arrayBuffer()], {type:'application/json'});
+      const record = JSON.parse(await blob.text());
+      if (record.schema !== 'cyberorigin.interaction-study.v1' || record.id !== item.id)
+        throw Error('Unexpected study');
+      if (pending !== request) return;
+      const save = make('a');
+      save.download = item.id + '.json';
+      save.href = URL.createObjectURL(blob);
+      save.hidden = true;
+      document.body.append(save);
+      try { save.click(); }
+      finally {
+        save.remove();
+        setTimeout(() => URL.revokeObjectURL(save.href), 30000);
+      }
+      fileStatus.hidden = true;
+    } catch {
+      if (pending !== request) return;
+      const source = make('a', 'Open original JSON ↗');
+      source.href = href;
+      source.target = '_blank';
+      source.rel = 'noopener';
+      source.style.textDecoration = 'underline';
+      fileStatus.replaceChildren('Could not verify this download. ', source);
+    } finally {
+      clearTimeout(timer);
+      if (pending === request) {
+        pending = null;
+        fileLink.removeAttribute('aria-busy');
+      }
+    }
+  };
   const cards = new Map();
   for (const item of items) {
     const card = make('a'), copy = make('div'), first = item.metrics[0];
@@ -109,6 +168,7 @@
     grid.scrollTop = 0;
   }
   function mode(detail) {
+    resetDownload();
     $('studyBack').hidden = $('studyDetail').hidden = !detail;
     $('studiesTitle').hidden = $('studyFilters').hidden = grid.hidden = detail;
     dialog.setAttribute('aria-labelledby', detail ? 'studyName' : 'studiesTitle');
@@ -179,7 +239,11 @@
     if (event.key === 'Enter' && visible.length && !event.isComposing) show(visible[0]);
   };
   $('studyClose').onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open && requested()) setRoute(null); };
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    resetDownload();
+    if (requested()) setRoute(null);
+  };
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
