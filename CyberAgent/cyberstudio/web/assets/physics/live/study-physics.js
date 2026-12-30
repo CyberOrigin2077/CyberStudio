@@ -890,7 +890,7 @@ for (const id of ['orange-squeeze','banana-handling','shuttlecock-pinch','rubber
         cyl(neck,1,1,.3,navy,0,d,0);
       }
     }
-    let stream,pool,dish,mist,drip,bridge,flow=0,flight=0,received=0,origin=null;
+    let support,stream,pool,dish,mist,drip,bridge,flow=0,flight=0,received=0,origin=null;
     if(spray){
       const count=99, g=new T.BufferGeometry(),positions=new Float32Array(count*3);
       const p=new T.BufferAttribute(positions,3);g.setAttribute('position',p);
@@ -914,7 +914,27 @@ for (const id of ['orange-squeeze','banana-handling','shuttlecock-pinch','rubber
         const rr=val('pan_radius_mm',134);
         // A broad, shallow porcelain receiver, with its support plane at table height.
         const panMat=mat(0xe4cfbb,.015,.41);
-        lathe(dish,panMat,[[0,-.10],[rr*.82,-.10],[rr*.92,3.2],[rr,22],[rr-2,22.8],[rr-14,5],[rr*.81,.05],[0,.05]],0,0,0,96);
+        const floorY=2.45;
+        lathe(dish,panMat,[[0,0],[rr*.81,0],[rr*.918,3.1],[rr,22],[rr-2.6,22.5],[rr-14,6.4],[rr*.81,floorY],[0,floorY]],0,0,0,96);
+        const mix=(x,x0,x1,y0,y1)=>y0+(y1-y0)*clamp((x-x0)/(x1-x0));
+        support=()=>{
+          let raise=0;
+          root.traverseVisible(o=>{
+            if(!o.isMesh||o===bridge)return;
+            const p=o.geometry.attributes.position.array,e=o.matrixWorld.elements;
+            for(let i=0;i<p.length;i+=3){
+              const y=e[1]*p[i]+e[5]*p[i+1]+e[9]*p[i+2]+e[13]-dish.position.y;
+              if(y+raise>23.26)continue;
+              const x=e[0]*p[i]+e[4]*p[i+1]+e[8]*p[i+2]+e[12]-dish.position.x;
+              const z=e[2]*p[i]+e[6]*p[i+1]+e[10]*p[i+2]+e[14]-dish.position.z;
+              const rho=Math.sqrt(x*x+z*z);
+              if(rho>rr)continue;
+              const h=rho<rr*.81?floorY:rho<rr-14?mix(rho,rr*.81,rr-14,floorY,6.4):mix(rho,rr-14,rr-2.6,6.4,23.25);
+              raise=Math.max(raise,h-y);
+            }
+          });
+          return raise;
+        };
         axis(dish,ivory,rr-1.3,1.25,22);
       }
       if(!glue){
@@ -929,7 +949,8 @@ for (const id of ['orange-squeeze','banana-handling','shuttlecock-pinch','rubber
       }
       beadG.setAttribute('position',beadP);beadG.setIndex(I);
       const jet=mesh(extra,beadG,fluid);jet.castShadow=false;jet.frustumCulled=false;jet.visible=false;
-      pool=ball(extra,1,1,1,fluid,0,0,0);pool.visible=false;pool.castShadow=false;
+      // The deposited volume is a half ellipsoid on top of the receiver.
+      pool=mesh(extra,new T.SphereGeometry(1,48,16,0,tau,0,PI/2),fluid);pool.visible=false;pool.castShadow=false;
       drip=ball(extra,1,1,1,fluid,0,0,0);drip.visible=false;
       stream=(start,target,r,progress,strength,time)=>{
         jet.visible=strength>.005&&start.y>target.y+.5;
@@ -1060,7 +1081,7 @@ for (const id of ['orange-squeeze','banana-handling','shuttlecock-pinch','rubber
         if(glue){shell.scale.x=1-.028*u;shell.scale.z=1+.029*u}
       }
       if(stream){
-        const y0=tableY+(pour?2.12:glue?.33:.18);
+        const y0=tableY+(pour?2.12:glue?.33:2.51);
         const start=glue?toStage(0,H/2+.3):toStage(rimX-R-2.4,lip+(ladle?1.65:2.3));
         const ready=Q>.0004&&start.y>y0+1&&amount>=0;
         flow+=((ready?1:0)-flow)*(1-Math.exp(-dt*(ready?17:26)));
@@ -1095,7 +1116,7 @@ for (const id of ['orange-squeeze','banana-handling','shuttlecock-pinch','rubber
       }
       return {label:'Remaining',value:Math.round(amount*1000)/1000,unit:'mL',mass:dry+amount*rho};
     }
-    return {root,action,update,grasp,frameSize,autoLift,tiltMax};
+    return {root,action,update,grasp,frameSize,autoLift,tiltMax,support};
   };
 })();
 
@@ -1221,7 +1242,7 @@ window.studyPlayer=(()=>{
     for(let i=0;i<72;i++){ctx.rotate(Math.PI/36);ctx.beginPath();ctx.moveTo(106,0);ctx.lineTo(i%9?107.6:111.5,0);ctx.stroke()}
     const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
     tex.repeat.set(360/7,360/7);tex.offset.set(.5-180/7,.5-180/7);
-    const plane=new T.Mesh(new T.PlaneGeometry(size*360,size*360),new T.MeshStandardMaterial({roughness:.75,metalness:.15,map:tex,envMapIntensity:.18}));
+    const plane=new T.Mesh(new T.PlaneGeometry(size*360,size*360,90,90),new T.MeshStandardMaterial({roughness:.75,metalness:.15,map:tex,envMapIntensity:.18}));
     plane.rotation.x=-Math.PI/2;plane.position.y=-.07;plane.receiveShadow=true;stage.add(plane);
     const a=document.createElement('canvas');a.width=a.height=128;const cx=a.getContext('2d'),fade=cx.createRadialGradient(64,64,1,64,64,64);
     fade.addColorStop(0,'#010408fb');fade.addColorStop(.5,'#030405b5');fade.addColorStop(1,'#01020300');
@@ -1390,19 +1411,24 @@ window.studyPlayer=(()=>{
         }
       }
       holder.updateMatrixWorld(true);
+      if(asset.support&&y<28){
+        // Keep the ladle above both the pan floor and the raised, rounded rim.
+        const dy=asset.support();
+        if(dy>0){holder.position.y+=dy;holder.updateMatrixWorld(true)}
+      }
       shadow.position.set(x+center.x,.08,z+center.z);
       shadow.scale.set((sz.x*1.36+8+y*.65),(sz.z*1.45+6+y*.65),1);shadow.material.opacity=.62*Math.exp(-y/(size*.15));
       poseHand(E,holder,asset.grasp,ease(hand),item.id);
       yaw=smooth(yaw,aimYaw,18);pitch=smooth(pitch,aimPitch,18);zoom=smooth(zoom,aimZoom,13);
       const f=1-Math.exp(-dt*5);
       focus+=(Math.max(hand,asset.tiltMax?u:0)-focus)*f;
-      const wanted=Math.max(sz.y*1.37,sz.x*1.35/camera.aspect,sz.z*1.26, radius*.86);
+      const wanted=Math.max(asset.support?size*1.61/camera.aspect:0,sz.y*1.37,sz.x*1.35/camera.aspect,sz.z*1.26, radius*.86);
       const extent=Math.max(wanted,asset.frameSize||0,sz.y+rise+65,size*.98+135,asset.tiltMax?300:226);
       const expand=item.id==='rubber-band'||item.id==='thread-spool'||item.id==='peanut-butter-scoop';
       const h=Math.max(wanted+(extent-wanted)*focus,expand?(asset.frameSize||0)*u*1.26:0)*zoom;
       scope=h;
       const targetY=Math.max(size*.07,rest+center.y)+(y*.68+Math.min(47,rise*(asset.tiltMax&&rise<100?.30:.49)))*focus;
-      look.lerp(v(x*.8+center.x*Math.cos(tilt),targetY,z*.8+center.z),last===time&&t<.025?1:f);
+      look.lerp(v(x*.8+center.x*Math.cos(tilt)-(asset.support?47*(1-focus):0),targetY,z*.8+center.z),last===time&&t<.025?1:f);
       const dist=h/(2*Math.tan(camera.fov*Math.PI/360));
       camera.near=Math.max(1,dist*.04);camera.far=dist*74;camera.updateProjectionMatrix();
       direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
