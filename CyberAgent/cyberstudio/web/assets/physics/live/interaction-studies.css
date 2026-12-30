@@ -89,6 +89,68 @@ html[data-phys-pane="recordings"] .object-tools .actions button#studiesButton {
 #studyMetrics small {display:block; font-size:12px; line-height:1.5; color:var(--sub); margin-top:4px}
 #studyMetrics dd {font:500 15px/1.4 var(--mono); text-align:right; flex:none; max-width:52%; color:var(--ink)}
 #studyNotes {margin-top:20px; color:var(--sub); font-size:13px; white-space:pre-line}
+#studyFile + [role=status] {font-size:13px; color:var(--ink-2); line-height:1.5}
+#studySources {display:none}
+@media(min-width:791px) and (min-height:810px) {
+  #studySources {
+    display:grid; grid-template-columns:1fr 1fr; gap:15px 20px; margin-top:24px;
+    padding-top:19px; border-top:1px solid var(--line);
+  }
+  #studySources dt {font-size:13px; font-weight:520}
+  #studySources b {font:500 13px var(--mono); margin-right:7px; color:var(--ac-hi)}
+  #studySources dd {margin-top:3px; font-size:12px; line-height:1.4; color:var(--sub)}
+}
+#studyTabs {
+  display:flex; align-items:center; gap:20px; margin:6px 0 14px;
+  position:sticky; top:0; z-index:1; background:var(--face); border-bottom:1px solid var(--line);
+}
+#studyPhysics summary {scroll-margin-top:50px}
+#studies #studyTabs button {
+  height:42px; border-radius:0; padding:0; font-size:14px; color:var(--sub);
+  border-bottom:2px solid transparent; margin-bottom:-1px; background:none;
+}
+#studies #studyTabs button:is(:hover,[aria-pressed=true]) {color:var(--ac-hi)}
+#studies #studyTabs button[aria-pressed=true] {border-bottom-color:currentColor}
+#studyTabs small,.study-group>summary small {font:500 11px/1 var(--mono); color:var(--sub)}
+#studies #studyTabs #studyExpand {margin-left:auto; font-size:12px; font-weight:450}
+#studyPhysics {display:grid; gap:8px; grid-template-columns:minmax(0,1fr)}
+#studyPhysics summary {
+  display:flex; align-items:center; gap:10px; list-style:none;
+  min-height:43px; overflow-wrap:anywhere; line-height:1.35;
+}
+#studyPhysics summary::-webkit-details-marker {display:none}
+#studyPhysics summary::after {
+  content:''; width:6px; height:6px; margin:-3px 2px 0 4px; flex:none;
+  border-right:1.5px solid; border-bottom:1.5px solid; color:var(--sub); transform:rotate(45deg);
+}
+#studyPhysics details[open]>summary::after {transform:rotate(225deg); margin-top:3px; color:var(--ac-hi)}
+#studyPhysics summary:hover::after {color:var(--ac-hi)}
+.study-group {border:1px solid var(--line); border-radius:10px; padding:0 14px}
+.study-group>summary {padding:9px 0; color:var(--ink-2); font:550 14px var(--sans)}
+.study-group>summary small {margin-left:auto}
+.study-group[open]>summary,.study-group>summary:hover {color:var(--ac-hi)}
+.study-group[open] {background:var(--face-2)}
+.study-row {border-top:1px solid var(--line)}
+.study-row>summary {padding:9px 0; font:450 13px var(--sans)}
+.study-row>summary:hover .study-label {color:var(--ac-hi)}
+.study-basis {font-size:11px; color:var(--sub)}
+.study-basis:is([data-basis=Fitted],[data-basis=Observed]) {color:var(--ac-hi)}
+.study-value {font:500 13px/1.45 var(--mono); margin-left:auto; text-align:right; flex:none; max-width:47%}
+#studyPhysics .study-row>summary::after {width:4px; height:4px; margin-left:0; border-width:1px}
+#studyPhysics .study-reason {font:450 12px/1.55 var(--sans); color:var(--sub); padding:0 12px 12px 0; overflow-wrap:anywhere}
+@media(min-width:791px) and (max-width:1050px), (max-width:510px) {
+  #studyPhysics .study-row>summary {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto) auto; gap:2px 8px}
+  .study-label {grid-column:1; grid-row:1}
+  .study-basis {grid-column:1; grid-row:2}
+  .study-value {grid-column:2; grid-row:1/3; max-width:42vw}
+  #studyPhysics .study-row>summary::after {grid-column:3; grid-row:1/3}
+}
+@media(max-width:410px), (min-width:791px) and (max-width:870px) {
+  #studyTabs {gap:12px}
+  #studyTabs small {display:none}
+  #studies #studyTabs button {font-size:13px}
+  .study-group {padding:0 10px}
+}
 @media(min-width:850px) and (prefers-reduced-motion:no-preference) {
   .study-card img {transition:transform .25s ease-out}
   .study-card:hover img {transform:scale(1.035)}

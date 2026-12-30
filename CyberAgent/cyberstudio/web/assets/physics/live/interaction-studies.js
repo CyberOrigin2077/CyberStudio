@@ -6,7 +6,7 @@
   const dialog = $('studies'), opener = $('studiesButton'), grid = $('studyGrid');
   const query = $('studyQuery'), category = $('studyCategory'), catalog = $('catalog');
   const requested = () => new URL(location.href).searchParams.get('study');
-  const file = '/assets/physics/live/interaction-studies-v1.json';
+  const file = '/assets/physics/live/interaction-studies-v2.json';
   const make = (tag, text) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = text;
@@ -25,7 +25,8 @@
       // The read-only LAN viewer serves a fixed list of static files.
       data = JSON.parse($('studyData').textContent);
     } else {
-      const response = await fetch(file);
+      let response = await fetch(file);
+      if (response.status === 404) response = await fetch('/assets/physics/live/interaction-studies-v1.json');
       if (!response.ok) throw Error('HTTP ' + response.status);
       data = await response.json();
     }
@@ -40,8 +41,9 @@
   }
   const items = data.items;
   const normalize = s => s.toLowerCase().replace(/[-_]/g, ' ');
+  const groupText = group => normalize([group.title, ...group.rows.flatMap(row => [row.label, row.key])].join(' '));
   const keywords = items.map(item => normalize([item.id, item.title, item.category,
-    item.description, ...item.metrics.map(m => m.label)].join(' ')));
+    item.description, ...item.metrics.map(m => m.label), ...(item.groups || []).map(groupText)].join(' ')));
   const matches = (text, group = '') => {
     const words = normalize(text.trim()).split(/\s+/);
     return items.filter((item, i) => (!group || item.category === group) &&
@@ -107,7 +109,8 @@
       if (!res.ok) throw Error('HTTP ' + res.status);
       const blob = new Blob([await res.arrayBuffer()], {type:'application/json'});
       const record = JSON.parse(await blob.text());
-      if (record.schema !== 'cyberorigin.interaction-study.v1' || record.id !== item.id)
+      const schema = item.groups?.length ? 'cyberorigin.interaction-study.v2' : 'cyberorigin.interaction-study.v1';
+      if (record.schema !== schema || record.id !== item.id)
         throw Error('Unexpected study');
       if (pending !== request) return;
       const save = make('a');
@@ -137,14 +140,107 @@
       }
     }
   };
+  // The original four observations remain available independently of the
+  // simulation values. Older records only show the observation list.
+  const physics = make('section'), tabs = make('div'), physicalTab = make('button');
+  const observationTab = make('button'), expand = make('button'), sources = make('dl');
+  const basisNotes = {
+    Observed: 'Read from the recording',
+    Fitted: 'Fit to recorded data',
+    Derived: 'Calculated from inputs or assumptions',
+    Prior: 'Assumed for simulation'
+  };
+  sources.id = 'studySources';
+  sources.setAttribute('aria-label', 'Parameter sources');
+  $('studyImage').parentElement.append(sources);
+  physics.id = 'studyPhysics';
+  physics.setAttribute('aria-label', 'Physical parameters');
+  tabs.id = 'studyTabs';
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Study information');
+  physicalTab.id = 'studyPhysicsTab';
+  physicalTab.setAttribute('aria-controls', 'studyPhysics');
+  observationTab.id = 'studyObservationTab';
+  observationTab.setAttribute('aria-controls', 'studyMetrics studyNotes');
+  expand.id = 'studyExpand';
+  expand.setAttribute('aria-controls', 'studyPhysics');
+  tabs.append(physicalTab, observationTab, expand);
+  fileStatus.after(tabs, physics);
+
+  function panel(showPhysics) {
+    physicalTab.setAttribute('aria-pressed', String(showPhysics));
+    observationTab.setAttribute('aria-pressed', String(!showPhysics));
+    physics.hidden = expand.hidden = sources.hidden = !showPhysics;
+    $('studyMetrics').hidden = showPhysics;
+    $('studyNotes').hidden = showPhysics || !selected.notes;
+  }
+  physicalTab.onclick = () => panel(true);
+  observationTab.onclick = () => panel(false);
+  function updateExpand() {
+    expand.textContent = physics.querySelector('.study-group:not([open])') ? 'Expand all' : 'Collapse all';
+  }
+  expand.onclick = () => {
+    const open = !!physics.querySelector('.study-group:not([open])');
+    for (const group of physics.children) group.open = open;
+    updateExpand();
+  };
+  function parameter(row) {
+    const field = make('details'), line = make('summary');
+    field.className = 'study-row';
+    field.dataset.key = row.key;
+    const label = make('span', row.label), value = make('span', row.unit === '1' ? row.value : measure(row));
+    if (row.unit === '1') value.title = 'Dimensionless';
+    const basis = make('span', row.basis), reason = make('p', row.detail);
+    label.className = 'study-label';
+    value.className = 'study-value';
+    basis.className = 'study-basis';
+    basis.dataset.basis = row.basis;
+    reason.className = 'study-reason';
+    line.append(label, basis, value);
+    field.append(line, reason);
+    return field;
+  }
+  function showPhysics(item) {
+    const groups = item.groups || [];
+    tabs.hidden = !groups.length;
+    panel(!!groups.length);
+    physics.replaceChildren();
+    if (!groups.length) return;
+    const rows = groups.flatMap(g => g.rows);
+    physicalTab.replaceChildren('Physics', make('small', rows.length));
+    observationTab.replaceChildren('Observations', make('small', item.metrics.length));
+    sources.replaceChildren();
+    for (const [basis, description] of Object.entries(basisNotes)) {
+      const count = rows.filter(row => row.basis === basis).length;
+      if (!count) continue;
+      const entry = make('div'), label = make('dt', basis);
+      label.prepend(make('b', count));
+      entry.append(label, make('dd', description));
+      sources.append(entry);
+    }
+    const terms = normalize(query.value).split(/\s+/).filter(term => term.length > 2);
+    const matches = groups.filter(group => terms.some(term => groupText(group).includes(term)));
+    for (const group of groups) {
+      const block = make('details'), summary = make('summary');
+      block.className = 'study-group';
+      block.open = matches.length ? matches.includes(group) : group === groups[0];
+      block.ontoggle = updateExpand;
+      summary.append(make('span', group.title), make('small', group.rows.length));
+      block.append(summary, ...group.rows.map(parameter));
+      physics.append(block);
+    }
+    updateExpand();
+  }
   const cards = new Map();
   for (const item of items) {
-    const card = make('a'), copy = make('div'), first = item.metrics[0];
+    const card = make('a'), copy = make('div');
+    const mass = item.groups?.[0]?.rows.find(row => row.key === 'mass_g');
+    const first = mass || item.metrics[0];
     card.href = linkTo(item.id);
     card.className = 'study-card';
     copy.append(make('small', item.category), make('strong', item.title));
     if (first) {
-      const line = make('span', first.label);
+      const line = make('span', mass ? 'Estimated mass' : first.label);
       line.append(make('b', measure(first)));
       copy.append(line);
     }
@@ -182,7 +278,7 @@
     $('studyName').textContent = item.title;
     $('studyDescription').textContent = item.description;
     $('studyNotes').textContent = item.notes || '';
-    $('studyNotes').hidden = !item.notes;
+    showPhysics(item);
     $('studyImage').replaceChildren(picture(item, false));
     download($('studyFile'), item.download);
     $('studyMetrics').replaceChildren(...item.metrics.map(m => {
