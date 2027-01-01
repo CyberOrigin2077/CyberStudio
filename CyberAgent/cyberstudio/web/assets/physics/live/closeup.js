@@ -89,7 +89,9 @@ window.CloseUp = page => {
     active = true; wanted = key;
     document.body.classList.add('closeup');
     document.body.dataset.ready = 'loading';
+    if(lib.get(key).study)scene=null;
     lib.show(key);
+    if(lib.get(key).study)return;
     if(page.stillOnly){lib.offline('WebGL unavailable');return;}
     $('press').disabled=true;
     if (lib.filmed) {
@@ -139,7 +141,8 @@ window.CloseUp = page => {
   const act = f => e => { if (!scene || document.body.dataset.ready !== wanted) return; f(); if (e.detail) scene.canvas.focus({ preventScroll: true }); };
   buttons.forEach(b => b.onclick = act(() => scene.setMode(b.dataset.mode)));
   $('press').onclick = act(() => scene.toggle());
-  $('again').onclick = act(() => scene.reset());
+  const resetCloseup=act(()=>scene.reset());
+  $('again').onclick = e=>StudyObjects.active?StudyObjects.reset():resetCloseup(e);
   tilt.oninput=()=>{
     if(live&&scene&&document.body.dataset.ready===wanted)scene.setTilt(Number(tilt.value));
   };

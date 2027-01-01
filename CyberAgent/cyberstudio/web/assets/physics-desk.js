@@ -72,7 +72,7 @@
       if(active?.key==='recordings'){
         const u=urlOf('/objects/challenge')
         const object=active.element.contentDocument?.body?.dataset.object||active.url.searchParams.get('object')
-        if(object?.startsWith('xmas-'))return urlOf('/attributes')
+        if(object?.startsWith('xmas-')||active.element.contentDocument?.body?.classList.contains('study-object'))return urlOf('/attributes')
         if(object)u.searchParams.set('object',object)
         return u
       }

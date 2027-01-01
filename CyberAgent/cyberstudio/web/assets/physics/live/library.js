@@ -95,10 +95,11 @@ window.ObjectLibrary = async () => {
     }
   }
   choices.onchange=recording;
-  $('inspect').onclick=()=>view(false);
+  $('inspect').onclick=()=>selected?.study?StudyObjects.capture(false):view(false);
   $('recording').onclick=()=>view(true);
   function clear(){
     if(!selected)return;
+    if(selected.study)StudyObjects.clear();
     fallback=false;
     $('inspect').querySelector('span').textContent='3D view';
     document.body.classList.remove('still-preview','capturing','watching');
@@ -247,6 +248,13 @@ window.ObjectLibrary = async () => {
     $('touching').textContent='none';$('facts').replaceChildren();
     $('status').textContent='Preparing';
     for(const el of $('glyph').querySelectorAll('.on'))el.classList.remove('on');
+    if(item.study){
+      choices.replaceChildren();choices.disabled=true;
+      $('simulate').hidden=true;
+      $('details').open=false;
+      StudyObjects.show(item);
+      return;
+    }
     $('scope').textContent=item.volume_ml>0?
       'The fluid data comes from a saved simulation.':
       item.part&&!previewRecording?'Simulation opens a guided right-hand grasp in the full scene.':'The object ZIP includes collision geometry and model parameters.';

@@ -1286,7 +1286,7 @@ window.studyPlayer=(()=>{
     }
     if(low<0){h.grip.position.y-=low*.001;mount.updateMatrixWorld(true)}
   }
-  function open(mount,item){
+  function open(mount,item,ui){
     stop();
     const E=engine ||= create(),{canvas,camera,renderer,scene,sun,rim}=E;
     const stage=new T.Group(),holder=new T.Group();scene.add(stage);stage.add(holder);
@@ -1307,22 +1307,25 @@ window.studyPlayer=(()=>{
     sun.shadow.normalBias=size*.0016;
     const ctrl=new AbortController(),on=(el,name,f,opts={})=>el.addEventListener(name,f,{...opts,signal:ctrl.signal});
     const holderUI=document.createElement('section');holderUI.className='sim-bench';holderUI.dataset.model=item.id;
-    holderUI.innerHTML='<div class="sim-stage"><div class="sim-nav"><button type="button" class="sim-home" title="Reset model and camera" aria-label="Reset model and camera">↺</button><button type="button" class="sim-screen" title="Enlarge view" aria-label="Enlarge view">⛶</button></div><div class="sim-status"></div><div class="sim-readings"><span></span><strong></strong></div></div><div class="sim-tools"><button type="button" class="sim-grip">Lift</button><button type="button" class="sim-action"></button><input class="sim-range" type="range" min="0" max="100" step="1" value="0" aria-label="Action progress"></div><div class="sim-help">Drag object to move · Drag background to orbit · Scroll to zoom</div>';
+    holderUI.innerHTML='<div class="sim-stage"></div><div class="sim-foot"><span class="sim-status"></span><div class="sim-tools"><button type="button" class="sim-grip"></button><button type="button" class="sim-action"></button><input class="sim-range" type="range" min="0" max="100" step="1" value="0"></div><div class="sim-readings"><span></span><strong></strong></div></div>';
     const $=s=>holderUI.querySelector(s),viewport=$('.sim-stage'),liftBtn=$('.sim-grip'),action=$('.sim-action'),range=$('.sim-range');
     const status=$('.sim-status'),live=$('.sim-readings span'),value=$('.sim-readings strong');
     const set=(node,s)=>{if(node.textContent!==s)node.textContent=s};
     action.textContent=asset.action;range.setAttribute('aria-label',asset.action+' progress');
     viewport.prepend(canvas);mount.prepend(holderUI);
-    const chooser=mount.closest('dialog')||mount;
+    canvas.setAttribute('aria-label',ui.help());
+    range.setAttribute('aria-label',ui.text(asset.action));
+    const basePitch=item.id.startsWith('peanut-butter')?.54:sz.y<.36*size?.74:.34;
+    function resetView(){aimZoom=zoom=1;aimYaw=yaw=.27;aimPitch=pitch=basePitch}
     let t=0,last=0,raf=0,playing=true,held=false,hand=0,u=0,demand=0,drag=null,reset=true,tilt=0,zoom=1,focus=0,scope=0,fluidLift=0,rest=-bound.min.y,activeHand=false,lowering=false;
-    let yaw=.27,pitch=item.id.startsWith('peanut-butter')?.54:sz.y<.36*size?.74:.34;
+    let yaw=.27,pitch=basePitch;
     const goal=[0,0,0],ray=new T.Raycaster(),look=v(0,center.y+rest,0),direction=v();
     let mass=initialMass,aimYaw=yaw,aimPitch=pitch,aimZoom=1;
     function setGrip(next){
       if(!next&&asset.tiltMax&&u>.002){lowering=true;demand=0;range.value=0;return}
       lowering=false;held=next;
       if(held){goal[0]=state.pos[0]*1000;goal[1]=rise;goal[2]=state.pos[2]*1000;
-        requestHand(E).then(()=>{if(!rig&&playing){held=false;demand=0;range.value=0;set(liftBtn,'Retry lift');status.title='Hand asset unavailable. Retry to reload.'}})}
+        requestHand(E).then(()=>{if(!rig&&playing){held=false;demand=0;range.value=0;set(liftBtn,ui.text('Retry lift'));status.title=ui.text('Retry lift')}})}
       else {goal[1]=0;if(asset.tiltMax){demand=0;range.value=0}}
     }
     function command(target){
@@ -1332,7 +1335,7 @@ window.studyPlayer=(()=>{
     }
     function resetPose(){
       goal.fill(0);drag=null;state.reset();t=u=tilt=hand=fluidLift=focus=0;reset=true;held=false;lowering=false;
-      mass=initialMass;scope=0;aimZoom=zoom=1;aimYaw=yaw=.27;aimPitch=pitch=item.id.startsWith('peanut-butter')?.54:sz.y<.36*size?.74:.34;command(0);
+      mass=initialMass;scope=0;resetView();command(0);
       holder.rotation.set(0,0,0);holder.position.set(0,rest,0);
     }
     function resize(){
@@ -1344,8 +1347,6 @@ window.studyPlayer=(()=>{
     const obs=new ResizeObserver(resize);obs.observe(viewport);resize();
     on(liftBtn,'click',()=>setGrip(!held));on(action,'click',()=>command(demand>.02?0:1));
     on(range,'input',()=>command(+range.value*.01));on(range,'keydown',e=>e.stopPropagation());
-    on($('.sim-home'),'click',resetPose);
-    on($('.sim-screen'),'click',()=>{chooser.classList.toggle('sim-expanded');resize()});
     on(canvas,'wheel',e=>{e.preventDefault();aimZoom=clamp(aimZoom*Math.exp(e.deltaY*.001),.52,2.15)},{passive:false});
     on(canvas,'pointerdown',e=>{
       if(drag)return;
@@ -1434,19 +1435,17 @@ window.studyPlayer=(()=>{
       direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
       camera.position.copy(look).addScaledVector(direction,dist);camera.lookAt(look);
       renderer.render(scene,camera);
-      set(liftBtn,held?'Release':(!rig&&status.title?'Retry lift':'Lift'));liftBtn.setAttribute('aria-pressed',String(held));
-      set(action,demand>.02?'Return':asset.action);action.setAttribute('aria-pressed',String(demand>.02));
+      set(liftBtn,ui.text(held?'Release':(!rig&&status.title?'Retry lift':'Lift')));liftBtn.setAttribute('aria-pressed',String(held));
+      set(action,ui.text(demand>.02?'Return':asset.action));action.setAttribute('aria-pressed',String(demand>.02));
       set(live,fmt(mass)+' g');
-      if(item.groups.some(g=>g.title==='Fluid')){
-        const number=document.querySelector('[data-live-mass]');
-        if(number)set(number,fmt(mass)+' g');
-      }set(value,info.label+'  '+fmt(info.value)+(info.unit&&info.unit!=='1'?' '+info.unit:''));
-      set(status,lowering?'Returning':held?(hand<.99?'Grasping':'In hand'):y>1?'Released':'On table');
+      ui.reading(mass,info);
+      set(value,ui.text(info.label)+'  '+fmt(info.value)+(info.unit&&info.unit!=='1'?' '+info.unit:''));
+      set(status,ui.text(lowering?'Returning':held?(hand<.99?'Grasping':'In hand'):y>1?'Released':'On table'));
       holderUI.dataset.engine=state.engine;
       holderUI.dataset.lift=y.toFixed(2);holderUI.dataset.mass=mass.toFixed(4);holderUI.dataset.action=u.toFixed(4);
     }
-    active={root,asset,state,stage,E,holder,resetPose,holderUI,stop(){
-      playing=false;cancelAnimationFrame(raf);ctrl.abort();obs.disconnect();chooser.classList.remove('sim-expanded');
+    active={root,asset,state,stage,E,holder,resetPose,resetView,holderUI,stop(){
+      playing=false;cancelAnimationFrame(raf);ctrl.abort();obs.disconnect();
       if(rig)rig.mount.visible=false;state.dispose();scene.remove(stage);release(stage);holderUI.remove();
     }};
     frame(performance.now());

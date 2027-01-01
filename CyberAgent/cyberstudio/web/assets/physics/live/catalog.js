@@ -2,6 +2,7 @@
 window.objectIndex = async () => {
   const $=id=>document.getElementById(id), base='/assets/physics/live/';
   const original=base+'library/', parts=base+'entries/', kitchen=base+'kitchen/';
+  const extras=StudyObjects.load();
   const registered=await (await fetch(base+'registry.json')).json();
   const old={pour:'water-dispenser',scoop:'ladle',onset:'flask',bottle:'pet-bottle',box:'container',key:'key-ring',
     bread:'bread',eggplant:'eggplant',plate:'plate',spatula:'spatula'};
@@ -43,6 +44,10 @@ window.objectIndex = async () => {
   }
   if(!items.size)throw Error('No object archive available');
   const modelCount=items.size;
+  const interactive=await extras;
+  for(const entry of interactive){
+    items.set(entry.key,entry);bySlug.set(entry.slug,entry);
+  }
   const cottage=await import('/assets/physics/live/cottage/collection.js');
   for(const entry of cottage.records){
     items.set(entry.key,entry);bySlug.set(entry.slug,entry);
@@ -52,15 +57,17 @@ window.objectIndex = async () => {
   let missing=false,cottageOnly=false,overview=false;
   function requested(){
     const q=new URLSearchParams(location.search),id=q.get('object'),scene=q.get('scene');
-    const found=bySlug.get(id)||byBody.get(id)||byBody.get(q.get('body'))||bySlug.get(old[scene]);
-    cottageOnly=q.get('collection')==='cottage';
+    const legacy=q.get('study');
+    const wanted=legacy==='all'?interactive[0]:interactive.find(o=>o.slug===legacy);
+    const found=wanted||bySlug.get(id)||byBody.get(id)||byBody.get(q.get('body'))||bySlug.get(old[scene]);
+    cottageOnly=!wanted&&q.get('collection')==='cottage';
     overview=cottageOnly&&!found?.cottage;
     const notice=$('routeNotice');
     if(cottageOnly){
       missing=false;notice.hidden=true;
       return overview?cottage.records[0]:found;
     }
-    notice.hidden=!!found||(!id&&!scene&&!q.has('body'));
+    notice.hidden=!!found||(!id&&!scene&&!q.has('body')&&!legacy);
     missing=!notice.hidden;
     if(!notice.hidden)notice.textContent='Object unavailable. Showing '+first.name+'. Choose another in Objects.';
     return found||first;
@@ -92,6 +99,7 @@ window.objectIndex = async () => {
     }
   };
   const choose=cottage.categories(filter);
+  function browseModels(){browse('models')}
   $('catalogButton').onclick=()=>browse(cottageOnly?'cottage':'all');
   $('browseCottage').onclick=()=>browse('cottage');
   function browse(scope){
@@ -122,6 +130,7 @@ window.objectIndex = async () => {
         link.href='?object='+entry.slug;
         link.dataset.object=entry.slug;
         link.setAttribute('aria-label',entry.name);link.title=entry.name;
+        if(entry.study){link.classList.add('studyTile');image.loading='lazy';}
         if(entry.cottage){link.classList.add('cottageTile');image.loading='lazy';}
         image.src=entry.thumb;image.alt='';
         wrap.append(image);title.textContent=box===rail?entry.short:entry.name;text.append(title);
@@ -137,7 +146,7 @@ window.objectIndex = async () => {
           if(document.body.dataset.ready!=='error' && document.body.dataset.object===entry.slug && !overview)return;
           const target=new URL(link.href);
           // Browsing objects should not silently exit the recording that was being watched.
-          if(!entry.cottage&&new URLSearchParams(location.search).get('view')==='recording')target.searchParams.set('view','recording');
+          if(!entry.study&&!entry.cottage&&new URLSearchParams(location.search).get('view')==='recording')target.searchParams.set('view','recording');
           history.pushState({},'',target.href);open();
           if(innerWidth<=760)requestAnimationFrame(()=>document.scrollingElement.scrollTop=0);
         };
@@ -184,8 +193,8 @@ window.objectIndex = async () => {
     document.title=item.name+' · Objects · CyberStudio';
     document.body.dataset.object=item.slug;
     const challenge=$('objectChallenges');
-    challenge.hidden=!!item.cottage;
-    if(item.cottage){
+    challenge.hidden=!!(item.study||item.cottage);
+    if(item.study||item.cottage){
       challenge.removeAttribute('href');
       return;
     }
@@ -195,6 +204,7 @@ window.objectIndex = async () => {
   }
   function downloads(o,simulation=false){
     const zip=$(simulation?'object':'bundle'),all=$(simulation?'all':'wholeLibrary');
+    if(o.study){StudyObjects.downloads(o.study);return;}
     if(o.cottage){
       $('mesh').href=o.mesh;
       return;
@@ -215,5 +225,5 @@ window.objectIndex = async () => {
       all.querySelector('small').textContent=size(collection.bytes);
     }
   }
-  return {items,cottage,byBody,mark,requested,openOverview,mount,downloads};
+  return {items,cottage,byBody,mark,requested,browseModels,openOverview,mount,downloads};
 };

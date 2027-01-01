@@ -26,6 +26,19 @@ function open(){
   if($('materials').open)$('materials').close();
   const query=new URLSearchParams(location.search);
   const item=current=library.requested();
+  if(item.study){
+    const list=query.get('study')==='all';
+    for(const k of ['study','scene','take','body','collection','context','part'])query.delete(k);
+    if(query.get('view')!=='capture')query.delete('view');
+    query.set('object',item.slug);
+    if(query.toString()!==location.search.slice(1))history.replaceState({},'','?'+query);
+    const opened=closeup.show(item.key);
+    if(list)library.browseModels();
+    return opened;
+  }
+  if(query.has('study')){
+    query.delete('study');history.replaceState({},'','?'+query);
+  }
   if(item.cottage){
     for(const k of ['scene','take','view','body','context'])query.delete(k);
     if(query.toString()!==location.search.slice(1))history.replaceState({},'','?'+query);
@@ -162,7 +175,7 @@ function resize(){
   renderer.setSize(w,h,false);const size=renderer.getDrawingBufferSize(new T.Vector2());post?.resize(size.x,size.y);cam.aspect=w/h;cam.updateProjectionMatrix();home();
 }
 if(renderer){new ResizeObserver(resize).observe(stage);resize();}
-$('home').onclick=()=>closeup.active?closeup.view():home();
+$('home').onclick=()=>StudyObjects.active?StudyObjects.resetView():closeup.active?closeup.view():home();
 const handReady=renderer&&!previewRecording&&loadDexHand(scene,root).then(h=>hand=h);
 function modelGroup(l){
   const alpha={bottle:[.16,.21],dispenser:[.46,.14],flask:[.34,.23],tray:[.34],basin:[.31]};
