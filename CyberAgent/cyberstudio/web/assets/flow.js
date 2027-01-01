@@ -24,8 +24,9 @@
       { id: 'pinch', name: 'Pinch reference', href: '/pinch', hint: 'The measure of the stage: one grasp, the glove against simulated contact, touch by touch' },
       { id: 'try', name: 'Try', href: '/try', hint: 'Pinch · a single condition' },
       { id: 'play', name: 'Play', href: '/play', hint: 'Pinch · the 63-condition grid' },
-      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets' },
-      { id: 'attributes', name: 'Attributes', href: '/attributes', hint: 'Hand attributes: named ways for a hand to take an object, each tried on every object of the package' },
+      { id: 'recordings', name: 'Objects', href: '/physics/recordings', hint: 'Browse objects and recordings, inspect physical properties and download assets' },
+      { id: 'hardware', name: 'Hardware', href: '/hardware', hint: 'Hands and humanoid bodies' },
+      { id: 'attributes', name: 'Grasp test', href: '/attributes', hint: 'Test a library object with Wuji Hand 2.2' },
       { id: 'diag', name: 'Diagnostics', href: '/physics', hint: 'The probe bench: friction, contact force and soft bodies, one material at a time' },
     ], pages: [
       { id: 'fit', name: 'Friction fit', href: '/fit', under: 'pinch', hint: 'Fingertip friction, fitted at an assumed mass so that the replay carries the piece' },
@@ -93,7 +94,7 @@
       const a = document.getElementById('rail-' + s.id), st = doc.stages[s.id];
       if (!a || !st) continue;
       a.dataset.tone = st.tone;
-      a.title = s.name + ' · ' + s.role + ' · ' + note(st.note, doc);
+      a.title = s.id==='memory' ? 'CyberMemory · Object skills and research notes' : s.name + ' · ' + s.role + ' · ' + note(st.note, doc);
     }
   }
 
@@ -132,6 +133,10 @@
       if(!a||a.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey||a.hasAttribute('download'))return;
       remember();
     },true);
+    // Keep the selected case study when a linked stage returns to the overview.
+    const overview=trail.findLast(u=>urlPath(u)==='/'&&new URL(u,location.href).searchParams.has('step'));
+    const pipeline=head.querySelector('.stages a.home');
+    if(overview&&pipeline&&stage!=='home')pipeline.href=overview;
     const back=head.querySelector('#flow-back');
     const names={'/':'Pipeline','/try':'Try','/play':'Play','/measure':'Chain','/physics/recordings':'Objects','/mimic/bench':'CyberHand-Bench','/physics':'Diagnostics'};
     if(back){

@@ -117,9 +117,33 @@
 <script src="/assets/locale.js"></script>
 <script src="/assets/locale-common.js"></script>
 <script src="/assets/locale-research.js"></script>
-</head>
+<link rel="stylesheet" href="/assets/cottage/player.css">
+<script src="/assets/cottage/player.js"></script>
+<link rel="stylesheet" href="/assets/cottage/skillbook.css"></head>
 <body class="app">
-<main class="desk">
+<main class="desk" id="ops" hidden data-no-i18n>
+  <nav class="pane glass lit">
+    <div class="pane-h"><h3 id="tool-heading"></h3><span class="sp"></span><span class="count">2</span></div>
+    <div class="pane-b"><div id="tool-list"></div>
+      <section id="reuse"><h4 id="reuse-title"></h4><p id="reuse-text"></p></section>
+    </div>
+  </nav>
+  <section class="pane glass lit">
+    <div class="pane-b op-center">
+      <div class="op-header"><h2 id="op-name"></h2><small id="op-hand"></small></div>
+      <div id="op-player" class="op-visual c-player" tabindex="0">
+        <div class="op-view"><div id="tool-model"></div><span class="c-tag" id="motion-kind"></span><div id="motion-message"></div><span id="motion-metric" hidden></span></div>
+        <div class="op-tools"><button id="op-focus" type="button" aria-pressed="false"></button><button type="button" id="op-reset" class="c-tool"></button></div>
+      </div>
+      <div class="demo-byline"><span id="demo-origin"></span><button id="op-keyframe" type="button"></button><button id="op-release" type="button" hidden></button><span id="op-model-tip"></span></div>
+      <div class="op-section"><span id="op-caption"></span><small id="op-hint"></small></div>
+      <div id="operation-list"></div>
+      <p id="op-foot"></p>
+    </div>
+  </section>
+  <aside class="pane glass lit"><div class="pane-h"><h3 id="skill-label"></h3></div><div class="pane-b" id="skill-detail"></div></aside>
+</main>
+<main class="desk" id="records">
   <nav class="pane glass lit" aria-label="Memory">
     <div class="pane-h"><h3>Saved work</h3><span class="sp"></span><span class="count" id="count"></span></div>
     <div class="pane-b" style="padding-inline:10px"><div class="rows" id="rows"></div></div>
@@ -260,6 +284,18 @@ function drawChain(c) {
     document.getElementById('links').innerHTML = dots.slice(1).map((b, i) => { const a = dots[i], my = (a[1] + b[1]) / 2; return `<path d="M${a[0]},${a[1] + 14} C${a[0]},${my} ${b[0]},${my} ${b[0]},${b[1] - 14}"/>`; }).join('');
   });
   const s = c.steps.find(x => x.n === stepN), mine = c.rules.filter(r => r.from_step === s.n);
+  const next=document.getElementById('flow-next');
+  const origin=Number(Flow.query.get('fromStep'));
+  const matches=s.case?.where?.split('·')[0].match(/[0-9]+/g)?.map(Number)||[];
+  const inScope=matches.includes(origin);
+  const number=inScope?origin:Number((s.link||'').match(/(?:#step-|[?&]step=)([0-9]+)/)?.[1]);
+  const interval=steps?.steps?.find(x=>x.n===number)?.window_s;
+  if(next){
+    const direct=s.link?.startsWith('/scribe?')?s.link:null;
+    next.href=interval?'/scribe?t='+interval[0]:direct||'/scribe';
+    next.textContent=interval||direct?'Open related labels →':'Open Scribe →';
+    next.title=interval||direct?'View annotations at the linked step':'Open Scribe →';
+  }
   const rule = r => el('div', { class: 'rule' }, [el('span', { class:'id', 'data-rule':r.id, text:'Rule ' + r.id.replace(/^R(?=\d+$)/,'') }),
     el('p', {}, [el('b', { text: 'When ' }), r.when]), el('p', {}, [el('b', { text: 'Then ' }), r.then]),
     el('div', { class:'sup' }, [
@@ -285,7 +321,7 @@ function drawChain(c) {
         el('div', { class:'where', text:s.case.where }),
         el('p', { class:'saw', text:s.case.saw }),
         el('div', { class:'gain' }, [el('span', { text:s.case.before }), el('i', { text:'→' }), el('b', { text:s.case.after })])]) : null,
-      s.link && !s.link.startsWith('/memory') ? el('a', { class:'btn btn-primary btn-lg action-link', href:s.link, text:destination + ' →' }) : null,
+      s.link && !s.link.startsWith('/memory') ? el('a', { class:'btn btn-primary btn-lg action-link', href:inScope&&s.link.startsWith('/mimic#step-')?'/mimic#step-'+origin:inScope&&s.link.startsWith('/measure?step=')?'/measure?step='+origin:s.link, text:destination + ' →' }) : null,
       sop ? fold('When to apply this change', [
         el('ol', { class:'sop' }, [['When','when'],['Check','check'],['Accept if','accept']].map(([name,k]) => el('li', {}, [el('b', {text:name}), s.sop[k]])))]) : null,
       sop && s.case.note ? fold('Evidence for this case', [el('p', {class:'say', text:s.case.note})]) : null,
@@ -296,13 +332,36 @@ function drawChain(c) {
   document.getElementById('insp').scrollTop = 0;
 }
 
-Flow.header('memory', { kind:'none', text:'RESEARCH NOTES' });
+const qMemory=Flow.query;
+const isBook=!qMemory.has('entry')&&!['#experience','#chains','#skills'].includes(location.hash)&&qMemory.get('view')!=='notes';
+const opURL=new URL('/memory',location.origin);
+const notesURL=new URL('/memory?view=notes#experience',location.origin);
+for(const key of ['tool','skill','fromStep','record','case']){
+  if(qMemory.has(key)){opURL.searchParams.set(key,qMemory.get(key));notesURL.searchParams.set(key,qMemory.get(key))}
+}
+if(qMemory.get('record')&&qMemory.get('case')){
+  notesURL.searchParams.set('entry',qMemory.get('record'));notesURL.searchParams.set('item',qMemory.get('case'))
+}
+StudioLocale.register({enToZh:{'Object skills':'物体技能','Research notes':'研究记录','Related research notes':'相关研究记录','Single-hand simulation':'单手仿真'}})
+Flow.STAGES.find(s=>s.id==='memory').views=[
+ {id:'operations',href:opURL.pathname+opURL.search,name:'Object skills'},
+ {id:'deposits',href:notesURL.pathname+notesURL.search+notesURL.hash,name:qMemory.get('record')?'Related research notes':'Research notes'}
+];
+Flow.header('memory', isBook?{kind:'sim',text:'Simulation'}:{ kind:'none', text:'RESEARCH NOTES' },{view:isBook?'operations':'deposits'});
+if(isBook){
+  document.body.classList.add('operations');
+  document.getElementById('ops').hidden=false;
+  import('/assets/cottage/skillbook.js').then(()=>document.body.dataset.ready='memory').catch(e=>{
+    console.error(e);document.getElementById('skill-detail').textContent=StudioLocale.lang==='zh'?'技能加载失败，请刷新重试。':'Reload to retry the skill library.'
+  })
+}
 const bar = Flow.status('CyberMemory · team procedures and decisions', []);
 let width = innerWidth;
 addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; draw(); } });
-addEventListener('hashchange', restoreSelection);
+addEventListener('hashchange',()=>{if(isBook&&location.hash)location.reload();else restoreSelection()});
 (async () => {
   try {
+    if(isBook)return;
     [mem, steps] = await Promise.all([Flow.json('/api/memory'), Flow.json('/assets/f501/steps.json').catch(() => null)]);
     restoreSelection();
     const row = document.querySelector('#steps .stepr.on');

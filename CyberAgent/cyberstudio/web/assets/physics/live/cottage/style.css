@@ -1,0 +1,39 @@
+#browseCottage,#collections button,#cottageCategory {
+  color:var(--ink-2);background:var(--fill);border:1px solid var(--line);height:32px;
+  border-radius:8px;padding:0 11px;font:500 13px/1 var(--sans);white-space:nowrap;cursor:pointer;
+}
+#browseCottage {display:flex;gap:6px;align-items:center;color:var(--ac-hi);flex:none}
+#browseCottage svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#collections {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 26px 14px}
+#collections button[aria-pressed=true],#collections button:hover,#browseCottage:hover,.cottage-entry #browseCottage {
+  background:var(--ac-soft);border-color:var(--ac-line);color:var(--ac-hi);
+}
+#cottageCategory{margin-left:auto;color-scheme:dark}
+#gallery .cottageTile img,#objects .cottageTile img {border-radius:10px;object-fit:contain;padding:0}
+#gallery .cottageTile img{width:100%;height:100%;max-width:none;min-height:0}
+#gallery .cottageTile span{overflow:hidden;grid-template:100% / 100%}
+.cottage-entry #info:disabled{color:var(--sub);cursor:default;background:none}
+.cottage-entry #info:disabled::after{content:"—"}
+.cottage-entry #drawing{color:var(--sub)}
+.cottage-entry #propertyNote:empty{display:none}
+.cottage-entry :is(#recording,#massValue+small,#info i,#bundle,#params,#objectBlend,#wholeLibrary,#material){display:none!important}
+.cottage-entry #assetLinks .individual{grid-template-columns:1fr}
+@media(max-width:960px){
+ #browseCottage{padding:0 7px;font-size:12px}
+ #browseCottage svg{display:none}
+ #collections{padding-inline:16px}
+}
+@media(max-width:700px){
+ #collections button{font-size:12px;padding-inline:7px}
+ #cottageCategory{margin-left:0}
+ .object-tools .title{flex-wrap:wrap}
+}
+@media(max-width:845px){
+  .object-tools .title #browseCottage{grid-area:2/1/3/3;justify-self:end}
+  .watching .object-tools .title #browseCottage:has(~ #take:not(:disabled)){display:none}
+}
+@media(max-width:365px){
+  .object-tools .title #browseCottage{font-size:11px;padding-inline:5px}
+}
+#objects .cottageTile>div{max-width:100%;min-width:0}
+#objects .cottageTile strong{overflow:hidden;text-overflow:ellipsis}

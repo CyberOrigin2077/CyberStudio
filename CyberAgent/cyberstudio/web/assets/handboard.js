@@ -1,4 +1,4 @@
-/* Read-only local CyberHand-Bench boards. Policies run outside the browser. */
+/* Read-only scores. Practice and explicit submissions are handled by HandCodex. */
 const HandBoard=(()=>{
  'use strict'
  const {el}=Flow, by=id=>document.getElementById(id)
@@ -35,6 +35,7 @@ const HandBoard=(()=>{
 
  async function copyPrompt(prompt){
   const serial=revisionNumber
+  by('hb-manual').open=true
   manual.hidden=true
   try{
    await navigator.clipboard.writeText(prompt)
@@ -106,11 +107,18 @@ const HandBoard=(()=>{
   hint.hidden=!data.ready
   worker.hidden=data.ready
   worker.textContent=data.ready?'':t(data.message,data.message_en)||t('本机评测环境尚未就绪。','The local evaluator is not ready.')
+  by('hb-manual').hidden=!data.ready
+  HandCodex.updateBoard(data)
   const view=JSON.stringify([data.rows,data.recent])
   if(view===lastView)return
   const opened=new Set([...content.querySelectorAll('details[open][data-record]')].map(n=>n.dataset.record))
   lastView=view
-  content.replaceChildren(...data.recent.map(recent),ranking(data.rows))
+  const practice=data.recent.filter(r=>r.status==='practice')
+  const folded=el('details',{class:'hb-past','data-record':'practice'},[
+   el('summary',{text:t('练习记录 · '+practice.length,'Practice runs · '+practice.length)}),...practice.map(recent)
+  ])
+  content.replaceChildren(...data.recent.filter(r=>r.status!=='practice').map(recent),ranking(data.rows))
+  if(practice.length)content.append(folded)
   for(const detail of content.querySelectorAll('details[data-record]'))detail.open=opened.has(detail.dataset.record)
  }
 
@@ -131,7 +139,7 @@ const HandBoard=(()=>{
    if(data.recent.some(row=>row.status==='running'))interval=3000
   }catch{
    if(request!==current)return
-   lastView='';worker.hidden=true;copy.disabled=true
+   lastView='';worker.hidden=true;copy.disabled=true;by('hb-manual').hidden=true
    content.replaceChildren(el('div',{class:'hb-bar hb-error'},[
     el('p',{text:t('无法读取本机榜单，请检查 CyberStudio 服务。','Cannot load the local leaderboard. Check the CyberStudio server.')}),
     el('button',{type:'button',text:t('重试','Retry'),onclick:refresh})
@@ -147,9 +155,15 @@ const HandBoard=(()=>{
   task=id;board.hidden=!task
   manual.value='';manual.hidden=true;worker.hidden=true
   copy.disabled=true;copy.onclick=null
-  if(!id)return
+  if(!id){HandCodex.select(null);return}
   const all=new URLSearchParams(location.search).get('board')==='all'
   scope=all?'all':task
+  const local=!document.documentElement.dataset.static
+  HandCodex.select(local&&!all?task:null,refresh)
+  const fallback=by('hb-manual')
+  fallback.hidden=true
+  fallback.open=all
+  fallback.querySelector('summary').textContent=all?t('总榜参赛方式','Enter all five tasks'):t('在 Codex 对话中手动参赛','Enter from a Codex chat')
   by('protocol').href=root+'/blob/'+revision+'/evaluation/'+t('PROTOCOL_zh.md','PROTOCOL.md')
   by('board-title').textContent=t('本机复现榜','Local leaderboard')
   by('board-tabs').setAttribute('aria-label',t('选择榜单','Select leaderboard'))
@@ -162,7 +176,6 @@ const HandBoard=(()=>{
   manual.setAttribute('aria-label',t('参赛指令','Instructions for Codex'))
   hint.textContent=normalHint()
   content.replaceChildren(el('p',{class:'hb-empty',text:t('正在读取本机成绩…','Loading local scores…')}))
-  const local=!document.documentElement.dataset.static
   hint.hidden=copy.hidden=!local
   if(!local){
     content.replaceChildren(el('p',{class:'hb-empty',text:t('本机版支持策略评测与排名，请在本机打开 CyberStudio。','Open the local CyberStudio app to evaluate policies and view rankings.')}))

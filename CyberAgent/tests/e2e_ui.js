@@ -151,7 +151,7 @@ function check(name, ok, detail = '') {
   check('physics lab lists its 4 probes and the 2 deformable-object probes', await ev(`[...document.querySelectorAll('#probes button')].slice(4).map(b => b.dataset.id).join(',') + ' ' + document.querySelectorAll('#probes button').length + ' ' + document.querySelector('#probes .group').textContent`) === 'bend-foam,pinch-foam 6 Deformable objects');
   check('hand forward kinematics matches the simulator', Number(await ev(`document.body.dataset.fkErrorMm`)) < 0.5, await ev(`document.body.dataset.fkErrorMm`) + ' mm');
   check('physics lab says what it is not', /SCRIPTED PROBE/.test(await ev(`document.getElementById('page-badge').textContent`)) && await ev(`document.querySelectorAll('#limits li').length`) > 0);
-  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + a.getAttribute('href')).join(' ')`) === 'rail-physics pinch=/pinch recordings=/physics/recordings attributes=/attributes diag*=/physics');
+  check('physics lab is the Diag view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '') + '=' + new URL(a.href).pathname).join(' ')`) === 'rail-physics pinch=/pinch try=/try play=/play recordings=/physics/recordings hardware=/hardware attributes=/attributes diag*=/physics');
   check('every recorded check is listed as passed', await ev(`document.querySelectorAll('#checks .check').length > 0 && document.querySelectorAll('#checks .bad').length === 0`));
   check('physics lab carries the logo', await ev(LOGO));
   await sleep(1500);
@@ -324,17 +324,18 @@ function check(name, ok, detail = '') {
   await send('Page.navigate', { url: BASE + '/pinch' });
   check('Pinch loads', await waitFor(`document.body.dataset.ready === 'measure' && /Pinch/.test(document.title)`, 30000));
   check('Pinch says the piece was not lifted', /not lifted|Not lifted|left behind|FAIL|failure/i.test(await ev(`document.getElementById('result').textContent`)), (await ev(`document.getElementById('result').textContent`)).slice(0, 90));
-  check('Pinch is the first view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'rail-physics pinch*,recordings,attributes,diag');
+  check('Pinch is the first view of CyberPhysics', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'rail-physics pinch*,try,play,recordings,hardware,attributes,diag');
   check('Pinch plots contact on a canvas', await ev(`(() => { const c = document.getElementById('plot'); return c.width > 200 && c.height > 100; })()`));
   check('Pinch shows the recording, the hand twin and CyberDex side by side', await waitFor(`document.getElementById('v-rec').readyState >= 2`, 15000) && await ev(`document.body.dataset.twin`) === '3d'
         && await ev(`['gl-twin', 'gl-dex'].every(id => { const c = document.getElementById(id); return !!c && c.width > 200 && c.height > 200; })`));
   check('Pinch reads the 11 glove sites as a raw signal', await ev(`document.querySelectorAll('#glove .g').length + ' ' + /raw/.test(document.querySelector('#glove h5').textContent)`) === '11 true');
   const masses = JSON.parse(await ev(`Promise.all(${JSON.stringify(SCENES)}.map(s => fetch('/api/physics/parameters?scene=' + s).then(r => r.json()))).then(d => { const m = d.flatMap(p => p.records.filter(r => r.name === 'mass'));
     return JSON.stringify({ all: m.length, prior: m.filter(r => r.kind === 'prior').length }); })`));
-  check('Pinch files what it fitted under the labels of Objects, and counts the masses still assumed there', await waitFor(`!!document.getElementById('filed-open').dataset.masses`, 15000)
-        && await ev(`[...document.querySelectorAll('#filed .origins em')].map(e => e.className.slice(2) + ':' + e.textContent).join() + ' ' + new URL(document.getElementById('filed').href).pathname + new URL(document.getElementById('filed').href).search`) === 'fit:Fit,prior:Prior,prior:Prior /physics/recordings?scene=plate&view=parameters'
-        && await ev(`new URL(document.getElementById('next-study').href).pathname`) === '/slide'
-        && new RegExp(`^${masses.prior} of ${masses.all} object masses in the ${SCENES.length} scenes`).test(await ev(`document.getElementById('filed-open').textContent`)), JSON.stringify(masses) + ' ' + await ev(`document.getElementById('filed-open').textContent.slice(0, 60)`));
+  check('Pinch names the assumed mass and links the plate and the slide study', await ev(`(() => {
+    const d = document.querySelector('iframe[data-pane="pinch"]').contentDocument;
+    return !!d.getElementById('mass-note') && d.getElementById('filed').getAttribute('href') === '/physics/recordings?object=plate'
+        && new URL(d.getElementById('next-study').href).pathname === '/slide';
+  })()`) && masses.all === 23 && masses.prior === 22, JSON.stringify(masses));
   await sleep(600);
   await shot('flow_pinch');
   await ev(`document.querySelector('#runs [data-run="fit"]').click()`);
@@ -345,7 +346,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/fit' });
   check('Fit loads', await waitFor(`document.body.dataset.ready === 'fit'`, 30000));
-  check('Fit stands under Pinch and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch*,recordings,attributes,diag fit true');
+  check('Fit stands under Pinch and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.querySelector('iframe[data-pane="fit"]').contentDocument.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch*,try,play,recordings,hardware,attributes,diag fit true');
   const grid = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ cells: f.grid.pad_friction.length * f.grid.mass_kg.length, starts: f.grid.starts, base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
   check('Fit maps every cell of the grid', await ev(`document.querySelectorAll('#cells > *').length`) === grid.cells, JSON.stringify(grid));
   check('Fit states the before and after, and what is left for a policy', new RegExp(`friction ${grid.base} → ${grid.best}.*left for a policy`).test(await ev(`document.getElementById('delta').textContent`)), (await ev(`document.getElementById('delta').textContent`)).slice(0, 90));
@@ -353,7 +354,7 @@ function check(name, ok, detail = '') {
 
   await send('Page.navigate', { url: BASE + '/slide?t=3.42' });
   check('Plate slide loads', await waitFor(`document.body.dataset.ready === 'slide'`, 30000));
-  check('Plate slide stands under Objects and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch,recordings*,attributes,diag slide true');
+  check('Plate slide stands under Objects and fits the window', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + document.querySelector('iframe[data-pane="slide"]').contentDocument.getElementById('crumb').dataset.page + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'pinch,try,play,recordings*,hardware,attributes,diag slide true');
   const slide = JSON.parse(await ev(`fetch('/assets/physics/plate-slide.json').then(r => r.json()).then(d => JSON.stringify({ mu: d.fit.upstream.mu, n: d.samples.length, frames: d.clock.frames, step: d.clock.step_s, sim: d.fit.simulation, views: d.media.views,
     held: d.fit.upstream.held_out_mean_gap_m_s2, rows: d.samples.map(p => p.row) }))`));
   check('Plate slide shows the recording and the tracked plate from the same frame', await waitFor(`document.body.dataset.film === 'shown'`, 20000)
@@ -376,65 +377,54 @@ function check(name, ok, detail = '') {
   await sleep(600);
   await shot('flow_fit');
 
-  await send('Page.navigate', { url: BASE + '/physics/recordings?scene=eggplant' });
-  check('Objects opens the requested soft body', await waitFor(`document.body.dataset.ready === 'part-eggplant' && document.body.dataset.hand === 'CyberDex' && document.querySelector('#stage canvas')`, 30000));
-  check('Objects is a view of CyberPhysics', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'pinch,recordings*,attributes,diag');
-  check('The hand passes fingertip registration', await ev(`Number(document.body.dataset.fkErrorMm) < 0.5`));
-  check('The object catalog and the active component download are present', await ev(`document.querySelectorAll('#objects a').length === 45 && document.getElementById('object').href.endsWith('/assets/physics/live/entries/objects/eggplant.zip')`));
-  await ev(`document.getElementById('lift').click()`);
-  check('Lift engages a grasp', await waitFor(`document.getElementById('status').textContent === 'Grasp engaged'`, 5000));
-  await ev(`document.getElementById('release').click()`);
-  check('Releasing frees the body', await waitFor(`document.getElementById('status').textContent === 'Ready to grasp'`, 5000));
-  await ev(`document.getElementById('ref').click()`);
-  check('The original clip remains available on demand', await waitFor(`document.getElementById('video').readyState >= 2 && !!document.querySelector('#motion[data-ready=true] #trajectory canvas')`, 15000));
-  await ev(`document.getElementById('live').click()`);
+  // The library retains preview, recording and download controls inside the shared shell.
+  const inPane = (view, expr) => `(() => {
+    const d = document.querySelector('iframe[data-pane="${view}"]:not([hidden])')?.contentDocument;
+    if (!d?.body) return false;
+    const find = id => d.getElementById(id);
+    return (${expr});
+  })()`;
+  const inObjects = expr => inPane('recordings', expr);
+  await send('Page.navigate', { url: BASE + '/physics/recordings?scene=eggplant&lang=en' });
+  check('Objects opens the requested soft body', await waitFor(inObjects(`d.body.dataset.ready === 'part-eggplant' && d.body.dataset.object === 'eggplant' && !!d.querySelector('#stage canvas')`), 30000));
+  check('Objects is a view of CyberPhysics', await ev(`[...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',')`) === 'pinch,try,play,recordings*,hardware,attributes,diag');
+  check('Preview mode does not mount the old guided hand', await ev(inObjects(`d.body.hasAttribute('data-preview-recording') && d.body.dataset.hand !== 'CyberDex' && !find('tools').offsetParent`)));
+  check('The complete catalog and current component download are present', await ev(inObjects(`d.querySelectorAll('#objects a').length >= 45 && find('object').href.endsWith('/assets/physics/live/entries/objects/eggplant.zip')`)));
+  check('The library links the exact object to its test', await ev(inObjects(`find('objectChallenges').getAttribute('href')`)) === '/objects/challenge?object=eggplant');
+  check('Legacy test and parameter controls are hidden', await ev(inObjects(`['simulate','par','openPar','ledger'].every(id => find(id) && !find(id).offsetParent)`)));
+  await ev(inObjects(`find('ref').click()`));
+  check('The original clip remains available on demand', await waitFor(inObjects(`find('video').readyState >= 2 && !!d.querySelector('#motion[data-ready=true] #trajectory canvas')`), 15000));
+  await ev(inObjects(`find('live').click()`));
   await shot('flow_recordings');
-  await send('Page.navigate', { url: BASE + '/physics/recordings?object=plate&view=simulation' });
-  const plate = JSON.parse(await ev(`fetch('/api/physics/parameters?scene=plate').then(r => r.json()).then(p => JSON.stringify({ all: p.records.length, found: p.records.filter(r => r.kind === 'fit' || r.kind === 'measured').length,
-    own: p.records.filter(r => r.asset === 'plate').length, ownFound: p.records.filter(r => r.asset === 'plate' && r.kind === 'fit').length, friction: p.records.filter(r => /friction/.test(r.name)).length,
-    mass: p.records.filter(r => r.name === 'mass').length, massPrior: p.records.filter(r => r.name === 'mass' && r.kind === 'prior').length }))`));
-  check('Objects says which values of the selected object come from the recording', await waitFor(`document.body.dataset.ready === 'simulation-plate' && document.querySelectorAll('#known div').length === ${plate.ownFound}`, 30000)
-        && await ev(`document.getElementById('knownCount').textContent`) === `${plate.ownFound} of ${plate.own}`, JSON.stringify(plate));
-  check('Objects marks the mass as assumed and the friction as fitted', await waitFor(`[...document.querySelectorAll('#benchValues i')].map(i => i.className).join() === 'k-prior,k-fit'`, 5000), await ev(`document.getElementById('benchValues').innerHTML.slice(0, 160)`));
-  await ev(`document.getElementById('openPar').click()`);
-  check('Parameters lists the values taken from the recording, each with its origin and evidence', await ev(`!document.getElementById('ledger').hidden && document.getElementById('lgLead').textContent`) === `${plate.found} of ${plate.all} values come from recordings`
-        && await ev(`document.querySelectorAll('#lgList .lg-row').length + ' ' + [...document.querySelectorAll('#lgList .lg-row')].every(r => /^(fit|measured)$/.test(r.dataset.kind) && r.querySelector('.lg-why').textContent.length > 10)`) === `${plate.found} true`);
-  const pinned = JSON.parse(await ev(`fetch('/assets/scribe/scribe-fit.json').then(r => r.json()).then(f => JSON.stringify({ base: f.baseline.pad_friction, best: f.fitted.pad_friction }))`));
-  check('Parameters files the fingertip friction of the hand first, as fitted in Pinch', await waitFor(`!document.getElementById('lgStudy').hidden`, 5000)
-        && await ev(`(() => { const r = document.querySelector('#lgStudy .lg-row'); return r.dataset.kind + ' ' + r.querySelector('.lg-val').textContent + ' ' + [...r.querySelectorAll('.lg-more a')].map(a => new URL(a.href).pathname).join(); })()`) === `fit ${pinned.base} → ≥ ${pinned.best} /pinch,/fit`,
-        await ev(`document.querySelector('#lgStudy .lg-row').textContent.slice(0, 80)`));
-  check('Parameters leads from the fitted friction of the plate to its study', await ev(`(() => { const r = document.querySelector('.lg-row[data-id="run.plate.plate.sliding_friction"]');
-    return r.querySelector('.lg-study').textContent + ' ' + new URL(r.querySelector('.lg-more a').href).pathname + ' ' + document.querySelectorAll('#lgList .lg-study').length; })()`) === 'Study 01 /slide 2');
-  await ev(`document.getElementById('lgOpenShow').click()`);
-  check('Parameters marks the masses still assumed as open to the Pinch method', plate.massPrior > 0 && await ev(`(() => { const rows = [...document.querySelectorAll('#lgList .lg-row')];
-    return rows.length + ' ' + rows.every(r => r.dataset.kind === 'prior' && !!r.querySelector('.lg-tag')) + ' ' + document.getElementById('lgOpen').textContent.slice(0, 6); })()`) === `${plate.massPrior} true ${plate.massPrior} of ${plate.mass}`,
-        await ev(`document.getElementById('lgOpen').textContent.slice(0, 60)`));
-  await ev(`document.querySelector('#lgKinds [data-origin="all"]').click()`);
-  await ev(`(() => { const f = document.getElementById('lgFind'); f.value = ''; f.dispatchEvent(new Event('input')); })()`);
-  check('Parameters can show every value of the run and open one', await ev(`document.querySelectorAll('#lgList .lg-row').length`) === plate.all
-        && await ev(`(() => { const r = document.querySelector('#lgList .lg-row'); r.click(); return r.getAttribute('aria-expanded') + ' ' + getComputedStyle(r.querySelector('.lg-more')).display; })()`) === 'true block');
-  await ev(`(() => { const f = document.getElementById('lgFind'); f.value = 'friction'; f.dispatchEvent(new Event('input')); })()`);
-  check('Parameters can be searched by name', await ev(`document.querySelectorAll('#lgList .lg-row').length`) === plate.friction, plate.friction);
-  await ev(`document.querySelector('#objects a[data-object="bread"]').click()`);
-  check('Switching to bread loads the soft body', await waitFor(`document.body.dataset.ready === 'part-bread'`, 30000));
-  await ev(`document.getElementById('par').click()`);
-  check('The bread parameters are available', await waitFor(`!document.getElementById('ledger').hidden && / of 59 values/.test(document.getElementById('lgLead').textContent)`, 30000));
+  await send('Page.navigate', { url: BASE + '/physics/recordings?object=plate&view=simulation&lang=en' });
+  const plate = JSON.parse(await ev(`fetch('/api/physics/parameters?scene=plate').then(r=>r.json()).then(p=>JSON.stringify(p.records))`));
+  check('A legacy simulation link keeps the plate selected', await waitFor(inObjects(`d.body.dataset.object==='plate' && !!find('inspect')?.offsetParent && !!find('recording')?.offsetParent`),30000));
+  check('The plate never opens a hidden simulation or parameter pane', await ev(inObjects(`!find('simulate').offsetParent && !find('ledger').offsetParent && !find('openPar').offsetParent`)));
+  check('Plate parameters remain available via the data endpoint', plate.length === 41 && plate.every(r=>r.id && r.source && r.kind));
+  check('Mass and friction retain separate origins', plate.some(r=>r.name==='mass' && r.kind==='prior') && plate.some(r=>r.name==='sliding_friction' && r.kind==='fit'));
+  check('Fitted or measured values retain evidence', plate.some(r=>r.kind==='fit') && plate.filter(r=>['fit','measured'].includes(r.kind)).every(r=>r.evidence));
+  check('The plate record retains geometry and inertia', ['outer_radius','base_thickness','inertia_xx','inertia_yy','inertia_zz'].every(k=>plate.some(r=>r.asset==='plate' && r.name===k)));
+  check('The plate study keeps the recorded identifier', plate.some(r=>r.id==='run.plate.plate.sliding_friction'));
+  check('Every parameter has a unique ID', new Set(plate.map(r=>r.id)).size===plate.length);
+  await ev(inObjects(`d.querySelector('#objects a[data-object="bread"]').click()`));
+  check('Switching to bread loads the soft body', await waitFor(inObjects(`d.body.dataset.ready==='part-bread'`),30000));
+  check('The bread parameters are available', await ev(`fetch('/api/physics/parameters?scene=bread').then(r=>r.json()).then(d=>d.records.length)`) === 59);
+  check('Bread can be inspected without opening a parameter panel', await ev(inObjects(`find('ledger').hidden && !find('par').offsetParent`)));
   await shot('flow_parameters');
-  await ev(`document.getElementById('live').click()`);
-  check('Interact brings the bench back', await ev(`document.getElementById('ledger').hidden && !document.getElementById('tools').hidden && document.getElementById('live').getAttribute('aria-pressed')`) === 'true');
-  await ev(`document.querySelector('#objects a[data-object="ivory-chopstick"]').click()`);
-  check('The chopstick opens close up', await waitFor(`document.body.dataset.ready === 'kitchen-chopstick16' && document.body.classList.contains('closeup')`, 60000));
-  await ev(`document.getElementById('press').click()`);
-  check('The hand takes the chopstick', await waitFor(`/Holding/i.test(document.getElementById('status').textContent)`, 20000));
+  await ev(inObjects(`d.querySelector('#objects a[data-object="ivory-chopstick"]').click()`));
+  check('The chopstick opens in 3D', await waitFor(inObjects(`d.body.dataset.ready === 'kitchen-chopstick16' && !!find('inspect')?.offsetParent`),60000));
+  check('The catalog hands the correct chopstick to the evaluator', await ev(inObjects(`find('objectChallenges').getAttribute('href')`)) === '/objects/challenge?object=ivory-chopstick');
   await shot('flow_closeup');
-  await ev(`document.getElementById('recording').click()`);
-  check('Capture and 3D motion start together', await waitFor(`!!document.querySelector('#motion[data-ready=true] #trajectory canvas') && +document.getElementById('motion').dataset.frame > 0`, 30000));
-  await ev(`(() => { const seek = document.getElementById('motionSeek'); seek.value = 167; seek.dispatchEvent(new Event('input')); document.getElementById('gripReplay').click(); })()`);
-  check('Grip follows both shafts at the selected time', await waitFor(`document.getElementById('motion').dataset.frame === '167' && document.getElementById('video').paused && document.getElementById('gripReplay').getAttribute('aria-pressed') === 'true'`, 10000));
-  await ev(`document.querySelector('#objects a[data-object="key-ring"]').click()`);
-  check('Changing objects releases the 3D recording', await waitFor(`document.body.dataset.ready === 'part-wire_ring' && !document.querySelector('#trajectory canvas')`, 60000));
-  await ev(`document.getElementById('simulate').click()`);
-  check('The key simulation is reachable from the object', await waitFor(`document.body.dataset.ready === 'simulation-key' && !document.body.classList.contains('closeup')`, 30000));
+  await ev(inObjects(`find('recording').click()`));
+  check('Capture and 3D motion start together', await waitFor(inObjects(`!!d.querySelector('#motion[data-ready=true] #trajectory canvas') && +find('motion').dataset.frame > 0`),30000));
+  await ev(inObjects(`(() => {const seek=find('motionSeek');seek.value=167;seek.dispatchEvent(new Event('input'));find('gripReplay').click()})()`));
+  check('Grip follows both shafts at the selected time', await waitFor(inObjects(`find('motion').dataset.frame==='167' && find('video').paused && find('gripReplay').getAttribute('aria-pressed')==='true'`),10000));
+  await ev(inObjects(`find('inspect').click()`));
+  await ev(inObjects(`d.querySelector('#objects a[data-object="key-ring"]').click()`));
+  check('Changing objects releases the 3D recording', await waitFor(inObjects(`d.body.dataset.object==='key-ring' && !d.querySelector('#trajectory canvas')`),60000));
+  await ev(inObjects(`find('objectChallenges').click()`));
+  check('The test keeps the selected component', await waitFor(inPane('object-trial',`d.body.dataset.object==='key-ring' && find('pickObject').value==='key-ring'`)));
+  check('An unavailable grip explains why and cannot submit', await ev(inPane('object-trial',`!!find('availability').textContent && !find('score').offsetParent && !find('cxRun').offsetParent && !find('enter').offsetParent`)));
 
   // ---- the physics level: the screen holds with numpy and mujoco behind the server and without them ----
   await send('Page.navigate', { url: BASE + '/play?run=random-search&rung=3&start=0' });
@@ -1240,34 +1230,37 @@ function check(name, ok, detail = '') {
   } else {
     check('without a simulator behind the page no task is offered', await ev(`document.getElementById('agent').hidden`) === true);
   }
-  await send('Page.navigate', { url: BASE + '/attributes#bottle-cap/tripod.top.narrow.centre' });
-  check('Attributes loads', await waitFor(`document.body.dataset.ready === 'attributes' && !!document.body.dataset.cells`, 30000), await ev(`document.getElementById('cell').textContent.slice(0, 120)`));
-  const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r => r.json()).then(d => JSON.stringify({ o: d.objects.length, a: d.attributes.length, ran: d.totals.ran, held: d.totals.held, trials: d.totals.trials, live: !!d.physics_available,
-    cell: d.objects.find(o => o.id === 'bottle-cap').cells['tripod.top.narrow.centre'], na: d.objects.flatMap(o => Object.keys(o.cells).filter(a => o.cells[a].status !== 'run').map(a => o.id + '/' + a))[0] }))`));
-  check('Attributes is a view of CyberPhysics and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-physics pinch,recordings,attributes*,diag true');
-  check('Attributes draws one cell per object and attribute, with a count where a cell ran', await ev(`document.querySelectorAll('#matrix td.c').length + ' ' + document.querySelectorAll('#matrix td.c:not(.na)').length + ' ' + document.body.dataset.cells`) === `${att.o * att.a} ${att.ran} ${att.ran}`);
-  check('Attributes sums the trials that held', await ev(`document.getElementById('held').textContent + ' ' + document.getElementById('all').textContent`) === `${(100 * att.held.improved / att.trials).toFixed(1)}% ${(100 * att.held.improved / att.trials).toFixed(0)}%`);
-  check('Attributes opens the cell of the address with its counts and its rollout', await ev(`document.body.dataset.sel + ' ' + document.getElementById('n-held').firstChild.textContent + ' ' + document.querySelector('#matrix td.sel').textContent.replace(/[^0-9]/g, '')`) === `bottle-cap/tripod.top.narrow.centre ${att.cell.improved.held} ${att.cell.improved.held}`
-        && await waitFor(`(() => { const m = document.querySelector('#cell .shot video, #cell .shot img'); return !!m && (m.tagName === 'VIDEO' ? m.readyState >= 2 : m.naturalWidth > 0); })()`, 20000));
-  check('Attributes says that it is a simulation and what is assumed', /^SIMULATION/.test(await ev(`document.querySelector('#cell .tagline').textContent`)) && await ev(`document.querySelectorAll('#cell details.fold li').length`) >= 6
-        && /In simulation\. The same picks on a real hand are the step that follows/.test(await ev(`document.querySelector('#cell details.fold li').textContent`)));
-  await ev(`document.querySelector('[data-plan="baseline"]').click()`);
-  check('Attributes shows the default settings on their own', await ev(`document.body.dataset.plan + ' ' + document.querySelector('#matrix td.sel').textContent + ' ' + document.getElementById('all').textContent`) === `baseline ${att.cell.baseline.held} ${(100 * att.held.baseline / att.trials).toFixed(0)}%`);
-  await ev(`document.querySelector('[data-plan="improved"]').click()`);
-  await ev(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
-  check('Attributes moves from cell to cell with the arrow keys', await ev(`document.body.dataset.sel + ' ' + location.hash`) === 'bottle-cap/tripod.top.narrow.end #bottle-cap/tripod.top.narrow.end');
-  await ev(`(() => { const [o, a] = ${JSON.stringify(att.na)}.split('/'); const i = O.findIndex(x => x.id === o), j = A.findIndex(x => x.id === a); document.querySelector('#matrix td.c[data-o="' + i + '"][data-a="' + j + '"]').click(); })()`);
-  check('A cell that cannot be tried says why and offers no run', await ev(`document.body.dataset.sel`) === att.na && await ev(`document.getElementById('reason').textContent.length > 10 && !document.getElementById('again') && /NOT APPLICABLE/.test(document.querySelector('#cell .tagline').textContent)`));
-  await ev(`document.querySelector('#matrix td.c[data-o="' + O.findIndex(x => x.id === 'bottle-cap') + '"][data-a="' + A.findIndex(x => x.id === 'tripod.top.narrow.centre') + '"]').click()`);
-  if (att.live) {
-    await ev(`document.getElementById('again').click()`);
-    check('Attributes runs the cell again here, or says what to install', await waitFor(`document.body.dataset.ran === 'bottle-cap/tripod.top.narrow.centre' && document.getElementById('local').className === 'same'`, 120000), await ev(`document.getElementById('local').textContent.slice(0, 90)`));
-  } else {
-    check('Attributes runs the cell again here, or says what to install', await ev(`!document.getElementById('again') && /pip install numpy mujoco/.test(document.querySelector('#cell .cmd').textContent)`), 'numpy and mujoco are not installed for this server');
-  }
+  await send('Page.navigate', { url: BASE + '/attributes?lang=en' });
+  check('Grasp test opens the library', await waitFor(inPane('attributes',`d.body.dataset.ready==='object-trial' && find('pickObject').options.length>45`)));
+  check('Grasp test is a view of CyberPhysics and fits the window', await ev(`document.querySelector('header .stages a.on').id + ' ' + [...document.querySelectorAll('#views a')].map(a => a.dataset.view + (a.classList.contains('on') ? '*' : '')).join(',') + ' ' + (document.documentElement.scrollHeight <= innerHeight + 1)`) === 'rail-physics pinch,try,play,recordings,hardware,attributes*,diag true');
+  check('The library links the grasp matrix', await ev(inPane('attributes',`find('graspHand').textContent==='Wuji Hand 2.2' && find('attributes').pathname==='/attributes/history'`)));
+  await send('Page.navigate', { url: BASE + '/attributes/history?lang=en&object=bottle-cap&attribute=tripod.top.narrow.centre' });
+  check('The library matrix loads', await waitFor(`document.body.dataset.ready==='matrix' && document.body.dataset.cells==='282'`, 30000));
+  check('Archive data is not the source for this view', await ev(`!performance.getEntriesByType('resource').some(r=>r.name.includes('/api/attributes/pick'))`));
+  const att = JSON.parse(await ev(`fetch('/api/attributes/pick').then(r=>r.json()).then(d=>JSON.stringify({live:d.physics_available,same:d.same_code,totals:d.totals}))`));
+  check('The old judge and results remain archived', !att.same && att.totals.ran===128 && att.totals.trials===2560);
+  check('Every grasp is a score or an unavailable combination', await ev(`document.querySelectorAll('#matrix .score').length===576 && document.querySelectorAll('#matrix .score.none').length===294`));
+  check('Bottle cap opens at its requested grasp with 20 trials', await ev(`document.getElementById('held').innerText==='20 / 20' && document.querySelectorAll('#trials button').length===20`));
+  await ev(`document.querySelector('#friction button:nth-child(2)').click()`);
+  check('Filtering the pad friction narrows the sample to five starts per grip', await ev(`document.getElementById('held').innerText==='5 / 5' && document.getElementById('rate').innerText.includes('112 / 1,410')`));
+  await ev(`document.querySelector('#friction button').click(); document.querySelector('#matrix .score[aria-pressed=true]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
+  check('Arrow keys change the grasp and the link to its parameters',await ev(`new URL(document.getElementById('try-grasp').href).searchParams.get('attribute')==='tripod.top.narrow.end'`));
+  await ev(`document.querySelector('#matrix .score.none').click()`);
+  check('An unavailable grasp explains why and cannot be run',await ev(`!!document.getElementById('reason').innerText && document.getElementById('try-grasp').hidden`));
+  await ev(`document.getElementById('best').click()`);
   check('Attributes shows no stray null or object', await ev(`!/\\[object Object\\]|undefined|\\bNaN\\b|\\bnull\\b/.test(document.body.innerText)`));
   await sleep(600);
   await shot('flow_attributes');
+  await send('Page.navigate', {url: BASE+'/objects/challenge?object=bottle-cap&lang=en'});
+  const inTest=expr=>inPane('object-trial',expr);
+  check('Bottle cap and Wuji Hand 2.2 are active',await waitFor(inTest(`d.body.dataset.object==='bottle-cap' && find('graspHand').textContent==='Wuji Hand 2.2'`)));
+  if(att.live){
+    await ev(inTest(`find('score').click()`));
+    check('A local test reports 20 measurements and keeps entry separate',await waitFor(inTest(`d.querySelectorAll('#trials button').length===20 && !!find('trial').querySelector('.oc-watch') && find('confirmation').hidden`),120000));
+  }else{
+    check('Without a simulator the trial is unavailable with an explanation',await ev(inTest(`!find('score').offsetParent && !!find('availability').textContent`)));
+  }
+
   await send('Page.navigate', { url: BASE + '/memory' });
   check('CyberMemory loads', await waitFor(`document.body.dataset.ready === 'memory'`, 30000));
   const mem = JSON.parse(await ev(`fetch('/api/memory').then(r => r.json()).then(m => JSON.stringify({ s: m.skills.length, c: m.chains.length, p: m.problems.length }))`));

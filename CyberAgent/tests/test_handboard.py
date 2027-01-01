@@ -58,6 +58,15 @@ class LocalBoard(unittest.TestCase):
         self.assertEqual(paused["status"], "paused")
         self.assertIn("resume " + p.name, paused["resume_prompt"])
 
+    def test_resume_during_file_verification(self):
+        path = self.entry("Restart", 5, status="paused")
+        with (path / "running.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            row = hb.board("A1", self.root)["recent"][0]
+            self.assertEqual(row["status"], "running")
+            self.assertNotIn("resume_prompt", row)
+        self.assertEqual(hb.board("A1", self.root)["recent"][0]["status"], "paused")
+
     def test_report_and_rejection(self):
         p = self.entry("entry", 41)
         self.assertEqual(hb.report(p.name, self.root)["submission"]["name"], "entry")

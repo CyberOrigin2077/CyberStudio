@@ -1,5 +1,6 @@
 (()=>{
 const nav={
+ 'Grasp test':'抓取测试','Test a library object with Wuji Hand 2.2':'用 Wuji Hand 2.2 测试物体库里的物体',
  Pipeline:'总览',Data:'数据',Scribe:'标注',Physics:'物理',Mimic:'模仿',Memory:'经验库',Deploy:'部署',Docs:'手册',Challenges:'挑战',Objects:'物体库',Attributes:'抓取测试',
  'Pinch reference':'Pinch 参考动作',Try:'Try · 试做',Diagnostics:'物理诊断',Diag:'诊断',Library:'录制库',Scene:'三维场景',Annotate:'标注',Hands:'双手动作','Whole body':'全身动作',Chain:'动作衔接',Experience:'经验',Decisions:'决策',Deposits:'已收录',Workspace:'工作台',Replay:'回放',Arena:'练习榜',Pinch:'Pinch',Fit:'摩擦拟合',Slide:'滑动实验',
  'Christmas practice':'圣诞组装练习','Reference replay':'参考回放','Practice scores':'练习成绩','Friction fit':'指尖摩擦拟合','Plate slide':'餐盘滑动','Try Pinch':'试试 Pinch','Run Codex':'让 Codex 尝试','Play · Results':'Play · 评测','Local board':'本机榜','Physics tools':'物理工具','More tools':'更多工具','Object challenges':'物体挑战','Back to trial':'回到试做','Built-in search':'内置搜索','Share & history':'分享与历史'
@@ -17,13 +18,13 @@ const words={
  'Slope':'坡度','Asset':'资产','Model':'模型','Simulation':'仿真','SIMULATION':'仿真','Single condition':'单一条件','This machine':'本机',
  'Scene types and the recordings filed under them':'按场景查看相关录制','The room of the recording in 3D: the person as recorded, the room and its objects as a twin':'在三维场景中查看人物动作、房间和物体',
  'The measure of the stage: one grasp, the glove against simulated contact, touch by touch':'对比真人手套记录与仿真指尖接触','Pinch · a single condition':'在一个条件下试做捏取','Pinch · the 63-condition grid':'在 63 种条件下评测捏取策略',
- 'The objects and their physical properties: grasp them with CyberDex, download the simulation assets':'浏览物体属性、体验抓取、下载仿真资产','Hand attributes: named ways for a hand to take an object, each tried on every object of the package':'查看不同抓法和物体组合的试验结果',
+ 'Browse objects and recordings, inspect physical properties and download assets':'浏览物体和实录、查看物理属性、下载仿真资产','Hand attributes: named ways for a hand to take an object, each tried on every object of the package':'查看不同抓法和物体组合的试验结果',
  'The probe bench: friction, contact force and soft bodies, one material at a time':'检查材料的摩擦、接触力和软体响应','Fingertip friction, fitted at an assumed mass so that the replay carries the piece':'在假设质量下拟合能完成搬运的指尖摩擦系数',
  'The sliding friction of the plate, fitted to the frames in which it coasts, and replayed in simulation':'用餐盘自由滑动的片段拟合滑动摩擦系数并仿真回放',
  'The 22 steps of the recording as references for two CyberDex hands, and the policies learned from them':'查看双手的 22 步参考动作及训练结果','Four whole-body tasks of the same recording, replayed with planned control':'回放同一段录制中规划控制的 4 个全身动作',
  'The steps in the order of the recording: each policy against the person, and which steps run on into the next':'逐步对照真人动作，检查哪些步骤可以直接衔接','Apollo · 300 whole-body simulation demonstrations, five tasks':'Apollo · 5 项任务，300 条全身仿真示范',
  'Two CyberDex hands in 3D on the practice model, opened by the command line and the MCP tools':'通过命令行或 MCP 打开的仿真双手练习台','The recorded reference a skill of the bench learns from':'查看技能学习所用的参考动作','What each agent reached on the practice model, per skill and for the chain':'查看各 Agent 的单项与连续练习成绩',
- 'Today this runs in simulation. The flow is built to end on a real robot, and that step comes next.':'当前结果来自仿真，真机验证尚未完成。','Related CyberPhysics evidence':'相关的物理实验','Related CyberMimic evidence':'相关的模仿学习结果',
+ 'Simulation results':'仿真结果','Related CyberPhysics evidence':'相关的物理实验','Related CyberMimic evidence':'相关的模仿学习结果',
  'Sends fitted contact parameters':'提供拟合后的接触参数','Gets fitted contact parameters':'使用拟合后的接触参数','Sends policy rollouts':'提供策略回放','Gets policy rollouts':'查看策略回放',
  'For the three-finger pinch: fingertip friction 0.7 or more at 50 g (hand model: 0.3). The replay then carries the piece from 6 of 9 starts; the other 3 are left for a policy.':'三指捏取 · 假设质量为 50 克，拟合指尖摩擦系数至少为 0.7，默认值为 0.3。参考动作通过了 9 个起点中的 6 个，其余 3 个需要策略修正。',
  "20 trained policies, each replayed against the person's motion. 7 of 21 joins between steps run on without a reset.":'20 个已训练策略可与真人动作逐一对比。21 处衔接中有 7 处可连续完成。',
@@ -63,7 +64,7 @@ StudioLocale.register({enToZh:{'Open Scribe →':'打开标注 →','Inspect Pin
 // Words shown to people describe what will happen, not the worker's internal state.
 StudioLocale.register({enToZh:{
  'Technical details':'技术详情','20 tests run':'已测 20 次','Test grasp':'测试抓法','Results ready':'查看结果','View result':'查看结果',
- 'Watching grip':'正在回放','Copy the motion':'Reference · 直接模仿','Adjust the grip':'Random Search · 调参','Copy the motion · 6/63':'Reference · 6/63',
+ 'Watching grip':'正在回放','Copy the motion':'Reference · 直接模仿','Adjust the grip':'Random Search · 调参',
  'A stronger grip':'比起始抓法通过更多测试','No change in score':'得分与起始抓法相同','The starting grip scored higher':'这次没有超过起始抓法',
  'In progress':'进行中','Connect to Codex':'连接 Codex','Adjust finger positions':'调整手指位置','Test 63 conditions':'测试 63 种条件','Compare scores':'比较前后成绩',
  'Runs on this computer. You can leave this page.':'任务在本机继续运行，可以离开页面。','Best result across all attempts':'最佳抓法通过的测试数',
@@ -79,3 +80,5 @@ StudioLocale.register({enToZh:{
  [/^Personal target · (\d+) mm · (Pass|Fail|on the boundary|unavailable)$/,(_,mm,v)=>'个人目标 '+mm+' 毫米 · '+({Pass:'通过',Fail:'未通过','on the boundary':'压线待复测',unavailable:'暂无结果'})[v]],
  [/^(.+) is a local trial\. (.+)$/,'$1 是本机练习。$2']
 ]});
+
+StudioLocale.register({enToZh:{'CyberMemory · Object skills and research notes':'CyberMemory · 物体技能与研究记录'}});

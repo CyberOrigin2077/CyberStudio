@@ -146,7 +146,7 @@
       </div>
       <details class="card probe-details"><summary>Model limits</summary>
         <div class="fine"><ul class="limits" id="limits"></ul>
-          <div style="color:var(--ink-4);margin-top:6px;">Only the probe is simulated. The surrounding scene is rendered for context.</div>
+          <div style="color:var(--ink-4);margin-top:6px;">The simulation covers the hand and the objects in this test.</div>
         </div>
       </details>
       <details class="card">
@@ -183,6 +183,18 @@
 <script>
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+// Display copy for the notes carried by archived probe recordings.
+const probeNotes = {
+  "Recorded simulation (MuJoCo, CPU), driven by a fixed script. No learned policy takes part.": "This replay shows a preset motion in MuJoCo.",
+  "Contact forces are simulated. They are not CyberGlove readings and not measurements.": "MuJoCo calculates contact forces. CyberGlove records when contact occurs.",
+  "Material numbers are typical handbook values unless marked observed. None was measured on our objects or with our fingertip pads.": "Material properties come from handbooks unless marked as observed.",
+  "Each check compares the simulation with a number known in advance: the material table, a weight, a textbook formula. It shows the simulation is consistent with what it was given, not that it matches a real object.": "Each check compares the simulation with a material property, a weight or a theoretical value.",
+  "The wrist is an ideal scripted rig. Finger servo gains and force limits are placeholders. The links of the hand do not collide with each other.": "The wrist follows a preset path. Finger gains and force limits are estimates. Hand segments can pass through each other.",
+  "Soft bodies are linear-elastic tetrahedral meshes: no plasticity, no viscoelastic creep, no foam collapse, and they soften at large strain.": "Soft objects recover their shape after release. Large deformations reduce their stiffness.",
+  "Friction is the solver's Coulomb model with one coefficient per pair, slightly softened: no difference between static and sliding friction, and objects creep a little before they slide.": "Static and sliding friction share one coefficient. Slight movement can occur before sliding.",
+  "The numbers of the foam slice are marked assumed: placeholders in a plausible range, not handbook values. None was measured on our objects or with our fingertip pads.": "The foam properties are estimates.",
+  "Soft bodies are linear-elastic solids: no plasticity, no viscoelastic creep, no foam collapse, no tearing, and they soften at large strain. The foam slice is a grid of quadratic cells, because a mesh of linear tetrahedra of the same size bends far too stiffly.": "The foam bends and springs back without tearing or retaining dents."
+};
 const FREEZE_T = params.has('t') ? Number(params.get('t')) : null;   // hold one moment, for previews and tests
 const SCENE = (params.get('scene') || CyberStage.theme()) === 'xmas' ? 'xmas' : 'lab';
 let data = null, doc = null, probes = [], P = null, duration = 0, T = 0;   // `doc` is the recording the shown probe comes from
@@ -522,7 +534,7 @@ function fillPanel(p) {
     return `<div class="check"><b class="${c.pass ? 'ok' : 'bad'}">${c.pass ? '✓' : '✗'}</b><span>${esc(c.label)}</span>
       <span class="num">expected ${c.expected} ${c.unit} · simulated ${c.measured} ${c.unit} · ${tol}</span>${c.note ? `<span class="note">${esc(c.note)}</span>` : ''}</div>`;
   }).join('');
-  $('limits').innerHTML = doc.limits.map(l => `<li>${esc(l)}</li>`).join('');
+  $('limits').innerHTML = doc.limits.map(l => `<li>${esc(probeNotes[l] || l)}</li>`).join('');
   $('ticks').innerHTML = p.events.map(e => `<div class="tick" title="${esc(e.label)}" style="left:${(100 * e.t / duration).toFixed(2)}%"></div>`).join('');
   const mm = (0.01 / P.forceScale);
   $('scale').innerHTML = `<div><i style="background:#2fe07a"></i>Contact force · 10 mm = ${mm.toFixed(mm < 1 ? 2 : 1)} N</div><div><i style="background:#ff9a3d"></i>Sliding contact</div><div><i style="background:rgba(105,237,172,0.4);height:8px;vertical-align:0"></i>friction cone, half-angle atan μ</div>`

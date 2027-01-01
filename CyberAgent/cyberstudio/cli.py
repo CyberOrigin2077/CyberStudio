@@ -654,7 +654,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--level", default="pinch")
     p.add_argument("--rollouts", type=int, default=600, help="How many rollouts a search may spend (the default takes about half a minute on a recent laptop)")
     p.add_argument("--seed", type=int, default=0, help="Seed of the search. The same seed gives the same policy")
-    p.add_argument("--challenge", default=None, help="explain, pack: the challenge, one cell of the level, for example pinch-2-1 (default: the one the first screen opens)")
+    p.add_argument("--challenge", default=None, help="explain, pack: the challenge, one cell of the level, for example pinch-2-5 (default: the one the first screen opens)")
     p.add_argument("--circle", type=float, default=None, help="explain, pack: a smaller target circle than the level's own, in mm")
     p.add_argument("--out", default=None, help="run: also write the certificate here. search: where to write the policy (default policy.json). clip: where to write the video. "
                                                "pack: a file or a folder (default: the folder you are in)")

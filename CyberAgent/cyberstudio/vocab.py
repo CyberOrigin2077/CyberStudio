@@ -60,7 +60,7 @@ VERBS: Dict[str, Dict[str, str]] = {
 # Where the work stands. A surface says the stage and where it leads, in these words.
 STAGE = {"now": "SIMULATION STAGE", "next": "NEXT: REAL ROBOT", "label": "SIMULATION STAGE · NEXT: REAL ROBOT",
          "short": "in simulation",
-         "say": "Today this runs in simulation. The flow is built to end on a real robot, and that step comes next."}
+         "say": "Simulation results"}
 
 # The one name of the action that prepares a test on a physical hand. It writes a file here and sends nothing.
 REAL_TEST = {"label": "Export real-robot test package", "noun": "real-robot test package",

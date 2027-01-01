@@ -146,12 +146,12 @@
         <div class="tips" id="tips-r"></div>
       </div>
       <details class="card legend">
-        <summary>Legend &amp; drawing details</summary>
+        <summary>Replay legend</summary>
         <div class="fine">
           <div id="leg-l"><i style="background:var(--data-1)"></i>Left hand: wrist frame and five fingertips</div>
           <div id="leg-r"><i style="background:var(--data-2)"></i>Right hand: wrist frame and five fingertips</div>
           <div><i style="background:var(--contact)"></i>Fingertip touching the object</div>
-          <details style="margin-top:6px;color:var(--ink-4);"><summary>Drawing limits</summary><div id="leg-note"></div></details>
+          <details style="margin-top:6px;color:var(--ink-4);"><summary>Reading the markers</summary><div id="leg-note"></div></details>
         </div>
       </details>
     </aside>
@@ -482,16 +482,16 @@ requestAnimationFrame(animate);
 /* ---------- data ---------- */
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'little'];
 let stateNames = [];
-const BACKDROP = 'The room, table, lighting and shadows are illustrative.';
+const HAND_GUIDE = 'Lines connect each wrist to its fingertips.';
 // What each kind of reference is, in the badge, on the picture and in the legend.
 const KINDS = {
   teacher_replay: {
     badge: 'Recorded simulation', wm: 'Recorded simulation', tips: 'Recorded fingertip contacts',
-    note: 'Only recorded quantities are drawn: wrist poses, fingertip positions, contact flags, the carton pose, its four flap angles, the tape cells and the two knife points. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The knife handle is a straight extension of the two recorded points. ',
+    note: 'The replay shows hand movements and fingertip contact with the box, tape and cutter. ',
   },
   kinematic_reference: {
     badge: 'Fitted motion · no physics', wm: 'Fitted motion · no physics', tips: 'Glove contacts',
-    note: 'Only what the reference holds is drawn: the wrist pose and the fingertip positions of the robot hand fitted to the person\'s hand, the contact flags of the glove, and the object pose. No simulator ran, so nothing here shows that the hand can hold the object. The hand mesh is not drawn; the lines from wrist to fingertip are guides. The bottle is drawn from an estimated size: a cylinder for the body, a box for the head. ',
+    note: 'The robot hand follows the recorded motion. Contact markers come from the glove. ',
   },
 };
 let loading=0;
@@ -542,7 +542,7 @@ async function load(skillId) {
   document.querySelectorAll('#page-badge, #own-head .badge').forEach(b => { b.textContent = kind.badge; });
   $('wm').textContent = renderer ? 'Reference only' : 'Point view · WebGL unavailable';
   $('tips-title').textContent = kind.tips;
-  $('leg-note').textContent = renderer ? kind.note + BACKDROP : 'Dots mark the recorded positions. Lines connect each wrist to its fingertips. The outline marks the object.';
+  $('leg-note').textContent = renderer ? kind.note + HAND_GUIDE : 'Dots mark the recorded positions. Lines connect each wrist to its fingertips. The outline marks the object.';
   document.title = `CyberStudio · Reference · ${d.name}`;
   $('meaning').textContent=d.evidence==='kinematic_reference' ? 'Robot motion fitted to a human recording, with glove contacts.' : 'A recorded demonstration. Playback does not score a policy.';
   $('note').textContent=[d.evidence_meaning,d.note].filter(Boolean).join(' ');

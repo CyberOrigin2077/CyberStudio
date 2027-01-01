@@ -1,0 +1,18 @@
+.c-player{position:relative;border-radius:12px;isolation:isolate;overflow:hidden;background:#040706;aspect-ratio:1.6;outline-offset:2px;color:#fff;flex:none;container-type:inline-size}
+.c-player:fullscreen,.c-player.expanded{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border-radius:0;aspect-ratio:auto!important}
+.c-player.expanded{position:fixed;inset:0;z-index:999}
+.transport-c{display:flex;align-items:center;gap:8px;position:absolute;inset:auto 0 0;z-index:6;padding:30px 14px 12px;background:linear-gradient(transparent,#020705db 58%,#020605ee);opacity:0;transition:opacity .2s;color:white}
+.c-player:is(:hover,:focus-within,.paused,.awake) .transport-c{opacity:1}
+.transport-c button,.c-tool{display:inline-flex;justify-content:center;align-items:center;border:0;padding:0;border-radius:7px;min-width:28px;height:29px;background:transparent;color:inherit;cursor:pointer;font:500 12px var(--sans);flex:none}
+.transport-c button:hover,.c-tool:hover{background:#ffffff20;color:var(--ac-hi)}
+.transport-c [data-op="play"]{border-radius:50%;background:var(--ac);color:#06160d;width:31px;height:31px}
+.transport-c [data-op="play"]:hover{color:#041209;background:var(--ac-hi)}
+.transport-c svg,.c-tool svg{width:17px;height:17px;display:block;flex:none}
+.transport-c output{white-space:nowrap;font:500 11px var(--mono);color:#e2e6e5}
+.transport-c input[type=range]{margin:0 5px;appearance:none;height:18px;flex:1;min-width:38px;padding:0;border:0;cursor:pointer;background:transparent;outline-offset:2px;touch-action:none}
+.transport-c input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:linear-gradient(90deg,var(--ac-hi) var(--played,0%),#ffffff50 var(--played,0%))}
+.transport-c input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#fff;border-radius:50%;margin-top:-4px}
+.c-tag{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:6px;color:#ebf4ef;font-size:11.5px;background:#070e0ccc;border:1px solid #ffffff1c;pointer-events:none;z-index:3;line-height:1.3}
+@container(max-width:500px){.transport-c{gap:4px;padding:26px 8px 8px}.transport-c button{min-width:22px}.transport-c output{font-size:10px}.transport-c [data-op="play"]{width:26px;height:26px}.transport-c input[type=range]{margin-inline:3px}}
+@container(max-width:340px){.transport-c output{font-size:9px}.transport-c{gap:2px}.transport-c svg{width:14px}.transport-c button{min-width:19px}}
+@media(hover:none){.transport-c{opacity:1}}

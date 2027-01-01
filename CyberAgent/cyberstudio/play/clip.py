@@ -63,8 +63,11 @@ def _dressed(level: Level, width: int, height: int) -> str:
     ET.SubElement(asset, "texture", name="clip_grid", type="2d", builtin="checker", rgb1="0.1 0.155 0.135", rgb2="0.1 0.155 0.135",
                   mark="edge", markrgb="0.22 0.34 0.29", width="256", height="256")
     ET.SubElement(asset, "material", name="clip_table", texture="clip_grid", texuniform="true", texrepeat="25 25", reflectance="0.05")
-    piece, top = None, [0.0, 0.0, 0.0]
+    top = [0.0, 0.0, 0.0]
+    part_geoms = world.find("body[@name='object']").findall("geom")
     for g in root.iter("geom"):
+        if g in part_geoms:
+            continue  # The simulation model separates finishes from invisible collision shapes.
         if g.get("name") == "table":
             # The table is drawn as a floor without an edge at the height of its top, so no horizon cuts the picture.
             top = [float(v) for v in g.get("pos").split()]
@@ -74,22 +77,18 @@ def _dressed(level: Level, width: int, height: int) -> str:
                           material="clip_table", contype="0", conaffinity="0")
             # Shadows and clipping planes are sized by the extent of the model, which is far from its origin.
             ET.SubElement(root, "statistic", center=" ".join(f"{v:.6g}" for v in top), extent="0.5")
-        elif g.get("name") == "object":
-            piece = g
-            g.set("rgba", "0.98 0.45 0.38 1")
         elif "forearm" in (g.get("name") or ""):
             g.set("rgba", "0.5 0.56 0.6 0.22")      # the arm is there, and the picture is about the fingers
         else:
             light = float((g.get("rgba") or "1").split()[0]) > 0.8      # the model has two greys: keep them apart
             g.set("rgba", "0.87 0.9 0.94 1" if light else "0.56 0.62 0.7 1")
-    # Where the recording has the piece, a little larger than the piece so that the two do not flicker when they agree.
-    shape = {k: v for k, v in piece.attrib.items() if k in ("type", "mesh", "size", "fromto")}
-    if "mesh" in shape:
-        source = next(m for m in asset.iter("mesh") if m.get("name") == shape["mesh"])
-        ET.SubElement(asset, "mesh", {**source.attrib, "name": "clip_ghost", "scale": "1.04 1.04 1.04"})
-        shape["mesh"] = "clip_ghost"
+    # Draw the reference with the same visual surfaces as the simulated object.
     ghost = ET.SubElement(world, "body", name="clip_ghost", mocap="true")
-    ET.SubElement(ghost, "geom", {**shape, "contype": "0", "conaffinity": "0", "rgba": "0.216 0.839 0.478 0.24"})
+    for g in part_geoms:
+        if g.get("group") != "2":
+            continue
+        attrs = {k: v for k, v in g.attrib.items() if k in ("type", "mesh", "pos", "quat", "size")}
+        ET.SubElement(ghost, "geom", **attrs, contype="0", conaffinity="0", rgba="0.216 0.839 0.478 0.24")
     ET.SubElement(world, "light", name="clip_key", directional="true", castshadow="true", pos=f"{top[0] - 0.12:.6g} {top[1] + 0.17:.6g} {top[2] + 0.5:.6g}",
                   dir="0.25 -0.35 -1", diffuse="0.8 0.8 0.76", specular="0.25 0.25 0.25")
     return ET.tostring(root, encoding="unicode")

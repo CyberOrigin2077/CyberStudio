@@ -146,6 +146,13 @@
 </main>
 <script>
 const T = {
+  limitText: {
+    "Season 0 runs on the practice model. Its best settings are published in each skill package, so the ceiling is known in advance. This season tests the pipeline and carries no ranking weight.": 'Season 0 is for practice. Scores do not count towards official rankings.',
+    "This arena runs entirely on your machine and is fully reproducible, so resubmitting slightly different settings can mine the noise. A hosted arena that re-scores with held-back seeds is needed before rankings count.": 'Each skill includes reference settings. Use the same settings to repeat a test on this device.',
+    "Contact-level rules, such as a tipped carton not counting as opened, need physics contact logs. They are planned with physics evaluation and are not built.": 'Tipping the box does not automatically fail the box-opening task.',
+    "A physics entry is parsed from the evaluator log it carries. The arena does not repeat that run.": 'Imported scores come from simulation logs. Importing a log does not rerun the test.',
+    "On the practice model a directing model changes a score only through the settings it chose, so the model board is a placeholder until physics evaluation is connected.": 'The model ranking compares the scores of the settings each model chose.',
+  },
   enterNote: u => `${u.trials.toLocaleString('en-US')} trials from ${u.starts_from.replaceAll('`','')}. Saves an entry and a note in the body’s memory.`,
   cols: ['#', 'Author', 'Directed by', 'Score', '95% margin', 'Entry'], noPhysics: 'No simulation results imported for this skill.',
   noRows: 'No entries.', tie: 'tied with the leader', base: 'baseline', notDeclared: 'not declared', differs: 'stated score differs, ignored', notRerun: 'parsed from a log, not re-run',
@@ -222,7 +229,7 @@ function render() {
   $('enter-note').textContent=unit ? T.enterNote(current) : '';
   updateLinks();
   $('rules').replaceChildren(...data.rules.map(r => el('li', { text: r.text })));
-  $('limits').replaceChildren(...data.limits.map(r => el('li', { text: r.text })));
+  $('limits').replaceChildren(...data.limits.map(r => el('li', { text: T.limitText[r.text] || r.text })));
   $('env').replaceChildren(el('span',{text:data.entries+' entries'}),WorkspaceEvidence.field('Environment SHA-256',data.env_sha256));
   $('rejected').textContent = data.rejected.length ? T.rejected(data.rejected.length) : '';
 }

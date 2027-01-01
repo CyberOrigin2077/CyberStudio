@@ -20,7 +20,7 @@ from cyberstudio.play.level import INSTALL_HINT, PlayError, load_level, physics_
 
 PHYSICS = physics_ready()[0]
 NEEDS = "needs numpy and mujoco"
-GOAL = "pinch-2-1"
+GOAL = "pinch-2-5"
 # The long form of the README: the root README is the short one and points here.
 LONG_FORM = _env.ROOT.parent / "docs" / "IN_DEPTH.md"
 NOT = re.compile(r"\b(nothing|never|not|no|nowhere)\b", re.I)
@@ -44,19 +44,38 @@ class ExplainTests(unittest.TestCase):
         cls.level = load_level()
         cls.ref = challenge.resolve(GOAL)["ref"]
 
-    def test_a_run_that_fails_names_the_first_check_and_the_step_it_breaks_at(self):
+    def test_reference_fails_on_lift_at_the_first_required_height(self):
         doc = explain.for_run(self.level, GOAL, "reference")
         self.assertEqual((doc["schema"], doc["challenge"], doc["run"], doc["simulations"], doc["verdict"]["ok"]), (explain.SCHEMA, self.ref, "reference", 0, False))
         self.assertEqual([(c["check"], c["ok"]) for c in doc["checks"]], [("lifted", False), ("carried", False), ("placed", False)])
+        first = doc["first_violation"]
+        self.assertEqual((first["check"], first["field"], first["located"]), ("lifted", "lift_mm", "step"))
+        self.assertEqual((first["value"], first["limit"]), (30.1, 69.9))
+        self.assertEqual(first["step"], 140)
+        self.assertEqual(first["t_s"], 2.8)
+        self.assertEqual(doc["frame"]["step"], 140)
+        self.assertEqual(doc["data"]["replay"], "/api/play/replay?run=reference&rung=2&start=5")
+        self.assertIn("replayed and not computed now", doc["source"])
+
+    def test_fixture_lift_failure_has_a_measured_time_and_frame(self):
+        at = attempts.where(self.level, GOAL)
+        source = explain.shipped(self.level, at, "reference")
+        cell = dict(source["cell"], lifted=False, lift_mm=38.2)
+        series = explain.series_of(source)
+        series["object_z_mm"] = dict(series["object_z_mm"], simulation=[0.0]*series["steps"])
+        doc = explain.build(self.level, at, "reference", cell, "lift fixture", series=series)
         first = doc["first_violation"]
         self.assertEqual((first["check"], first["field"], first["located"], first["step"]), ("lifted", "lift_mm", "step", 140))
         self.assertEqual(first["t_s"], 2.8)
         self.assertLess(first["value"], first["limit"])
         self.assertIn("needs", first["measured"])
-        # The explanation leads to the data and to the frame, as addresses and not as files.
         self.assertEqual(doc["frame"], {"step": 140, "t_s": first["t_s"], "open": f"/try?c={self.ref}&run=reference&at=140"})
-        self.assertEqual(doc["data"]["replay"], "/api/play/replay?run=reference&rung=2&start=1")
-        self.assertIn("replayed and not computed now", doc["source"])
+
+    def circle_fixture(self, radius):
+        at = attempts.where(self.level, GOAL)
+        source = explain.shipped(self.level, at, "random-search")
+        cell = dict(source["cell"], final_xy_mm=12.0)
+        return explain.build(self.level, at, "random-search", cell, "12 mm boundary fixture", radius, explain.series_of(source))
 
     def test_a_cause_is_a_guess_and_what_was_not_sampled_is_not_filled_in(self):
         doc = explain.for_run(self.level, GOAL, "reference")
@@ -80,7 +99,9 @@ class ExplainTests(unittest.TestCase):
     def test_a_run_that_passes_has_nothing_to_explain_until_the_circle_is_stricter(self):
         doc = explain.for_run(self.level, GOAL, "random-search")
         self.assertEqual((doc["verdict"]["ok"], doc["first_violation"], doc["frame"], doc["causes"]), (True, None, None, []))
-        strict = explain.for_run(self.level, GOAL, "random-search", 10)
+        self.assertTrue(explain.for_run(self.level, GOAL, "random-search", 10)["verdict"]["ok"])
+        self.assertTrue(self.circle_fixture(40)["verdict"]["ok"])
+        strict = self.circle_fixture(10)
         first = strict["first_violation"]
         self.assertEqual((strict["verdict"]["ok"], first["check"], first["located"], first["step"]), (False, "placed", "end", 332))   # the last step of a rollout
         self.assertEqual((strict["circle_mm"], strict["official_mm"]), (10.0, 40.0))
@@ -88,11 +109,11 @@ class ExplainTests(unittest.TestCase):
         self.assertEqual({c["status"] for c in strict["causes"]}, {"guess"})
 
     def test_a_rounded_number_on_the_line_of_the_circle_is_said_as_that(self):
-        on = explain.for_run(self.level, GOAL, "random-search", 12)
+        on = self.circle_fixture(12)
         self.assertEqual((on["cell"]["final_xy_mm"], on["circle_mm"], on["on_the_line"], on["simulations"]), (12.0, 12.0, True, 0))
         self.assertEqual(sum(line.startswith("On the line: this number is kept to one decimal, and 12 mm reads exactly on the 12 mm circle.") for line in on["say"]), 1)
         for circle in (None, 10, 13):
-            off = explain.for_run(self.level, GOAL, "random-search", circle)
+            off = self.circle_fixture(circle)
             self.assertFalse(off["on_the_line"], circle)
             self.assertFalse(any(line.startswith("On the line") for line in off["say"]), circle)
 
@@ -107,10 +128,11 @@ class ExplainTests(unittest.TestCase):
         with mock.patch("cyberstudio.play.explain.physics_ready", return_value=missing), mock.patch("cyberstudio.play.level.physics_ready", return_value=missing):
             told = mcp_server.execute_tool("explain_physics_run", {"challenge": GOAL, "run": "reference"})
         self.assertEqual((told["first_violation"]["check"], told["frame"]["step"], told["simulations"]), ("lifted", 140, 0))
+        self.assertEqual(told["data"]["watch"], f"/try?c={self.ref}&run=reference")
         self.assertEqual({c["status"] for c in told["causes"]}, {"guess"})
         shown = _env.cli("play", "explain", "reference", "--challenge", GOAL)
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        for words in ("First check that fails", "Lifted: rose 38.2 mm (needs 70 mm)", "A guess, not a finding", "Not available", f"/try?c={self.ref}&run=reference&at=140"):
+        for words in ("First check that fails", "Lifted: rose 30.1 mm (needs 70 mm)", "A guess, not a finding", "Not available", "the turn of the piece step by step (kept as one largest value)"):
             self.assertIn(words, " ".join(shown.stdout.split()), words)
         self.assertEqual(claims_sent(shown.stdout), [])
 
@@ -259,7 +281,7 @@ class PackTests(unittest.TestCase):
         files["manifest.json"] = pack._json(doc)
 
     def test_a_package_holds_five_documents_and_no_code(self):
-        for got, verdict, points in ((self.fails, False, 6), (self.passes, True, 17)):
+        for got, verdict, points in ((self.fails, False, 9), (self.passes, True, 22)):
             with zipfile.ZipFile(io.BytesIO(got["data"])) as z:
                 names = z.namelist()
                 docs = {n: json.loads(z.read(n)) for n in names}
@@ -270,7 +292,7 @@ class PackTests(unittest.TestCase):
             self.assertEqual(set(m["made_with"]), {"cyberstudio", "mujoco", "numpy", "platform", "python"})
             self.assertEqual([f["name"] for f in m["files"]], names[1:])
             self.assertLess(got["bytes"], pack.MAX_BYTES)
-            self.assertRegex(got["name"], r"^pinch-2-1\.[0-9a-f]{12}\.challenge\.zip$")
+            self.assertRegex(got["name"], r"^pinch-2-5\.[0-9a-f]{12}\.challenge\.zip$")
             self.assertEqual(docs["explain.json"]["schema"], explain.SCHEMA)
             self.assertEqual(claims_sent(got["say"]), [])
         self.assertEqual(self.fails["manifest"]["claims"]["first_violation"], "lifted")

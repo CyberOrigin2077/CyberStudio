@@ -4,7 +4,17 @@
 
 ## Run a policy
 
-With a configured worker, select a task and click **Copy A2 prompt** (or the corresponding task). Paste the text into Codex on the same machine. The button copies instructions and local commands. It does not start Codex. Codex can then create a policy, practice, submit, and read the results. The webpage polls the local leaderboard and shows failure reasons and progress.
+Select a task and choose **Try with my Codex**. The local app checks Codex, shows the account's model and asks for a one-session budget of one to three rounds. The task, a public initial observation and summaries of measured attempts go to the model service. A read-only Codex thread drafts an act(obs) function. Each draft runs in an offline policy container with an independent physics judge. The chart shows sampled contact forces from that attempt. Expand the verdict to inspect the failed checks.
+
+Choose a round to enter and confirm the separate 60-layout evaluation. Closing the page does not stop that background run. The app never submits practice automatically. One task can be entered from the browser. Use the CLI with one policy covering all five tasks for the overall board.
+
+**Manual entry** retains the copy-and-paste prompt for an external Codex chat. This option does not start a model from the browser. For a group comparison, use the same host, protocol and worker image for all entries. Players can exchange the downloaded single-file policies and run the entry command below on the common machine, with a different name for each player. Treat downloaded policies as untrusted and use the isolated runner. Do not execute them directly. The board is local and names are self-declared.
+
+### Practice replays
+
+The optional video uses the case model and a sample of the policy's own observed poses. It is independent of grading. Heat and liquid quantities come from the evaluator, not the rendering. Each frame represents about 0.1 seconds. For video, install ffmpeg with libx264, and configure two Python 3.11+ environments with working OpenGL, NumPy and MuJoCo. Set `CYBERSTUDIO_REPLAY_PYTHON316` for 3.16.0 (A1) and `CYBERSTUDIO_REPLAY_PYTHON317` for 3.17.0 (A2 through A5). Use full paths to the respective Python executables and set them before starting the web server. A missing renderer leaves the measured result and charts available.
+
+### CLI and external Codex
 
 To run the same steps manually, work from the repository root. Use the same `CYBERSTUDIO_HOME` as the server. Replace the example path with the file printed by `init`.
 

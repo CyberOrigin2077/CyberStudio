@@ -25,6 +25,8 @@
 #alternate{white-space:normal;margin:4px 0 8px}
 #nextAction{margin:3px 0;color:var(--ac-hi)}
 #setup h1{margin:0;font-size:25px}
+.matrix-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.matrix-nav .btn{padding:6px 10px;font-size:12px}
 
 #presetChoices button[aria-pressed=true]{background:var(--ac-soft);border-color:var(--ac-hi);color:var(--ac-hi)}
 #presetChoices button:disabled{cursor:default}
@@ -61,7 +63,6 @@ p:empty, [hidden]{display:none!important}
 details.fold{margin:8px 0 0}
 details.fold summary{color:var(--ink-2)}
 pre{background:var(--well);padding:9px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;font:11px/1.55 var(--mono)}
-#example{width:100%;aspect-ratio:4/3;max-height:41vh;object-fit:contain;display:block;background:#090e0c;border-radius:12px;margin:12px 0}
 
 #trials{display:grid;grid-template-columns:54px repeat(5,1fr);align-items:center;gap:5px;margin:14px 0;font:500 11px var(--mono);text-align:center;color:var(--ink-3)}
 #trials button{border-radius:6px;border:1px solid transparent;color:var(--red);background:#ff604718;min-height:36px;cursor:pointer;font-size:14px}
@@ -90,7 +91,6 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
  .desk{display:flex;flex-direction:column}
  .pane{min-height:auto}
  #objects img{max-height:110px;object-fit:contain}
- #example{max-height:320px}
 }
 #steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 23px;padding:0;list-style:none}
 #steps li{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--ink-4);padding:0 0 9px;border-bottom:2px solid var(--hair-2)}
@@ -120,19 +120,65 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
 <script src="/assets/locale-common.js"></script>
 <script src="/assets/locale-physics.js"></script>
 <link rel="stylesheet" href="/assets/physics-pane.css">
+<link rel="stylesheet" href="/assets/object-codex.css">
+<link rel="stylesheet" href="/assets/grasp-picker.css">
 </head>
 <body class="app">
 <main class="desk">
  <section class="pane glass lit">
   <form class="pane-b" id="setup">
-   <a href="/challenges#objects" id="challengeList" class="kicker">← Object challenges</a>
+   <div class="matrix-nav"><a href="/physics/recordings" id="challengeList" class="kicker">← Back to Objects</a>
+    <a class="btn btn-line" id="attributes" href="/attributes/history">Grasp matrix →</a></div>
    <h1>Lift and hold</h1>
-   <nav id="objects" aria-label="Choose an object"></nav>
+   <strong id="graspHand" translate="no">Wuji Hand 2.2</strong>
+   <div id="objects" data-no-i18n>
+    <div id="objectIcon"></div>
+    <div><label id="availableCount" for="pickObject"></label><select id="pickObject" disabled></select></div>
+   </div>
    <p id="description">Loading the local test…</p>
+   <div id="localPick" hidden>
+    <button type="button" id="autoAny" class="btn btn-line" disabled>Choose and test automatically</button>
+    <p class="hint">Choose an object and grip locally, without Codex.</p>
+   </div>
+   <p id="error" role="alert"></p>
+   <p id="savedAuto" hidden><a id="showAuto" href="#"></a></p>
+   <div id="graspModes" role="group" data-no-i18n hidden>
+    <button type="button" id="manualMode" aria-pressed="true"></button>
+    <button type="button" id="codexMode" aria-pressed="false"></button>
+   </div>
+   <div id="codexSetup" data-no-i18n hidden>
+    <div id="cxSession" hidden></div>
+    <section id="cxPlayer" hidden>
+     <div id="cxCanvas"></div>
+     <div id="cxMessage" hidden></div>
+     <div id="cxCaption"></div>
+     <div id="cxControls">
+      <button id="cxPlay" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path id="cxPlayIcon" fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
+      <input type="range" id="cxSeek" min="0" max="4" step=".01" value="0">
+      <span id="cxTime"></span>
+      <button id="cxExpand" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+     </div>
+    </section>
+    <div id="cxOptions">
+     <div id="cxSeed"></div>
+     <div class="oc-row">
+      <label for="cxName"><span id="cxNameLabel"></span><input id="cxName" value="Codex" maxlength="32" autocomplete="off"></label>
+      <label for="cxBudget"><span id="cxBudgetLabel"></span><select id="cxBudget"></select></label>
+     </div>
+     <small id="cxSize"></small>
+     <p id="cxConnection" role="status"></p>
+     <label class="oc-agree"><input id="cxConsent" type="checkbox" disabled><span id="cxConsentText"></span></label>
+     <button type="button" id="cxRun" class="btn btn-lg btn-primary" disabled></button>
+    </div>
+    <button type="button" id="cxRetry" hidden></button>
+    <p id="cxSetupError" class="err" role="alert"></p>
+    <button type="button" id="cxHistory" class="btn btn-line" hidden></button>
+   </div>
+   <div id="manualSetup" hidden>
    <div id="presetTitle"><span>Choose how to grasp</span></div>
    <div id="presetChoices" role="group" aria-label="Choose how to grasp">
     <button type="button" id="useDefault" disabled><strong>Default grasp</strong><small>Start with the standard hand settings.</small></button>
-    <button type="button" id="useSearched" disabled><strong>Try the packaged settings</strong><small>Use the settings selected in the supplied search.</small></button>
+    <button type="button" id="useSearched" disabled><strong>Search locally</strong><small>Let this computer test candidates for the selected object.</small></button>
     <button type="button" id="useCustom" disabled aria-expanded="false" aria-controls="customOptions"><strong>Customize</strong><small>Choose the fingers, direction and grip depth.</small></button>
    </div>
    <div id="customOptions" hidden>
@@ -141,17 +187,25 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
     <div class="pair"><label>Depth<select id="depth"></select></label><label>Squeeze<select id="squeeze"></select></label></div>
     <p class="hint">Depth sets how far the fingers reach in. Squeeze adds inward travel on each side, in millimetres.</p>
     <button id="resetPair" class="btn" type="button">Default values</button>
-    <button id="searchedPair" class="btn" type="button">Search values for this grasp</button>
    </div>
-   <p class="hint">Each run starts 20 new simulations on this machine. You decide whether to enter the results.</p>
+
    <p role="status" id="nextAction" hidden>Settings updated. Select Run 20 trials to test them.</p>
    <button class="btn btn-primary btn-lg" type="submit" id="score" disabled>Run 20 trials</button>
-   <p id="error" role="alert"></p>
-   <div class="pair"><a id="recording">Source recording ↗</a><a id="attributes">Compare grasps →</a></div>
+   </div>
+   <div class="object-links"><a id="recording" href="/challenges#objects">All challenges →</a></div>
   </form>
  </section>
  <section class="pane glass lit">
   <div class="pane-b" id="progressPane">
+   <section id="cxPanel" data-no-i18n hidden>
+    <div class="oc-heading"><h2 id="cxStage" role="status"></h2><button type="button" id="cxStop" hidden></button></div>
+    <div id="cxStatus"></div>
+    <div id="cxProcess"></div>
+    <div id="cxRounds"></div>
+    <div id="cxBreakdown"></div>
+    <div id="cxAction" role="status"></div>
+    <p class="err" id="cxJobError" role="alert"></p>
+   </section>
    <ol id="steps" aria-label="Test progress">
     <li>Grasp selected</li><li>Testing</li><li>Complete</li>
    </ol>
@@ -160,30 +214,31 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
     <progress aria-label="Running 20 simulations"></progress>
     <p id="elapsed"></p>
    </div>
-   <p class="kicker" id="label">Example · recorded simulation</p>
+   <p class="kicker" id="label">Local model preview</p>
    <div id="preview">
-    <h2 id="sample"></h2>
-    <video id="example" muted playsinline controls loop preload="metadata"></video>
-    <p class="hint" id="sampleCaption"></p>
+    <div id="modelPreview"></div>
+    <h2 id="sample" data-no-i18n></h2>
+    <p class="hint" id="sampleCaption" data-no-i18n></p>
+    <p class="hint" id="availability" data-no-i18n></p>
+    <nav id="libraryMenu" data-no-i18n hidden></nav>
    </div>
    <div id="result" hidden>
     <div id="scoreHero">
      <div class="kicker">Successful holds</div>
      <h2 id="headline"></h2>
-     <p id="conclusion"></p>
+     <p id="conclusion" data-no-i18n></p>
     </div>
 
     <p id="summary"></p>
     <p id="resultKind" class="hint"></p>
     <p id="compare" class="hint"></p>
     <button class="btn" id="alternate" type="button" hidden></button>
-    <details class="fold" id="trialInspector"><summary>Inspect all 20 trials</summary>
+    <details class="fold" id="trialInspector" open><summary>Inspect and replay each trial</summary>
     <p class="hint" id="diagnosis"></p>
-    <p class="hint" id="resultSource"></p>
-    <p class="hint" id="gridHelp">Rows show fingertip friction. Columns show the object’s starting offset in X and Y (mm).</p>
     <div id="trials" aria-label="Trial results by friction and start"></div>
     <p class="hint">✓ Clean · H Turn >30° · × Failed. Select a trial for measurements.</p>
-    <div id="trial"></div>
+    <div id="trial" data-no-i18n></div>
+    <p class="hint" id="gridHelp">Rows show fingertip friction. Columns show the object’s starting offset in X and Y (mm).</p>
     </details>
    </div>
    <details class="fold" id="criteria"><summary>What counts as a hold?</summary>
@@ -192,6 +247,7 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
     <p>This simulation tests one isolated object on a table with a floating left hand. The servo gains are provisional. Scores can differ across MuJoCo versions. It does not test arm reach, carrying, placement or the complete recorded activity.</p>
    </details>
    <details class="fold" id="technical"><summary>Technical details</summary>
+    <p class="hint" id="resultSource"></p>
     <div id="runDetails"></div>
     <pre id="technicalError" hidden></pre>
    <details class="fold"><summary>Agent API</summary>
@@ -206,300 +262,31 @@ html[lang=zh-CN] #scores :is(a,.row-title){grid-template-columns:22px minmax(0,1
  <section class="pane glass lit">
   <div class="pane-b">
    <button class="btn" id="refresh" disabled>Refresh</button>
-   <p class="kicker">Local board</p>
-   <h2 id="boardTitle">Results</h2>
+   <p class="kicker" id="boardLabel">Local board</p>
+   <h2 id="boardTitle" data-no-i18n>Results</h2>
+   <div id="alternatives" data-no-i18n hidden></div>
 
    <form id="entry" hidden>
     <label>Display name (optional)<input id="author" maxlength="48" placeholder="Anonymous" autocomplete="off"></label>
     <button id="enter" type="submit" class="btn btn-primary btn-lg">Enter local board</button>
+    <div id="confirmation" hidden><b id="confirmationText" data-no-i18n></b><div class="pair">
+      <button type="button" id="confirmEntry" class="btn btn-primary">Confirm local entry</button>
+      <button type="button" id="cancelEntry" class="btn">Cancel</button>
+    </div></div>
    </form>
    <p id="notice" role="status" aria-live="polite"></p>
    <p id="enterError" role="alert"></p>
    <div id="scores"></div>
-   <details class="fold"><summary>How ranking works</summary><p class="hint">Ranked by holds. Equal scores share a rank. Clean holds are shown separately. Each grasp and setting is listed once per object on this machine.</p></details>
+   <details class="fold" id="boardRules"><summary>How ranking works</summary><p class="hint">Ranked by holds. Equal scores share a rank. Clean holds are shown separately. Each grasp and setting is listed once per object on this machine.</p></details>
+   <section id="cxReview" data-no-i18n hidden></section>
   </div>
  </section>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/grasp-picker.js"></script>
 <script src="/assets/physics/study-details.js"></script>
-<script>
-const $=id=>document.getElementById(id), {el}=Flow, api='/api/object-trial';
-const STATIC=!!document.documentElement.dataset.static;
-Flow.header('physics',{kind:'warn',text:STATIC?'Recorded simulation':'LOCAL SIMULATION'},{view:'recordings'});
-const bar=Flow.status('Object challenges · Local practice',[]);
-const query=new URLSearchParams(location.search), slug=query.get('object')||'bottle-cap';
-const base=api+'?object='+encodeURIComponent(slug);
-function shortTime(r){
- const match=/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(?:\d{2})?_/.exec(r.experiment_name||'');
- if(match)return match[1]+'-'+match[2]+'-'+match[3]+' '+match[4]+':'+match[5];
- const d=new Date(r.created_utc);
- if(!Number.isFinite(d.getTime()))return '';
- const two=n=>String(n).padStart(2,'0');
- return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes());
-}
-let packagedMatrix=null,customMode=false,changed=false;
-const samePair=(p,s)=>!!s&&p.depth_mm===s.depth_mm&&p.squeeze_mm===s.squeeze_mm;
-const cellFor=attr=>packagedMatrix?.objects.find(o=>o.id===D.model)?.cells[attr];
-function updatePresets(){
- const p=payload(), cell=cellFor(p.attribute);
- const [shape,approach,axis,region]=p.attribute.split('.');
- const fingers={pinch2:'Thumb and index',tripod:'Thumb, index and middle',pinch5:'All five fingers'}[shape];
- $('editorHint').textContent=fingers+' · '+(approach==='top'?'from above':'from the side')+' · across the '+axis+' side · '+(region==='centre'?'at the centre':'near the end')+'.';
- const searched=cellFor(D.example.attribute)?.setting;
- const active=p.attribute===D.example.attribute&&samePair(p,D.example)?'useDefault':
-  p.attribute===D.example.attribute&&samePair(p,searched)?'useSearched':'useCustom';
- for(const id of ['useDefault','useSearched','useCustom']){
-  const btn=$(id);
-  btn.disabled=busy||(id==='useSearched'&&!searched);
-  btn.setAttribute('aria-pressed',String((customMode?'useCustom':active)===id));
- }
- $('customOptions').hidden=!customMode;
- $('useCustom').setAttribute('aria-expanded',String(customMode));
- $('resetPair').disabled=busy;
- $('searchedPair').disabled=busy||!cell?.setting;
- $('useSearched').querySelector('small').textContent=searched?'Use the settings selected in the supplied search.':'Packaged settings unavailable';
- const alt=active==='useSearched'?'default':'searched';
- const different=searched&&!samePair(searched,D.example);
- $('alternate').hidden=!result||!matches()||result.score.held===result.score.trials||!different;
- $('alternate').disabled=busy;
- $('alternate').textContent=alt==='default'?'Switch to the default grasp':'Switch to the packaged settings';
- $('alternate').onclick=()=>{
-   if(busy)return;
-   choose(alt==='default'?D.example:searched,true);
-   $('score').scrollIntoView({block:'nearest'});
-   $('score').focus({preventScroll:true});
- };
- $('nextAction').hidden=busy||!changed||matches();
-}
-function choose(set,resetGrasp){
- if(!set||busy)return;
- if(resetGrasp){$('grasp').value=D.example.attribute;customMode=false}
- $('depth').value=set.depth_mm;$('squeeze').value=set.squeeze_mm;
- changed=true;$('error').textContent='';sync();
-}
-$('useDefault').onclick=()=>choose(D?.example,true);
-$('useSearched').onclick=()=>choose(cellFor(D.example.attribute)?.setting,true);
-$('resetPair').onclick=()=>choose(D.example,false);
-$('searchedPair').onclick=()=>choose(cellFor($('grasp').value)?.setting,false);
-$('useCustom').onclick=()=>{if(!busy){customMode=true;updatePresets();$('grasp').focus({preventScroll:true})}};
-const queryFor=r=>r?.experiment_name?'&experiment='+encodeURIComponent(r.experiment_name):r?.run?'&run='+encodeURIComponent(r.run):'';
-const url=(object,r)=>'/objects/challenge?object='+encodeURIComponent(object)+queryFor(r);
-let testing=false, started=0, timer=0;
-function tick(){
- const seconds=Math.max(0,Math.floor((performance.now()-started)/1000));
- $('elapsed').textContent='20 local simulations · '+seconds+' s elapsed';
-}
-function progress(){
- const done=matches(),at=testing?1:done?2:0;
- $('steps').children[1].textContent=testing?'Testing':done?'20 tests run':'Test grasp';
- $('steps').children[2].textContent=!testing&&done?'Results ready':'View result';
- const pane=$('progressPane');
- pane.dataset.state=testing?'testing':done?'complete':'ready';
- pane.setAttribute('aria-busy',String(testing));
- $('inFlight').hidden=!testing;
- [...$('steps').children].forEach((li,i)=>{
-   li.classList.toggle('reached',i<=at);
-   if(i===at)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
- });
- if(testing&&!timer){
-  $('example').pause();started=performance.now();tick();timer=setInterval(tick,1000);
-  pane.scrollTop=0;
-  if(innerWidth<=1080)$('steps').scrollIntoView({block:'start'});
- }
- if(!testing&&timer){clearInterval(timer);timer=0}
-}
-function reportError(e,box,action){
- const message=e?.message||String(e);
- const invalid=message.startsWith('This setting cannot start.');
- box.textContent=invalid?'This grasp cannot start. Try a different depth or grasp.':action==='score'?'Test could not finish. Check the settings and try again.':action==='enter'?'Could not enter this run. Check your name and try again.':action==='refresh'?'Could not refresh the board.':action==='saved'?'This saved result is unavailable. You can start a new test.':'Local tests are unavailable.';
- $('technicalError').hidden=false;
- $('technicalError').textContent=message;
-}
-
-let D, result, board=[], busy=false;
-const graspName=id=>{const [shape,approach,axis,region]=id.split('.');return [({pinch2:'Two fingers',tripod:'Tripod',pinch5:'Five fingers'})[shape],approach,axis,region].join(' · ')};
-function payload(){return {action:'score',object:slug,attribute:$('grasp').value,depth_mm:+$('depth').value,squeeze_mm:+$('squeeze').value}}
-function matches(){const p=payload();return !!result&&['attribute','depth_mm','squeeze_mm'].every(k=>result[k]===p[k])}
-async function request(path,body){
- const response=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
- const data=await response.json();
- if(!response.ok||data.error)throw Error(data.error||'Could not reach the local service.');
- return data;
-}
-function sync(){
- progress();updatePresets();
- const same=matches(), listed=result&&board.find(x=>['attribute','depth_mm','squeeze_mm'].every(k=>x[k]===result[k]));
- for(const id of ['grasp','depth','squeeze','refresh','author','enter'])$(id).disabled=busy;
- $('score').disabled=busy||!D.physics_available;
- $('entry').hidden=!same||!!listed;
- $('score').classList.toggle('btn-primary',!same||!!listed);
- $('compare').textContent=!same?'Settings changed. The numbers above belong to the previous run.':'';
- if(busy)$('notice').textContent='';
- else if(listed&&same)$('notice').textContent=(listed.run===result.run?'Entered on this machine · rank ':'Same settings already listed at rank ')+listed.rank+' by '+listed.author+'.';
- else $('notice').textContent=!result?(board.length?'Select a row to review its local run.':'Run a test before entering.'):same?'Only this saved run will be entered.':'Run your new settings to enter.';
- $('attributes').href='/attributes#'+D.model+'/'+$('grasp').value;
- const head='POST '+location.origin+api+'\nOrigin: '+location.origin+'\nContent-Type: application/json\n\n';
- $('api').textContent='GET '+location.origin+base+'\n\n'+head+JSON.stringify(payload(),null,2);
- $('apiEnter').textContent='GET '+location.origin+base+(same?queryFor(result):'&run=<run ID>')+'\n\n'+head+JSON.stringify({action:'enter',object:slug,run:same?result.run:'<run ID>',author:'My agent'},null,2);
-}
-function drawBoard(){
- const scores=$('scores');
- if(!board.length){scores.textContent='No entries for this object yet.';return}
- scores.replaceChildren(el('div',{class:'row-title'},['#','Entry','Held','Clean'].map(text=>el('span',{text}))),
- ...board.map(b=>el('a',{href:url(slug,b),'aria-current':result?.run===b.run?'page':null},[
-  b.rank,el('span',{},[el('span',{text:b.author,translate:['Default grip','Anonymous'].includes(b.author)?null:'no'}),el('small',{class:'board-entry',text:shortTime(b)})]),
-  el('span',{class:'num',text:b.held}),el('span',{class:'num',text:b.clean})])));
-}
-function selectTrial(t,button){
- for(const b of $('trials').querySelectorAll('button'))b.setAttribute('aria-pressed',String(button===b));
- $('trial').replaceChildren(el('b',{text:t.stage[0].toUpperCase()+t.stage.slice(1)+' · μ '+t.pad_friction+' · XY ('+t.start_mm.join(', ')+') mm'}),
-  'Rise '+t.rise_mm+' mm · Drift '+t.drift_mm+' mm · Relative speed '+t.speed_mm_s+' mm/s · Turn '+t.turn_deg+'°');
-}
-// Match settings to the selected Attributes cell. Scores always come from the local receipt.
-const shipped=fetch('/assets/attributes/pick.json').then(res=>res.ok?res.json():null).catch(()=>null);
-async function showSource(r){
- $('resultKind').textContent='Local retest with the saved settings.';
- $('resultSource').textContent='';
- const matrix=await shipped;
- if(result!==r||!matrix)return;
- const cell=matrix.objects.find(o=>o.id===D.model)?.cells[r.attribute];
- if(!cell?.baseline||!cell?.improved||!cell.setting)return;
- const same=s=>s&&s.depth_mm===r.depth_mm&&s.squeeze_mm===r.squeeze_mm;
- const kind=same(matrix.default)?'default settings':same(cell.setting)?'same settings as the packaged search':'custom settings';
- const lead=same(matrix.default)?'Tested with the default settings.':same(cell.setting)?'Tested with the packaged settings.':'Tested with your custom settings.';
- $('resultKind').textContent=same(cell.setting)&&!same(matrix.default)?'Retested using the project’s search settings.':'';
- if(!same(cell.setting)||same(matrix.default))$('resultKind').textContent=lead;
- if(same(cell.setting)&&!same(matrix.default)&&cell.baseline&&r.score.held!==cell.baseline.held){
-   $('resultKind').append(el('span',{text:'  Default '+cell.baseline.held+'/'+cell.baseline.trials+' → This run '+r.score.held+'/'+r.score.trials}));
- }
- $('resultSource').textContent='Local retest · '+kind+'. Packaged holds for this grasp · default '+cell.baseline.held+'/'+cell.baseline.trials+', after search '+cell.improved.held+'/'+cell.improved.trials+'.';
-}
-function show(r){
- result=r;changed=false;
- $('grasp').value=r.attribute;$('depth').value=r.depth_mm;$('squeeze').value=r.squeeze_mm;
- $('example').pause();$('preview').hidden=true;$('result').hidden=false;
- $('label').replaceChildren(el('span',{text:D.name}),' · ',el('span',{text:'Local retest'}),shortTime(r)?' · '+shortTime(r):'');
- const misses=Object.entries(r.score.stages).filter(([k])=>k!=='held').sort((a,b)=>b[1]-a[1]);
- const held=r.score.held, total=r.score.trials, dropped=total-held;
- $('headline').replaceChildren(String(held),el('small',{text:'/ '+total}));
- const reasons={'lost while lifting':'dropped during lift','no grip after closing':'missed by the fingers','moves in the hand':'slipped in the hand'};
- const reason=misses.length&&reasons[misses[0][0]];
- $('conclusion').textContent=held===total?'Steady across all starting positions and friction levels.':
-   reason?'Of '+dropped+' failed trials, '+misses[0][1]+' were '+reason+'.':dropped+' trials missed the hold criteria.';
- $('diagnosis').textContent=misses.length?'Most common failure · '+misses[0][0]+' ('+misses[0][1]+')':'Held on every start';
- $('trialInspector').open=false;
- $('technical').open=false;
- const config=graspName(r.attribute)+' · Depth '+r.depth_mm+' mm · Squeeze '+r.squeeze_mm+' mm';
- $('summary').replaceChildren(el('span',{text:'Held and within 30°'}),el('b',{text:r.score.clean+' / '+r.score.trials}));
- showSource(r);
- const grid=$('trials'),starts=D.rules.starts_mm;
- grid.replaceChildren(el('span',{text:'Friction'}),...starts.map(s=>el('span',{text:s.join(',')})));
- const buttons=[];
- for(const mu of D.rules.frictions){
-  grid.append(el('span',{text:mu}));
-  for(const t of r.trials.filter(t=>t.pad_friction===mu)){
-   const title='Friction '+mu+' · XY '+t.start_mm.join(', ')+' mm · '+t.stage+(t.clean?' · clean':'');
-   const b=el('button',{type:'button',class:t.held?'held':'',title,'aria-label':title,text:t.clean?'✓':t.held?'H':'×',onclick:()=>selectTrial(t,b)});
-   grid.append(b);buttons.push(b);
-  }
- }
- buttons[Math.max(0,r.trials.findIndex(t=>!t.held))].click();
- const details=PhysicsDetails('Experiment details',[
-  ['Experiment name',r.experiment_name],['Run ID',r.run],['Object ID',r.object],['Grasp ID',r.attribute],
-  ['Simulation engine','MuJoCo '+r.engine.mujoco],['Evaluation version',r.version],
- ]);
- details.querySelector('summary').after(el('p',{class:'hint',id:'config',text:config}));
- details.append(el('a',{id:'json',href:base+queryFor(r),text:'View run JSON ↗'}));
- details.querySelector('summary').remove();
- $('runDetails').replaceChildren(...details.childNodes);
- bar.set('Object challenges · Local practice');
- $('runDetails').append(el('p',{class:'hint',style:'margin-top:10px',text:'MuJoCo '+r.engine.mujoco+' · '+r.seconds+' seconds · local simulation'}));
- const target=new URL(url(slug,r),location.href);
- if(new URL(location.href).searchParams.has('lang'))target.searchParams.set('lang',window.StudioLocale.lang);
- history.replaceState(history.state,'',target);
-}
-async function act(action){
- if(STATIC||!D||busy)return;
- const scoring=action==='score',msg=$(scoring?'error':'enterError'), btn=$(scoring?'score':action==='enter'?'enter':'refresh');
- const original=scoring?'Run 20 trials':action==='enter'?'Enter local board':'Refresh',body=scoring?payload():action==='enter'?{action,object:slug,run:result.run,author:$('author').value}:null;
- busy=true;testing=scoring;sync();$('error').textContent=$('enterError').textContent='';
- $('technicalError').hidden=true;$('technicalError').textContent='';
- btn.textContent=scoring?'Running 20 trials…':action==='enter'?'Entering…':'Checking…';
- try{
-  const data=await request(body?api:base,body);board=data.board;
-  if(scoring){show(data.result);$('progressPane').scrollTop=0;}
-  drawBoard();
- }catch(e){reportError(e,msg,action)}finally{
-  btn.textContent=original;busy=false;testing=false;sync();
-  if(scoring&&innerWidth<=1080)($('error').textContent?$('error'):$('steps')).scrollIntoView({block:'start'});
- }
-}
-$('setup').onsubmit=e=>{e.preventDefault();act('score')};
-$('entry').onsubmit=e=>{e.preventDefault();if(matches())act('enter')};
-$('refresh').onclick=()=>act('refresh');
-$('setup').onchange=()=>{if(D){changed=true;$('error').textContent='';sync()}};
-(async()=>{
- try{
-  if (STATIC) {
-   const examples=await request(api);
-   if (!Object.hasOwn(examples,slug)) throw Error('Choose an available object from Object challenges.');
-   D=examples[slug];
-  } else D=await request(base);
-  packagedMatrix=await shipped;
-  const r=D.rules;
-  $('objects').replaceChildren(...D.objects.map(o=>el('a',{href:url(o.slug),'aria-current':o.slug===slug?'page':null},[el('img',{src:'/assets/attributes/obj-'+(o.slug==='pet-bottle'?'bottle':o.slug)+'.jpg',alt:''}),o.name])));
-  $('description').textContent='Lift the '+(slug==='pet-bottle'?'PET bottle':D.name.toLowerCase())+' off the table and keep it steady for '+r.hold_s+' second.';
-  $('rules').replaceChildren(...[
-   'Lift at least '+r.rise_min_mm+' mm of the requested '+r.lift_mm+' mm and finish clear of the table.',
-   'During the '+r.hold_s+' s hold, drift under '+r.drift_below_mm+' mm relative to the hand. Finish below '+r.speed_below_mm_s+' mm/s relative speed.',
-   'A clean hold also ends within '+r.clean_max_deg+'° of the initial orientation.'
-  ].map(text=>el('li',{text})));
-  $('conditions').before(el('p',{text:'Friction controls how easily the object slips. Each setting is tested from five starting positions.'}));
-  $('conditions').textContent='Pad friction '+r.frictions.join(', ')+'. Starting XY offsets in mm '+r.starts_mm.map(s=>'('+s.join(', ')+')').join(' ')+'.';
-  $('challengeList').href='/challenges?object='+slug+'#objects';
-  $('recording').href='/physics/recordings?object='+slug+'&view=recording';
-  $('boardTitle').textContent=$('sample').textContent=D.name;
-  $('sampleCaption').textContent='Example from the supplied library. Your settings apply to the next run.';
-  $('example').src='/assets/attributes/clip-'+D.model+'-'+D.example.attribute+'.mp4';
-  $('example').poster='/assets/attributes/cell-'+D.model+'-'+D.example.attribute+'.jpg';
-  if (STATIC) {
-   // The bundled clip and matrix can be inspected without access to a local
-   // board. Never present the recorded example as the result of a new trial.
-   const tip='Install the local Studio to retest this object and enter your score.';
-   const missing='This local result is unavailable here. Showing the supplied example.';
-   const caption='Recorded simulation · sample grip';
-   StudioLocale.register({enToZh:{[tip]:'请在本机安装 CyberStudio 后复测这个物体并提交成绩。',[missing]:'这里没有这条本机结果，当前显示随附的示范。',[caption]:'仿真回放 · 示例抓法'}});
-   $('setup').replaceChildren($('challengeList'),$('setup').querySelector('h1'),$('objects'),$('description'),$('recording'),$('attributes'));
-   $('attributes').href='/attributes#'+D.model+'/'+D.example.attribute;
-   $('steps').hidden=$('technical').hidden=true;
-   $('sampleCaption').textContent=query.has('experiment')||query.has('run')?missing:caption;
-   $('boardTitle').parentElement.replaceChildren(el('h2',{text:'Local board'}),el('p',{text:tip}),
-      el('a',{class:'btn btn-line',href:'/manual/start/install/',text:'Install CyberStudio'}));
-   bar.set(caption);document.body.dataset.ready='object-trial';return;
-  }
-  $('grasp').replaceChildren(...D.attributes.map(a=>new Option(graspName(a.id),a.id)));
-  for(const id of ['depth','squeeze']){
-   const key=id+'_mm'; $(id).replaceChildren(...[...new Set(D.settings.map(s=>s[key]))].map(n=>new Option(n+' mm',n)));
-   $(id).value=D.example[key];
-  }
-  $('grasp').value=D.example.attribute;
-  if(D.attributes.some(a=>a.id===query.get('attribute')))$('grasp').value=query.get('attribute');
-  for(const id of ['depth','squeeze']){
-    const choice=query.get(id+'_mm');
-    if(choice&&D.settings.some(s=>String(s[id+'_mm'])===choice))$(id).value=choice;
-  }
-  board=D.board;
-  const target={experiment_name:query.get('experiment'),run:query.get('run')};
-  if(target.experiment_name||target.run){
-   try{
-    const saved=await request(base+queryFor(target));board=saved.board;show(saved.result);
-   }catch(e){reportError(e,$('error'),'saved')}
-  }
-  if(!D.physics_available)reportError(Error(D.physics_missing),$('error'),'load');
-  const selection=payload();
-  customMode=selection.attribute!==D.example.attribute||(!samePair(selection,D.example)&&!samePair(selection,cellFor(selection.attribute)?.setting));
-  drawBoard();sync();document.body.dataset.ready='object-trial';
- }catch(e){reportError(e,$('error'),'load');$('description').textContent='Choose an available object from Object challenges.'}
-})();
-</script></body>
+<script src="/assets/grasp-review.js"></script>
+<script src="/assets/object-codex.js"></script>
+<script src="/assets/grasp-test.js"></script>
+</body>
 </html>

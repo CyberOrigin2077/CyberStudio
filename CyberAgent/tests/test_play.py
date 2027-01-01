@@ -367,7 +367,7 @@ class ClipTests(unittest.TestCase):
     def test_another_weight_or_an_unscored_friction_is_a_what_if_and_says_so(self):
         heavy = self.clip.record(self.level, self.policy, pad_friction=0.8, start=0, mass_kg=0.2, compare=False, out=str(self.out / "heavy.png"), fmt="apng")
         self.assertEqual((heavy["what_if"], list(heavy["cells"]), heavy["mass_kg"]), (True, ["policy"], 0.2))
-        self.assertIn("a piece of 200 g instead of 50 g", heavy["caption"])
+        self.assertIn("a piece of 200 g instead of 30 g", heavy["caption"])
         self.assertTrue(heavy["caption"].endswith("A what-if, not a score."), heavy["caption"])
         self.assertIn("what-if", heavy["say"])
         self.assertIn("not part of any score", heavy["say"])

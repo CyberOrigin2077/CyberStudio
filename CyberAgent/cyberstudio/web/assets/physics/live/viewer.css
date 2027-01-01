@@ -42,8 +42,7 @@ html[data-phys-pane="recordings"] .object-tools #catalogButton:hover {background
 html[data-phys-pane="recordings"] .object-tools .actions {flex:0 0 auto}
 html[data-phys-pane="recordings"] .object-tools #help {width:32px;padding:0}
 html[data-phys-pane="recordings"] .object-tools #objectChallenges {margin-right:4px}
-/* The parent already has an All challenges link. Only show a local link when this object has a test. */
-html[data-phys-pane="recordings"] .object-tools #objectChallenges[data-available=false] {display:none}
+html[data-phys-pane="recordings"] .object-tools #objectChallenges[hidden] {display:none}
 html[data-phys-pane="recordings"] .object-tools .actions button#filesToggle:not(#help) {
   display:inline-flex; align-items:center; justify-content:center; width:auto; height:32px;
   gap:6px; padding:0 10px; font:500 12px var(--sans); border:1px solid var(--line);

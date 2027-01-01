@@ -1,7 +1,7 @@
 {
  "schema": "cyberstudio.play-entry/v1",
  "level": "pinch",
- "label": "The reference alone: the recorded grasp on CyberDex, nothing added",
+ "label": "Wuji Hand 2.2 \u00b7 reference motion",
  "author": {
   "name": "CyberStudio",
   "declared": true
@@ -13,7 +13,6 @@
    {
     "step": 0,
     "action": [
-     0.0,
      0.0,
      0.0,
      0.0,

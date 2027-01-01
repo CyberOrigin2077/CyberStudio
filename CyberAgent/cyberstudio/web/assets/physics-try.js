@@ -83,16 +83,8 @@ const recorded = r => docs.get(r.id) || docs.set(r.id, ask(r.replay).then(doc =>
 
 /* ---------- the scene of the Play screen, with a circle on the table ---------- */
 async function prepare() {
-  const head = await Flow.json('/assets/scribe/scribe-twin.json'), src = await (await fetch('/assets/scribe/' + head.bin)).arrayBuffer();
-  const n = L.steps + L.settle_steps, nb = head.robot.bodies.length, ns = head.robot.sites.length, size = shape => shape.reduce((a, b) => a * b, 1);
-  const at = {}; let offset = Math.ceil(src.byteLength / 4) * 4;
-  for (const [k, shape] of Object.entries({ focus: [n, 3], reference: [n, 7], pose: [n, nb, 7], object: [n, 7], contact_point: [n, ns, 3], contact_force: [n, ns, 3] })) { at[k] = { offset, type: '<f4', shape }; offset += 4 * size(shape); }
-  const buf = new ArrayBuffer(offset); new Uint8Array(buf).set(new Uint8Array(src));
-  Object.assign(head, { steps: n, step_s: L.step_s, focus: at.focus });
-  head.object.reference = at.reference;
-  head.robot.runs = { model: { pose: at.pose, object: at.object, contact_point: at.contact_point, contact_force: at.contact_force } };
-  slots = Object.fromEntries(Object.entries(at).map(([k, d]) => [k, new Float32Array(buf, d.offset, size(d.shape))]));
-  scene = { head, buf };
+  scene = await HandTwin.forLevel(L);
+  slots = scene.slots;
 }
 // The camera stays where it is for the whole run, so that two grips are seen from the same place.
 const page = { get s() { return s; }, run: 'model', rows: null, peak: 8, hot: -1, setHot() {}, still: true, get lite() { return lite; } };
@@ -202,7 +194,7 @@ function put(doc) {
   $('still').hidden = !pictures;
   if (pictures) { $('still').alt = `Pictures of the recorded run: ${run.label.toLowerCase()}`; for (const f of stills.runs[run.id].files) new Image().src = f; }
   $('notice').hidden = !note; $('notice').textContent = note;
-  document.body.dataset.twin = twin ? '3d' : pictures ? 'pictures' : 'none';
+  document.body.dataset.twin = twin ? '3d' : pictures ? 'pictures' : rep?.bodies===28 ? 'projection' : 'none';
   learn(); sharp(run.id, doc);
   outline(); phases();
 }
@@ -977,7 +969,7 @@ function drawHere() {
   $('agent-fallback').hidden=hasAgent;
   if(!hasAgent){
     const fb=$('agent-fallback');
-    if(C.gridOnly)fb.replaceChildren('This grid cell supports replay. To optimize the policy, ',el('a',{'data-grid-link':'',href:'/play',text:'open the grid'}),' or ',el('a',{href:'/try?c=pinch-2-1',text:'switch to the paired challenge'}),'.');
+    if(C.gridOnly)fb.replaceChildren('This grid cell supports replay. To optimize the policy, ',el('a',{'data-grid-link':'',href:'/play',text:'open the grid'}),' or ',el('a',{href:'/try',text:'switch to the paired challenge'}),'.');
     else fb.replaceChildren('Local simulation is required. ',el('a',{href:'/manual/start/install/',text:'Install CyberStudio'}),el('div',{id:'carry',hidden:''}));
     if(STATIC)fb.prepend(el('button',{type:'button',text:'Continue on my computer',onclick:carry}));
   }
@@ -1063,7 +1055,7 @@ openTool=PinchUI.tabs($('tool-anchor'),[
   document.body.dataset.tool=k;
   if(run)$('page-badge').textContent=k==='codex'?'Grid · 40 mm':'Simulation · '+circle+' mm';
   if(['share','optimize'].includes(k))$('task').textContent=k==='optimize'?'Built-in search · No Codex requests':'Share & history';
-  else $('task').textContent='Lift the red piece, keep it steady and set it inside the circle.';
+  else $('task').textContent='Lift the Christmas tree base and set it down inside the circle.';
   PinchUI.mark(k==='codex'?'codex':'try');
   if(!STATIC)CodexJourney.view(k==='codex');
   if(run){
@@ -1186,8 +1178,8 @@ function refuse(why) {
         if (ring0 !== '' && Number.isFinite(mm) && mm >= a.min && mm <= a.max) circle = Math.round(mm);
         else notes.push(`The link names a circle of ${String(ring0).slice(0, 12)} mm. This challenge takes ${a.min} to ${a.max} mm, so the circle of the level is used.`);
       }
-      $('question').textContent = 'Pinch';
-      $('task').textContent = 'Lift the red piece, keep it steady and set it inside the circle.';
+      $('question').textContent = 'Pinch · Wuji Hand 2.2';
+      $('task').textContent = 'Lift the Christmas tree base and set it down inside the circle.';
       $('cond-chip').hidden = false;
       $('cond-chip').textContent = `Friction ${cond.pad_friction.toFixed(2)} · Start ${cond.start + 1}`;
       $('foot').textContent = `Runs in simulation: MuJoCo on a CPU, one recorded grasp, the mass and the friction of the piece assumed. The real hand is the step this is built for. Level ${C.level} · version ${C.version} · evidence ${C.evidence}.`;
@@ -1224,7 +1216,7 @@ function refuse(why) {
       if(rep && q.has('t') && Number.isFinite(+q.get('t'))){finish();setPlaying(false);seek(+q.get('t'));}
       if(rep && !STATIC) {
         CodexJourney.boot({
-          ref:()=>C.ref, current:()=>run.id, fingerprint:()=>L.level_sha256, switch:k=>openTool(k),
+          level:L, ref:()=>C.ref, current:()=>run.id, fingerprint:()=>L.level_sha256, switch:k=>openTool(k),
           preview:async (id,jobId)=>{
             if(run.id!==id){
               if(!L.runs.some(r=>r.run===id))L.runs=(await ask('/api/play/level')).runs;

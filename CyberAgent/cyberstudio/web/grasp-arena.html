@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grasp challenge · CyberPhysics</title>
+<link rel="icon" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<link rel="stylesheet" href="/assets/grasp-arena.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-physics.js"></script>
+</head>
+<body class="app">
+<main id="arena" data-no-i18n>
+ <div class="arena-head">
+  <button id="objects" data-tip="switchObject" aria-haspopup="dialog" disabled>
+   <img id="hero" alt=""><span id="objectName">…</span><i data-icon="down"></i>
+  </button>
+  <div class="goal"><h1 data-ui="title"></h1><span data-ui="goal"></span></div>
+  <div class="actions">
+   <button id="rulesOpen" class="plain" data-tip="rules"><i data-icon="info"></i><span data-ui="rules"></span></button>
+   <button id="codeOpen" data-tip="code" disabled><i data-icon="code"></i><span data-ui="code"></span></button>
+   <button id="challenge" class="btn-primary" disabled><i data-icon="spark"></i><span data-ui="challenge"></span></button>
+  </div>
+ </div>
+ <div id="alert" role="alert" hidden><span></span><button id="reload" data-ui="retry"></button></div>
+ <div class="arena-layout">
+  <section class="arena-stage pane glass lit">
+   <header id="workbar">
+    <div class="pick">
+     <label for="works" data-ui="work"></label>
+     <select id="works" disabled></select>
+     <div id="origin" class="minor" hidden></div>
+    </div>
+    <div class="measures">
+     <button id="size" data-tip="edit"><span data-ui="bytes"></span><b>–</b></button>
+     <button id="standard" data-tip="standardTip"><span data-ui="normal"></span><b>–</b></button>
+     <button id="robust" data-tip="robustTip"><span data-ui="robust"></span><b>–</b></button>
+     <button id="coverage" data-tip="coverageTip"><span data-ui="multi"></span><b>–</b></button>
+    </div>
+   </header>
+   <section id="viewer">
+    <div id="canvas"></div>
+    <div id="pending"><img alt="" id="still"><span id="loading" role="status"></span><button id="retry" data-ui="retry" hidden></button></div>
+    <div id="overlay" hidden><span id="trialTitle"></span><b id="result"></b></div>
+    <div id="controls" hidden>
+     <button id="play" data-tip="play"><i data-icon="play"></i></button>
+     <time id="clock"></time>
+     <input type="range" id="seek" data-tip="seek" min="0" max="4" step="0.01" value="0">
+     <button id="speed" data-tip="speed">1×</button>
+     <a id="share" data-tip="share" hidden download><i data-icon="share"></i></a>
+     <button id="expand" data-tip="expand"><i data-icon="full"></i></button>
+    </div>
+   </section>
+   <div id="analysis">
+    <div id="why" role="status"></div><div id="stats"></div>
+   </div>
+   <div id="replays">
+    <div class="between">
+     <b id="scope"></b>
+     <div class="legend"><span class="win" data-ui="held"></span><span class="lost" data-ui="missed"></span></div>
+    </div>
+    <div id="trials" role="group" data-tip="trials"></div>
+   </div>
+  </section>
+  <aside id="side">
+   <section class="arena-settings glass pane">
+    <header class="between">
+     <h2 data-ui="playground"></h2>
+     <div class="row-actions"><button class="plain" id="restore" data-tip="reset" disabled><i data-icon="reset"></i></button><button id="shuffle" class="plain" data-tip="shuffle" disabled><i data-icon="shuffle"></i><span data-ui="random"></span></button></div>
+    </header>
+    <div class="knobs">
+     <label for="mass"><span data-ui="mass"></span><output id="massValue"></output><input type="range" id="mass" min="0.5" max="2" step="0.01" value="1"></label>
+     <label for="mu"><span data-ui="friction"></span><output id="muValue"></output><input type="range" id="mu" min="0.1" max="1.2" step="0.01" value="0.7"></label>
+     <div class="offsets">
+      <label for="x"><span data-ui="x"></span><output id="xValue"></output><input type="range" id="x" min="-30" max="30" step="1" value="0"></label>
+      <label for="y"><span data-ui="y"></span><output id="yValue"></output><input type="range" id="y" min="-30" max="30" step="1" value="0"></label>
+     </div>
+    </div>
+    <button class="btn-line" id="run" disabled><i data-icon="play"></i><span data-ui="run"></span></button>
+    <p class="minor" id="previewNotice" hidden></p>
+    <div id="draft" hidden><button id="publish" class="btn-primary" data-ui="publish"></button><button id="scoreRemix" class="btn-primary" data-ui="scoreRemix" hidden></button><button id="historyOpen" data-ui="history"></button></div>
+   </section>
+   <section class="arena-board glass pane">
+    <header class="between"><h2><i data-icon="trophy"></i><span data-ui="board"></span></h2><button id="refresh" class="plain" data-tip="refresh"><i data-icon="refresh"></i></button></header>
+    <div class="ranks" role="group" data-tip="rankings">
+     <button data-rank="score" data-ui="rate" aria-pressed="true"></button>
+     <button data-rank="bytes" data-ui="small"></button>
+     <button data-rank="robust" data-ui="robustScore"></button>
+     <button data-rank="coverage" data-ui="multi"></button>
+    </div>
+    <div id="rankHint" class="minor"></div>
+    <div id="board"></div>
+    <footer><a id="archive" data-ui="archive" href="/objects/free"></a><a id="matrix" data-ui="matrix" href="/attributes/history"></a></footer>
+   </section>
+   <section id="progress" class="arena-progress pane glass lit" hidden>
+    <header class="between"><h2 id="progressTitle"></h2><button class="plain" id="return" data-tip="back"><i data-icon="close"></i></button></header>
+    <div class="progress-meta">
+     <b id="runName"></b>
+     <div class="between"><span id="status" role="status"></span><span class="minor" id="count"></span></div>
+     <progress id="bar"></progress>
+    </div>
+    <div id="journey"></div>
+    <p class="message" role="alert" id="jobError" hidden></p>
+    <div class="row-actions"><button id="stop" data-ui="stop"></button><button id="finish" class="btn-line" data-ui="finish"></button></div>
+   </section>
+  </aside>
+ </div>
+ <div id="toast" role="status" hidden></div>
+</main>
+
+<dialog id="choose" class="arena-dialog" data-no-i18n aria-labelledby="chooseHeading">
+ <header class="between"><h2 id="chooseHeading" data-ui="switchObject"></h2><button data-close data-tip="close" class="plain"><i data-icon="close"></i></button></header>
+ <div id="catalog"></div>
+</dialog>
+<dialog id="rules" class="arena-dialog" data-no-i18n aria-labelledby="rulesHeading">
+ <header class="between"><h2 id="rulesHeading" data-ui="rules"></h2><button data-close data-tip="close" class="plain"><i data-icon="close"></i></button></header>
+ <div id="rulesText"></div>
+</dialog>
+<dialog id="spread" class="arena-dialog" data-no-i18n aria-labelledby="coverageHeading">
+ <header class="between">
+  <div><h2 id="coverageHeading" data-ui="coverageHeading"></h2><span id="coverProgram" class="minor"></span></div>
+  <button data-close data-tip="close" class="plain"><i data-icon="close"></i></button>
+ </header>
+ <section id="spreadList">
+  <p id="coverageHint"></p>
+  <div id="coverageRows"></div>
+  <div class="end" id="coverAction"><button id="coverAll" class="btn-line" data-ui="measureAll"></button></div>
+ </section>
+ <section id="spreadPlayer" hidden>
+  <div class="between cover-nav">
+   <button type="button" id="coverBack" class="plain"><i data-icon="down"></i><span data-ui="allObjects"></span></button>
+   <strong id="coverScore"></strong>
+   <div class="row-actions">
+    <button id="coverPrev" data-tip="previousObject"><i data-icon="down"></i></button>
+    <button id="coverNext" data-tip="nextObject"><i data-icon="down"></i></button>
+   </div>
+  </div>
+  <div id="coverScene">
+   <div id="coverCanvas"></div>
+   <div id="coverPending" role="status"><span id="coverLoading"></span><button id="coverRetry" data-ui="retry" hidden></button></div>
+   <div class="between" id="coverOverlay" hidden><span id="coverAt"></span><b id="coverOutcome"></b></div>
+  </div>
+  <div id="coverControls">
+   <button type="button" class="plain" id="coverPlay" data-tip="play"><i data-icon="play"></i></button>
+   <time id="coverClock"></time>
+   <input type="range" id="coverSeek" data-tip="seek" step=".01" min="0" max="4" value="0">
+   <button type="button" id="coverSpeed" class="plain" data-tip="speed">1×</button>
+   <a id="coverShare" data-tip="share" download><i data-icon="share"></i></a>
+  </div>
+  <div id="coverTrials" role="group" data-tip="trials"></div>
+  <div id="coverDetail" role="status"></div>
+ </section>
+</dialog>
+<dialog id="editor" class="arena-dialog" data-no-i18n aria-labelledby="editTitle">
+ <header class="between"><div><h2 id="editTitle" data-ui="edit"></h2><p id="editorSubtitle" class="minor"></p></div><button data-close class="plain" data-tip="close"><i data-icon="close"></i></button></header>
+ <div class="edittools">
+  <span id="byteCount"></span>
+  <div class="row-actions">
+   <button id="revert" data-tip="revert" class="plain"><i data-icon="reset"></i><span data-ui="revert"></span></button>
+   <button id="import" data-tip="import" class="plain"><i data-icon="upload"></i><span data-ui="import"></span></button>
+   <input type="file" id="sourceFile" hidden accept=".py,text/plain,text/x-python">
+   <button id="export" data-tip="export" class="plain"><i data-icon="download"></i><span data-ui="export"></span></button>
+  </div>
+ </div>
+ <textarea id="source" spellcheck="false" autocapitalize="none" autocomplete="off" wrap="off" data-tip="python"></textarea>
+ <div class="between help"><details><summary data-ui="contract"></summary>
+  <p id="contract"></p>
+  <details><summary data-ui="sample"></summary><pre id="sample"></pre></details>
+ </details>
+ <a id="kit" download><i data-icon="download"></i><span data-ui="kit"></span></a></div>
+ <p class="message" role="alert" id="editorError" hidden></p>
+ <footer class="between"><span class="minor" id="saved"></span><div class="row-actions"><button id="tryCode" data-ui="tryCode"></button><button id="score" class="btn-primary" data-ui="evaluate"></button></div></footer>
+</dialog>
+<dialog id="launch" class="arena-dialog" data-no-i18n aria-labelledby="launchTitle">
+ <header class="between"><h2 id="launchTitle"></h2><button data-close class="plain" data-tip="close"><i data-icon="close"></i></button></header>
+ <form id="submitForm">
+  <p id="launchHelp"></p>
+  <label class="field" for="name"><span data-ui="name"></span><input type="text" id="name" required maxlength="32" autocomplete="off"></label>
+  <div id="codexChoices">
+   <div class="choice"><button type="button" id="remix" data-ui="fork" aria-pressed="true"></button><button id="scratch" type="button" data-ui="scratch" aria-pressed="false"></button></div>
+   <p class="minor" id="parentHint"></p>
+   <div class="between"><span id="connection" role="status"></span><button type="button" id="check" data-ui="check"></button></div>
+  </div>
+  <label class="check"><input type="checkbox" id="all"><span id="allLabel"></span></label>
+  <label class="check" id="auth"><input type="checkbox" id="consent"><span data-ui="consent"></span></label>
+  <p class="message" id="formError" hidden role="alert"></p>
+  <div class="end"><button type="button" data-close data-ui="cancel"></button><button id="go" type="submit" class="btn-primary"></button></div>
+ </form>
+</dialog>
+<dialog id="confirm" class="arena-dialog" data-no-i18n aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle"></h2><p id="confirmMessage"></p>
+ <div class="end"><button data-close data-ui="cancel"></button><button id="confirmAction" class="btn-primary"></button></div>
+</dialog>
+<script src="/assets/flow.js"></script>
+<script>
+StudioLocale.register({enToZh:{Hardware:'硬件库','Wuji Hand 2.2 · Simulation':'Wuji Hand 2.2 · 仿真'}})
+Flow.header('physics',{kind:'warn',text:'Wuji Hand 2.2 · Simulation'},{view:'attributes'})
+</script>
+<script type="module" src="/assets/grasp-arena.js"></script>
+</body>
+</html>

@@ -184,7 +184,7 @@ window.Materials=(()=>{
         if(f.final_ml[key]!=null)add(el,label,number(f.final_ml[key],2)+' mL','solver');
       }
     }
-    el.append(node('p', 'The interactive view uses a reduced model for real-time motion. The values here describe the archived run.'));
+    el.append(node('p', 'Saved simulation data'));
     return el;
   }
   function soft(item,v){

@@ -137,8 +137,13 @@ def board(task, home=HOME):
             data["rows"].append(row)
         elif state["task"] == task:
             status = state["status"]
-            if status == "running" and not active(path.parent):
-                status = "paused"
+            if status in ("running", "paused", "error"):
+                # A resume acquires the lock before it re-verifies the image
+                # and model files. The preceding receipt may still say paused.
+                if active(path.parent):
+                    status = "running"
+                elif status == "running":
+                    status = "paused"
             if status in ("paused", "error"):
                 row["resume_prompt"] = instructions(task, home, resume=run)
                 row["resume_prompt_en"] = instructions(task, home, True, resume=run)

@@ -139,7 +139,7 @@ class McpStdioTests(unittest.TestCase):
              "get_physics_level", "run_physics_policy", "search_physics_policy", "get_physics_board", "submit_physics_policy", "record_physics_clip",
              "start_physics_task", "get_physics_task", "stop_physics_task",
              "explain_physics_run", "keep_physics_version", "pack_physics_challenge", "check_physics_challenge",
-             "list_experiments", "get_experiment"}
+             "list_experiments", "get_experiment", "get_bench_challenge", "get_bench_board", "run_object_grasp"}
 
     @classmethod
     def setUpClass(cls):
@@ -405,7 +405,8 @@ class HttpTests(unittest.TestCase):
         self.assertIn("href: '/try'", flow)
         self.assertEqual(_env.http_json(self.base + "/_physics/try")[0], 404)
         for view, href in (("pinch", "/pinch"), ("fit", "/fit"), ("slide", "/slide"), ("diag", "/physics"),
-                           ("recordings", "/physics/recordings"), ("attributes", "/attributes"), ("play", "/play")):
+                           ("recordings", "/physics/recordings"), ("hardware", "/hardware"),
+                           ("attributes", "/attributes"), ("play", "/play")):
             self.assertIn(f"id: '{view}'", flow)
             self.assertIn(f"href: '{href}'", flow)
             self.assertRegex(desk, rf"'{re.escape(href)}'\s*:\s*'{view}'")
@@ -423,6 +424,28 @@ class HttpTests(unittest.TestCase):
                     self.assertIn(part, page, href)
                 with urllib.request.urlopen(self.base + "/assets/physics/live/gallery.js", timeout=20) as res:
                     self.assertIn("Flow.STAGES", res.read().decode("utf-8"))
+            elif view == "attributes":
+                self.assertIn('src="/assets/grasp-test.js"', page)
+                self.assertIn('href="/attributes/history"', page)
+                self.assertIn('id="pickObject"', page)
+                with urllib.request.urlopen(self.base + "/assets/grasp-test.js", timeout=20) as res:
+                    code = res.read().decode("utf-8")
+                    self.assertIn("Flow.header('physics'", code)
+                    self.assertRegex(code, r"view:\s*'attributes'")
+                with urllib.request.urlopen(self.base + "/_physics/objects/challenge", timeout=20) as res:
+                    self.assertEqual(res.read().decode("utf-8"), page)
+                self.assertRegex(desk, r"'object-trial':\s*'attributes'")
+                with urllib.request.urlopen(self.base + "/attributes/history", timeout=20) as res:
+                    history = res.read().decode("utf-8")
+                self.assertIn('id="matrix"', history)
+                self.assertIn('id="cell"', history)
+                self.assertIn('src="/assets/grasp-matrix.js"', history)
+                self.assertNotIn("Previous grasp tests · read only", history)
+                self.assertNotIn("/api/attributes/pick", history)
+            elif view == "hardware":
+                self.assertIn("Flow.header('physics'", page)
+                self.assertRegex(page, r"view:\s*'hardware'")
+                self.assertIn('src="/assets/hardware/viewer.js"', page)
             elif view == "play":
                 self.assertIn("Play · Pinch | CyberStudio", page)
                 self.assertIn("PinchUI.tabs(", page)
@@ -670,7 +693,8 @@ class McpMessageTests(unittest.TestCase):
     def test_tools_say_what_they_change_and_read_only_ones_write_nothing(self):
         from cyberstudio.mcp_server import TOOLS_SCHEMA
         notes = {t["name"]: t["annotations"] for t in TOOLS_SCHEMA}
-        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["explain_physics_run", "get_arena", "get_experiment", "get_physics_level",
+        self.assertEqual(sorted(n for n, a in notes.items() if a["readOnlyHint"]), ["explain_physics_run", "get_arena", "get_bench_board", "get_bench_challenge",
+                                                                 "get_experiment", "get_physics_level",
                                                                  "list_cyberhub_skills", "list_experiments", "plan_physics_training"])
         self.assertEqual([n for n, a in notes.items() if a["openWorldHint"]], ["send_morning_report"])
         self.assertFalse(any(a["destructiveHint"] for a in notes.values()))
@@ -681,9 +705,12 @@ class McpMessageTests(unittest.TestCase):
                 "        try: m.execute_tool(n, {'name': '20261229_1441_Pinch_Codex_R01'})\n"
                 "        except ValueError: pass  # empty home has no record\n"
                 "        else: raise AssertionError('Missing experiment was not rejected')\n"
+                "    elif n in m.BENCH_TOOLS:\n"
+                "        assert m.execute_tool(n, {'task': 'A2'})['ready'] is False\n"
+                "        assert m.execute_tool(n, {'task': 'bottle-cap'})['rules']['trials'] == 20\n"
                 "    elif n == 'list_experiments':\n"
                 "        assert m.execute_tool(n, {})['items'] == []\n"
-                "    else: m.execute_tool(n, {'skill_id': 'assembling-christmas', 'challenge': 'pinch-2-1'})")
+                "    else: m.execute_tool(n, {'skill_id': 'assembling-christmas', 'challenge': 'pinch-2-5'})")
         run = subprocess.run([sys.executable, "-c", code], cwd=_env.ROOT, env=_env.child_env(home), capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual([str(p.relative_to(home)) for p in home.rglob("*")], [])

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free grasp · CyberPhysics</title>
+<link rel="icon" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<link rel="stylesheet" href="/assets/free-grasp.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-physics.js"></script>
+</head>
+<body class="app">
+<main id="free" data-no-i18n>
+ <header class="fg-head">
+  <img id="ladle" src="/assets/physics/live/entries/thumbs/ladle.webp" alt="">
+  <div><h1 data-i="title"></h1><p data-i="goal"></p></div>
+  <div class="fg-tools">
+   <a class="text-link" id="arenaLink" href="/objects/arena?object=ladle"></a>
+   <button id="ruleButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.4"/></svg><span data-i="rules"></span></button>
+   <button id="importButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-7 5-5 5 5M4 15v5h16v-5"/></svg><span data-i="import"></span></button>
+   <button class="btn btn-primary" id="createButton" type="button"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg><span data-i="new"></span></button>
+  </div>
+ </header>
+ <div id="problem" role="alert" hidden><span></span><button type="button" id="reload" data-i="retry"></button></div>
+ <div class="fg-bench">
+  <aside class="fg-history glass pane lit">
+   <div class="fg-part fg-top">
+    <div class="fg-line"><h2 data-i="runs"></h2><span id="sessionStatus" role="status"></span></div>
+    <select id="sessions" data-a="runs" hidden></select>
+    <div class="fg-line detail" id="who" hidden><span id="model"></span><time id="created"></time></div>
+    <div id="ongoing" hidden><div class="fg-line"><span id="taskState"></span><button id="stop" type="button" data-i="stop"></button></div><progress id="progress"></progress></div>
+   </div>
+   <div id="journey" class="fg-part">
+    <div class="fg-line"><h3 data-i="search"></h3><span id="searchProgress" class="detail"></span></div>
+    <div id="rounds"></div>
+   </div>
+   <div class="fg-part fg-bottom">
+    <div id="notice" role="status" hidden></div>
+    <div id="finalRow"></div>
+    <div id="action"></div>
+    <div class="fg-files">
+     <a id="download" class="text-link" hidden download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-i="download"></span></a>
+     <a id="source" class="text-link" hidden download><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg><span data-i="source"></span></a>
+    </div>
+   </div>
+  </aside>
+  <section class="fg-stage glass pane">
+   <div id="stage-head" class="fg-part">
+    <div class="fg-line">
+     <div><h2 id="viewTitle"></h2><div class="detail" id="viewMeta"></div></div>
+     <div id="score" hidden><div><b></b><span></span></div><small data-i="heldCount"></small></div>
+    </div>
+    <div id="candidates"></div>
+    <div id="failures"></div>
+   </div>
+   <div id="replay">
+    <div id="canvas"></div>
+    <div id="fallback"><img id="still" alt=""><div id="loading" role="status"></div><button id="retry" type="button" data-i="retry" hidden></button></div>
+    <div class="fg-overlay"><span id="at"></span><b id="outcome"></b></div>
+    <div id="controls" hidden>
+     <button type="button" id="play" data-a="play"><svg viewBox="0 0 24 24"><path id="playPath" d="M6 3v18l15-9z" fill="currentColor"/></svg></button>
+     <span id="clock"></span><input type="range" id="seek" min="0" max="4" step=".01" value="0" data-a="seek">
+     <button type="button" id="speed" data-a="speed">1×</button>
+     <button type="button" id="expand" data-a="full"><svg viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/></svg></button>
+    </div>
+   </div>
+   <div class="fg-part" id="trialPanel" hidden>
+    <div class="fg-line"><h3 data-i="choose"></h3><div class="fg-legend"><span class="yes" data-i="passKey"></span><span class="turn" data-i="turnKey"></span><span class="miss" data-i="failKey"></span></div></div>
+    <div id="grid" role="group" data-a="choose"></div>
+   </div>
+  </section>
+  <aside class="fg-right">
+   <section class="pane glass">
+    <div id="analysis" class="fg-part">
+     <div class="fg-line"><h2 data-i="review"></h2><span id="detailAt" class="detail"></span></div>
+     <div id="why" aria-live="polite"></div>
+     <div id="measures"></div>
+     <div id="params"></div>
+    </div>
+   </section>
+   <section class="pane glass fg-board">
+    <div class="fg-line fg-part">
+     <h2><span data-i="board"></span><small id="entries"></small></h2><button id="refresh" class="icon" type="button" data-a="refresh"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+    </div>
+    <div id="board"></div>
+    <a id="baseline" href="/attributes/history?object=ladle"><span data-i="baseline"></span><span id="baselineScore"></span></a>
+   </section>
+  </aside>
+ </div>
+</main>
+<dialog id="launch" class="glass fg-dialog" aria-labelledby="launchTitle" data-no-i18n>
+ <form id="launchForm">
+  <div class="fg-line"><h2 id="launchTitle"></h2><button type="button" class="fg-close" data-a="close">×</button></div>
+  <div id="methods" role="group" data-a="method">
+   <button type="button" id="codeMode" data-i="codeMode"></button>
+   <button type="button" id="tuneMode" data-i="tuneMode"></button>
+  </div>
+  <p id="launchHelp"></p>
+  <label><span data-i="name"></span><input type="text" id="name" maxlength="32" value="Codex" required autocomplete="off"></label>
+  <div id="codexOptions">
+   <label id="budgetRow"><span data-i="budget"></span><select id="budget"></select></label>
+   <p id="estimate"></p>
+   <div class="fg-line" id="connection"><span role="status" id="connected"></span><button id="check" type="button" data-i="check"></button></div>
+   <label id="agree"><input type="checkbox" id="consent"><span id="permission"></span></label>
+  </div>
+  <div id="uploadOptions" hidden>
+   <label><span data-i="file"></span><input type="file" id="policy" accept=".json,application/json"></label>
+   <a class="text-link" id="example" download hidden data-i="example"></a>
+   <details><summary data-i="schema"></summary><p id="format"></p></details>
+  </div>
+  <div class="fg-kit"><a class="text-link" id="kit" download href="/api/free-grasp/kit" data-i="kit"></a><span data-i="alternative"></span></div>
+  <p class="fg-alert" id="formError" role="alert" hidden></p>
+  <div class="fg-buttons"><button type="button" class="fg-close" data-i="cancel"></button><button type="submit" class="btn btn-primary" id="go"></button></div>
+ </form>
+</dialog>
+<dialog id="rules" class="glass fg-dialog" aria-labelledby="rulesTitle" data-no-i18n>
+ <div class="fg-line"><h2 id="rulesTitle" data-i="rules"></h2><button type="button" class="fg-close" data-a="close">×</button></div>
+ <div id="ruleText"></div>
+</dialog>
+<dialog id="confirm" class="glass fg-dialog" aria-labelledby="confirmTitle" data-no-i18n>
+ <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+ <div class="fg-buttons"><button type="button" class="fg-close" data-i="cancel"></button><button type="button" class="btn btn-primary" id="confirmAction"></button></div>
+</dialog>
+<script src="/assets/flow.js"></script>
+<script>
+StudioLocale.register({enToZh:{Hardware:'硬件库','Wuji Hand 2.2 · Simulation':'Wuji Hand 2.2 · 仿真'}})
+Flow.header('physics',{kind:'warn',text:'Wuji Hand 2.2 · Simulation'},{view:'attributes'})
+</script>
+<script type="module" src="/assets/free-grasp.js"></script>
+</body>
+</html>

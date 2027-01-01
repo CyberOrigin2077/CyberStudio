@@ -147,7 +147,7 @@
   });
   const strip=()=>document.querySelector('.strip:not([hidden])');
   function change(dir) {
-    const links=[...strip().children], at=links.findIndex(a=>a.getAttribute('aria-current')==='true');
+    const links=[...strip().children].filter(a=>!a.hidden), at=links.findIndex(a=>a.getAttribute('aria-current')==='true');
     links[(at+dir+links.length)%links.length]?.click();
   }
   $('previous').onclick=()=>change(-1);

@@ -156,6 +156,12 @@ def plan(scene: Scene, hand: Hand, fams: Dict[str, list], attr: Dict[str, Any], 
             quat = mat_quat(Rb)
             scene.place_object()
             t0, o0 = _penetration(scene, q_open, pos, quat)
+            # Account for the physical pad below the contact landmark. For a
+            # top approach, reduce insertion only within the opening allowance,
+            # then recheck both clearances using actual collision geometry.
+            if 0 < t0 < CLEAR and abs(g["u"][2]) > .99:
+                pos[2] += t0 + .0003
+                t0, o0 = _penetration(scene, q_open, pos, quat)
             t1, _ = _penetration(scene, q_open, pos - g["u"] * BACK, quat)
             if max(t0, t1) > 0.002:
                 reasons.append(("table", "the hand would be in the table"))
@@ -192,7 +198,7 @@ def _contacts(scene: Scene) -> Tuple[np.ndarray, bool, float]:
 
 
 def rollout(scene: Scene, pl: Dict[str, Any], pad_friction: float = 0.7, dxy=(0.0, 0.0), frames: Optional[list] = None,
-            camera=None, every: int = 5) -> Dict[str, Any]:
+            camera=None, every: int = 5, poses: Optional[list] = None) -> Dict[str, Any]:
     """Reach, close, lift and hold. Returns what happened; `frames` (a list) collects pictures when given."""
     m, d = scene.m, scene.d
     scene.set_hand(pl["pos"] - pl["u"] * BACK, pl["quat"])
@@ -231,6 +237,8 @@ def rollout(scene: Scene, pl: Dict[str, Any], pad_friction: float = 0.7, dxy=(0.
                 if i == n - 1 and name == "squeeze":
                     on = _contacts(scene)[0]
                     gripped = bool(on[0] and on[1:5].any())
+                if poses is not None and k % every == 0:
+                    poses.append(d.qpos.copy())
                 if renderer is not None and (k % every == 0 or (name == "hold" and i == n - 1)):
                     renderer.update_scene(d, camera)
                     frames.append(renderer.render().copy())

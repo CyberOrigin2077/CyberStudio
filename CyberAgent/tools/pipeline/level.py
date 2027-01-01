@@ -253,6 +253,10 @@ def main() -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     model_xml = bake_xml(env)
+    # Never ship an obsolete or unverified thumb from an old recording.
+    from cyberstudio.play.level import WUJI_SHA
+    if hashlib.sha256(model_xml.encode("utf-8")).hexdigest()!=WUJI_SHA:
+        raise ValueError("Only the approved Wuji 2.2 model can replace the current Pinch fixture")
     (OUT / "model.xml").write_text(model_xml, encoding="utf-8")
     (OUT / "reference.json").write_text(json.dumps(reference_doc(ref, side), separators=(",", ":")), encoding="utf-8")
     sha = lambda name: hashlib.sha256((OUT / name).read_bytes()).hexdigest()

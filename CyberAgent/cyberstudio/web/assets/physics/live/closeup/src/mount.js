@@ -12,8 +12,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 export { things };
 
 /** `host` gets the canvas. `svg` and `words` show the parts of the hand that touch. `on.progress(0..1)`, `on.state(state)`. */
-export async function mount(host, { svg, words, on }) {
-  const canvas = Object.assign(document.createElement('canvas'), { id: 'closeup', tabIndex: -1 });
+const standard={T,Studio,Play,Stage,Pace,enter,leave,loadHand,loadObject};
+export async function mount(host, { svg, words, on, runtime=standard, glyph: sharedGlyph }) {
+  const {T,Studio,Play,Stage,Pace,enter,leave,loadHand,loadObject,discard}=runtime;
+  const canvas = Object.assign(document.createElement('canvas'), { hidden:true, tabIndex: -1 });
   canvas.setAttribute('aria-label', 'Close-up of CyberDex and the object');
   host.prepend(canvas);
   const kept = new Map(), share = { hand: 0, object: 0 };
@@ -31,7 +33,7 @@ export async function mount(host, { svg, words, on }) {
     for (const light of [studio.rim, studio.dome]) light.shadow.mapSize.setScalar(384);
   }
   studio.renderer.debug.checkShaderErrors = false;
-  const glyph = new Glyph(svg, words), pace = new Pace(studio), hand = await loadHand(progress('hand'));
+  const glyph = sharedGlyph || new Glyph(svg, words), pace = new Pace(studio), hand = await loadHand(progress('hand'));
   const play = new Play(studio, hand), stage = new Stage(studio, play);
   studio.scene.add(hand.root);
 
@@ -40,11 +42,15 @@ export async function mount(host, { svg, words, on }) {
     if (!kept.has(k)) {
       share.object = 0;
       const source = spec ? Promise.resolve(spec) : import(`./objects/${k}.js`).then(m => m.default);
-      const p = source.then(config => loadObject(config, studio, progress('object')));
+      const p = source.then(config => discard
+        ? loadObject(config, studio, undefined, progress('object'))
+        : loadObject(config, studio, progress('object')));
       kept.set(k, p);
       p.catch(() => kept.delete(k));
     }
-    return kept.get(k);
+    const cached=kept.get(k);
+    kept.delete(k);kept.set(k,cached);
+    return cached;
   }
   /** Resolves to false when another object was asked for in the meantime. */
   async function show(k, spec) {
@@ -60,6 +66,10 @@ export async function mount(host, { svg, words, on }) {
       leave(item, studio);
     }
     item = next; key = k; resting = null;
+    if(discard)for(const [id,value] of kept){
+      if(kept.size<=6)break;
+      if(id!==key){kept.delete(id);value.then(discard,()=>{});}
+    }
     fit();
     play.use(item);
     enter(item, studio);
@@ -85,11 +95,13 @@ export async function mount(host, { svg, words, on }) {
   const spot = new T.Vector3(), down = new Map(), live = new AbortController(), opts = { signal: live.signal };
   const aim = at => { spot.copy(at).applyMatrix4(play.place).project(studio.camera); play.move(spot.x, spot.y); };
   function park() {
-    if (play.state === 'hold' || play.state === 'reach') return;
-    const { grips, body } = play.item;
+    if (play.state === 'hold' || play.state === 'reach' || play.state === 'lay') return;
+    const { grips, body, loose } = play.item;
+    const available = g => g.mode === play.mode && (!g.when || (g.when === 'on') === loose?.on);
+    if (loose && play.mode !== 'touch' && !grips.some(g => g.at === resting && available(g))) resting = null;
     resting ??= play.mode === 'touch'
       ? [body.com, ...grips.map(g => g.at)].find(p => { aim(p); return play.over() && Math.abs(spot.x) < .7 && Math.abs(spot.y) < .7; }) ?? grips[0].at
-      : (grips.find(g => g === play.last && g.mode === play.mode) ?? grips.find(g => g.mode === play.mode)).at;
+      : (grips.find(g => g === play.last && available(g)) ?? grips.find(available)).at;
     aim(resting);
   }
   function attend(yes) { if (play.idle !== !yes) resting = null; play.idle = !yes; if (!yes) park(); }
@@ -158,7 +170,13 @@ export async function mount(host, { svg, words, on }) {
     else if (e.key === ' ') { e.preventDefault(); if (!e.repeat) toggle(); }
   }, opts);
 
-  function setMode(mode) { play.setMode(mode); resting = null; calm = 0; tell(); }
+  function setMode(mode, initialGrip) {
+    play.setMode(mode);
+    resting = item.grips[initialGrip]?.at ?? null;
+    if (resting) attend(false);
+    calm = 0;
+    tell();
+  }
   function toggle() { if (item) play.pressed ? play.release() : play.press(); }
 
   function commandLiquid(degrees, spray = false) {
@@ -184,7 +202,7 @@ export async function mount(host, { svg, words, on }) {
     const ratio = pace.ratio(w, h);
     if (cpu) studio.liveScale = 1;
     studio.resize(w, h, cpu ? Math.min(ratio, Math.sqrt(285000 / (w * h))) : ratio);
-    if (item) stage.show();
+    if (item && stage.spec) stage.show();
     calm = 0;
   }
   const size = new ResizeObserver(() => { if (running) fit(); });
@@ -194,8 +212,8 @@ export async function mount(host, { svg, words, on }) {
     const { body, spec } = item, { state, mode } = play;
     swing.copy(body.rest).invert().premultiply(body.q);
     const up = new T.Vector3(0, 1, 0).applyQuaternion(swing);
-    on.state({ key, name: spec.name, mode, liquid: item.liquid?.state ?? null, tip: spec.tips[mode] ?? '', pressed: play.pressed, mass: body.mass,
-      doing: state === 'hold' ? 'holding' : state === 'reach' ? 'closing' : state === 'open' ? 'letting go' : mode === 'touch' && play.stroking > .5 ? play.pressed ? 'pressing' : 'stroking' : 'ready',
+    on.state({ key, name: spec.name, mode, liquid: item.liquid?.state ?? null, tip: discard && document.documentElement.lang==='en' ? spec.enTips?.[mode] ?? '' : spec.tips[mode] ?? '', pressed: play.pressed, mass: body.mass,
+      doing: state === 'hold' ? 'holding' : state === 'reach' ? 'closing' : (state === 'open' || state === 'lay') ? 'letting go' : mode === 'touch' && play.stroking > .5 ? play.pressed ? 'pressing' : 'stroking' : 'ready',
       height: Math.max(0, body.lowest()), tilt: T.MathUtils.radToDeg(Math.acos(T.MathUtils.clamp(up.y, -1, 1))) });
   }
   function frame(now) {
@@ -223,7 +241,7 @@ export async function mount(host, { svg, words, on }) {
   function resume() {
     if (running) return;
     running = true;
-    if (item) tell();
+    if (item) {glyph.now=null;tell();}
     fit();
     loop = requestAnimationFrame(t => { last = t - 16; frame(t); });
   }
@@ -239,7 +257,7 @@ export async function mount(host, { svg, words, on }) {
       tell();
     },
     /** Stands the object back where it began, with an empty hand and the first view. */
-    reset() { if (!item) return; play.use(item); stage.use(item.spec); attend(false); calm = 0; tell(); },
+    reset() { if (!item) return; resting = null; play.use(item); stage.use(item.spec); attend(false); calm = 0; tell(); },
     view() { stage.reset(); calm = 0; },
     cancel() { turn++; },
     get inside() { return { studio, play, stage, item, key, calm }; },

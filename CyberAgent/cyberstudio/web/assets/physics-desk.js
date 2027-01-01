@@ -7,9 +7,9 @@
   const site=document.documentElement.dataset.static;
   const base=site && site!=='/' ? site : '';
   const keyPath=path=>path.replace(/\/+$/,'')||'/';
-  const paths=Object.fromEntries(Object.entries({'/pinch':'pinch','/cyberphysics':'pinch','/try':'try','/play':'play','/physics/recordings':'recordings','/attributes':'attributes','/physics':'diag','/fit':'fit','/slide':'slide','/objects/challenge':'object-trial'}).map(([path,key])=>[keyPath(path),key]));
-  const owner={fit:'pinch',slide:'recordings','object-trial':'recordings'};
-  const titles={pinch:'Pinch reference',fit:'Friction fit',try:'Try',play:'Play · Results',recordings:'Objects',attributes:'Attributes',diag:'Diagnostics',slide:'Plate slide','object-trial':'Object challenges'};
+  const paths=Object.fromEntries(Object.entries({'/pinch':'pinch','/cyberphysics':'pinch','/try':'try','/play':'play','/physics/recordings':'recordings','/hardware':'hardware','/attributes':'attributes','/physics':'diag','/fit':'fit','/slide':'slide','/objects/challenge':'object-trial'}).map(([path,key])=>[keyPath(path),key]));
+  const owner={fit:'pinch',slide:'recordings','object-trial':'attributes'};
+  const titles={hardware:'Hardware',pinch:'Pinch reference',fit:'Friction fit',try:'Try',play:'Play · Results',recordings:'Objects',attributes:'Grasp test',diag:'Diagnostics',slide:'Plate slide','object-trial':'Grasp test'};
   const views=Flow.STAGES.find(s=>s.id==='physics').views;
   const by=id=>document.getElementById(id),pathOf=u=>keyPath(u.pathname);
   const dest=u=>paths[pathOf(u)],handles=p=>Object.hasOwn(paths,keyPath(p));
@@ -38,7 +38,7 @@
   if(back){back.textContent='← Back';back.href=homeBack;back.title='Back';back.setAttribute('aria-label','Back')}
   tabs.setAttribute('aria-label','CyberPhysics views');
   const t=key=>StudioLocale.t(key);
-  StudioLocale.register({enToZh:{'← Back':'← 返回','Loading view…':'正在加载…','Retry':'重试',
+  StudioLocale.register({enToZh:{'Hardware':'硬件库','Hands and humanoid bodies':'灵巧手和人形机器人','← Back':'← 返回','Loading view…':'正在加载…','Retry':'重试',
     'This view could not load.':'当前内容未能加载。','All challenges →':'全部挑战 →',
     'Retry loading the view':'重新加载当前内容','Pinch challenge':'Pinch 挑战',
     'Watch grasp':'看抓取动作','Use Codex':'用 Codex 调整','View 63 tests':'查看 63 项测试','Open experiment tools':'打开实验工具','Trial settings':'试做设置','Scoring and boards':'策略与排名'}});
@@ -62,11 +62,30 @@
     if(key==='try'||key==='play'){
       const peer=slots.get(key==='try'?'play':'try');
       if(peer&&peer.ready) return carryGrip(key,peer.url);
-      return urlOf(views.find(v=>v.id===key).href+'?c=pinch-2-1&run=reference');
+      return urlOf(views.find(v=>v.id===key).href+'?run=reference');
     }
     return urlOf(views.find(s=>s.id===key)?.href||'/pinch');
   }
   function target(key){
+    if(key==='attributes'){
+      if(active?.key==='object-trial'||active?.key==='attributes')return new URL(active.url)
+      if(active?.key==='recordings'){
+        const u=urlOf('/objects/challenge')
+        const object=active.element.contentDocument?.body?.dataset.object||active.url.searchParams.get('object')
+        if(object?.startsWith('xmas-'))return urlOf('/attributes')
+        if(object)u.searchParams.set('object',object)
+        return u
+      }
+      if(slots.has('object-trial')||recall['object-trial'])return saved('object-trial')
+    }
+    if(key==='recordings'&&['object-trial','attributes'].includes(active?.key)){
+      const object=active.url.searchParams.get('object')
+      if(object){
+        const u=urlOf('/physics/recordings')
+        u.searchParams.set('object',object)
+        return u
+      }
+    }
     const remembered=saved(key);
     if(!active||active.key===key||!['try','play'].includes(key)||!['try','play'].includes(active.key))return remembered;
     if(sameGrip(active.url,remembered))return remembered;

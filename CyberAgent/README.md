@@ -19,7 +19,7 @@ Every screen sits in one shell. The title bar is the process: Pipeline, then the
 | CyberData | `/data` | Recordings filed by the scene people work in. Six scene types are listed; one holds the recording that is followed through the flow (head camera, body, hands, 2 × 11 tactile channels and labels, on one clock), and the other five are marked as coming soon |
 | CyberData · Scene | `/scene` | The same recording in its room: the recorded body and hands walk through a 3D twin of the room, its furniture and the eight objects the person handles, with the 23 subtasks on the timeline and the head camera beside it. The person is recorded. The room was modelled to match the recording and not scanned. How each object pose was obtained is not recorded, so the poses count as part of the twin and not as measured |
 | CyberScribe | `/scribe` | The annotation panel: video with the pose overlay, labels, 3D pose, a timeline with contact events and pressure for each hand, and the tactile map. It plays from the start of the recording and cuts it into 39 sub-clips, each one stretch in which one hand touches something. A sub-clip is named after the hand and its first frame (`L02761`: left, frame 2761) and carries that name in the list and on the timeline. Its **To CyberDex** tab shows one sub-clip moved onto the hand |
-| CyberPhysics · Pinch | `/pinch` | The measure of the module. One episode in three panes on one clock: the head-camera video with the readout of the 11 glove sites, the person's hand as a 3D twin with the glove sites on it, and CyberDex in simulation. Below them, glove contact against simulated contact per site, the gap split into its three hops (recording to twin, twin to CyberDex, CyberDex to the object), and the gates the run passed. A switch replays with the hand model's friction or the fitted one. The result is also filed under the labels of the Objects ledger (one fit, two priors), with how many object masses there are still assumed |
+| CyberPhysics · Pinch | `/pinch` | Compare the human recording, tracked hand and Wuji Hand 2.2 simulation on a shared clock. Compare two friction settings and inspect the lift, carry and placement checks. |
 | CyberPhysics · Friction fit | `/fit` | Opened from Pinch. Fingertip friction and object mass over a grid, each cell replayed from 9 starts: which values carry the piece, how contact agreement and object error change, and what is handed to CyberMimic |
 | CyberPhysics · Plate slide | `/slide` | Opened from Objects (the sliding friction of the plate) and from Pinch. Study 01, a pilot of the Pinch method on an object: the head camera, the tracked plate and the glove signal of each hand on one clock of 26 s, the 41 frames in which the plate coasts with no glove near, and the friction fitted to them (0.30). The fit is replayed in MuJoCo with the plate alone: which friction the simulated plate needs to slow like the samples, and whether it stays on the table |
 | CyberPhysics · Objects | `/physics/recordings` | **Bench**: ten interactive CyberDex scenes with object and simulation downloads and a ten-second reference for each scene. The **Parameters** tab lists every value of a scene's run with where it comes from (fit, measured, derived, prior or numerical), its confidence and its evidence; the selected object shows which of its values were taken from the recording, and its mass and friction carry the same mark. The first row is about the hand and not about the scene: the fingertip friction fitted in Pinch, under the same labels. A mass that is still a prior is marked as open to the Pinch method: a recorded lift would constrain it together with that friction. Of the 939 values of the ten scenes, 62 are fits and 27 are measurements, most of them shape and motion. 22 of the 23 mass values and 28 of the 29 sliding-friction values are priors. **Salon**: six things of the Christmas room close up, to take, pinch and stroke |
@@ -178,7 +178,7 @@ A plugin keeps its bodies in `~/.cyberstudio`, so every client on the machine se
 | Client | Manifest | Checked on macOS |
 |---|---|---|
 | Claude Code 2.1.351 | `.claude-plugin/plugin.json` | `claude plugin validate` passes; installed from the marketplace; server reports Connected |
-| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 30 now) |
+| Codex 0.146.0 | `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json` | Installed from the marketplace; server starts and lists its tools (15 when this was checked; there are 33 now) |
 | Gemini CLI 0.74.1 | `gemini-extension.json` | `extensions validate` passes; linked; server reports Connected; skill listed |
 | Other Agent Plugins clients | `plugin.json`, `mcp.json` | Not run in a client. The test suite starts the server the way the manifest says |
 
@@ -367,7 +367,7 @@ The plate study (`/slide`) is written by `tools/physics/slide.py` (MuJoCo and nu
 
 ## Physics level
 
-`cyberstudio play` is the one place in this package where a policy of your own meets contact physics. It takes the pinch of the CyberPhysics screen (one three-finger grasp recorded from a person, moved onto one CyberDex hand) and runs it in MuJoCo on the processor of your machine. Your policy adds a correction to the joint targets of the recorded motion.
+`cyberstudio play` is the one place in this package where a policy of your own meets contact physics. It takes the pinch of the CyberPhysics screen (one three-finger grasp recorded from a person, retargeted to a Wuji Hand 2.2 left hand) and runs it in MuJoCo on the processor of your machine. Your policy adds a correction to the joint targets of the recorded motion.
 
 The level needs numpy and mujoco in the Python that runs CyberStudio. From a clone that is the first line below. An installed copy has an environment of its own: `cyberstudio doctor` prints the command for it.
 
@@ -389,9 +389,10 @@ cyberstudio play board --public                                      # the one b
 |---|---|
 | A rollout | 333 control steps of 20 ms: the recording at half speed, then a hold. The piece is pinned in its box until the step at which the recording shows it leaving |
 | A policy sees | 18 numbers: a constant, where the person's glove reads a touch on each finger at this step, which of those touches the simulation is missing, where the recording has the piece minus where it is, and four bumps that mark the time. It does not see where the piece started |
-| A policy returns | 27 numbers between -1 and 1, one per joint, added to the joint target and scaled per joint |
+| A policy returns | 26 numbers between -1 and 1, six for the floating wrist and twenty for the fingers, added to the joint target and scaled per joint |
 | The score | 63 cells: fingertip friction 0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.1 by nine starts of the piece, 2 mm apart. A cell counts when the piece is lifted to 80% of the recorded height, stays within 30 mm of the recorded path and within 30° of how the recording holds it from first touch to release, and ends at rest within 40 mm of where the recording sets it down |
-| The reference alone | 6 of 63, and 0 of 9 at the hand model's friction of 0.3 |
+| The reference alone | 9 of 63, and 0 of 9 at the hand model's friction of 0.3 |
+| Wuji Hand 2.2 · built-in search, 1,500 rollouts | 22 of 63 |
 
 A policy written as data is a `cyberstudio.policy/v1` document of kind `schedule` (open loop: joint offsets at chosen steps, interpolated), `linear` or `mlp` (feedback on the observation), or `sum`. It is read and never executed, so the page, the MCP tools and the board accept it. A policy written as code is a Python file with `def policy(observation)`. Only the command line runs it, and `cyberstudio verify` asks for `--trust-code` before it runs one from a certificate.
 
@@ -435,7 +436,7 @@ The public board of this repository is not open yet. The mechanics were run end 
 - Which way up the piece lies is checked while it is held, not at the end. The scene has no box to set it into, and every rollout that passes ends with the piece at rest on its edge. A clip shows that with the verdict that it was set down.
 - The numbers in this section were measured on the machine that built the level. In our own short searches no policy passed at friction 0.15 or below. Whether one exists is not known.
 
-The level's files are in `cyberstudio/play/levels/pinch/`. `tools/pipeline/level.py` writes them from the pinch scene, checks that the level's model is that scene, and writes the rollouts the static copy shows.
+The level's files are in `cyberstudio/play/levels/pinch/`. The active Wuji mesh and reference feed `tools/play/wuji_twin.py`. Rebuild the preview frames with `tools/play/frames.js` after updating the shipped rollouts.
 
 ## Hand attributes
 
@@ -544,6 +545,9 @@ python3 packaging/pages.py --base /CyberStudio --serve 8800   # build for a site
 | `keep_physics_version` | `action` keep or undo on one challenge, when the person says so. Keep takes a `run`, or the version the last finished task found. A version its task found to be no better is refused. Nothing is deleted and nothing is simulated |
 | `pack_physics_challenge` | Export one result as a challenge package (`.challenge.zip`, five JSON documents, no code) into the home folder of this machine. Nothing is sent |
 | `check_physics_challenge` | Check a package someone handed over (`file`, `rerun`): the list of files and every hash, then the policy played again here on the whole grid. `state` is `reproduced`, `differs`, `not_checked` or `refused`, with the reason. Nothing in a package is executed |
+| `get_bench_challenge` | Read an object or CyberHand-Bench task, allowed controls, evaluation rules and local setup status. For a configured hand evaluator, includes CLI arguments |
+| `run_object_grasp` | Test one grasp on 20 local simulation conditions and save the experiment. Submitting to the local board is a separate action on the page |
+| `get_bench_board` | Read a local board and available progress. Select a single task or the overall five-task board |
 | `list_experiments` | Find saved local experiments by task or search text. Returns up to 20 records by default |
 | `get_experiment` | Read one experiment by its exact name from the list without calling a model or running a simulation |
 
@@ -600,7 +604,9 @@ The browser supports Chinese and English. The user interface keeps its language 
 
 - Open `/challenges` to browse tasks, `/try` to run a Pinch policy and `/play` to inspect results. The optional Codex policy session uses the signed-in model provider after explicit approval. The server checks numeric changes and evaluates each round in local MuJoCo. Entry on the local board is separate.
 - In Objects, compare the recording and 3D replay, open the material details for available estimates, or select cooking wine to open The Pour. Contact corrections are for visualization. Estimates appear alongside the original model values and do not override simulation parameters.
-- CyberHand-Bench has a [demonstration viewer](docs/handbench.md) and a [local known-layout leaderboard](docs/handboard.md). After installing the evaluator, copy the instructions into your own Codex chat to develop and submit a Python policy. A task covers 60 layouts. The overall board covers all 300.
+- Open the bottle cap, PET bottle or spatula challenge from the grasp matrix. Choose a manual setting or allow Codex to pick candidates. Each round runs 20 local simulations. Select a cell to inspect the measurements or replay it. A separate click submits the selected setting to the local board. Identical settings share one entry.
+- In CyberHand-Bench, open a [demonstration](docs/handbench.md) and choose a task. With a [configured evaluator](docs/handboard.md), **Try with my Codex** generates and tests a policy on one public layout per round. Entry runs all 60 layouts. The CLI supports an overall submission covering 300 layouts.
+- Connect an external client to the running instance's `/mcp` endpoint. Use `get_bench_challenge` and `get_bench_board` for the two collections, `run_object_grasp` to score one grasp, and `list_experiments` and `get_experiment` to trace results across Pinch, Objects and CyberHand-Bench. Each instance uses its own local records.
 
 ### Optional offline Objects media
 

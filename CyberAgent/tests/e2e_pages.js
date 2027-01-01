@@ -43,7 +43,7 @@ const SCREENS = [
   ['Plate slide', '/slide/?t=3.42', `document.body.dataset.ready === 'slide'`],
   ['Objects', '/physics/recordings/?object=plate&view=simulation', `document.body.dataset.ready === 'simulation-plate'`],
   ['Diag', '/physics/?scene=lab', `/^lab\\//.test(document.body.dataset.ready || '')`],
-  ['Attributes', '/attributes/', `document.body.dataset.ready === 'attributes'`],
+  ['Grasp matrix', '/attributes/history/', `document.body.dataset.ready === 'matrix'`],
   ['CyberMimic', '/mimic/', `document.body.dataset.ready === 'mimic'`],
   ['Chain', '/measure/', `document.body.dataset.ready === 'measure'`],
   ['Play', '/play/', `document.body.dataset.ready === 'play'`],
@@ -221,10 +221,9 @@ const SCREENS = [
   await open(`/play/?c=${ref}@00000000`);
   check('Play of the copy refuses it too and points at its own level', await waitFor(`document.body.dataset.ready === 'play'`, 30000)
         && await ev(`document.body.dataset.refused + ' ' + document.getElementById('refused-open').pathname`) === `version ${ROOT}/play/`, await ev(`document.getElementById('notice').textContent.slice(0, 100)`));
-  await open('/attributes/#onset-flask/tripod.top.wide.centre');
-  check('Attributes shows the matrix as it was made and says how to run a cell at home', await waitFor(`document.body.dataset.ready === 'attributes' && document.body.dataset.live === '0' && Number(document.body.dataset.cells) > 0 && document.body.dataset.sel === 'onset-flask/tripod.top.wide.centre'`, 60000)
-        && await ev(`!document.getElementById('again') && /attributes cell onset-flask tripod\\.top\\.wide\\.centre/.test(document.querySelector('#cell .cmd').textContent)`)
-        && await waitFor(`(() => { const m = document.querySelector('#cell .shot video, #cell .shot img'); return !!m && (m.tagName === 'VIDEO' ? m.readyState >= 2 : m.naturalWidth > 0); })()`, 20000), await ev(`document.getElementById('cell').textContent.slice(0, 80)`));
+  await open('/attributes/history/?object=bottle-cap&attribute=tripod.top.narrow.centre');
+  check('Grasp matrix shows saved library trials without a simulator', await waitFor(`document.body.dataset.ready==='matrix' && document.body.dataset.cells==='282' && document.querySelectorAll('#trials button').length===20`, 60000)
+        && await ev(`document.querySelector('#held').textContent==='20 / 20' && !document.querySelector('#again')`));
   await sleep(1200);
   check('the cell on show asks for nothing the copy lacks', missing.length === 0, missing.slice(0, 4).join(' | '));
   await open('/memory/');

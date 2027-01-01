@@ -77,7 +77,7 @@ window.makeTrialUI = function({document,location,Flow}) {
   // Positions are measured body origins in a fixed oblique projection.
   let previous, pen;
   function projection(doc,t,radius=40) {
-    if(!doc||!doc.pose)return;
+    if(!doc||!doc.pose||doc.bodies!==28)return;
     const host=by('s-dex');
     if(!pen){
       const cv=document.createElement('canvas');cv.width=1060;cv.height=660;
@@ -103,9 +103,11 @@ window.makeTrialUI = function({document,location,Flow}) {
     const trace=Array.from({length:i+1},(_,k)=>pos(doc.object,k));
     line(trace,'#ce6259',3);dot(trace[i],25,'#fb7e6c');dot(trace[i],14,'#fab097');
     const joints=Array.from({length:doc.bodies},(_,k)=>pos(doc.pose,doc.bodies*i+k));
-    line(joints.slice(1,4),'#778f90',30);
-    for(const [start,end] of [[4,9],[9,13],[13,17],[17,21],[21,25]]){
-      const path=[joints[3],...joints.slice(start,end)];line(path,'#adc5c9',13);
+    // Wuji 2.2 has a floating wrist, mount, palm and five five-body finger chains.
+    line(joints.slice(0,3),'#778f90',30);
+    for(let digit=0;digit<5;digit++){
+      const start=3+5*digit;
+      const path=[joints[2],...joints.slice(start,start+5)];line(path,'#adc5c9',13);
       for(const joint of path)dot(joint,8,'#728b90');
       dot(path.at(-1),10,'#e7fff7');
     }

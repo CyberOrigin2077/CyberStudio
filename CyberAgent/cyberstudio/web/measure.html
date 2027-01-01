@@ -94,11 +94,11 @@
       <span class="hop">→</span>
       <div class="name"><span>Tracked hand</span><small id="twin-sub"></small></div></div>
   </section>
-  <section class="pane glass lit viewer" id="dex" aria-label="CyberDex in simulation">
+  <section class="pane glass lit viewer" id="dex" aria-label="Wuji Hand 2.2 in simulation">
     <div class="screen" id="s-dex"><div class="tagline"><span class="chip sim">PHYSICS REPLAY</span></div>
       <span class="hop">→</span>
       <video id="v-sim" muted playsinline preload="auto" hidden></video>
-      <div class="name"><span>Robot replay</span><small id="dex-sub"></small></div></div>
+      <div class="name"><span>Wuji Hand 2.2</span><small id="dex-sub"></small></div></div>
   </section>
   <section class="pane glass lit" id="scope" aria-label="Touch, recorded and simulated">
     <div class="pane-h">
@@ -119,12 +119,13 @@
 <script src="/assets/studio.js"></script>
 <script src="/assets/flow.js"></script>
 <script src="/assets/physics/study-details.js"></script>
-<script src="/assets/twin.js"></script>
+<script src="/assets/twin.js"></script><script src="/assets/pinch-ui.js"></script>
+<script>StudioLocale.register({enToZh:{'Projected joint positions · WebGL unavailable':'关节位置投影 · WebGL 不可用','Comparison friction':'对照摩擦','REFERENCE · NO CORRECTION':'参考动作 · 无策略修正'}})</script>
 <script>
 const { el } = Flow;
 const vRec = document.getElementById('v-rec'), vSim = document.getElementById('v-sim'), plot = document.getElementById('plot'), ctx = plot.getContext('2d');
 const GLOVE = '255 138 60', SIMC = '64 208 232';
-let runs = {}, run = 'model', sim = null, ref = null, fit = null, twin = null, step8 = null;
+let runs = {}, run = 'model', sim = null, ref = null, twin = null;
 let s = 0, W = 1, playing = false, rate = .5, last = 0, drag = false, hot = -1;
 const GL = 132, GR = 168;
 
@@ -245,81 +246,56 @@ function draw() {
 }
 function bar(x, y, w, h) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 1.5); ctx.fill(); }
 
-/* ---------- the result of the replay on show ---------- */
+/* Contact comparison uses only the current Wuji runs. Final checks include the settle window. */
+const sayPinch=(zh,en)=>StudioLocale.lang==='zh'?zh:en;
 function result() {
-  if (!sim) return;
-  const lost = !sim.outcome.success, hold = sim.static_hold, rep = ref ? ref.report : null;
-  const onsets = sim.rows.filter(r => r.onset_error_s != null).map(r => Math.abs(r.onset_error_s) * 1000);
-  const li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
-  const mu = sim.assumed.fingertip_friction, fitted = run === 'fit';
-  document.getElementById('ep').textContent = 'Three-finger Pinch';
-  document.getElementById('rec-sub').textContent = `Source recording · ${sim.window_s[0].toFixed(2)} – ${sim.window_s[1].toFixed(2)} s`;
-  document.getElementById('dex-sub').replaceChildren(...(rep ? ['Fingertip error ', el('b', { text: Math.max(...rep.fingertip_error_mm.tactile_median).toFixed(1) + ' mm' }), ' median, ', el('b', { text: Math.max(...rep.fingertip_error_mm.tactile_max).toFixed(1) + ' mm' }), ' max · '] : []),
-    'friction ', el('b', { text: String(mu) }), fitted ? ' fitted' : ' default');
-  const hop = (cls, n, title, value, unit, note) => el('li', { class: cls }, [el('i', { text: n }), el('b', { text: title }), el('em', {}, [value, unit ? el('small', { text: unit }) : null]), el('span', { text: note })]);
-  const other = runs[fitted ? 'model' : 'fit'];
+  if(!sim)return;
+  const c=sim.cell,t=sayPinch;
+  const rule=(pass,what,value)=>el('li',{class:pass?'':'bad'},[what,el('em',{text:value})]);
+  const checks=sim.checks,mu=sim.assumed.fingertip_friction;
+  const phase=c.ok?t('通过','Passed'):!c.lifted?t('抬升不足','Not lifted'):!c.carried?t('搬运超出限制','Unstable carry'):t('放置未达标','Placement failed');
+  document.getElementById('ep').textContent='Wuji Hand 2.2';
+  document.getElementById('rec-sub').textContent=t('原始录像','Recording')+' · '+sim.window_s.map(v=>v.toFixed(2)).join('–')+' s';
+  document.getElementById('dex-sub').textContent=t('左手 · 指尖摩擦系数 ','Left hand · Fingertip friction ')+mu;
   document.getElementById('result').replaceChildren(
-    el('div', { class: 'verdict' }, [el('b', { style: 'font-size:23px;letter-spacing:-.04em;color:var(--'+(lost?'red':'ac-hi')+')', text: lost ? 'Replay failed' : 'Replay passed' })]),
-    el('p', { class: 'say', style:'margin:10px 0 12px', text: 'CyberDex repeats the recorded human grasp in simulation. No policy corrects the motion.' }),
-    el('div', { class: 'pick-result' }, [
-      el('strong', { text: lost ? 'Missed the release point by '+Math.round(sim.object_error_mm.at_release)+' mm' : 'Lifted and placed with fitted friction' }),
-      el('span', { text: 'Fingertip friction '+mu+' · '+Math.round(sim.agreement*100)+'% glove contact match' })]),
-    el('p',{class:'cap',text:'Compare the two friction settings above. A higher value makes slipping less likely.'}),
-    el('a', { class: 'btn btn-primary btn-lg', style: 'display:block;text-align:center;margin-top:14px', href: '/try?c=pinch-2-1', text: 'Try a policy correction →' }),
-    el('a', { class: 'more-picks', id: 'to-play', href: '/play', text: 'Open all 63 policy tests' }),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Replay and policy rules' }),
-      el('p', { class:'cap',text:'Replay requires half the recorded lift, ≤30 mm error at release and ≤40 mm final XY error.' }),
-      el('p', { class:'cap',text:'Standard policy tests require 80% lift. During contact, position error must stay within 30 mm and rotation within 30°. Finish within 40 mm at ≤20 mm/s.' }),
-      el('p', { class:'cap',text:'Contact match counts when both hands touch or both stay clear, across five pads. It includes the ring and little fingers, which never touch here. It does not determine the pass.' })]),
-    fitCard(),
-    PhysicsDetails('Recording details',[['Clip time',sim.window_s.map(v=>v.toFixed(2)).join('–')+' s']]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Tracking and contact' }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Tracking errors' }), el('ol', { class: 'hops' }, [
-      rep ? hop('', '1', 'Recording → hand twin', rep.registration.residual_median_mm.toFixed(1), 'mm', 'Median palm error after alignment.') : null,
-      rep ? hop('good', '2', 'Hand twin → CyberDex', rep.contact_plan_match.tactile.toFixed(2), '', `Contact match before glove alignment was ${rep.contact_plan_match.plain.toFixed(2)}.`) : null,
-      hop(lost ? 'bad' : 'good', '3', 'CyberDex → simulated contact', sim.agreement.toFixed(2), '', other ? `With fingertip friction ${mu}. ${other.assumed.fingertip_friction} gives ${other.agreement.toFixed(2)}.` : `With fingertip friction ${mu}.`),
-    ])])]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Step-by-step checks' }), el('ul', { class: 'checks' }, [
-      li('', 'Contact onset', !onsets.length ? '' : Math.max(...onsets) < 1 ? 'on the same step' : 'within ' + Math.round(Math.max(...onsets)) + ' ms'),
-      li(hold && hold.held ? '' : 'bad', 'Static hold', hold ? `drift ${hold.drift_mm} mm` : ''),
-      li(sim.outcome.lifted ? '' : 'bad', 'Lift', sim.outcome.lifted ? 'yes' : 'no'),
-      li(sim.outcome.carried ? '' : 'bad', 'Carry', sim.outcome.carried ? `${Math.round(sim.object_error_mm.at_release)} mm off at release` : 'no'),
-      li(sim.outcome.placed ? '' : 'bad', 'Place', sim.outcome.placed ? `${Math.round(sim.object_error_mm.final_xy)} mm off` : 'no'),
-    ])]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'More studies and resources' }),
-      el('a', { class: 'btn', id: 'filed', href: '/physics/recordings?object=plate&view=parameters', text: 'Plate parameters' }),
-      el('a', { class: 'btn', id: 'next-study', href: '/slide', text: 'Plate slide study' }),
-      el('a', { class: 'btn', href: '/memory', text: 'CyberMemory' }), Flow.exchange('physics')]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Contact timing and force by finger' }), el('table', { class: 'pads' }, [
-      el('tr', {}, [el('th', {}), el('th', { text: 'agree' }), el('th', { text: 'onset' }), el('th', { text: 'peak' }), el('th', { text: 'hold' })]),
-      ...sim.rows.filter(r => r.onset_error_s != null).map(r => el('tr', {}, [el('td', { text: Flow.siteName(r.site) }), el('td', { text: r.agreement.toFixed(2) }),
-        el('td', { text: (r.onset_error_s >= 0 ? '+' : '') + Math.round(r.onset_error_s * 1000) + ' ms' }), el('td', { text: r.peak_force_n.toFixed(1) + ' N' }),
-        el('td', { text: hold && hold.force_n[r.site] != null ? hold.force_n[r.site].toFixed(1) + ' N' : '—' })]))])]),
-    el('details', { class: 'fold', style: 'margin-top:4px' }, [el('summary', { text: 'Model limits' }), el('ul', { class: 'plain warn' }, [
-      el('li', { text: 'The hand twin is the recorded pose played back in the scene. It is not simulated and it shows no force.' }),
-      el('li', { text: 'Each glove site is scaled to its peak. Contact timing can be compared, force magnitude cannot.' }),
-      el('li', { text: `Forces on CyberDex are simulated. Fingertip friction ${mu} is ${fitted ? 'fitted to this recording in simulation' : 'the hand model\'s value'}.` }),
-      el('li', { id: 'mass-note', text: `Object mass ${Math.round(sim.assumed.object_mass_kg * 1000)} g is assumed: the piece was not weighed.` + (step8 ? ` The policy for the same grasp, step ${step8.n} in CyberMimic, was trained at ${Math.round(step8.mass_kg * 1000)} g.` : '') }),
-      el('li', { text: 'The gift box is not simulated. The piece is pinned where it rests until the recorded lift; the dashed outline marks that support.' }),
-      el('li', { text: 'The simulation tells five pads and the palm apart. The glove\'s six palm sites are read as one, and their place on the twin is approximate.' }),
-      el('li', { text: 'Contact agreement includes 0.8 s after the replay.' }),
-    ])]));
+    el('div',{class:'verdict'},[el('b',{style:'font-size:22px;color:var(--'+(c.ok?'ac-hi':'red')+')',text:phase})]),
+    el('p',{class:'say',style:'margin:10px 0 12px',text:t('目标是用 Wuji 左手拿起圣诞树底座，放到指定位置。','Use the Wuji left hand to pick up the Christmas tree base and place it on target.')}),
+    el('ul',{class:'checks'},[
+      rule(c.lifted,t('抬升高度','Lift'),c.lift_mm+' mm'),
+      rule(c.carried,t('搬运最大偏差','Peak carry error'),c.error_max_mm+' mm · '+c.turn_max_deg+'°'),
+      rule(c.placed,t('落点与速度','Placement'),c.final_xy_mm+' mm · '+c.final_speed_mm_s+' mm/s')
+    ]),
+    el('p',{class:'cap',text:t('切换上方摩擦系数，对比同一动作的两次仿真。','Compare the same motion at two fingertip friction settings.')}),
+    el('a',{class:'btn btn-primary btn-lg',style:'display:block;text-align:center;margin-top:14px',href:'/try',text:'Try a policy correction →'}),
+    el('a',{class:'more-picks',id:'to-play',href:'/play',text:'Open all 63 policy tests'}),
+    el('details',{class:'fold'},[el('summary',{text:'Replay and policy rules'}),
+      el('p',{class:'cap',text:t(
+        '抬升达到参考高度的 '+Math.round(checks.lifted.lift_min_fraction*100)+'%，搬运误差不超过 '+checks.carried.error_max_m*1000+' mm 和 '+checks.carried.turn_max_deg+'°。最终距目标不超过 '+checks.placed.final_xy_max_m*1000+' mm，速度不超过 '+checks.placed.final_speed_max_m_s*1000+' mm/s。',
+        'Required lift '+Math.round(checks.lifted.lift_min_fraction*100)+'% of reference. Carry within '+checks.carried.error_max_m*1000+' mm and '+checks.carried.turn_max_deg+'°. Finish within '+checks.placed.final_xy_max_m*1000+' mm at up to '+checks.placed.final_speed_max_m_s*1000+' mm/s.')}),
+      el('p',{class:'cap',text:t('对照组改变摩擦系数，其余条件相同。判定包含片段结束后的静置阶段。','Only friction changes across these two runs. Grading includes the final settle period.')})]),
+    el('details',{class:'fold'},[el('summary',{text:'Contact timing and force by finger'}),
+      el('table',{class:'pads'},[
+        el('tr',{},[el('th',{}),el('th',{text:'agree'}),el('th',{text:'onset'}),el('th',{text:'peak'})]),
+        ...sim.rows.filter(r=>r.glove.length||r.sim.length).map(r=>el('tr',{},[
+          el('td',{text:Flow.siteName(r.site)}),el('td',{text:Math.round(r.agreement*100)+'%'}),
+          el('td',{text:r.onset_error_s==null?'—':Math.round(1000*r.onset_error_s)+' ms'}),el('td',{text:r.peak_force_n.toFixed(1)+' N'})]))
+      ]),el('p',{class:'cap',text:t('触觉手套只比较接触时段，力来自仿真。','Glove readings indicate contact timing. Forces are simulated.')})]),
+    el('details',{class:'fold'},[el('summary',{text:'Model limits'}),
+      el('p',{class:'cap',id:'mass-note',text:t('圣诞树底座 · 估计质量 ','Christmas tree base · Estimated mass ')+Math.round(sim.assumed.object_mass_kg*1000)+' g'}),
+      el('p',{class:'cap',text:t('仿真指尖跟踪平均误差 ','Mean simulated fingertip tracking error ')+sim.tip_error_mm+' mm'})]),
+    el('details',{class:'fold'},[el('summary',{text:'More studies and resources'}),
+      el('a',{class:'btn',id:'filed',href:'/physics/recordings?object=plate',text:'Plate parameters'}),
+      el('a',{class:'btn',id:'next-study',href:'/slide',text:'Plate slide study'}),
+      el('a',{class:'btn',href:'/memory',text:'CyberMemory'})]));
 }
-function fitCard() {
-  if (!fit?.fitted) return null;
-  const n = fit.grid.starts, b = fit.baseline, f = fit.fitted;
-  return el('div', { class: 'sec xchg', id: 'fitted' }, [el('a', { class: 'x-row', href: '/fit' }, [el('i', { text: '→' }), el('span', {}, [
-    el('b', { text: 'Explore mass and friction' }),
-    el('small', { text: `At ${f.mass_kg * 1000} g, fitted friction raised passes from ${Math.round(b.carried_share * n)} to ${Math.round(f.carried_share * n)} of ${n} starts.` })])])]);
-}
+addEventListener('studio-language',result);
 function setRun(next) {
   if (!runs[next]) next = 'model';
   run = next; sim = runs[run];
   document.body.dataset.run = run;
   document.querySelectorAll('#runs button').forEach(b => b.classList.toggle('on', b.dataset.run === run));
   const badge = document.getElementById('page-badge');
-  if (badge) badge.textContent = run === 'fit' ? 'FITTED FRICTION · NO POLICY' : 'HUMAN MOTION · NO POLICY';
-  if (!twin && !vSim.hidden && sim.media && sim.media.simulation) { vSim.src = '/assets/scribe/' + sim.media.simulation; vSim.onloadedmetadata = () => seek(s); }
+  if (badge) badge.textContent = 'REFERENCE · NO CORRECTION';
   const url = new URL(location.href);
   url.searchParams.delete('run');
   if (run === 'fit') url.searchParams.set('fit','1'); else url.searchParams.delete('fit');
@@ -347,37 +323,34 @@ addEventListener('keydown', e => { if (e.key === ' ' && !e.target.closest('butto
 new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
 
 const pick = el('div', { class: 'seg', id: 'runs', title: 'The contact parameters of the replay' }, [
-  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Default friction', el('b', { text: '0.3' })]),
-  el('button', { type: 'button', 'data-run': 'fit', id: 'run-fit' }, ['Fitted friction', el('b', { id: 'run-fit-mu', text: '' })])]);
+  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Default friction', el('b', { id: 'model-mu' })]),
+  el('button', { type: 'button', 'data-run': 'fit', id: 'run-fit' }, ['Comparison friction', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => setRun(b.dataset.run));
-Flow.header('physics', { kind: 'warn', text: 'HUMAN MOTION · NO POLICY' }, { view: 'pinch', tools: [pick] });
+Flow.header('physics', { kind: 'warn', text: 'REFERENCE · NO CORRECTION' }, { view: 'pinch', tools: [pick] });
 const status = Flow.status('CyberPhysics · Pinch',[]);
 (async () => {
   try {
-    let head = null;
-    [runs.model, ref, fit, head] = await Promise.all([Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-reference.json').catch(() => null),
-      Flow.json('/assets/scribe/scribe-fit.json').catch(() => null), Flow.json('/assets/scribe/scribe-twin.json').catch(() => null)]);
-    if (fit && fit.replay) { runs.fit = fit.replay; document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction); }
-    else document.getElementById('run-fit').disabled = true;
-    sim = runs.model; W = sim.steps * sim.step_s;
-    // The step of CyberMimic that takes the same piece out of the box, trained at another mass.
-    Flow.json('/assets/f501/steps.json').then(d => { step8 = d.steps.find(s => s.id === 'tbase'); draw(); }).catch(() => {});
-    vRec.src = '/assets/scribe/' + sim.media.recording;
-    if (head) {
-      try {
-        const buf = await (await fetch('/assets/scribe/' + head.bin)).arrayBuffer();
-        twin = HandTwin(head, buf, { human: document.getElementById('s-twin'), robot: document.getElementById('s-dex'), glove: document.getElementById('glove') }, page);
-        const reg = head.human.registration;
-        document.getElementById('twin-sub').replaceChildren('Palm alignment · ', el('b', { text: reg.residual_median_mm.toFixed(1) + ' mm' }), ' error · ' + head.human.sites.length + ' glove sites');
-      } catch (e) { console.warn('3D scenes are not available:', e); twin = null; }
+    const [report,reference,head] = await Promise.all([Flow.json('/assets/play/wuji-contacts.json'),
+      Flow.json('/assets/scribe/scribe-reference.json').catch(()=>null),Flow.json('/assets/scribe/scribe-twin.json')]);
+    if(head.robot.model!=='wuji22-left'||head.robot.model_sha256!==report.model_sha256)throw Error('Incompatible hand replay.');
+    runs=report.runs;ref=reference;
+    document.getElementById('model-mu').textContent=String(runs.model.assumed.fingertip_friction);
+    document.getElementById('run-fit-mu').textContent=String(runs.fit.assumed.fingertip_friction);
+    sim=runs.model;W=sim.steps*sim.step_s;
+    vRec.src='/assets/scribe/'+sim.media.recording;
+    const buf=await (await fetch('/assets/scribe/'+head.bin)).arrayBuffer();
+    try {
+      twin=HandTwin(head,buf,{human:document.getElementById('s-twin'),robot:document.getElementById('s-dex'),glove:document.getElementById('glove')},page);
+      const reg=head.human.registration;
+      document.getElementById('twin-sub').replaceChildren('Palm alignment · ',el('b',{text:reg.residual_median_mm.toFixed(1)+' mm'}),' · '+head.human.sites.length+' glove sites');
+    } catch(e) {
+      document.getElementById('twin').hidden=true;
+      document.querySelector('.desk').style.gridTemplateAreas='"rec dex dex insp" "scope scope scope insp"';
+      twin=HandTwin.projection(head,buf,page);
     }
-    if (!twin) {   // without WebGL or without the twin files, the rendered video of the replay stands in
-      document.getElementById('twin').hidden = true; vSim.hidden = false;
-      document.querySelector('.desk').style.gridTemplateAreas = '"rec dex dex insp" "scope scope scope insp"';
-    }
-    document.body.dataset.twin = twin ? '3d' : 'video';
+    document.body.dataset.twin=twin.projected?'projection':'3d';
     setRun(Flow.query.get('fit') === '1' || Flow.query.get('run') === 'fit' ? 'fit' : 'model'); setPlaying(false);
-    status.set(`${sim.steps} steps × ${sim.step_s*1000} ms · ${twin?'3D replay':'Video replay'} at 1/${sim.slow} human speed`);
+    status.set(`${sim.steps} steps × ${sim.step_s*1000} ms · ${twin.projected?'Projected replay':'3D replay'} at 1/${sim.slow} human speed`);
     await Promise.all(videos().map(v => new Promise(r => { if (v.readyState >= 1) r(); else { v.onloadedmetadata = r; v.onerror = r; } })));
     const t = Number(Flow.query.get('t'));
     if (Flow.query.get('t') != null && isFinite(t)) seek(t - sim.window_s[0]); else setPlaying(true);

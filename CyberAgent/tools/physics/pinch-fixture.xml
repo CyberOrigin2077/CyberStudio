@@ -1,0 +1,37 @@
+<mujoco model="cyberstudio level pinch">
+ <compiler angle="radian" />
+ <option timestep="0.005" impratio="10" integrator="implicitfast" cone="elliptic" iterations="10" ls_iterations="20" />
+ <asset>
+  <mesh name="object_mesh" vertex="-0.029 0 -0.012 -0.029 0 0.012 -0.02875 -0.00379 -0.012 -0.02875 -0.00379 0.012 -0.02875 0.00379 -0.012 -0.02875 0.00379 0.012 -0.02801 -0.00751 -0.012 -0.02801 -0.00751 0.012 -0.02801 0.00751 -0.012 -0.02801 0.00751 0.012 -0.02679 -0.0111 -0.012 -0.02679 -0.0111 0.012 -0.02679 0.0111 -0.012 -0.02679 0.0111 0.012 -0.02511 -0.0145 -0.012 -0.02511 -0.0145 0.012 -0.02511 0.0145 -0.012 -0.02511 0.0145 0.012 -0.02301 -0.01765 -0.012 -0.02301 -0.01765 0.012 -0.02301 0.01765 -0.012 -0.02301 0.01765 0.012 -0.02051 -0.02051 -0.012 -0.02051 -0.02051 0.012 -0.02051 0.02051 -0.012 -0.02051 0.02051 0.012 -0.01765 -0.02301 -0.012 -0.01765 -0.02301 0.012 -0.01765 0.02301 -0.012 -0.01765 0.02301 0.012 -0.0145 -0.02511 -0.012 -0.0145 -0.02511 0.012 -0.0145 0.02511 -0.012 -0.0145 0.02511 0.012 -0.0111 -0.02679 -0.012 -0.0111 -0.02679 0.012 -0.0111 0.02679 -0.012 -0.0111 0.02679 0.012 -0.00751 -0.02801 -0.012 -0.00751 -0.02801 0.012 -0.00751 0.02801 -0.012 -0.00751 0.02801 0.012 -0.00379 -0.02875 -0.012 -0.00379 -0.02875 0.012 -0.00379 0.02875 -0.012 -0.00379 0.02875 0.012 0 -0.029 -0.012 0 -0.029 0.012 0 0 -0.012 0 0 0.012 0 0.029 -0.012 0 0.029 0.012 0.00379 -0.02875 -0.012 0.00379 -0.02875 0.012 0.00379 0.02875 -0.012 0.00379 0.02875 0.012 0.00751 -0.02801 -0.012 0.00751 -0.02801 0.012 0.00751 0.02801 -0.012 0.00751 0.02801 0.012 0.0111 -0.02679 -0.012 0.0111 -0.02679 0.012 0.0111 0.02679 -0.012 0.0111 0.02679 0.012 0.0145 -0.02511 -0.012 0.0145 -0.02511 0.012 0.0145 0.02511 -0.012 0.0145 0.02511 0.012 0.01765 -0.02301 -0.012 0.01765 -0.02301 0.012 0.01765 0.02301 -0.012 0.01765 0.02301 0.012 0.02051 -0.02051 -0.012 0.02051 -0.02051 0.012 0.02051 0.02051 -0.012 0.02051 0.02051 0.012 0.02301 -0.01765 -0.012 0.02301 -0.01765 0.012 0.02301 0.01765 -0.012 0.02301 0.01765 0.012 0.02511 -0.0145 -0.012 0.02511 -0.0145 0.012 0.02511 0.0145 -0.012 0.02511 0.0145 0.012 0.02679 -0.0111 -0.012 0.02679 -0.0111 0.012 0.02679 0.0111 -0.012 0.02679 0.0111 0.012 0.02801 -0.00751 -0.012 0.02801 -0.00751 0.012 0.02801 0.00751 -0.012 0.02801 0.00751 0.012 0.02875 -0.00379 -0.012 0.02875 -0.00379 0.012 0.02875 0.00379 -0.012 0.02875 0.00379 0.012 0.029 0 -0.012 0.029 0 0.012" />
+ </asset>
+ <worldbody>
+  <geom name="table" size="0.6 0.6 0.02" pos="3.24569 1.13201 0.67694" type="box" friction="0.8" rgba="0.2 0.27 0.24 1" />
+  <body name="wrist_base" pos="3.09392 1.04502 0.87238" gravcomp="1">
+   <inertial pos="0 0 0" quat="1 0 0 0" mass="0.05" diaginertia="0.0001 0.0001 0.0001" />
+   <joint name="wrist_tx" type="slide" range="-0.35 0.35" armature="0.1" damping="5" axis="1 0 0" />
+   <joint name="wrist_ty" type="slide" range="-0.35 0.35" armature="0.1" damping="5" axis="0 1 0" />
+   <joint name="wrist_tz" type="slide" range="-0.35 0.35" armature="0.1" damping="5" />
+   <joint name="wrist_rx" range="-3.2 3.2" armature="0.01" damping="0.5" axis="1 0 0" />
+   <joint name="wrist_ry" range="-3.2 3.2" armature="0.01" damping="0.5" axis="0 1 0" />
+   <joint name="wrist_rz" range="-3.2 3.2" armature="0.01" damping="0.5" />
+  </body>
+  <body name="object" pos="3.24569 1.13201 0.732828" quat="-0.214296 0.110336 0.739853 0.628109">
+   <inertial pos="-8.89648401e-19 -5.75654848e-19 -8.17691545e-20" quat="0.5 0.5 -0.5 0.5" mass="0.05" diaginertia="2.09638221e-05 1.28819111e-05 1.28819111e-05" />
+   <joint name="object_free" type="free" />
+   <geom name="object" quat="1 0 0 0" type="mesh" condim="4" friction="0.8" rgba="0.95 0.62 0.72 1" mass="0.05" mesh="object_mesh" />
+  </body>
+  <body name="holder" pos="3.24569 1.13201 0.732828" quat="-0.214296 0.110336 0.739853 0.628109" mocap="true" />
+ </worldbody>
+ <contact />
+ <equality>
+  <weld name="pin" body1="object" body2="holder" relpose="0 0 0 1 0 0 0" />
+ </equality>
+ <actuator>
+  <general name="wrist_tx_actuator" joint="wrist_tx" forcelimited="true" forcerange="-1800 1800" input="pos" biastype="affine" gainprm="18000" biasprm="0 -18000 -300" />
+  <general name="wrist_ty_actuator" joint="wrist_ty" forcelimited="true" forcerange="-1800 1800" input="pos" biastype="affine" gainprm="18000" biasprm="0 -18000 -300" />
+  <general name="wrist_tz_actuator" joint="wrist_tz" forcelimited="true" forcerange="-1800 1800" input="pos" biastype="affine" gainprm="18000" biasprm="0 -18000 -300" />
+  <general name="wrist_rx_actuator" joint="wrist_rx" forcelimited="true" forcerange="-300 300" input="pos" biastype="affine" gainprm="1200" biasprm="0 -1200 -20" />
+  <general name="wrist_ry_actuator" joint="wrist_ry" forcelimited="true" forcerange="-300 300" input="pos" biastype="affine" gainprm="1200" biasprm="0 -1200 -20" />
+  <general name="wrist_rz_actuator" joint="wrist_rz" forcelimited="true" forcerange="-300 300" input="pos" biastype="affine" gainprm="1200" biasprm="0 -1200 -20" />
+ </actuator>
+</mujoco>

@@ -1,19 +1,20 @@
-"""Hand attributes: the matrix that ships, what is said about it without running anything and, where numpy and mujoco
-are installed, one cell of it run again."""
+"""Archived grasp matrix, compatibility reruns and the Wuji Hand 2.2 library entry."""
 
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 from unittest import mock
 
 import _env
-from cyberstudio.attributes import catalog, spec
+from cyberstudio.attributes import catalog, library, spec
 from cyberstudio.play.level import EVIDENCE, INSTALL_HINT, PlayError, physics_ready
 
+ARCHIVED_JUDGE = "c38bc4d27f49968843af9a65e8f07d8b7135f59e2cf5f3241a80e3940a22173e"
 PHYSICS = physics_ready()[0]
 NEEDS = "running a cell needs numpy and mujoco"
 RAN = ("bottle-cap", "tripod.top.narrow.centre")     # a cell the search improved
@@ -91,20 +92,32 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual([sum(g[k] for g in groups) for k in (1, 2, 3, 4)], [t["ran"], t["held"]["baseline"], t["held"]["improved"], t["trials"]], dim)
         self.assertEqual(sorted(t["no_cell"]), sorted(o["id"] for o in self.doc["objects"] if all(c["status"] != "run" for c in o["cells"].values())))
 
-    def test_the_matrix_was_made_by_the_code_of_this_copy(self):
+    def test_the_matrix_identifies_the_archived_judge(self):
         self.assertRegex(self.doc["code_sha256"], r"^[0-9a-f]{64}$")
-        self.assertEqual(catalog.fingerprint(), self.doc["code_sha256"])
+        self.assertEqual(self.doc["code_sha256"], ARCHIVED_JUDGE)
+        self.assertRegex(catalog.fingerprint(), r"^[0-9a-f]{64}$")
+        self.assertNotEqual(catalog.fingerprint(), ARCHIVED_JUDGE)
+        self.assertFalse(catalog.overview()["same_code"])
+        self.assertEqual((self.totals["ran"], self.totals["cells"], self.totals["trials"]), (128, 384, 2560))
+        self.assertEqual((self.totals["held"]["baseline"], self.totals["held"]["improved"]), (604, 834))
 
-    def test_every_cell_that_ran_has_its_picture_and_nothing_else_ships(self):
+    def test_the_archive_keeps_numeric_records_without_old_hand_media(self):
         doc = self.doc
         ran = {(o, a) for o, a, c in self.cells if c["status"] == "run"}
-        names = {"pick.json"} | {f"obj-{o['id']}.jpg" for o in doc["objects"]} | {f"cell-{o}-{a}.jpg" for o, a in ran} | {c["file"] for c in doc["clips"]}
-        self.assertEqual(sorted(p.name for p in catalog.ASSETS.iterdir() if p.name != ".DS_Store"), sorted(names))
+        # Standalone object thumbnails can remain; no obsolete hand still or video may ship.
+        names = {"pick.json"} | {f"obj-{o['id']}.jpg" for o in doc["objects"]}
+        current = json.loads((catalog.ASSETS / "library-grasps.json").read_text())
+        matrix_files = {"library-grasps.json", "matrix-view-hand.json"} | {
+            f"matrix-{o['slug']}.bin" for o in current["objects"]}
+        self.assertEqual({p.name for p in catalog.ASSETS.iterdir() if p.name != ".DS_Store"}, names | matrix_files)
         for name in names - {"pick.json"}:
-            head = (catalog.ASSETS / name).read_bytes()[:12]
-            self.assertTrue(head.startswith(b"\xff\xd8") if name.endswith(".jpg") else head[4:8] == b"ftyp", name)
-        self.assertTrue(doc["clips"])
+            self.assertTrue((catalog.ASSETS / name).read_bytes().startswith(b"\xff\xd8"), name)
+        for o, attr in ran:
+            self.assertFalse((catalog.ASSETS / f"cell-{o}-{attr}.jpg").exists())
+        # Clip metadata is retained for auditing the published table, not for playback.
+        self.assertEqual(len(doc["clips"]), 8)
         for clip in doc["clips"]:
+            self.assertFalse((catalog.ASSETS / clip["file"]).exists())
             self.assertIn((clip["object"], clip["attribute"]), ran, clip["file"])
             cell = catalog.shipped_cell(doc, clip["object"], clip["attribute"])
             self.assertEqual((clip["held"], clip["of"]), (cell["improved"]["held"], cell["improved"]["trials"]), clip["file"])
@@ -126,7 +139,7 @@ class MatrixTests(unittest.TestCase):
         missing = (False, f"Physics levels need numpy and mujoco, which are not installed. Install with: {INSTALL_HINT}")
         with mock.patch("cyberstudio.attributes.catalog.physics_ready", return_value=missing):
             out = catalog.overview()
-        self.assertEqual((out["physics_available"], out["totals"], out["same_code"]), (False, self.totals, True))
+        self.assertEqual((out["physics_available"], out["totals"], out["same_code"]), (False, self.totals, False))
         self.assertIn(INSTALL_HINT, out["physics_missing"])
         self.assertIn("numpy mujoco", out["physics_install"])
         self.assertEqual([o["name"] for o in out["objects"]], [catalog.NAMES[i] for i in spec.OBJECT_IDS])
@@ -177,7 +190,8 @@ class CommandTests(unittest.TestCase):
     def test_the_command_runs_a_cell_again_and_compares_it(self):
         shown = _env.cli("attributes", "cell", *RAN)
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn("Same counts as the shipped matrix.", shown.stdout)
+        self.assertIn("Differs from the shipped matrix", " ".join(shown.stdout.split()))
+        self.assertNotIn("Same counts as the shipped matrix.", shown.stdout)
         got = _env.cli("attributes", "cell", *NOT_TRIED, "--json")
         self.assertEqual(got.returncode, 0, got.stderr)
         out = json.loads(got.stdout)
@@ -198,26 +212,82 @@ class ScreenTests(unittest.TestCase):
         cls.proc.terminate()
         cls.proc.wait(timeout=10)
 
-    def test_the_screen_the_matrix_and_its_pictures_are_served(self):
-        with urllib.request.urlopen(self.base + "/attributes", timeout=20) as res:
-            self.assertIn(b'src="/assets/physics-desk.js"', res.read())
-        with urllib.request.urlopen(self.base + "/_physics/attributes", timeout=20) as res:
+    def test_the_grasp_tabs_and_library_open_the_same_current_evaluator(self):
+        pages = {}
+        for path in ("/attributes", "/objects/challenge"):
+            with urllib.request.urlopen(self.base + path, timeout=20) as res:
+                self.assertIn(b'src="/assets/physics-desk.js"', res.read())
+            with urllib.request.urlopen(self.base + "/_physics" + path, timeout=20) as res:
+                pages[path] = page = res.read().decode("utf-8")
+            for part in ('src="/assets/physics-pane.js"', 'src="/assets/grasp-test.js"',
+                         'id="pickObject"', 'id="autoAny"', 'id="codexMode"', 'id="confirmEntry"',
+                         'id="attributes"', 'href="/attributes/history"', 'Grasp matrix', 'Wuji Hand 2.2'):
+                self.assertIn(part, page, path)
+            self.assertNotIn("/assets/attributes/", page)
+        self.assertEqual(pages["/attributes"], pages["/objects/challenge"])
+        with urllib.request.urlopen(self.base + "/assets/grasp-test.js", timeout=20) as res:
+            runner = res.read().decode("utf-8")
+            self.assertIn("Flow.header('physics'", runner)
+            self.assertIn("view:'attributes'", runner)
+            self.assertNotIn("/assets/attributes/", runner)
+        status, inventory = _env.http_json(self.base + "/api/grasp-library")
+        self.assertEqual((status, inventory["hand"], inventory["protocol"]), (200, "Wuji Hand 2.2", library.PROTOCOL))
+        self.assertTrue(inventory["library"])
+        ids = [o["slug"] for o in inventory["objects"]]
+        self.assertEqual(ids, list(library.ITEMS))
+        self.assertGreaterEqual(inventory["total"], 45)
+        self.assertEqual(len(ids), inventory["total"])
+        self.assertEqual(sum(o["available"] for o in inventory["objects"]), inventory["available"])
+        self.assertTrue(all(o["thumb"].startswith("/assets/physics/live/") for o in inventory["objects"]))
+        for slug in ("bottle", "pet-bottle", "bottle-cap", "ladle", "bread", "keys"):
+            status, obj = _env.http_json(self.base + "/api/object-trial?object=" + slug)
+            self.assertEqual((status, obj["object"], obj["model"], obj["hand"]), (200, slug, slug, inventory["hand"]))
+            self.assertEqual(obj["rules"]["trials"], 20)
+            self.assertEqual(len(obj["attributes"]) > 0, obj["available"])
+            self.assertEqual(obj["board"], [])
+            self.assertNotIn("result", obj)
+            if slug in ("bottle", "bread", "keys"):
+                self.assertFalse(obj["available"])
+                self.assertEqual(obj["reason_code"], {"bottle": "scene", "bread": "soft", "keys": "multi"}[slug])
+                self.assertTrue(obj["reason"] and obj["reason_en"])
+            elif PHYSICS:
+                self.assertTrue(obj["available"], obj["reason_en"])
+                attr = next(a for a in obj["attributes"] if a["id"] == obj["example"]["attribute"])
+                self.assertIn([obj["example"]["depth_mm"], obj["example"]["squeeze_mm"]], attr["pairs"])
+            else:
+                self.assertFalse(obj["available"])
+                self.assertEqual(obj["reason_code"], "physics")
+        self.assertFalse((self.home / "object-trials").exists(), "Opening a page must not start a trial.")
+
+    def test_history_shows_the_library_matrix_and_keeps_archive_data_separate(self):
+        with urllib.request.urlopen(self.base + "/attributes/history", timeout=20) as res:
             page = res.read().decode("utf-8")
-        self.assertIn('src="/assets/physics-pane.js"', page)
-        self.assertIn("CyberStudio · CyberPhysics · Attributes", page)
-        self.assertIn("Flow.header('physics'", page)
-        self.assertIn("view: 'attributes'", page)
+        for part in ('id="matrix"', 'id="cell"', 'src="/assets/grasp-matrix.js"'):
+            self.assertIn(part, page)
+        with urllib.request.urlopen(self.base + "/assets/grasp-matrix.js", timeout=20) as res:
+            script = res.read().decode("utf-8")
+        self.assertIn("library-grasps.json", page + script)
+        for forbidden in ("Previous grasp tests · read only", "/api/attributes/pick",
+                          "/api/attributes/cell", "/assets/attributes/pick.json"):
+            self.assertNotIn(forbidden, page + script)
+        status, current = _env.http_json(self.base + "/assets/attributes/library-grasps.json")
+        self.assertEqual((status, current["protocol"]), (200, library.PROTOCOL))
+        self.assertEqual(current["totals"]["cells"], 282)
+        self.assertFalse((self.home / "object-trials").exists(), "Reading the matrix must not create a run.")
+
+        # Historical data and its judge are still available through the original API.
         doc = catalog.load()
         status, out = _env.http_json(self.base + "/api/attributes/pick")
-        self.assertEqual((status, out["totals"], out["physics_available"], out["same_code"]), (200, catalog.totals(doc), PHYSICS, True))
+        self.assertEqual((status, out["totals"], out["physics_available"], out["same_code"]),
+                         (200, catalog.totals(doc), PHYSICS, False))
+        self.assertEqual(out["code_sha256"], ARCHIVED_JUDGE)
         self.assertTrue(out["cli"])
-        for name, kind in ((f"obj-{RAN[0]}.jpg", "image/jpeg"), (f"cell-{RAN[0]}-{RAN[1]}.jpg", "image/jpeg"), (doc["clips"][0]["file"], "video/mp4")):
-            with urllib.request.urlopen(f"{self.base}/assets/attributes/{name}", timeout=20) as res:
-                self.assertEqual(res.headers["Content-Type"], kind, name)
-                self.assertGreater(len(res.read()), 1000, name)
-        status, out = _env.http_json(self.base + "/api/attributes/no-such-address")
-        self.assertEqual(status, 404, out)
-        self.assertEqual(sorted(p.name for p in self.home.iterdir() if p.name == "attributes"), [])   # nothing is written to the home folder
+        for name in [f"cell-{RAN[0]}-{RAN[1]}.jpg", *[c["file"] for c in doc["clips"]]]:
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(f"{self.base}/assets/attributes/{name}", timeout=20)
+            self.assertEqual(err.exception.code, 404)
+        self.assertEqual(_env.http_json(self.base + "/api/attributes/no-such-address")[0], 404)
+        self.assertFalse((self.home / "attributes").exists())
 
     def test_a_cell_that_is_not_in_the_matrix_is_turned_away(self):
         for payload in ({}, {"object": "nope", "attribute": RAN[1]}, {"object": "../bottle", "attribute": RAN[1]}, {"object": RAN[0], "attribute": "../x"},
@@ -235,11 +305,22 @@ class ScreenTests(unittest.TestCase):
         self.assertIn(INSTALL_HINT, out["error"])
 
     @unittest.skipUnless(PHYSICS, NEEDS)
-    def test_the_screen_runs_a_cell_again_and_gets_the_counts_that_ship(self):
+    def test_the_compatibility_api_keeps_archive_and_new_simulation_separate(self):
         shipped = catalog.shipped_cell(catalog.load(), *RAN)
         status, out = _env.http_json(self.base + "/api/attributes/cell", {"object": RAN[0], "attribute": RAN[1]})
-        self.assertEqual((status, out["same"], out["searched"], out["evidence"]), (200, True, False, EVIDENCE), out)
-        self.assertEqual((out["cell"]["baseline"], out["cell"]["improved"]), (shipped["baseline"], shipped["improved"]))
+        self.assertEqual((status, out["same"], out["searched"], out["evidence"]), (200, False, False, EVIDENCE), out)
+        self.assertEqual(out["shipped"], shipped)
+        self.assertEqual((shipped["baseline"]["held"], shipped["improved"]["held"]), (4, 18))
+        self.assertEqual(out["cell"]["status"], "run")
+        # Rerunning the current judge must reproduce every current measurement, including failed trials.
+        status, rerun = _env.http_json(self.base + "/api/attributes/cell", {"object": RAN[0], "attribute": RAN[1]})
+        self.assertEqual((status, rerun["cell"]), (200, out["cell"]))
+        self.assertEqual(rerun["shipped"], shipped)
+        for plan in ("baseline", "improved"):
+            counts = out["cell"][plan]
+            self.assertEqual((counts["trials"], sum(counts["stages"].values())), (20, 20))
+            self.assertEqual((sum(counts["by_friction"]), counts["stages"].get("held", 0)),
+                             (counts["held"], counts["held"]))
         self.assertEqual(out["cell"]["setting"], {key: shipped["setting"][key] for key in ("depth_mm", "squeeze_mm", "is_default")})   # scored as shipped, not searched again
         self.assertGreater(shipped["improved"]["held"], shipped["baseline"]["held"])
         status, out = _env.http_json(self.base + "/api/attributes/cell", {"object": NOT_TRIED[0], "attribute": NOT_TRIED[1]})

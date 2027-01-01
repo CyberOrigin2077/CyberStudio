@@ -4,6 +4,7 @@ settings, over a table, and one rigid object of the scenes that ship in the pack
 """
 
 import json
+import itertools
 import re
 import xml.etree.ElementTree as ET
 from typing import Any, Dict
@@ -56,7 +57,11 @@ def build_xml(obj: Dict[str, Any]) -> str:
             world.remove(child)
     root.remove(root.find("equality"))
     asset = root.find("asset")
-    asset.remove(next(m for m in asset if m.get("name") == "object_mesh"))
+    # Only the remaining hand links contribute meshes to a library trial.
+    keep = {geom.get("mesh") for geom in world.iter("geom")}
+    for mesh in asset.findall("mesh"):
+        if mesh.get("name") not in keep:
+            asset.remove(mesh)
     for m in obj["meshes"]:
         asset.append(ET.fromstring(m))
     ET.SubElement(asset, "texture", {"name": "grid", "type": "2d", "builtin": "checker", "rgb1": ".16 .2 .18", "rgb2": ".13 .17 .15", "width": "256", "height": "256"})
@@ -75,7 +80,8 @@ def build_xml(obj: Dict[str, Any]) -> str:
     for g in ET.fromstring(f"<x>{obj['geom']}</x>"):
         for key in ("contype", "conaffinity"):
             g.attrib.pop(key, None)
-        g.set("friction", obj["friction"])
+        if not obj.get("library") or "friction" not in g.attrib:
+            g.set("friction", obj["friction"])
         g.set("condim", "4")
         g.set("rgba", "0.95 0.62 0.72 1")
         body.append(g)
@@ -157,8 +163,14 @@ class Scene:
             if m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH:
                 mesh = m.geom_dataid[g]
                 v = m.mesh_vert[m.mesh_vertadr[mesh]:m.mesh_vertadr[mesh] + m.mesh_vertnum[mesh]]
+            elif m.geom_type[g] == mj.mjtGeom.mjGEOM_BOX:
+                v = np.array(list(itertools.product((-1., 1.), repeat=3))) * m.geom_size[g]
+            elif m.geom_type[g] == mj.mjtGeom.mjGEOM_SPHERE:
+                v = np.concatenate([np.eye(3), -np.eye(3)]) * m.geom_size[g,0]
             else:   # a cylinder or a capsule: a ring of points at each end
                 r, h = m.geom_size[g][0], m.geom_size[g][1]
                 v = np.array([[r * np.cos(t), r * np.sin(t), z] for t in np.linspace(0, 2 * np.pi, 12, endpoint=False) for z in (-h, h)])
+                if m.geom_type[g] == mj.mjtGeom.mjGEOM_CAPSULE:
+                    v = np.vstack((v,[0,0,h+r],[0,0,-h-r]))
             out.append(v @ d.geom_xmat[g].reshape(3, 3).T + d.geom_xpos[g])
         return np.concatenate(out)

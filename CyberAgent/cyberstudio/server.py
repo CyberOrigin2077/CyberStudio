@@ -242,7 +242,7 @@ def _physics_chat(low: str, carried: str, parsed: dict, key: str = "", goal: Opt
     elif why:
         lines.append(f"• The challenge cannot be opened here: {why}")
     elif asked:
-        lines.append("• Which challenge? Come here from the first screen with one, or name it: \"improve pinch-2-1 with at most 600 simulations\".")
+        lines.append("• Which challenge? Come here from the first screen with one, or name it: \"improve pinch-2-5 with at most 600 simulations\".")
     lines += [
         "• This chat runs the practice model of Assembling Christmas, and it did not start Assembling Christmas in its place.",
         "• On a challenge this chat does seven things and no others:",
@@ -411,7 +411,10 @@ def route_natural_chat(ws: PhysicalWorkspace, message: str, challenge: str = "",
 
 # Pages and the file each one serves. `/` is the overview of the whole flow; the body workspace is at `/workspace`.
 PAGES = {
-    "/challenges": "challenges.html", "/objects/challenge": "assets/object-trial.html",
+    "/hardware": "hardware.html",
+    "/objects/free": "free-grasp.html",
+    "/objects/arena": "grasp-arena.html",
+    "/challenges/spin": "spin.html", "/challenges": "challenges.html", "/objects/challenge": "assets/object-trial.html",
     "/": "home.html", "/home": "home.html",
     "/workspace": "index.html", "/index.html": "index.html",
     "/data": "data.html", "/scene": "scene.html", "/scribe": "scribe.html", "/annotate": "scribe.html",
@@ -421,7 +424,7 @@ PAGES = {
     "/physics": "physics.html", "/physics.html": "physics.html",
     "/physics/pour-study": "pour-study.html",
     "/physics/recordings": "recordings.html", "/slide": "slide.html",
-    "/play": "play.html", "/attributes": "attributes.html", "/try": "try.html",
+    "/play": "play.html", "/attributes": "assets/object-trial.html", "/attributes/history": "attributes.html", "/try": "try.html",
 }
 MEDIA_ROOT = HOME / "media"
 
@@ -575,7 +578,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "public, max-age=3600" if path.name in ("CyberDex.glb", "three.bundle.js") or path.suffix == ".woff2" else "no-cache")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
-        if path.name == "try.html":   # the page where a person allows an AI app is not shown inside another page
+        if path.name in ("try.html", "free-grasp.html", "grasp-arena.html"):   # AI authorization stays on top-level pages
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         self.end_headers()
@@ -864,7 +867,20 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
                     return self._send_json(experiment_records.get_experiment(qs["name"][0]))
                 return self._send_json(experiment_records.list_experiments(
                     task=qs.get("task",[None])[0],q=qs.get("q",[None])[0],limit=int(qs.get("limit",["20"])[0])))
+            if path == "/api/grasp-library" and payload is None:
+                return self._send_json(object_trial.inventory())
+            if path == "/api/object-trial/replay" and payload is None:
+                from .object_media import replay_path
+                if set(qs) != {"object", "run", "index"} or any(len(v)!=1 for v in qs.values()):
+                    raise ValueError("Use one saved condition")
+                file=replay_path(qs["object"][0],qs["run"][0],int(qs["index"][0]))
+                return self._serve_file(file)
             if path == "/api/object-trial":
+                if payload is not None and payload.get("action") == "replay":
+                    from .object_media import create
+                    if set(payload)!={"object","run","index","action"} or qs:
+                        raise ValueError("Use a saved trial")
+                    return self._send_json({"url":create(payload["object"],payload["run"],payload["index"])})
                 if payload is None and "experiment" in qs:
                     record=experiment_records.get_experiment(qs.pop("experiment")[0])
                     if record["kind"]!="object_trial" or record["inputs"]["object"]!=qs.get("object",["bottle-cap"])[0]:
@@ -925,6 +941,14 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path.startswith("/hardware-files/"):
+            name = parsed.path[len("/hardware-files/"):]
+            if not re.fullmatch(r"(?:wuji22|unitree-h2|apollo|apollo-wuji22)\.(?:glb|webp)", name):
+                return self.send_error(404)
+            path = HOME / "hardware" / name
+            if path.is_symlink():
+                return self.send_error(404)
+            return self._serve_file(path)
         if parsed.path.startswith("/assets/physics/live/"):
             from cyberstudio.physics_media import serve_cached
             if serve_cached(self, parsed.path):
@@ -932,8 +956,17 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         if parsed.path in ("/api/physics/parameters", "/api/physics/objects"):
             return self._physics_download(parsed.query, objects=parsed.path == "/api/physics/objects")
 
+        if parsed.path == "/api/grasp-arena" or parsed.path.startswith("/api/grasp-arena/"):
+            from cyberstudio import arena_http
+            return arena_http.api(self, parsed.path, parse_qs(parsed.query, keep_blank_values=True))
+        if parsed.path == "/api/free-grasp" or parsed.path.startswith("/api/free-grasp/"):
+            from cyberstudio import free_http
+            return free_http.api(self, parsed.path, parse_qs(parsed.query, keep_blank_values=True))
         qs = parse_qs(parsed.query)
-        if parsed.path in ("/api/codex-play","/api/object-trial","/api/experiments","/api/handbench/board","/api/handbench/report"):
+        if parsed.path in ("/api/bench-codex", "/api/bench-codex/policy", "/api/bench-codex/replay"):
+            from cyberstudio import bench_codex
+            return bench_codex.api(self, parsed.path, qs)
+        if parsed.path in ("/api/codex-play","/api/object-trial","/api/experiments","/api/grasp-library","/api/object-trial/replay","/api/handbench/board","/api/handbench/report"):
             return self._challenge_api(parsed.path,qs)
         if parsed.path.startswith("/api/play/"):
             return self._play(parsed.path, qs)
@@ -951,7 +984,7 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
         # These views share the Pinch workspace. The top-level document owns
         # authorization and keeps try.html's existing DENY / frame-ancestors policy.
         parts = {"/pinch", "/cyberphysics", "/play", "/fit", "/attributes", "/physics",
-                 "/physics/recordings", "/objects/challenge", "/slide"}
+                 "/physics/recordings", "/hardware", "/objects/challenge", "/slide"}
         if screen.startswith("/_physics/"):
             inside = screen[len("/_physics"):]
             if inside in parts:
@@ -1085,6 +1118,32 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path in ("/api/spin/run","/api/spin/kit"):
+            if self.headers.get_content_type() != "application/json" or self.headers.get('Origin','') not in ('',f'http://localhost:{self.server.server_port}',f'http://127.0.0.1:{self.server.server_port}'):
+                return self.send_error(403)
+            from cyberstudio.spinlab import runner
+            try:
+                if not 0 < int(self.headers.get("Content-Length", 0)) < 1000: raise ValueError
+                cfg = runner.parameters(self._read_json())
+            except (TypeError, ValueError):
+                return self.send_error(400)
+            with runner.LOCK:
+                if parsed.path.endswith('/run'):
+                    return self._send_json(runner.experiment(cfg))
+                content = runner.kit(cfg)
+            self.send_response(200)
+            self.send_header("Content-Type","application/zip")
+            self.send_header("Content-Disposition","attachment; filename=CyberStudio-Spin.zip")
+            self.send_header("Content-Length",str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+            return
+        if parsed.path == "/api/grasp-arena" or parsed.path.startswith("/api/grasp-arena/"):
+            from cyberstudio import arena_http
+            return arena_http.api(self, parsed.path, parse_qs(parsed.query, keep_blank_values=True))
+        if parsed.path == "/api/free-grasp" or parsed.path.startswith("/api/free-grasp/"):
+            from cyberstudio import free_http
+            return free_http.api(self, parsed.path, parse_qs(parsed.query, keep_blank_values=True))
         if parsed.path.startswith("/api/handbench/"):
             return self._send_json({"error": "The local leaderboard is read-only. Submit through the evaluator."},
                                    status=405, headers={"Allow": "GET"})
@@ -1105,6 +1164,9 @@ class CyberStudioHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
         except Exception as exc:
             return self._send_json({"error": f"Invalid JSON: {exc}"}, status=400)
+        if parsed.path == "/api/bench-codex":
+            from cyberstudio import bench_codex
+            return bench_codex.api(self, parsed.path, parse_qs(parsed.query), payload)
         if parsed.path in ("/api/codex-play","/api/object-trial"):
             if not isinstance(payload,dict):return self._send_json({"error":"Expected object."},status=400)
             return self._challenge_api(parsed.path,parse_qs(parsed.query),payload)

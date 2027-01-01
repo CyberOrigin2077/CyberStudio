@@ -7,389 +7,53 @@
 <link rel="stylesheet" href="/assets/cyber.css">
 <link rel="stylesheet" href="/assets/flow.css">
 <title>CyberStudio · CyberScribe</title>
-<style>
-  :root { --hand-l: 237 137 44; --hand-r: 54 170 232; --low-contact: #ff5d7a; --high-contact: #ffd38a; }
-  .desk { grid-template-columns: 270px minmax(0, 1fr) 316px 316px; grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "bin view say pose" "bin time time touch"; }
-  #bin { grid-area: bin; } #viewer { grid-area: view; } #say { grid-area: say; } #pose { grid-area: pose; } #time { grid-area: time; } #touch { grid-area: touch; }
-  .desk:focus { outline: none; }
-
-  /* Sub-clip bin */
-  .clip { align-items: flex-start; padding: 10px 10px 10px 12px; gap: 10px; }
-  .clip::before { content: ""; width: 3px; align-self: stretch; border-radius: 3px; background: rgb(var(--tone)); opacity: .85; flex: none; }
-  .clip.left { --tone: var(--hand-l); } .clip.right { --tone: var(--hand-r); } .clip.task { --tone: 105 237 172; }
-  .clip .t1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
-  .clip .t1 small { font-size: 10.5px; white-space: nowrap; color: var(--ink-4); font-weight: 400; }
-  .clip .t2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; }
-  .clip.task .t1 { font-family: var(--sans); font-size: 12.5px; white-space: normal; line-height: 1.4; display: block; }
-  .binkey { display: flex; align-items: center; gap: 14px; padding: 0 18px 8px 22px; font-size: 11.5px; color: var(--ink-3); flex: none; }
-  .binkey[hidden] { display: none; }
-  .binkey > span { display: inline-flex; align-items: center; gap: 6px; } .binkey > span::before { content: ""; width: 3px; height: 11px; border-radius: 3px; background: rgb(var(--tone)); }
-  .binkey .pads i.p { width: 9px; margin-left: 2px; }
-  .binkey .pads i { height: auto; background: none; font: 500 8px/1 var(--mono); color: var(--ink-4); text-align: center; }
-  .pads { display: inline-flex; align-items: center; gap: 2.5px; margin-left: auto; }
-  .pads i { width: 5px; height: 9px; border-radius: 2px; background: var(--hair-2); }
-  .pads i.on { background: rgb(var(--tone)); box-shadow: 0 0 6px rgb(var(--tone) / .7); }
-  .pads i.palm { width: 9px; border-radius: 3px; margin-left: 2px; }
-  .clip .dex { margin-top: 7px; }
-
-  /* Viewer */
-  #viewer { background: var(--well); }
-  .screen { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; overflow: hidden; }
-  .screen canvas { width: min(100cqw, 160cqh); aspect-ratio: 16 / 10; display: block; border-radius: 2px; }
-  .screen video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
-  .ov { position: absolute; left: 14px; top: 14px; z-index: 2; background: rgb(7 12 10 / .7); backdrop-filter: blur(8px); border-radius: 99px; padding: 6px 13px; }
-  .nov { position: absolute; right: 14px; top: 14px; z-index: 2; }
-  [data-video="on"] .nov { display: none; }
-  .transport { display: flex; align-items: center; gap: 12px; padding: 10px 16px; flex: none; border-top: 1px solid var(--hair); background: rgb(8 14 11 / .9); }
-  .transport input[type=range] { flex: 1; min-width: 60px; }
-  .transport .mono { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
-  @media (max-width: 1360px) { .transport { gap: 8px; padding: 10px; } .transport input[type=range] { min-width: 24px; } }
-
-  /* Labels */
-  .lab { padding: 10px 0 10px 14px; border-left: 2px solid rgb(var(--tone) / .7); margin-bottom: 12px; }
-  .lab.steps { --tone: 105 237 172; } .lab.touchy { --tone: var(--amber-rgb); background: linear-gradient(90deg, rgb(var(--amber-rgb) / .07), transparent 70%); border-radius: 0 10px 10px 0; } .lab.vis { --tone: 159 198 232; }
-  .lab-h { display: flex; align-items: center; gap: 8px; font: 500 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--tone)); margin-bottom: 7px; }
-  .lab-h [data-count] { color: var(--ink-4); margin-left: auto; padding-right: 4px; text-transform: none; }
-  .lab-h i { font-style: normal; padding: 1px 7px; border-radius: 5px; background: rgb(var(--tone) / .14); text-transform: none; letter-spacing: 0; }
-  .lab p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .gain { font-size: 12px; letter-spacing: -0.012em; color: var(--amber); margin: -4px 0 12px 16px; }
-  .handrow { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--hair); }
-  .handrow > i { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: rgb(var(--tone)); box-shadow: 0 0 8px rgb(var(--tone) / .7); }
-  .handrow p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .sts { display: flex; flex-wrap: wrap; gap: 4px; }
-  .st { font: 500 10px var(--mono); padding: 2px 7px; border-radius: 99px; border: 1px solid rgb(var(--tone) / .45); color: rgb(var(--tone)); }
-  .st.touch { background: #fff3df; color: #2a1c08; border-color: #fff3df; } .st.stable { background: rgb(var(--tone) / .18); } .st.release { opacity: .7; border-style: dashed; }
-  .st.free { border-color: var(--hair-2); color: var(--ink-4); }
-
-  /* Retarget report */
-  .delta { display: flex; align-items: baseline; gap: 8px; }
-  .delta s { text-decoration: none; font: 500 17px var(--sans); color: var(--ink-4); }
-  .delta s::after { content: " →"; }
-  .delta b { font: 560 34px/1 var(--sans); letter-spacing: -0.035em; color: var(--ac-hi); }
-  .phases { display: flex; gap: 3px; height: 30px; }
-  .phases button { padding: 0 6px; border-radius: 6px; border: 0; font: 500 10.5px var(--mono); color: var(--ink); background: rgb(var(--ac-rgb) / calc(.14 + var(--k) * .12)); overflow: hidden; white-space: nowrap; min-width: 0; }
-  .phases button:hover { background: rgb(var(--ac-rgb) / .5); }
-  #tab-dex .checks li { gap: 9px; padding-inline: 8px; } #tab-dex .checks em { text-wrap: balance; }
-
-  /* 3D pose */
-  #pose .pane-b { position: relative; padding: 0; overflow: hidden; }
-  #pose canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
-  #pose p[hidden] { display: none; }
-  #pose p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--ink-4); font-size: 12.5px; }
-
-  /* Timeline */
-  #time .pane-b { padding: 0 16px 12px 16px; max-height: 54vh; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }   /* fades out where more lanes follow below */
-  .tlbox { position: relative; }
-  .tlbox canvas { display: block; width: 100%; cursor: grab; touch-action: none; }
-  .tlbox canvas:active { cursor: grabbing; }
-  [data-tip] { position: absolute; z-index: 3; max-width: 420px; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.45; background: rgb(5 9 7 / .94); border: 1px solid var(--hair-3); pointer-events: none; }
-
-  /* Palms: both gloves, eleven sites each, on the same log scale. */
-  #touch .pane-b { display: flex; flex-direction: column; padding-bottom: 12px; overflow: hidden; }
-  .palms { flex: 1; min-height: 0; display: flex; gap: 4%; justify-content: center; align-items: center; }
-  .hand { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44%; height: 100%; color: rgb(var(--hand-l)); container-type: size; }
-  .hand + .hand { color: rgb(var(--hand-r)); }
-  .palm { position: relative; width: min(100%, calc((100cqh - 50px) * 218 / 324)); aspect-ratio: 218 / 324; container-type: inline-size; }
-  .palm img { width: 100%; height: 100%; user-select: none; filter: saturate(.4) brightness(.93); display: block; }
-  .hand + .hand img { transform: scaleX(-1); }
-  .reading { text-align: center; font: 550 12px/1.4 var(--sans); margin-top: 8px; }
-  .reading strong { display: block; font: 500 15px/1.2 var(--mono); color: var(--ink); }
-  button.site { position: absolute; translate: -50% -50%; width: 15%; height: 10%; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 0; background: none; }
-  button.site:hover, button.site:active { background: none; transform: none; }
-  .site::before {
-    --warm: clamp(0%, (var(--heat, 0) - .26) * 100% / .62, 100%);
-    content: ""; position: absolute; width: calc(var(--d) * 1cqw); aspect-ratio: 1 / 1.18; z-index: 1; pointer-events: none; rotate: var(--angle);
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--low-contact), var(--high-contact) var(--warm)), color-mix(in srgb, #fa4766, #ffac53 var(--warm)) 24%,
-      color-mix(in srgb, #fc4063d1, #ff9847d1 var(--warm)) 48%, color-mix(in srgb, #fe5c7952, #ff3d6052 var(--warm)) 74%, #ff3e6a00);
-    opacity: calc(1.95 * var(--heat, 0)); scale: calc(.51 + .56 * var(--heat, 0));
-  }
-  .site::after { content: ""; position: relative; width: 28%; aspect-ratio: 1; border-radius: 50%; background: rgb(105 237 172 / .75); box-shadow: 0 0 0 1px #f1f5ffb0; transition: scale .15s ease; }
-  .site:hover::after { background: #f5f7fa; scale: 1.4; }
-  .site.fingertip { width: 12.8%; height: auto; aspect-ratio: 2 / 3; }
-  .site[data-selected] { outline: 1.5px solid #f5f7fa; outline-offset: 1px; z-index: 1; }
-  [data-reading] { text-align: center; font: 500 11px var(--mono); color: var(--ink-4); flex: none; padding-top: 6px; min-height: 22px; }
-  .tabbody[hidden] { display: none; }
-  @media (max-width: 1080px), (max-height: 600px) { #viewer { min-height: 420px; order: -1; } #bin { max-height: 420px; } #time { min-height: 520px; } #pose { min-height: 360px; } #touch { min-height: 380px; } }
-  #say .lab.steps p { font-size:17px; line-height:1.4; color:var(--ink); font-weight:560; -webkit-line-clamp:unset }
-  #say .lab.touchy p { -webkit-line-clamp:unset }
-  #say .lab.touchy { margin-top:14px }
-  #say .lab-h span[data-count] { font-size:9px }
-  #say .lab-h { gap:5px; flex-wrap:wrap }
-  #say details .handrow { margin-top:4px }
-  #say details .handrow+.handrow { margin-top:10px }
-  #say #related-step { margin-top:14px }
-  #say #no-step { padding-bottom:4px }
-  #say #no-step[hidden] { display:none }
-  .desk #bin .row.task .t1 { font-size:13px; line-height:1.4 }
-  @media(min-width:1081px) and (max-width:1430px) and (min-height:601px){
-    .desk { grid-template-columns:242px minmax(0,1fr) 274px minmax(205px,19.8vw) }
-    .desk #pose .pane-h,.desk #touch .pane-h { padding-inline:12px }
-    #touch .chip { white-space:normal; font-size:9px }
-    #bin-tabs button { padding-inline:8px }
-    #viewer .transport { flex-wrap:wrap }
-    #viewer [data-scrub] { min-width:42px }
-  }
-  @media(max-width:1080px),(max-height:600px){
-    .desk #say { min-height:0 }
-    .desk #say .pane-b { flex-basis:auto }
-    .desk #viewer { min-height:310px; height:min(60vw,520px) }
-    .desk #time { min-height:340px }
-    #viewer .transport { flex-wrap:wrap }
-  }
-  @media(max-width:540px) {
-    .desk #viewer { height:min(74vw,296px); min-height:260px }
-    .desk #say .pane-h { min-height:32px; padding-block:8px 4px }
-    #say .lab.steps p { font-size:15px }
-    #say .lab.steps { padding-block:5px; margin-bottom:6px }
-    #say #related-step { margin-top:8px }
-    #panel #bin { height:166px }
-  }
-</style>
-<link rel="stylesheet" href="/assets/recording-pages.css">
 <link rel="stylesheet" href="/assets/locale.css">
+<link rel="stylesheet" href="/assets/cottage/player.css">
+<link rel="stylesheet" href="/assets/cottage/data.css">
 <script src="/assets/locale.js"></script>
 <script src="/assets/locale-common.js"></script>
 <script src="/assets/locale-research.js"></script>
-<link rel="stylesheet" href="/assets/media-controls.css">
-<script src="/assets/media-controls.js"></script>
+<link rel="stylesheet" href="/assets/scribe/studio.css">
 </head>
-<body class="app">
-<main class="desk" id="panel" tabindex="0" data-video="off">
-  <nav class="pane glass lit" id="bin" aria-label="Sub-clips">
-    <div class="pane-h"><div class="seg" id="bin-tabs"><button type="button" data-bin="task" class="on"></button><button type="button" data-bin="touch"></button></div></div>
-    <div class="binkey" id="key" title="Each row shows one period of contact. The six marks indicate the thumb, index, middle, ring, little finger and palm.">
-      <span style="--tone: var(--hand-l)">Left hand</span><span style="--tone: var(--hand-r)">Right hand</span><b class="pads"><i>T</i><i>I</i><i>M</i><i>R</i><i>L</i><i class="p">P</i></b></div>
-    <div class="pane-b" style="padding-inline:8px"><div class="rows" id="clips"></div></div>
-  </nav>
-
-  <section class="pane glass lit" id="viewer" aria-label="Video">
-    <div class="screen">
-      <canvas data-view width="960" height="600"></canvas>
-      <video muted playsinline preload="auto"></video>
-      <button type="button" class="ov on" data-overlay></button>
-      <span class="badge warn nov" data-novideo></span>
+<body class="app capture" data-page="scribe">
+<main class="desk" data-no-i18n>
+  <nav class="pane glass lit" id="directory"></nav>
+  <section class="pane glass lit" id="workspace">
+    <div class="work-head"><div class="work-title"><span id="house"></span><i>/</i><h1 id="now-label"></h1></div><div id="view-actions"></div></div>
+    <div id="review-top"><div id="raw" class="c-player" tabindex="0">
+      <div id="stage"></div>
+      <div id="footage"><video muted playsinline preload="auto" poster="/assets/scribe/words-start.jpg"></video><canvas id="overlay" width="960" height="600"></canvas></div>
+      <div id="label" class="c-tag"></div><button id="swap" type="button" hidden></button>
+      <div id="captions"></div>
+      <div id="fullscreen-title"></div>
+      <div id="notice" hidden></div>
     </div>
-    <div class="transport">
-      <button type="button" class="primary" data-play data-media-action="play" aria-label="Play"></button>
-      <span class="mono" data-time></span>
-      <input type="range" data-scrub min="0" max="10000" value="0" aria-label="Position">
-      <select data-speed aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <section id="compare"></section>
     </div>
+    <section id="analysis"></section>
+    <div id="chapters" hidden></div>
   </section>
-
-  <section class="pane glass lit" id="say" aria-label="Labels">
-    <div class="pane-h"><div class="seg" id="say-tabs"><button type="button" data-say="labels" class="on">Labels</button><button type="button" data-say="dex">Pinch example</button></div></div>
-    <div class="pane-b">
-      <div class="tabbody" id="tab-labels">
-        <div class="lab steps"><div class="lab-h"><span>Task</span><span data-count="steps"></span></div><p data-label="steps"></p></div>
-        <a class="btn btn-primary btn-lg action-link" id="related-step" hidden></a>
-        <p class="cap" id="no-step" hidden>No hand replay at this moment.</p>
-        <div class="lab touchy"><div class="lab-h"><span>With touch</span><i data-verb="actions" hidden></i><span data-count="actions"></span></div><p data-label="actions"></p></div>
-        <details class="fold" id="compare-labels"><summary>Compare with vision alone</summary>
-        <div class="gain" data-gain></div>
-        <div class="lab vis"><div class="lab-h"><span>Vision only</span><i data-verb="vision" hidden></i><span data-count="vision"></span></div><p data-label="vision"></p></div></details>
-        <details class="fold" id="finger-labels"><summary>Left and right hand contact</summary>
-        <div class="handrow" style="--tone: var(--hand-l)"><i></i><div><p data-hand-label="0"></p><div class="sts" data-hand-contact="0"></div></div></div>
-        <div class="handrow" style="--tone: var(--hand-r)"><i></i><div><p data-hand-label="1"></p><div class="sts" data-hand-contact="1"></div></div></div></details>
+  <aside id="inspector">
+    <section id="pose-card" class="pane glass lit">
+      <div id="body-view" hidden>
+        <div class="signal-head"><h3 id="pose-title"></h3><span></span></div>
+        <canvas width="360" height="400"></canvas>
       </div>
-      <div class="tabbody" id="tab-dex" hidden></div>
-    </div>
-  </section>
-
-  <section class="pane glass lit" id="pose" aria-label="3D pose">
-    <div class="pane-h"><h3>3D pose</h3><span class="sp"></span><span class="count">drag to turn</span></div>
-    <div class="pane-b"><canvas data-pose></canvas><p data-pose-error hidden>The 3D body cannot be drawn in this browser.</p></div>
-  </section>
-
-  <section class="pane glass lit" id="time" aria-label="Timeline">
-    <div class="pane-h"><h3>Timeline</h3><span class="count" data-frame></span><span class="sp"></span>
-      <div class="seg"><button type="button" data-span="6">6 s</button><button type="button" data-span="12" class="on">12 s</button><button type="button" data-span="30">30 s</button></div></div>
-    <div class="pane-b"><div class="tlbox"><canvas data-timeline></canvas><div data-tip hidden></div></div></div>
-  </section>
-
-  <section class="pane glass lit" id="touch" aria-label="Tactile signal">
-    <div class="pane-h"><h3>Glove readings</h3><span class="sp"></span><span class="chip real">22 RAW SIGNALS</span></div>
-    <div class="pane-b"><div class="palms" data-palms></div><div data-reading></div></div>
-  </section>
+    </section>
+    <div id="insp" class="pane glass lit">
+    <div class="signal-head"><h3 id="contact-title"></h3><span id="channel-count"></span></div>
+          <div id="touch-view" hidden><div id="palms"></div><output id="reading"></output></div>
+    <div id="contacts"></div>
+    <div id="context"></div>
+    <details id="raw-fold"><summary></summary><p id="touch-note"></p><div id="facts"></div></details>
+    <div hidden><span id="data-label"></span><div id="layers"></div></div>
+  </div></aside>
+  <dialog id="example"></dialog>
 </main>
 <script src="/assets/flow.js"></script>
+<script>Flow.header('scribe',null,{view:'annotate'});</script>
+<script src="/assets/cottage/player.js"></script>
+<script src="/assets/cottage/clock.js"></script>
 <script src="/assets/scribe/panel.js"></script>
-<script>
-const { el, chip } = Flow;
-const root = document.getElementById('panel'), panel = ScribePanel(root);
-let seg = null, ref = null, hands = null, bin = Flow.query.get('list') === 'touch' || Flow.query.has('clip') || ['#reference','#clips'].includes(location.hash) ? 'touch' : 'task', live = '';
-let lastMark = null, lastWrite = 0, panelTab = 'labels', selectedClip = null, exampleReturn = null;
-function saveFrame(t, exact = false) {
-  if (!seg) return;
-  const mark = Math.floor(t * 2);
-  if (!exact && (mark === lastMark || (lastMark != null && performance.now() - lastWrite < 480))) return;
-  lastWrite = performance.now();
-  lastMark = mark;
-  const u = new URL(location.href);
-  u.searchParams.set('t', t.toFixed(3));
-  if (bin === 'touch') u.searchParams.set('list', bin); else u.searchParams.delete('list');
-  if (selectedClip && t >= selectedClip.start && t < selectedClip.end) u.searchParams.set('clip', selectedClip.id);
-  else u.searchParams.delete('clip');
-  u.hash = panelTab === 'dex' ? 'reference' : '';
-  if (location.href !== u.href) history.replaceState(history.state, '', u);
-}
-document.addEventListener('click', e => { if (e.target.closest('a[href]')) saveFrame(panel.time, true); }, true);
-function pickExample() {
-  if (!seg || !ref) return;
-  const episode = seg.episodes.find(e => e.id === ref.episode);
-  if (!episode) return;
-  if (panelTab !== 'dex') exampleReturn = { t: panel.time, bin, selectedClip };
-  selectedClip = episode;
-  bin = 'touch';
-  drawBin();
-  say('dex');
-  panel.setSpan(6);
-  panel.seek(episode.start + .05);
-  saveFrame(panel.time, true);
-}
-function backToLabels(restore) {
-  say('labels');
-  if (restore && exampleReturn) {
-    bin = exampleReturn.bin;
-    selectedClip = exampleReturn.selectedClip;
-    panel.seek(exampleReturn.t);
-    drawBin();
-  }
-  exampleReturn = null;
-  saveFrame(panel.time, true);
-}
-
-function open(row) {
-  if (panelTab === 'dex') backToLabels(false);
-  selectedClip = row.hand ? row : null;
-  panel.setSpan(row.end - row.start > 10 ? 30 : row.end - row.start > 4 ? 12 : 6);
-  panel.seek(row.start + .01);
-  saveFrame(panel.time, true);
-  panel.play();
-}
-function drawBin() {
-  if (!seg) return;
-  const tabs = document.querySelectorAll('[data-bin]');
-  tabs[0].replaceChildren('Subtasks', el('b', { text: seg.subtasks.length }));
-  tabs[1].replaceChildren('Contacts', el('b', { text: seg.episodes.length }));
-  tabs.forEach(b => b.classList.toggle('on', b.dataset.bin === bin));
-  const list = document.getElementById('clips');
-  document.getElementById('key').hidden = bin !== 'touch';
-  if (bin === 'touch') list.replaceChildren(...seg.episodes.map(e => {
-    const pads = el('span', { class: 'pads' }, Flow.SITES.slice(0, 5).map(s => el('i', { class: e.sites.includes(s) ? 'on' : '' })).concat(el('i', { class: 'palm' + (e.sites.some(s => Flow.SITES.indexOf(s) > 4) ? ' on' : '') })));
-    return el('button', { class: 'row clip ' + e.hand, type: 'button', 'data-id': e.id, onclick: () => open(e),
-      title: `${e.hand === 'left' ? 'Left' : 'Right'} hand in contact, ${Flow.clock(e.start)} – ${Flow.clock(e.end)} · ${e.sites.map(Flow.siteName).join(', ')}` }, [
-      el('span', { class: 'grow' }, [
-        el('span', { class: 't1' }, [e.hand === 'left' ? 'Left' : 'Right', el('small', { text: `${Flow.clock(e.start)} · ${(e.end - e.start).toFixed(2)} s` }), pads]),
-        el('span', { class: 't2', text: e.action || 'No action labelled in this span.' }),
-        e.id === seg.chained ? el('span', { class: 'chip calc dex', text: 'PINCH EXAMPLE' }) : null,
-      ]),
-    ]);
-  }));
-  else list.replaceChildren(...seg.subtasks.map(s => { const n = s.episodes.left + s.episodes.right; return el('button', { class: 'row clip task', type: 'button', 'data-id': s.id, onclick: () => open(s) }, [
-    el('span', { class: 'grow' }, [el('span', { class: 't1', text: s.label }),
-      el('span', { class: 't2', text: `${Flow.clock(s.start)} · ${s.actions} actions · ${n} sub-clip${n === 1 ? '' : 's'}` })]),
-  ]); }));
-  live = '';
-  mark(panel.time);
-}
-function mark(t) {
-  if (!seg) return;
-  const current = hands?.steps.find(s => s.window_s[0] <= t && t < s.window_s[1]);
-  const link = document.getElementById('related-step');
-  link.hidden = !current;
-  document.getElementById('no-step').hidden = Boolean(current);
-  if (current && link.dataset.step !== String(current.n)) {
-    link.dataset.step = current.n;
-    link.href = '/mimic#step-' + current.n;
-    link.textContent = 'View step ' + current.n + ' in Mimic →';
-    link.title = current.name;
-  }
-  const rows = bin === 'touch' ? seg.episodes : seg.subtasks;
-  const now = rows.filter(r => r.start <= t && t < r.end).map(r => r.id).join();
-  if (now === live) return;
-  live = now;
-  const ids = now.split(',');
-  let first = null;
-  document.querySelectorAll('#clips .row').forEach(n => { const on = ids.includes(n.dataset.id); n.classList.toggle('on', on); if (on && !first) first = n; });
-  if (first) reveal(first);
-}
-// Scrolls the list to a row and leaves the page where it is.
-function reveal(row) {
-  if (!row) return;
-  const pane = row.closest('.pane-b'), a = row.getBoundingClientRect(), b = pane.getBoundingClientRect();
-  if (a.top < b.top || a.bottom > b.bottom) pane.scrollBy({ top: a.top - b.top - (b.height - a.height) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-}
-
-addEventListener('resize', () => reveal(document.querySelector('#clips .row.on')));
-
-function drawDex() {
-  const box = document.getElementById('tab-dex');
-  if (!ref) return box.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No sub-clip has been retargeted' })]));
-  const r = ref.report, lost = !ref.replay.outcome.success, cr = r.registration.contact_registration, total = ref.steps;
-  const li = (cls, text, note) => el('li', { class: cls }, [text, note ? el('em', { text: note }) : null]);
-  box.replaceChildren(
-    el('h2', { class: 'task-title', text: 'Three-finger pinch' }),
-    el('p', { class: 'task-text', text: 'The robot follows the recorded timing of the left glove.' }),
-    el('p', { class: 'result-note' + (lost ? ' warn' : ''), text: lost ? 'The fingers make contact, but the object stays down at friction 0.3.' : 'The object lifts at the model friction.' }),
-    el('a', { class: 'btn btn-primary btn-lg action-link', href: '/mimic#pinch', text: 'Replay in Mimic →' }),
-    el('a', { class: 'sub-link', href: '/pinch', text: 'Inspect contacts in Physics →' }),
-    el('a', { class: 'sub-link', href: '/mimic#step-8', text: 'Separate two-hand run · step 8 →' }),
-    el('div', { class: 'sec' }, [el('h4', { text: 'Reference phases' }), el('div', { class: 'phases' }, ref.phases.map((p, i) =>
-      el('button', { type: 'button', style: `flex:${p.steps[1] - p.steps[0]} 1 0;--k:${i}`, title: `${p.s[0].toFixed(2)} – ${p.s[1].toFixed(2)} s`, text: p.name, onclick: () => { panel.setSpan(6); panel.seek(p.s[0]); } })))]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Contact and alignment errors' }),
-    el('div', { class: 'sec' }, [el('div', { class: 'delta' }, [el('s', { text: r.contact_plan_match.plain.toFixed(2) }), el('b', { text: r.contact_plan_match.tactile.toFixed(2) })]),
-      el('div', { class: 'cap', text: 'Contact agreement · position only → with touch' })]),
-    el('div', { class: 'sec' }, [el('div', { class: 'delta' }, [el('s', { text: r.pinch_off_axis_deg.plain_median.toFixed(1) + '°' }), el('b', { text: r.pinch_off_axis_deg.tactile_median.toFixed(1) + '°' })]),
-      el('div', { class: 'cap', text: 'Median pinch angle error' })]),
-    el('ul', { class: 'checks sec' }, [
-      li('', 'Fingertip\u00a0drift', `${Math.max(...r.fingertip_error_mm.tactile_median).toFixed(1)} mm median, ${Math.max(...r.fingertip_error_mm.tactile_max).toFixed(1)} mm at most`),
-      li('warn', 'Object tilt after alignment', `${cr.tilt_from_flat_deg.published}°\u00a0→\u00a0${cr.tilt_from_flat_deg.from_touch}°`),
-    ])]),
-    el('details', { class: 'fold' }, [el('summary', { text: 'Assumptions' }), el('ul', { class: 'plain warn' }, [
-      el('li', { text: `The hand path is placed in the scene by one turn and one shift. Median residual ${r.registration.residual_median_mm} mm.` }),
-      el('li', { text: `The object's resting pose is solved again from touch. It moved ${cr.object_moved_mm} mm.` }),
-      el('li', { text: 'Object mass is assumed. The gloves are not calibrated to force.' }),
-    ])]));
-}
-function say(tab) {
-  panelTab = tab;
-  document.querySelector('#say .pane-b').scrollTop = 0;
-  document.querySelectorAll('[data-say]').forEach(b => b.classList.toggle('on', b.dataset.say === tab));
-  document.getElementById('tab-labels').hidden = tab !== 'labels';
-  document.getElementById('tab-dex').hidden = tab !== 'dex';
-}
-document.querySelectorAll('[data-bin]').forEach(b => b.onclick = () => { if (panelTab === 'dex') backToLabels(false); bin = b.dataset.bin; selectedClip = null; drawBin(); saveFrame(panel.time, true); });
-document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => b.dataset.say === 'dex' ? pickExample() : backToLabels(true));
-
-Flow.header('scribe', { kind: 'ok', text: 'HUMAN DEMONSTRATION' });
-const bar = Flow.status('Loading annotations…', []);
-(async () => {
-  try {
-    const [, s, r, d] = await Promise.all([panel.load(), Flow.json('/assets/scribe/scribe-segments.json'), Flow.json('/assets/scribe/scribe-reference.json').catch(() => null), Flow.json('/assets/f501/steps.json').catch(() => null)]);
-    seg = s; ref = r; hands = d;
-    panel.setClips(seg.episodes);
-    drawBin(); drawDex();
-    panel.onFrame(t => {
-      if (panelTab === 'dex' && ref && (t < ref.window_s[0] - .02 || t > ref.window_s[1] + .02)) backToLabels(false);
-      mark(t);
-      saveFrame(t);
-    });
-    root.querySelector('[data-play]').addEventListener('click', () => saveFrame(panel.time, true));
-    root.querySelector('[data-scrub]').addEventListener('change', () => saveFrame(panel.time, true));
-    const q = Flow.query, clip = q.get('clip') && seg.episodes.find(e => e.id === q.get('clip')), chained = seg.episodes.find(e => e.id === seg.chained);
-    const t = q.get('t');
-    selectedClip = clip || null;
-    if (location.hash === '#reference' && ref) { say('dex'); selectedClip = chained; panel.setSpan(6); }
-    if (t != null && isFinite(Number(t))) panel.seek(Number(t));
-    else if (clip || location.hash === '#reference') { const e = clip || chained; if (e) { panel.setSpan(6); panel.seek(e.start + .05); reveal(document.querySelector(`#clips [data-id="${e.id}"]`)); } }
-    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) panel.play();   // from the start of the recording
-    mark(panel.time);
-    const tt = seg.totals;
-    bar.set(`${tt.actions} actions with touch · ${tt.actions_vision_only} from vision alone`);
-  } catch (e) { bar.set('Could not load the recording: ' + (e.message || e)); }
-  document.body.dataset.ready = 'scribe';
-})();
-</script>
-</body>
-</html>
+<script type="module" src="/assets/cottage/recording.js"></script>
+</body></html>

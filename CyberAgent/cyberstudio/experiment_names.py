@@ -79,14 +79,54 @@ def decorate_level(level):
                 if name:row['experiment_name']=name
     return level
 
-def decorate_objects(data):
+from .attributes import library as object_library
+OBJECT_TASKS = {slug:object_library.key(slug) for slug in object_library.ITEMS}
+
+
+def bench_sessions(jobs, existing, persist):
+    """Reserve stable names on producer writes. Read-only clients never open SQLite."""
+    def task(job):
+        # Hand submissions use A1...A5 directly, so session names use HandA1...HandA5.
+        return OBJECT_TASKS[job['task']] if job['kind'] == 'object' else 'Hand' + job['task']
+
+    if not jobs:
+        return {}
+    if persist:
+        with registry() as db:
+            return {j['id']: reserve(db, 'bench:' + j['id'], j['created'], task(j), 'Codex')
+                    for j in jobs}
+    by_id = {v['run_id']: k for k, v in existing.items() if v.get('kind') == 'bench_session'}
+    used = set(existing)
+    for j in jobs:
+        if j['id'] in by_id:
+            continue
+        stem = f"{minute(j['created'])}_{task(j)}_Codex"
+        key, number = stem, 1
+        while key in used:
+            number += 1
+            key = f'{stem}_{number:02}'
+        by_id[j['id']] = key
+        used.add(key)
+    return by_id
+
+
+def decorate_objects(data, *, mcp_agent=None):
     """Include both the selected run and the board, including unranked repeats."""
     if not data or 'object' not in data:return data
     items=[*data.get('board',[]),data.get('result'),data.get('entry')]
-    task={'bottle-cap':'BottleCap','pet-bottle':'PETBottle','spatula':'Spatula'}[data['object']]
+    task=OBJECT_TASKS[data['object']]
     with registry() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS object_mcp (item TEXT PRIMARY KEY, agent TEXT NOT NULL)')
         for r in sorted(filter(None,items),key=lambda x:x.get('created_utc','')):
             method={'tripod':'Tripod','pinch2':'Pinch2','pinch5':'Pinch5'}.get(r.get('attribute','').split('.')[0],'Pick')
-            name=reserve(db,'obj:'+data['object']+':'+r['run'],r.get('created_utc'),task,method)
+            item='obj:'+data['object']+':'+r['run']
+            # The judge's original result stays immutable. Attribution survives a ledger rebuild.
+            if mcp_agent is not None and r is data.get('result'):
+                db.execute('INSERT OR IGNORE INTO object_mcp(item,agent) VALUES(?,?)',
+                           (item,json.dumps(mcp_agent,ensure_ascii=False)))
+            agent=db.execute('SELECT agent FROM object_mcp WHERE item=?',(item,)).fetchone()
+            if agent:
+                r['agent']=json.loads(agent[0])
+            name=reserve(db,item,r.get('created_utc'),task,method)
             if name:r['experiment_name']=name
     return data

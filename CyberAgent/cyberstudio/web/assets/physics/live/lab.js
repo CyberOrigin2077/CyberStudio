@@ -26,6 +26,12 @@ function open(){
   if($('materials').open)$('materials').close();
   const query=new URLSearchParams(location.search);
   const item=current=library.requested();
+  if(item.cottage){
+    for(const k of ['scene','take','view','body','context'])query.delete(k);
+    if(query.toString()!==location.search.slice(1))history.replaceState({},'','?'+query);
+    if(library.openOverview())return;
+    return closeup.show(item.key);
+  }
   const supplied=query.get('take')||query.get('scene');
   const take=item.scenes.includes(supplied)?supplied:item.scene;
   if(supplied&&take!==supplied&&$('routeNotice').hidden){

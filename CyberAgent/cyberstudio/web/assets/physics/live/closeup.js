@@ -5,9 +5,14 @@ window.CloseUp = page => {
   const lib = page.library;
   const modes = { hold: 'Grasp', pinch: 'Pinch', touch: 'Touch' };
   const how = { touch: 'Move over the object to stroke it. Press to push harder.', other: $('how').textContent };
-  let scene = null, making = null, active = false, wanted = null, mode = 'hold';
+  let scene = null, active = false, wanted = null, mode = 'hold';
   const buttons = [...document.querySelectorAll('#moves [data-mode]')];
 
+  // Here Pinch names a gesture, not the Pinch challenge.
+  const pinchLabel=()=>StudioLocale.lang==='zh'?'捏取':'Pinch';
+  const localizeGrip=()=>{buttons.find(b=>b.dataset.mode==='pinch').lastChild.textContent=pinchLabel();};
+  localizeGrip();
+  addEventListener('studio-language',localizeGrip);
   const flow=$('flowControls'), tilt=$('flowTilt'), action=$('flowAction');
   let live=null;
   function write(el,text){ if(el.textContent!==text)el.textContent=text; }
@@ -43,7 +48,7 @@ window.CloseUp = page => {
     liquid(s.liquid);
     if(s.liquid)lib.liveMass(s.key,s.liquid,s.mass);
     buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === s.mode));
-    const label=s.pressed?'Release':s.mode==='touch'?'Press':s.mode==='pinch'?'Pinch':'Lift';
+    const label=s.pressed?'Release':s.mode==='touch'?'Press':s.mode==='pinch'?pinchLabel():'Lift';
     if($('press').lastElementChild.textContent!==label)$('press').lastElementChild.textContent=label;
     $('press').setAttribute('aria-pressed',String(s.pressed));
     $('tip').textContent = s.tip; $('how').textContent = how[s.mode] || how.other;
@@ -55,10 +60,20 @@ window.CloseUp = page => {
     if ($('facts').innerHTML !== html) $('facts').innerHTML = html;
   }
   const fail = text => { $('readout').hidden = false; $('readout').textContent = text; document.body.dataset.ready = 'error'; };
-  const make = () => making ??= import('/assets/physics/live/closeup/src/mount.js').then(m => m.mount($('stage'), {
-    svg: $('glyph'), words: $('touching'),
-    on: { state, progress: k => { if (active) $('readout').textContent = `Loading ${(lib.get(wanted).name).toLowerCase()}… ${Math.round(k * 100)}%`; }, lost: () => fail('The graphics card was reset. Reload the page to go on.') },
-  })).catch(e => { making = null; throw e; });
+  const loading = item => item.cottage && StudioLocale.lang==='zh' ? '正在加载'+item.zh+'…' : 'Loading '+item.name.toLowerCase()+'…';
+  const engines=new Map();
+  let glyph;
+  function make(cottage) {
+    const base='/assets/physics/live/';
+    if(!engines.has(cottage))engines.set(cottage,Promise.all([
+      import(base+'closeup/src/mount.js'),import(base+'closeup/src/glyph.js'),
+      cottage?import(base+'cottage/src/runtime.js'):undefined
+    ]).then(([m,g,runtime])=>m.mount($('stage'),{
+    glyph: glyph??=new g.Glyph($('glyph'),$('touching')),runtime,
+    on: { state, progress: k => { if (active && !!lib.get(wanted)?.cottage===cottage) $('readout').textContent = `${loading(lib.get(wanted))} ${Math.round(k * 100)}%`; }, lost: () => fail('The graphics card was reset. Reload the page to go on.') },
+  })).catch(e => { engines.delete(cottage);throw e; }));
+    return engines.get(cottage);
+  }
 
   // Recorded motion owns its own renderer. Start the interactive hand only
   // when its tab is actually needed, especially on small or slow devices.
@@ -68,7 +83,7 @@ window.CloseUp = page => {
   });
   async function show(key) {
     deferred = null;
-    if (scene) { scene.cancel(); scene.pause(); }
+    if (scene) { scene.cancel(); scene.pause();scene.canvas.hidden=true;scene.canvas.removeAttribute('id'); }
     page.rest();
     liquid(null);
     active = true; wanted = key;
@@ -89,15 +104,19 @@ window.CloseUp = page => {
     deferred = null;
     const entry=lib.get(key);
     document.body.dataset.ready = 'loading';
-    $('readout').hidden = false; $('readout').textContent = `Loading ${(entry.name).toLowerCase()}…`;
+    $('readout').hidden = false; $('readout').textContent = loading(entry);
     try {
-      const [ready, config] = await Promise.all([make(), lib.spec(key)]);
-      scene = ready;
+      const [ready, config] = await Promise.all([make(!!entry.cottage), lib.spec(key)]);
       if (wanted !== key) return;
+      scene = ready;
+      scene.canvas.id='closeup';
       scene.canvas.hidden = false;
       lib.bind(scene);
       if (!await scene.show(key, config) || wanted !== key) return;
-      scene.setMode(mode);
+      const entries=config.entries;
+      const part=new URLSearchParams(location.search).get('part');
+      const start=entries && (Object.hasOwn(entries,part)?entries[part]:entries.box);
+      scene.setMode(start?.mode ?? mode,start?.grip);
       if (!lib.filmed) scene.resume();
       $('still').hidden = $('readout').hidden = true;
       $('press').disabled=false;

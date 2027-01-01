@@ -10,8 +10,8 @@ import subprocess as sp
 import sys
 import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from handbench import docker, env, hb, load, require, sha, verify_release
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cyberstudio.hand_runner import docker, env, hb, load, require, sha, verify_release
 
 METADATA = "661a5371ff7bef763a7a7ab16f830f0e1920506c6f6d127fef6d2ad55f3597d4"
 

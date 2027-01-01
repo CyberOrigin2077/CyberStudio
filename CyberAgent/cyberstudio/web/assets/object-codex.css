@@ -1,0 +1,102 @@
+/* Keep the manual test, the Codex session and the board in the same workspace. */
+#manualSetup { display:contents }
+#manualSetup > p, #codexSetup p, #cxPanel p, #cxPanel h2 { margin:0 }
+#manualSetup > * { flex-shrink:0 }
+#graspModes:not([hidden]) ~ #manualSetup #presetTitle,
+[data-object-codex] :is(#manualSetup,#entry,#enterError,#notice),
+[data-object-job] #progressPane > :is(#steps,#label,#preview,#result,#inFlight,#technical) { display:none!important }
+#graspModes {
+  display:flex; gap:4px; padding:4px; background:var(--well);
+  border-radius:11px; border:1px solid var(--hair-2)
+}
+#graspModes button { flex:auto; background:none; color:var(--ink-2); border-color:transparent; padding:8px; white-space:normal }
+#graspModes #codexMode { color:var(--ac-hi) }
+#graspModes button[aria-pressed=true] { background:var(--ac-soft); border-color:var(--ac-line); color:var(--ac-hi) }
+#codexSetup, #cxOptions, #cxPanel, #cxBreakdown, #cxAction { display:grid; gap:10px; min-width:0 }
+#codexSetup { padding-bottom:4px }
+#codexSetup :is(button,input,select), #cxPanel button { min-width:0; white-space:normal }
+#codexSetup #cxRun, #cxPanel .btn-primary { color:var(--ac-ink) }
+#cxSeed, #cxSession { background:var(--fill); border-radius:10px; padding:10px 12px; font-size:13px; overflow-wrap:anywhere }
+#cxSeed small, #cxSession small, .oc-round small { display:block; margin-top:3px }
+.oc-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,.65fr); gap:10px }
+.oc-row input, #setup .oc-row select { margin:4px 0 0; height:36px }
+#cxConnection { color:var(--ink-2); font-size:12px; overflow-wrap:anywhere }
+#cxConnection.fail, #cxPanel .err, #codexSetup .err { color:var(--red); overflow-wrap:anywhere }
+.oc-agree { display:flex; align-items:flex-start; gap:9px; color:var(--ink-2); cursor:pointer }
+#cxConsent { width:16px; height:16px; flex:none; margin:1px 0; cursor:pointer }
+#cxPanel { margin-bottom:16px; gap:14px }
+#cxPanel :empty:not(progress,video) { display:none }
+#cxMeasure .oc-watch {display:block;color:var(--ac-hi);padding:6px 10px;margin-top:6px;font-size:12px}
+#cxMeasure video {display:block;max-width:100%;width:min(100%, 420px);height:auto;aspect-ratio:4/3;margin:10px auto 2px;border-radius:8px;background:#000}
+#cxPanel .oc-heading, .oc-score { display:flex; justify-content:space-between; gap:10px; align-items:center }
+#cxStop { color:var(--ink-2); flex:none }
+#cxStatus { font-size:13px; color:var(--ink-2) }
+#cxStatus progress { display:block; width:100%; border:0; height:6px; accent-color:var(--ac-hi); margin:7px 0 }
+#cxProcess { display:grid; gap:9px; padding:16px; border-radius:12px; background:var(--fill) }
+#cxProcess span { display:flex; gap:9px; align-items:center; color:var(--ink-3) }
+#cxProcess span::before { content:""; width:10px; height:10px; border-radius:50%; border:1px solid currentColor }
+#cxProcess .now { color:var(--ac-hi) }
+#cxProcess .now::before { border:2px solid currentColor; border-bottom-color:transparent }
+#cxProcess .ok::before { background:currentColor; color:var(--ac-hi) }
+@media(prefers-reduced-motion:no-preference){
+  #cxProcess .now::before { animation:oc-turn 1s linear infinite }
+}
+@keyframes oc-turn { to { transform:rotate(360deg) } }
+#cxRounds { display:grid; gap:6px }
+.oc-round {
+  width:100%; padding:9px 12px; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  text-align:left; align-items:center; gap:8px; line-height:1.4; font-size:13px
+}
+.oc-round[aria-pressed=true] { background:var(--ac-soft); border-color:var(--ac-hi) }
+.oc-round b { color:var(--ac-hi); font-size:17px; font-weight:590; font-variant-numeric:tabular-nums }
+.oc-round small { font-weight:420; color:var(--ink-2) }
+.oc-score { flex-wrap:wrap; color:var(--ink-2) }
+.oc-score b { font-size:16px; color:var(--ac-hi); font-weight:570 }
+#cxGrid {
+  display:grid; grid-template-columns:55px repeat(5,minmax(0,1fr)); gap:5px; font-size:11px;
+  color:var(--ink-3); font-variant-numeric:tabular-nums; text-align:center; align-items:center
+}
+#cxGrid button { border:1px solid transparent; min-height:32px; padding:5px; font-size:14px }
+#cxGrid .clean { background:var(--ac-soft);color:var(--ac-hi) }
+#cxGrid .held { background:rgb(var(--amber-rgb)/.13);color:var(--amber) }
+#cxGrid .miss { background:#ff604713; color:var(--red) }
+#cxGrid button[aria-pressed=true] { border-color:var(--ink) }
+#cxLegend { display:flex; flex-wrap:wrap; gap:5px 13px; font-size:12px; color:var(--ink-2) }
+#cxLegend span:first-child, #cxAction .ok { color:var(--ac-hi) }
+#cxLegend span:nth-child(2) { color:var(--amber) }
+#cxLegend span:last-child { color:var(--red) }
+#cxMeasure { border-radius:9px; background:var(--fill); padding:10px 12px; color:var(--ink-2); font-size:12px }
+#cxMeasure b { display:block; margin-bottom:3px; color:var(--ink) }
+#cxPanel button:focus-visible, #setup button:focus-visible { outline:2px solid var(--ac-hi); outline-offset:1px }
+@media (max-width:500px) {
+  #progressPane, #setup { padding:14px }
+  #cxGrid { grid-template-columns:45px repeat(5,minmax(0,1fr)); gap:4px }
+  .oc-round { padding:8px }
+  #cxPanel h2 { font-size:17px }
+}
+
+#cxPlayer{position:relative;isolation:isolate;overflow:hidden;background:#06110d;border:1px solid var(--hair-2);border-radius:10px;height:clamp(190px,29vh,330px);margin-block:2px}
+#cxCanvas,#cxMessage{position:absolute;inset:0 0 32px}
+#cxMessage{display:grid;place-items:center;background:#08140f;font-size:12px;color:var(--ink-3)}
+#cxCaption{position:absolute;top:8px;left:9px;border-radius:12px;padding:3px 8px;color:var(--ink-2);font-size:11px;background:#06110ed9;pointer-events:none}
+#cxControls{position:absolute;height:32px;bottom:0;inset-inline:0;display:flex;gap:7px;align-items:center;padding:2px 6px}
+#cxControls button{padding:4px;display:flex;border:none;color:var(--ac-hi);background:none}
+#cxControls #cxExpand{color:var(--ink-2)}
+#cxSeek{min-width:0;flex:1;margin:0;height:14px;padding:0;cursor:pointer}
+#cxTime{font:11px var(--mono);color:var(--ink-2)}
+#cxPlayer:fullscreen,#cxPlayer.expanded{position:fixed;inset:0;width:100%;height:100%;z-index:90}
+#cxReview{display:grid;gap:8px;margin-top:14px;border-top:1px solid var(--hair-2);padding-top:14px}
+#cxReview h3{font-size:14px;font-weight:590;color:var(--ink);margin:0}
+#cxReview p{font-size:12px;color:var(--ink-3);line-height:1.6;margin:0}
+#cxReview details{margin:0}
+#cxReview details p{margin-top:4px}
+#cxReview h3:not(:first-child){margin-top:6px}
+#cxReview .experiment[aria-pressed=true]{border-color:#e4ba69;background:rgb(255 203 93/.07)}
+#cxReview .experiment b{color:var(--ink)}
+#cxRounds .no-holds b,.oc-score.no-holds b{color:var(--ink-2)}
+#cxRounds .oc-round:focus-visible{outline:2px solid var(--ac-hi)}
+#cxGrid button[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:-1px}
+#cxAction b{font-weight:520;color:var(--ink-2)}
+#cxGrid button.held{color:var(--amber)}
+#cxAction small{color:var(--ink-3)}
+@media(max-height:805px){#cxPlayer{height:187px}#cxPanel{gap:9px}}

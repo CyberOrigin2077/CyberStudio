@@ -4,30 +4,30 @@
  "made_with": {
   "mujoco": "4.2.0",
   "numpy": "2.5.5",
-  "python": "3.12.1",
+  "python": "3.12.13",
   "platform": "Darwin arm64"
  },
- "what": "Rollouts made when the level was made, for the copy of this screen that cannot simulate.",
+ "what": "Wuji Hand 2.2 \u00b7 simulated reference and search",
  "replays": [
   {
    "run": "reference",
    "rung": 2,
-   "start": 1,
-   "file": "pinch-reference-2-1.json",
+   "start": 5,
+   "file": "pinch-reference-2-5.json",
    "ok": false
   },
   {
    "run": "random-search",
    "rung": 2,
-   "start": 1,
-   "file": "pinch-random-search-2-1.json",
+   "start": 5,
+   "file": "pinch-random-search-2-5.json",
    "ok": true
   },
   {
    "run": "random-search",
    "rung": 3,
-   "start": 1,
-   "file": "pinch-random-search-3-1.json",
+   "start": 5,
+   "file": "pinch-random-search-3-5.json",
    "ok": false
   }
  ]

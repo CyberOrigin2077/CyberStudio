@@ -22,6 +22,7 @@
 <script src="/assets/locale-estimates.js"></script>
 <link rel="stylesheet" href="/assets/physics-pane.css">
 <link rel="stylesheet" href="/assets/physics/live/viewer.css">
+<link rel="stylesheet" href="/assets/physics/live/cottage/style.css">
 <link rel="stylesheet" href="/assets/physics/live/interaction-studies.css">
 </head>
 <!-- Remove data-preview-recording to restore the task simulation and parameter tabs. -->
@@ -42,7 +43,7 @@
     <i data-icon="grid"></i> Objects <sup id="total"></sup><i data-icon="down"></i>
   </button>
   <div class="actions">
-    <a id="objectChallenges" href="/challenges#objects" title="Explore isolated pick tests on this machine">Object challenges ↗</a>
+    <a id="objectChallenges" hidden>Test grasp →</a>
     <a id="repo" href="https://github.com/CyberOrigin2077/CyberStudio" rel="noopener" title="The source of CyberStudio on GitHub">GitHub</a>
     <button id="filesToggle" type="button" hidden popovertarget="objectFiles" title="Downloads" aria-label="Downloads"><i data-icon="download"></i><span>Download</span><i data-icon="down"></i></button>
     <button id="help" title="Controls and shortcuts" aria-label="Controls and shortcuts" aria-haspopup="dialog"><i data-icon="keys"></i><span>Controls</span></button>
@@ -58,6 +59,7 @@
         <h1 id="heading">Objects</h1>
         <button id="material" type="button" aria-haspopup="dialog" aria-controls="materials" title="Explore materials"></button>
       </div>
+      <button id="browseCottage" aria-haspopup="dialog" aria-controls="catalog" title="Browse Christmas Cottage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 5.5 11H9l-5 7h16l-5-7h3.5L12 2ZM12 18v4"/></svg>Christmas Cottage</button>
       <div class="tabs captured" id="objectViews">
         <button id="inspect" aria-pressed="true"><i data-icon="cube"></i><span>3D view</span></button>
         <button id="simulate" hidden title="Explore the scene with a guided grasp. No score is recorded."><i data-icon="motion"></i>Simulation</button>
@@ -280,6 +282,12 @@
 </dialog>
 <dialog id="catalog" aria-labelledby="catalogTitle">
   <div class="guideTop"><h2 id="catalogTitle">Choose a model</h2><button id="closeCatalog" aria-label="Close object library"><i data-icon="x"></i></button></div>
+  <div id="collections">
+    <button data-set="all" aria-pressed="true">All objects</button>
+    <button data-set="models" aria-pressed="false">Physics models</button>
+    <button data-set="cottage" aria-pressed="false">Christmas Cottage</button>
+    <select id="cottageCategory" aria-label="All categories" hidden><option value="">All categories</option></select>
+  </div>
   <div class="searchField"><i data-icon="search"></i><input id="filter" type="search" autocomplete="off" placeholder="Search by object or material" aria-label="Search objects"><output id="matches" for="filter"></output></div>
   <button id="catalogStudies" hidden aria-haspopup="dialog" aria-controls="studies">
     <i data-icon="motion"></i> <span>Interaction studies</span><span id="studySamples" aria-hidden="true"></span><output id="studyMatches" for="filter"></output><i data-icon="next"></i>

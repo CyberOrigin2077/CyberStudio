@@ -76,11 +76,15 @@ class DescriptionTests(unittest.TestCase):
         self.assertLess(a["min"], a["official"])
         passing = next(r for r in c["runs"] if r["verdict"]["ok"])
         cell, before = passing["cell"], copy.deepcopy(passing["cell"])
-        self.assertLess(10.0, cell["final_xy_mm"])
-        self.assertLess(cell["final_xy_mm"], 20.0)
+        self.assertEqual(cell["final_xy_mm"], 3.9)
+        self.assertTrue(challenge.judge(cell, checks, 10.0)["ok"])
         self.assertEqual(challenge.judge(cell, checks, a["official"]), challenge.judge(cell, checks))
         self.assertTrue(challenge.judge(cell, checks, 20.0)["ok"])
-        strict = challenge.judge(cell, checks, 10.0)
+        # A separate boundary fixture lies between the 10 mm and 20 mm circles.
+        fixture = dict(cell, final_xy_mm=12.0)
+        self.assertTrue(challenge.judge(fixture, checks, 40.0)["ok"])
+        self.assertTrue(challenge.judge(fixture, checks, 20.0)["ok"])
+        strict = challenge.judge(fixture, checks, 10.0)
         self.assertEqual((strict["lifted"], strict["carried"], strict["placed"], strict["ok"]), (True, True, False, False))
         self.assertEqual(cell, before)
         self.assertTrue(passing["verdict"]["ok"])   # the verdict of the level is not rewritten
@@ -118,7 +122,7 @@ class ReferenceTests(unittest.TestCase):
         full = self.level.fingerprint()
         other = ("0" if full[0] != "0" else "1") + full[1:]
         cases = {
-            "": "format", "pinch": "format", "pinch-2": "format", "Pinch-2-1": "format", "pinch-2-1@xyz": "format", "pinch-2-1@abc": "format", "../pinch-2-1": "format",
+            "": "format", "pinch": "format", "pinch-2": "format", "Pinch-0-8": "format", "pinch-2-5@xyz": "format", "pinch-2-5@abc": "format", "../pinch-2-5": "format",
             "nolevel-2-1": "level",
             "pinch-99-1": "cell", "pinch-2-99": "cell", "pinch-0-0": "cell",
             f"{self.default}@{other[:12]}": "version", f"{self.default}@{other}": "version", f"{self.default}@{full[:12]}{'0' if full[12] != '0' else '1'}": "version",   # the first digits alone are not enough
@@ -159,9 +163,9 @@ class ScreenTests(unittest.TestCase):
     def test_the_first_screen_asks_one_question_and_keeps_the_pipeline_one_link_away(self):
         with urllib.request.urlopen(self.base + "/", timeout=20) as res:
             home = res.read().decode("utf-8")
-        self.assertIn('id="to-try" href="/try?c=pinch-2-1&amp;run=reference"', home)
+        self.assertIn('id="to-try" href="/try?run=reference"', home)
         self.assertIn("From human motion to robot skills", home)
-        with urllib.request.urlopen(self.base + "/try?c=pinch-2-1&run=reference", timeout=20) as res:
+        with urllib.request.urlopen(self.base + "/try?c=pinch-2-5&run=reference", timeout=20) as res:
             page = res.read().decode("utf-8")
         self.assertIn('id="trial-template"', page)
         self.assertEqual(page.count('id="question"'), 1)
@@ -183,8 +187,8 @@ class ScreenTests(unittest.TestCase):
                 self.assertIn("Try another grip", script)
             if name == "physics-try":
                 self.assertIn("Challenge.list()", script)
-                self.assertIn("Lift the red piece, keep it steady and set it inside the circle.", script)
-        status, trial = _env.http_json(self.base + "/api/play/challenge?c=pinch-2-1")
+                self.assertIn("Lift the Christmas tree base and set it down inside the circle.", script)
+        status, trial = _env.http_json(self.base + "/api/play/challenge?c=pinch-2-5")
         self.assertEqual((status, trial["question"]), (200, "Can you get this piece inside the circle?"))
 
     def test_the_app_answers_with_the_challenges_and_refuses_what_it_cannot_open(self):
@@ -376,7 +380,7 @@ class ChatTests(unittest.TestCase):
 
     def test_a_carried_challenge_is_named_and_nothing_is_run(self):
         before = self.ws.load_state()
-        for message in ("try the other grip on this piece", "play this challenge", "can you get the piece inside the circle?", f"run {self.ref}", "practice pinch-2-1 overnight"):
+        for message in ("try the other grip on this piece", "play this challenge", "can you get the piece inside the circle?", f"run {self.ref}", "practice pinch-2-5 overnight"):
             out = self.ask(self.ws, message, challenge=self.ref)
             self.assertEqual(out["action"], {"type": "unsupported", "task": "physics_level", "challenge": self.ref, "play": f"/play?c={self.ref}"}, message)
             self.assertIn("Nothing was run.", out["reply"])
@@ -386,14 +390,14 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(self.ws.load_state()["chat_log"][-1]["text"], out["reply"])   # the answer is in the chat, where it was asked
 
     def test_a_challenge_named_in_the_message_needs_no_carried_one(self):
-        out = self.ask(self.ws, "open pinch-2-1 please")
+        out = self.ask(self.ws, "open pinch-2-5 please")
         self.assertEqual((out["action"]["type"], out["action"]["challenge"]), ("unsupported", self.ref))
         out = self.ask(self.ws, "play the physics level")
         self.assertEqual((out["action"]["type"], out["action"]["challenge"], out["action"]["play"]), ("unsupported", None, "/play"))
 
     def test_a_challenge_this_copy_cannot_open_is_said_as_it_is(self):
         before = self.ws.load_state()
-        out = self.ask(self.ws, "try another grip", challenge="pinch-2-1@00000000")
+        out = self.ask(self.ws, "try another grip", challenge="pinch-2-5@00000000")
         self.assertEqual((out["action"]["type"], out["action"]["challenge"]), ("unsupported", None))
         self.assertIn("cannot be opened here", out["reply"])
         self.assertIn("version", out["reply"])

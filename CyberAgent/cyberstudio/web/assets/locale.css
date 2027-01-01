@@ -128,3 +128,12 @@ body .motion-switch button{white-space:normal!important;line-height:1.4}
 html[lang=zh-CN] #motion-switch button{font-size:12.5px;white-space:normal!important;text-wrap:balance}
 @media(max-width:470px){html[lang=zh-CN] #motion-switch button{font-size:11.5px}}
 #board-target{color:var(--ink-2)}
+@media(max-width:620px){
+ header.top:has(.studio-language) .stages{justify-content:space-between;gap:1px;flex-wrap:wrap;overflow:visible}
+ header.top:has(.studio-language) .stages .sep{display:none}
+ header.top:has(.studio-language) .stages a,header.top:has(.studio-language) .stages .soon{padding-inline:5px;gap:4px;font-size:12px}
+}
+@media(max-width:468px){
+ header.top:has(.studio-language) .stages a,header.top:has(.studio-language) .stages .soon{font-size:11px;padding-inline:3px}
+ header.top:has(.studio-language) .stages i,header.top:has(.studio-language) .stages .pair .x{display:none}
+}

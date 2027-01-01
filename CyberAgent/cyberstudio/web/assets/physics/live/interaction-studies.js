@@ -376,13 +376,15 @@
   $('studyBundle').lastChild.textContent=' Download 26 models';
   download($('studyBundle'), data.download);
   ($('filesToggle') || $('help')).before(opener);
+  window.StudioLocale?.register({enToZh:{'Interaction studies':'交互案例','3D studies':'交互案例'}});
   opener.querySelector('span').textContent='3D studies';
   $('studiesTitle').textContent='Interactive models';
   opener.querySelector('sup').textContent = items.length;
   opener.hidden = false;
   opener.onclick = () => browse();
   function catalogCount() {
-    const hits = matches($('filter').value);
+    const all = document.querySelector('#collections [aria-pressed=true]')?.dataset.set === 'all';
+    const hits = all ? matches($('filter').value) : [];
     $('studyMatches').textContent = hits.length;
     $('catalogStudies').hidden = !hits.length;
     $('studySamples').replaceChildren(...hits.slice(0, 3).map(item => picture(item, true)));
@@ -403,51 +405,10 @@
       $('catalogStudies').click();
     }
   });
-  // Mount the measured configurations alongside the existing scene models.
-  // The studio catalog is asynchronous and may finish after the study manifest.
-  function extendCatalog(){
-    const rail=$('objects'),gallery=$('gallery');
-    if(!gallery.querySelector('a[data-object]')||!rail.querySelector('a[data-object]'))return false;
-    for(const box of [rail,gallery])for(const [i,item] of items.entries()){
-      const a=make('a'),wrap=make('span'),img=new Image(96,96),text=make('div');
-      a.href=linkTo(item.id);a.dataset.study=item.id;a.dataset.search=keywords[i];a.title=item.title;
-      a.setAttribute('aria-label',item.title);img.src=item.thumb||item.preview;img.loading='lazy';img.alt='';
-      wrap.append(img);text.append(make('strong',item.title));
-      if(box===gallery)text.append(make('small',item.category+' · 3D'));
-      a.append(wrap,text);
-      a.onclick=e=>{
-        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-        e.preventDefault();if(catalog.open)catalog.close();browse('',item.id);
-      };
-      box.append(a);
-    }
-    const count=gallery.children.length;
-    $('total').textContent=count;
-    const updateSequence=()=>{
-      const entry=gallery.querySelector('a[aria-current=true]');
-      const i=Array.from(gallery.children).indexOf(entry);
-      const seq=$('sequence');
-      if(i>=0)seq.textContent=String(i+1).padStart(2,'0')+' / '+count;
-      for(const id of ['wholeLibrary','all']){
-        const label=$(id)?.querySelector('span');
-        if(label&&label.textContent.startsWith('All '))label.textContent='Base collection · '+(count-items.length);
-      }
-    };
-    new MutationObserver(updateSequence).observe(gallery,{attributes:true,subtree:true,attributeFilter:['aria-current']});
-    updateSequence();
-    function tally(){
-      const n=Array.from(gallery.children).filter(a=>!a.hidden).length;
-      $('matches').textContent=n+' / '+count;
-    }
-    $('filter').addEventListener('input',tally);
-    catalog.addEventListener('toggle',tally);
-    $('catalogButton').addEventListener('click',()=>queueMicrotask(tally));tally();
-    return true;
-  }
-  if(!extendCatalog()){
-    const ready=new MutationObserver(()=>{if(extendCatalog())ready.disconnect()});
-    ready.observe($('gallery'),{childList:true});
-  }
+  // Studies are configurations, not extra object IDs. They have a dedicated
+  // viewer, search and downloads; keep the base and cottage rails object-only.
+  catalog.addEventListener('toggle', () => { if (catalog.open) catalogCount(); });
+  $('collections').addEventListener('click', () => queueMicrotask(catalogCount));
   if (catalog.open) catalogCount();
   if (requested()) browse('', requested());
   addEventListener('popstate', () => {

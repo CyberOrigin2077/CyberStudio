@@ -33,23 +33,28 @@
   "scenes": [
     {
       "id": "craft",
-      "name": "Festive craft table",
+      "name": "Christmas Cottage",
       "recordings": 1,
       "recording": "F501",
-      "summary": "Unboxing and assembling a small Christmas tree at a round table: boxes, loose parts, glue.",
+      "summary": "Follow the wearer from the sideboard to the dining table as they light candles, pull out a chair, open a gift box, assemble a miniature tree and pass a bottle between hands.",
       "tasks": [
-        "open a gift box",
-        "take small parts out",
-        "assemble",
-        "glue parts",
-        "tidy up"
+        "Answer the phone",
+        "Light candles",
+        "Pull out a chair",
+        "Carry and open gift boxes",
+        "Assemble a miniature Christmas tree",
+        "Pass the wine bottle"
       ],
       "objects": [
-        "gift boxes",
-        "small rigid parts",
-        "glue gun",
-        "bottle",
-        "lighter"
+        "Telephone",
+        "Candles",
+        "Long lighter",
+        "Chair",
+        "Gift boxes",
+        "Glue gun",
+        "Tree decoration",
+        "Wine bottle",
+        "Cake"
       ],
       "touch": "Short pinches with two or three pads on small parts, and long whole-hand holds on boxes.",
       "sim": "Living-room scene, and the digital twin of the table for the chained episode",

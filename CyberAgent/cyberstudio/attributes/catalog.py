@@ -34,7 +34,7 @@ LIMITS = [
     ["Sixteen objects, all from the scenes of the package.", "No other object data is in yet."],
 ]
 # The files that decide a number of the matrix. A change to any of them changes the fingerprint.
-_CODE = ("spec.py", "scene.py", "shapes.py", "grasp.py", "matrix.py")
+_CODE = ("spec.py", "scene.py", "shapes.py", "grasp.py", "matrix.py", "library.py", "picking.py")
 _FINGERPRINT: Optional[str] = None
 
 

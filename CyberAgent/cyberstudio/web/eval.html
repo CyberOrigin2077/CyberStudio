@@ -181,6 +181,7 @@ function paint() {
     s.second ? el('p', { class:'cap', text:'Also tracked · ' + s.second.object + ' ' + mm(s.second.error_peak_mm) + ' mm, no threshold.' }) : null,
     el('a', { class:'btn btn-primary btn-lg action-link', href:'/mimic#step-' + s.n, text:'View training record →' }),
     el('div', { class:'transition' }, [
+      el('div',{class:'cap',style:'margin-bottom:5px;color:var(--ink-3)',text:'Continuous test · separate from this replay'}),
       el('b', { text:next ? 'To step ' + next.n + ' · ' + (s.runs_on ? 'No reset' : 'Reset needed') : 'End of the recording' }),
       el('p', { class:'say', text:s.break ? s.break.charAt(0).toUpperCase() + s.break.slice(1) + '.' : run ? 'Steps ' + run.steps[0] + '–' + run.steps[1] + ' ran continuously.' : 'This step ran separately.' })]),
     s.note || s.review ? fold(s.review ? 'Run notes and agent review' : 'Run notes', [
@@ -260,7 +261,7 @@ addEventListener('keydown', e => {
 new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); plot.width = Math.round(plot.clientWidth * r); plot.height = Math.round(plot.clientHeight * r); draw(); }).observe(plot);
 
 const reach = el('div', { class: 'seg', id: 'reach', title: 'Play clips in order or loop the current step' }, [
-  el('button', { type: 'button', 'data-reach': 'all', text: 'Play in order' }), el('button', { type: 'button', 'data-reach': 'one', text: 'Loop step' })]);
+  el('button', { type: 'button', 'data-reach': 'all', text: 'Play separate clips in order' }), el('button', { type: 'button', 'data-reach': 'one', text: 'Loop step' })]);
 reach.querySelectorAll('button').forEach(b => b.onclick = () => { setThrough(b.dataset.reach === 'all'); if (step) paint(); });
 Flow.header('mimic', { kind: 'stage' }, { view: 'chain', tools: [reach] });
 const status = Flow.status('Loading hand replays…', []);

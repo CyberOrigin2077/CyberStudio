@@ -9,7 +9,8 @@ CyberDex hand in one scene, on one clock.
                       once per set of contact parameters, with the contact point and force of each site.
   the piece           its collision hull, where the recording has it and where each replay has it.
 
-Written next to the recording bundle as `scribe-twin.json` (header) and `scribe-twin.bin` (arrays).
+Historical export in tools/pipeline/out/archive-twin. The live Pinch views use tools/play/wuji_twin.py.
+The archive contains `scribe-twin.json` (header) and `scribe-twin.bin` (arrays).
 
     python twin.py            # rebuilds the twin of the default episode from the files already written by run.py
 """
@@ -253,7 +254,10 @@ def build(surface: f501.Surface, rt, scene: dict, env: simenv.HandObjectEnv, tou
     return doc, bytes(blob.raw)
 
 
-def write(surface, rt, scene, env, touch, scenarios, out: Path = f501.BUNDLE) -> dict:
+def write(surface, rt, scene, env, touch, scenarios, out: Path = Path(__file__).resolve().parent / "out" / "archive-twin") -> dict:
+    if out.resolve() == f501.BUNDLE.resolve():
+        raise ValueError("The current Pinch renderer uses tools/play/wuji_twin.py.")
+    out.mkdir(parents=True, exist_ok=True)
     doc, raw = build(surface, rt, scene, env, touch, scenarios)
     (out / doc["bin"]).write_bytes(raw)
     (out / "scribe-twin.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")

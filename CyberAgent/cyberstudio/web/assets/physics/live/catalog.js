@@ -2,54 +2,7 @@
 window.objectIndex = async () => {
   const $=id=>document.getElementById(id), base='/assets/physics/live/';
   const original=base+'library/', parts=base+'entries/', kitchen=base+'kitchen/';
-  const registry=[
-    // URL, label, short label, source body, kitchen archive.
-    ['soy-sauce', 'Soy sauce bottle', 'Soy sauce', 'soy16', true],
-    ['pump-sprayer', 'Pump sprayer', 'Sprayer', 'sprayer16', true],
-    ['water-bowl', 'Water bowl', 'Water bowl', 'waterbowl16', true],
-    ['cooking-wine', 'Cooking wine · wok pour', 'Wok pour', 'cooking16', true],
-    ['wok', 'Ceramic wok', 'Wok', 'pan16', true],
-    ['glass-lid', 'Glass lid', 'Glass lid', 'panlid16', true],
-    ['nesting-bowl', 'Nesting bowl', 'Nesting bowl', 'bowl16', true],
-    ['saucer', 'Sunflower saucer', 'Saucer', 'dish16', true],
-    ['funnel', 'Inverted funnel', 'Funnel', 'funnel16', true],
-    ['bamboo-board', 'Bamboo cutting board', 'Cutting board', 'board16', true],
-    ['ivory-chopstick', 'Ivory chopstick', 'Ivory stick', 'chopstick16', true],
-    ['serving-plate', 'Fiber serving plate', 'Serving plate', 'plate16', true],
-    ['biscuit', 'Cocoa biscuit', 'Biscuit', 'cookie16', true],
-    ['wok-spatula', 'Wok spatula', 'Wok spatula', 'spatula16', true],
-    ['plum','Plum wine bottle','Plum wine'],
-    ['cooking','Cooking wine bottle','Cooking wine'],
-    ['bottle','Insulated bottle','Insulated'],
-    ['pet-bottle','PET water bottle','PET bottle','bottle'],
-    ['bottle-cap','Bottle cap','Bottle cap','cap'],
-    ['flask','Travel flask','Flask','flask'],
-    ['flask-lid','Flask lid','Flask lid','closure'],
-    ['flip-cover','Flip cover','Flip cover','protector'],
-    ['straw','Drinking straw','Straw','tube'],
-    ['water-dispenser','Water dispenser','Dispenser','dispenser'],
-    ['dispenser','Receiving carafe','Carafe'],
-    ['water-tray','Water tray','Water tray','tray'],
-    ['basin','Wash basin','Basin','basin'],
-    ['ladle','Water ladle','Ladle','ladle'],
-    ['spatula','Spatula','Spatula','spatula'],
-    ['plate','Dinner plate','Plate','plate'],
-    ['board','Bamboo board','Board'],
-    ['box','Lidded box','Lidded box'],
-    ['container','Lunch box base','Box base','container'],
-    ['lid','Lunch box lid','Box lid','lid'],
-    ['bowl','Open bowl','Bowl'],
-    ['tray','Open tray','Open tray'],
-    ['bread','Bread slice','Bread','bread'],
-    ['eggplant','Eggplant','Eggplant','eggplant'],
-    ['chopstick','Chopstick','Chopstick'],
-    ['phones','Earbud case','Earbuds'],
-    ['keys','Key set','Key set'],
-    ['key-ring','Key ring','Key ring','wire_ring'],
-    ['key-a','Key A','Key A','blade_a'],
-    ['key-b','Key B','Key B','blade_b'],
-    ['key-c','Key C','Key C','blade_c'],
-  ];
+  const registered=await (await fetch(base+'registry.json')).json();
   const old={pour:'water-dispenser',scoop:'ladle',onset:'flask',bottle:'pet-bottle',box:'container',key:'key-ring',
     bread:'bread',eggplant:'eggplant',plate:'plate',spatula:'spatula'};
   const read=async root=>{
@@ -58,17 +11,27 @@ window.objectIndex = async () => {
     return res.json();
   };
   const groups=await Promise.allSettled([read(original),read(parts),read(kitchen)]);
+  // New IDs are discovered from the same manifests as the local evaluator.
+  const known=new Set(registered.map(r=>r.source+'/'+r.id));
+  for(const [index,source] of ['library','entries','kitchen'].entries()){
+    for(const o of groups[index].value?.objects||[]){
+      if(!/^[a-zA-Z0-9_-]+$/.test(o.id)||known.has(source+'/'+o.id))continue;
+      const name=o.name||o.label||o.id;
+      registered.push({source,id:o.id,name,short:name,slug:source+'-'+o.id.replaceAll('_','-')});
+    }
+  }
+  const registry=registered.map(r=>[r.slug,r.name,r.short,r.source==='library'?null:r.id,r.source==='kitchen']);
   const items=new Map(), bySlug=new Map(), byBody=new Map();
   for(const [slug,name,short,body,newBatch] of registry){
     const source=groups[newBatch?2:body?1:0].value;
-    const record=source?.objects.find(o=>o.id===(body||slug));
+    const record=source?.objects.find(o=>o.id===(body||registered.find(r=>r.slug===slug)?.id));
     if(!record)continue;
     const key=newBatch?'kitchen-'+body:body?'part-'+body:'capture-'+slug,root=newBatch?kitchen:body?parts:original;
     const soft=['bread','eggplant'].includes(body);
-    const routes=record.scenes.map(id=>{
+    const routes=(record.scenes||[]).map(id=>{
       const take=source.scenes.find(t=>t.id===id);
-      if(newBatch)return {id,title:take.title,video:root+take.video,zip:root+take.download};
-      return {id,title:body?DexTasks.scenes[id][5]:take.title,
+      if(newBatch)return {id,title:take?.title||id,video:root+take?.video,zip:root+take?.download};
+      return {id,title:body?(DexTasks.scenes[id]?.[5]||id):take?.title||id,
         video:body?'/assets/physics/'+id+'.mp4':root+'video/'+id+'.mp4',
         zip:body?'/api/physics/objects?scene='+id:root+take.download};
     });
@@ -79,13 +42,26 @@ window.objectIndex = async () => {
     if(body)byBody.set(body,item);
   }
   if(!items.size)throw Error('No object archive available');
+  const modelCount=items.size;
+  const cottage=await import('/assets/physics/live/cottage/collection.js');
+  for(const entry of cottage.records){
+    items.set(entry.key,entry);bySlug.set(entry.slug,entry);
+  }
   const collection=groups[2].value?.library;
   const first=items.values().next().value;
+  let missing=false,cottageOnly=false,overview=false;
   function requested(){
     const q=new URLSearchParams(location.search),id=q.get('object'),scene=q.get('scene');
     const found=bySlug.get(id)||byBody.get(id)||byBody.get(q.get('body'))||bySlug.get(old[scene]);
+    cottageOnly=q.get('collection')==='cottage';
+    overview=cottageOnly&&!found?.cottage;
     const notice=$('routeNotice');
+    if(cottageOnly){
+      missing=false;notice.hidden=true;
+      return overview?cottage.records[0]:found;
+    }
     notice.hidden=!!found||(!id&&!scene&&!q.has('body'));
+    missing=!notice.hidden;
     if(!notice.hidden)notice.textContent='Object unavailable. Showing '+first.name+'. Choose another in Objects.';
     return found||first;
   }
@@ -95,9 +71,13 @@ window.objectIndex = async () => {
   $('total').textContent=items.size;
   function filter(){
     const terms=normal(input.value.trim()).split(/\s+/);
+    const set=document.querySelector('#collections [aria-pressed=true]').dataset.set;
+    const category=$('cottageCategory').value;
     let n=0;
     for(const a of grid.children){
-      a.hidden=!terms.every(word=>a.dataset.search.includes(word));
+      const item=bySlug.get(a.dataset.object);
+      a.hidden=(set==='cottage'&&!item.cottage)||(set==='models'&&!!item.cottage)||
+        (!!category&&category!==item.group)||!terms.every(word=>a.dataset.search.includes(word));
       if(!a.hidden)n++;
     }
     $('matches').textContent=n+' / '+items.size;
@@ -111,10 +91,14 @@ window.objectIndex = async () => {
       if(result){e.preventDefault();result.click();}
     }
   };
-  $('catalogButton').onclick=()=>{
-    input.value='';filter();dialog.showModal();
-    input.focus({preventScroll:true});
-    const link=grid.querySelector('[aria-current=true]');
+  const choose=cottage.categories(filter);
+  $('catalogButton').onclick=()=>browse(cottageOnly?'cottage':'all');
+  $('browseCottage').onclick=()=>browse('cottage');
+  function browse(scope){
+    input.value='';choose(scope);dialog.showModal();
+    if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+    else $('closeCatalog').focus({preventScroll:true});
+    const link=grid.querySelector('[aria-current=true]:not([hidden])');
     if(link)grid.scrollTop=Math.max(0,link.offsetTop-grid.clientHeight/2+link.clientHeight/2);
   };
   $('closeCatalog').onclick=()=>dialog.close();
@@ -123,6 +107,14 @@ window.objectIndex = async () => {
     if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
   });
   function mount(open){
+    // If the visitor dismisses the scene picker, open its first object.
+    dialog.addEventListener('close',()=>{
+      if(!overview)return;
+      const url=new URL(location.href);
+      url.searchParams.set('object',cottage.records[0].slug);
+      history.replaceState(history.state,'',url);
+      open();
+    });
     for(const entry of items.values()){
       for(const box of [rail,grid]){
         const link=document.createElement('a'),image=new Image(96,96),wrap=document.createElement('span');
@@ -130,22 +122,24 @@ window.objectIndex = async () => {
         link.href='?object='+entry.slug;
         link.dataset.object=entry.slug;
         link.setAttribute('aria-label',entry.name);link.title=entry.name;
+        if(entry.cottage){link.classList.add('cottageTile');image.loading='lazy';}
         image.src=entry.thumb;image.alt='';
         wrap.append(image);title.textContent=box===rail?entry.short:entry.name;text.append(title);
         if(box===grid){
           const kind=document.createElement('small');kind.textContent=entry.kind;text.append(kind);
-          const keywords=[entry.name,entry.short,entry.material,entry.kind,entry.slug,entry.label].filter(Boolean);
+          const keywords=[entry.name,entry.short,entry.material,entry.kind,entry.slug,entry.label,entry.zh,entry.group,entry.aliases,entry.cottage?'圣诞小屋 Christmas Cottage':''].filter(Boolean);
           link.dataset.search=normal([...keywords,...keywords.map(word=>window.StudioLocale?.t(word,'zh')||word)].join(' '));
         }
         link.append(wrap,text);
         link.onclick=e=>{
           if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
           e.preventDefault();if(dialog.open)dialog.close();
-          if(document.body.dataset.ready!=='error' && document.body.dataset.object===entry.slug)return;
+          if(document.body.dataset.ready!=='error' && document.body.dataset.object===entry.slug && !overview)return;
           const target=new URL(link.href);
           // Browsing objects should not silently exit the recording that was being watched.
-          if(new URLSearchParams(location.search).get('view')==='recording')target.searchParams.set('view','recording');
+          if(!entry.cottage&&new URLSearchParams(location.search).get('view')==='recording')target.searchParams.set('view','recording');
           history.pushState({},'',target.href);open();
+          if(innerWidth<=760)requestAnimationFrame(()=>document.scrollingElement.scrollTop=0);
         };
         box.append(link);
       }
@@ -157,23 +151,54 @@ window.objectIndex = async () => {
       if(before!==rail.scrollLeft)e.preventDefault();
     },{passive:false});
   }
+  // A scene without a match has no active object until a choice is made.
+  function markLinks(item){
+    const lang=new URLSearchParams(location.search).get('lang');
+    for(const nav of [rail,grid])for(const a of nav.children){
+      const entry=bySlug.get(a.dataset.object);
+      if(nav===rail)a.hidden=cottageOnly&&!entry.cottage;
+      a.href='?object='+entry.slug+(cottageOnly&&entry.cottage?'&collection=cottage':'')+
+        (cottageOnly&&lang?'&lang='+encodeURIComponent(lang):'');
+      a.setAttribute('aria-current',entry===item);
+    }
+  }
+  function openOverview(){
+    if(!overview)return false;
+    cottage.present(cottage.records[0]);
+    markLinks(null);
+    delete document.body.dataset.object;
+    $('heading').textContent='Christmas Cottage';
+    document.title='Christmas Cottage · Objects · CyberStudio';
+    document.body.dataset.ready='catalog';
+    browse('cottage');
+    return true;
+  }
   function mark(item){
-    for(const nav of [rail,grid])for(const a of nav.children)a.setAttribute('aria-current',a.dataset.object===item.slug);
-    const n=[...items.keys()].indexOf(item.key)+1;
-    $('sequence').textContent=String(n).padStart(2,'0')+' / '+items.size;
+    cottage.present(item);
+    markLinks(item);
+    const entries=cottageOnly?cottage.records:[...items.values()];
+    $('sequence').textContent=String(entries.indexOf(item)+1).padStart(2,'0')+' / '+entries.length;
     $('heading').textContent=item.name;
     $('material').textContent=item.material||'';
     $('category').textContent=item.kind;
     document.title=item.name+' · Objects · CyberStudio';
     document.body.dataset.object=item.slug;
-    const available=['bottle-cap','pet-bottle','spatula'].includes(item.slug);
     const challenge=$('objectChallenges');
-    challenge.href=available?'/challenges?object='+item.slug+'#objects':'/challenges#objects';
-    challenge.title=available?'Find the lift and hold test for '+item.name:'Explore three local lift and hold tests';
-    challenge.dataset.available=String(available);
+    challenge.hidden=!!item.cottage;
+    if(item.cottage){
+      challenge.removeAttribute('href');
+      return;
+    }
+    challenge.textContent=missing?'Choose another object':'Test grasp →';
+    challenge.href=missing?'#catalog':'/objects/challenge?object='+encodeURIComponent(item.slug);
+    challenge.onclick=missing?e=>{e.preventDefault();$('catalogButton').click()}:null;
   }
   function downloads(o,simulation=false){
     const zip=$(simulation?'object':'bundle'),all=$(simulation?'all':'wholeLibrary');
+    if(o.cottage){
+      $('mesh').href=o.mesh;
+      return;
+    }
     zip.href=o.root+o.package.download;
     if(!simulation){
       const blend=$('objectBlend');blend.hidden=!o.kitchen;
@@ -183,12 +208,12 @@ window.objectIndex = async () => {
     $(simulation?'objectSize':'archiveSize').textContent='ZIP · '+size(o.package.bytes);
     $(simulation?'simulationMesh':'mesh').href=o.mesh;
     $(simulation?'param':'params').href=o.root+o.parameters;
-    all.hidden=!collection?.bytes||items.size!==registry.length;
+    all.hidden=!collection?.bytes||modelCount!==registry.length;
     if(!all.hidden){
       all.href=kitchen+collection.download;
-      all.querySelector('span').textContent='All '+items.size+' objects';
+      all.querySelector('span').textContent='All '+modelCount+' objects';
       all.querySelector('small').textContent=size(collection.bytes);
     }
   }
-  return {items,byBody,mark,requested,mount,downloads};
+  return {items,cottage,byBody,mark,requested,openOverview,mount,downloads};
 };

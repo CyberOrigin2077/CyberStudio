@@ -59,7 +59,7 @@ class LevelEnv:
         self.obj_qadr = m.jnt_qposadr[m.joint("object_free").id]
         self.obj_dadr = m.jnt_dofadr[m.joint("object_free").id]
         self.obj_body = m.body("object").id
-        self.obj_geom = m.geom("object").id
+        self.obj_geoms = frozenset(int(g) for g in np.flatnonzero(m.geom_bodyid == self.obj_body))
         self.pin = m.equality("pin").id
         self.tip_sites = [m.site(f"{self.side}_finger{k}_tip").id for k in range(1, 6)]
         # The bodies of the hand in the order the replay page draws them, and the contact site each geom belongs to.
@@ -117,9 +117,9 @@ class LevelEnv:
         buf = np.zeros(6)
         for i in range(d.ncon):
             c = d.contact[i]
-            if c.geom1 == self.obj_geom:
+            if c.geom1 in self.obj_geoms:
                 s = self.geom_site[c.geom2]
-            elif c.geom2 == self.obj_geom:
+            elif c.geom2 in self.obj_geoms:
                 s = self.geom_site[c.geom1]
             else:
                 continue
@@ -180,9 +180,9 @@ class LevelEnv:
         buf = np.zeros(6)
         for i in range(d.ncon):
             c = d.contact[i]
-            if c.geom1 == self.obj_geom:
+            if c.geom1 in self.obj_geoms:
                 s, sign = self.geom_site[c.geom2], 1.0
-            elif c.geom2 == self.obj_geom:
+            elif c.geom2 in self.obj_geoms:
                 s, sign = self.geom_site[c.geom1], -1.0
             else:
                 continue

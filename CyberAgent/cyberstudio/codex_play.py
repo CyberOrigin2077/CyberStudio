@@ -21,12 +21,9 @@ def obj(properties):
     return dict(type='object',properties=properties,required=list(properties),additionalProperties=False)
 def array(items):
     return dict(type='array',items=items)
-class PolicySession(cx.Session):
-    instructions = (
-        "You author a sparse joint correction policy for one simulated three-finger Pinch task. "
-        "Use only the task measurements provided. No tools, files, shell, network, or explanations. "
-        "Return a new schedule of numeric corrections matching the schema. Never change evaluation or conditions.")
-    def __init__(self, level):
+class IsolatedSession(cx.Session):
+    """Common ephemeral app-server transport for numeric decisions and policy drafts."""
+    def __init__(self):
         path=cx.binary()
         if not path or os.environ.get('CYBERSTUDIO_AGENTS','').lower() in ('off','false','0','no'):
             raise ValueError('Local Codex is unavailable. Use the external agent setup.')
@@ -35,7 +32,6 @@ class PolicySession(cx.Session):
             raise ValueError('This Codex version has not been checked. Use the external agent setup.')
         super().__init__(path=path)
         self.approval='on-request' if self.version=='0.179.0' else 'untrusted'
-        self.schema=obj({'changes':array(obj({'step':{'type':'integer'}, 'joint':{'type':'string','enum':level.doc['control']['joints']},'delta':{'type':'number'}}))})
     def check_sources(self, sources):
         # New cli can report the user's own global AGENTS preferences even in an empty directory.
         return self.version=='0.179.0' and all(isinstance(x,str) and Path(x).resolve()==(cx.home()/'AGENTS.md').resolve() for x in sources)
@@ -45,6 +41,15 @@ class PolicySession(cx.Session):
             args=[a.replace('approval_policy="untrusted"','approval_policy="on-request"') for a in args]
             args+=['--disable','multi_agent_v2','--disable','external_agent_memory_import','--disable','request_permissions_tool','--disable','mcp_connection_sharing']
         return args
+
+class PolicySession(IsolatedSession):
+    instructions = (
+        "You author a sparse joint correction policy for one simulated three-finger Pinch task. "
+        "Use only the task measurements provided. No tools, files, shell, network, or explanations. "
+        "Return a new schedule of numeric corrections matching the schema. Never change evaluation or conditions.")
+    def __init__(self, level):
+        super().__init__()
+        self.schema=obj({'changes':array(obj({'step':{'type':'integer'}, 'joint':{'type':'string','enum':level.doc['control']['joints']},'delta':{'type':'number'}}))})
 
 def probe():
     session=None

@@ -44,7 +44,7 @@ INSTRUCTIONS = (
     "(export_real_eval) is a local file and a request, never a result, and it is sent nowhere. Arena season 0 tests the pipeline and has no ranking weight. "
     "'agent_model' and 'author' are recorded as declared, not checked. Start with adopt_body, then practice_skill, "
     "then get_morning_report. open_workspace gives the user a 3D page to watch. "
-    "The physics level is the one place with contact physics: get_physics_level, then run_physics_policy with a "
+    "For Pinch use get_physics_level, then run_physics_policy with a "
     "policy you wrote as data. Its numbers are CPU physics rollouts of one recorded grasp: report them as evidence "
     "'physics_rollout', a simulation result, and say that the score is on public starts. "
     "record_physics_clip writes a short video of one rollout that you can send to the person you work for: send its "
@@ -55,9 +55,15 @@ INSTRUCTIONS = (
     "keep_physics_version acts only on their say. explain_physics_run says which check fails first and where: its "
     "causes are guesses, so say them as guesses, and say 'not available' for what it lists as unavailable. "
     "pack_physics_challenge and export_real_eval write a file on this machine: say exported, never sent. "
+    "Use get_bench_challenge and get_bench_board for the local object challenges and CyberHand-Bench. "
+    "run_object_grasp tests one allowed object grasp on 20 simulated conditions. Agree on a budget first. "
+    "Only report a score after a complete evaluation. A demonstration or practice trial has no rank. "
     "For past results, use list_experiments and then get_experiment with an exact name from the list. "
     "Summarize the task and recorded outcome for the person. Keep internal IDs for technical follow-up."
 )
+
+from cyberstudio.attributes import library as _grasp_library
+BENCH_TASKS = (*_grasp_library.ITEMS, "A1", "A2", "A3", "A4", "A5", "all")
 
 TOOLS_SCHEMA = [
     {
@@ -252,7 +258,7 @@ TOOLS_SCHEMA = [
             "properties": {
                 "policy": {"type": "object", "description": "A cyberstudio.policy/v1 document. Omit to score the reference alone."},
                 "run": {"type": "string", "description": "Instead of 'policy': the id of an earlier run on this machine, to score it again."},
-                "challenge": {"type": "string", "description": "Optional. The challenge this score is for, for example pinch-2-1. The answer then names that cell, and the attempt is filed under the challenge."},
+                "challenge": {"type": "string", "description": "Optional. The challenge this score is for, for example pinch-2-5. The answer then names that cell, and the attempt is filed under the challenge."},
                 "body": {"type": "string", "description": "Optional. The body this attempt belongs to. An attempt needs none."},
                 "agent_model": {"type": "string", "description": "The model you are, as you would name it to a user. Recorded on the certificate as declared; it does not change the run."},
                 "level": {"type": "string", "default": "pinch"},
@@ -279,7 +285,7 @@ TOOLS_SCHEMA = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1 or pinch-2-1@0123456789ab."},
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-5 or pinch-2-5@0123456789ab."},
                 "rollouts": {"type": "integer", "minimum": 168, "maximum": 3000, "description": "The budget in simulations that the person allowed. At least 168 in the cell of the goal, 200 on the grid."},
                 "mode": {"type": "string", "enum": ["cell", "grid"], "description": "Optional. What the search climbs: 'cell' (the cell of the goal, one simulation for each candidate, the wrist at the release only) or 'grid' (the whole grid). Default: 'cell' when 'circle_mm' is smaller than the level's own circle, else 'grid'."},
                 "candidates": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Optional. Stop after this many candidates."},
@@ -324,7 +330,7 @@ TOOLS_SCHEMA = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-5."},
                 "run": {"type": "string", "description": "Optional. 'reference', the id of a run on this machine, or the name of an example that ships with the level. Default: the version that is kept."},
                 "circle_mm": {"type": "number", "description": "Optional. Judge under a smaller target circle than the level's own, 5 to 40 mm. Nothing is simulated for it."},
                 "level": {"type": "string", "default": "pinch"},
@@ -338,7 +344,7 @@ TOOLS_SCHEMA = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-5."},
                 "action": {"type": "string", "enum": ["keep", "undo"], "default": "keep"},
                 "run": {"type": "string", "description": "With keep: the run to keep. Default: the best version of the last finished task on this challenge."},
                 "body": {"type": "string", "description": "Optional. The body the kept version belongs to. A challenge needs none."},
@@ -354,7 +360,7 @@ TOOLS_SCHEMA = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-1."},
+                "challenge": {"type": "string", "description": "The challenge, for example pinch-2-5."},
                 "run": {"type": "string", "description": "Optional. 'reference', the id of a run on this machine, or the name of an example that ships with the level. Default: the version that is kept."},
                 "circle_mm": {"type": "number", "description": "Optional. A smaller target circle than the level's own, 5 to 40 mm."},
                 "agent_model": {"type": "string", "description": "The model you are. Recorded as declared."},
@@ -421,6 +427,43 @@ TOOLS_SCHEMA = [
         },
     },
     {
+        "name": "get_bench_challenge",
+        "description": "Read a local object task or a CyberHand-Bench task, its rules, controls, readiness and page. "
+                       "When configured, includes local CLI instructions for the known-layout challenge. Starts no job.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False, "required": ["task"],
+            "properties": {"task": {"type": "string", "enum": list(BENCH_TASKS)}},
+        },
+    },
+    {
+        "name": "run_object_grasp",
+        "description": "Run one allowed grasp on 20 local MuJoCo conditions, save the experiment and return its "
+                       "measurements and page. Choose an attribute and pair from get_bench_challenge. "
+                       "The object must admit the starting grasp. This never calls a model or submits a score.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["object", "attribute", "depth_mm", "squeeze_mm"],
+            "properties": {
+                "object": {"type": "string", "enum": list(_grasp_library.ITEMS)},
+                "attribute": {"type": "string", "description": "An allowed grasp ID for this object."},
+                "depth_mm": {"type": "integer", "description": "Reach depth in whole millimetres."},
+                "squeeze_mm": {"type": "integer", "description": "Closure on each side in whole millimetres."},
+            },
+        },
+    },
+    {
+        "name": "get_bench_board",
+        "description": "Read one local leaderboard and progress for a selected task. "
+                       "Use all for the combined five-task CyberHand-Bench board. This tool never evaluates a policy.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False, "required": ["task"],
+            "properties": {
+                "task": {"type": "string", "enum": list(BENCH_TASKS)},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            },
+        },
+    },
+    {
         "name": "list_experiments",
         "description": "Find local experiment records by task or search text. Returns schema, count and items. "
                        "Use the exact name in an item to call get_experiment. Reads saved data without starting a model or simulation.",
@@ -428,7 +471,7 @@ TOOLS_SCHEMA = [
             "type": "object",
             "additionalProperties": False,
             "properties": {
-                "task": {"type": "string", "maxLength": 128, "description": "Filter by task, for example Pinch."},
+                "task": {"type": "string", "maxLength": 128, "description": "Filter by Pinch, Objects, a supported object slug, CyberHand-Bench, A1 through A5 or all."},
                 "q": {"type": "string", "maxLength": 128, "description": "Search text for the experiment index."},
                 "limit": {"type": "integer", "default": 20, "minimum": 1, "maximum": 100, "description": "Maximum number of items to return."},
             },
@@ -452,7 +495,8 @@ TOOLS_SCHEMA = [
 # What each tool does to the machine, for apps that ask their user before a tool that changes something.
 # Read-only means the call writes nothing at all; a tool that only reads a body still creates that body on first use,
 # so it is not listed. No tool deletes anything or writes outside the CyberStudio home folder.
-EXPERIMENT_TOOLS = ("list_experiments", "get_experiment")
+BENCH_TOOLS = ("get_bench_challenge", "get_bench_board")
+EXPERIMENT_TOOLS = ("list_experiments", "get_experiment") + BENCH_TOOLS
 READ_ONLY_TOOLS = ("list_cyberhub_skills", "plan_physics_training", "get_arena", "get_physics_level", "explain_physics_run") + EXPERIMENT_TOOLS
 OPEN_WORLD_TOOLS = ("send_morning_report",)   # sends a Feishu message through lark-cli
 for _tool in TOOLS_SCHEMA:
@@ -655,6 +699,118 @@ def _physics_tool(name: str, args: Dict[str, Any], client: Mapping[str, str], wo
     return out
 
 
+def _run_object_grasp(args: Dict[str, Any], client: Mapping[str, str], workspace_url: Optional[str]) -> Dict[str, Any]:
+    """Score one discrete candidate. The local judge owns starts, budget, metrics and receipts."""
+    from cyberstudio import experiment_names, experiment_records, object_trial
+
+    if not isinstance(args, dict) or set(args) != {"object", "attribute", "depth_mm", "squeeze_mm"}:
+        raise ValueError("Supply only object, attribute, depth_mm and squeeze_mm.")
+    slug = args["object"]
+    if not isinstance(slug, str) or slug not in object_trial.OBJECTS:
+        raise ValueError("Choose an object available in the grasp library.")
+    if not isinstance(args["attribute"], str) or not any(
+            a["id"] == args["attribute"] for a in object_trial._grasp_options(slug)):
+        raise ValueError("Choose one grasp listed by get_bench_challenge for this object.")
+    pair = args["depth_mm"], args["squeeze_mm"]
+    if any(type(x) is not int for x in pair) or pair not in object_trial.SETTINGS:
+        raise ValueError("Choose one listed pair of integer depth_mm and squeeze_mm.")
+    # The handshaking client's identity is a declaration, never proof that a particular model ran.
+    actor = {"via": "mcp", "declared": True, "client": str(client.get("name") or "MCP")[:100],
+             "client_version": str(client.get("version") or "")[:60]}
+    data = object_trial.handle({}, dict(args, action="score"))
+    data = experiment_names.decorate_objects(data, mcp_agent=actor)
+    result = data["result"]
+    with experiment_records._lock:
+        experiment_records.store_object_trial(result, data["board"])
+    name = result["experiment_name"]
+    page = f"/objects/challenge?object={slug}&experiment={name}"
+    return {"object": slug, "evidence": "simulation", "agent": actor,
+            "experiment_name": name, "run": result["run"], "score": result["score"],
+            "result": result, "open": (workspace_url or "").rstrip("/") + page, "submitted": False}
+
+
+def _bench_tool(name: str, args: Dict[str, Any], workspace_url: Optional[str]) -> Dict[str, Any]:
+    """Read the selected local task. Never run a model, interpreter, evaluator or workspace."""
+    from cyberstudio import handboard as hb, object_trial
+    from cyberstudio.paths import HOME
+
+    listing = name == "get_bench_board"
+    if not isinstance(args, dict) or set(args) - ({"task", "limit"} if listing else {"task"}):
+        raise ValueError("Pass task and, for the board only, an optional limit.")
+    task = args.get("task")
+    if not isinstance(task, str) or task not in BENCH_TASKS:
+        raise ValueError("Choose " + ", ".join(BENCH_TASKS) + ".")
+    limit = args.get("limit", 20)
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("Limit must be 1 to 100.")
+    base = (workspace_url or "").rstrip("/")
+    out = {"task": task, "evidence": "simulation", "local": True}
+    if task in object_trial.OBJECTS:
+        data = object_trial.handle({"object": [task]})
+        out.update(collection="Objects", open=base + "/objects/challenge?object=" + task,
+                   ready=data["physics_available"] and data.get("available",True), protocol=data.get("protocol",data["schema"]), hand=data.get("hand"), version=data["version"],
+                   rules=data["rules"], title=data["name"])
+        if not out["ready"]:
+            out["reason"] = data.get("reason_en") or data["physics_missing"]
+        if listing:
+            from cyberstudio import experiment_records
+            ids = experiment_records.object_experiment_names(task)
+            rows = [dict(row, experiment_name=ids.get(row["run"])) for row in data["board"][:limit]]
+            out.update(count=len(data["board"]), rows=rows)
+        else:
+            out.update(attributes=data["attributes"], settings=data["settings"],
+                       example={k:v for k,v in data["example"].items() if k != "action"},
+                       api=base + "/api/object-trial",
+                       next="Pass the four example fields to run_object_grasp with an allowed grasp and pair. "
+                            "A run evaluates 20 conditions. Entry is a separate decision on the local page.")
+        return out
+
+    cfg = hb.config(HOME)
+    ready, _, reason = hb.readiness(cfg, task)
+    target = "A1&board=all" if task == "all" else task
+    out.update(collection="CyberHand-Bench", open=base + "/challenges?task=" + target + "#mimic",
+               ready=ready, protocol=hb.PROTOCOL, split=hb.SPLIT, revision=hb.VERSION,
+               expected=300 if task == "all" else 60,
+               rules="Known layouts. A success requires all timed checks. Exact demonstration replays earn "
+                     "no credit. Score is the eligible success percentage, with equal weight per task. "
+                     "Practice and incomplete runs are unranked.")
+    if not ready:
+        out["reason"] = reason
+    if listing:
+        current = hb.board(task, HOME)
+        out.update(count=len(current["rows"]), recent_count=len(current["recent"]))
+        for key in ("rows", "recent"):
+            out[key] = []
+            for row in current[key][:limit]:
+                result = {k: v for k, v in row.items() if not k.startswith("resume_prompt")}
+                result["experiment_name"] = row["report"].split("run=")[-1]
+                out[key].append(result)
+        return out
+
+    out["source"] = f"https://huggingface.co/datasets/4agi/CyberHand-Bench/blob/{hb.VERSION}/evaluation/PROTOCOL.md"
+    out["actions"] = {"width": 74, "kind": "Absolute MuJoCo ctrl vectors", "transport": "JSON Lines"}
+    if not ready:
+        return out
+    metadata = Path(cfg["evaluation"]).parent / "metadata" / "evaluation.json"
+    if metadata.is_file():
+        doc = hb.load(metadata)
+        if doc["protocol"] != hb.PROTOCOL or doc["split"] != hb.SPLIT:
+            raise ValueError("Evaluator metadata mismatch")
+        fields = "name cases mujoco dt_s max_action_steps qpos qvel task_state previous_normal_N example".split()
+        out["tasks"] = {key: {f: row[f] for f in fields if f in row}
+                        for key, row in doc["tasks"].items() if key == task or task == "all"}
+    cli = ["python3", "-B", str(hb.CLI), "--home", str(HOME)]
+    out["cli_argv"] = {
+        "prepare": cli + ["init", task],
+        "practice": cli + ["try", task, "--policy", "<policy.py>"],
+        "enter": cli + ["enter", task, "--policy", "<policy.py>", "--name", "Codex", "--background"],
+        "progress": cli + ["board", task],
+    }
+    out["next"] = ("These are argument lists for the local user. Replace <policy.py> with the generated file "
+                   "after implementing act(obs). Agree the budget and obtain permission before starting a run or entry.")
+    return out
+
+
 def _experiment_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     """Query the local index only. An experiment name must never be treated as a workspace or a path."""
     if not isinstance(args, dict):
@@ -673,9 +829,13 @@ def _experiment_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
 def execute_tool(name: str, args: Dict[str, Any], client: Optional[Mapping[str, str]] = None, workspace_url: Optional[str] = None) -> Dict[str, Any]:
     """Run one tool. `client` is what the caller said about itself in its handshake. `workspace_url` is set when the
     workspace page itself is serving the call, so `open_workspace` has nothing to start."""
+    if name in BENCH_TOOLS:
+        return _bench_tool(name, args, workspace_url)
     if name in EXPERIMENT_TOOLS:
         return _experiment_tool(name, args)
     client = _CLIENT if client is None else client
+    if name == "run_object_grasp":
+        return _run_object_grasp(args, client, workspace_url)
     if name in PHYSICS_TOOLS:
         return _physics_tool(name, args, client, workspace_url)
     body_name = str(args.get("body") or args.get("name") or "Adam")

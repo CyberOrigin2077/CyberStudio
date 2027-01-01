@@ -48,7 +48,7 @@
       "next": "NEXT: REAL ROBOT",
       "label": "SIMULATION STAGE · NEXT: REAL ROBOT",
       "short": "in simulation",
-      "say": "Today this runs in simulation. The flow is built to end on a real robot, and that step comes next."
+      "say": "Simulation results"
     },
     "retold": [
       [

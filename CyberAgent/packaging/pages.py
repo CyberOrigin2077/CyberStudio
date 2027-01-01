@@ -57,8 +57,9 @@ LOCAL_ONLY = {"index.html", "replay.html", "arena.html"}
 # The local server renders the persistent Physics shell at these addresses.
 # Only a private, same-origin pane route serves the underlying viewer.
 PHYSICS_PANES = ("/pinch", "/cyberphysics", "/play", "/fit", "/attributes",
-                 "/physics", "/physics/recordings", "/objects/challenge", "/slide")
-OBJECTS = ("bottle-cap", "pet-bottle", "spatula")
+                 "/physics", "/physics/recordings", "/hardware", "/objects/challenge", "/slide")
+from cyberstudio.attributes.library import ITEMS  # noqa: E402
+OBJECTS = tuple(ITEMS)
 # What the app answers with a program and a screen of the flow asks for.
 ANSWERS = ["/api/flow", "/api/memory", "/api/media", "/api/play/level", "/api/play/challenge", "/api/attributes/pick"]
 # What an answer says about the machine that built the copy. A reader of the copy has no use for it.
@@ -224,6 +225,12 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
 
     def screen(route: str, name: str) -> None:
         source = (WEB_ROOT / name).read_text(encoding="utf-8")
+        if name == "home.html":
+            # Bench media are supplied by the local service only.
+            source = source.replace('/assets/hand-bench/A4.jpg', '/assets/bench-preview.jpg')
+        if name == "free-grasp.html":
+            # The kit is built on demand by the local free-grasp service.
+            source = source.replace('download href="/api/free-grasp/kit"', 'hidden')
         if name == "try.html":
             # The template keeps the node for its script. The static copy has no workspace.
             source = source.replace('href="/workspace" id="to-workspace"', 'hidden id="to-workspace"')
@@ -239,6 +246,8 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
         screen(route, name)
         count["screens"] += 1
     for src in sorted((WEB_ROOT / "assets").rglob("*")):
+        if src.parent == WEB_ROOT / "assets/attributes" and (src.match("clip-*.mp4") or src.match("cell-*.jpg")):
+            continue
         if src.is_file() and not src.name.startswith(".") and "/" + src.relative_to(WEB_ROOT).as_posix() not in apart:
             carry(src, out / "assets" / src.relative_to(WEB_ROOT / "assets"))
     if (ROOT / "media").is_dir():
@@ -247,14 +256,13 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
                 carry(src, out / "media" / src.name)
     # A static host strips query parameters when resolving files. Export the
     # public protocols in one file, indexed by object, never a local board.
-    protocols = {}
-    requests = ANSWERS + ["/api/object-trial?object=" + key for key in OBJECTS]
-    for path, text in answers(requests).items():
+    from cyberstudio import object_trial
+    public = object_trial.inventory()["objects"]
+    protocols = {o["slug"]:dict(o, object=o["slug"], rules=object_trial._rules(),
+                                hand=object_trial.HAND, objects=public, library=True)
+                 for o in public}
+    for path, text in answers(ANSWERS).items():
         doc = json.loads(text)
-        if path.startswith("/api/object-trial?"):
-            protocols[doc["object"]] = {key: doc[key] for key in
-                                        ("object", "model", "name", "objects", "rules", "example")}
-            continue
         if path in MACHINE:
             text = json.dumps({k: v for k, v in doc.items() if k not in MACHINE[path]})
         if path == "/api/play/challenge":   # the workspace is a screen of the local app: the copy has none to carry a challenge to
@@ -262,7 +270,7 @@ def build(out: Path, base: str = "", link: bool = False, events: str = "", with_
                 item["links"].pop("workspace", None)
             text = json.dumps(doc)
         put(out / (path.strip("/") + ".json"), rewrite(text))
-    put(out / "api" / "object-trial.json", json.dumps(protocols, ensure_ascii=False))
+    put(out / "api" / "object-trial.json", rewrite(json.dumps(protocols, ensure_ascii=False)))
     # The challenge list asks for the last local job. Published pages have none.
     put(out / "api" / "codex-play.json", '{"job":null}')
     if with_manual and MANUAL.is_file():

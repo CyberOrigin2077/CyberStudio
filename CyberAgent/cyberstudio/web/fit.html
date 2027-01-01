@@ -87,11 +87,16 @@
 <script src="/assets/physics/study-details.js"></script>
 <script>
 const { el } = Flow;
+StudioLocale.register({enToZh:{
+  'Historical hand study':'旧手模型的历史研究',
+  'This grid used an earlier hand model. The current Wuji Hand 2.2 replay is evaluated separately.':'该网格来自旧手模型。Wuji Hand 2.2 使用独立仿真结果。',
+  'Open the Wuji comparison →':'查看 Wuji 对照 →'
+}});
 let fit = null, layer = 'carried_share', held = null, locked = null;
 const LAYER = {
-  carried_share: { tone: '--ac-rgb', v: x => x, text: (x, n) => Math.round(x * n) + '/' + n, what: n => `passes out of ${n} starts. Select a cell to keep its values` },
-  agreement: { tone: '159 198 232', v: x => Math.max(0, (x - .78) / .2), text: x => x.toFixed(2), what: () => 'share of the time the simulated pads agree with the glove, mean over the starts' },
-  object_error_mm: { tone: '--red-rgb', v: x => Math.min(1, x / 110), text: x => x > 999 ? '>1 m' : Math.round(x), what: () => 'distance in mm between the piece and where the recording has it while held, mean over the starts' },
+  carried_share: { tone: '--ac-rgb', v: x => x, text: (x, n) => Math.round(x * n) + '/' + n, what: n => `Each cell shows passes across ${n} starts. Select a cell to keep its settings.` },
+  agreement: { tone: '159 198 232', v: x => Math.max(0, (x - .78) / .2), text: x => x.toFixed(2), what: () => 'Each cell shows mean contact agreement across starts. Select a cell to keep its settings.' },
+  object_error_mm: { tone: '--red-rgb', v: x => Math.min(1, x / 110), text: x => x > 999 ? '>1 m' : Math.round(x), what: () => 'Each cell shows mean position error during the grasp (mm). Select a cell to keep its settings.' },
 };
 const grams = kg => (kg * 1000) + ' g';
 
@@ -110,7 +115,7 @@ function drawMap() {
   ay.replaceChildren(...rows.map(r => el('span', { class: held && held[0] === r ? 'on' : '', text: grams(masses[r]) })));
   ax.replaceChildren(...mus.map((mu, c) => el('span', { class: held && held[1] === c ? 'on' : '', text: mu.toFixed(1) })), el('b', { text: 'Fingertip friction' }));
   document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('on', b.dataset.layer === layer));
-  bar.set(`${fit.rollouts} replays in ${fit.seconds} s on CPU · each cell: ${L.what(g.starts)}`);
+  bar.set(L.what(g.starts));
 }
 function saveSelection() {
   const url = new URL(location.href);
@@ -155,10 +160,11 @@ function drawSide() {
     d('Object error', Math.round(b.object_error_mm), Math.round(f.object_error_mm), 'mm', `Original start · ${rep.object_error_mm.mean_while_held} mm while held`));
   const unit = p => p.id === 'object_mass' ? v => grams(v) : v => String(v);
   document.getElementById('inspb').replaceChildren(
+    el('p',{class:'cap',style:'color:var(--amber);margin-bottom:12px',text:'This grid used an earlier hand model. The current Wuji Hand 2.2 replay is evaluated separately.'}),
     el('p', { class: 'say', text: `At the assumed ${grams(f.mass_kg)}, raising friction from ${b.pad_friction} to ${f.pad_friction} increased passes from ${Math.round(b.carried_share*n)} to ${Math.round(f.carried_share*n)} of ${n}. This estimates a lower bound for one grasp.` }),
     el('p', { class: 'cap', text: 'Rows show mass. Columns show fingertip friction. Higher friction resists slipping. Select a cell to inspect the results.' }),
     el('div', { class: 'sec', id: 'cell' }),
-    el('a', { class: 'btn btn-primary', style: 'display:block;text-align:center;margin-top:14px', href: '/pinch?fit=1', text: 'Watch fitted replay · ' + grams(f.mass_kg) + ' · friction ' + f.pad_friction }),
+    el('a', { class: 'btn btn-primary', style: 'display:block;text-align:center;margin-top:14px', href: '/pinch?fit=1', text: 'Open the Wuji comparison →' }),
     el('details', { class: 'fold' }, [el('summary', { text: 'What counts as a pass?' }),el('p',{class:'cap',text:'The hand repeats the transferred motion without policy corrections. Lift at least half the recorded height, miss by at most 30 mm at release and finish within 40 mm in XY. These checks differ from the policy tests.'})]),
     el('details', { class: 'fold' }, [el('summary', { text: 'Model parameters and sources' }), el('div', { class: 'params' }, fit.parameters.map(p => el('div', { class: 'param' + (p.fitted != null ? ' hit' : '') }, [
       el('div', { class: 'h' }, [el('b', { text: p.name }), el('span', { text: p.identified })]),
@@ -172,7 +178,7 @@ function drawSide() {
 
 document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => { if (!fit) return; layer = b.dataset.layer; drawMap(); saveSelection(); });
 document.getElementById('cells').addEventListener('mouseleave', () => { if (fit) pick(...(locked || [])); });
-Flow.header('physics', { kind: 'warn', text: 'SIMULATED REPLAY' }, { view: 'fit' });
+Flow.header('physics', { kind: 'warn', text: 'Historical hand study' }, { view: 'fit' });
 const bar = Flow.status('CyberPhysics · Fit',[]);
 (async () => {
   try {

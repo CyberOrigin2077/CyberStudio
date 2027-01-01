@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/assets/physics-pane.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberPhysics · Hardware</title>
+<link rel="icon" href="/assets/cyberorigin-mark.svg">
+<link rel="stylesheet" href="/assets/cyber.css">
+<link rel="stylesheet" href="/assets/flow.css">
+<link rel="stylesheet" href="/assets/locale.css">
+<script src="/assets/locale.js"></script>
+<script src="/assets/locale-common.js"></script>
+<script src="/assets/locale-physics.js"></script>
+<link rel="stylesheet" href="/assets/physics-pane.css">
+<link rel="stylesheet" href="/assets/hardware/viewer.css">
+</head>
+<body class="app">
+<main class="desk hw" data-no-i18n>
+  <nav class="catalog glass">
+    <div class="heading"><h1 id="title"></h1><span id="count"></span></div>
+    <div id="catalog"></div>
+  </nav>
+  <section class="stage" id="stage">
+    <div id="surface">
+      <img id="poster" alt="" hidden>
+      <canvas id="model" tabindex="0" role="img"></canvas>
+      <div class="on-stage">
+        <span class="scope" id="scope"></span>
+        <h2 id="selected"></h2>
+      </div>
+      <div class="orientation" id="views3d">
+        <button id="front" type="button"></button>
+        <button id="side" type="button"></button>
+        <button id="back" type="button"></button>
+      </div>
+      <p id="status" role="status" hidden></p>
+      <div class="view-controls" id="controls">
+        <button id="less" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="more" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <span></span>
+        <button id="resetView" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.3"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+        <button id="full" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+    </div>
+    <footer><span id="hint"></span><span id="visual"></span></footer>
+  </section>
+  <aside class="details glass">
+    <div class="heading"><h3 id="info"></h3></div>
+    <dl id="facts"></dl>
+    <details id="credits"><summary id="source-title"></summary><p id="source"></p><div id="licenses"></div></details>
+  </aside>
+</main>
+<script src="/assets/flow.js"></script>
+<script>Flow.header('physics',null,{view:'hardware'})</script>
+<script type="module" src="/assets/hardware/viewer.js"></script>
+</body></html>

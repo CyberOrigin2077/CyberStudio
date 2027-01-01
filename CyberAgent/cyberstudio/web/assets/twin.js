@@ -1,8 +1,8 @@
-/* The person's hand as recorded and CyberDex as simulated, drawn from `scribe-twin.json` and its arrays.
+/* The person's hand as recorded and Wuji Hand 2.2 as simulated, drawn from `scribe-twin.json` and its arrays.
 
    HandTwin(doc, buf, hosts, page) builds one scene per host and returns { frame(), invalidate(), quality(), views, ghost }.
-     ghost  the outline of the piece where the recording has it, in the CyberDex scene.
-     hosts  { robot, human, glove }: elements. `human` and `glove` may be left out; then only CyberDex is drawn.
+     ghost  the outline of the piece where the recording has it, in the Wuji Hand 2.2 scene.
+     hosts  { robot, human, glove }: elements. `human` and `glove` may be left out; then only Wuji Hand 2.2 is drawn.
      page   what the page shows now, read on every frame: `s` seconds into the window, `run` the replay on show,
             `rows` the contact rows of that replay (or null), `peak` the force that lights a pad fully,
             `hot` the site under the pointer (-1 for none), and `setHot(site)`. Two optional switches:
@@ -22,15 +22,24 @@
     const C_GLOVE = new THREE.Color(1, .54, .235).convertSRGBToLinear(), C_SIM = new THREE.Color(.25, .815, .91).convertSRGBToLinear(), C_IDLE = new THREE.Color(.95, .95, .92).convertSRGBToLinear();
     const up = p => new THREE.Vector3(p[0], p[2], -p[1]);                     // the recording has z up; the page has y up
     const H = doc.human, O = doc.object, R = doc.robot, focus = arr(doc.focus);
+    if (R.model !== 'wuji22-left') throw Error('The Wuji hand geometry is unavailable.');
+    hosts.robot.dataset.hand = R.model;
     const lookAt = k => up([focus[3 * k], focus[3 * k + 1], focus[3 * k + 2] + .03]);
     const setQuat = (obj, a, o) => obj.quaternion.set(a[o + 1], a[o + 2], a[o + 3], a[o]).normalize();
     let dirty = true;
-    const pieceGeo = (() => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(arr(O.vertices)), 3));
-      g.setIndex(new THREE.BufferAttribute(new Uint16Array(arr(O.faces)), 1));
-      const flat = g.toNonIndexed(); flat.computeVertexNormals(); return flat;
-    })();
+    const pieceGeo = new THREE.BufferGeometry();
+    pieceGeo.setAttribute('position', new THREE.BufferAttribute(arr(O.vertices), 3));
+    pieceGeo.setAttribute('normal', new THREE.BufferAttribute(arr(O.normals), 3, true));
+    pieceGeo.setIndex(new THREE.BufferAttribute(arr(O.faces), 1));
+    const finish = {
+      red:   { color: lin(0xa11223), roughness: .64 },
+      white: { color: lin(0xeee5d9), roughness: .78 },
+      gold:  { color: lin(0xc58f43), roughness: .61 },
+    };
+    const pieceMaterials = O.parts.map(({name, start, count}, index) => {
+      pieceGeo.addGroup(start, count, index);
+      return new THREE.MeshStandardMaterial({ name, ...finish[name], metalness: 0, envMapIntensity: .35 });
+    });
     const marker = () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.0026, 16, 12), new THREE.MeshBasicMaterial({ color: C_IDLE.clone(), transparent: true, opacity: .9, depthTest: false })); m.renderOrder = 5; return CyberStage.decor(m); };
     // A dim horizon behind the floor, so the upper part of the picture is not a black hole.
     const backdrop = (() => {
@@ -59,7 +68,8 @@
       scene.background = backdrop;
       const post = CyberStage.post(renderer, scene, cam); post.aperture = 0;
       const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world, floor());
-      const piece = new THREE.Mesh(pieceGeo, new THREE.MeshStandardMaterial({ color: lin(0xb4483c), roughness: .5, metalness: 0, envMapIntensity: .4 }));
+      const piece = new THREE.Mesh(pieceGeo, pieceMaterials);
+      piece.name = 'tree-base';
       piece.castShadow = piece.receiveShadow = true; world.add(piece);
       // where the piece rests before the lift: a support that is not simulated
       const p0 = arr(O.reference), rest = new THREE.Object3D(); rest.position.set(p0[0], p0[1], p0[2]); setQuat(rest, p0, 3); rest.updateMatrix();
@@ -123,7 +133,7 @@
           el('div', { class: 'bars' }, [...bars.slice(0, 5), el('span'), ...bars.slice(5)]), el('div', { class: 'cap2' }, [el('span', { text: 'finger pads' }), el('i'), el('span', { text: 'palm' })]));
         hosts.glove.hidden = false;
       }
-      const recObj = arr(O.recorded), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+      const recObj = arr(O.trackedVisual), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
       return () => {
         // between the two recording frames around this moment
         const fh = Math.min(nf - 1, Math.max(0, (doc.window_s[0] + page.s) / H.frame_s - H.frames[0])), f0 = Math.floor(fh), f1 = Math.min(nf - 1, f0 + 1), t = fh - f0, fn = t < .5 ? f0 : f1;
@@ -149,31 +159,26 @@
       };
     })();
 
-    /* CyberDex: the links of the simulated hand, where the replay has them */
+    /* Wuji Hand 2.2: the links of the simulated hand, where the replay has them */
     const groups = R.bodies.map(() => new THREE.Group()), pads = R.bodies.map(() => []);
     groups.forEach(g => B.world.add(g));
     for (const m of R.meshes) {
       const u = arr(m.positions), n8 = arr(m.normals), pos = new Float32Array(u.length), nor = new Float32Array(u.length);
       for (let i = 0; i < u.length; i++) { pos[i] = m.origin[i % 3] + u[i] * m.scale; nor[i] = n8[i] / 127; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: lin(m.light ? 0x858b93 : 0x565c64), metalness: .4, roughness: .5, envMapIntensity: .5 }));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(arr(m.indices)), 1));
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+        color: lin(m.light ? 0xb1bbc4 : 0x374350), metalness: m.light ? .54 : .24, roughness: .42, envMapIntensity: .52
+      }));
+      mesh.name=m.link;
       mesh.castShadow = mesh.receiveShadow = true; groups[m.body].add(mesh);
       if (R.bodies[m.body].pad) pads[R.bodies[m.body].site].push(mesh.material);
-      if (R.bodies[m.body].name.endsWith('forearm')) {   // only the end at the wrist is drawn
-        g.computeBoundingBox();
-        const ext = g.boundingBox.max.clone().sub(g.boundingBox.min), ax = ext.x > ext.y && ext.x > ext.z ? 'x' : ext.y > ext.z ? 'y' : 'z', o = 'xyz'.indexOf(ax);
-        const far = Math.abs(g.boundingBox.min[ax]) > Math.abs(g.boundingBox.max[ax]) ? g.boundingBox.min[ax] : g.boundingBox.max[ax], fd = new Float32Array(pos.length / 3);
-        for (let i = 0; i < fd.length; i++) fd[i] = Math.min(1, Math.max(0, (.44 - pos[3 * i + o] / far) / .24));
-        g.setAttribute('fade', new THREE.BufferAttribute(fd, 1));
-        mesh.material.onBeforeCompile = sh => {
-          sh.vertexShader = 'attribute float fade; varying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFade = fade;');
-          sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + DITHER);
-        };
-        mesh.castShadow = false;
-      }
     }
     const rMarks = R.tips.map(t => { const m = marker(); m.position.set(...t.pos); groups[t.body].add(m); return m; });
-    const ghost = CyberStage.decor(new THREE.LineSegments(new THREE.EdgesGeometry(pieceGeo, 12), new THREE.LineBasicMaterial({ color: 0xf3f2ec, transparent: true, opacity: .4 })));
+    const outline = new THREE.BufferGeometry();
+    outline.setAttribute('position', pieceGeo.attributes.position);
+    outline.setIndex(new THREE.BufferAttribute(arr(O.outline), 1));
+    const ghost = CyberStage.decor(new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ color: 0xf3f2ec, transparent: true, opacity: .4, depthWrite: false })));
     B.world.add(ghost);
     const UP = new THREE.Vector3(0, 1, 0), shaft = new THREE.CylinderGeometry(1, 1, 1, 10), head = new THREE.ConeGeometry(1, 1, 14);
     shaft.translate(0, .5, 0); head.translate(0, .5, 0);
@@ -224,5 +229,41 @@
         for (const v of views) { v.controls.update(); v.post.render(); }
       },
     };
+  };
+  // Keep the viewer, camera and storage identical on the single trial and the full grid.
+  window.HandTwin.forLevel = async function (level) {
+    const head = await Flow.json('/assets/scribe/scribe-twin.json');
+    if (head.robot.model!=='wuji22-left' || head.robot.bodies.length!==28)
+      throw Error('Wuji geometry unavailable');
+    const response = await fetch('/assets/scribe/'+head.bin);
+    if (!response.ok) throw Error('Missing hand geometry');
+    const src=await response.arrayBuffer(), n=level.steps+level.settle_steps;
+    const layout={focus:[n,3],reference:[n,7],pose:[n,head.robot.bodies.length,7],object:[n,7],
+                  contact_point:[n,head.robot.sites.length,3],contact_force:[n,head.robot.sites.length,3]};
+    const at={},slots={};
+    let offset=Math.ceil(src.byteLength/4)*4;
+    for (const [name,shape] of Object.entries(layout)) {
+      const length=shape.reduce((a,b)=>a*b,1);
+      at[name]={offset,type:'<f4',shape,length};
+      offset+=4*length;
+    }
+    const buf=new ArrayBuffer(offset);
+    new Uint8Array(buf).set(new Uint8Array(src));
+    Object.assign(head,{steps:n,step_s:level.step_s,focus:at.focus});
+    head.object.reference=at.reference;
+    head.robot.runs={model:{pose:at.pose,object:at.object,contact_point:at.contact_point,contact_force:at.contact_force}};
+    for (const [name,d] of Object.entries(at)) slots[name]=new Float32Array(buf,d.offset,d.length);
+    return {head,buf,slots};
+  };
+  // The non-WebGL view projects the same measured link origins. No legacy robot video.
+  window.HandTwin.projection = function (doc,buf,page) {
+    if (doc.robot.model!=='wuji22-left') throw Error('Wuji geometry unavailable');
+    const unpack=d=>new Float32Array(buf,d.offset,d.shape.reduce((a,b)=>a*b,1));
+    const frames={};
+    for (const [key,run] of Object.entries(doc.robot.runs)){
+      frames[key]={run:key,steps:doc.steps,step_s:doc.step_s,bodies:doc.robot.bodies.length,
+        pose:unpack(run.pose),object:unpack(run.object),reference:unpack(doc.object.reference)};
+    }
+    return {projected:true,invalidate(){},frame(){PinchUI.projection(frames[page.run]||frames.model,page.s)}};
   };
 })();

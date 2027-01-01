@@ -27,8 +27,9 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const SCHEMA = 'cyberstudio.frames/v1';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // What is drawn over the picture in the page is drawn over the pictures as well, so it is left out of them.
-const BARE = `#stage { position: fixed !important; left: 0; top: 0; width: ${SIZE}px !important; height: ${SIZE}px !important; min-height: 0 !important; z-index: 99; border: 0 !important; border-radius: 0 !important; }
-  #stage .tagline, #stage .ring-label, #stage .notice, #stage .deck { visibility: hidden !important; } #stage .screen::after { display: none !important; }`;
+const BARE = `body.shell.physics-shell #physics-content { position:fixed;inset:0;z-index:100; }
+  .trial-surface #stage { position: fixed !important; left: 0; top: 0; width: ${SIZE}px !important; height: ${SIZE}px !important; min-height: 0 !important; z-index: 99; border: 0 !important; border-radius: 0 !important; }
+  #stage .tagline, #stage .ring-label, #stage .notice, #stage .deck, #stage .name { visibility: hidden !important; } #stage .screen::after { display: none !important; }`;
 
 (async () => {
   const list = await (await fetch(BASE + '/api/play/challenge')).json();
@@ -65,27 +66,42 @@ const BARE = `#stage { position: fixed !important; left: 0; top: 0; width: ${SIZ
     let bytes = 0;
     for (const run of dare.runs) {
       await send('Page.navigate', { url: `${BASE}/try?c=${dare.ref}&run=${encodeURIComponent(run.id)}` });
-      for (let i = 0; i < 150 && !(await ev('document.body && document.body.dataset.ready === "try" && document.body.dataset.run === ' + JSON.stringify(run.id)).catch(() => false)); i++) await sleep(200);
-      if (await ev('document.body.dataset.twin') !== '3d') throw new Error('This Chrome did not draw the hand in 3D, so there is nothing to take a picture of.');
-      await ev(`(document.head.appendChild(document.createElement('style')).textContent = ${JSON.stringify(BARE)}, setPlaying(false), 1)`);
+      for (let i = 0; i < 150 && !(await ev('document.querySelector(".trial-surface")?.dataset.ready === "try" && document.querySelector(".trial-surface").dataset.run === ' + JSON.stringify(run.id)).catch(() => false)); i++) await sleep(200);
+      if (await ev('document.querySelector(".trial-surface")?.dataset.twin') !== '3d') throw new Error('This Chrome did not draw the hand in 3D, so there is nothing to take a picture of.');
+      await ev(`(document.head.appendChild(document.createElement('style')).textContent = ${JSON.stringify(BARE)}, window.dispatchEvent(new KeyboardEvent('keydown',{key:'Home'})), 1)`);
       await sleep(600);
-      const length = await ev('W'), times = [], files = [];
+      const length = await ev('Number(document.querySelector("#track").getAttribute("aria-valuemax"))'), times = [], files = [];
+      if (!length || !(await ev('document.querySelector("#s-dex").dataset.hand==="wuji22-left"'))) {
+        throw Error('No current Wuji Hand 2.2 replay. Rebuild the level and twin before rendering.');
+      }
       for (let k = 0; k < COUNT; k++) {
         const t = Math.round(1000 * length * k / (COUNT - 1)) / 1000;
         // Two frames of the page after the clock is set: the first draws the hand, the second is on the screen.
-        await ev(`new Promise(done => { setPlaying(false); seek(${t}); requestAnimationFrame(() => requestAnimationFrame(() => done(1))); })`);
+        const actual = await ev(`new Promise(done => {
+          const url = new URL(location.href);
+          url.searchParams.set('t', String(${t}));
+          history.replaceState(history.state,'',url);
+          dispatchEvent(new PopStateEvent('popstate',{state:history.state}));
+          requestAnimationFrame(() => requestAnimationFrame(() => done(Number(document.querySelector('#track').getAttribute('aria-valuenow')))));
+        })`);
+        if(Math.abs(actual-t)>.011)throw Error('Replay seek missed its requested time');
         await sleep(120);
         const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: QUALITY, clip: { x: 0, y: 0, width: SIZE, height: SIZE, scale: 1 } });
         const name = `${dare.id}-${run.id}-${String(k).padStart(2, '0')}.jpg`, data = Buffer.from(shot.result.data, 'base64');
         fs.writeFileSync(path.join(OUT, name), data);
         bytes += data.length; times.push(t); files.push('/assets/play/frames/' + name);
       }
-      if (await ev('document.body.dataset.verdict') !== 'pending' && COUNT) console.warn(`Note: the verdict of ${run.id} was on the page while its pictures were taken.`);
+      if (await ev('document.querySelector(".trial-surface")?.dataset.verdict') !== 'pending' && COUNT) console.warn(`Note: the verdict of ${run.id} was on the page while its pictures were taken.`);
       runs[run.id] = { label: run.label, seconds: length, times, files };
       console.log(`${run.id}: ${COUNT} pictures over ${length.toFixed(2)} s`);
     }
+    if (want===list.default) {
+      const sample=runs['random-search']||runs.reference;
+      const cover=path.basename(sample.files[Math.floor(COUNT/2)]);
+      fs.copyFileSync(path.join(OUT,cover),path.join(OUT,'wuji-pinch.jpg'));
+    }
     const doc = { schema: SCHEMA, challenge: dare.id, level: dare.level, level_sha256: dare.level_sha256, circle_mm: dare.adjustable[0].official, size: [SIZE, SIZE],
-      note: 'Pictures of the recorded rollouts, taken from the 3D view of the first screen at evenly spaced moments. The circle is the circle of the level, drawn before any verdict.', runs };
+      note: 'Wuji Hand 2.2. Pictures of the recorded rollouts, taken from the 3D view of the first screen at evenly spaced moments. The circle is the circle of the level, drawn before any verdict.', runs };
     fs.writeFileSync(path.join(OUT, dare.id + '.json'), JSON.stringify(doc, null, 1) + '\n');
     console.log(`${Object.keys(runs).length} runs, ${(bytes / 1024).toFixed(0)} KB of pictures, manifest ${path.join(OUT, dare.id + '.json')}`);
     ws.close(); await done(0);

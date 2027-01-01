@@ -19,11 +19,13 @@ class WindowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.level = load_level()
+        cls.width = len(cls.level.doc["control"]["joints"])
         cls.parents = {"reference": solver.parent(cls.level, None), "random-search": solver.parent(cls.level, play_run.policy_of(cls.level, "random-search"))}
 
     def test_the_window_is_around_the_release_on_the_two_wrist_translations(self):
         self.assertEqual((solver.axes(self.level), solver.window(self.level), self.level.doc["timeline"]["release_step"]), ((0, 1), (226, 234, 238), 234))
-        self.assertEqual(self.parents["reference"]["knots"], [{"step": 0, "action": [0.0] * 27}])   # the reference alone starts from nothing added
+        self.assertEqual(self.width, 26)  # Six wrist coordinates and twenty Wuji finger targets.
+        self.assertEqual(self.parents["reference"]["knots"], [{"step": 0, "action": [0.0] * self.width}])   # the reference alone starts from nothing added
 
     def test_a_candidate_differs_only_inside_the_window_and_only_on_those_two(self):
         for name, base in self.parents.items():
@@ -43,7 +45,7 @@ class WindowTests(unittest.TestCase):
         for dx, dy in ((0.3, 0.0), (0.15, 0.15), (float("nan"), 0.0), (float("inf"), 0.0), (True, 0.0), ("0.1", 0.0)):
             with self.assertRaises(PlayError, msg=str((dx, dy))):
                 solver.shifted(self.level, base, dx, dy)
-        crowded = {**base, "knots": [{"step": s, "action": [0.0] * 27} for s in range(0, 2 * policies.MAX_KNOTS, 2)]}
+        crowded = {**base, "knots": [{"step": s, "action": [0.0] * self.width} for s in range(0, 2 * policies.MAX_KNOTS, 2)]}
         with self.assertRaisesRegex(PlayError, "too many knots"):
             solver.shifted(self.level, crowded, 0.1, 0.0)
         # A policy that differs on another joint, or outside the window, is not a candidate of this one.

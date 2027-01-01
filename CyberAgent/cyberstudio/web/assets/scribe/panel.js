@@ -33,7 +33,7 @@
   }
   function dot(ctx, p, color, radius) { ctx.beginPath(); ctx.arc(p[0], p[1], radius, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); }
   // Landmarks are in 1/16 pixel of the 960 x 600 image. -32768 marks a joint that was not seen.
-  function landmark(stream, index) { const j = index * 2; return stream[j] === -32768 ? null : [stream[j] / 16, stream[j + 1] / 16]; }
+  function landmark(stream, index) { if (!stream) return null; const j = index * 2; return stream[j] === -32768 ? null : [stream[j] / 16, stream[j + 1] / 16]; }
 
   function drawOverlay(ctx, body, hands, frame) {
     ctx.lineCap = ctx.lineJoin = 'round';
@@ -54,7 +54,7 @@
       bones([arm], HAND[side].line, 3.5);
       bones(FINGERS.map(path => path.map(i => hand[i])), HAND[side].line, 2.4);
       for (let i = 1; i < arm.length; i++) joint(arm[i], HAND[side].joint, 4.5);
-      for (let i = 1; i < hand.length; i++) joint(hand[i], HAND[side].joint, 3);
+      for (let i = body ? 1 : 0; i < hand.length; i++) joint(hand[i], HAND[side].joint, 3);
     }
     for (const p of spine) joint(p, BODY.joint, 4.5);
   }
@@ -65,6 +65,8 @@
     return buf;
   }
 
+  window.drawScribeOverlay = drawOverlay;
+  window.ScribeCapture = {PADS, STEP, FRAMES, frameOf, bin};
   window.ScribePanel = function (root) {
     const $ = s => root.querySelector(s);
     const view = $('[data-view]'), vctx = view.getContext('2d'), video = $('video'), poster = new Image();
@@ -93,7 +95,7 @@
       video.play().catch(e => {
         if (e.name === 'AbortError') return;   // a later click paused or moved it: the video is still there
         if (e.name === 'NotAllowedError') return pause();
-        hasVideo = false; root.dataset.video = 'off';
+        tracksOnly();
       });
     }
     function pause() {
@@ -214,7 +216,7 @@
         { id: 'c1', kind: 'contact', side: 1, name: 'Right contact', h: 6 * ROW + 2 },
         { id: 'p1', kind: 'pressure', side: 1, name: 'Right pressure', h: 31 },
       ];
-      if (sim) lanes.splice(lanes.findIndex(l => l.id === (sim.hand === 'left' ? 'p0' : 'p1')) + 1, 0, { id: 'sim', kind: 'sim', name: 'Glove / CyberDex sim', h: 6 * (ROW + 3) + 2 });   // under the hand it belongs to
+      if (sim) lanes.splice(lanes.findIndex(l => l.id === (sim.hand === 'left' ? 'p0' : 'p1')) + 1, 0, { id: 'sim', kind: 'sim', name: (window.StudioLocale?.lang==='zh'?'手套 / 旧手仿真':'Glove / prior model'), h: 6 * (ROW + 3) + 2 });   // under the hand it belongs to
       let y = 4;
       for (const lane of lanes) { lane.y = y; y += lane.h + 3; }
       tl.style.height = y + 2 + 'px';
@@ -449,12 +451,20 @@
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); seek(t + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : STEP)); }
     });
     video.addEventListener('loadedmetadata', () => { hasVideo = true; waiting = false; root.dataset.video = 'on'; video.currentTime = t / STEP / FPS; if (playing) roll(); });
-    video.addEventListener('error', () => { hasVideo = waiting = false; root.dataset.video = 'off'; dirty = true; });
+    function tracksOnly() {
+      hasVideo = waiting = false;
+      root.dataset.video = 'off';
+      dirty = true;
+    }
+    video.addEventListener('error', tracksOnly);
     video.addEventListener('seeked', () => { dirty = true; });
     video.addEventListener('loadeddata', () => { dirty = true; });
     poster.onload = () => { dirty = true; };
     poster.src = A + 'words-start.jpg';
-    Flow.json('/api/media').then(m => { if (m.files.includes('ego_full.mp4')) video.src = '/media/ego_full.mp4'; else waiting = false; }).catch(() => { waiting = false; });
+    Flow.json('/api/media').then(m => {
+      if (m.files.includes('ego_full.mp4')) video.src = '/media/ego_full.mp4';
+      else tracksOnly();
+    }).catch(tracksOnly);
 
     async function load() {
       buildPalms();

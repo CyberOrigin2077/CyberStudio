@@ -1,5 +1,5 @@
 // Only local user clicks can start a model session. Opening a result only reads it.
-window.makeTrialJourney=function({document,Flow,location,history,setTimeout}){
+window.makeTrialJourney=function({document,Flow,location,history,setTimeout,addEventListener}){
   const by=id=>document.getElementById(id), el=Flow.el;
   let api, active, newest, busy=false, timer=0, attempts=0, visible=false, wantSetup=false, checking=false, jobID=Flow.query.get('job')||null;
   const apiBase='/api/codex-play';
@@ -181,6 +181,19 @@ window.makeTrialJourney=function({document,Flow,location,history,setTimeout}){
   }
   function boot(ctx){
     api=ctx;jobID=Flow.query.get('job')||null;
+    const seeds=by('cx-seed');
+    function labelSeeds(){
+      for(const option of seeds.options){
+        const ref=option.value==='reference';
+        const row=ref?ctx.level.baseline:ctx.level.examples.find(e=>e.id===option.value);
+        option.disabled=!row;
+        const label=StudioLocale.t(ref?'Copied motion':'Tuned grip');
+        option.textContent=label+(Number.isFinite(row?.points)?' · '+row.points+'/'+ctx.level.score.of:'');
+      }
+    }
+    labelSeeds();
+    addEventListener('studio-language',labelSeeds);
+
     by('cx-start').onclick=start;by('cx-retry').onclick=connect;
     by('cx-old').onclick=()=>{wantSetup=false;if(newest){historyLink(newest.id);paintJob(newest)}};
     by('cx-rounds').onchange=by('cx-seed').onchange=e=>{

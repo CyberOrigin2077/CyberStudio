@@ -27,6 +27,11 @@ p{font-size:14px;line-height:1.6;color:var(--ink-3);text-wrap:pretty}
 #choices.mimic button[aria-pressed=true]{border-color:#b494f3}
 #choices button:hover{border-color:#82a28f}
 #choices img{width:100%;display:block;object-fit:cover;aspect-ratio:2.08;background:#0b100e}
+#choices:not(.mimic) img{object-fit:contain;max-height:150px;background:radial-gradient(ellipse at center,#193328,#0c1411)}
+#objectPicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+#objectPicker[hidden]{display:none}
+#objectPicker select{font:500 14px var(--sans);min-height:37px;max-width:100%;padding:7px 12px;background:#101914}
+#objectPicker small{font-size:13px;color:var(--ink-3)}
 #choices.mimic img,#choices .task-icon{aspect-ratio:1.53}
 #choices .task-icon{width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#30293c,#131319);color:#c6afea}
 .task-icon svg{width:32%;max-width:68px}
@@ -57,6 +62,7 @@ body.demo .kicker{color:#caaeef}
 body.demo .go{background:#c0a5fd}
 @media(max-width:920px){main{width:97%}#choices.mimic{grid-template-columns:repeat(5,minmax(158px,1fr));overflow-x:auto}#choices{gap:9px}.opt{padding:11px}.opt h3{font-size:14px}.topline{gap:12px;margin-bottom:15px}.learn img{display:none}}
 @media(max-width:680px){#chosen{grid-template-columns:1fr}#scorebox{border-left:0;border-top:1px solid var(--hair-2);padding:18px 0 0}#choices{grid-template-columns:repeat(3,minmax(124px,1fr));overflow-x:auto}.opt{padding:10px}.opt small{font-size:10px}.pick{width:100%}.pick a{flex:1;text-align:center;padding-inline:8px}.learn div{flex-basis:100%}#choices img{aspect-ratio:1.3}.learn{padding:16px}.learn img{display:none}.learn a:last-child{margin-left:auto}}
+.pick{max-width:100%;flex-wrap:wrap}@media(max-width:610px){.pick a{padding:8px 9px;font-size:12px}}
 </style><link rel="stylesheet" href="/assets/locale.css">
 <link rel="stylesheet" href="/assets/handboard.css">
 <script src="/assets/locale.js"></script>
@@ -66,38 +72,67 @@ body.demo .go{background:#c0a5fd}
 <body class="app">
 <main>
 <div class="topline"><div><h1>Challenges</h1><p id="description"></p></div>
-<nav class="pick" aria-label="Collection"><a href="#objects" id="objects-tab">Objects</a><a href="#mimic" id="mimic-tab">CyberHand-Bench</a></nav></div>
+<nav class="pick" aria-label="Collection"><a href="#objects" id="objects-tab">Grasp tests</a><a href="/challenges/spin">Spin a chopstick</a><a href="#mimic" id="mimic-tab">CyberHand-Bench</a></nav></div>
+<div id="objectPicker" data-no-i18n hidden><select id="chooseObject"></select><small id="libraryCount"></small></div>
 <div id="choices" role="group" aria-label="Select a task"></div>
 <section id="chosen" aria-live="polite"><div><div id="status" class="kicker"></div><h2 id="goal"></h2><p id="brief"></p>
-<div id="main-actions"><a class="btn go" id="open"></a><a id="source"></a><button id="jump-board" type="button">Compete & view scores ↓</button></div></div>
+<div id="main-actions"><button class="btn go" type="button" id="hb-launch" aria-controls="hb-practice" data-no-i18n hidden></button><a class="btn go" id="open"></a><a id="source"></a><button id="jump-board" type="button">Compete & view scores ↓</button></div></div>
 <div id="scorebox"><h3 id="measure"></h3><ul id="rules"></ul><details><summary id="extra"></summary><p id="note"></p>
 <div id="bench-links" hidden><a id="protocol" target="_blank" rel="noopener">Full rules ↗</a></div></details></div></section>
+<section id="hb-practice" aria-labelledby="hb-session" data-no-i18n hidden>
+  <div id="hb-rounds"></div>
+  <div id="hb-replay" hidden></div>
+  <div id="hb-message" role="alert" hidden></div>
+</section>
 <section id="handboard" aria-labelledby="board-title" data-no-i18n hidden>
   <div class="hb-header">
     <div class="hb-bar"><h3 id="board-title"></h3>
       <div class="hb-tabs" role="group" id="board-tabs"><button id="board-one"></button><button id="board-all"></button></div>
     </div>
-    <button class="btn go" id="board-copy" disabled></button>
+    <details id="hb-manual"><summary></summary>
+      <button class="btn go" id="board-copy" disabled></button>
+      <p id="board-hint" role="status"></p>
+    </details>
   </div>
-  <div class="hb-bar hb-help"><p id="board-criteria"></p><p id="board-hint" role="status"></p></div>
+  <p id="board-criteria" class="hb-help"></p>
   <textarea id="board-manual" rows="4" hidden readonly></textarea>
   <p id="board-worker" role="status" hidden></p>
   <div id="board-content"></div>
 </section>
-<div class="learn"><img src="/assets/play/frames/pinch-2-1-random-search-06.jpg" alt=""><div><h3>New here? Start with Pinch</h3>
-<p>Compare two grips, let Codex improve one, and enter a local leaderboard.</p></div>
-<a id="last" hidden></a><a id="pinch" href="/try?c=pinch-2-1&amp;run=reference">Try Pinch →</a></div>
+<div class="learn"><img src="/assets/play/frames/wuji-pinch.jpg" alt=""><div><h3>Try another task</h3>
+<p>Compare two ways to lift the tree base and place it in a circle.</p></div>
+<a id="last" hidden></a><a id="pinch" href="/try?run=reference">Try Pinch →</a></div>
 </main>
 <script src="/assets/flow.js"></script>
+<script src="/assets/grasp-picker.js"></script>
+<script src="/assets/hand-codex.js"></script>
 <script src="/assets/handboard.js"></script>
 <script>
 const $=id=>document.getElementById(id),{el}=Flow;
 Flow.header('home');$('flow-next').remove();document.querySelector('.stages .home').classList.remove('on')
-const objects=[
- ['bottle-cap','Bottle cap','bottle-cap-tripod','Pick up the bottle cap','Find a stable grip on a small object. Select the fingers, reach and squeeze.'],
- ['pet-bottle','PET bottle','bottle-tripod','Pick up the bottle','Test whether the bottle stays in the hand. Rotation is measured separately.'],
- ['spatula','Spatula','spatula-pinch5','Balance the spatula','Pick up the handle and keep the long end from swinging as you lift.']
-];
+const gp=GraspPicker
+let objects=gp.fallback
+if(!document.documentElement.dataset.static)gp.fromLibrary().then(items=>{
+ if(items.length)objects=items
+ if(location.hash!=='#mimic')render()
+}).catch(()=>{})
+function objectChoices(requested){
+ const current=objects.find(o=>o.slug===requested)
+ const featured=objects.filter(o=>o.available!==false)
+ featured.sort((a,b)=>Number(gp.fallback.some(f=>f.slug===b.slug))-Number(gp.fallback.some(f=>f.slug===a.slug)))
+ let cards=featured.slice(0,3)
+ if(requested&&!cards.some(o=>o.slug===requested))cards=[current||{slug:requested,available:false,missing:true},...cards.slice(0,2)]
+ if(!cards.length)cards=objects.slice(0,3)
+ gp.fill($('chooseObject'),requested||cards[0]?.slug,objects)
+ $('libraryCount').textContent=gp.t('物体库共 '+objects.length+' 件，'+featured.length+' 件独立刚体',objects.length+' models · '+featured.length+' rigid objects')
+ return cards.map(o=>[o.slug,gp.label(o.missing?null:o),o.thumb,gp.label(o.missing?null:o),o.available===false?gp.reason(o):
+   gp.t('拿起并持稳 1 秒，比较不同抓法。','Lift the object and hold it for 1 second. Compare grips.'),o])
+}
+$('chooseObject').onchange=()=>{
+ const x=new URL(location.href);x.searchParams.set('object',$('chooseObject').value);x.hash='objects'
+ history.replaceState(null,'',x.pathname+x.search+x.hash);render()
+}
+addEventListener('studio-language',()=>{if(location.hash!=='#mimic')render()})
 const tasks=[
  ['A1','Light three candles','Pick up the lighter, light all three candles in order, then put it back.',['Pick up the lighter with the left hand and press with the index finger.','Light 3 → 2 → 1 once each. Each must burn on its own for 2 s.','Return the lighter within 14 mm and 12°, then let go.']],
  ['A2','Pull out a chair','Support both armrests, lift the chair and set it down at the target.',['Support both armrests and lift 8–78 mm.','Move 310–395 mm and finish less than 30 mm from the target.','Keep tilt below 6° and landing force below 200 N. Release the chair.']],
@@ -132,37 +167,39 @@ addEventListener('resize',()=>{if(location.hash==='#mimic')centerTask()});
 $('jump-board').onclick=()=>$('handboard').scrollIntoView({block:'start'});
 
 function render(){
- const mimic=location.hash==='#mimic',key=mimic?'mimic':'objects',q=new URLSearchParams(location.search),rows=mimic?tasks:objects;
+ const mimic=location.hash==='#mimic',key=mimic?'mimic':'objects',q=new URLSearchParams(location.search),rows=mimic?tasks:objectChoices(q.get('object'));
+ $('objectPicker').hidden=mimic
  const chosen=rows.findIndex(x=>x[0]===q.get(mimic?'task':'object'));
- if(chosen>=0)selected[key]=chosen;
+ if(chosen>=0)selected[key]=chosen;else if(!mimic)selected[key]=0;
  const i=selected[key],a=rows[i];
  document.body.classList.toggle('demo',mimic);
  for(const k of ['objects','mimic']){const t=$(k+'-tab');if(k===key)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}
  $('description').textContent=mimic?'Choose a task and test your policy on 60 known layouts in simulation.':'Choose an object and test a grip against 20 simulated conditions.';
  $('choices').classList.toggle('mimic',mimic);
  $('choices').replaceChildren(...rows.map(([id,title,pic],n)=>{
-  const img=mimic?'/assets/hand-bench/'+id+'.jpg':'/assets/attributes/cell-'+pic+'.top.narrow.centre.jpg';
+  const img=mimic?'/assets/hand-bench/'+id+'.jpg':pic;
   return el('button',{type:'button','aria-pressed':String(n===i),'data-id':id,onclick:()=>{
-    selected[key]=n;const x=new URL(location.href);if(mimic)x.searchParams.delete('board');x.searchParams.set(mimic?'task':'object',id);
+    selected[key]=n;const x=new URL(location.href);x.searchParams.delete('codex');if(mimic)x.searchParams.delete('board');x.searchParams.set(mimic?'task':'object',id);
     history.replaceState(null,'',x.pathname+x.search+'#'+key);render();$('choices').children[n].focus({preventScroll:true});
-  }},[mimic&&!hasDemos?taskIcon(id):el('img',{src:img,alt:'',onerror:e=>{if(mimic)e.target.replaceWith(taskIcon(id))}}),el('div',{class:'opt'},[el('div',{},[el('small',{text:mimic?id+' · 60 layouts':'20 TESTS'}),el('h3',{text:title})]),el('i')])])
+  }},[mimic&&!hasDemos?taskIcon(id):img&&el('img',{src:img,alt:'',onerror:e=>{if(mimic)e.target.replaceWith(taskIcon(id));else e.target.remove()}}),el('div',{class:'opt'},[el('div',{},[el('small',{text:mimic?id+' · 60 layouts':rows[n][5].available===false?gp.t('暂不可测','Unavailable'):'Test 20 conditions'}),el('h3',{text:title})]),el('i')])])
  }));
  centerTask();
  $('status').textContent=mimic?'CyberHand-Bench · '+a[0]:'Physics simulation · Local board';
  $('goal').textContent=mimic?a[1]:a[3];
  $('brief').textContent=mimic?a[2]:a[4];
+ $('scorebox').hidden=!mimic&&a[5].available===false;
  $('measure').textContent=mimic?'Key checks':'How to score';
  const rules=mimic?a[3]:['Lift at least 96 mm and clear the table.','Hold for 1 second with less than 10 mm drift.','Finish with relative speed below 20 mm/s.'];
  $('rules').replaceChildren(...rules.map((x,i)=>el('li',{},[el('i',{text:'0'+(i+1)}),x])));
  $('extra').textContent=mimic?'Scoring and sources':'How are grips ranked?';
  $('note').textContent=mimic?'Each layout must pass every check, including timing. Exact replays of demonstration controls earn no credit. Timeouts and invalid controls count as failures. The overall score averages all five tasks equally.':'Each object has a separate board. Scores count stable holds over 4 frictions × 5 starts. Rotation ≤30° is a second metric. These trials isolate pickup and holding from the original recording.';
  $('scorebox').querySelector('details').open=false;
- $('open').textContent=mimic?(hasDemos?'Watch demonstration →':'Set up demonstrations →'):'Test this grip →';
- $('open').href=mimic?'/mimic/bench?task='+a[0]:'/objects/challenge?object='+a[0];
+ $('open').textContent=mimic?(hasDemos?'Watch demonstration →':'Set up demonstrations →'):a[5].available===false?gp.t('查看替代物体 →','See other objects →'):gp.t('测试抓取 →','Test grasp →');
+ $('open').href=mimic?'/mimic/bench?task='+a[0]:gp.url(a[0]);
  $('bench-links').hidden=!mimic;
  $(mimic?'bench-links':'main-actions').append($('source'));
  $('source').textContent=mimic?'Dataset ↗':'Object library →';
- $('source').href=mimic?HandBoard.dataset:'/physics/recordings?object='+a[0]+'&view=recording';
+ $('source').href=mimic?HandBoard.dataset:'/physics/recordings'+(a[5].missing?'':'?object='+encodeURIComponent(a[0]));
  $('source').target=mimic?'_blank':'_self';
  HandBoard.select(mimic?a[0]:null);
 }

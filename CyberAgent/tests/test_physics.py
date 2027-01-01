@@ -302,7 +302,9 @@ class PhysicsPageTests(unittest.TestCase):
 
     def test_pinch_counts_the_masses_of_every_object_scene(self):
         pinch = self.physics_pane("/pinch", "measure.html")
-        self.assertIn("href: '/physics/recordings?object=plate&view=parameters'", pinch)
+        self.assertRegex(pinch, r"href:\s*'/physics/recordings\?object=plate'")
+        self.assertNotIn("object=plate&view=parameters", pinch)
+        self.assertIn("id:'mass-note'", pinch)
         self.assertIn("sim.assumed.object_mass_kg", pinch)
         # The ten scene links now live in Diagnostics. Each scene's mass count
         # is computed by the Objects inspector, rather than on the Pinch page.

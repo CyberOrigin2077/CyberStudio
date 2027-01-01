@@ -7,7 +7,7 @@ The whole chain on one episode of the F501 recording, in one command.
   4 replay     the reference in CPU MuJoCo with zero residual (no trained policy), contact read per site
   5 measure    simulated contact against glove contact on the same sites and the same clock
   5b fit       fingertip friction and object mass, fitted so that the replay reproduces the recording
-  5c twin      the person's hand and the simulated hand in one scene, for the Eval view
+  5c twin      archive the historical comparison in out/archive-twin
   6 deposit    a skill and a chain record into CyberMemory
 
     python run.py [--hand left --at 92.4] [--ego ego_full.mp4] [--video]
@@ -92,11 +92,11 @@ def main() -> None:
     media = {}
     if args.ego and clip_of_recording(args.ego, window["frames"], f501.BUNDLE / f"clip-{episode}.mp4"):
         media["recording"] = f"clip-{episode}.mp4"
-    if args.video and simenv.render_video(env, f501.BUNDLE / f"sim-{episode}.mp4"):
-        media["simulation"] = f"sim-{episode}.mp4"
-    for key, name in (("recording", f"clip-{episode}.mp4"), ("simulation", f"sim-{episode}.mp4")):
-        if (f501.BUNDLE / name).is_file():
-            media.setdefault(key, name)
+    # Keep legacy hand videos with the historical analysis only.
+    if args.video:
+        simenv.render_video(env, OUT / f"sim-{episode}.mp4")
+    if (f501.BUNDLE / f"clip-{episode}.mp4").is_file():
+        media["recording"] = f"clip-{episode}.mp4"
     compare["media"] = media
     log("measure", agreement=compare["agreement"], outcome=compare["outcome"], media=media)
 
@@ -109,8 +109,8 @@ def main() -> None:
             again["static_hold"] = simenv.hold_test(env, rt.report["reference_check"]["lift_step"] - 1, sc=sc)
             name = f"sim-{episode}-fit.mp4"
             if args.video:
-                simenv.render_video(env, f501.BUNDLE / name, sc=sc)
-            again["media"] = {**media, **({"simulation": name} if (f501.BUNDLE / name).is_file() else {})}
+                simenv.render_video(env, OUT / name, sc=sc)
+            again["media"] = dict(media)
             fit["replay"] = again
         log("fit", fitted=fit["fitted"], baseline=fit["baseline"], rollouts=fit["rollouts"], seconds=fit["seconds"])
     scenarios = {"model": simenv.Scenario()}

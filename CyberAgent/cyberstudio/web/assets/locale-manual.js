@@ -4,10 +4,10 @@
   const add = (id,title,lead,steps,links,tags='') => {
     pages[id]={id,title,lead,steps,links,tags};
   };
-  const trial='/try?c=pinch-2-1&run=random-search&circle=10';
-  const grid='/play?c=pinch-2-1&run=random-search&circle=10';
+  const trial='/try?run=random-search&circle=10';
+  const grid='/play?run=random-search&circle=10';
   const codex=trial+'&tool=codex';
-  const lab='/workspace?c=pinch-2-1&run=random-search&circle=10';
+  const lab='/workspace?run=random-search&circle=10';
   const board=grid+'&panel=boards';
   const links={
     挑战:'/challenges',试一题:trial,综合评测:grid,用Codex做题:codex,编辑策略:grid+'&panel=policy',本机榜:board,
@@ -49,9 +49,9 @@
     '其余教程涵盖组装练习、手与物体的抓取测试，以及静态版发布。'
   ],['看懂判定','评测自己的策略','搜索预算','接入Agent'],'教程列表 操作步骤 教程索引');
   add('tutorials/first-screen','1 · 看懂 Pinch 的判定','用同一段仿真回放，分清动作本身与评分标准。',[
-    '打开下方示例。调整后的抓法最终偏离中心 12 毫米，在自定的 10 毫米圈外，因此放置未通过。',
+    '用同一只 Wuji 左手抓圣诞树底座。参考动作抬起 30.1 毫米，低于 70 毫米的要求。调整后落点距中心 3.9 毫米。',
     '抬起至少达到示范高度的 80%。搬运期间路径偏差不超过 30 毫米，转角不超过 30°。放置时还要满足最终速度不超过 20 毫米/秒。',
-    '把圈调回标准的 40 毫米，这条记录就能通过。圈变大不会让动作变好，也不会改写标准网格成绩。'
+    '调整后的抓法在 10 毫米圈和标准 40 毫米圈内都通过。改变圈的大小只会重新判定这次回放。'
   ],['试一题','综合评测','核心概念'],'Pinch 捏取 捏取判定 捏取评分 怎么算成功 Try 单题 单次 回放 为什么失败 判断成功 判分 阈值 旋转 偏移 圈 半径 评分规则');
   add('tutorials/first-policy','2 · 评测自己的 Policy','从参考抓法开始，每次只改一处关节控制，记录改动对整张网格的影响。',[
     '进入「编辑策略」，查看示例 JSON。schedule 用时间点定义关节修正量，linear 和 mlp 可根据观测反馈调整。',

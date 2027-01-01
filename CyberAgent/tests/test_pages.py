@@ -120,14 +120,17 @@ class CopyTests(unittest.TestCase):
 
     def test_object_examples_are_read_only_and_contain_no_local_results(self):
         bundle = json.loads(self.file_of(BASE + "/api/object-trial").read_text(encoding="utf-8"))
-        self.assertEqual(set(bundle), {"bottle-cap", "pet-bottle", "spatula"})
+        self.assertEqual(set(bundle), set(pages.OBJECTS))
+        self.assertTrue({"bottle-cap","pet-bottle","spatula","funnel","biscuit"} <= set(bundle))
         for slug, item in bundle.items():
             self.assertEqual(item["object"], slug)
             self.assertEqual(item["rules"]["trials"], 20)
-            self.assertEqual(set(item), {"object", "model", "name", "objects", "example", "rules"})
-            for prefix, suffix in (("cell", "jpg"), ("clip", "mp4")):
-                example = f"{prefix}-{item['model']}-{item['example']['attribute']}.{suffix}"
-                self.assertTrue(self.file_of(f"{BASE}/assets/attributes/{example}").is_file(), example)
+            self.assertEqual(item["hand"],"Wuji Hand 2.2")
+            self.assertTrue(item["library"])
+            self.assertTrue(self.file_of(item["thumb"]).is_file(), item["thumb"])
+            self.assertFalse(set(item) & {"board", "trials", "run", "result", "archive"})
+        self.assertFalse(list((self.out / "assets/attributes").glob("clip-*.mp4")))
+        self.assertFalse(list((self.out / "assets/attributes").glob("cell-*.jpg")))
         self.assertEqual(json.loads(self.file_of(BASE + "/api/codex-play").read_text(encoding="utf-8")), {"job": None})
         self.assertFalse((self.out / "bench-files").exists())
         page = self.file_of(BASE + "/mimic/bench/").read_text(encoding="utf-8")
@@ -206,7 +209,7 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(default["question"], "Can you get this piece inside the circle?")
         trial = self.file_of(BASE + "/assets/physics-try.js").read_text(encoding="utf-8")
         self.assertIn("Challenge.list()", trial)
-        self.assertIn("Lift the red piece, keep it steady and set it inside the circle.", trial)
+        self.assertIn("Lift the Christmas tree base and set it down inside the circle.", trial)
         self.assertIn('id="task"', page)
         self.assertNotIn('href="/workspace"', page)
         self.assertIn(f'<a href="{BASE}/" id="nav-how">', page)

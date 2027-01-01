@@ -1,0 +1,88 @@
+/* The picker and results use the same library image as Objects.
+   Trial video is loaded only when the selected measurement is replayed. */
+#setup #objects{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
+#objectIcon{display:grid;place-items:center;background:#131b18;border-radius:10px;aspect-ratio:1}
+#setup #objects.picker-empty{grid-template-columns:minmax(0,1fr)}
+#objects.picker-empty #objectIcon{display:none}
+#libraryMenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:7px}
+#libraryMenu a{display:grid;justify-items:center;align-content:start;text-align:center;gap:6px;border:1px solid var(--hair);padding:8px 6px;background:var(--fill);color:var(--ink-2);font-size:12px;border-radius:10px}
+#libraryMenu a:hover,#alternatives a:hover{background:var(--ac-soft);color:var(--ac-hi);text-decoration:none;border-color:var(--ac-line)}
+#libraryMenu img{width:100%;height:78px;object-fit:contain}
+#setup #objectIcon img{object-fit:contain;width:100%;height:56px;margin:0}
+#objects select{cursor:pointer}
+#description{text-wrap:pretty}
+#localPick{border-bottom:1px solid var(--hair);padding-bottom:10px}
+#localPick p{margin:5px 0 0}
+#autoAny{width:100%;padding:9px 10px;font-size:13px;font-weight:560}
+#localPick>button:disabled{opacity:.48}
+#manualSetup>#score{width:100%;white-space:normal}
+#manualSetup>p{margin:0}
+#setup .object-links{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:auto;font-size:12px}
+#setup .object-links a{color:var(--ink-3)}
+#setup .object-links a:hover{color:var(--ac-hi)}
+#preview{display:grid;gap:5px}
+#modelPreview{border-radius:14px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#193328,#0c1411);height:clamp(140px,36vh,350px);margin-bottom:13px}
+#modelPreview:empty{display:none}
+#modelPreview img{height:100%;max-height:clamp(140px,36vh,350px);max-width:100%;width:100%;object-fit:contain}
+#sample{margin-bottom:0}
+#availability,#sampleCaption{font-size:14px;margin-top:4px}
+[data-unavailable] #availability{color:var(--amber)}
+[data-object=""] #availability{color:var(--ink-3)}
+#entry #confirmation{display:grid;gap:9px}
+#confirmation button{min-width:0;white-space:normal}
+#trialInspector>summary{font-weight:540;font-size:14px}
+#trialInspector #trials{grid-template-columns:51px repeat(5,minmax(0,1fr));margin:10px 0;gap:4px}
+#trialInspector #trials button{padding-inline:4px;min-height:32px}
+#trialInspector #trials button.turned{background:#f0c35a17;color:var(--amber)}
+#trial,#cxMeasure{color:var(--ink-2)}
+#trial b,#cxMeasure b{color:var(--ink)}
+#trial button,#cxMeasure button{display:block;margin-top:10px;color:var(--ac-hi);white-space:normal}
+#trial video,#cxMeasure video{display:block;aspect-ratio:4/3;width:min(100%,440px);height:auto;margin:10px auto 0;object-fit:contain;background:#040806;border-radius:10px}
+#trial .replay-error,#cxMeasure .replay-error{color:var(--amber);font-size:12px;margin:6px 0}
+#cxAction .pair button{white-space:normal}
+#cxAction .btn-primary{color:var(--ac-ink)}
+#entry .btn-primary{color:var(--ac-ink)}
+#alternatives{display:grid;gap:7px;margin-top:12px}
+#alternatives a{display:flex;align-items:center;padding:9px;gap:10px;background:var(--fill);border-radius:8px;font-size:13px;color:var(--ink)}
+#alternatives img{width:44px;height:44px;object-fit:contain}
+#alternatives span{flex:1}
+#graspHand{font-size:12px;letter-spacing:.01em;font-weight:540;color:var(--ac-hi)}
+#trialInspector #trial{position:relative;container-type:inline-size}
+#trial .oc-watch{color:var(--ac-hi)}
+html[data-phys-pane="attributes"] main.desk{grid-template-rows:minmax(0,1fr)}
+@media(min-width:1081px){
+ #trials{margin-block:7px}
+ #progressPane #trialInspector{padding-top:3px;margin-top:7px}
+ #progressPane #trialInspector #trials{margin:5px 0}
+ #progressPane #scoreHero{display:grid;grid-template-columns:minmax(88px,auto) 1fr;align-items:center;gap:3px 16px}
+ #scoreHero .kicker{grid-column:1}
+ #scoreHero #headline{grid-column:1;margin:0}
+ #scoreHero #conclusion{grid-row:1/3;grid-column:2}
+}
+
+#boardTitle{overflow-wrap:anywhere}
+#progressPane #scoreHero{padding:14px 18px;margin:10px 0}
+#progressPane #steps{margin-bottom:13px}
+#progressPane #headline{font-size:clamp(30px,3.3vw,53px);margin-block:0}
+#progressPane[data-state=testing] #preview{display:none}
+#setup #savedAuto{padding:10px;border-radius:8px;background:var(--fill)}
+#manualSetup .searching{color:var(--amber)}
+[data-object-codex] #localPick{display:none}
+[data-unavailable] #steps,[data-unavailable] #criteria,[data-unavailable] #technical,[data-unavailable] #notice,[data-unavailable] #scores,[data-unavailable] #refresh,[data-unavailable] #boardRules{display:none}
+[data-unavailable] #localPick{border-bottom:0}
+@media(min-width:1081px){
+ #progressPane #modelPreview,#progressPane #modelPreview img{max-height:clamp(140px,37vh,460px)}
+}
+@media(min-width:760px) and (max-width:1080px){
+ html[data-phys-pane] body.app .desk{display:grid!important;grid-template-columns:300px minmax(0,1fr);align-items:start}
+ html[data-phys-pane] body.app .desk .pane:last-child{grid-column:1/-1}
+}
+@media(max-width:759px){
+ .desk .pane-b{padding:15px}
+ #progressPane #steps{gap:4px}
+ #trialInspector #trials{gap:3px;grid-template-columns:44px repeat(5,minmax(0,1fr));font-size:10px}
+ #trialInspector #trials button{min-height:34px}
+ #setup .object-links{margin-top:6px}
+ #setup h1{font-size:22px}
+ #cxAction .pair{grid-template-columns:1fr}
+}

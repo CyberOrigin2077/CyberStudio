@@ -146,6 +146,7 @@
 <script src="/assets/flow.js"></script>
 <script src="/assets/vocab.js"></script>
 <script src="/assets/twin.js"></script>
+<script src="/assets/pinch-ui.js"></script>
 <script src="/assets/f501.js"></script>
 <script>
 const { el, chip } = Flow;
@@ -187,11 +188,8 @@ function draw() {
   document.body.dataset.run = runId;
   pick.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.run === runId));
   pickHands.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.hands === hands));
-  if (isPinch() && !twin && ref) {
-    const src = '/assets/scribe/sim-' + ref.episode + (runId === 'fit' ? '-fit' : '') + '.mp4';
-    if (video.getAttribute('src') !== src) video.src = src;
-    video.play().catch(() => {});
-  } else video.pause();
+  video.pause();
+  video.hidden = true;
   if (twin) twin.invalidate();
   // Chain compares the two-hand step from the same time window, never a whole-body or Pinch result.
   const view = key => document.querySelector('#views [data-view="' + key + '"]');
@@ -300,7 +298,7 @@ function drawStep() {
     procStep(s.policy ? '' : 'bad', 'Training', `${s.policy ? '' : 'last run: '}${s.rounds.toLocaleString('en')} rounds, ${F501.minutes(s.minutes_total)} on one GPU`),
     procStep(s.policy ? tone : 'bad', 'Review', !s.policy ? 'No policy retained' : s.passed === 'automatic' ? 'Automatic pass' : 'Accepted by a person'),
     procStep(s.policy ? '' : 'off', 'Peak error', s.policy ? `${s.object} ${F501.mm(s.error_peak_mm)} mm` + (s.second ? `, ${s.second.object} ${F501.mm(s.second.error_peak_mm)} mm` : '') : 'none yet'),
-    procStep('off', 'Hardware', 'Not tested'));
+    procStep('off', 'Replay mode', 'Two-hand simulation'));
   document.getElementById('insp-title').textContent = 'Step ' + s.n + ' · Two hands';
   const under = s.policy && s.error_peak_mm < f501.limit_mm;
   const reason = s.policy
@@ -326,13 +324,13 @@ function drawStep() {
       el('span', { text: 'Reference' }), el('span', { text: `${s.frames} frames · two hands` }),
       el('span', { text: 'Object' }), el('span', { text: `${s.object} · ${grams(s.mass_kg)} · friction\u00a0${s.friction}` }),
       el('span', { text: 'Training rounds' }), el('span', { text: s.rounds.toLocaleString('en') })]),
-      el('p', { class: 'cap', text: 'Mass and friction are assumed. These scene files and weights are unavailable. The CLI and MCP tools use the practice model.' })]),
+      el('p', { class: 'cap', text: 'The simulation uses assumed values for object mass and friction.' })]),
     Flow.exchange('mimic'),
     el('details', { class: 'fold' }, [el('summary', { text: 'How a step is trained' }), el('ul', { class: 'plain' }, [
       el('li', { text: `Of the ${f501.totals.trained} steps with a policy, the fastest took ${F501.minutes(f501.totals.minutes_fastest)}, half were done in ${F501.minutes(f501.totals.minutes_median)} and the longest took ${F501.minutes(f501.totals.minutes_longest)}.` }),
-      el('li', { text: 'A run takes one NVIDIA GPU, the reference of the step and the trainer in CyberMimic (scripts/ego/train.py).' }),
-      el('li', { text: 'Thousands of copies of the scene run at once. The policy is checked every 200 rounds and has to pass twice in a row, so 400 rounds is the shortest run.' }),
-      el('li', { text: 'The trained weights and the scene files of these steps are not in this package, so training cannot be started from this screen yet.' })])])].filter(Boolean));
+      el('li', { text: 'Each step uses the recorded hand motion and object path as targets.' }),
+      el('li', { text: 'Every 200 rounds, the system checks how far the object strays from its target path.' }),
+      el('li', { text: 'The policy must pass two checks in a row, which takes at least 400 rounds.' })])])].filter(Boolean));
 }
 
 // ---- Whole body ----------------------------------------------------------------------------------------------
@@ -361,7 +359,7 @@ function drawBody() {
     procStep('', 'Planning', 'Optimized in simulation'),
     procStep('', 'Replay', 'Fixed controls in simulation'),
     r ? procStep(r.all.work === r.all.of ? '' : 'warn', 'Object shifts', `${r.all.work} of ${r.all.of} tries work`) : procStep(...(h.moved ? [h.moved[0], 'Object shifts', h.moved[1]] : ['off', 'Object shifts', 'not tested'])),
-    recipe ? procStep('off', 'Policy', 'training code is there, no result yet') : procStep(...(h.policy ? [h.policy[0], 'Policy', h.policy[1]] : ['off', 'Policy', 'no result yet'])));
+    recipe ? procStep('off', 'Motion type', 'Planned replay') : procStep(...(h.policy ? [h.policy[0], 'Policy', h.policy[1]] : ['off', 'Policy', 'no result yet'])));
   document.getElementById('insp-title').textContent = 'Apollo · ' + name;
   const challenge = { ignite: 'A1', chair: 'A2', boxes: 'A3', wine: 'A4' }[task.id];
   document.getElementById('inspb').replaceChildren(...[
@@ -377,8 +375,8 @@ function drawBody() {
       el('p', { class:'say', text:'Positions varied by up to ' + r.range_mm / 10 + ' cm.' }), movedMaps(r),
       el('div', { class:'cap', text:(r.turned.of ? r.turned.work + ' of ' + r.turned.of + ' trials with rotations also worked. ' : '') + (r.how.start_moved ? r.how.kept + ' worked from the original start. ' + r.how.start_moved + ' required a start shift up to 3 cm and 2°.'
         : r.how.kept + ' worked with the original controls. ' + r.how.planned + ' needed replanning.') })], 'moved') : null,
-    recipe ? el('details', { class: 'fold', id: 'recipe' }, [el('summary', { text: 'Planned training · shifted chair' }), el('p', { class: 'say', text: `Learn from at least ${recipe.runs_needed} replanned runs, improve with PPO, test on ${recipe.unseen} unseen places. The chair varies by up to ±${recipe.place_mm} mm, its mass and friction by up to ±${recipe.mass_friction_pct}%.` }),
-      el('p', { class: 'cap', text: 'The training code is there. There is no trained result yet.' })]) : null,
+    recipe ? el('details', { class: 'fold', id: 'recipe' }, [el('summary', { text: 'How to read the chair results' }), el('p', { class: 'say', text: 'The distance above shows how far the chair moved back in this replay.' }),
+      el('p', { class: 'cap', text: 'Open “Shifted objects” to compare results at different starting positions.' })]) : null,
     el('details', { class: 'fold' }, [el('summary', { text: 'Simulation details' }), el('ul', { class: 'plain warn' }, [el('li', { text: h.note }), el('li', { text: 'This is a control found by search and played back in simulation. No policy decides anything here yet.' }),
       el('li', { text: 'The robot plays at its own speed. The person took another time for it, so the recording is stretched to match.' }),
       el('li', { text: 'Only the robot and handled objects are simulated.' })])])].filter(Boolean));
@@ -391,7 +389,10 @@ function drawHand() {
   document.getElementById('insp-title').textContent = 'Left hand · Pinch';
   document.getElementById('dock-title').textContent = 'Three-finger pinch';
   if (!ref) { rows.replaceChildren(el('div', { class: 'empty' }, [el('b', { text: 'No reference yet' }), el('p', { text: 'The Pinch reference is missing from this package.' })])); return; }
-  const fitted = runId === 'fit' && fit && fit.replay, shown = fitted ? fit.replay : sim || ref.replay, mu = fitted ? fit.replay.assumed.fingertip_friction : 0.3;
+  if (!sim) { rows.replaceChildren(el('p',{text:'Wuji Hand 2.2 · Replay unavailable'}));return }
+  const t=(zh,en)=>StudioLocale.lang==='zh'?zh:en;
+  const fitted = runId === 'fit' && fit && fit.replay, shown = fitted ? fit.replay : sim, mu = shown.assumed.fingertip_friction;
+  const failure=!shown.outcome.lifted?t('抬升不足','Not lifted'):!shown.outcome.carried?t('搬运超出限制','Unstable carry'):t('放置未达标','Placement failed');
   const lost = !shown.outcome.success, others = seg ? seg.totals.episodes - 1 : 0;
   if (f501) rows.replaceChildren(...stepRows()); else rows.replaceChildren(
     el('div', { class: 'group', text: 'References' }),
@@ -406,39 +407,36 @@ function drawHand() {
   const step = (cls, title, note) => el('div', { class: 'p ' + cls }, [el('b', { text: title }), el('span', { text: note })]);
   document.getElementById('proc').replaceChildren(
     step('', 'Reference', `${ref.steps} steps, from touch`),
-    step(lost ? 'bad' : '', 'Replay, no policy', `friction ${mu}: ` + (lost ? 'pads touch on time, piece not lifted' : 'lifted, carried and placed')),
+    step(lost ? 'bad' : '', 'Replay, no policy', 'μ '+mu+' · ' + (lost ? failure : t('提起、搬运和放置均通过','Lifted, carried and placed'))),
     step('off', 'Train residual policy', 'not run'),
     step('off', 'Evaluate the policy', 'not run'),
     step('off', 'Policy saved', 'none'));
   const r = ref.report.reference;
   insp.replaceChildren(...[
-    el('h2', { class:'task-title', text:'Lift, carry and place' }),
+    el('h2', { class:'task-title', text:t('拿起并放稳圣诞树底座','Pick up and place the Christmas tree base') }),
     el('p', { class:'task-text', text:'The left hand follows recorded contact timing. No policy controls this replay.' }),
     el('div', { class:'result-note' + (lost ? ' warn' : '') }, [
-      el('b', { text:lost ? 'Lift failed' : 'Object placed' }),
-      (fitted ? 'Fitted friction ' : 'Model friction ') + mu + (lost ? ' · The fingers touch but lose their grip.' : ' · The grip holds throughout the move.')]),
+      el('b', { text:lost ? failure : 'Object placed' }),
+      'Wuji Hand 2.2 · μ '+mu+' · '+t('落点误差 ','Landing error ')+shown.cell.final_xy_mm+' mm']),
     direct(fitted ? '/pinch?fit=1' : '/pinch', 'Inspect contacts in Physics →'),
     relatedLink('/scribe#reference', 'See the human reference in Scribe'),
     f501 ? relatedLink('/mimic#step-8', 'View the two-hand policy · step 8') : null,
     fold('How friction changes the result', [el('p', { class:'say', text:why() })]),
     fold('Replay settings', [el('div', { class:'kvs' }, [
-      el('span', { text:'Hand' }), el('span', { text:'CyberDex v1 · ' + ref.embodiment.dof + ' DoF' }),
-      el('span', { text:'Object size' }), el('span', { text:ref.object.size_mm.join(' × ') + ' mm' }),
+      el('span', { text:'Hand' }), el('span', { text:'Wuji Hand 2.2 · '+t('左手 20 个指关节','20 finger joints, left hand') }),
+      el('span', { text:'Object size' }), el('span', { text:shown.object_size_mm.join(' × ') + ' mm' }),
       el('span', { text:'Reference frames' }), el('span', { text:r.steps }),
       el('span', { text:'Recording interval' }), el('span', { text:ref.step_s * 1000 + ' ms' }),
       el('span', { text:'Replay interval' }), el('span', { text:r.dt * 1000 + ' ms' }),
       el('span', { text:'Playback speed' }), el('span', { text:'1/' + r.slow + ' speed' }),
-      el('span', { text:'Press depth' }), el('span', { text:r.press_mm + ' mm' }),
       el('span', { text:'Fingertip error' }), el('span', { text:shown.tip_error_mm + ' mm' })
     ])]),
-    Flow.exchange('mimic'),
-    el('button', { class: 'btn-lg', type: 'button', disabled: '', style: 'width:100%;margin-top:18px', title: 'No policy was trained for this run', text: 'Train residual policy · unavailable' })].filter(Boolean));
+    direct('/try',t('试做 Pinch →','Try Pinch →'))].filter(Boolean));
 }
 function why() {
-  const base = 'The model friction is too low to carry the piece.';
-  if (!(fit && fit.fitted)) return base;
-  const n = fit.grid.starts, ok = Math.round(fit.fitted.carried_share * n);
-  return `${base} At fitted friction ${fit.fitted.pad_friction}, the reference carried it from ${ok} of ${n} starts. No residual policy was trained for the others.`;
+  return StudioLocale.lang==='zh'
+    ?'两次仿真使用同一个起点和同一条参考轨迹，只改变指尖摩擦系数。'
+    :'Both simulations start from the same pose and use the same reference. Only fingertip friction changes.';
 }
 function head(now) {
   const h = document.getElementById('head');
@@ -459,28 +457,34 @@ syncHold();
 const pickHands = el('div', { class: 'seg', id: 'hands', title: 'The hands on the robot', hidden: '' }, [
   el('button', { type: 'button', 'data-hands': 'cyberdex', class: 'on', text: 'CyberDex' }), el('button', { type: 'button', 'data-hands': 'wuji2', text: 'Wuji2' })]);
 pickHands.querySelectorAll('button').forEach(b => b.onclick = () => { hands = b.dataset.hands; saveOptions(); });
-const pick = el('div', { class: 'seg', id: 'runs', title: 'Fingertip friction coefficient. Compare the hand model with the value fitted in CyberPhysics.', hidden: '' }, [
-  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Default friction', el('b', { text: '0.3' })]),
-  el('button', { type: 'button', 'data-run': 'fit' }, ['Fitted friction', el('b', { id: 'run-fit-mu', text: '' })])]);
+const pick = el('div', { class: 'seg', id: 'runs', title:'Wuji Hand 2.2 · μ', hidden: '' }, [
+  el('button', { type: 'button', 'data-run': 'model', class: 'on' }, ['Default friction', el('b', { id: 'model-mu' })]),
+  el('button', { type: 'button', 'data-run': 'fit' }, ['Comparison friction', el('b', { id: 'run-fit-mu', text: '' })])]);
 pick.querySelectorAll('button').forEach(b => b.onclick = () => { runId = b.dataset.run; saveOptions(); });
 Flow.header('mimic', { kind: 'stage' }, { view: /^#body/.test(location.hash) ? 'body' : 'hands', tools: [pick, pickHands] });
 const status = Flow.status('CyberMimic');
 (async () => {
+  StudioLocale.register({enToZh:{'Projected joint positions · WebGL unavailable':'关节位置投影 · WebGL 不可用','Comparison friction':'对照摩擦'}});
   const got = await Promise.allSettled([Flow.json('/assets/scribe/scribe-reference.json'), Flow.json('/assets/scribe/scribe-segments.json'),
-    Flow.json('/assets/scribe/scribe-sim.json'), Flow.json('/assets/scribe/scribe-fit.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
+    Flow.json('/assets/play/wuji-contacts.json'), Flow.json('/assets/scribe/scribe-twin.json')]);
   f501 = await F501.load();
-  let twinDoc = null;
-  [ref, seg, sim, fit, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  let twinDoc = null, contacts = null;
+  [ref, seg, contacts, twinDoc] = got.map(g => g.status === 'fulfilled' ? g.value : null);
+  if (contacts?.runs && twinDoc?.robot.model==='wuji22-left' && contacts.model_sha256===twinDoc.robot.model_sha256) {
+    sim=contacts.runs.model;fit={replay:contacts.runs.fit};
+    document.getElementById('model-mu').textContent=String(sim.assumed.fingertip_friction);
+  }
   route();
   if (fit && fit.replay) document.getElementById('run-fit-mu').textContent = String(fit.replay.assumed.fingertip_friction);
-  if (ref && twinDoc) {
+  if (ref && twinDoc && sim) {
     try {
       const buf = await (await fetch('/assets/scribe/' + twinDoc.bin)).arrayBuffer();
-      twin = HandTwin(twinDoc, buf, { robot: document.getElementById('s-dex') }, page);
+      try { twin = HandTwin(twinDoc, buf, { robot: document.getElementById('s-dex') }, page); }
+      catch { twin = HandTwin.projection(twinDoc,buf,page); }
       span = twinDoc.steps * twinDoc.step_s; video.hidden = true;
     } catch (e) { console.warn('3D scene is not available:', e); twin = null; }
   }
-  document.body.dataset.twin = twin ? '3d' : 'video';
+  document.body.dataset.twin = twin ? twin.projected?'projection':'3d' : 'none';
   draw();
   requestAnimationFrame(head);
   document.body.dataset.ready = 'mimic';

@@ -117,6 +117,25 @@ window.ObjectLibrary = async () => {
   };
   function displayTake(){
     if(!selected)return;
+    $('info').disabled=!!selected.cottage;
+    if(selected.cottage){
+      // A playable pose supplies no measured or calibrated properties.
+      stopTrace();
+      delete $('origin').dataset.source;
+      $('massTitle').textContent='Model mass';
+      $('massValue').textContent=$('muValue').textContent='—';
+      frictionLabel.removeAttribute('title');
+      summary.replaceChildren();
+      $('drawing').replaceChildren(node('span','—'));
+      $('substanceKind').textContent='Model type';
+      $('solidName').textContent='—';
+      $('solidName').removeAttribute('title');
+      rows('dimensions',[['Dimensions','—']]);
+      $('liquidProps').hidden=$('inertia').hidden=true;
+      for(const id of ['fluidRows','axisValues','origin','fluidLabel','scope','solverNote','recordRef'])$(id).replaceChildren();
+      rows('solverData',[['Source','Christmas Cottage'],['Rigid solver','—'],['Collision shapes','—'],['COM · mm','—']]);
+      return;
+    }
     const item=selected,take=filmed?choices.value:item.scene;
     const model=reports.get(item.key)?.variants?.find(v=>v.scene===take)??item;
     const incoming=filmed?list.get(receivedFrom[item.key]?.[take]):null;
@@ -229,7 +248,7 @@ window.ObjectLibrary = async () => {
     $('status').textContent='Preparing';
     for(const el of $('glyph').querySelectorAll('.on'))el.classList.remove('on');
     $('scope').textContent=item.volume_ml>0?
-      'Tilt the vessel to move the free surface. Live interaction uses a reduced model. The report describes the archived simulation.':
+      'The fluid data comes from a saved simulation.':
       item.part&&!previewRecording?'Simulation opens a guided right-hand grasp in the full scene.':'The object ZIP includes collision geometry and model parameters.';
     choices.replaceChildren(...item.routes.map(r=>new Option(r.title,r.id)));
     const url=new URL(location.href),wanted=url.searchParams.get('take');
@@ -242,6 +261,7 @@ window.ObjectLibrary = async () => {
   }
   async function spec(key){
     const o=list.get(key);
+    if(o.cottage)return index.cottage.spec(o);
     const config=o.kitchen?(await import('/assets/physics/live/closeup/src/grip16.js')).kitchenSpec(o):o.part?(await import('/assets/physics/live/closeup/src/grips15.js')).partSpec(o):
       (await import('/assets/physics/live/closeup/src/captured.js')).makeSpec(o);
     if(o.volume_ml>0){

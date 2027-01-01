@@ -26,6 +26,7 @@ from ..paths import PACKAGE_ROOT
 LEVEL_SCHEMA = "cyberstudio.level/v1"
 LEVELS_ROOT = PACKAGE_ROOT / "play" / "levels"
 DEFAULT_LEVEL = "pinch"
+WUJI_SHA = "ce3ffe3cd2f689596b396cd7efca5adde358cbe4ca22286f4d92921c47c99de9"
 INSTALL_HINT = "pip install numpy mujoco"
 # What a number from a level may be reported as. Kept next to the other evidence levels in skillpack.py.
 EVIDENCE = "physics_rollout"
@@ -91,7 +92,11 @@ class Level:
         self._reference: Optional[Dict[str, Any]] = None
 
     def model_xml(self) -> str:
-        return (self.dir / self.doc["model"]["file"]).read_text(encoding="utf-8")
+        text = (self.dir / self.doc["model"]["file"]).read_text(encoding="utf-8")
+        if self.id == "pinch":
+            if hashlib.sha256(text.encode("utf-8")).hexdigest() != WUJI_SHA:
+                raise PlayError("The active model must be the approved Wuji Hand 2.2 left fixture. Refusing legacy geometry.")
+        return text
 
     def reference(self) -> Dict[str, Any]:
         if self._reference is None:
