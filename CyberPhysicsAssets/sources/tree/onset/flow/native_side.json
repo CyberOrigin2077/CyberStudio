@@ -1,0 +1,19 @@
+{
+  "project": "side.blend",
+  "frames_checked": 35,
+  "first": 90,
+  "last": 1205,
+  "relative_paths": [
+    "//hand0.mdd",
+    "//hand1.mdd",
+    "//liquid.abc"
+  ],
+  "camera": "Side",
+  "water_exact_vertices": true,
+  "water_exact_topology": true,
+  "hand_maximum_error_mm": [
+    0.0,
+    0.0
+  ],
+  "elapsed_s": 0.09786462783813477
+}

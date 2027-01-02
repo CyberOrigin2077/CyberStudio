@@ -1,0 +1,143 @@
+{
+  "objects": [
+    {
+      "id": "basin",
+      "materials": [
+        {
+          "name": "Saffron wash basin",
+          "color": [
+            0.9,
+            0.57,
+            0.095
+          ],
+          "metallic": 0,
+          "roughness": 0.3
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "flask",
+      "materials": [
+        {
+          "name": "Chalk white polymer",
+          "color": [
+            0.87,
+            0.87,
+            0.865
+          ],
+          "metallic": 0,
+          "roughness": 0.235
+        },
+        {
+          "name": "Satin stainless steel",
+          "color": [
+            0.49,
+            0.515,
+            0.565
+          ],
+          "metallic": 0.87,
+          "roughness": 0.21
+        },
+        {
+          "name": "Charcoal seal",
+          "color": [
+            0.015,
+            0.013,
+            0.014
+          ],
+          "metallic": 0.05,
+          "roughness": 0.28
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "closure",
+      "materials": [
+        {
+          "name": "Chalk white polymer",
+          "color": [
+            0.87,
+            0.87,
+            0.865
+          ],
+          "metallic": 0,
+          "roughness": 0.235
+        },
+        {
+          "name": "Charcoal seal",
+          "color": [
+            0.015,
+            0.013,
+            0.014
+          ],
+          "metallic": 0.05,
+          "roughness": 0.28
+        },
+        {
+          "name": "Amber glass",
+          "color": [
+            0.18,
+            0.057,
+            0.014
+          ],
+          "metallic": 0.09,
+          "roughness": 0.17,
+          "transmission": 0.62
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "protector",
+      "materials": [
+        {
+          "name": "Smoked flip shield",
+          "color": [
+            0.34,
+            0.22,
+            0.14
+          ],
+          "metallic": 0.05,
+          "roughness": 0.16,
+          "transmission": 0.72
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "tube",
+      "materials": [
+        {
+          "name": "Clear drinking tube",
+          "color": [
+            0.78,
+            0.81,
+            0.83
+          ],
+          "metallic": 0,
+          "roughness": 0.22,
+          "transmission": 0.55
+        }
+      ],
+      "hand_collision": true
+    }
+  ],
+  "support": {
+    "point": [
+      826,
+      775,
+      214
+    ],
+    "normal": [
+      0,
+      1,
+      0
+    ],
+    "size": [
+      1450,
+      1200
+    ]
+  }
+}

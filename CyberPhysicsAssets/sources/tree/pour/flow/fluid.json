@@ -1,0 +1,24 @@
+{
+  "task": "pour",
+  "dt_s": 0.033216,
+  "gravity_mps2": 9.80665,
+  "density_kgm3": 998.2,
+  "min_flow_m3s": 2.6e-07,
+  "response_s": 0.043,
+  "source": "dispenser",
+  "receiver": "tray",
+  "floor_local_m": -0.0677,
+  "wet_area_m2": 0.0155,
+  "initial_m3": 0.000244,
+  "source_initial_m3": 0.000244,
+  "ports": {
+    "outlet": {
+      "critical_angle_rad": 1.5277483543088208,
+      "radius_m": 0.004707031249999999,
+      "head_length_m": 0.016,
+      "level_gain_rad": 0.29670597283903605,
+      "Cd": 0.61,
+      "max_speed_mps": 0.32
+    }
+  }
+}

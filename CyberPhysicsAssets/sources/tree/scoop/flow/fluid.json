@@ -1,0 +1,19 @@
+{
+  "task": "scoop",
+  "dt_s": 0.033216,
+  "gravity_mps2": 9.80665,
+  "density_kgm3": 998.2,
+  "min_flow_m3s": 2.6e-07,
+  "response_s": 0.043,
+  "source": "ladle",
+  "receiver": "tray",
+  "floor_local_m": -0.0677,
+  "wet_area_m2": 0.0155,
+  "initial_m3": 0.000746,
+  "source_initial_m3": 0.0,
+  "cup_radius_m": 0.0326,
+  "cup_outer_radius_m": 0.0356,
+  "cup_depth_m": 0.0232,
+  "fill_time_s": 0.052,
+  "drain_time_s": 0.061
+}

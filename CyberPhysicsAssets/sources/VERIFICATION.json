@@ -1,0 +1,90 @@
+{
+  "reference_count": 180,
+  "reference_bytes": 7448403,
+  "blender": {
+    "version": "4.5.16 LTS",
+    "checks": {
+      "plate": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0009410090491566276,
+        "built_projects": [
+          "scene.blend"
+        ]
+      },
+      "key": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0015679542069397096,
+        "built_projects": [
+          "scene.blend"
+        ]
+      },
+      "box": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0009147681853467542,
+        "built_projects": [
+          "scene.blend"
+        ]
+      },
+      "spatula": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0014284191657330716,
+        "built_projects": [
+          "scene.blend"
+        ]
+      },
+      "onset": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0008748992113464529,
+        "built_projects": [
+          "scene.blend",
+          "side.blend"
+        ]
+      },
+      "scoop": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0007935280676144739,
+        "built_projects": [
+          "scene.blend",
+          "side.blend"
+        ]
+      },
+      "pour": {
+        "audit_frames": 9,
+        "max_hand_vertex_error_mm": 0.0,
+        "max_projection_error_px": 0.0011537901594672253,
+        "built_projects": [
+          "scene.blend",
+          "side.blend"
+        ]
+      }
+    },
+    "render_smoke_test": {
+      "scene": "onset",
+      "frame": 965,
+      "width": 169,
+      "height": 136,
+      "device": "CPU",
+      "samples": 1
+    }
+  },
+  "mujoco": {
+    "version": "3.3.7",
+    "rebuilt_models": {
+      "groups": 8,
+      "xml_models": 29,
+      "all_scene_frames": 7657,
+      "all_model_frames": 27223,
+      "rays": 95,
+      "max_dynamic_overlap_mm": 0.4916636633595095,
+      "max_replay_overlap_mm": 9.203526829537624e-09,
+      "max_origin_error_m": 1.3045100662837856e-10,
+      "max_angle_error_rad": 4.788262974899759e-08
+    }
+  }
+}

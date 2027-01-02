@@ -1,0 +1,316 @@
+{
+  "summary": {
+    "groups": 8,
+    "xml_models": 29,
+    "all_scene_frames": 7657,
+    "all_model_frames": 27223,
+    "rays": 95,
+    "max_dynamic_overlap_mm": 0.4916636633595095,
+    "max_replay_overlap_mm": 9.203526829537623e-09,
+    "max_origin_error_m": 1.3045100662837856e-10,
+    "max_angle_error_rad": 4.788262974899759e-08
+  },
+  "scenes": {
+    "plate": {
+      "engine_params": 30,
+      "modes": {
+        "scene": {
+          "replay_frames": 790,
+          "peak_dynamic_overlap_mm": 0.009155998754081983,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.0038164853235945e-16
+        },
+        "plate": {
+          "replay_frames": 790,
+          "peak_dynamic_overlap_mm": 0.009155998754081983,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.0038164853235945e-16
+        }
+      }
+    },
+    "key": {
+      "engine_params": 84,
+      "modes": {
+        "scene": {
+          "replay_frames": 560,
+          "peak_dynamic_overlap_mm": 0.031136845487410643,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 0,
+          "origin_error_m": 4.1540741810552243e-16,
+          "angle_error_rad": 4.2661496581274976e-12
+        },
+        "blade_a": {
+          "replay_frames": 560,
+          "peak_dynamic_overlap_mm": 0.09219019110026344,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0324,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 5.097114741923718e-16
+        },
+        "blade_b": {
+          "replay_frames": 560,
+          "peak_dynamic_overlap_mm": 0.09164996929602431,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.017,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.978955561365737e-16
+        },
+        "blade_c": {
+          "replay_frames": 560,
+          "peak_dynamic_overlap_mm": 0.06427035059301672,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.046,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.461437636499158e-16
+        },
+        "wire_ring": {
+          "replay_frames": 560,
+          "peak_dynamic_overlap_mm": 0.02111713518424983,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.099175814047869e-16
+        }
+      }
+    },
+    "box": {
+      "engine_params": 46,
+      "modes": {
+        "scene": {
+          "replay_frames": 811,
+          "peak_dynamic_overlap_mm": 0.14284172389891783,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.128,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 8.126273027654214e-16
+        },
+        "container": {
+          "replay_frames": 811,
+          "peak_dynamic_overlap_mm": 0.1394976391978635,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.128,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 6.760836369740783e-16
+        },
+        "lid": {
+          "replay_frames": 811,
+          "peak_dynamic_overlap_mm": 0.269257723758789,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.135,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 8.126273027654214e-16
+        }
+      }
+    },
+    "spatula": {
+      "engine_params": 57,
+      "modes": {
+        "scene": {
+          "replay_frames": 574,
+          "peak_dynamic_overlap_mm": 0.19144281606309832,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 1.196404899284903e-15
+        },
+        "container": {
+          "replay_frames": 574,
+          "peak_dynamic_overlap_mm": 0.009162722352994684,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 7.574993518814524e-16
+        },
+        "lid": {
+          "replay_frames": 574,
+          "peak_dynamic_overlap_mm": 0.17829328298760974,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.1028,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 7.574993518814524e-16
+        },
+        "spatula": {
+          "replay_frames": 574,
+          "peak_dynamic_overlap_mm": 0.19144281606309732,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.0046,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 1.196404899284903e-15
+        }
+      }
+    },
+    "onset": {
+      "engine_params": 84,
+      "modes": {
+        "scene": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 0.009279671182360616,
+          "peak_replay_overlap_mm": 9.203526829537623e-09,
+          "first_contact_s": 0.0,
+          "rays": 0,
+          "origin_error_m": 4.585973723508303e-16,
+          "angle_error_rad": 5.301063460296903e-16
+        },
+        "basin": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 4.321667357309877e-06,
+          "peak_replay_overlap_mm": 9.203526829537623e-09,
+          "first_contact_s": 0.0,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 4.003640430752377e-17
+        },
+        "flask": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 0.00927420498852971,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.009000000000000001,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 3.419149016493511e-16
+        },
+        "closure": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 0.2982942963506429,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.1968,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 3.419149016493511e-16
+        },
+        "protector": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 0.39223271068689053,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.2092,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 3.419149016493511e-16
+        },
+        "tube": {
+          "replay_frames": 1116,
+          "peak_dynamic_overlap_mm": 0.15969271890692305,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.09680000000000001,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 3.419149016493511e-16
+        }
+      }
+    },
+    "pour": {
+      "engine_params": 41,
+      "modes": {
+        "scene": {
+          "replay_frames": 1720,
+          "peak_dynamic_overlap_mm": 0.21800763236975781,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.23240000000000002,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 8.937145394836425e-16
+        },
+        "tray": {
+          "replay_frames": 1720,
+          "peak_dynamic_overlap_mm": 0.1388749678910006,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.24000000000000002,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 2.753881048183444e-16
+        },
+        "dispenser": {
+          "replay_frames": 1720,
+          "peak_dynamic_overlap_mm": 0.21800763236975781,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.23240000000000002,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 8.937145394836425e-16
+        }
+      }
+    },
+    "scoop": {
+      "engine_params": 41,
+      "modes": {
+        "scene": {
+          "replay_frames": 1106,
+          "peak_dynamic_overlap_mm": 0.4916636633595095,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.2466,
+          "rays": 0,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 9.956005831314502e-16
+        },
+        "tray": {
+          "replay_frames": 1106,
+          "peak_dynamic_overlap_mm": 0.4916636633595095,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.2596,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 3.675108670815653e-16
+        },
+        "ladle": {
+          "replay_frames": 1106,
+          "peak_dynamic_overlap_mm": 0.2666374836854945,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.2466,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 9.956005831314502e-16
+        }
+      }
+    },
+    "bottle": {
+      "engine_params": 51,
+      "modes": {
+        "scene": {
+          "replay_frames": 980,
+          "peak_dynamic_overlap_mm": 0.39590408919021325,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.1904,
+          "rays": 0,
+          "origin_error_m": 1.3045100662837856e-10,
+          "angle_error_rad": 4.788262974899759e-08
+        },
+        "bottle": {
+          "replay_frames": 980,
+          "peak_dynamic_overlap_mm": 0.3959877980658222,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.1904,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 6.535640971764957e-16
+        },
+        "cap": {
+          "replay_frames": 980,
+          "peak_dynamic_overlap_mm": 0.24496280169472578,
+          "peak_replay_overlap_mm": 0.0,
+          "first_contact_s": 0.24600000000000002,
+          "rays": 5,
+          "origin_error_m": 0.0,
+          "angle_error_rad": 6.660472434294437e-16
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+;FFMETADATA1
+title=Physics in Motion
+artist=CyberPhysics
+[CHAPTER]
+TIMEBASE=1/30
+START=0
+END=75
+title=Physics in Motion
+[CHAPTER]
+TIMEBASE=1/30
+START=75
+END=375
+title=Water pouring
+[CHAPTER]
+TIMEBASE=1/30
+START=375
+END=675
+title=Pour onset
+[CHAPTER]
+TIMEBASE=1/30
+START=675
+END=975
+title=Water scooping
+[CHAPTER]
+TIMEBASE=1/30
+START=975
+END=1275
+title=Bottle cap twisting
+[CHAPTER]
+TIMEBASE=1/30
+START=1275
+END=1575
+title=Key selection
+[CHAPTER]
+TIMEBASE=1/30
+START=1575
+END=1875
+title=Lunch box opening
+[CHAPTER]
+TIMEBASE=1/30
+START=1875
+END=2175
+title=Spatula lift
+[CHAPTER]
+TIMEBASE=1/30
+START=2175
+END=2475
+title=Plate sliding
+[CHAPTER]
+TIMEBASE=1/30
+START=2475
+END=2775
+title=Bread compression
+[CHAPTER]
+TIMEBASE=1/30
+START=2775
+END=3075
+title=Eggplant slicing
+[CHAPTER]
+TIMEBASE=1/30
+START=3075
+END=3150
+title=CyberPhysics

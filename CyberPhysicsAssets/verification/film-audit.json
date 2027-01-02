@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "name": "media.video_present",
+      "passed": true
+    },
+    {
+      "name": "media.probe_errors",
+      "passed": true,
+      "errors": ""
+    },
+    {
+      "name": "media.decoded_frame_count",
+      "passed": true,
+      "actual": 3150
+    },
+    {
+      "name": "expected.frames",
+      "passed": true,
+      "actual": 3150,
+      "expected": 3150
+    },
+    {
+      "name": "expected.fps",
+      "passed": true,
+      "actual": 30.0,
+      "expected": 30.0,
+      "tolerance": 0.00030000000000000003
+    },
+    {
+      "name": "expected.duration",
+      "passed": true,
+      "actual": 105.0,
+      "expected": 105.0,
+      "tolerance": 0.03333333333333333,
+      "source": "video_stream"
+    },
+    {
+      "name": "mp4.box_structure",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "media.full_decode",
+      "passed": true,
+      "returncode": 0,
+      "errors": ""
+    }
+  ],
+  "limitations": [
+    "Technical checks do not establish visual quality, factual accuracy, privacy, or subtitle legibility.",
+    "Average/nominal FPS do not prove constant frame timing; frame counts come from ffprobe decoding.",
+    "MP4 faststart is reported, not required; no codec, resolution, audio, or frame rate is assumed.",
+    "Encoded audio equality does not compare perceptual similarity or packet timestamps."
+  ],
+  "media": {
+    "path": "film/CyberPhysics_10_Film.mp4",
+    "size_bytes": 109725981,
+    "format": "mov,mp4,m4a,3gp,3g2,mj2",
+    "container_duration": 105.0,
+    "video": {
+      "codec": "h264",
+      "profile": "High",
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv420p",
+      "fps": 30.0,
+      "average_frame_rate": "30/1",
+      "nominal_frame_rate": "30/1",
+      "actual_frames": 3150,
+      "declared_frames": 3150,
+      "duration": 105.0,
+      "start_time": 0.0,
+      "stream_count": 1
+    },
+    "audio": [
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "sample_fmt": "fltp",
+        "bit_rate": "194286",
+        "duration": "105.000000",
+        "start_time": "0.000000",
+        "extradata_hash": "SHA256:b3108813350006ef07740046fab14af9c374938867d16db02fe1a8baa5e72f10"
+      }
+    ],
+    "probe_errors": ""
+  },
+  "mp4": {
+    "applicable": true,
+    "valid": true,
+    "top_level_boxes": [
+      {
+        "type": "ftyp",
+        "offset": 0,
+        "size": 32
+      },
+      {
+        "type": "moov",
+        "offset": 32,
+        "size": 117996
+      },
+      {
+        "type": "free",
+        "offset": 118028,
+        "size": 8
+      },
+      {
+        "type": "mdat",
+        "offset": 118036,
+        "size": 109607945
+      }
+    ],
+    "fragmented": false,
+    "faststart": true
+  },
+  "passed": true
+}

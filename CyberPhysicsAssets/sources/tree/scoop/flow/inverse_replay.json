@@ -1,0 +1,37 @@
+{
+  "task": "scoop",
+  "extracted": true,
+  "settings_exact": true,
+  "events_exact": true,
+  "windows": [
+    [
+      203,
+      221
+    ],
+    [
+      327,
+      349
+    ],
+    [
+      580,
+      601
+    ],
+    [
+      725,
+      744
+    ],
+    [
+      855,
+      874
+    ],
+    [
+      991,
+      1010
+    ],
+    [
+      1136,
+      1152
+    ]
+  ],
+  "search_trials": 0
+}

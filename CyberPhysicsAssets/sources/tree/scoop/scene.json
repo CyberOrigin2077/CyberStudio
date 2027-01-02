@@ -1,0 +1,52 @@
+{
+  "objects": [
+    {
+      "id": "tray",
+      "materials": [
+        {
+          "name": "Ivory satin ceramic",
+          "color": [
+            0.88,
+            0.75,
+            0.62
+          ],
+          "metallic": 0,
+          "roughness": 0.245
+        }
+      ],
+      "hand_collision": true
+    },
+    {
+      "id": "ladle",
+      "materials": [
+        {
+          "name": "Satin stainless steel",
+          "color": [
+            0.49,
+            0.515,
+            0.565
+          ],
+          "metallic": 0.87,
+          "roughness": 0.21
+        }
+      ],
+      "hand_collision": true
+    }
+  ],
+  "support": {
+    "point": [
+      825,
+      575,
+      205
+    ],
+    "normal": [
+      0,
+      1,
+      0
+    ],
+    "size": [
+      1450,
+      1200
+    ]
+  }
+}

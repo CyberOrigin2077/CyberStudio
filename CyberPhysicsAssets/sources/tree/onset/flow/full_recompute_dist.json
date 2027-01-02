@@ -1,0 +1,15 @@
+{
+  "case": "onset",
+  "frames": 1116,
+  "max_bidirectional_nn_distance_m": 0.0,
+  "worst_nn_source_frame": 0,
+  "frames_over_one_micron": 0.0,
+  "no_reference": true,
+  "no_surface_cache": true,
+  "elapsed_seconds": 43.02537131309509,
+  "max_same_size_vertex_component_difference_m": 0.15604828298091888,
+  "vertex_count_mismatch_frames": 0,
+  "unequal_vertex_order_or_value_frames": 160,
+  "unequal_faces_frames": 167,
+  "max_mesh_volume_residual_m3": 7.026058888881005e-10
+}
